@@ -1,3 +1,9 @@
+## 自動化與排程總表建立（2026-11-28）
+
+- 新增 docs/AUTOMATIONS.md：彙整 ChatGPT（2 個）、Grok 主管（2 個）、Grok 客服幫手（Worker＋擬回覆流程）、GitHub Actions（4 個）、Supabase（維護、備份、Discord）共 13 項，含負責者、時間、讀寫範圍與去留決定。結論：無刪除項目。
+- Grok 主管已改：比價在 Supabase 失敗時改讀 catalog-snapshot.json，部分失敗須明確回報；巡檢遇到開著的 supabase-health issue 不重複回報 Supabase 問題。比價腳本本身未改（決定不改）。
+- 待確認：Cloudflare Worker 的實際合併／冷卻規則（20 秒合併 vs 10 分鐘冷卻說法不一）。
+
 ## 商品備份加入 checked_at（最後確認時間），修正 6 小時新鮮度誤判（2026-11-28）
 
 - 問題：catalog-snapshot.json 的 generated_at 只在商品變動時更新；商品沒動時即使每 30 分鐘都確認過仍顯示舊時間，LINE 客服小幫手「備份超過 6 小時不自動回」規則會一律轉人工。
