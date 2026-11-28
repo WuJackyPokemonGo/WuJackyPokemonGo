@@ -1,3 +1,13 @@
+## 每日備份失敗警報（2026-11-28，分支待驗收；SQL 未套用、未合併）
+
+- 背景：11/21～11/27 每日備份連續失敗，但 Discord 未設定，沒有人收到通知。
+- 新增 supabase/production/backup-health.sql：public.backup_health()（security definer、唯讀），只回傳 enabled、today、last_success_day、latest_day、latest_state、latest_error，不含路徑、檔案大小或備份內容；授權 anon／authenticated 執行。**尚未套用正式資料庫，需使用者同意。**
+- scripts/supabase-health.mjs 新增 classifyBackup／probeBackup：最後成功早於昨天（台北日期）→ failing；未啟用 → ok；函式不存在、HTTP 錯誤或 Supabase 異常 → unknown（不警報，避免與 Supabase 警報重複）。
+- supabase-health.yml 改為共用 alert 函式，分別管理 supabase-health 與 backup-health 兩種 issue（開立、每 6 小時最多補一則、恢復自動關閉）。
+- 下單頁檢查：Supabase 讀不到時 checkout.mjs 已關閉下單並顯示「請先透過官方 LINE 洽購」，不需修改。
+- 驗證：npm test 399/399（新增 3 項，含 PGlite 實際執行 SQL：anon 可呼叫、欄位僅 6 個、不外洩 document）；本機實測 Supabase 402 時備份檢查略過；以假 gh 模擬三種情境（持續異常補留言、備份失敗開 issue、備份恢復關 issue）皆符合預期；YAML 與 bash -n 通過。
+- 注意：套用 SQL 並合併後，若當時仍無成功備份，會立即開 backup-health issue，直到新版增量備份成功一次為止。
+
 ## 自動化與排程總表建立（2026-11-28）
 
 - 新增 docs/AUTOMATIONS.md：彙整 ChatGPT（2 個）、Grok 主管（2 個）、Grok 客服幫手（Worker＋擬回覆流程）、GitHub Actions（4 個）、Supabase（維護、備份、Discord）共 13 項，含負責者、時間、讀寫範圍與去留決定。結論：無刪除項目。
