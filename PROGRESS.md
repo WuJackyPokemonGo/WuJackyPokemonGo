@@ -1,7 +1,7 @@
-## 每日備份失敗警報（2026-11-28，分支待驗收；SQL 未套用、未合併）
+## 每日備份失敗警報（2026-11-28，SQL 已套用、已合併 main）
 
 - 背景：11/21～11/27 每日備份連續失敗，但 Discord 未設定，沒有人收到通知。
-- 新增 supabase/production/backup-health.sql：public.backup_health()（security definer、唯讀），只回傳 enabled、today、last_success_day、latest_day、latest_state、latest_error，不含路徑、檔案大小或備份內容；授權 anon／authenticated 執行。**尚未套用正式資料庫，需使用者同意。**
+- 新增 supabase/production/backup-health.sql：public.backup_health()（security definer、唯讀），只回傳 enabled、today、last_success_day、latest_day、latest_state、latest_error，不含路徑、檔案大小或備份內容；授權 anon／authenticated 執行。使用者同意後已套用（migration backup_health），anon 可執行、實際回傳 last_success_day=null、latest_state=pending。安全顧問對此函式提出「anon 可執行 SECURITY DEFINER」警告，屬刻意公開（僅摘要欄位），與既有 track_* 函式同類。
 - scripts/supabase-health.mjs 新增 classifyBackup／probeBackup：最後成功早於昨天（台北日期）→ failing；未啟用 → ok；函式不存在、HTTP 錯誤或 Supabase 異常 → unknown（不警報，避免與 Supabase 警報重複）。
 - supabase-health.yml 改為共用 alert 函式，分別管理 supabase-health 與 backup-health 兩種 issue（開立、每 6 小時最多補一則、恢復自動關閉）。
 - 下單頁檢查：Supabase 讀不到時 checkout.mjs 已關閉下單並顯示「請先透過官方 LINE 洽購」，不需修改。
