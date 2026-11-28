@@ -128,3 +128,125 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 圖鑑提交 `efd6d51dc13603a9c2dcff5302b30d5e35413ea5`，目標資料blob `745f6a8be807fbc93d4ca28a17d77c5ae8a41dcf`。發布驗收另記下方。
 
 正式站公開JSON已取得blob `745f6a8be807fbc93d4ca28a17d77c5ae8a41dcf`，與本輪提交一致；UTF-8及JSON解析通過，284筆ID均唯一。與開工版本逐筆比較僅BG-0213變動，遭遇仍為7款。此次屬來源及文字補錄，未更動程式碼。
+
+## 2026-11-23 逐年覆核：2023 年八筆與墨西哥城新線索
+
+本輪先讀 GitHub 最新資料、本收尾紀錄、歷年紀錄及逐筆對照表，再讀正式站。GitHub 與正式站背景資料均為 blob `745f6a8be807fbc93d4ca28a17d77c5ae8a41dcf`，UTF-8／JSON 解析正常，共284筆；正式背景頁回傳HTTP 200。本輪沒有新證據足以改寫圖鑑事實欄位，故背景JSON維持原值，避免重複例行更新。
+
+### 2023 年來源與證據範圍逐筆複核
+
+下表重新閱讀同期來源並對照現行圖鑑，不把「名錄一致」當作「原始公告全部驗證」。八筆背景及直接遭遇物種與Serebii現行背景表一致；日期及具體途徑仍依下列各自來源分層。
+
+| ID | 核對內容 | 來源與判定界線 |
+| --- | --- | --- |
+| BG-0001 拉斯維加斯 | 2023/2/18–19；蓋歐卡、固拉多。 | [官方背景功能公告](https://pokemongo.com/news/location-card-new-feature)直接支持指定地點現場團體戰、捕獲後機率附背景，但該公告未逐隻列名。兩物種及日期由[外部背景表](https://www.serebii.net/pokemongo/backgrounds.shtml)支持，不擴大官方公告的證明範圍。 |
+| BG-0002 濟州島 | 2023/7/28–30；拉帝亞斯、拉帝歐斯；持票時段內現場超級團體戰、機率背景。 | [7/20同期攻略](https://pokemongohub.net/post/event/pokemon-air-adventures-jeju-island-south-korea/)明列以上資格，與[活動名錄](https://www.serebii.net/pokemongo/reallifeevents/pokemonairadventures-jejuisland.shtml)及站內一致。舊官方活動網址本輪404；不把同期攻略升為原始公告。 |
+| BG-0003 大阪 | 2023/8/4–6；烈空坐、克雷色利亞、哲爾尼亞斯、伊裴爾塔爾；持票活動日團體戰捕獲後機率附背景。 | [同期活動頁](https://leekduck.com/events/pokemon-go-fest-2023-osaka-japan/)逐隻明列Location Card條件，與站內一致；本輪未恢復完整的舊官方活動玩法頁。 |
+| BG-0004 倫敦 | 2023/8/4–6；同上四隻，背景為倫敦。 | [同期活動頁](https://leekduck.com/events/pokemon-go-fest-2023-london-england/)明列持票日及機率背景條件。該頁其他段落有沿用大阪字樣，僅採倫敦頁的明確日期及Location Cards段，不延伸未記載的遠距資格。 |
+| BG-0005 紐約 | 2023/8/18–20；同上四隻，背景為紐約。 | [同期活動頁](https://leekduck.com/events/pokemon-go-fest-2023-new-york-city-usa/)日期及Location Cards四隻名單與站內一致；未將團戰超級形態另算一款捕獲物種。 |
+| BG-0006 首爾 | 2023/10/7–8；探險帽伊布；開場特殊調查與最多八次伊布探險隊限時調查。 | [同期任務頁](https://leekduck.com/events/citysafari-seoul-2023/)支持日期、任務及第二天加購可再做八次遭遇。該頁未直接寫background，不能單用它證明每次獎勵的背景保證；背景物種另由[背景名錄](https://www.serebii.net/pokemongo/backgrounds.shtml)支持。 |
+| BG-0007 巴塞隆納 | 2023/10/13–14；探險帽伊布；同類特殊／限時調查。 | [同期任務頁](https://leekduck.com/events/citysafari-barcelona-2023/)支持日期及任務；[官方回顧](https://pokemongo.com/pl/news/city-safari-barcelona-recap)直接支持當屆特殊調查及探險帽伊布，但未承諾各獎勵背景。背景名單沿用名錄。 |
+| BG-0008 墨西哥城 | 2023/11/4–5；探險帽伊布；開場特殊調查與最多八次限時調查。 | [同期任務頁](https://leekduck.com/events/citysafari-mexico-city-2023/)支持日期、任務及第二天加購再做八次遭遇。2026亡靈節同圖樣的耿鬼／夜巡靈另列BG-0280，未倒填為2023物種。2023第二日的任務規則不能直接套到2025改用集章的兩城。 |
+
+結果：本輪八筆未找到需要更改的日期或物種；完成的是來源及證據範圍複核，不是八筆所有形態、遠距資格和原始遊戲畫面的全面驗證。其餘年度仍接續原逐筆表，不因原表126筆沒有差異訊號就宣稱已完整驗證。
+
+### 墨西哥城2026新增線索及限制
+
+- [Pokéxperto地點背景頁](https://www.pokexperto.net/index2.php?seccion=pokemongo/fondos_ubicacion)在「Ciudad de México 02」將現代夾克怪力、摔角鷹人及洗翠黏美兒列為集章途徑，並列鋼／龍調查十二隻。洗翠黏美兒首次有明確的社群集章途徑線索，但未列印章階段，也沒有本人的領獎原圖，不能據此確認實際發放。
+- [同期參加者討論](https://www.reddit.com/r/TheSilphRoad/comments/1xrx0lj/i_really_enjoyed_wild_area_mexico_but/)提及鋼／龍指定補給站任務及額外日可重做，留言將其連到異色背景機會。這是玩家文字回報，沒有逐隻捕獲證據。主帖所連兩張Facebook任務圖片本輪均403，未能檢視，不能稱已驗證截圖。
+- 十二隻調查獎勵的交叉名錄依11/22判定保留；尚未取得新原始畫面，未擴充BG-0213的七款遭遇名單。本輪未重做第07～09項專項，亦未重新開啟站長已結案的檀香山與好啦魷事項。
+
+第05項仍未達到全部核對及發布驗收的結案條件。本輪僅更新此審核紀錄，未修改圖鑑、活動資料、商品或庫存。
+
+## 2026-11-24 2024年馬德里：壘磊石來源衝突
+
+開工已讀最新圖鑑、收尾紀錄、歷年覆核、逐筆表及正式站。起始圖鑑與正式站均為blob `c60d6a4ae522ed16afdb2a7cbdffc85bbd49fe6f`，284筆；正式背景頁HTTP 200。接續2023年八筆，本輪從2024年26筆名單篩查出BG-0014的新增物種衝突；未宣稱本輪已覆核全部26筆。
+
+| 項目 | 可追溯證據 | 判定 |
+| --- | --- | --- |
+| 壘磊石 #805 | [Serebii馬德里活動背景表](https://www.serebii.net/pokemongo/reallifeevents/pokemongofest2024madrid.shtml)列出壘磊石，但同頁團戰表並未列它；背景段反而漏掉費洛美螂。 | 屬名錄內部衝突，不能把有列名當作已證實。 |
+| 八款直接遭遇 | [Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2024-madrid)及[PokeRadar](https://pokeradar.app/dex/location-backgrounds)均列索爾迦雷歐、露奈雅拉、虛吾伊德、費洛美螂、紙御劍、惡食大王、奈克洛茲瑪、砰頭小丑；無壘磊石。 | 保留此八款，不把兩隻合體形態誤算為額外捕獲。 |
+| 當屆團戰與日期 | [Leek Duck同期活動頁](https://leekduck.com/events/pokemon-go-fest-2024-madrid-spain/)及[同期荷蘭文指南](https://www.pogonieuws.nl/go-fest/pokemon-go-fest-madrid/)列6/14–16及虛吾伊德、費洛美螂、紙御劍、惡食大王、砰頭小丑、奈克洛茲瑪團戰。 | 支持已列八款的團戰／調查分工；不能僅依未列名就證明壘磊石絕不曾發放。本輪未找到壘磊石附馬德里背景的可驗原始捕獲畫面。 |
+
+修正僅在BG-0014壘磊石補上 `method_status: unconfirmed`、雙語逐款說明及來源；條目備註記載九款名錄中一款有衝突，其他八款、兩種合體繼承及日期不變。保留候選與證據限制，不刪除來歷、不提升為官方保證。
+
+並行更新保護：開工後每日更新將BG-0286 Duolingo推出狀態更新，圖鑑blob變為 `498dcaad4dcf5bbed4dd1ff950b9b20f3d3f4552`。已重新讀取並保留此更新，只套用BG-0014差異。npm ci、355項測試及npm run build通過；建置未產生其他追蹤檔案差異。發布資料blob `88152daf90e01f9ed6c92aeb681162142d8ba1c6` 與測試的本機檔案一致，提交 `31627fd1d361f91168c084b842679151a511f8ba`。
+
+第05項仍未結案；第06～09項及其既有專項未重新開啟。正式站本輪發布驗收另記下方。
+
+正式站公開JSON已驗收：blob `88152daf90e01f9ed6c92aeb681162142d8ba1c6` 與測試／發布檔案一致，284筆ID唯一；BG-0014壘磊石的未確認狀態及雙語逐款說明已上線。現有前端原生支援此狀態，會顯示待確認樣式及取得條件提示，未改動程式碼。其餘差異僅含上列已保留的並行Duolingo更新。
+
+## 2026-11-25 2024年全球背景取得規則：七筆公告複核
+
+開工圖鑑與正式站資料均為blob `b42e719364e4ee48881280dfb0420087d3d5e34f`，共284筆，背景頁HTTP 200。本輪接續2024年覆核，實際讀取下列原始官方公告，不重做第07～09項專項。
+
+| ID | 本輪核對結果 | 官方依據及界線 |
+| --- | --- | --- |
+| BG-0215 究極之洞 | 7/8 10:00至7/13 10:00究極異獸團戰；7/13 10:00–18:00含奈克洛茲瑪；7/14 10:00–18:00為奈克洛茲瑪，均為捕獲後機率背景。 | [背景公告](https://pokemongo.com/news/special-backgrounds)及[全球活動細節](https://pokemongo.com/news/go-fest-2024-ultra-unlock-challenges)支持時段。[究極空間公告](https://pokemongo.com/news/inbound-from-ultra-space-2024)逐日列9種究極異獸，並明確說限時調查獎勵不附特殊背景。本輪補入此排除條件。 |
+| BG-0216 日曜 | 7/14持票特殊調查路線提供附背景索爾迦雷歐，維持原值。 | 同上兩篇背景／全球細節公告。調查可後續完成，7/14記錄首次解鎖，不代表必須當天領完。 |
+| BG-0217 月影 | 7/14持票特殊調查路線提供附背景露奈雅拉，維持原值。 | 同上官方公告；不將普通究極異獸限時調查混為本項。 |
+| BG-0218 究極之洞＋日曜 | 指定雙背景個體合體成日食奈克洛茲瑪，非直接捕獲。 | [官方背景公告](https://pokemongo.com/news/special-backgrounds)確認特殊合體圖樣；既有條件及分類相符。 |
+| BG-0219 究極之洞＋月影 | 指定雙背景個體合體成月食奈克洛茲瑪，非直接捕獲。 | 同上官方公告，維持原值。 |
+| BG-0223 2024全球曠野 | 11/23–24；顫弦蠑螈極巨對戰及四星、五星、原始團戰捕獲後有機率背景，未列必得。 | [官方活動頁](https://pokemongo.com/news/get-ready-for-go-wild-area-2024?hl=en)的Special Background／Bonuses段支持。此輪核對整體途徑；普通、極巨與超極巨分款不能只按圖鑑號視作全部逐款實拍驗證。 |
+| BG-0224 2024年末社群日 | 12/21–22；延續限時調查須於活動週末登入領取，2025/1/4 09:00前完成領獎；稀有田野及付費特殊調查也提供背景遭遇。 | [當屆官方公告](https://pokemongo.com/news/community-day-december-2024)逐項支持。當屆16種直接遭遇名單與站內相符；2023年蛋池及進化技能清單不能當作2024背景直接遭遇。 |
+
+另讀[官方合體機制公告](https://pokemongo.com/news/dusk-mane-dawn-wings-necrozma-fusion)，確認仙台／馬德里／紐約地點背景合體繼承奈克洛茲瑪自己的地點卡；此點與BG-0013／0014／0015現有說明相符，不延伸成這三城所有物種的完整核驗。
+
+本輪新增寫入僅BG-0215的中英文限時調查排除條件、來源及查核日期，10款名單與日期均不變。資料提交 `5cf6ac29cfbfe51e6a4f1dcbb9b84ea875c62225`，blob `3c45d7813469c89a740f08b1f760ff6a79af1821`。npm ci、356項測試及npm run build通過；建置同步產生 `bg/BG-0215.html` 分享摘要，已一併發布。其餘背景、活動預告及每日更新資料均保留。
+
+第05項仍未完成全部歷年欄位核對；本輪完成上述公告條件的逐項比對，不宣稱2024年26筆全部結案。正式站發布驗收另記下方。
+
+正式站驗收通過：公開JSON blob為 `3c45d7813469c89a740f08b1f760ff6a79af1821`，與測試／發布檔案一致；284筆ID唯一。`bg/BG-0215.html`公開內容逐位元組與建置產物一致（分享頁提交 `f3428dc25d3f1358a2b48d29a7524e4b9a8d67dd`），圖鑑資料與分享摘要均已更新。
+
+## 2026-11-26 2024年MLB與城市狩獵：五筆核對
+
+本輪先讀最新圖鑑、歷年審核紀錄及PROGRESS，再讀正式站。開工GitHub與正式站資料均為blob `b3017217ae0b4777a3f136344c53fbbd8a178b65`，285筆，正式背景頁HTTP 200。保留每日更新已加入的BG-0288及其他活動快訊，不重複新增活動。
+
+| ID | 日期／物種／取得方式核對 | 證據與限制 |
+| --- | --- | --- |
+| BG-0018 MLB Marlins | 2024/9/7，背景對象皮卡丘；團戰途徑與站內相符。 | [Serebii當屆活動](https://www.serebii.net/pokemongo/reallifeevents/mlb-marlins.shtml)列一星皮卡丘及背景；[Wiki同期活動紀錄](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Night_-_Miami_Marlins)的搜尋保存文字同列日期與背景物種，完整頁本輪402。Pitch Perfect調查獎勵列卡拉卡拉與嘎啦嘎啦，不能因活動有調查便把它寫成背景皮卡丘取得途徑。 |
+| BG-0019 MLB Mariners | 2024/9/13，背景對象皮卡丘；維持站內日期，不採Serebii總表的9/12。 | [Pokéxperto當屆紀錄](https://www.pokexperto.net/index2.php?id=r259&seccion=pokemongo/evento)與[Wiki](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Night_-_Seattle_Mariners)支持9/13及皮卡丘團戰。[同期球隊公告轉引](https://www.reddit.com/r/PokemongoSeattle/comments/1fffjqu)的搜尋保存文字提及保證背景；原帖本輪無法開啟，未據此新增必得承諾。[球隊現頁](https://www.mlb.com/mariners/tickets/specials/pokemon-go)已換成2027預告，不能充作2024原始公告。 |
+| BG-0011 台南 | 2024/3/9–10；探險帽伊布為直接遭遇，八種進化另列。 | [市府3/5公告](https://twtainan.net/en/event/newsdetail/6610)直接支持日期；[市府原始記者會公告](https://www.twtainan.net/zh-tw/event/newsdetail/6082/)支持狩獵帽伊布特殊調查；[逐項限時調查](https://www.serebii.net/pokemongo/todaysviewresearch/eeveeexplorers-tainan.shtml)列七個補給站任務及完成獎勵合計八次伊布遭遇。市府公告不是逐隻背景領取畫面，兩者證據不混為一談。 |
+| BG-0023 香港 | 2024/12/7–8；探險帽伊布及八種進化。補清限時調查可依第二天加購重做，特殊調查僅一次。 | [Leek Duck同期資料](https://leekduck.com/events/pokemon-go-city-safari-hong-kong-2024/)正文明列此差別及帶香港背景的限時調查遭遇；[Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2024-hongkong)相符一種直接遭遇、八種進化。Leek Duck標題誤稱Safari Zone、頁首末時刻顯示6 AM，不採用這些欄位；[GO Hub香港稿](https://pokemongohub.net/post/event/pokemon-go-city-safari-2024-hong-kong/)將背景誤寫台南，未採該句。 |
+| BG-0024 聖保羅 | 2024/12/7–8；既有伊布、八進化及第二日限時調查敘述與同期資料相符，維持原值。 | [GO Hub當屆資料](https://pokemongohub.net/post/event/pokemon-go-city-safari-sao-paulo-brazil/)明列聖保羅背景伊布及第二天可再做限時調查；未擴大成開場特殊調查重發。 |
+
+本輪只在BG-0023補上清楚的中英文取得說明及逐款來源，仍維持catalog-crosschecked層級，不新增物種或官方保證。2024年規則不能直接套用到2025年改採集章的雪梨／布宜諾斯艾利斯。其餘四筆僅保存核對記錄；球隊原始活動頁失效及個別背景領取畫面不足的限制保留。
+
+資料提交 `4875feaa7074a29a7593385278cd96fae66f08f2`，blob `4842346f7abd43dad18854b6c920e0823db67e75`。npm ci、363項測試與npm run build通過；逐筆比較只改BG-0023，285筆ID唯一。分享頁 `bg/BG-0023.html` 已同步建置發布。第05項尚未全部結案，正式站驗收另記下方。
+
+正式站驗收通過：公開JSON blob `4842346f7abd43dad18854b6c920e0823db67e75` 與測試及發布檔案一致，285筆ID唯一。香港分享頁公開內容逐位元組與建置產物一致，分享頁提交 `e9dfb5fababe9046b429b8c2635f27f3012c6f95`。新增BG-0288與既有活動資料均已保留。
+
+## 2026-11-27 2024究極之洞：補償限時調查漏列修正
+
+開工已讀最新圖鑑、既有歷年覆核／收尾紀錄、PROGRESS及正式站。GitHub與正式站起始圖鑑均為blob `de29dba3379ff960ed63337b818aed288dd6122d`，285筆；背景頁HTTP 200。保留本日例行更新的ANA／Champions先行圖樣及活動資料，不重做第07～09項。
+
+| 核對欄位 | 證據及判定 |
+| --- | --- |
+| 7/13遠距問題與補償資格 | NianticHelp 2024/8/2公告確認全球GO Fest第一天遠距團戰無法取得背景，受影響玩家另獲補償。原始帖：[保證背景](https://x.com/NianticHelp/status/1819274800218476564)、[依遠距團戰數計算](https://x.com/NianticHelp/status/1819274801904599222)、[期限](https://x.com/NianticHelp/status/1819274803502538871)。X本輪403／不可直讀；條件採[同期完整轉引及原帖連結](https://pokemonblog.com/2024/08/26/due-to-the-issue-where-special-backgrounds-were-not-obtained-from-remote-raids-on-day-1-of-pokemon-go-fest-2024-global-impacted-players-are-now-receiving-timed-research-that-awards-encounters-with-u/)核對，不稱直接讀取原帖。 |
+| 發放日與必得界線 | [Serebii 2024/8/26當日新聞](https://www.serebii.net/news/2024/August.shtml)記錄補償調查已上線；[GO Hub 8/26報導](https://pokemongohub.net/post/news/ultra-beast-special-background-compensation-research-now-live/)同日確認自動完成、究極異獸／奈克洛茲瑪遭遇保證附背景，領獎至2025/12/31。保證僅指受影響帳號的補償遭遇；不代表原團戰必得，亦非每人固定十款。未把社群文章當逐隻原始捕獲畫面。 |
+| 原活動日期與排除條件 | 維持BG-0215原團戰日期2024/7/8–14；補償發放與期限另以中英文date_note說明，不把活動延到2025年底。保留[官方究極空間公告](https://pokemongo.com/news/inbound-from-ultra-space-2024)的普通限時調查不帶背景排除條件，並明確區分後來獨立補償。 |
+| 物種與重複 | 沿用九種究極異獸及奈克洛茲瑪十款原始遭遇、兩款合體繼承，不新增同圖樣紀錄。補償依玩家當日遠距紀錄發放，不將整張名單視為每位玩家必收全套。 |
+
+本輪僅修改BG-0215的雙語取得說明、補償日期註記、來源／證據限制與查核日期。逐筆比較確認285筆ID唯一，其他284筆及所有活動預告不變。npm ci、382/382測試、npm run build及git diff --check通過；建置僅同步更新該筆分享頁。資料提交 `39c25fa10157c78413f4f044d04a39b17d94570e`，blob `449b22748c5277d5af24a384a58f1a1baf7bb393`；分享頁提交 `31b8bcfcf8534109f6fb02c87665df7b04756a2e`，blob `8e7b70a0ae4509c95cf017de8e4816c4268c8ea4`。
+
+第05項尚未全部結案：仍須延續其餘年份／條目的日期、物種及取得方式核對，不能將本輪修正或既有名稱對上視為全欄位完成。第06～09項及站長已接受結案的歷史例外不重啟。
+
+正式站驗收通過：公開JSON與分享頁均HTTP 200，逐位元組等於上述測試／發布檔案（資料blob `449b22748c5277d5af24a384a58f1a1baf7bb393`；分享頁blob `8e7b70a0ae4509c95cf017de8e4816c4268c8ea4`）。現有詳情頁原生顯示date_note及method雙語欄位，本輪未更動前端程式。
+
+## 2026-11-28 2025合眾黑／白背景：調查資格與補償證據
+
+已讀最新圖鑑、歷年審核／收尾紀錄、PROGRESS及正式站。GitHub與正式站起始圖鑑均為blob `6c2175316d44539a3463dc2a1e88a0623dc3beed`，285筆，背景頁HTTP 200。本日皮可西活動資訊已由例行更新處理，本輪保留，不重建活動，也不重開第07～09項。
+
+| 逐項核對 | 證據與處理 |
+| --- | --- |
+| 合眾之路團戰日期與配色 | 直接讀取[官方原始公告](https://pokemongo.com/news/road-to-unova-event)：2025/2/24 10:00–3/1 10:00；三劍士、靈獸土地雲及蓋諾賽克特可有兩色，靈獸龍捲雲／萊希拉姆為黑版，靈獸雷電雲／捷克羅姆為白版。站內名單相符，未更動。這是當期規則，不能用來證明所有後續同圖樣款式。 |
+| 一般限時調查排除 | 同一官方公告明說限時調查寶可夢獎勵不附特殊背景。BG-0227／0228原說明未明列此排除，本輪補上中英文。不可因調查發相同物種便判定也有背景。 |
+| 補償資格、保證與期限 | 實際下載並檢視[玩家保存的遊戲內官方公告截圖](https://i.redd.it/1ko6cltqx9ve1.jpeg)，[原帖](https://www.reddit.com/r/TheSilphRoad/comments/1k0xipt/pokemon_go_tour_special_background_compensation/)。公告指3/2當地23:59後萊希拉姆、捷克羅姆、酋雷姆團戰的背景問題；受影響玩家獲保證附特殊背景的補償調查，數量依受影響期間原應取得背景的遭遇數向上取整，非每打一場補一隻；期限2025/12/31。此為玩家保存的官方公告畫面，不把原帖留言當官方政策。 |
+| 實際調查發放與日期界線 | 另檢視[酋雷姆調查領獎頁原圖](https://i.redd.it/skixrvzlu9ve1.jpeg)，可辨識Encounter: 1 Kyurem／Encounter: 2 Kyurem與剩258天13小時；[原帖](https://www.reddit.com/r/TheSilphRoad/comments/1k0x49r/random_kyurem_encounter_research/)可讀作者已領三隻及參與者背景回報。它只直接證明任務發放，畫面沒顯示個體配色。[4/17同期報導](https://pokemongohub.net/post/news/pokemon-go-tour-special-background-compensation/)交叉支持；圖鑑保守記「2025年4月起」，未將4/17報導日硬當所有帳號開放日。 |
+| 不採用的推論 | GO Hub明說其黑／白及合體配色表是推測，未採作逐款保證；中文轉述把補償數寫成團戰總次數，也不採。未新增直接捕獲合體酋雷姆，未保證冰封世界招式，不將補償期限改成團戰活動持續至年底。X原帖無可讀正文，未稱已直接核實其文字。 |
+
+僅修改BG-0227／0228的雙語取得說明、補償日期註記、證據來源及限制、查核日期；物種、原首發日期及其餘283筆紀錄不變，285筆ID唯一，所有頂層中繼資料與活動預告相同。npm ci、385/385測試、npm run build及git diff --check通過；建置僅改兩筆分享頁。資料提交 `9f0227131196aac879ee845cd9e6a184394871b1`，blob `de1cc6d8a88de9c02cc0b83c5ab11fe310e8d26c`；兩頁提交 `addfaffb784950210a80fbea850b2357229efc30`、`8f795a78b2c2f5538de6070f7dcaf7ba6c1313c8`。
+
+第05項仍未完成全部歷年日期、物種及取得管道核對，維持未結案；既有名稱／圖檔對上與原表候選有判定，不視為全欄位驗證。
+
+正式站驗收通過：公開JSON及BG-0227／0228分享頁均HTTP 200，逐位元組與測試／發布產物一致。資料blob `de1cc6d8a88de9c02cc0b83c5ab11fe310e8d26c`；分享頁blob分別 `a69c5f1de96ec99f2535b5e2bd8585464d0e6bb0`、`c767268b246a6244f86c25a155a6e72a43874b0b`。
