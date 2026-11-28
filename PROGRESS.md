@@ -4,7 +4,7 @@
 - #25（CRM 第一段）、#26（National Trust 官方地名）合併最新 main：衝突僅在自動產生的打包檔、版本戳記與資料版本字串，取 main 後重建；#26 資料版本改 20261128-national-trust-official-names。npm test：#25 420/420、#26 403/403，npm run build 通過，admin.html 與 cloud-admin.html 一致；兩分支與 main 已無衝突。未合併。
 - 經使用者同意關閉 #20、#23、#17、#18、#11、#6、#1、#8（各留言說明，可重新開啟）。
 - #9 由使用者交我決定：功能不在 main，改在新版 shop.html 重做為「最新上架」排序選項、預設仍推薦排序（PR #37，分支 feature/newest-sort-option，npm test 401/401、build 通過；瀏覽器實測未做，待驗收），#9 已關閉。#21、#33、#34 亦已合併最新 main（#34 只有版本戳記衝突；#33 保留本分支首頁描述與分享標題；#21 背景資料自動合併，逐筆核對 285 筆：本分支 BG-0240 與 main 10 筆更新皆保留，資料版本改 20261128-community-day-routes）。npm test：#33 399/399、#34 399/399、#21 400/400，build 通過，五個分支與 main 皆無衝突，未合併。#26 背景資料亦逐筆核對無遺失。
-- 仍待：LINE Channel Secret 使用者預計 11/29 重新產生（換完需同步更新 Worker secret）、Supabase 402 額度恢復後觀察增量備份。Supabase 21:xx 複查仍 402。
+- 仍待：LINE Channel Secret 使用者預計 11/29 重新產生（換完需同步更新 Worker secret）、Supabase 402 額度恢復後觀察增量備份。Supabase 11/28 晚間複查仍 402。
 
 ## 每日備份失敗警報（2026-11-28，SQL 已套用、已合併 main）
 
