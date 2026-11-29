@@ -31,6 +31,20 @@ export function setLocale(value){
  return locale;
 }
 export const labels={
+'色違與限定背景收藏':'Shiny Pokémon & Limited Backgrounds',
+'逛商品 →':'Browse products →',
+'看地圖 →':'Open the map →',
+'查背景 →':'Explore backgrounds →',
+'色違、極巨化、限定背景，挑好加入清單':'Browse Shiny and Dynamax Pokémon and limited backgrounds, then add your picks to a list.',
+'歷年地點與特殊背景，9 種語言可查':'Explore past Location and Special Backgrounds in nine languages.',
+'按城市找活動與限定背景':'Find events and limited backgrounds by city.',
+'Wu Jacky Pokémon GO 開場動畫':'Wu Jacky Pokémon GO intro animation',
+'往下看更多':'Scroll to explore',
+'網站內容':'Explore the site',
+'隱私說明':'Privacy information',
+'{n} 件商品':'{n} items',
+'{n} 筆背景紀錄':'{n} background entries',
+'目前 {n} 個活動進行中':'{n} events in progress',
 '複製商品連結':'Copy product link','商品連結':'Product link',
 "商品內容：ESA 太空裝皮卡丘，六國背景。\n單隻價格：NT$ 80\n六國各一套組價格：NT$ 450":"Contents: Astronaut Pikachu with six ESA Location Backgrounds.\nSingle Pokémon: NT$ 80\nSet of six, one from each country: NT$ 450",
 "商品內容：2025 大阪萬博背景，皮卡丘、小火龍、傑尼龜、妙蛙種子。\n小火龍單隻價格：NT$ 200\n皮卡丘、傑尼龜、妙蛙種子單隻價格：NT$ 150\n四隻各一套組價格：NT$ 500":"Contents: EXPO 2025 Osaka backgrounds for Pikachu, Charmander, Squirtle and Bulbasaur.\nCharmander: NT$ 200 each\nPikachu, Squirtle or Bulbasaur: NT$ 150 each\nSet of four, one of each Pokémon: NT$ 500",
@@ -47,7 +61,7 @@ export const labels={
 '瀏覽商品、整理想詢問的清單，再透過 LINE 與我確認供貨和交付方式。':'Browse the collection, make an inquiry list, then contact me on LINE to confirm availability and delivery.',
 '商品供應、最終價格與交付時間，以私訊確認為準。':'Availability, final prices and delivery times are confirmed by private message.',
 '搜尋寶可夢、英文名稱、圖鑑編號或分類':'Search Chinese or English names, Pokédex numbers or categories',
-'搜尋商品':'Search products','清除':'Clear','商品排序':'Sort products','推薦排序':'Recommended','價格由低至高':'Price: low to high','價格由高至低':'Price: high to low','名稱排序':'Name','商品分類':'Categories','商品目錄':'Collection','正在載入商品…':'Loading products…',
+'搜尋商品':'Search products','首頁':'Home','背景圖鑑':'Backgrounds','世界地圖':'World map','按城市找歷年活動與限定背景。':'Find past events and location backgrounds by city.','探索世界地圖':'Explore the world map','色違與限定背景，':'Shiny & limited backgrounds, ','一次找齊':'all in one place','活動快訊與限定背景，看進行中活動':'Events & limited backgrounds — see what is on now','搜尋':'Search','九大地區':'Nine regions','點選地區瀏覽完整原圖':'Tap a region to view the full artwork','正在載入活動…':'Loading events…','主要導覽':'Main navigation','快速搜尋商品':'Quick product search','活動快訊':'Event updates','清除':'Clear','商品排序':'Sort products','推薦排序':'Recommended','最新上架':'Newest listings','價格由低至高':'Price: low to high','價格由高至低':'Price: high to low','名稱排序':'Name','商品分類':'Categories','商品目錄':'Collection','正在載入商品…':'Loading products…',
 '詢價清單不成立訂單、不保留庫存。請確認供貨後再付款。':'An inquiry list does not place an order or reserve stock. Confirm availability before paying.',
 '聯絡 Wu Jacky':'Contact Wu Jacky','管理登入':'Admin login','匿名統計':'Anonymous analytics','停用匿名統計':'Disable anonymous analytics','啟用匿名統計':'Enable anonymous analytics','匿名統計已停用':'Anonymous analytics disabled','匿名統計已啟用':'Anonymous analytics enabled','已依瀏覽器隱私設定停用':'Disabled by your browser privacy settings','此瀏覽器無法使用匿名統計':'Analytics unavailable in this browser','匿名統計暫時無法送達':'Analytics temporarily unavailable',
 '匿名統計只累計瀏覽與清單操作，保留 30 天；不記錄姓名、聯絡資料、完整 IP 或搜尋文字，並遵守瀏覽器隱私設定。':'Anonymous analytics count views and list actions for 30 days. Names, contact details, full IP addresses and search text are not recorded. Browser privacy settings are respected.',
@@ -64,7 +78,7 @@ export const t=(text,lang=getLocale())=>tr(text,labels[text]??text,lang);
 export const productName=(p,lang=getLocale())=>lang==='zh'?p.name:(p.name_en?.trim()||p.name);
 export const productDescription=(p,lang=getLocale())=>lang==='zh'?p.description:(p.description_en||labels[p.description]||labels[String(p.description??'').replaceAll('\n','\\n')]||p.description);
 
-export function bindStaticTranslations(root=document){
+export function bindStaticTranslations(root=document,{pageTitle='商品目錄'}={}){
  const texts=[],attrs=[];
  const walker=document.createTreeWalker(root.body,NodeFilter.SHOW_TEXT);
  const translatable=key=>Object.hasOwn(labels,key)||translatedLabel(key,'ja')!==undefined;
@@ -80,7 +94,7 @@ export function bindStaticTranslations(root=document){
  });
  return ()=>{
   root.documentElement.lang=localeTag();
-  root.title=getLocale()==='zh'?'Wu Jacky Pokémon GO｜商品目錄':'Wu Jacky Pokémon GO | '+tr('商品目錄','Collection');
+  root.title='Wu Jacky Pokémon GO'+(getLocale()==='zh'?'｜':' | ')+t(pageTitle);
   for(const [node,original,key] of texts)node.textContent=original.replace(key,()=>t(key));
   for(const [node,attr,value] of attrs)node.setAttribute(attr,t(value));
  };
