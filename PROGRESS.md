@@ -1,3 +1,8 @@
+## 合併背景資料 PR #21、#26（2026-11-29）
+
+- 經使用者同意合併。合併前各自接上最新 main 並重建（#26 資料版本改 20261129-national-trust-official-names），背景資料逐筆核對無遺失（#21：本分支 1 筆＋main 10 筆；#26：本分支 9 筆＋main 11 筆；均 285 筆）。npm test #21 402/402、#26 406/406，發布前檢查通過。
+- 發布流程（deploy-pages）兩次皆成功（f11e065、9cd94fa）。正式站：資料版本已更新、285 筆；BG-0240 六尾取得途徑已顯示；BG-0164／0177 等改為官方名稱，搜尋舊名「Lyme Park」仍找到「英國國民信託－Lyme」。
+
 ## LINE Channel Secret 已重新產生；客服備份確認時間手動更新（2026-11-29）
 
 - 使用者在 LINE Developers 重新發行 Channel Secret，Cloudflare Worker wu-jacky-line 的 LINE_CHANNEL_SECRET 已 Rotate 並 Deploy；LINE Webhook Verify 成功，09:26 測試訊息正常轉給客服小幫手。Channel access token 是否曾外露未確認。
