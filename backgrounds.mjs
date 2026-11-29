@@ -82,6 +82,7 @@ function backgroundCard(r,{variant=false,matched=false}={}){
   body.append(node('span',date,'carddate'));
   const bottom=node('span',null,'cardmeta');
   if(r.artwork_status==='pending')bottom.append(node('span',tr('圖樣待確認','Artwork unconfirmed'),'evidence pending'));
+  if(r.method_status==='unconfirmed')bottom.append(node('span',tr('取得條件待核對','Acquisition conditions awaiting verification'),'evidence pending'));
   appendProductSummary(bottom,r);
   if(bottom.childNodes.length)body.append(bottom);
   body.append(node('span',tr('詳情 ↗','Details ↗'),'carddetail'));
@@ -116,7 +117,7 @@ function render(){
  currentList=list;
  const cards=groupBackgroundCards(list,{eligibleRows:filterBackgrounds(data.records,{...filters(),query:''})});
  const pages=Math.max(1,Math.ceil(cards.length/PAGE_SIZE));page=Math.max(1,Math.min(page,pages));
- $('resultCount').textContent=(getLocale()==='zh'?'{cards} 張主卡 · 符合 {matches} / {total} 筆紀錄':tr('主卡與符合紀錄數','{cards} cards · {matches} / {total} matching entries')).replace('{cards}',cards.length).replace('{matches}',list.length).replace('{total}',data.records.length);
+ $('resultCount').replaceChildren(tr('{cards} 張背景卡','{cards} background cards').replace('{cards}',cards.length));if(cards.length<list.length)$('resultCount').append(node('small',tr('部分款式合併顯示','Some variants are grouped on one card'),'result-merged'));
  const grid=$('backgrounds'),had=document.activeElement?.closest?.('#backgrounds [data-bg]'),focusKey=had&&[had.dataset.bg,document.activeElement.classList.contains('cardzoom')?'.cardzoom':'.cardbutton'];grid.replaceChildren();
  for(const r of cards.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE))grid.append(r.activity_id?activityCard(r):backgroundCard(r));
  if(!list.length){const empty=node('div',null,'empty');empty.append(node('p',filterBackgroundAnnouncements(data.additional_announced_events??[],filters()).length?tr('尚無符合的已核對圖樣紀錄；可在活動快訊查看公告。','No matching catalog artwork yet; see Event updates for announcements.'):tr('沒有符合的背景，試試其他搜尋或分類。','No matching backgrounds. Try another search or filter.')));if($('state').value!=='all')empty.append(btn(tr('改看全部收錄','Search all entries'),()=>{$('state').value='all';page=1;render()}));empty.append(btn(tr('重設篩選','Reset filters'),reset));grid.append(empty)}
@@ -305,7 +306,10 @@ function applyUrlState(){
  $('bgSearch').value=p.get('q')||'';if(['location','special'].includes(p.get('type')))$('type').value=p.get('type');
  choose('series',p.get('series'));choose('region',p.get('region'));choose('year',p.get('year'));choose('state',p.get('state'));choose('sortOrder',p.get('sort'));
  page=Math.max(1,parseInt(p.get('page'),10)||1);view=MAP_PAGE?'map':'list';pendingCity=p.get('city');
- const feed=activityFeedVariantState('atlas');if(p.get('events')==='history'){feed.historyOpen=true;feed.feedOpen=true}if(location.hash==='#announcedBackgrounds'||p.get('event'))feed.feedOpen=true;
+ const feed=activityFeedVariantState('atlas');
+ if(p.get('events')==='history'){feed.historyOpen=true;feed.feedOpen=true}
+ if(p.get('events')==='live'){feed.tab='live';feed.feedOpen=true}
+ if(location.hash==='#announcedBackgrounds'||p.get('event'))feed.feedOpen=true;
 }
 let pendingScroll=null;
 try{const nav=performance.getEntriesByType?.('navigation')?.[0];if(nav?.type==='back_forward'){const saved=JSON.parse(sessionStorage.getItem('wj_scroll_atlas')||'null');if(saved&&saved.path===location.pathname)pendingScroll=saved.y}}catch{}
@@ -323,7 +327,7 @@ async function load(){
   track('background_page_view');track.source('atlas');if(target)openDetail(target);
   const params=new URL(location.href).searchParams,eventId=params.get('event')||decodeURIComponent(location.hash.match(/^#event-(.+)$/)?.[1]??'');
   if(eventId&&!target)openActivityEvent($('announcedBackgrounds'),'atlas',eventId);
-  else if((location.hash==='#announcedBackgrounds'||params.get('events')==='history')&&!target)requestAnimationFrame(()=>$('announcedBackgrounds').scrollIntoView({block:'start'}));
+  else if((location.hash==='#announcedBackgrounds'||['history','live'].includes(params.get('events')))&&!target)requestAnimationFrame(()=>$('announcedBackgrounds').scrollIntoView({block:'start'}));
   else if(pendingScroll!=null&&!target){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>window.scrollTo(0,y))}
  }catch{
   $('loadStatus').replaceChildren(node('p',tr('圖鑑暫時無法載入，請稍後重試。','The background collection could not be loaded. Please try again.')),btn(tr('重新載入','Retry'),load));

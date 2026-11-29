@@ -447,6 +447,8 @@ body.landing-page .landing-header .site-nav a[aria-current=page]{background:#ffd
 .hero-accent{color:#ffdf70}
 .hero-sub{max-width:640px;margin:0;color:#e6e4f4;font-size:clamp(15px,2.2vw,19px);line-height:1.6;text-shadow:0 2px 10px #000a}
 .hero-live{display:inline-flex;align-items:center;gap:8px;margin:0;color:#ffdf70;font-weight:800;font-size:15px}
+.hero-live[hidden]{display:none}
+.hero-live:hover{text-decoration-thickness:2px}
 .hero-live i{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px #22c55e40;animation:heroPulse 1.6s ease-in-out infinite}
 @keyframes heroPulse{50%{box-shadow:0 0 0 8px #22c55e10}}
 .hero-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
@@ -609,3 +611,6 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 .hero-banner .hero-ctas{justify-content:center}
 @media(min-width:761px){.hero-banner .hero-btn{min-width:200px}}
 @media(max-width:760px){.hero-banner .hero-frame{max-height:none}}
+
+/* Phone tap targets for the shared event feed: at least 44px (PR #16 rule, carried to the new feed). */
+@media(max-width:700px){.ev-feed-toggle,.ev-tab,.ev-history>summary{min-height:44px}}

@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write
 concurrency:
   # 與每日分享頁同步共用同一組，避免兩個工作同時推送 main。
   group: main-data-writer
@@ -36,8 +37,12 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
-      - name: Request a GitHub Pages build
+      - name: Deploy the updated snapshot
         if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Pages build request failed; the site updates on the next push to main."
+        # Bot pushes don't trigger workflows, so start the checked deploy directly.
+        # The Pages build request stays as a fallback until Pages is switched to GitHub Actions.
+        run: |
+          gh workflow run deploy-pages.yml --ref main || echo "::warning::Could not start the deploy workflow."
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null 2>&1 || echo "::warning::Pages build request failed; the site updates on the next push to main."
