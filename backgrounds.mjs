@@ -82,6 +82,7 @@ function backgroundCard(r,{variant=false,matched=false}={}){
   body.append(node('span',date,'carddate'));
   const bottom=node('span',null,'cardmeta');
   if(r.artwork_status==='pending')bottom.append(node('span',tr('圖樣待確認','Artwork unconfirmed'),'evidence pending'));
+  if(r.method_status==='unconfirmed')bottom.append(node('span',tr('取得條件待核對','Acquisition conditions awaiting verification'),'evidence pending'));
   appendProductSummary(bottom,r);
   if(bottom.childNodes.length)body.append(bottom);
   body.append(node('span',tr('詳情 ↗','Details ↗'),'carddetail'));
@@ -116,7 +117,7 @@ function render(){
  currentList=list;
  const cards=groupBackgroundCards(list,{eligibleRows:filterBackgrounds(data.records,{...filters(),query:''})});
  const pages=Math.max(1,Math.ceil(cards.length/PAGE_SIZE));page=Math.max(1,Math.min(page,pages));
- $('resultCount').textContent=(getLocale()==='zh'?'{cards} 張主卡 · 符合 {matches} / {total} 筆紀錄':tr('主卡與符合紀錄數','{cards} cards · {matches} / {total} matching entries')).replace('{cards}',cards.length).replace('{matches}',list.length).replace('{total}',data.records.length);
+ $('resultCount').replaceChildren(tr('{cards} 張背景卡','{cards} background cards').replace('{cards}',cards.length));if(cards.length<list.length)$('resultCount').append(node('small',tr('部分款式合併顯示','Some variants are grouped on one card'),'result-merged'));
  const grid=$('backgrounds'),had=document.activeElement?.closest?.('#backgrounds [data-bg]'),focusKey=had&&[had.dataset.bg,document.activeElement.classList.contains('cardzoom')?'.cardzoom':'.cardbutton'];grid.replaceChildren();
  for(const r of cards.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE))grid.append(r.activity_id?activityCard(r):backgroundCard(r));
  if(!list.length){const empty=node('div',null,'empty');empty.append(node('p',filterBackgroundAnnouncements(data.additional_announced_events??[],filters()).length?tr('尚無符合的已核對圖樣紀錄；可在活動快訊查看公告。','No matching catalog artwork yet; see Event updates for announcements.'):tr('沒有符合的背景，試試其他搜尋或分類。','No matching backgrounds. Try another search or filter.')));if($('state').value!=='all')empty.append(btn(tr('改看全部收錄','Search all entries'),()=>{$('state').value='all';page=1;render()}));empty.append(btn(tr('重設篩選','Reset filters'),reset));grid.append(empty)}
@@ -164,7 +165,23 @@ function renderDetailPokemon(r){
   const items=node('div',null,'pokemon');for(const p of section.pokemon)items.append(pokemonItem(p));box.append(items);host.append(box);
  }
 }
-function renderDetail(r){renderReferences(r);$('detailTitle').textContent=title(r);$('detailEnglish').textContent=getLocale()!=='zh'?(r.name_zh||''):r.name_en;$('detailImage').replaceChildren(picture(r,referenceArtwork(r,referenceData)));$('detailInfo').replaceChildren();addInfo(badgeText(backgroundState(r),r));addInfo(regionLabel(r));if(r.start_date)addInfo(tr('活動日期：','Event dates: ')+r.start_date+(r.end_date?' – '+r.end_date:''));else addInfo(tr('來源原始日期（尚待核對）：','Source dates (unverified): ')+(r.dates_source||tr('待確認','To be confirmed')));addInfo(getLocale()!=='zh'?r.date_note_en:r.date_note_zh);addInfo(getLocale()!=='zh'?r.artwork_note_en:r.artwork_note_zh,'subtle');addInfo(getLocale()!=='zh'?r.method_en:r.method_zh);addInfo(getLocale()!=='zh'?r.return_note_en:r.return_note_zh,'notice');if(!r.method_zh&&!r.method_en)addInfo(tr('取得方式仍在核對中，請以原活動公告為準。','The acquisition method is still being checked. Refer to the original event announcement.'));if(backgroundState(r)==='pending')addInfo(tr('此項資料尚未完成核對，不作為已發放或目前可取得的證明。','This entry awaits verification and is not proof of release or current availability.'),'notice');if(backgroundState(r)==='upcoming')addInfo(tr('活動尚未開始，請以官方最新公告為準。','This event is upcoming. Check the latest official announcement.'),'notice');$('detailPokemon').replaceChildren();$('detailEvolutions').replaceChildren();renderDetailPokemon(r);renderAdditionalPokemon(r);const pendingMethods=[r.pokemon,r.evolved_pokemon,r.upcoming_pokemon,r.unconfirmed_pokemon].some(rows=>rows?.some(p=>p.method_status==='unconfirmed'));const notice=$('pokemonMethodNotice');notice.hidden=!pendingMethods;notice.textContent=tr('部分款式的取得條件仍待核對，可點選名稱查看個別說明。','Some acquisition conditions are still being checked. Select a Pokémon to see its details.');for(const p of detailPokemonRows(r,{evolved:true}))$('detailEvolutions').append(pokemonItem(p));$('evolutionSection').hidden=!r.evolved_pokemon?.length;$('pokemonCount').textContent=tr('{a} 款原始遭遇 · {b} 款進化／合體','{a} encounter/source variants; {b} evolution or fusion variants.').replace('{a}',r.pokemon?.length||0).replace('{b}',r.evolved_pokemon?.length||0);if(!r.pokemon?.length)$('detailPokemon').append(node('p',tr('適用寶可夢待確認。','Eligible Pokémon to be confirmed.'),'subtle'));$('detailProducts').replaceChildren();appendProductSummary($('detailProducts'),r,{detail:true});const related=stockState==='ready'?relatedProducts(r,products):[];for(const p of related){const a=node('a',null,'related');a.href='shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale()+'&from=bg';a.addEventListener('click',()=>track('background_product_click',r.background_id));a.append(node('strong',productName(p)),node('span',(p.price==null?tr('私訊詢價','Ask for price'):'NT$ '+p.price.toLocaleString('zh-TW'))+' · '+stockLabel(p,getLocale()).text));$('detailProducts').append(a)}if(!related.length&&stockState==='ready')$('detailProducts').append(node('p',stockState==='ready'?tr('目前商品目錄尚無對應商品，可返回目錄查看其他收藏。','There are no linked products in the current catalog. Browse the collection for other items.'):tr('相關商品資料暫時無法確認。','Related product information is currently unavailable.'),'subtle'));renderDetailSources(r)}
+function renderDetail(r){renderReferences(r);$('detailTitle').textContent=title(r);$('detailEnglish').textContent=getLocale()!=='zh'?(r.name_zh||''):r.name_en;$('detailImage').replaceChildren(picture(r,referenceArtwork(r,referenceData)));$('detailInfo').replaceChildren();addInfo(badgeText(backgroundState(r),r));addInfo(regionLabel(r));if(r.start_date)addInfo(tr('活動日期：','Event dates: ')+r.start_date+(r.end_date?' – '+r.end_date:''));else addInfo(tr('來源原始日期（尚待核對）：','Source dates (unverified): ')+(r.dates_source||tr('待確認','To be confirmed')));addInfo(getLocale()!=='zh'?r.date_note_en:r.date_note_zh);addInfo(getLocale()!=='zh'?r.artwork_note_en:r.artwork_note_zh,'subtle');addInfo(getLocale()!=='zh'?r.method_en:r.method_zh);addInfo(getLocale()!=='zh'?r.return_note_en:r.return_note_zh,'notice');if(!r.method_zh&&!r.method_en)addInfo(tr('取得方式仍在核對中，請以原活動公告為準。','The acquisition method is still being checked. Refer to the original event announcement.'));if(backgroundState(r)==='pending')addInfo(tr('此項資料尚未完成核對，不作為已發放或目前可取得的證明。','This entry awaits verification and is not proof of release or current availability.'),'notice');if(backgroundState(r)==='upcoming')addInfo(tr('活動尚未開始，請以官方最新公告為準。','This event is upcoming. Check the latest official announcement.'),'notice');$('detailPokemon').replaceChildren();$('detailEvolutions').replaceChildren();renderDetailPokemon(r);renderAdditionalPokemon(r);const pendingMethods=[r.pokemon,r.evolved_pokemon,r.upcoming_pokemon,r.unconfirmed_pokemon].some(rows=>rows?.some(p=>p.method_status==='unconfirmed'));const notice=$('pokemonMethodNotice');notice.hidden=!pendingMethods;notice.textContent=tr('部分款式的取得條件仍待核對，可點選名稱查看個別說明。','Some acquisition conditions are still being checked. Select a Pokémon to see its details.');for(const p of detailPokemonRows(r,{evolved:true}))$('detailEvolutions').append(pokemonItem(p));$('evolutionSection').hidden=!r.evolved_pokemon?.length;$('pokemonCount').textContent=tr('{a} 款原始遭遇 · {b} 款進化／合體','{a} encounter/source variants; {b} evolution or fusion variants.').replace('{a}',r.pokemon?.length||0).replace('{b}',r.evolved_pokemon?.length||0);if(!r.pokemon?.length)$('detailPokemon').append(node('p',tr('適用寶可夢待確認。','Eligible Pokémon to be confirmed.'),'subtle'));$('detailProducts').replaceChildren();appendProductSummary($('detailProducts'),r,{detail:true});const related=stockState==='ready'?relatedProducts(r,products):[];for(const p of related){const a=node('a',null,'related');a.href='shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale()+'&from=bg';a.addEventListener('click',()=>track('background_product_click',r.background_id));a.append(node('strong',productName(p)),node('span',(p.price==null?tr('私訊詢價','Ask for price'):'NT$ '+p.price.toLocaleString('zh-TW'))+' · '+stockLabel(p,getLocale()).text));$('detailProducts').append(a)}if(!related.length&&stockState==='ready')$('detailProducts').append(node('p',stockState==='ready'?tr('目前商品目錄尚無對應商品，可返回目錄查看其他收藏。','There are no linked products in the current catalog. Browse the collection for other items.'):tr('相關商品資料暫時無法確認。','Related product information is currently unavailable.'),'subtle'));renderDetailSources(r);compactDetail(r)}
+// Long sections in the background detail window fold to a short preview with a "show all" toggle.
+// Opened sections stay open while the same background is shown (stock refresh re-renders it every minute).
+const detailExpanded=new Set();
+function compactDetail(r){
+ if(!$('backgroundDialog').open)return;
+ const parts=[['detailPokemon',260,tr('寶可夢','Pokémon')],['detailEvolutions',150,tr('進化款','evolutions')],['detailProducts',330,tr('商品','products')],['detailSources',130,tr('資料來源','sources')]];
+ for(const [id,max,label] of parts){
+  const el=$(id);if(!el)continue;el.nextElementSibling?.classList?.contains('detail-more')&&el.nextElementSibling.remove();
+  el.classList.remove('is-folded');el.style.removeProperty('--fold');
+  if(el.scrollHeight<=max+80)continue;
+  const key=r.background_id+':'+id,b=node('button',null,'detail-more');b.type='button';
+  const apply=()=>{const open=detailExpanded.has(key);el.classList.toggle('is-folded',!open);el.style.setProperty('--fold',max+'px');b.textContent=open?tr('收起 ▴','Show less ▴'):tr(`顯示全部${label} ▾`,`Show all ${label} ▾`);b.setAttribute('aria-expanded',String(open))};
+  b.onclick=()=>{detailExpanded.has(key)?detailExpanded.delete(key):detailExpanded.add(key);apply();if(!detailExpanded.has(key))el.scrollIntoView({block:'nearest'})};
+  el.after(b);apply();
+ }
+}
 function renderDetailSources(r){$('detailSources').replaceChildren();for(const url of [...new Set([...(r.official_sources??[]),...(r.catalog_sources??[]),r.artwork_preview_source,...(r.artwork_variants??[]).map(v=>v.source_url),r.source,(referenceData?.entries??[]).some(x=>x.background_id===r.background_id)?referenceData.source:null].filter(Boolean))]){const href=safeSource(url);if(!href)continue;const a=node('a',url.includes('pokemongo.com')?tr('Pokémon GO 官方公告 ↗','Official Pokémon GO announcement ↗'):url.includes('serebii.net')?'Serebii ↗':new URL(url).hostname+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';$('detailSources').append(a)}}
 function loadReferenceDetails(){
  if(!referenceRequest)referenceRequest=fetch('data/background-reference-facts.json?v=20261106-form-labels',{signal:AbortSignal.timeout(10000)})
@@ -179,7 +196,7 @@ function loadReferenceDetails(){
    }
   }).catch(()=>{referenceRequest=null});
 }
-function openDetail(r){active=r;$('backgroundLinkStatus').textContent='';$('backgroundLinkText').hidden=true;renderDetail(r);$('backgroundDialog').showModal();loadReferenceDetails();track('background_view',r.background_id);const url=new URL(location.href);url.searchParams.set('background',r.background_id);history.replaceState(null,'',url)}
+function openDetail(r){active=r;$('backgroundLinkStatus').textContent='';$('backgroundLinkText').hidden=true;renderDetail(r);$('backgroundDialog').showModal();compactDetail(r);loadReferenceDetails();track('background_view',r.background_id);const url=new URL(location.href);url.searchParams.set('background',r.background_id);history.replaceState(null,'',url)}
 $('copyBackgroundLink').onclick=async()=>{
  const row=active;
  if(!row)return;
@@ -289,7 +306,10 @@ function applyUrlState(){
  $('bgSearch').value=p.get('q')||'';if(['location','special'].includes(p.get('type')))$('type').value=p.get('type');
  choose('series',p.get('series'));choose('region',p.get('region'));choose('year',p.get('year'));choose('state',p.get('state'));choose('sortOrder',p.get('sort'));
  page=Math.max(1,parseInt(p.get('page'),10)||1);view=MAP_PAGE?'map':'list';pendingCity=p.get('city');
- const feed=activityFeedVariantState('atlas');if(p.get('events')==='history'){feed.historyOpen=true;feed.feedOpen=true}if(location.hash==='#announcedBackgrounds'||p.get('event'))feed.feedOpen=true;
+ const feed=activityFeedVariantState('atlas');
+ if(p.get('events')==='history'){feed.historyOpen=true;feed.feedOpen=true}
+ if(p.get('events')==='live'){feed.tab='live';feed.feedOpen=true}
+ if(location.hash==='#announcedBackgrounds'||p.get('event'))feed.feedOpen=true;
 }
 let pendingScroll=null;
 try{const nav=performance.getEntriesByType?.('navigation')?.[0];if(nav?.type==='back_forward'){const saved=JSON.parse(sessionStorage.getItem('wj_scroll_atlas')||'null');if(saved&&saved.path===location.pathname)pendingScroll=saved.y}}catch{}
@@ -307,7 +327,7 @@ async function load(){
   track('background_page_view');track.source('atlas');if(target)openDetail(target);
   const params=new URL(location.href).searchParams,eventId=params.get('event')||decodeURIComponent(location.hash.match(/^#event-(.+)$/)?.[1]??'');
   if(eventId&&!target)openActivityEvent($('announcedBackgrounds'),'atlas',eventId);
-  else if((location.hash==='#announcedBackgrounds'||params.get('events')==='history')&&!target)requestAnimationFrame(()=>$('announcedBackgrounds').scrollIntoView({block:'start'}));
+  else if((location.hash==='#announcedBackgrounds'||['history','live'].includes(params.get('events')))&&!target)requestAnimationFrame(()=>$('announcedBackgrounds').scrollIntoView({block:'start'}));
   else if(pendingScroll!=null&&!target){const y=pendingScroll;pendingScroll=null;requestAnimationFrame(()=>window.scrollTo(0,y))}
  }catch{
   $('loadStatus').replaceChildren(node('p',tr('圖鑑暫時無法載入，請稍後重試。','The background collection could not be loaded. Please try again.')),btn(tr('重新載入','Retry'),load));

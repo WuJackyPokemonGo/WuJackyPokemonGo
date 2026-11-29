@@ -232,3 +232,55 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 第05項尚未全部結案：仍須延續其餘年份／條目的日期、物種及取得方式核對，不能將本輪修正或既有名稱對上視為全欄位完成。第06～09項及站長已接受結案的歷史例外不重啟。
 
 正式站驗收通過：公開JSON與分享頁均HTTP 200，逐位元組等於上述測試／發布檔案（資料blob `449b22748c5277d5af24a384a58f1a1baf7bb393`；分享頁blob `8e7b70a0ae4509c95cf017de8e4816c4268c8ea4`）。現有詳情頁原生顯示date_note及method雙語欄位，本輪未更動前端程式。
+
+## 2026-11-28 2025合眾黑／白背景：調查資格與補償證據
+
+已讀最新圖鑑、歷年審核／收尾紀錄、PROGRESS及正式站。GitHub與正式站起始圖鑑均為blob `6c2175316d44539a3463dc2a1e88a0623dc3beed`，285筆，背景頁HTTP 200。本日皮可西活動資訊已由例行更新處理，本輪保留，不重建活動，也不重開第07～09項。
+
+| 逐項核對 | 證據與處理 |
+| --- | --- |
+| 合眾之路團戰日期與配色 | 直接讀取[官方原始公告](https://pokemongo.com/news/road-to-unova-event)：2025/2/24 10:00–3/1 10:00；三劍士、靈獸土地雲及蓋諾賽克特可有兩色，靈獸龍捲雲／萊希拉姆為黑版，靈獸雷電雲／捷克羅姆為白版。站內名單相符，未更動。這是當期規則，不能用來證明所有後續同圖樣款式。 |
+| 一般限時調查排除 | 同一官方公告明說限時調查寶可夢獎勵不附特殊背景。BG-0227／0228原說明未明列此排除，本輪補上中英文。不可因調查發相同物種便判定也有背景。 |
+| 補償資格、保證與期限 | 實際下載並檢視[玩家保存的遊戲內官方公告截圖](https://i.redd.it/1ko6cltqx9ve1.jpeg)，[原帖](https://www.reddit.com/r/TheSilphRoad/comments/1k0xipt/pokemon_go_tour_special_background_compensation/)。公告指3/2當地23:59後萊希拉姆、捷克羅姆、酋雷姆團戰的背景問題；受影響玩家獲保證附特殊背景的補償調查，數量依受影響期間原應取得背景的遭遇數向上取整，非每打一場補一隻；期限2025/12/31。此為玩家保存的官方公告畫面，不把原帖留言當官方政策。 |
+| 實際調查發放與日期界線 | 另檢視[酋雷姆調查領獎頁原圖](https://i.redd.it/skixrvzlu9ve1.jpeg)，可辨識Encounter: 1 Kyurem／Encounter: 2 Kyurem與剩258天13小時；[原帖](https://www.reddit.com/r/TheSilphRoad/comments/1k0x49r/random_kyurem_encounter_research/)可讀作者已領三隻及參與者背景回報。它只直接證明任務發放，畫面沒顯示個體配色。[4/17同期報導](https://pokemongohub.net/post/news/pokemon-go-tour-special-background-compensation/)交叉支持；圖鑑保守記「2025年4月起」，未將4/17報導日硬當所有帳號開放日。 |
+| 不採用的推論 | GO Hub明說其黑／白及合體配色表是推測，未採作逐款保證；中文轉述把補償數寫成團戰總次數，也不採。未新增直接捕獲合體酋雷姆，未保證冰封世界招式，不將補償期限改成團戰活動持續至年底。X原帖無可讀正文，未稱已直接核實其文字。 |
+
+僅修改BG-0227／0228的雙語取得說明、補償日期註記、證據來源及限制、查核日期；物種、原首發日期及其餘283筆紀錄不變，285筆ID唯一，所有頂層中繼資料與活動預告相同。npm ci、385/385測試、npm run build及git diff --check通過；建置僅改兩筆分享頁。資料提交 `9f0227131196aac879ee845cd9e6a184394871b1`，blob `de1cc6d8a88de9c02cc0b83c5ab11fe310e8d26c`；兩頁提交 `addfaffb784950210a80fbea850b2357229efc30`、`8f795a78b2c2f5538de6070f7dcaf7ba6c1313c8`。
+
+第05項仍未完成全部歷年日期、物種及取得管道核對，維持未結案；既有名稱／圖檔對上與原表候選有判定，不視為全欄位驗證。
+
+正式站驗收通過：公開JSON及BG-0227／0228分享頁均HTTP 200，逐位元組與測試／發布產物一致。資料blob `de1cc6d8a88de9c02cc0b83c5ab11fe310e8d26c`；分享頁blob分別 `a69c5f1de96ec99f2535b5e2bd8585464d0e6bb0`、`c767268b246a6244f86c25a155a6e72a43874b0b`。
+
+## 2026-11-29 十二筆歷年欄位覆核與十筆修正
+
+先讀GitHub最新圖鑑、歷年審核／收尾紀錄與PROGRESS，再讀正式站。起始GitHub及正式站圖鑑同為blob `de1cc6d8a88de9c02cc0b83c5ab11fe310e8d26c`，285筆，背景頁HTTP 200。沒有重做第07～09項、站長接受的檀香山／好啦魷例外，或每日新活動更新。
+
+### 2024年四筆
+
+| ID | 日期、物種與途徑核對 | 判定及限制 |
+| --- | --- | --- |
+| BG-0013 仙台 | 5/30–6/2；八款直接遭遇、兩款合體。[Serebii逐場背景表](https://www.serebii.net/pokemongo/reallifeevents/pokemongofest2024sendai.shtml)與[Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2024-sendai)名單相符：索爾迦雷歐、露奈雅拉、虛吾伊德、電束木、紙御劍、惡食大王、奈克洛茲瑪、壘磊石。 | 未改資料。兩份名錄與任務段支持既有名單，不稱逐隻實拍驗證；[官方合體公告](https://pokemongo.com/news/gofest-fusion-2024)直接確認持票城市調查與合體能源，未把全球星期日索爾迦雷歐／露奈雅拉段落誤當本地背景保證。 |
+| BG-0015 紐約 | 7/5–7；八款直接遭遇、兩款合體。[Serebii逐場表](https://www.serebii.net/pokemongo/reallifeevents/pokemongofest2024newyorkcity.shtml)與[Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2024-new-york)名單相符：前城電束木／壘磊石改為爆肌蚊／砰頭小丑。 | 未改資料。Dittobase活動段末日寫7/8，不採；[官方2024/3/7宣傳影片說明](https://www.youtube.com/watch?v=5CqhmCa0zPE)的搜尋保存文字明列紐約7/5–7、仙台5/30–6/2，本輪影片直接開啟被限流，不稱已觀看。兩城合體繼承規則沿用11/25已讀官方證據。 |
+| BG-0020 雅加達 | 9/21–22，三款直接＋八進化；[官方總公告](https://pokemongo.com/news/september-jakarta-incheon)確認日期。[Serebii任務／背景表](https://www.serebii.net/pokemongo/reallifeevents/citysafari-jakarta.shtml)與[Leek Duck同期頁](https://leekduck.com/events/pokemon-go-city-safari-jakarta-2024/)支持七任務加完成獎勵＝八次伊布，第二日加購可再八次，特殊調查僅一次；現場超級團戰限有效票券時段。 | 補雙語次數及加購界線。Leek Duck同頁另出現集章段落，與所列舊式任務並存；本輪只採明確列出的限時調查及任務表，不將該集章段當2024實際發放證據。Serebii開場任務誤寫墨西哥城也不採。 |
+| BG-0021 仁川 | 9/27–29，皮卡丘／坐騎小羊＋坐騎山羊進化；官方總公告直接確認年份、日期及松島中央公園。[同期任務頁](https://leekduck.com/events/pokemon-go-safari-zone-icheon-south-korea-2024/)確認田野與特殊調查的背景機會及城市加購不重發特殊調查。 | 補官方日期來源、year_verified與證據界線。舊官方玩法連結404；背景機率仍以同期任務紀錄層級呈現，不升為官方逐款必得。 |
+
+以上僅完成所列欄位及來源範圍覆核；未宣稱2024年所有分款／遠距條件均有原始捕獲畫面。
+
+### 2025年八筆
+
+| ID | 新核對結果與修正 | 證據 |
+| --- | --- | --- |
+| BG-0265、BG-0271、BG-0272、BG-0274、BG-0275 五巨人 | 原6/23–29範圍保留，但補分段：主活動／傳說中的巨人調查至6/27 20:00；GO Pass可升級至6/29 18:00、已解鎖獎勵領取至23:59。隨機背景獎勵僅雷吉洛克、雷吉艾斯、雷吉斯奇魯、雷吉艾勒奇、雷吉鐸拉戈。 | 直接讀[主活動官方公告](https://pokemongo.com/news/2025-ancients-recovered)及[GO Pass官方公告](https://pokemongo.com/news/go-pass-ancients-recovered-2025)。官方列六種調查、分日團戰及五種通行證池；[Leek Duck任務表](https://leekduck.com/events/ancients-recovered/)補選擇獎勵與最多六輪，該背景保證仍為任務紀錄證據，不混為所有任務遭遇必得。 |
+| BG-0273 雷吉奇卡斯 | 原誤套6/29末日，改6/27。6/23起可經調查選擇，團戰6/26–27；不在GO Pass池，不能套用其餘五款的6/29領取窗口。原名錄日期文字保留dates_source以追查差異，前台結束日與日期註解修正。 | 上列兩篇官方公告，加[同期逐階調查紀錄](https://pokemongo.fandom.com/wiki/Ancients_Recovered)的6/27 20:00期限；[Bulbapedia背景表](https://bulbapedia.bulbagarden.net/wiki/Background_(GO))也將無通行證款與有通行證款分段。Serebii總表六款一律至6/29，未據此覆蓋原始規則。 |
+| BG-0234 九週年索財靈 | 維持7/1–6及一款裝扮。補漏列的錢幣袋途徑、黃金誘餌不吸引九週年裝扮、限時調查7/6 20:00領取截止。 | [官方公告](https://pokemongo.com/news/pokemongo-9th-anniversary)明確確認裝扮帶背景、田野／免費及付費限時調查及黃金誘餌排除；錢幣袋由[同期Leek Duck紀錄](https://leekduck.com/events/pokemon-go-9th-anniversary-party/)與上列Bulbapedia互核，沒有將來源層級混寫成官方明列。 |
+| BG-0237 禮賓部可達鴨 | 維持9/9–14與野外機率；補三種指定附背景獎勵：贏一場團戰田野、Pool Party免費限時調查的整頁最終獎勵、PokemonConcierge序號Bonus調查；兩項限時調查至9/14 20:00。未將所有田野／任務可達鴨寫成必得。 | [原官方公告](https://pokemongo.com/news/pokemon-concierge-2025)只明寫野外背景機率；指定調查來自[Leek Duck逐項任務](https://leekduck.com/events/pokemon-concierge-celebration/)、[序號調查頁](https://leekduck.com/events/pokemon-concierge-bonus-timed-research/)及Bulbapedia背景表。本輪未取得三條路線各自可辨認領取過程的原始影片／截圖，已在前台說明社群紀錄層級，不冒稱官方保證或原圖已驗證。 |
+
+### 發布與核對範圍
+
+本輪讀核12筆，修改10筆（另兩筆記錄相符結果）。285筆ID唯一；所有寶可夢名單、商品關聯、活動預告、頂層統計與中繼資料均保持原值。六巨人的年份由直接原公告確認後標year_verified。npm ci、399/399測試、npm run build、git diff --check通過。建置只同步四筆分享頁，沒有改商品、價格、庫存或程式。
+
+資料提交 `66e49ec18d90c4bce8d9ca4be03ec8b02e276e26`，blob `deb4b47b44fe70c5b89c19ae59733c43405ca3b7`。分享頁提交：BG-0020 `ebd79109b6d80cc4b39aec16085b71d023d2cd37`；BG-0234 `7e66c1c2d5ec0cc5732a61f86409c3d4de932ea3`；BG-0237 `f077b8e3de0823da0d92bcf4e823044188b3e04e`；BG-0273 `598eb255be38c1ddf792fefba87b4840a7aa76c2`。
+
+第05項仍未整體完成。下一批優先核對2025 Enigma各來源、三季背景各期寶可夢與期限，再接2025場館／城市與2026各批資料；逐筆表原126筆無訊號不等於全部欄位完成，既有保留例外及第07～09項不重啟。不得只因本批沒有新待查候選而將全部標完成。
+
+正式站驗收通過：公開JSON及四筆分享頁均HTTP 200，逐位元組與測試／發布產物一致。資料blob `deb4b47b44fe70c5b89c19ae59733c43405ca3b7`；分享頁blob依BG-0020／0234／0237／0273順序為 `22908d3f43869f8c3c69be5764676dca0aee53a0`、`94ac5fb76e1dcaecba10f2b122b8bb09795f2c15`、`f9840e353ee1a4cdee862856e67b2ef670519a7e`、`f2141d6b62b2e7bba718b7acdecdb8a2621d9ad4`。

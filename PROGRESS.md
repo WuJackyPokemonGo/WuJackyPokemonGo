@@ -1,3 +1,67 @@
+## 每日備份失敗警報（2026-11-28，SQL 已套用、已合併 main）
+
+- 背景：11/21～11/27 每日備份連續失敗，但 Discord 未設定，沒有人收到通知。
+- 新增 supabase/production/backup-health.sql：public.backup_health()（security definer、唯讀），只回傳 enabled、today、last_success_day、latest_day、latest_state、latest_error，不含路徑、檔案大小或備份內容；授權 anon／authenticated 執行。使用者同意後已套用（migration backup_health），anon 可執行、實際回傳 last_success_day=null、latest_state=pending。安全顧問對此函式提出「anon 可執行 SECURITY DEFINER」警告，屬刻意公開（僅摘要欄位），與既有 track_* 函式同類。
+- scripts/supabase-health.mjs 新增 classifyBackup／probeBackup：最後成功早於昨天（台北日期）→ failing；未啟用 → ok；函式不存在、HTTP 錯誤或 Supabase 異常 → unknown（不警報，避免與 Supabase 警報重複）。
+- supabase-health.yml 改為共用 alert 函式，分別管理 supabase-health 與 backup-health 兩種 issue（開立、每 6 小時最多補一則、恢復自動關閉）。
+- 下單頁檢查：Supabase 讀不到時 checkout.mjs 已關閉下單並顯示「請先透過官方 LINE 洽購」，不需修改。
+- 驗證：npm test 399/399（新增 3 項，含 PGlite 實際執行 SQL：anon 可呼叫、欄位僅 6 個、不外洩 document）；本機實測 Supabase 402 時備份檢查略過；以假 gh 模擬三種情境（持續異常補留言、備份失敗開 issue、備份恢復關 issue）皆符合預期；YAML 與 bash -n 通過。
+- 注意：套用 SQL 並合併後，若當時仍無成功備份，會立即開 backup-health issue，直到新版增量備份成功一次為止。
+
+## 自動化與排程總表建立（2026-11-28）
+
+- 新增 docs/AUTOMATIONS.md：彙整 ChatGPT（2 個）、Grok 主管（2 個）、Grok 客服幫手（Worker＋擬回覆流程）、GitHub Actions（4 個）、Supabase（維護、備份、Discord）共 13 項，含負責者、時間、讀寫範圍與去留決定。結論：無刪除項目。
+- Grok 主管已改：比價在 Supabase 失敗時改讀 catalog-snapshot.json，部分失敗須明確回報；巡檢遇到開著的 supabase-health issue 不重複回報 Supabase 問題。比價腳本本身未改（決定不改）。
+- 待確認：Cloudflare Worker 的實際合併／冷卻規則（20 秒合併 vs 10 分鐘冷卻說法不一）。
+
+## 商品備份加入 checked_at（最後確認時間），修正 6 小時新鮮度誤判（2026-11-28）
+
+- 問題：catalog-snapshot.json 的 generated_at 只在商品變動時更新；商品沒動時即使每 30 分鐘都確認過仍顯示舊時間，LINE 客服小幫手「備份超過 6 小時不自動回」規則會一律轉人工。
+- 修改：新增 checked_at＝最後一次與 Supabase 確認一致的時間（scripts/catalog-snapshot-core.mjs）。商品變動時兩者同步更新；未變動時 checked_at 至少每 3 小時才更新一次，避免每 30 分鐘提交。Supabase 讀不到時兩者都不變，因此會自然變舊。網站備份提示改顯示 checked_at（無則用 generated_at）。
+- 初值：11/28 19:25（台北）以 SQL 直接核對 products、inventory_balances、inventory_movements、product_images、product_categories 最後異動皆早於 generated_at（11/27 15:04），故 checked_at 設為 2026-11-28T11:25:20Z。
+- Grok 已回報完成改讀備份流程（Supabase 失敗→備份；超過 6 小時或無時間→草稿待處理；兩邊都失敗→轉人工），需改用 checked_at 判斷新鮮度。
+- 健康警報驗收：手動觸發後已自動開 issue #36；商品備份排程手動執行成功（Supabase 被擋，保留未提交）。
+- 驗證：npm test 396/396（新增 2 項）、npm run build、admin.html 與 cloud-admin.html 一致。
+
+## Supabase 健康警報與流量查證（2026-11-28，分支待合併）
+
+- 流量查證（edge_logs content_length，11/27 台北 00:00–24:00）：Storage 快取命中約 307 MB／日來自 store-maintenance（Deno）備份，客人看圖約 4.4 MB／日；證實每日備份是快取流量超標主因（已由增量備份修正並部署）。
+- Discord 從未設定：vault 無 wj_discord_webhook、jobs 設定未啟用，近 7 天 6 則系統通知（含 11/21 起備份失敗）均未送達。
+- 每日分享頁同步 11/28 18:03 失敗：list-public-thumbnails 讀 storefront_catalog 被 402 擋下即停止，未寫入任何資料；額度恢復後應自行恢復，不需修改。
+- 新增 scripts/supabase-health.mjs（讀 1 筆商品；402 或 exceed_*_quota → quota，其他失敗 → down，失敗重試一次）與 .github/workflows/supabase-health.yml（每小時 27 分）：異常時開 GitHub issue（標籤 supabase-health，@ 擁有者），未恢復時每 6 小時最多補一則留言，恢復後自動留言並關閉。
+- 驗證：npm test 394/394（新增 4 項 health 測試）；本機實測目前回 quota（402 exceed_cached_egress_quota）；workflow YAML 解析與 issue 步驟 bash -n 通過。GitHub 上實際開／關 issue 尚待合併後驗收。
+- 限制：未接 Supabase 帳單用量 API（需 Supabase 存取權杖），因此只能在「被擋或失敗」時警報，不能在用到一半時預警。
+
+## 商品資料備份：改為每 30 分鐘更新，供網站與 LINE 客服小幫手備援（2026-11-28，分支待合併）
+
+- 現況核對：data/catalog-snapshot.json 已存在且已上線（222 件，generated_at 2026-11-27T07:04:59Z），storefront-service 在 Supabase 失敗（含 402）時已會改讀它。查正式 DB：products／inventory_balances 在該時間後 0 筆變動，目前備份內容即為最新。
+- 新增 .github/workflows/catalog-snapshot.yml：每小時 13、43 分只跑 scripts/snapshot-catalog.mjs；有變動才提交 main 並請求 Pages 重建；Supabase 讀不到時保留上一份。與 product-shares-sync 共用 concurrency group main-data-writer，避免同時推送 main。預估 Supabase 非快取流量約 0.3 GB／月。
+- LINE 客服小幫手（Grok）：建議 Supabase 失敗時改讀 https://wujackypokemongo.github.io/WuJackyPokemonGo/data/catalog-snapshot.json（欄位與 storefront_catalog 相同，外層為 {generated_at, products}），指令由使用者轉交 Grok 修改。
+- 驗證：npm test 390/390；本機執行 snapshot 腳本，Supabase 回 402 時兩份備份皆保留不變；workflow YAML 解析通過。排程需合併 main 後才會生效，GitHub 上實際執行仍待驗收。
+
+## Supabase 快取流量超標：每日備份改為增量（2026-11-28，Edge Function 已部署，分支未合併）
+
+**狀態：使用者授權「照你的想法嘗試」後，store-maintenance 已部署為 version 2（verify_jwt 維持 false），部署後取回原始碼與分支內容一致；分支 claude/sharp-planck-l67f0i 未合併 main。未改資料庫、排程與 app_settings。**
+
+- 事故：台灣 11/28 約 07:00 起正式專案 wlrwlqchlxehlvkyesnj 回 402 `exceed_cached_egress_quota`（免費版快取流量 5 GB／月），storefront_catalog 大量被擋，客人與 LINE 客服小幫手讀不到目錄。資料庫 45 MB、Storage 564 MB 未超標。
+- 主因（推定，帳單未直接確認）：store-maintenance 每日備份每次都整批下載 product-images＋storefront-thumbnails 約 313 MB，雜湊檔已存在時又再下載一次比對，估每月 9～18 GB。客人看縮圖約 1.2 GB／月；客服小幫手查目錄屬非快取流量，量很小。
+- 另發現：11/21 起每日備份全部失敗（REFERENCED_IMAGE_MISSING），因 4 筆 product_images 指向網站內建 assets/products/*，不在 Storage。
+- 修改：worker 讀寫 app-backups/index/objects.json（大小＋updated_at＋sha256），未變更且備份副本仍在的檔案直接沿用、不下載；先列出 media/ 判斷副本是否存在，不再為比對而下載；每次最多下載 25 個新／變更檔。assets/ 路徑視為網站內建圖片，不列入 Storage 備份檢查（data-io 還原同步略過）。
+- 預估：部署後第一次仍會完整下載一次以建立索引，之後每日只下載新增／變更圖片。
+- 補：同一工作在中途存檔前已複製的檔案也寫入索引，避免隔天再下載。
+- 驗證：npm ci、npm test 390/390（新增 5 項：沿用不下載、只下載新增／變更並偵測副本遺失、不為比對重新下載、assets/ 不致失敗而真正缺圖仍失敗）、npm run build、git diff --check 通過。
+- 待辦：合併 main（repo 與正式 Edge Function 目前只在分支一致）；額度恢復後實際觀察一次排程（索引建立、manifest 完成）；第 2～4 步（縮圖改由 GitHub Pages、catalog.json 快照供網站與客服小幫手備援、流量警報）尚未開始。
+
+## 背景圖鑑每日查核（2026-11-28）
+
+讀取最新main ce5e95c、PROGRESS及實際共用資料來源；正式站backgrounds.json與activity-feed.json均與main一致。官方最新新聞仍為超極巨千面避役，ANA、Champions、Duolingo、熱帶樂園等背景相關規則未見需變更的差異。PokéXperience仍282/282，最新兩張先行圖樣均已於11/27寫入既有BG-0287／0288，未見新增背景或人孔蓋圖樣，不重建。
+
+補齊今日皮可西既有活動卡的官方資訊：主對戰11/28各地14:00–17:00不變；加入皮可西與限時調查巨金怪（均未公告背景）、最多6張免費入場券、遠距參與與背景資格待確認。全球挑戰與每日遠距額度20採PST11/27 17:00–11/28 20:00（台灣11/28 09:00–11/29 12:00）；挑戰解鎖加成另為PST11/30 12:00–12/13 12:00（台灣12/1 04:00–12/14 04:00），不混入主活動開始／結束時刻。官方未給限時調查精確截止時刻，不自行補填。以官方現行頁取代舊來源連結：https://pokemongo.com/news/clefable-super-mega-raid-day-2026 。首頁活動資料依既有build同步產生，未另建活動或背景。
+
+08:00台灣主活動仍即將開始，既有狀態程式於14:00轉進行中、17:00轉歷史；其他活動狀態無變動。群馬BG-0285仍未取得「實際入手＋正確推出日」兩者俱全的可核實證據，維持即將推出、日期空白，不另發通知。未重開其他專項，未更改商品、庫存、售價或既有285筆背景資料。
+
+驗證：npm ci、385/385測試、npm run build通過；另以台灣08:00／14:00／17:00核對主活動狀態界線。背景285筆及活動46筆不變，共用活動資料重新產生；正式站發布後另驗證中英文與首頁同步。
+
 ## 背景圖鑑每日查核（2026-11-27）
 
 先核對main 77d902c、PROGRESS與實際資料來源，正式站backgrounds.json和首頁activity-feed.json均與main一致。保留既有暗黑蒼穹豆豆鴿、妙喵及新版活動區／地圖修正，未重做其他專項。
@@ -10,9 +74,13 @@ PokéXperience本日282/282，較昨日新增pokemonjetblue、pokemon_champions�
 
 驗證：npm ci、382/382測試、npm run build、git diff --check通過；admin.html與cloud-admin.html相同。兩張PokéXperience先行圖樣已實際檢視，亦與Serebii的locationcard/th/pokemonjetblue.jpg及pokemonchampions.jpg逐圖比對一致。未將名錄預定日期改成已發放證據。
 
-## 首頁、活動快訊、九大地區、背景地圖與大圖瀏覽：試作版待驗收（2026-11-23）
+## 首頁、活動快訊、九大地區、背景地圖與大圖瀏覽：已合併上線，部分已被後續改版取代（2026-11-23 試作，11/29 結案整理）
 
-**狀態（11/26 更新）：已接到最新 main，放在分支 feature/map-and-region-art 的草稿 PR 待驗收；未合併、未部署。** 依使用者 11/23 需求做可操作試作；附件草稿只作視覺參考，活動圖兩張未採用。
+**狀態（11/29 結案整理）：程式碼已上線，結案待使用者 iPhone 實機驗收。** 經 PR #29（c39e8fa，11/26）合併 main 並部署；之後 PR #30（2892d75）改回原品牌配色、PR #31（77d902c）改為銷售優先首頁與原黃色系、PR #32（0696578）改為影片首頁與四個獨立頁面。11/29 核對 main 與正式站：
+- 仍保留上線：背景圖鑑的活動快訊（原地展開、分享連結、時間規則）、世界地圖（backgrounds.html 內與獨立 map.html）、大圖瀏覽 bgViewer；Duolingo 截止依各地當地時間（end_local）。
+- 已被取代、目前不在任何頁面：首頁頂部快速搜尋、首頁活動區、九大地區縮圖入口與輪播、米黃＋墨綠＋金配色（site-refresh.css 等檔仍在 repo，屬後續清理候選，未刪除）。商品搜尋現位於 shop.html。
+- 待辦：使用者以 iPhone 驗收正式站背景圖鑑地圖與大圖瀏覽，通過後本節結案。
+以下為 11/23 試作當時的紀錄，保留供追溯： 依使用者 11/23 需求做可操作試作；附件草稿只作視覺參考，活動圖兩張未採用。
 
 - 首頁：頂部「搜尋商品」與商品目錄搜尋同步，Enter 跳到結果；手機 390px 搜尋框由 y≈782 移到 y≈282。品牌改為米黃＋墨綠＋金（共用 site-refresh.css，低干擾花紋）。
 - 活動快訊（首頁與圖鑑共用 activity-feed-ui.mjs）：收合列顯示小圖、名稱、進行中／即將開始／已結束、日期與地區；點圖片或名稱原地展開（aria-expanded），手機一次一個，收起後標題留在畫面。展開分段：重點、時間、登場寶可夢、背景、取得方式與限制、相關商品、更新時間與來源。活動狀態與「背景已推出／即將推出／待核對／未公布」分開顯示。分享連結 ?event=ID（首頁 index.html、圖鑑 backgrounds.html；已結束活動在圖鑑歷史區展開）。
