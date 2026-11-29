@@ -7,11 +7,14 @@ const root=new URL('../',import.meta.url);const read=p=>readFileSync(new URL(p,r
 // 1. 資料檔都是完整的 JSON
 for(const f of readdirSync(new URL('data/',root)).filter(f=>f.endsWith('.json'))){try{JSON.parse(read('data/'+f))}catch(e){problems.push(`data/${f} 不是完整的 JSON：${e.message.slice(0,120)}`)}}
 // 2. 三個打包檔語法完整
-for(const name of ['storefront','backgrounds','cloud-admin']){const file=new URL(`assets/${name}.bundle.js`,root).pathname;const r=spawnSync(process.execPath,['--check',file],{encoding:'utf8'});if(r.status!==0)problems.push(`assets/${name}.bundle.js 語法錯誤：${(r.stderr.split('\n').find(l=>/^\w*Error:/.test(l))??'').trim()}`)}
+for(const name of ['storefront','backgrounds','cloud-admin','landing']){const file=new URL(`assets/${name}.bundle.js`,root).pathname;const r=spawnSync(process.execPath,['--check',file],{encoding:'utf8'});if(r.status!==0)problems.push(`assets/${name}.bundle.js 語法錯誤：${(r.stderr.split('\n').find(l=>/^\w*Error:/.test(l))??'').trim()}`)}
 // 3. 網頁引用的打包檔存在，商品頁版本號與內容一致（避免手機沿用同網址的舊檔）
-const index=read('index.html');const v='c'+createHash('sha256').update(STOREFRONT_CACHE_EPOCH+':').update(readFileSync(new URL('assets/storefront.bundle.js',root))).digest('hex').slice(0,10);
-for(const ref of index.match(/storefront\.bundle\.js\?v=[^"']+/g)??[])if(ref!=='storefront.bundle.js?v='+v)problems.push(`index.html 的 ${ref} 與打包檔內容不符（應為 ?v=${v}，請重跑 npm run build）`);
-for(const page of ['index.html','backgrounds.html','admin.html','cloud-admin.html'])for(const m of read(page).matchAll(/(?:src|href)="(assets\/[^"?]+)/g))if(!existsSync(new URL(m[1],root)))problems.push(`${page} 引用的 ${m[1]} 不存在`);
+const v='c'+createHash('sha256').update(STOREFRONT_CACHE_EPOCH+':').update(readFileSync(new URL('assets/storefront.bundle.js',root))).digest('hex').slice(0,10);
+const pages=['index.html','shop.html','backgrounds.html','map.html','admin.html','cloud-admin.html'];
+const storefrontRefs=pages.flatMap(page=>(read(page).match(/storefront\.bundle\.js\?v=[^"']+/g)??[]).map(ref=>[page,ref]));
+if(!storefrontRefs.length)problems.push('沒有任何網頁引用 assets/storefront.bundle.js，商品目錄可能無法載入');
+for(const [page,ref] of new Map(storefrontRefs.map(([page,ref])=>[page+ref,[page,ref]])).values())if(ref!=='storefront.bundle.js?v='+v)problems.push(`${page} 的 ${ref} 與打包檔內容不符（應為 ?v=${v}，請重跑 npm run build）`);
+for(const page of pages)for(const m of read(page).matchAll(/(?:src|href)="(assets\/[^"?]+)/g))if(!existsSync(new URL(m[1],root)))problems.push(`${page} 引用的 ${m[1]} 不存在`);
 // 4. 兩個後台頁面必須相同
 if(read('admin.html')!==read('cloud-admin.html'))problems.push('admin.html 與 cloud-admin.html 不一致');
 // 5. 背景圖鑑筆數不能突然大量減少（防止資料被舊版或截斷檔覆蓋）
