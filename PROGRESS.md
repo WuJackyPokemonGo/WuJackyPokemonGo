@@ -1,3 +1,9 @@
+## LINE Channel Secret 已重新產生；客服備份確認時間手動更新（2026-11-29）
+
+- 使用者在 LINE Developers 重新發行 Channel Secret，Cloudflare Worker wu-jacky-line 的 LINE_CHANNEL_SECRET 已 Rotate 並 Deploy；LINE Webhook Verify 成功，09:26 測試訊息正常轉給客服小幫手。Channel access token 是否曾外露未確認。
+- 小幫手因 catalog-snapshot.json 的 checked_at 停在 11/28 19:25（Supabase 402，排程無法確認）而只擬稿不自動回。以 Supabase 管理連線查正式 DB：products、inventory_balances、inventory_movements、product_images、product_categories 最後異動皆早於 generated_at（11/27 15:04 台北），經使用者同意直接在 main 只更新 checked_at 為 2026-11-29T01:35:31Z（提交 81ed835，商品內容未動）。效期 6 小時，Supabase 恢復前需重複查核更新。
+- 使用者決定不升級 Pro，等免費額度重置；重置日期需到 Supabase Organization → Usage 確認。額度被擋期間後台無法登入，資料修改改由 Claude 經管理連線代改、逐筆經使用者確認。
+
 ## 背景圖鑑活動快訊尺寸複查與圖鑑三項優化（2026-11-28）
 
 - 複查 PR #16（11/16 合併）：正式站 390px「活動快訊」捷徑 48px 仍符合；但 #29 改版後的新活動快訊「展開／收起」、分頁、歷史活動僅 40px，#16 規則對新元件無效。
