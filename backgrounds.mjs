@@ -82,6 +82,7 @@ function backgroundCard(r,{variant=false,matched=false}={}){
   body.append(node('span',date,'carddate'));
   const bottom=node('span',null,'cardmeta');
   if(r.artwork_status==='pending')bottom.append(node('span',tr('圖樣待確認','Artwork unconfirmed'),'evidence pending'));
+  if(r.method_status==='unconfirmed')bottom.append(node('span',tr('取得條件待核對','Acquisition conditions awaiting verification'),'evidence pending'));
   appendProductSummary(bottom,r);
   if(bottom.childNodes.length)body.append(bottom);
   body.append(node('span',tr('詳情 ↗','Details ↗'),'carddetail'));
@@ -116,7 +117,7 @@ function render(){
  currentList=list;
  const cards=groupBackgroundCards(list,{eligibleRows:filterBackgrounds(data.records,{...filters(),query:''})});
  const pages=Math.max(1,Math.ceil(cards.length/PAGE_SIZE));page=Math.max(1,Math.min(page,pages));
- $('resultCount').textContent=(getLocale()==='zh'?'{cards} 張主卡 · 符合 {matches} / {total} 筆紀錄':tr('主卡與符合紀錄數','{cards} cards · {matches} / {total} matching entries')).replace('{cards}',cards.length).replace('{matches}',list.length).replace('{total}',data.records.length);
+ $('resultCount').replaceChildren(tr('{cards} 張背景卡','{cards} background cards').replace('{cards}',cards.length));if(cards.length<list.length)$('resultCount').append(node('small',tr('部分款式合併顯示','Some variants are grouped on one card'),'result-merged'));
  const grid=$('backgrounds'),had=document.activeElement?.closest?.('#backgrounds [data-bg]'),focusKey=had&&[had.dataset.bg,document.activeElement.classList.contains('cardzoom')?'.cardzoom':'.cardbutton'];grid.replaceChildren();
  for(const r of cards.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE))grid.append(r.activity_id?activityCard(r):backgroundCard(r));
  if(!list.length){const empty=node('div',null,'empty');empty.append(node('p',filterBackgroundAnnouncements(data.additional_announced_events??[],filters()).length?tr('尚無符合的已核對圖樣紀錄；可在活動快訊查看公告。','No matching catalog artwork yet; see Event updates for announcements.'):tr('沒有符合的背景，試試其他搜尋或分類。','No matching backgrounds. Try another search or filter.')));if($('state').value!=='all')empty.append(btn(tr('改看全部收錄','Search all entries'),()=>{$('state').value='all';page=1;render()}));empty.append(btn(tr('重設篩選','Reset filters'),reset));grid.append(empty)}

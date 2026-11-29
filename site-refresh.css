@@ -611,3 +611,6 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 .hero-banner .hero-ctas{justify-content:center}
 @media(min-width:761px){.hero-banner .hero-btn{min-width:200px}}
 @media(max-width:760px){.hero-banner .hero-frame{max-height:none}}
+
+/* Phone tap targets for the shared event feed: at least 44px (PR #16 rule, carried to the new feed). */
+@media(max-width:700px){.ev-feed-toggle,.ev-tab,.ev-history>summary{min-height:44px}}
