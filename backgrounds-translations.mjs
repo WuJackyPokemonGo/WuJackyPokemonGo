@@ -85,5 +85,6 @@ export const backgroundLabels = {
  '收起 ▴':['閉じる ▴','접기 ▴','Thu gọn ▴','ย่อ ▴','Tutup ▴','Contraer ▴','Recolher ▴'],
  '展開 ▾':['展開 ▾','펼치기 ▾','Mở rộng ▾','ขยาย ▾','Buka ▾','Expandir ▾','Expandir ▾'],
  '圖鑑暫時無法載入，請稍後重試。':['図鑑を読み込めませんでした。後でもう一度お試しください。','도감을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.','Không tải được bộ sưu tập. Vui lòng thử lại sau.','โหลดสารานุกรมไม่สำเร็จ โปรดลองอีกครั้งในภายหลัง','Koleksi gagal dimuat. Coba lagi nanti.','No se pudo cargar la colección. Inténtalo más tarde.','Não foi possível carregar a coleção. Tente mais tarde.'],
- '主卡與符合紀錄數':['カード {cards} 枚 · 該当 {matches} / {total} 件','카드 {cards}장 · 일치 기록 {matches} / {total}개','{cards} thẻ · {matches} / {total} mục phù hợp','การ์ด {cards} ใบ · ตรงกัน {matches} / {total} รายการ','{cards} kartu · {matches} / {total} entri cocok','{cards} tarjetas · {matches} / {total} registros','{cards} cartões · {matches} / {total} registros'],
+ '{cards} 張背景卡':['背景カード {cards} 枚','배경 카드 {cards}장','{cards} thẻ hình nền','การ์ดฉากหลัง {cards} ใบ','{cards} kartu latar','{cards} tarjetas de fondo','{cards} cartões de fundo'],
+ '部分款式合併顯示':['一部のバリエーションはまとめて表示','일부 형태는 한 카드로 묶어 표시','Một số biến thể được gộp chung','บางแบบแสดงรวมกันในการ์ดเดียว','Beberapa varian digabung dalam satu kartu','Algunas variantes se agrupan en una tarjeta','Algumas variações aparecem agrupadas'],
 };
