@@ -20636,12 +20636,12 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "季節社群日指定田野調查、付費特殊調查及延續一週的限時調查，包含新葉喵、拉魯拉絲、蓋蓋蟲與小嘴蝸。各期領獎期限不同。",
-      "method_en": "Seasonal Community Day Field, paid Special and weeklong Continued Timed Research. Claim deadlines vary by event.",
+      "method_zh": "三期社群日各有三種附背景途徑：付費特殊調查（新葉喵、拉魯拉絲各3次；蓋蓋蟲與小嘴蝸各2次）、活動時段登入取得的延續限時調查（各款1次；2月為蓋蓋蟲與小嘴蝸各1次），以及運氣好時可遇到的社群日田野調查。延續限時調查領獎截止：新葉喵（1/5社群日）為2025/1/12當地22:00；拉魯拉絲（1/25社群日經典版）為2/1當地22:00；蓋蓋蟲／小嘴蝸（2/9社群日）為2/16當地22:00。拉魯拉絲社群日當天另有一份未附背景的限時調查，於1/25 17:00截止，不屬本背景。",
+      "method_en": "Each of the three Community Days had three background routes: paid Special Research (three Sprigatito or Ralts encounters; two each of Karrablast and Shelmet), Continued Timed Research for Trainers who logged in during the event (one encounter each), and lucky Community Day Field Research. Timed Research claim deadlines: Sprigatito (January 5 Community Day) January 12, 2025, 10:00 p.m. local; Ralts (January 25 Community Day Classic) February 1, 10:00 p.m. local; Karrablast/Shelmet (February 9 Community Day) February 16, 10:00 p.m. local. A separate same-day Ralts Timed Research without a background ended January 25 at 5:00 p.m. and is not part of this background.",
       "series": "Community & Season",
       "series_zh": "社群日與季節",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-17-duel-destiny"
@@ -20697,18 +20697,20 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "start_date": "2025-01-05",
       "end_date": "2025-02-16",
-      "date_note_zh": "多次社群日及領獎期間，並非整段時間持續發放。",
-      "date_note_en": "Separate Community Day and claim windows, not continuous availability.",
+      "date_note_zh": "三次社群日各為當地14:00–17:00（1/5、1/25、2/9）；延續限時調查分別至1/12、2/1、2/16當地22:00領獎，並非整段時間持續發放。",
+      "date_note_en": "Three Community Days, each 2:00–5:00 p.m. local (January 5, January 25, February 9); Timed Research claims closed January 12, February 1 and February 16 at 10:00 p.m. local. Not continuous availability.",
       "reference_ids": [
         "dual_destiny_comm_day"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-11-29直接核對三篇官方社群日公告：三期均明列付費特殊調查、登入取得的限時調查與田野調查附重重命運背景，及上列領獎期限。2月公告將該限時調查稱為「Community Day Special Background Timed Research」，未用Continued字樣，內容同為一週後截止的附背景調查。",
+      "verification_note_en": "Checked 2026-11-29 against the three official Community Day announcements, which list paid Special Research, log-in Timed Research and Field Research with Dual Destiny backgrounds and the deadlines above. The February post titles its research “Community Day Special Background Timed Research” rather than “Continued”; it is the same one-week background research."
     },
     {
       "name_en": "GO Tour Enigma",
