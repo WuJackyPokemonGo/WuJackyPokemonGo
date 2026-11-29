@@ -284,3 +284,62 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 第05項仍未整體完成。下一批優先核對2025 Enigma各來源、三季背景各期寶可夢與期限，再接2025場館／城市與2026各批資料；逐筆表原126筆無訊號不等於全部欄位完成，既有保留例外及第07～09項不重啟。不得只因本批沒有新待查候選而將全部標完成。
 
 正式站驗收通過：公開JSON及四筆分享頁均HTTP 200，逐位元組與測試／發布產物一致。資料blob `deb4b47b44fe70c5b89c19ae59733c43405ca3b7`；分享頁blob依BG-0020／0234／0237／0273順序為 `22908d3f43869f8c3c69be5764676dca0aee53a0`、`94ac5fb76e1dcaecba10f2b122b8bb09795f2c15`、`f9840e353ee1a4cdee862856e67b2ef670519a7e`、`f2141d6b62b2e7bba718b7acdecdb8a2621d9ad4`。
+
+## 2026-11-29 BG-0225／0226／0230／0231 分款核對（草稿 PR，未合併）
+
+沿用上表「首發與後續領獎日已區分」及 BG-0226「兩段調查日期已有依據」的判定，本輪逐款補途徑與期限。時間皆為當地，年份 2025。
+
+### BG-0225 重重命運
+
+| 寶可夢 | 途徑 | 活動時段 | 限時調查領獎截止 | 來源 |
+| --- | --- | --- | --- | --- |
+| 新葉喵 | 付費特殊調查 3 次、登入限時調查 1 次、田野調查（機率） | 1/5 14:00–17:00 | 1/12 22:00 | [官方](https://pokemongo.com/news/communityday-january-2025-sprigatito) |
+| 拉魯拉絲 | 同上；當天另一份未附背景的限時調查 1/25 17:00 截止，不屬本背景 | 1/25 14:00–17:00 | 2/1 22:00 | [官方](https://pokemongo.com/news/communitydayclassic-january-2025-ralts) |
+| 蓋蓋蟲、小嘴蝸 | 付費特殊調查各 2 次、登入限時調查各 1 次、田野調查（機率） | 2/9 14:00–17:00 | 2/16 22:00 | [官方](https://pokemongo.com/news/communityday-february-2025-karrablast-shelmet) |
+
+2 月公告的調查標題是「Community Day Special Background Timed Research」，沒有 Continued 字樣，內容同樣是一週後截止。改 year_verified。
+
+### BG-0226 GO Tour－謎團
+
+| 途徑 | 時段 | 證據層級 | 來源 |
+| --- | --- | --- | --- |
+| 現場田野調查（洛杉磯、新北持票，少數補給站，必附背景） | 2/21 00:00–2/23 23:59 | 社群任務紀錄；官方未提及 | [Pokémon GO Hub 2/21](https://pokemongohub.net/post/guide/pokemon-go-tour-unova-los-angeles-new-taipei-city-full-special-timed-and-field-research-guide/) |
+| 全球田野調查（少數補給站，必附背景） | 3/1–2 10:00–18:00 | 社群任務紀錄；官方未提及 | [Leek Duck 全球活動](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/) |
+| Tour Pass 索羅亞（免費路線最終大里程碑） | 2/24 10:00–3/2 18:00，領獎至 3/9 18:00 | 官方確認「附特殊背景」，背景名稱依名錄對應 | [官方 Tour Pass](https://pokemongo.com/en/news/tour-pass-2025) |
+| 2/27 起提前出現 | — | 只見名錄轉述（Bulbapedia 2/27–3/2）；Reddit 原帖本輪無法開啟，未核實 | — |
+
+兌換碼 GOTOURUNOVA 的御三家依 [Leek Duck](https://leekduck.com/events/pokemon-presents-25-x-go-tour-timed-research) 為合眾黑／白版背景交替出現，屬 BG-0227／0228，不屬本背景。[官方 GO Tour：合眾](https://pokemongo.com/news/get-ready-for-gotour-unova)及 [Road to Unova](https://pokemongo.com/en/news/road-to-unova-event) 公告都沒有提到 Enigma。仍缺：田野調查的官方原文、2/27 原始玩家回報、達摩狒狒算原始遭遇還是進化款（兩份任務表列為遭遇，Dittobase 列為進化款，名單未改）。end_date 維持 3/2，Tour Pass 領獎延到 3/9 只寫在日期註記，是否改結束日待站長決定。
+
+### BG-0230 力量與大師
+
+| 寶可夢 | 途徑 | 活動時段 | 領獎截止 | 來源 |
+| --- | --- | --- | --- | --- |
+| 呆火鱷 | 付費特殊 3、登入限時 1、田野 | 3/8 14:00–17:00 | 3/15 22:00 | [官方](https://pokemongo.com/news/communityday-march-2025-fuecoco) |
+| 小鋸鱷 | 同上 | 3/22 14:00–17:00 | 3/29 22:00 | [官方](https://pokemongo.com/news/communitydayclassic-march-2025-totodile) |
+| 迷你冰 | 同上 | 4/27 14:00–17:00 | 5/4 22:00 | [官方](https://pokemongo.com/news/communityday-april-2025-vanillite) |
+| 布撥 | 同上 | 5/11 14:00–17:00 | 5/18 22:00 | [官方](https://pokemongo.com/news/communityday-may-2025-pawmi) |
+| 腕力 | 同上 | 5/24 14:00–17:00 | 5/31 22:00 | [官方](https://pokemongo.com/news/communitydayclassic-may-2025-machop) |
+| 瑪沙那、臭鼬噗、好壞星 | 最後一擊：GO 對戰週免費限時調查（付費版有遭遇，但官方未寫附背景） | 5/21 10:00–5/27 20:00 | 5/27 20:00 | [官方](https://pokemongo.com/news/final-strike-2025) |
+| 炭小侍 | 力量與大師特殊調查任務 | 官方未寫開放日 | 特殊調查可領取至 6/3 10:00 | [官方](https://pokemongo.com/news/final-strike-2025)；第 5/5 段見 [Leek Duck](https://leekduck.com/events/final-strike-go-battle-week/) |
+
+官方 GO 對戰週（5/21 00:00–5/27 23:59，[公告](https://pokemongo.com/post/go-battle-league-might-and-mastery)）的限時調查沒有背景，和最後一擊是兩個活動。end_date 由 5/31 改為 6/3（炭小侍特殊調查的領取期限）。仍缺：炭小侍所在段落與開放日的官方原文、領取後能否在 6/3 之後完成。呆火鱷、小鋸鱷公告只寫「Seasonal Special Background」。改為 official-event-confirmed 並改 year_verified。
+
+### BG-0231 繽紛日子
+
+| 寶可夢 | 途徑 | 活動時段 | 領獎截止 | 來源 |
+| --- | --- | --- | --- | --- |
+| 急凍鳥 | GO Pass 6 月免費路線 | 6/3 10:00–7/1 10:00 | 7/3 10:00 | [官方](https://pokemongo.com/news/go-pass-june-2025) |
+| 閃電鳥 | GO Pass 7 月免費路線 | 7/1 10:00–8/5 10:00 | 8/7 10:00 | [官方](https://pokemongo.com/news/go-pass-july-2025) |
+| 火焰鳥 | GO Pass 8 月免費路線 | 8/5 10:00–9/2 10:00 | 9/4 10:00 | [官方](https://pokemongo.com/news/monthly-rewards-august-2025) |
+| 心鱗寶 | 付費特殊 3、登入限時 1、田野 | 6/21 14:00–17:00 | 6/28 22:00 | [官方](https://pokemongo.com/en/news/communityday-june-2025-jangmo-o) |
+| 伊布 | 同上 | 7/5–6 14:00–17:00 | 7/12 22:00 | [官方](https://pokemongo.com/news/communitydayclassic-july-2025-eevee) |
+| 潤水鴨 | 同上 | 7/20 14:00–17:00 | 7/27 22:00 | [官方](https://pokemongo.com/news/communityday-july-2025-quaxly) |
+| 稚山雀 | 同上 | 8/30 14:00–17:00 | 9/6 22:00 | [官方](https://pokemongo.com/news/communityday-august-2025-rookidee) |
+| 圍巾拉普拉斯 | 水上慶典三星團體戰（機率）；付費限時調查有遭遇，但官方未寫附背景 | 7/15 10:00–7/20 20:00 | — | [官方](https://pokemongo.com/news/water-festival-2025) |
+| 超極巨化轟擂金剛猩／閃焰王牌／千面避役 | GOFESTMAX 序號分支限時調查，三選一 | 序號 8/3 00:00 UTC 失效 | 8/24（官方未寫時刻） | [官方](https://pokemongo.com/gofestmaxfinale) |
+
+原本寫的「極巨化之旅限時調查」改為官方原文的 GOFESTMAX 序號調查。仍缺：GOFESTMAX 開放日（Dittobase 列 7/22，官方頁沒寫）、8/24 截止的時刻、三期 GO Pass 傳說鳥各在第幾級。水上慶典官方寫的是「Seasonal special background」，對應本圖樣靠名錄比對。改為 official-event-confirmed 並改 year_verified。
+
+### 驗證
+
+npm ci、npm test 411/411、npm run build、git diff --check 通過。285 筆 ID 唯一；逐筆比較只改這四筆，寶可夢名單、商品關聯與其他頂層欄位不變。建置只同步 bg/BG-0225、0226、0230、0231 四個分享頁。正式站尚未發布，未合併，未改排程。Bulbapedia 本輪回 403，沿用前次讀取結果。
