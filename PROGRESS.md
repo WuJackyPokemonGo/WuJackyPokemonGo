@@ -3,7 +3,7 @@
 - 使用者在 LINE Developers 重新發行 Channel Secret，Cloudflare Worker wu-jacky-line 的 LINE_CHANNEL_SECRET 已 Rotate 並 Deploy；LINE Webhook Verify 成功，09:26 測試訊息正常轉給客服小幫手。Channel access token 是否曾外露未確認。
 - 小幫手因 catalog-snapshot.json 的 checked_at 停在 11/28 19:25（Supabase 402，排程無法確認）而只擬稿不自動回。以 Supabase 管理連線查正式 DB：products、inventory_balances、inventory_movements、product_images、product_categories 最後異動皆早於 generated_at（11/27 15:04 台北），經使用者同意直接在 main 只更新 checked_at 為 2026-11-29T01:35:31Z（提交 81ed835，商品內容未動）。效期 6 小時，Supabase 恢復前需重複查核更新。
 - 排程「客服備份確認時間自動更新」（trig_0185v9Q3hoZGSqRLHdxcoBr7，每 5 小時於 :46 UTC，首次 11/29 13:46 台北）：Supabase 仍被擋時查 DB 無變動才更新 checked_at；有變動則停下回報；Supabase 恢復即自行刪除排程。
-- PR #27（先檢查再發布）11/29 經使用者同意合併（486d5f0）：先補四頁改版的檢查（shop.html 版本號、landing 打包檔、四頁資源）與 catalog-snapshot 排程觸發部署，npm test 401/401。待使用者把 Settings → Pages → Source 改為 GitHub Actions。
+- PR #27（先檢查再發布）11/29 經使用者同意合併（486d5f0）：先補四頁改版的檢查（shop.html 版本號、landing 打包檔、四頁資源）與 catalog-snapshot 排程觸發部署，npm test 401/401。使用者已把 Pages Source 改為 GitHub Actions；合併時的自動執行與切換後手動執行（run 46212801003）檢查與部署皆成功。正式站 390px 實測首頁、商品目錄（222 件，備份資料 11/29 09:35）、背景圖鑑、世界地圖皆 200 且無 JS 錯誤。
 - 使用者決定不升級 Pro，等免費額度重置；重置日期需到 Supabase Organization → Usage 確認。額度被擋期間後台無法登入，資料修改改由 Claude 經管理連線代改、逐筆經使用者確認。
 
 ## 背景圖鑑活動快訊尺寸複查與圖鑑三項優化（2026-11-28）
