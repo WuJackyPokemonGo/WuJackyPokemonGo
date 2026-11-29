@@ -1,3 +1,8 @@
+## Messenger 私訊無預覽圖：結案（2026-11-29）
+
+- 使用者實測：同一連結在 Messenger 群組有預覽、私訊沒有。正式站 shop.html 預覽設定完整（og:title／description／url／image 1200×630，圖片 200、image/jpeg、約 140 KB），以 Facebook 爬蟲 User-Agent 取得正常。判定為 Messenger 私訊端對端加密由手機端產生預覽的限制，網站端無需修改。
+- #28（LINE Worker 規則回覆）經使用者授權由 Claude 判斷：暫不合併、保留 PR；現行 Grok Worker 運作正常，合併只增加兩套設計並存的混淆。
+
 ## 網站畫面 PR 依序合併：#37、#38、#34（2026-11-29）
 
 - 經使用者同意逐一合併，每個合併前接上最新 main 並重建（衝突皆僅版本戳記／打包檔），發布前檢查與部署皆成功。
