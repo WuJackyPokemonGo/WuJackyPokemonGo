@@ -1885,8 +1885,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "活動名錄記載，持有效票券於票券時段參與現場超級團體戰，捕獲拉帝亞斯或拉帝歐斯有機會獲得雅加達地點背景。探險帽伊布則可透過「伊布探險隊」限時調查取得，該調查的探險帽伊布遭遇附雅加達地點背景。",
-      "method_en": "The event archive records a chance of a Jakarta Location Background when ticket holders catch Latias or Latios from an in-person Mega Raid during their ticketed hours. Explorer-hat Eevee with the Jakarta Location Background is available from Eevee Explorers Timed Research.",
+      "method_zh": "活動名錄記載，持有效票券於票券時段參與現場超級團體戰，捕獲拉帝亞斯或拉帝歐斯有機會獲得雅加達地點背景。探險帽伊布則可透過「伊布探險隊」限時調查取得，該調查的探險帽伊布遭遇附雅加達地點背景。 同期限時調查紀錄列七個指定補給站任務加整頁獎勵，合計最多八次伊布遭遇；第二天加購可再做八次。開場特殊調查僅領一次。此為當屆限時調查紀錄，不能套用成其他年份的集章規則。",
+      "method_en": "The event archive records a chance of a Jakarta Location Background when ticket holders catch Latias or Latios from an in-person Mega Raid during their ticketed hours. Explorer-hat Eevee with the Jakarta Location Background is available from Eevee Explorers Timed Research. The contemporary Timed Research list has seven designated-stop tasks plus a page reward, for up to eight Eevee encounters; a second-day add-on permits eight more. The opening Special Research is granted only once. These are the 2024 Timed Research rules, not a general rule for stamp rallies in other years.",
       "series": "Air Adventures",
       "series_zh": "飛翔皮卡丘計畫",
       "year": "2024",
@@ -1894,7 +1894,8 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-air-adv-2024-jakarta",
-        "https://leekduck.com/events/pokemon-go-city-safari-jakarta-2024/"
+        "https://leekduck.com/events/pokemon-go-city-safari-jakarta-2024/",
+        "https://www.serebii.net/pokemongo/reallifeevents/citysafari-jakarta.shtml"
       ],
       "evolved_pokemon": [
         {
@@ -1958,7 +1959,7 @@
       "end_date": "2024-09-22",
       "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
       "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-11-29",
       "region_en": "Indonesia",
       "region_zh": "印尼",
       "reference_ids": [
@@ -1992,15 +1993,19 @@
       "background_id": "BG-0021",
       "name_zh": "Safari Zone 仁川",
       "release_state": "released",
-      "official_sources": [],
-      "notes": [],
+      "official_sources": [
+        "https://pokemongo.com/news/september-jakarta-incheon"
+      ],
+      "notes": [
+        "2026-11-29：官方總公告直接確認2024/9/27–29及仁川松島中央公園；田野／特殊調查背景機率、物種與加購限制仍由同期任務紀錄支持，未升格為官方逐款保證。"
+      ],
       "related_product_ids": [],
       "method_zh": "2024/9/27–29 仁川 Safari Zone 的持票活動時段內，活動田野調查可遇見有機會附仁川背景的探險帽皮卡丘與坐騎小羊。入場票另含特殊調查，獎勵的坐騎小羊有背景機會；城市加購日不另外發放特殊調查。",
       "method_en": "During ticketed Safari Zone: Incheon gameplay on September 27–29, 2024, event Field Research could award safari-hat Pikachu or Skiddo with a chance of the Incheon Location Background. The General Admission ticket also included Special Research awarding Skiddo with a background chance. Citywide add-on days did not grant additional Special Research.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2024",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2024-incheon",
@@ -2016,7 +2021,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "South Korea",
       "region_zh": "韓國",
       "verification_scope": "background-and-eligibility",
@@ -22002,22 +22007,23 @@
       "related_product_ids": [
         "5f23466f-dfa4-44c4-afca-31b4bb4f2b2a"
       ],
-      "method_zh": "持九週年硬幣的索財靈附九週年背景；活動田野、免費及付費限時調查可取得。",
-      "method_en": "Ninth-anniversary coin Gimmighoul has this background; available from event Field and Timed Research.",
+      "method_zh": "持九週年硬幣的索財靈附九週年背景；活動田野、免費及付費限時調查可取得。 同期活動紀錄另列錢幣袋可吸引持九週年硬幣索財靈；官方明確排除黃金誘餌模組吸引此裝扮。限時調查須於2025/7/6當地20:00前完成並領獎。",
+      "method_en": "Ninth-anniversary coin Gimmighoul has this background; available from event Field and Timed Research. Contemporary event records also list Coin Bag encounters with ninth-anniversary coin Gimmighoul. The official announcement explicitly excludes this costume from Golden Lure Module spawns. Timed Research tasks and rewards had to be completed and claimed by July 6, 2025 at 8:00 p.m. local time.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/sb-9th-anniversary"
+        "https://www.dittobase.com/pokemon-go/backgrounds/sb-9th-anniversary",
+        "https://leekduck.com/events/pokemon-go-9th-anniversary-party/"
       ],
       "evolved_pokemon": [],
       "start_date": "2025-07-01",
       "end_date": "2025-07-06",
       "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
       "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "reference_ids": [
@@ -24442,8 +24448,8 @@
       "related_product_ids": [
         "5976ec0f-a1fc-40c8-a8f2-dc7a94f6c5ed"
       ],
-      "method_zh": "活動期間在野外捕獲戴泳圈的可達鴨，有機會帶有活動特殊背景。",
-      "method_en": "Wild Psyduck wearing a swim ring could have this Special Background during the event.",
+      "method_zh": "活動期間在野外捕獲戴泳圈的可達鴨，有機會帶有活動特殊背景。 同期任務紀錄另列三種附背景獎勵：「贏得1場團體戰」田野調查、免費Pool Party限時調查的整頁最終獎勵，以及兌換PokemonConcierge序號取得的Bonus限時調查。這些指定獎勵記載為附背景，不將所有田野或限時調查可達鴨一概視為必得。兩項限時調查領獎截止為2025/9/14當地20:00；調查背景資格依社群任務紀錄，原官方總公告僅明寫野外機率。",
+      "method_en": "Wild Psyduck wearing a swim ring could have this Special Background during the event. Contemporary research records additionally identify three background rewards: the Win a raid Field Research encounter, the final page reward of the free Pool Party Timed Research, and the Bonus Timed Research obtained with the PokemonConcierge code. These specified rewards are recorded as having the background; this is not a guarantee for every Field or Timed Research Psyduck. Both Timed Research rewards expired September 14, 2025 at 8:00 p.m. local time. Research background eligibility is supported by community task records; the original official event announcement explicitly describes only the wild background chance.",
       "start_date": "2025-09-09",
       "end_date": "2025-09-14",
       "series": "Other",
@@ -24452,10 +24458,13 @@
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/sb-concierge"
+        "https://www.dittobase.com/pokemon-go/backgrounds/sb-concierge",
+        "https://leekduck.com/events/pokemon-concierge-celebration/",
+        "https://leekduck.com/events/pokemon-concierge-bonus-timed-research/",
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "reference_ids": [
@@ -28153,14 +28162,15 @@
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-go-fest-2025",
-        "https://leekduck.com/events/ancients-recovered/"
+        "https://leekduck.com/events/ancients-recovered/",
+        "https://pokemongo.fandom.com/wiki/Ancients_Recovered"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
@@ -28176,7 +28186,9 @@
         "ancientsrecoveredregirock",
         "gf25_global"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "遠古復甦主活動與「傳說中的巨人」限時調查至2025/6/27 20:00；團戰依各巨人分日輪替。五種巨人的GO Pass升級至6/29 18:00、已解鎖獎勵至6/29 23:59領取；該隨機獎勵不含雷吉奇卡斯。",
+      "date_note_en": "Ancients Recovered and the Legendary Giants Timed Research ran through June 27, 2025 at 8:00 p.m.; raid availability varied by giant and day. The five-species GO Pass could be ranked up through June 29 at 6:00 p.m., with unlocked rewards claimable until 11:59 p.m. Its random encounter pool excluded Regigigas."
     },
     {
       "background_id": "BG-0266",
@@ -28450,14 +28462,15 @@
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-go-fest-2025",
-        "https://leekduck.com/events/ancients-recovered/"
+        "https://leekduck.com/events/ancients-recovered/",
+        "https://pokemongo.fandom.com/wiki/Ancients_Recovered"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
@@ -28472,7 +28485,9 @@
       "reference_ids": [
         "ancientsrecoveredregice"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "遠古復甦主活動與「傳說中的巨人」限時調查至2025/6/27 20:00；團戰依各巨人分日輪替。五種巨人的GO Pass升級至6/29 18:00、已解鎖獎勵至6/29 23:59領取；該隨機獎勵不含雷吉奇卡斯。",
+      "date_note_en": "Ancients Recovered and the Legendary Giants Timed Research ran through June 27, 2025 at 8:00 p.m.; raid availability varied by giant and day. The five-species GO Pass could be ranked up through June 29 at 6:00 p.m., with unlocked rewards claimable until 11:59 p.m. Its random encounter pool excluded Regigigas."
     },
     {
       "name_en": "Ancients Recovered — Registeel pattern",
@@ -28507,14 +28522,15 @@
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-go-fest-2025",
-        "https://leekduck.com/events/ancients-recovered/"
+        "https://leekduck.com/events/ancients-recovered/",
+        "https://pokemongo.fandom.com/wiki/Ancients_Recovered"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
@@ -28529,7 +28545,9 @@
       "reference_ids": [
         "ancientsrecoveredregisteel"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "遠古復甦主活動與「傳說中的巨人」限時調查至2025/6/27 20:00；團戰依各巨人分日輪替。五種巨人的GO Pass升級至6/29 18:00、已解鎖獎勵至6/29 23:59領取；該隨機獎勵不含雷吉奇卡斯。",
+      "date_note_en": "Ancients Recovered and the Legendary Giants Timed Research ran through June 27, 2025 at 8:00 p.m.; raid availability varied by giant and day. The five-species GO Pass could be ranked up through June 29 at 6:00 p.m., with unlocked rewards claimable until 11:59 p.m. Its random encounter pool excluded Regigigas."
     },
     {
       "name_en": "Ancients Recovered — Regigigas pattern",
@@ -28564,20 +28582,21 @@
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-go-fest-2025",
-        "https://leekduck.com/events/ancients-recovered/"
+        "https://leekduck.com/events/ancients-recovered/",
+        "https://pokemongo.fandom.com/wiki/Ancients_Recovered"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "method_status": "reviewed",
       "start_date": "2025-06-23",
-      "end_date": "2025-06-29",
+      "end_date": "2025-06-27",
       "notes_en": [
         "Shared door motif with a distinct glowing-dot pattern for this species."
       ],
@@ -28586,7 +28605,9 @@
       "reference_ids": [
         "ancientsrecoveredregigigas"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "遠古復甦主活動與「傳說中的巨人」限時調查至2025/6/27 20:00；團戰依各巨人分日輪替。五種巨人的GO Pass升級至6/29 18:00、已解鎖獎勵至6/29 23:59領取；該隨機獎勵不含雷吉奇卡斯。 本款雷吉奇卡斯不在GO Pass獎勵池，故不沿用其他五款的6/29結束日；6/23起可經調查選擇，團戰為6/26–27。",
+      "date_note_en": "Ancients Recovered and the Legendary Giants Timed Research ran through June 27, 2025 at 8:00 p.m.; raid availability varied by giant and day. The five-species GO Pass could be ranked up through June 29 at 6:00 p.m., with unlocked rewards claimable until 11:59 p.m. Its random encounter pool excluded Regigigas. This Regigigas entry therefore ends on June 27 rather than sharing the other five entries’ June 29 end date. The research route was available from June 23; its raids were on June 26–27."
     },
     {
       "name_en": "Ancients Recovered — Regieleki pattern",
@@ -28621,14 +28642,15 @@
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-go-fest-2025",
-        "https://leekduck.com/events/ancients-recovered/"
+        "https://leekduck.com/events/ancients-recovered/",
+        "https://pokemongo.fandom.com/wiki/Ancients_Recovered"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
@@ -28643,7 +28665,9 @@
       "reference_ids": [
         "ancientsrecoveredregieleki"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "遠古復甦主活動與「傳說中的巨人」限時調查至2025/6/27 20:00；團戰依各巨人分日輪替。五種巨人的GO Pass升級至6/29 18:00、已解鎖獎勵至6/29 23:59領取；該隨機獎勵不含雷吉奇卡斯。",
+      "date_note_en": "Ancients Recovered and the Legendary Giants Timed Research ran through June 27, 2025 at 8:00 p.m.; raid availability varied by giant and day. The five-species GO Pass could be ranked up through June 29 at 6:00 p.m., with unlocked rewards claimable until 11:59 p.m. Its random encounter pool excluded Regigigas."
     },
     {
       "name_en": "Ancients Recovered — Regidrago pattern",
@@ -28678,14 +28702,15 @@
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-go-fest-2025",
-        "https://leekduck.com/events/ancients-recovered/"
+        "https://leekduck.com/events/ancients-recovered/",
+        "https://pokemongo.fandom.com/wiki/Ancients_Recovered"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-29",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
@@ -28700,7 +28725,9 @@
       "reference_ids": [
         "ancientsrecoveredregidrago"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "遠古復甦主活動與「傳說中的巨人」限時調查至2025/6/27 20:00；團戰依各巨人分日輪替。五種巨人的GO Pass升級至6/29 18:00、已解鎖獎勵至6/29 23:59領取；該隨機獎勵不含雷吉奇卡斯。",
+      "date_note_en": "Ancients Recovered and the Legendary Giants Timed Research ran through June 27, 2025 at 8:00 p.m.; raid availability varied by giant and day. The five-species GO Pass could be ranked up through June 29 at 6:00 p.m., with unlocked rewards claimable until 11:59 p.m. Its random encounter pool excluded Regigigas."
     },
     {
       "background_id": "BG-0276",
