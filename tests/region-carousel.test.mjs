@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../region-carousel.mjs', import.meta.url), 'utf8');
-function setup({compact = true, reduced = false, stored = {}, open = true} = {}) {
+function setup({compact = true, reduced = false, stored = {}, open = true, banner = false} = {}) {
   function element(label = '') {
     const handlers = {}, attributes = {'aria-label': label}, classes = new Set();
     return {attributes, classes, handlers, classList: {toggle(name, active) { active ? classes.add(name) : classes.delete(name); }},
@@ -24,6 +24,7 @@ function setup({compact = true, reduced = false, stored = {}, open = true} = {})
   viewer.hidden = true;
   const elements = {'.region-stage': stage, '.region-toggle': toggle, '.region-announcement': announcement, '.region-prev': prev, '.region-next': next, '.region-viewer': viewer, '.region-expand': expand};
   const gallery = element();
+  if (banner) gallery.dataset = {layout: 'banner'};
   gallery.querySelector = selector => elements[selector];
   gallery.querySelectorAll = selector => selector === '.region-slide' ? slides : selector === '.region-thumb' ? thumbs : dots;
   gallery.contains = target => Object.values(elements).includes(target) || dots.includes(target);
@@ -143,6 +144,15 @@ test('touching a carousel dot does not leave autoplay paused after focus', () =>
   ui.tick();
   assert.equal(ui.active(), 3);
 });
+test('the shop banner opens and autoplays on wide screens despite the old collapsed preference', () => {
+  const ui = setup({compact: false, open: false, banner: true});
+  assert.equal(ui.viewer.hidden, false);
+  assert.equal(ui.ticking(), true);
+  assert.equal(ui.slides.filter(slide => slide.image.src).length, 2);
+  ui.tick();
+  assert.equal(ui.active(), 1);
+});
+
 test('the region carousel was removed from the home page on 2026-11-27 (owner request)', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(!html.includes('region-slide') && !html.includes('region-carousel.mjs'));

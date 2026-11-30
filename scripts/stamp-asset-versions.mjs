@@ -7,6 +7,7 @@ export const VERSIONED_ASSETS={
  'assets/landing.bundle.js':['index.html'],
  'site-refresh.css':['index.html','shop.html','backgrounds.html','map.html'],
  'storefront.css':['index.html','shop.html'],
+ 'shop-regions.css':['shop.html'],
  'backgrounds.css':['backgrounds.html','map.html'],
 };
 const root=new URL('../',import.meta.url);

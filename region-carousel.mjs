@@ -1,5 +1,5 @@
 // Nine-region artwork: a light thumbnail entry, expanded on demand into the full original images.
-// Phones get a carousel (autoplay, pause, prev/next, dots, swipe); wide screens show all nine side by side.
+// The shop banner runs as a carousel at every width.
 const gallery = document.querySelector('.region-showcase');
 if (gallery) {
   const viewer = gallery.querySelector('.region-viewer');
@@ -11,6 +11,8 @@ if (gallery) {
   const expand = gallery.querySelector('.region-expand');
   const announcement = gallery.querySelector('.region-announcement');
   const compact = matchMedia('(max-width: 900px)');
+  const banner = gallery.dataset?.layout === 'banner';
+  const isCarousel = () => banner || compact.matches;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const store = {
     get(key) { try { return globalThis.localStorage?.getItem(key) ?? null; } catch { return null; } },
@@ -22,7 +24,7 @@ if (gallery) {
   // A stored choice wins; otherwise honour the reduced-motion preference.
   const savedPause = store.get('wj_region_paused');
   let paused = savedPause === null ? reducedMotion.matches : savedPause === '1';
-  let expanded = store.get('wj_region_open') === '1';
+  let expanded = banner || store.get('wj_region_open') === '1';
   let hovering = false;
   let focused = false;
   let touching = false;
@@ -34,7 +36,7 @@ if (gallery) {
   function stop() { clearTimeout(timer); timer = undefined; }
   function schedule(delay = INTERVAL) {
     stop();
-    if (expanded && compact.matches && !paused && !hovering && !focused && !touching && !document.hidden) {
+    if (expanded && isCarousel() && !paused && !hovering && !focused && !touching && !document.hidden) {
       timer = setTimeout(() => { show(current + 1); schedule(); }, delay);
     }
   }
@@ -42,7 +44,7 @@ if (gallery) {
     current = (index + count) % count;
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-active', i === current);
-      slide.setAttribute('aria-hidden', String(compact.matches && i !== current));
+      slide.setAttribute('aria-hidden', String(isCarousel() && i !== current));
       if (expanded && (i === current || i === (current + 1) % count)) load(slide);
     });
     dots.forEach((dot, i) => {
@@ -50,7 +52,7 @@ if (gallery) {
       dot.setAttribute('aria-pressed', String(i === current));
     });
     thumbs.forEach((thumb, i) => thumb.setAttribute('aria-current', i === current ? 'true' : 'false'));
-    viewer?.setAttribute('aria-roledescription', compact.matches ? 'carousel' : 'gallery');
+    viewer?.setAttribute('aria-roledescription', isCarousel() ? 'carousel' : 'gallery');
     if (manual) {
       if (announcement) announcement.textContent = slides[current].getAttribute('aria-label');
       // Give the visitor time to look before autoplay continues.
@@ -72,7 +74,7 @@ if (gallery) {
       expand.textContent = open ? (zh ? '收起原圖 ▴' : 'Hide artwork ▴') : (zh ? '完整瀏覽 ▾' : 'View full artwork ▾');
     }
     if (remember) store.set('wj_region_open', open ? '1' : '0');
-    if (open && !compact.matches) loadAll();
+    if (open && !isCarousel()) loadAll();
     show(current);
     schedule();
   }
@@ -82,7 +84,7 @@ if (gallery) {
   thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => {
     if (!expanded) setExpanded(true);
     show(i, true);
-    if (!compact.matches) slides[i]?.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
+    if (!isCarousel()) slides[i]?.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
     viewer?.scrollIntoView?.({block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth'});
   }));
   expand?.addEventListener('click', () => setExpanded(!expanded));
@@ -93,7 +95,7 @@ if (gallery) {
     schedule();
   });
   (viewer ?? gallery).addEventListener('keydown', event => {
-    if (!compact.matches) return;
+    if (!isCarousel()) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       show(current + (event.key === 'ArrowLeft' ? -1 : 1), true);
@@ -108,7 +110,7 @@ if (gallery) {
   });
   gallery.addEventListener('focusout', event => { focused = gallery.contains(event.relatedTarget) && Boolean(event.relatedTarget?.matches?.(':focus-visible')); schedule(); });
   stage.addEventListener('pointerdown', event => {
-    if (!compact.matches || !event.isPrimary) return;
+    if (!isCarousel() || !event.isPrimary) return;
     start = {x: event.clientX, y: event.clientY, id: event.pointerId};
     touching = true;
     stop();
@@ -126,7 +128,7 @@ if (gallery) {
   stage.addEventListener('pointercancel', () => { start = undefined; touching = false; schedule(HOLD_AFTER_INPUT); });
   // Hidden tab: stop. Visible again: resume only if the visitor has not paused.
   document.addEventListener('visibilitychange', () => schedule());
-  compact.addEventListener('change', () => { if (!compact.matches && expanded) loadAll(); show(current); schedule(); });
+  compact.addEventListener('change', () => { if (!isCarousel() && expanded) loadAll(); show(current); schedule(); });
   reducedMotion.addEventListener?.('change', () => {
     if (store.get('wj_region_paused') !== null) return;
     paused = reducedMotion.matches;

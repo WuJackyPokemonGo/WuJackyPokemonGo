@@ -6,6 +6,7 @@ import {applyContactLink,initContactLinks} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
 import {loadCatalogWithFallback,imageURL,tagsFor,RECENT_STOCK_TAG,searchMatch,inquiryText,stockLabel,sortByFirstPublication} from './storefront-service.mjs';
 import {initHomeRefresh} from './home-refresh.mjs';
+import './region-carousel.mjs';
 const $=id=>document.getElementById(id),money=v=>v==null?t('私訊詢價'):'NT$ '+v.toLocaleString('zh-TW');
 const translateStatic=bindStaticTranslations();translateStatic();initContactLinks();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
 const statusLabels={available:'可供貨',low_stock:'庫存偏低',sold_out:'已售罄',inquiry_only:'供貨待確認',coming_soon:'即將推出'};
@@ -19,7 +20,7 @@ function status(p){return el('span',t(statusLabels[p.status]||'供貨待確認')
 function stock(p){const label=stockLabel(p,getLocale());return el('span',label.text,'stock-badge stock-'+label.tone)}
 function orderedFilterTags(){const counts=new Map();for(const p of products)for(const tag of new Set(tagsFor(p)))counts.set(tag,(counts.get(tag)??0)+1);const rest=[...counts.keys()].filter(t=>t!==RECENT_STOCK_TAG).sort((a,b)=>counts.get(b)-counts.get(a));return [RECENT_STOCK_TAG,...rest]}
 function renderActiveFilters(){const box=$('activeFilters');box.replaceChildren();const term=$('search').value.trim();if(!term&&!selected.size){box.hidden=true;return}box.append(el('span',tr('目前篩選：','Filters: '),'active-filters-label'));const chip=(label,remove)=>{const b=button(label+' ×',()=>{remove();renderFilters();renderProducts()},'active-filter');b.setAttribute('aria-label',tr('移除篩選：','Remove filter: ')+label);box.append(b)};if(term)chip('「'+term+'」',()=>{$('search').value=''});for(const tag of selected)chip(t(tag),()=>selected.delete(tag));box.append(button(tr('清除全部','Clear all'),()=>{$('search').value='';selected.clear();renderFilters();renderProducts()},'active-filter-clear'));box.hidden=false}
-let moreFilters=false;
+let moreFilters=true;
 function renderFilters(){const box=$('filters');box.replaceChildren();box.append(button(t('全部'),()=>{selected.clear();renderFilters();renderProducts()},'chip'+(!selected.size?' active':'')));const compactFilters=matchMedia('(max-width:700px)').matches,allTags=orderedFilterTags(),COMMON=5;box.classList.toggle('expanded',!compactFilters||moreFilters);const shown=compactFilters&&!moreFilters?allTags.filter((tag,i)=>i<COMMON||selected.has(tag)):allTags;for(const tag of shown){const b=button(t(tag),()=>{selected.has(tag)?selected.delete(tag):selected.add(tag);renderFilters();renderProducts()},'chip'+(selected.has(tag)?' active':''));b.setAttribute('aria-pressed',String(selected.has(tag)));box.append(b)}if(compactFilters&&allTags.length>COMMON){const hidden=allTags.length-shown.length;const more=button(moreFilters?t('收合分類'):t('更多分類')+(hidden?' +'+hidden:''),()=>{moreFilters=!moreFilters;renderFilters()},'chip chip-more');more.setAttribute('aria-expanded',String(moreFilters));box.append(more)}}
 function announceAdded(p){clearTimeout(messageTimer);const box=$('catalogMessage');box.textContent=tr('已加入清單：','Added to your inquiry list: ')+productName(p);box.hidden=false;messageTimer=setTimeout(()=>{box.hidden=true},3500)}
 function fromBackground(){try{return sessionStorage.getItem('wj_from_bg')==='1'}catch{return false}}

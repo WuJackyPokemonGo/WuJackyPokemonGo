@@ -1,0 +1,102 @@
+/* The shop banner sits between the catalog filters and the product listing. */
+.shop-page .region-showcase[data-layout="banner"] {
+  margin: 12px 0;
+  overflow: hidden;
+  border: 1px solid #e4d6ae;
+  border-radius: 14px;
+  background: #fffefa;
+}
+.shop-page #regionTitle {
+  margin: 0;
+  padding: 7px 12px;
+  font-size: 14px;
+  color: #4b370f;
+}
+.shop-page #regionTitle span[lang] { display: none; }
+html[lang="zh-Hant"] .shop-page #regionTitle [lang="zh-Hant"],
+html[lang="en"] .shop-page #regionTitle [lang="en"],
+html[lang="ja"] .shop-page #regionTitle [lang="ja"],
+html[lang="ko"] .shop-page #regionTitle [lang="ko"],
+html[lang="vi"] .shop-page #regionTitle [lang="vi"],
+html[lang="th"] .shop-page #regionTitle [lang="th"],
+html[lang="id"] .shop-page #regionTitle [lang="id"],
+html[lang="es"] .shop-page #regionTitle [lang="es"],
+html[lang="pt"] .shop-page #regionTitle [lang="pt"] { display: inline; }
+body.shop-page .region-showcase[data-layout="banner"] .region-viewer { margin: 0; }
+body.shop-page .region-showcase[data-layout="banner"] .region-stage {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 160px;
+  min-height: 0;
+  max-width: none;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+body.shop-page .region-showcase[data-layout="banner"] .region-slide {
+  grid-area: 1 / 1;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  visibility: hidden;
+  background: linear-gradient(110deg, var(--region-a), var(--region-b));
+}
+body.shop-page .region-showcase[data-layout="banner"] .region-slide.is-active { visibility: visible; }
+body.shop-page .region-showcase[data-layout="banner"] .region-art {
+  width: min(100%, 570px);
+  height: 100%;
+  margin-inline: auto;
+}
+body.shop-page .region-showcase[data-layout="banner"] .region-art img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+body.shop-page .region-showcase[data-layout="banner"] .region-slide figcaption {
+  position: absolute;
+  inset: auto auto 8px 10px;
+  height: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #1e1824e8;
+  color: white;
+  font-size: 14px;
+}
+.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0 4px;
+  background: #fffefa;
+}
+.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #4b370f;
+}
+.shop-page .region-showcase[data-layout="banner"] .region-prev,
+.shop-page .region-showcase[data-layout="banner"] .region-next {
+  width: 32px;
+  font-size: 24px;
+}
+.shop-page .region-showcase[data-layout="banner"] .region-toggle { width: 36px; }
+.shop-page .region-showcase[data-layout="banner"] .region-dots { display: flex; }
+.shop-page .region-showcase[data-layout="banner"] .region-dot span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9f8a65;
+}
+.shop-page .region-showcase[data-layout="banner"] .region-dot.is-active span {
+  background: #4b370f;
+  transform: scale(1.35);
+}
+.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls button:hover { background: #f6e9cb; }
