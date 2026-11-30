@@ -41,32 +41,12 @@ body.shop-page .region-showcase[data-layout="banner"] .region-slide {
   background: linear-gradient(110deg, var(--region-a), var(--region-b));
 }
 body.shop-page .region-showcase[data-layout="banner"] .region-slide.is-active { visibility: visible; }
-.shop-page #shopRegions [data-region="kanto"] { --region-artwork: url("assets/regions/kanto.webp"); }
-.shop-page #shopRegions [data-region="johto"] { --region-artwork: url("assets/regions/johto.webp"); }
-.shop-page #shopRegions [data-region="hoenn"] { --region-artwork: url("assets/regions/hoenn.webp"); }
-.shop-page #shopRegions [data-region="sinnoh"] { --region-artwork: url("assets/regions/sinnoh.webp"); }
-.shop-page #shopRegions [data-region="unova"] { --region-artwork: url("assets/regions/unova.webp"); }
-.shop-page #shopRegions [data-region="kalos"] { --region-artwork: url("assets/regions/kalos.webp"); }
-.shop-page #shopRegions [data-region="alola"] { --region-artwork: url("assets/regions/alola.webp"); }
-.shop-page #shopRegions [data-region="galar"] { --region-artwork: url("assets/regions/galar.webp"); }
-.shop-page #shopRegions [data-region="paldea"] { --region-artwork: url("assets/regions/paldea.webp"); }
-
 body.shop-page .region-showcase[data-layout="banner"] .region-art {
   position: relative;
   display: flex;
   justify-content: center;
   height: 100%;
   overflow: hidden;
-  isolation: isolate;
-}
-body.shop-page .region-showcase[data-layout="banner"] .region-slide.is-active .region-art::before {
-  position: absolute;
-  z-index: -1;
-  inset: -18px;
-  background: var(--region-artwork) center 43% / cover;
-  filter: blur(14px);
-  opacity: .48;
-  content: "";
 }
 body.shop-page .region-showcase[data-layout="banner"] .region-art img {
   position: relative;
