@@ -368,12 +368,12 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 | 花蓓蓓 紅／藍／黃花 | 地區色。免費登入限時調查 1 次（花色依地區）、田野調查 | 9/14 14:00–17:00 | 限時調查 9/21 22:00 | [官方](https://pokemongo.com/en/news/communityday-september-2025-flabebe) |
 | 花蓓蓓 白／橙花 | 付費特殊調查 3 次（兩色合計）、田野調查（各地都可能出現） | 9/14 14:00–17:00 | 官方未公布 | 同上 |
 | 單卵細胞球 | 付費特殊調查 3 次、田野調查、社群大使限時調查；野生與 14:00–21:00 誘餌「可能」附背景 | 10/12 14:00–17:00 | 付費與社群大使調查未公布 | [官方](https://pokemongo.com/news/communityday-october-2025-solosis) |
-| 小篤兒 | 付費特殊調查「Pecking Order」3 次、田野調查、社群大使限時調查；14:00–21:00 誘餌「可能」附背景 | 11/30 14:00–17:00 | 付費與社群大使調查未公布 | [官方](https://pokemongo.com/news/communityday-november-2025-pikipek) |
+| 小篤兒 | 付費特殊調查「Pecking Order」3 次、田野調查、社群大使限時調查；野生有機會附背卡（[繁中官方](https://pokemongo.com/zh-Hant/news/communityday-november-2025-pikipek)）；14:00–21:00 誘餌「仍有機會」附背卡 | 11/30 14:00–17:00 | 付費與社群大使調查未公布 | [官方](https://pokemongo.com/news/communityday-november-2025-pikipek) |
 | 菊草葉／小鋸鱷／暖暖豬 | Z-A 慶祝活動免費分支限時調查，官方寫「either…or」附季節背景遭遇 | 10/16 10:00–10/20 20:00 | 10/20 20:00 | [官方](https://pokemongo.com/news/pokemon-legends-z-a-celebration) |
 | 20 款進化 | 由對應的附背景原始款進化繼承（花葉蒂、花潔夫人依花色對應） | — | — | [Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation)、[Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Background_(GO)) |
 
 待確認：
-- 花蓓蓓的野生與誘餌附背景、小篤兒的野生附背景。
+- 花蓓蓓的野生與誘餌附背景。小篤兒野生附背景已依繁中官方公告補入（11/30 更新）。
 - 三場社群日付費特殊調查與社群大使限時調查的截止。
 - Z-A 調查：哪幾步附背景、遭遇次數、是否只能選一隻、日常冒險薰香遭遇是否附背景。
 - 地區色與地區的對應取自同篇公告的野生出現說明，限時調查段只寫「依地區」。

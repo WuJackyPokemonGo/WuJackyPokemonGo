@@ -24704,12 +24704,13 @@
           "name_zh": "小篤兒",
           "variant_id": "pikipek",
           "acquisition": "encounter",
-          "method_zh": "2025/11/30當地14:00–17:00小篤兒社群日。付費特殊調查「Pecking Order」含3次附千變萬化的故事背景的小篤兒；運氣好時田野調查可遇到附背景的小篤兒，參加社群大使活動另有限時調查遭遇。官方寫明14:00–21:00一般誘餌模組吸引的小篤兒「可能」附特殊背景，非必得；野生小篤兒附背景官方未寫明。官方註明這是最後一場主角可附季節背景的社群日。付費特殊調查及社群大使限時調查的截止官方未公布，待確認。",
-          "method_en": "Pikipek Community Day, November 30, 2025, 2–5 p.m. local time. The paid Special Research “Pecking Order” included 3 Pikipek encounters with the Tales of Transformation background; lucky Field Research could lead to background Pikipek, and Community Ambassador check-in Timed Research offered encounters. Officially, Pikipek attracted to regular Lure Modules from 2–9 p.m. local “may” have a Special Background (not guaranteed); wild background chance is not stated. It was officially the last Community Day whose featured Pokémon could have a Seasonal Special Background. Deadlines for the paid Special Research and Community Ambassador Timed Research were not announced and remain unconfirmed.",
+          "method_zh": "2025/11/30當地14:00–17:00小篤兒社群日。付費特殊調查「Pecking Order」含3次附千變萬化的故事背景的小篤兒；運氣好時田野調查可遇到附背景的小篤兒，參加社群大使活動另有限時調查遭遇。社群日野生小篤兒有機會附千變萬化的故事背卡（官方：「運氣好的話，還有機會遇見異色或擁有特別背卡的寶可夢」），非必得；14:00–21:00一般誘餌模組吸引的小篤兒也「仍有機會擁有特別背卡」，非必得。官方註明這是最後一場主角可附季節背景的社群日。付費特殊調查及社群大使限時調查的截止官方未公布，待確認。",
+          "method_en": "Pikipek Community Day, November 30, 2025, 2–5 p.m. local time. The paid Special Research “Pecking Order” included 3 Pikipek encounters with the Tales of Transformation background; lucky Field Research could lead to background Pikipek, and Community Ambassador check-in Timed Research offered encounters. Officially, wild Pikipek during Community Day had a chance of the Tales of Transformation background (“if you’re lucky”), not guaranteed; Pikipek attracted to regular Lure Modules from 2–9 p.m. local could also still have it, not guaranteed. It was officially the last Community Day whose featured Pokémon could have a Seasonal Special Background. Deadlines for the paid Special Research and Community Ambassador Timed Research were not announced and remain unconfirmed.",
           "method_status": "reviewed",
           "method_evidence": "official-event-announcement",
           "method_sources": [
             "https://pokemongo.com/news/communityday-november-2025-pikipek",
+            "https://pokemongo.com/zh-Hant/news/communityday-november-2025-pikipek",
             "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
           ]
         }
@@ -25062,8 +25063,8 @@
         "千變萬化的故事",
         "Tales of Transformation"
       ],
-      "verification_note_zh": "2026-11-30依官方三期GO Pass、三場社群日、Z-A慶祝活動及季節頁核對逐款途徑與期限；GO Pass第100級依Bulbapedia。待確認：花蓓蓓、小篤兒野生附背景；花蓓蓓誘餌附背景；三場社群日付費特殊調查與社群大使限時調查的截止；Z-A各步驟附背景資格、遭遇次數與薰香遭遇。中文名原作「超級進化物語」，保留為搜尋別名。",
-      "verification_note_en": "Checked 2026-11-30 against the three official GO Pass posts, three Community Day posts, the Z-A celebration post and the season page; GO Pass rank 100 is from Bulbapedia. Unconfirmed: wild background for Flabébé and Pikipek; Lure backgrounds for Flabébé; deadlines for the paid Special Research and Community Ambassador Timed Research; Z-A per-step background eligibility, encounter count and Incense encounters."
+      "verification_note_zh": "2026-11-30依官方三期GO Pass、三場社群日、Z-A慶祝活動及季節頁核對逐款途徑與期限；GO Pass第100級依Bulbapedia。小篤兒野生附背景依官方繁中公告。待確認：花蓓蓓野生附背景；花蓓蓓誘餌附背景；三場社群日付費特殊調查與社群大使限時調查的截止；Z-A各步驟附背景資格、遭遇次數與薰香遭遇。中文名原作「超級進化物語」，保留為搜尋別名。",
+      "verification_note_en": "Checked 2026-11-30 against the three official GO Pass posts, three Community Day posts, the Z-A celebration post and the season page; GO Pass rank 100 is from Bulbapedia. Wild Pikipek background chance is from the official Traditional Chinese post. Unconfirmed: wild background for Flabébé; Lure backgrounds for Flabébé; deadlines for the paid Special Research and Community Ambassador Timed Research; Z-A per-step background eligibility, encounter count and Incense encounters."
     },
     {
       "name_en": "Pokemon Concierge",
