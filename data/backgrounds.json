@@ -21954,12 +21954,13 @@
           "name_zh": "急凍鳥",
           "variant_id": "articuno",
           "acquisition": "encounter",
-          "method_zh": "當月免費GO Pass的指定附背景傳說遭遇，2025/6/3當地10:00起；須在7/1 10:00前升級解鎖，已解鎖獎勵可領至7/3當地10:00。",
-          "method_en": "A designated background Legendary encounter from the free monthly GO Pass, starting 6/3, 2025 at 10 a.m. local time. Rank up to unlock by 7/1 at 10 a.m.; claim unlocked rewards by 7/3 at 10 a.m. local time.",
+          "method_zh": "2025年6月免費GO Pass第100級的指定附背景傳說遭遇，2025/6/3當地10:00起；須在7/1 10:00前升級解鎖，已解鎖獎勵可領至7/3當地10:00。第100級依Bulbapedia社群名錄；官方公告只寫升級可得，未標等級。",
+          "method_en": "A designated background Legendary encounter at rank 100 of the free June 2025 GO Pass, starting 6/3, 2025 at 10 a.m. local time. Rank up to unlock by 7/1 at 10 a.m.; claim unlocked rewards by 7/3 at 10 a.m. local time. Rank 100 is from the Bulbapedia community catalog; the official announcement says only that ranking up unlocks it and does not state the rank.",
           "method_status": "reviewed",
           "method_evidence": "official-event-announcement",
           "method_sources": [
-            "https://pokemongo.com/news/go-pass-june-2025"
+            "https://pokemongo.com/news/go-pass-june-2025",
+            "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO"
           ]
         },
         {
@@ -21982,12 +21983,13 @@
           "name_zh": "閃電鳥",
           "variant_id": "zapdos",
           "acquisition": "encounter",
-          "method_zh": "當月免費GO Pass的指定附背景傳說遭遇，2025/7/1當地10:00起；須在8/5 10:00前升級解鎖，已解鎖獎勵可領至8/7當地10:00。",
-          "method_en": "A designated background Legendary encounter from the free monthly GO Pass, starting 7/1, 2025 at 10 a.m. local time. Rank up to unlock by 8/5 at 10 a.m.; claim unlocked rewards by 8/7 at 10 a.m. local time.",
+          "method_zh": "2025年7月免費GO Pass第100級的指定附背景傳說遭遇，2025/7/1當地10:00起；須在8/5 10:00前升級解鎖，已解鎖獎勵可領至8/7當地10:00。第100級依Bulbapedia社群名錄；官方公告只寫升級可得，未標等級。",
+          "method_en": "A designated background Legendary encounter at rank 100 of the free July 2025 GO Pass, starting 7/1, 2025 at 10 a.m. local time. Rank up to unlock by 8/5 at 10 a.m.; claim unlocked rewards by 8/7 at 10 a.m. local time. Rank 100 is from the Bulbapedia community catalog; the official announcement says only that ranking up unlocks it and does not state the rank.",
           "method_status": "reviewed",
           "method_evidence": "official-event-announcement",
           "method_sources": [
-            "https://pokemongo.com/news/go-pass-july-2025"
+            "https://pokemongo.com/news/go-pass-july-2025",
+            "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO"
           ]
         },
         {
@@ -22080,12 +22082,13 @@
           "name_zh": "火焰鳥",
           "variant_id": "moltres",
           "acquisition": "encounter",
-          "method_zh": "當月免費GO Pass的指定附背景傳說遭遇，2025/8/5當地10:00起；須在9/2 10:00前升級解鎖，已解鎖獎勵可領至9/4當地10:00。",
-          "method_en": "A designated background Legendary encounter from the free monthly GO Pass, starting 8/5, 2025 at 10 a.m. local time. Rank up to unlock by 9/2 at 10 a.m.; claim unlocked rewards by 9/4 at 10 a.m. local time.",
+          "method_zh": "2025年8月免費GO Pass第100級的指定附背景傳說遭遇，2025/8/5當地10:00起；須在9/2 10:00前升級解鎖，已解鎖獎勵可領至9/4當地10:00。第100級依Bulbapedia社群名錄；官方公告只寫升級可得，未標等級。",
+          "method_en": "A designated background Legendary encounter at rank 100 of the free August 2025 GO Pass, starting 8/5, 2025 at 10 a.m. local time. Rank up to unlock by 9/2 at 10 a.m.; claim unlocked rewards by 9/4 at 10 a.m. local time. Rank 100 is from the Bulbapedia community catalog; the official announcement says only that ranking up unlocks it and does not state the rank.",
           "method_status": "reviewed",
           "method_evidence": "official-event-announcement",
           "method_sources": [
-            "https://pokemongo.com/news/monthly-rewards-august-2025"
+            "https://pokemongo.com/news/monthly-rewards-august-2025",
+            "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO"
           ]
         },
         {
@@ -30166,13 +30169,21 @@
       "related_product_ids": [],
       "year": "2026",
       "year_verified": false,
-      "checked_on": "2026-11-21",
-      "evidence_reviewed_on": "2026-11-20",
+      "checked_on": "2026-11-30",
+      "evidence_reviewed_on": "2026-11-30",
       "background_id": "BG-0285",
       "name_zh": "寶可夢人孔蓋－群馬",
       "name_en": "Pokelid Gunma",
       "type": "location",
       "release_state": "upcoming",
+      "availability_evidence": "original-player-report",
+      "player_sources": [
+        "https://x.com/KUMA464919/status/2121063150372126772",
+        "https://x.com/Aramisu_Poke/status/2121068966428967129",
+        "https://x.com/juncuri/status/2121070320316748191",
+        "https://x.com/YhSaru/status/2121572053082153117",
+        "https://x.com/hiro_pokemongo/status/2121936607037288912"
+      ],
       "verification": "official-event-confirmed",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/lc_pokelid_gunma.webp?v=20261106",
       "reference_ids": [
@@ -30187,16 +30198,19 @@
         "https://getnews.jp/archives/3750883",
         "https://pokemongo.gamewith.jp/article/show/541631",
         "https://note.com/chic_badger3860/n/n71cd150fae5e",
-        "https://pokemongo-raku.com/post130804"
+        "https://pokemongo-raku.com/post130804",
+        "https://x.com/pokemongoraku/status/2122659263826768351"
       ],
       "series": "Poké Lids",
       "series_zh": "寶可夢人孔蓋",
       "region_en": "Japan",
       "region_zh": "日本",
-      "date_note_zh": "10/23公布群馬縣5市町（沼田、館林、澀川、下仁田、長野原）設置人孔蓋，10/28起至11月下旬陸續設置；遊戲內補給站與集章開放日尚未確認。",
-      "date_note_en": "Announced October 23 for five Gunma municipalities, installed from October 28 through late November; in-game PokéStop and stamp availability not yet confirmed.",
-      "method_zh": "依全國人孔蓋集章規則：親自到訪同一都道府縣的寶可夢人孔蓋補給站，每收集兩枚當地印章獲得帶該地背景的皮卡丘；好友贈送印章不計入。群馬是否已在遊戲內開放仍待確認。",
-      "method_en": "Under the nationwide Poké Lid rule, collect two in-person stamps in the same prefecture for a Pikachu with that background; gifted stamps do not count. In-game availability for Gunma is not yet confirmed.",
+      "start_date": "2026-11-13",
+      "dates_source": "November 13, 2026 JST (player-tested first in-game stamp-rally opening; not an official announcement; exact hour unconfirmed)",
+      "date_note_zh": "10/23公布群馬縣5市町（沼田、館林、澀川、下仁田、長野原）設置人孔蓋，10/28起至11月下旬陸續設置。11/13（日本時間）第一批印章於遊戲內開放（澀川市、沼田市、長野原町；玩家實測空白集章卡0/3），確切開放時點待確認（最早僅有未附截圖的文字稱10:14，不能當成已確認時刻）；下仁田、館林當時尚未加入（其後才追加）。11/14有玩家紀錄完成3/3集章卡（印章日期為2026年11月14日）。11/15目前是最早能同時辨識背景圖樣（吹割之瀧）與捕捉日期（2026/11/15、群馬縣長野原町）的皮卡丘。以上三項皆為玩家實測，不是官方公告。",
+      "date_note_en": "Announced October 23 for five Gunma municipalities (Numata, Tatebayashi, Shibukawa, Shimonita and Naganohara); manholes were installed from October 28 through late November. On November 13 (JST) the first batch of stamps opened in game (Shibukawa, Numata and Naganohara; a player-tested blank stamp card showed 0/3). The exact opening hour is unconfirmed — the earliest text-only report says 10:14 JST and has no screenshot, so that hour is not treated as confirmed. Shimonita and Tatebayashi were not available yet and were added later. On November 14 a player recorded a completed 3/3 stamp card (stamps dated 2026年11月14日). November 15 is currently the earliest Pikachu whose background artwork (Fukiware Falls) and catch date (2026/11/15, Naganohara, Gunma) are both identifiable. All three are player-tested evidence, not an official announcement.",
+      "method_zh": "依全國人孔蓋集章規則：親自到訪同一都道府縣的寶可夢人孔蓋補給站，每收集兩枚當地印章獲得帶該地背景的皮卡丘；好友贈送印章不計入。玩家回報第一批於11/13開放；下仁田、館林其後才加入。",
+      "method_en": "Under the nationwide Poké Lid rule, collect two in-person stamps in the same prefecture for a Pikachu with that background; gifted stamps do not count. Player reports show the first batch opened on November 13; Shimonita and Tatebayashi were added later.",
       "pokemon": [
         {
           "dex": 25,
@@ -30222,12 +30236,14 @@
         "2026-11-16：Serebii、Dittobase 已收錄群馬，Dittobase 標示 11/9 推出；日本攻略站ポケらく仍標「未登場」，查無玩家取得紀錄，依原規則維持即將推出。",
         "2026-11-17：新線索稱群馬第一批人孔蓋印章於11/13實裝，但未附可核實的背景皮卡丘取得畫面；Dittobase仍標11/9，日期互相衝突。依專項規則維持即將推出、日期留空。",
         "2026-11-20：Pokéらく更新頁記載群馬集章自11/13加入，並展示群馬背景圖樣；但未提供可追溯的原始玩家領取截圖或影片。PokéXperience仍標10/23、Dittobase標11/9，日期衝突未解，故只補來源，不改已推出或填日期。",
-        "2026-11-21：再查日文攻略站與新聞，仍只有設置與集章說明，查無玩家實際領到群馬背景皮卡丘的截圖或影片，維持即將推出、日期留空。"
+        "2026-11-21：再查日文攻略站與新聞，仍只有設置與集章說明，查無玩家實際領到群馬背景皮卡丘的截圖或影片，維持即將推出、日期留空。",
+        "2026-11-30：依玩家實測（不是官方公告）記入遊戲內開放日。11/13（日本時間）第一批印章開放（澀川市、沼田市、長野原町；空白集章卡0/3），確切時點待確認（最早僅有未附截圖的文字稱10:14，不能當成已確認時刻）；下仁田、館林當時尚未加入，其後才追加。11/14有玩家完成3/3集章卡（印章日期2026年11月14日）。11/15目前是最早能同時辨識吹割之瀧圖樣與捕捉日期（2026/11/15、群馬縣長野原町）的皮卡丘。11/15 02:25（日本時間）的箱子截圖（https://x.com/shiro384728/status/2121657473195237721）只看得到地點圖示、看不到圖樣，不用作背景證明。start_date 取第一批遊戲內集章開放日 2026-11-13；官方來源從未公告遊戲內開始日期或時間。"
       ],
       "notes_en": [
         "Artwork (Fukiware Falls, Numata) from PokéXperience; not yet on Serebii or Dittobase. Mark released once obtained in game.",
         "2026-11-20: Pokéらく reports Gunma stamp-rally availability from November 13 and displays the artwork, but provides no traceable original player redemption screenshot or video. PokéXperience still dates it October 23 and Dittobase November 9, so the release date remains unresolved and the entry stays upcoming.",
-        "2026-11-21: Japanese guide sites and news still only describe the manholes and stamp rally; no player screenshot or video of receiving the Gunma background Pikachu was found, so it stays upcoming with no date."
+        "2026-11-21: Japanese guide sites and news still only describe the manholes and stamp rally; no player screenshot or video of receiving the Gunma background Pikachu was found, so it stays upcoming with no date.",
+        "2026-11-30: The in-game opening day is recorded from player-tested evidence, not an official announcement. On November 13 (JST) the first batch of stamps opened (Shibukawa, Numata and Naganohara; a blank stamp card showed 0/3). The exact hour is unconfirmed; the earliest text-only report says 10:14 JST and has no screenshot, so that hour is not treated as confirmed. Shimonita and Tatebayashi were not available yet and were added later. On November 14 a player recorded a completed 3/3 stamp card (stamps dated 2026年11月14日). November 15 is currently the earliest Pikachu whose Fukiware Falls artwork and catch date (2026/11/15, Naganohara, Gunma) are both identifiable. A box screenshot at 02:25 JST on November 15 (https://x.com/shiro384728/status/2121657473195237721) shows a location icon but not the artwork, so it is not used as background proof. start_date 2026-11-13 is the first batch's in-game stamp-rally opening day. Official sources never announced an in-game start date or time."
       ],
       "search_aliases": [
         "群馬",
@@ -32548,7 +32564,7 @@
     "upcoming": 4
   },
   "review_counts": {
-    "date_details_pending": 4,
+    "date_details_pending": 3,
     "acquisition_method_pending": 3,
     "backgrounds_pending": 3
   },
