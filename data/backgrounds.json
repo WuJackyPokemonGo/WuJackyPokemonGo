@@ -30175,7 +30175,7 @@
       "name_zh": "寶可夢人孔蓋－群馬",
       "name_en": "Pokelid Gunma",
       "type": "location",
-      "release_state": "upcoming",
+      "release_state": "released",
       "availability_evidence": "original-player-report",
       "player_sources": [
         "https://x.com/KUMA464919/status/2121063150372126772",
@@ -30237,13 +30237,15 @@
         "2026-11-17：新線索稱群馬第一批人孔蓋印章於11/13實裝，但未附可核實的背景皮卡丘取得畫面；Dittobase仍標11/9，日期互相衝突。依專項規則維持即將推出、日期留空。",
         "2026-11-20：Pokéらく更新頁記載群馬集章自11/13加入，並展示群馬背景圖樣；但未提供可追溯的原始玩家領取截圖或影片。PokéXperience仍標10/23、Dittobase標11/9，日期衝突未解，故只補來源，不改已推出或填日期。",
         "2026-11-21：再查日文攻略站與新聞，仍只有設置與集章說明，查無玩家實際領到群馬背景皮卡丘的截圖或影片，維持即將推出、日期留空。",
-        "2026-11-30：依玩家實測（不是官方公告）記入遊戲內開放日。11/13（日本時間）第一批印章開放（澀川市、沼田市、長野原町；空白集章卡0/3），確切時點待確認（最早僅有未附截圖的文字稱10:14，不能當成已確認時刻）；下仁田、館林當時尚未加入，其後才追加。11/14有玩家完成3/3集章卡（印章日期2026年11月14日）。11/15目前是最早能同時辨識吹割之瀧圖樣與捕捉日期（2026/11/15、群馬縣長野原町）的皮卡丘。11/15 02:25（日本時間）的箱子截圖（https://x.com/shiro384728/status/2121657473195237721）只看得到地點圖示、看不到圖樣，不用作背景證明。start_date 取第一批遊戲內集章開放日 2026-11-13；官方來源從未公告遊戲內開始日期或時間。"
+        "2026-11-30：依玩家實測（不是官方公告）記入遊戲內開放日。11/13（日本時間）第一批印章開放（澀川市、沼田市、長野原町；空白集章卡0/3），確切時點待確認（最早僅有未附截圖的文字稱10:14，不能當成已確認時刻）；下仁田、館林當時尚未加入，其後才追加。11/14有玩家完成3/3集章卡（印章日期2026年11月14日）。11/15目前是最早能同時辨識吹割之瀧圖樣與捕捉日期（2026/11/15、群馬縣長野原町）的皮卡丘。11/15 02:25（日本時間）的箱子截圖（https://x.com/shiro384728/status/2121657473195237721）只看得到地點圖示、看不到圖樣，不用作背景證明。start_date 取第一批遊戲內集章開放日 2026-11-13；官方來源從未公告遊戲內開始日期或時間。",
+        "已推出（2026-11-30）：依11/15玩家鑑定頁（群馬縣長野原町捕獲、吹割之瀧背景，見player_sources）確認遊戲內已可取得，經站長同意改為已推出；開始日採玩家實測11/13，非官方公告。"
       ],
       "notes_en": [
         "Artwork (Fukiware Falls, Numata) from PokéXperience; not yet on Serebii or Dittobase. Mark released once obtained in game.",
         "2026-11-20: Pokéらく reports Gunma stamp-rally availability from November 13 and displays the artwork, but provides no traceable original player redemption screenshot or video. PokéXperience still dates it October 23 and Dittobase November 9, so the release date remains unresolved and the entry stays upcoming.",
         "2026-11-21: Japanese guide sites and news still only describe the manholes and stamp rally; no player screenshot or video of receiving the Gunma background Pikachu was found, so it stays upcoming with no date.",
-        "2026-11-30: The in-game opening day is recorded from player-tested evidence, not an official announcement. On November 13 (JST) the first batch of stamps opened (Shibukawa, Numata and Naganohara; a blank stamp card showed 0/3). The exact hour is unconfirmed; the earliest text-only report says 10:14 JST and has no screenshot, so that hour is not treated as confirmed. Shimonita and Tatebayashi were not available yet and were added later. On November 14 a player recorded a completed 3/3 stamp card (stamps dated 2026年11月14日). November 15 is currently the earliest Pikachu whose Fukiware Falls artwork and catch date (2026/11/15, Naganohara, Gunma) are both identifiable. A box screenshot at 02:25 JST on November 15 (https://x.com/shiro384728/status/2121657473195237721) shows a location icon but not the artwork, so it is not used as background proof. start_date 2026-11-13 is the first batch's in-game stamp-rally opening day. Official sources never announced an in-game start date or time."
+        "2026-11-30: The in-game opening day is recorded from player-tested evidence, not an official announcement. On November 13 (JST) the first batch of stamps opened (Shibukawa, Numata and Naganohara; a blank stamp card showed 0/3). The exact hour is unconfirmed; the earliest text-only report says 10:14 JST and has no screenshot, so that hour is not treated as confirmed. Shimonita and Tatebayashi were not available yet and were added later. On November 14 a player recorded a completed 3/3 stamp card (stamps dated 2026年11月14日). November 15 is currently the earliest Pikachu whose Fukiware Falls artwork and catch date (2026/11/15, Naganohara, Gunma) are both identifiable. A box screenshot at 02:25 JST on November 15 (https://x.com/shiro384728/status/2121657473195237721) shows a location icon but not the artwork, so it is not used as background proof. start_date 2026-11-13 is the first batch's in-game stamp-rally opening day. Official sources never announced an in-game start date or time.",
+        "Released (2026-11-30): Marked released with the owner’s approval, based on the November 15 player appraisal screen (caught in Naganohara, Gunma, with the Fukiware Falls background; see player_sources). The November 13 start is player-tested, not an official announcement."
       ],
       "search_aliases": [
         "群馬",
@@ -32559,9 +32561,9 @@
   },
   "counts": {
     "catalog-crosschecked": 55,
-    "official-event-confirmed": 223,
+    "official-event-confirmed": 224,
     "catalogued-needs-event-check": 3,
-    "upcoming": 4
+    "upcoming": 3
   },
   "review_counts": {
     "date_details_pending": 3,

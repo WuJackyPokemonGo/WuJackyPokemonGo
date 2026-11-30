@@ -20,5 +20,5 @@ test('Tropical Paradise now has exact local hours while Choose Your Path preserv
  assert.equal(t.activity.remote_background.basis,'pending');assert.deepEqual(t.background_ids,[]);
  const paths=events.filter(e=>e.event_id.startsWith('choose-your-path-'));assert.equal(paths.length,4);
  for(const e of paths){assert.match(e.activity.conditions_en,/originally claimed/);assert.deepEqual(e.background_ids,[])}
- const gunma=data.records.find(e=>e.background_id==='BG-0285');assert.equal(gunma.release_state,'upcoming');assert.equal(gunma.start_date,'2026-11-13');
+ const gunma=data.records.find(e=>e.background_id==='BG-0285');assert.equal(gunma.release_state,'released');assert.equal(gunma.start_date,'2026-11-13');
 });
