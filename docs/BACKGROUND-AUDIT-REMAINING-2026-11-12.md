@@ -353,3 +353,5 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 第05項仍未整體結案。下一批核對2025其餘場館／城市及季節背景（含Tales of Transformation）、2026各批資料；先前「126筆無訊號」只代表候選差異掃描，不能當作所有日期、適用物種、取得方式已驗完。本輪沒有發送整體結案通知。
 
 發布時正式站公開JSON已HTTP 200且逐位元組相符（上述a52ef8bb blob）；分享頁仍等待第二次部署，不先記為完成驗收。
+
+後續正式站驗收通過：`data/backgrounds.json`（1,344,862 bytes）及`bg/BG-0226.html`（3,214 bytes）皆HTTP 200，逐位元組與已測試的本機／發布產物一致；Git blob分別為 `a52ef8bb7dafcbe40a05566fb01b4589ee6b95bd`、`85566adbdade6ba25f87cbb0992c04a0bdabfd88`。前述分享頁等待已解除。本輪四筆修正已上線，第05項整體仍未結案。
