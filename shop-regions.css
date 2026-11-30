@@ -100,3 +100,10 @@ body.shop-page .region-showcase[data-layout="banner"] .region-slide figcaption {
   transform: scale(1.35);
 }
 .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls button:hover { background: #f6e9cb; }
+
+@media (max-width: 360px) {
+  .shop-page #products > .region-showcase[data-layout="banner"] {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
