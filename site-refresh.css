@@ -587,10 +587,15 @@ body.landing-page .entry-cards{margin-top:0;padding:4px 16px 34px;max-width:none
     min-height:46px;
     padding:9px 12px;
     font-size:16px;
+    white-space:nowrap;
   }
   .hero-banner .hero-scroll{
     display:none;
   }
+}
+/* 16px "Browse products →" fits from 350px up. Narrower phones use 13px so the arrow stays inside the pill. */
+@media(max-width:349px){
+  .hero-banner .hero-btn{font-size:13px}
 }
 /* Background detail window: long lists fold to a preview. */
 #backgroundDialog .is-folded{max-height:var(--fold,260px);overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}

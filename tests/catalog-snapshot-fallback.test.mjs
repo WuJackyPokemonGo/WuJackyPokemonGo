@@ -25,7 +25,18 @@ test('published snapshot is valid public catalog data',()=>{
 });
 test('storefront uses the fallback loader and tells customers when showing the backup',()=>{
  const src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
- assert.match(src,/loadCatalogWithFallback\(\)/);assert.match(src,/備份的商品資料/);
+ assert.match(src,/loadCatalogWithFallback\(\)/);assert.match(src,/catalogBackupNotice\(/);
+});
+test('catalog backup notice is English, Chinese stays the same, and ja/th fall back to English',async()=>{
+ const {catalogBackupNotice}=await import('../catalog-backup-notice.mjs');
+ const iso='2026-11-28T11:25:20Z',opt={timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'};
+ const at=lang=>new Date(iso).toLocaleString(lang==='zh'?'zh-Hant':lang,opt);
+ const en=date=>`Showing a backup of the product catalog (${date}). Please confirm prices and stock on LINE.`;
+ assert.equal(catalogBackupNotice(iso,'zh'),`目前顯示備份的商品資料（${at('zh')}），價格與庫存請以 LINE 確認為準。`);
+ assert.equal(catalogBackupNotice(iso,'en'),en(at('en')));
+ assert.doesNotMatch(catalogBackupNotice(iso,'en'),/[\u3400-\u9fff]/);
+ assert.equal(catalogBackupNotice(iso,'ja'),en(at('ja')));
+ assert.equal(catalogBackupNotice(iso,'th'),en(at('th')));
 });
 
 test('background atlas keeps working when Supabase refuses: overrides and product links fall back',async()=>{
