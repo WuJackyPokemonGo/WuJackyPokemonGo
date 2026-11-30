@@ -78,7 +78,7 @@ PokéXperience本日282/282，較昨日新增pokemonjetblue、pokemon_champions�
 
 **狀態（11/29 結案整理）：程式碼已上線，結案待使用者 iPhone 實機驗收。** 經 PR #29（c39e8fa，11/26）合併 main 並部署；之後 PR #30（2892d75）改回原品牌配色、PR #31（77d902c）改為銷售優先首頁與原黃色系、PR #32（0696578）改為影片首頁與四個獨立頁面。11/29 核對 main 與正式站：
 - 仍保留上線：背景圖鑑的活動快訊（原地展開、分享連結、時間規則）、世界地圖（backgrounds.html 內與獨立 map.html）、大圖瀏覽 bgViewer；Duolingo 截止依各地當地時間（end_local）。
-- 已被取代、目前不在任何頁面：首頁頂部快速搜尋、首頁活動區、九大地區縮圖入口與輪播、米黃＋墨綠＋金配色（site-refresh.css 等檔仍在 repo，屬後續清理候選，未刪除）。商品搜尋現位於 shop.html。
+- 已被取代、目前不在任何頁面：首頁頂部快速搜尋、首頁活動區、九大地區縮圖入口與輪播、米黃＋墨綠＋金配色。11/29 更正：site-refresh.css 仍被 index／shop／backgrounds／map 四頁載入、home-refresh.mjs 仍由 storefront.mjs 引用，不可刪；只有 region-carousel.mjs 已無頁面使用，屬清理候選，未刪除。商品搜尋現位於 shop.html。
 - 待辦：使用者以 iPhone 驗收正式站背景圖鑑地圖與大圖瀏覽，通過後本節結案。
 以下為 11/23 試作當時的紀錄，保留供追溯： 依使用者 11/23 需求做可操作試作；附件草稿只作視覺參考，活動圖兩張未採用。
 
