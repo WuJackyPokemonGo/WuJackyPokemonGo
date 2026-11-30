@@ -41,3 +41,17 @@ test('card and button counts translate with the number filled in',async()=>{
  const js=await read('backgrounds.mjs');
  assert.doesNotMatch(js,/tr\(`全球特殊背景（\$\{n\}）`/);
 });
+
+test('no atlas, map or event feed label is built from a template literal, and every keyed label has seven languages',async()=>{
+ const {translatedLabel}=await import('../storefront-translations.mjs');
+ for(const f of ['backgrounds.mjs','backgrounds-map.mjs','activity-feed-ui.mjs']){
+  const js=await read(f);
+  assert.doesNotMatch(js,/\btr\(`/,f);
+  for(const [,key] of js.matchAll(/\btrf?\('([^']*\{[a-z]+\}[^']*)'/g))
+   for(const loc of ['ja','ko','vi','th','id','es','pt'])assert.ok(translatedLabel(key,loc),`${f} ${key} ${loc}`);
+ }
+ const {trf,setLocale}=await import('../storefront-locale.mjs');
+ setLocale('ja');assert.equal(trf('查看全部活動（{n}）→','See all events ({n}) →',{n:7}),'すべてのイベントを見る（7）→');
+ setLocale('en');assert.equal(trf('查看全部活動（{n}）→','See all events ({n}) →',{n:7}),'See all events (7) →');
+ setLocale('zh');assert.equal(trf('查看全部活動（{n}）→','See all events ({n}) →',{n:7}),'查看全部活動（7）→');
+});

@@ -13,8 +13,8 @@ test('public pages carry share cards, canonical and nine hreflang alternates',()
   assert.deepEqual(jpegSize(read(img)),[1200,630],img);
  }
 });
-test('sitemap lists both public pages in nine languages and admin stays out of search',()=>{
- const xml=read('sitemap.xml').toString();assert.equal((xml.match(/<url>/g)||[]).length,18);assert.ok(!xml.includes('admin'));
+test('sitemap lists all four public pages in nine languages and admin stays out of search',()=>{
+ const xml=read('sitemap.xml').toString();assert.equal((xml.match(/<url>/g)||[]).length,36);for(const page of ['shop.html','backgrounds.html','map.html'])assert.ok(xml.includes('/WuJackyPokemonGo/'+page+'?lang=ja'),page);assert.ok(!xml.includes('admin'));
  for(const p of ['admin.html','cloud-admin.html'])assert.match(read(p).toString(),/<meta name="robots" content="noindex,nofollow">/);
 });
 test('Google Search Console verification file stays published',async()=>{

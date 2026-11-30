@@ -1,4 +1,4 @@
-import {getLocale,tr} from './storefront-locale.mjs';
+import {getLocale,tr,trf} from './storefront-locale.mjs';
 import {zonedInstant,activityState,sortActivityEvents,activityTimeLines,activityWindows,activityEarlyAccess,formatZoned,buildActivityFeed,eventPokemon,eventBackgroundState,visitorZone,eventTimeKind,visitorTimeLine,eventCountdown,formatDuration,eventGroup,eventDateLabel} from './activity-feed-service.mjs';
 
 // One renderer for the home page and the background atlas. Rows are always rendered for
@@ -82,7 +82,7 @@ function buildPanel(panel,event,ctx){
  panel.append(time);
 
  const mons=section(tr('登場寶可夢','Featured Pokémon'),'ev-pokemon');
- if(pokemon.length){const chips=el('ul',null,'ev-chips');for(const p of pokemon.slice(0,30))chips.append(el('li','#'+String(p.dex).padStart(4,'0')+' '+(getLocale()==='zh'?p.name_zh||p.name_en:p.name_en||p.name_zh)));mons.append(chips);if(pokemon.length>30)mons.append(el('p',tr(`另有 ${pokemon.length-30} 款，請在背景詳情查看`,`${pokemon.length-30} more in the background entry`),'ev-note'));if(!event.pokemon?.length)mons.append(el('p',tr('依連結背景的適用名單列出；逐款取得條件以背景詳情為準。','Listed from the linked background entries; see each entry for conditions.'),'ev-note'))}
+ if(pokemon.length){const chips=el('ul',null,'ev-chips');for(const p of pokemon.slice(0,30))chips.append(el('li','#'+String(p.dex).padStart(4,'0')+' '+(getLocale()==='zh'?p.name_zh||p.name_en:p.name_en||p.name_zh)));mons.append(chips);if(pokemon.length>30)mons.append(el('p',trf('另有 {n} 款，請在背景詳情查看','{n} more in the background entry',{n:pokemon.length-30}),'ev-note'));if(!event.pokemon?.length)mons.append(el('p',tr('依連結背景的適用名單列出；逐款取得條件以背景詳情為準。','Listed from the linked background entries; see each entry for conditions.'),'ev-note'))}
  else mons.append(el('p',tr('官方尚未公布或此活動沒有背景寶可夢名單。','Not announced, or this event has no background Pokémon list.'),'ev-note'));
  panel.append(mons);
 
@@ -104,7 +104,7 @@ function buildPanel(panel,event,ctx){
  else if(products.state==='loading')prod.append(el('p',tr('正在確認商品狀態…','Checking products…'),'ev-note'));
  else if(products.state==='error')prod.append(el('p',tr('商品狀態暫時無法確認，可稍後重試。','Product status is unavailable right now.'),'ev-note'));
  else if(!products.list.length)prod.append(el('p',tr('關聯商品目前未在公開目錄上架。','Linked products are not in the public catalog right now.'),'ev-note'));
- else{const ul=el('ul',null,'ev-product-list');for(const p of products.list.slice(0,12)){const li=el('li'),a=el('a',null,'ev-product');a.href=opts.productHref(p.id);if(opts.onProduct)a.onclick=ev=>{ev.preventDefault?.();opts.onProduct(p.id)};a.append(el('strong',opts.productName?.(p)??p.name),el('span',opts.productStatus?.(p)??''));li.append(a);ul.append(li)}prod.append(ul);if(products.list.length>12)prod.append(el('p',tr(`共 ${products.list.length} 件，另 ${products.list.length-12} 件請在背景詳情查看。`,`${products.list.length} products; see the background entry for ${products.list.length-12} more.`),'ev-note'))}
+ else{const ul=el('ul',null,'ev-product-list');for(const p of products.list.slice(0,12)){const li=el('li'),a=el('a',null,'ev-product');a.href=opts.productHref(p.id);if(opts.onProduct)a.onclick=ev=>{ev.preventDefault?.();opts.onProduct(p.id)};a.append(el('strong',opts.productName?.(p)??p.name),el('span',opts.productStatus?.(p)??''));li.append(a);ul.append(li)}prod.append(ul);if(products.list.length>12)prod.append(el('p',trf('共 {total} 件，另 {n} 件請在背景詳情查看。','{total} products; see the background entry for {n} more.',{total:products.list.length,n:products.list.length-12}),'ev-note'))}
  panel.append(prod);
 
  const src=section(tr('資料更新與來源','Data update & sources'),'ev-sources');
@@ -120,7 +120,7 @@ function countdownNode(event,now){
 function updateCountdown(node,event,now=Date.now()){
  const c=eventCountdown(event,now,visitorZone());if(!c){node.textContent='';return}
  const target=c.target==='start'?tr('距離開始','Until start'):tr('距離結束','Until end');
- const basis=c.kind==='rolling'?tr(`（倒數對象：你所在時區 ${c.clock} 的當地${c.target==='start'?'開始':'結束'}時間）`,` (counting to the ${c.target} in your local time, ${c.clock})`):tr(`（倒數對象：${c.clock} 公告的${c.target==='start'?'開始':'結束'}時刻）`,` (counting to the announced ${c.target} in ${c.clock})`);
+ const basis=c.kind==='rolling'?(c.target==='start'?trf('（倒數對象：你所在時區 {clock} 的當地開始時間）',' (counting to the start in your local time, {clock})',{clock:c.clock}):trf('（倒數對象：你所在時區 {clock} 的當地結束時間）',' (counting to the end in your local time, {clock})',{clock:c.clock})):(c.target==='start'?trf('（倒數對象：{clock} 公告的開始時刻）',' (counting to the announced start in {clock})',{clock:c.clock}):trf('（倒數對象：{clock} 公告的結束時刻）',' (counting to the announced end in {clock})',{clock:c.clock}));
  node.textContent=target+' '+formatDuration(c.ms,lang())+basis;
 }
 function productInfo(event,opts){
@@ -231,7 +231,7 @@ export function renderActivityFeed(host,data,opts={}){
   let shown=0;for(const e of others){const item=state.items.get(e.event_id),match=state.tab==='all'||item.li.dataset.group===state.tab;const visible=match&&(state.showAll||shown<limit||state.expanded.has(e.event_id));item.li.hidden=!visible;if(visible)shown++}
   const matching=others.filter(e=>state.tab==='all'||eventGroup(e,now)===state.tab).length;
   empty.hidden=matching>0;moreWrap.replaceChildren();
-  if(Number.isFinite(limit)&&matching>shown){if(opts.moreHref){const a=el('a',tr(`查看全部活動（${matching}）→`,`See all events (${matching}) →`),'ev-more-link');a.href=opts.moreHref();moreWrap.append(a)}else{const b=el('button',tr(`顯示其餘 ${matching-shown} 個活動`,`Show ${matching-shown} more`),'ev-more-link');b.type='button';b.onclick=()=>{state.showAll=true;applyTab()};moreWrap.append(b)}}
+  if(Number.isFinite(limit)&&matching>shown){if(opts.moreHref){const a=el('a',trf('查看全部活動（{n}）→','See all events ({n}) →',{n:matching}),'ev-more-link');a.href=opts.moreHref();moreWrap.append(a)}else{const b=el('button',trf('顯示其餘 {n} 個活動','Show {n} more',{n:matching-shown}),'ev-more-link');b.type='button';b.onclick=()=>{state.showAll=true;applyTab()};moreWrap.append(b)}}
   // The first visible event doubles as the visual spotlight on wide screens.
   let first=!featured;for(const e of others){const item=state.items.get(e.event_id);item.li.classList?.toggle('is-feature',first&&!item.li.hidden);if(!item.li.hidden)first=false}
  }
@@ -239,9 +239,9 @@ export function renderActivityFeed(host,data,opts={}){
 
  if(variant==='atlas'){
   const history=el('details',null,'ev-history');history.open=state.historyOpen;history.ontoggle=()=>{state.historyOpen=history.open;persist(variant)};
-  history.append(el('summary',tr(`歷史活動・已結束（${past.length}）｜背景紀錄保留`,`Past events (${past.length}) · background entries retained`)));
+  history.append(el('summary',trf('歷史活動・已結束（{n}）｜背景紀錄保留','Past events ({n}) · background entries retained',{n:past.length})));
   const old=el('ul',null,'ev-list ev-list-history');for(const e of past)old.append(row(e,ctx));history.append(old);body.append(history);state.historyNode=history;
- }else if(opts.historyHref&&past.length){const a=el('a',tr(`歷史活動（${past.length}）→`,`Past events (${past.length}) →`),'ev-history-link');a.href=opts.historyHref();body.append(a)}
+ }else if(opts.historyHref&&past.length){const a=el('a',trf('歷史活動（{n}）→','Past events ({n}) →',{n:past.length}),'ev-history-link');a.href=opts.historyHref();body.append(a)}
  if(state.setFeedOpen)state.setFeedOpen(state.feedOpen);
  if(focusedId)state.items.get(focusedId)?.button.focus?.({preventScroll:true});
  startTicker();

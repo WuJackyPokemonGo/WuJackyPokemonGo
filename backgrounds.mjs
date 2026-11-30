@@ -6,7 +6,7 @@ import {localRegionName} from './region-names.mjs';
 import {renderActivityFeed,openActivityEvent,activityFeedVariantState} from './activity-feed-ui.mjs';
 import {detailPokemonRows,detailPokemonSections,pokemonFormLabel} from './backgrounds-detail-service.mjs';
 import {loadPublicBackgroundOverrides,mergeBackgroundOverrides} from './backgrounds-admin-service.mjs';
-import {getLocale,localeTag,setLocale,tr,t,productName,initLanguageHint,bindStaticTranslations} from './storefront-locale.mjs';
+import {getLocale,localeTag,setLocale,tr,trf,t,productName,initLanguageHint,bindStaticTranslations} from './storefront-locale.mjs';
 import {loadCatalogWithFallback,stockLabel} from './storefront-service.mjs';
 import {backgroundState,filterBackgrounds,relatedProducts,safeBackgroundImage,safeSource,sortBackgrounds,referenceArtwork,backgroundArtworkGallery,groupBackgroundCards,filterBackgroundAnnouncements,backgroundProductSummary} from './backgrounds-service.mjs';
 const $=id=>document.getElementById(id),PAGE_SIZE=48;
@@ -48,7 +48,7 @@ function renderStats(){$('stats').replaceChildren();for(const[value,label,state]
 
 function renderStockStatus(){
  const time=lastStockUpdate?new Intl.DateTimeFormat(getLocale()!=='zh'?'en-GB':'zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}).format(lastStockUpdate):'';
- $('stockStatus').textContent=stockState==='loading'?tr('正在確認相關商品狀態…','Checking related products…'):stockState==='error'?tr('商品狀態暫時無法確認，請按更新重試。','Product status is unavailable. Refresh to retry.'):tr(`商品狀態已同步 · ${time}（台灣時間）；每分鐘自動更新。`,`Product status updated at ${time} (Taiwan time); refreshes every minute.`);
+ $('stockStatus').textContent=stockState==='loading'?tr('正在確認相關商品狀態…','Checking related products…'):stockState==='error'?tr('商品狀態暫時無法確認，請按更新重試。','Product status is unavailable. Refresh to retry.'):trf('商品狀態已同步 · {time}（台灣時間）；每分鐘自動更新。','Product status updated at {time} (Taiwan time); refreshes every minute.',{time});
  $('stockOnly').disabled=stockState!=='ready';$('refreshStock').disabled=!!catalogRequest;
 }
 function appendProductSummary(host,row,{detail=false}={}){
@@ -66,8 +66,8 @@ function appendProductSummary(host,row,{detail=false}={}){
 function reset(){activityExpansion.clear();$('bgSearch').value='';$('state').value='verified';$('type').value='';$('series').value='';$('year').value='';$('region').value='';$('stockOnly').checked=false;$('sortOrder').value='newest';page=1;render()}
 const activityExpansion=new Map();
 function backgroundCard(r,{variant=false,matched=false}={}){
-  const card=node('article',null,'card'),state=backgroundState(r),open=btn('',()=>openDetail(r));open.className='cardbutton';open.setAttribute('aria-label',tr(`查看 ${title(r)} 背景與寶可夢`,`View ${title(r)} background and Pokémon`));card.dataset.bg=r.background_id;
-  const zoom=btn('',()=>openViewer(currentList,r,zoom));zoom.className='cardzoom';zoom.setAttribute('aria-label',tr(`放大 ${title(r)} 背景圖`,`Enlarge ${title(r)} background`));
+  const card=node('article',null,'card'),state=backgroundState(r),open=btn('',()=>openDetail(r));open.className='cardbutton';open.setAttribute('aria-label',trf('查看 {name} 背景與寶可夢','View {name} background and Pokémon',{name:title(r)}));card.dataset.bg=r.background_id;
+  const zoom=btn('',()=>openViewer(currentList,r,zoom));zoom.className='cardzoom';zoom.setAttribute('aria-label',trf('放大 {name} 背景圖','Enlarge {name} background',{name:title(r)}));
   const visual=node('span',null,'cardvisual'),type=node('span',r.type==='location'?tr('地標背景','LOCATION'):tr('特殊背景','SPECIAL'),'typeflag '+r.type);
   visual.append(picture(r),type,node('span','⤢','zoomhint'));
   if(state!=='verified')visual.append(node('span',state==='upcoming'?tr('即將推出','UPCOMING'):tr('待核對','PENDING'),'releaseflag '+state));
@@ -177,7 +177,7 @@ function compactDetail(r){
   el.classList.remove('is-folded');el.style.removeProperty('--fold');
   if(el.scrollHeight<=max+80)continue;
   const key=r.background_id+':'+id,b=node('button',null,'detail-more');b.type='button';
-  const apply=()=>{const open=detailExpanded.has(key);el.classList.toggle('is-folded',!open);el.style.setProperty('--fold',max+'px');b.textContent=open?tr('收起 ▴','Show less ▴'):tr(`顯示全部${label} ▾`,`Show all ${label} ▾`);b.setAttribute('aria-expanded',String(open))};
+  const apply=()=>{const open=detailExpanded.has(key);el.classList.toggle('is-folded',!open);el.style.setProperty('--fold',max+'px');b.textContent=open?tr('收起 ▴','Show less ▴'):trf('顯示全部{label} ▾','Show all {label} ▾',{label});b.setAttribute('aria-expanded',String(open))};
   b.onclick=()=>{detailExpanded.has(key)?detailExpanded.delete(key):detailExpanded.add(key);apply();if(!detailExpanded.has(key))el.scrollIntoView({block:'nearest'})};
   el.after(b);apply();
  }
@@ -242,7 +242,7 @@ function renderViewer(){
  const detail=btn(tr('背景詳情','Background details'),()=>{viewerState.skipRestore=$('backgroundDialog').open;$('bgViewer').close();if($('backgroundDialog').open){active=r;renderDetail(r);const url=new URL(location.href);url.searchParams.set('background',r.background_id);history.replaceState(history.state,'',url)}else openDetail(r)});detail.className='primary';actions.append(detail);
  if(stockState!=='ready'){if((r.related_product_ids??[]).length)actions.append(node('span',stockState==='error'?tr('商品狀態暫時無法確認','Product status unavailable'):tr('正在確認商品狀態…','Checking products…'),'subtle'))}
  else{const related=relatedProducts(r,products);for(const p of related.slice(0,3)){const a=node('a',null,'related');a.href='shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale()+'&from=bg';a.addEventListener('click',()=>track('background_product_click',r.background_id));a.append(node('strong',tr('相關商品：','Product: ')+productName(p)),node('span',(p.price==null?tr('私訊詢價','Ask for price'):'NT$ '+p.price.toLocaleString('zh-TW'))+' · '+stockLabel(p,getLocale()).text));actions.append(a)}
-  if(related.length>3)actions.append(node('span',tr(`另有 ${related.length-3} 件，請看背景詳情`,`${related.length-3} more in the details`),'subtle'));
+  if(related.length>3)actions.append(node('span',trf('另有 {n} 件，請看背景詳情','{n} more in the details',{n:related.length-3}),'subtle'));
   if(!related.length){const a=node('a',tr('目前沒有相關商品，前往商品目錄 ↗','No linked products — browse the collection ↗'),'quiet');a.href='shop.html?lang='+getLocale();actions.append(a)}}
  $('viewerPrev').disabled=viewerState.index<=0;$('viewerNext').disabled=viewerState.index>=total-1;
  for(const d of [-1,1]){const n=viewerState.list[viewerState.index+d],u=n&&referenceArtwork(n,referenceData);if(u){const img=new Image();img.referrerPolicy='no-referrer';img.src=u}}
