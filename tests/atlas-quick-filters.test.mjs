@@ -22,3 +22,22 @@ test('result count shows background cards with a grouped-variant note, and pendi
  assert.match(js,/r\.method_status==='unconfirmed'\)bottom\.append\(node\('span',tr\('取得條件待核對'/);
  assert.doesNotMatch(js,/張主卡/);
 });
+
+test('map page keeps its own title and every atlas/map label has all seven extra languages',async()=>{
+ const js=await read('backgrounds.mjs');
+ assert.match(js,/classList\.contains\('map-page'\)\?tr\('背景世界地圖','Background world map'\)/);
+ const {translatedLabel}=await import('../storefront-translations.mjs');
+ for(const page of ['map.html','backgrounds.html']){
+  const html=await read(page);
+  for(const [,key] of html.matchAll(/data-zh="([^"]+)"/g))
+   for(const loc of ['ja','ko','vi','th','id','es','pt'])assert.ok(translatedLabel(key,loc),`${page} ${key} ${loc}`);
+ }
+});
+
+test('card and button counts translate with the number filled in',async()=>{
+ const {translatedLabel}=await import('../storefront-translations.mjs');
+ for(const key of ['{n} 款寶可夢','全球特殊背景（{n}）','{n} 樣商品在售中','{year} 日期待核對'])
+  for(const loc of ['ja','ko','vi','th','id','es','pt']){const v=translatedLabel(key,loc);assert.ok(v,`${key} ${loc}`);assert.match(v,/\{(n|year)\}/,`${key} ${loc}`)}
+ const js=await read('backgrounds.mjs');
+ assert.doesNotMatch(js,/tr\(`全球特殊背景（\$\{n\}）`/);
+});

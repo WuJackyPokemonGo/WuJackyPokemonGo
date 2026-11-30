@@ -1,5 +1,18 @@
 // Columns: Japanese, Korean, Vietnamese, Thai, Indonesian, Spanish, Portuguese.
 export const backgroundLabels = {
+ '{n} 款寶可夢':['ポケモン {n} 種','포켓몬 {n}종','{n} Pokémon','โปเกมอน {n} ตัว','{n} Pokémon','{n} Pokémon','{n} Pokémon'],
+ '全球特殊背景（{n}）':['全世界のスペシャル背景（{n}）','전 세계 스페셜 배경 ({n})','Phông nền đặc biệt toàn cầu ({n})','ฉากหลังพิเศษทั่วโลก ({n})','Latar spesial global ({n})','Fondos especiales globales ({n})','Fundos especiais globais ({n})'],
+ '{n} 樣商品在售中':['{n} 点販売中','{n}개 판매 중','{n} sản phẩm đang bán','วางขาย {n} รายการ','{n} produk dijual','{n} a la venta','{n} à venda'],
+ '{year} 日期待核對':['{year} 日付確認中','{year} 날짜 확인 중','{year} · đang xác minh ngày','{year} · รอยืนยันวันที่','{year} · tanggal belum dipastikan','{year} · fecha por confirmar','{year} · data a confirmar'],
+ '背景世界地圖':['背景ワールドマップ','배경 세계 지도','Bản đồ thế giới phông nền','แผนที่โลกฉากหลัง','Peta dunia latar','Mapa mundial de fondos','Mapa-múndi de fundos'],
+ '圖鑑列表':['一覧','목록','Danh sách','รายการ','Daftar','Lista','Lista'],
+ '全球特殊背景':['全世界のスペシャル背景','전 세계 스페셜 배경','Phông nền đặc biệt toàn cầu','ฉากหลังพิเศษทั่วโลก','Latar spesial global','Fondos especiales globales','Fundos especiais globais'],
+ '全圖':['全体','전체','Toàn cảnh','ทั้งหมด','Semua','Todo','Tudo'],
+ '標記數字＝背景紀錄筆數；聚合圈可點擊放大':['数字＝背景の登録件数。まとまった円をタップで拡大','숫자 = 배경 기록 수. 묶음 원을 누르면 확대','Số = số mục phông nền; chạm cụm để phóng to','ตัวเลข = จำนวนรายการฉากหลัง แตะกลุ่มเพื่อซูม','Angka = jumlah entri latar; ketuk klaster untuk memperbesar','Número = registros de fondos; toca un grupo para ampliar','Número = registros de fundos; toque em um grupo para ampliar'],
+ '地點清單':['場所一覧','장소 목록','Danh sách địa điểm','รายการสถานที่','Daftar lokasi','Lugares','Locais'],
+ '篩選地點':['場所を絞り込む','장소 필터','Lọc địa điểm','กรองสถานที่','Saring lokasi','Filtrar lugares','Filtrar locais'],
+ '放大圖片':['拡大表示','크게 보기','Xem ảnh lớn','ดูภาพขนาดใหญ่','Perbesar gambar','Ver más grande','Ver maior'],
+ '鍵盤：← → 切換，Esc 關閉':['キーボード：← → で切り替え、Esc で閉じる','키보드: ← → 전환, Esc 닫기','Bàn phím: ← → để chuyển, Esc để đóng','แป้นพิมพ์: ← → เพื่อสลับ, Esc เพื่อปิด','Keyboard: ← → untuk berpindah, Esc untuk menutup','Teclado: ← → para cambiar, Esc para cerrar','Teclado: ← → para alternar, Esc para fechar'],
  '遠古復甦':["古の復活","고대의 귀환","Ancients Recovered","Ancients Recovered","Ancients Recovered","Ancients Recovered","Ancients Recovered"],
  '搜尋寶可夢、活動、地點或圖鑑編號…':['ポケモン・イベント・場所・図鑑番号で検索…','포켓몬·이벤트·장소·도감 번호 검색…','Tìm Pokémon, sự kiện, địa điểm hoặc số Pokédex…','ค้นหาโปเกมอน กิจกรรม สถานที่ หรือหมายเลขโปเกเด็กซ์…','Cari Pokémon, acara, tempat, atau nomor Pokédex…','Busca Pokémon, eventos, lugares o números de Pokédex…','Busque Pokémon, eventos, lugares ou números da Pokédex…'],
  '搜尋結果':['検索結果','검색 결과','Kết quả tìm kiếm','ผลการค้นหา','Hasil pencarian','Resultados de búsqueda','Resultados da busca'],
