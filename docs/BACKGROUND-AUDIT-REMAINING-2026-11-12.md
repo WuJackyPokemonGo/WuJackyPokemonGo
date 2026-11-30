@@ -284,3 +284,72 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 第05項仍未整體完成。下一批優先核對2025 Enigma各來源、三季背景各期寶可夢與期限，再接2025場館／城市與2026各批資料；逐筆表原126筆無訊號不等於全部欄位完成，既有保留例外及第07～09項不重啟。不得只因本批沒有新待查候選而將全部標完成。
 
 正式站驗收通過：公開JSON及四筆分享頁均HTTP 200，逐位元組與測試／發布產物一致。資料blob `deb4b47b44fe70c5b89c19ae59733c43405ca3b7`；分享頁blob依BG-0020／0234／0237／0273順序為 `22908d3f43869f8c3c69be5764676dca0aee53a0`、`94ac5fb76e1dcaecba10f2b122b8bb09795f2c15`、`f9840e353ee1a4cdee862856e67b2ef670519a7e`、`f2141d6b62b2e7bba718b7acdecdb8a2621d9ad4`。
+
+## 2026-11-30：2025 Enigma 與三季背景逐物種取得方式核對（四筆／39個直接遭遇項目）
+
+本輪先重讀 main 最新資料 blob `d94f5777a0969bf3b59d332fe04e284e65f5e3ef`、本檔、歷年逐筆審核紀錄、PROGRESS 與正式站。正式站起始公開 JSON 與該 blob 相同；發布前再次確認資料 SHA 未變，保留每日更新、商品關聯及其他背景。第06～09項及既有使用者結案例外不重啟。
+
+### 已修正的差異及證據層級
+
+| ID | 結果 | 來源與限制 |
+| --- | --- | --- |
+| BG-0225 Dual Destiny | 四個直接遭遇逐隻補上免費背景限時調查領取截止、指定田野與付費特殊調查背景數；七個進化繼承項目保留。 | 下表三篇原官方公告；拉魯拉絲另有活動當日17:00截止的普通限時調查，不能與持續一週的背景調查混同。 |
+| BG-0226 Enigma | 達摩狒狒由僅進化取得移至直接遭遇，仍註明可由火紅不倒翁進化繼承；直接15、進化17、總共32個變體不變。結束日由3/2修為3/9，僅指已解鎖Tour Pass獎勵可領至當地18:00；田野沒有延長至3/9。 | [官方通行證](https://pokemongo.com/news/tour-pass-2025)直接確認索羅亞背景；[官方領獎期限](https://pokemongo.com/news/get-ready-for-gotour-unova?hl=en)確認3/9。田野15物種及免費通行證98滾滾蝙蝠／99達摩狒狒／100索羅亞的細分來自[Leek Duck同期任務表](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[Serebii新北任務紀錄](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml)及[GO Hub同期指南](https://pokemongohub.net/post/event/go-tour-unova-global/)交叉核對。它們明列達摩狒狒直接獎勵，比僅將它放進化欄的次級總表具體；本輪未取得可辨認其領獎途徑的玩家原始影片，不冒稱遊戲畫面實證或官方逐隻保證。 |
+| BG-0230 Might and Mastery | 九個直接項目補來源及期限；五場社群日、Final Strike免費限時調查三物種、炭小侍季節特殊調查分開。 | 原官方公告直接列背景。炭小侍6/3 10:00是取得特殊調查的截止，不是已取得調查的完成期限。Final Strike付費調查即使也有同物種，公告沒有一概保證背景，未推定。 |
+| BG-0231 Delightful Days | 十一個直接項目補來源及期限；四場社群日、三期免費GO Pass傳說、圍巾拉普拉斯團戰及序號三選一分開。 | 三期通行證升級截止與最後領獎日分開：急凍鳥7/1→7/3、閃電鳥8/5→8/7、火焰鳥9/2→9/4，均當地10:00。水之節只將公告明示的三星團戰列背景途徑，未將付費調查同裝扮直接寫成背景保證。GOFESTMAX只列選定一隻的季節背景調查，不套用所有一般超極巨對戰。官方只給8/24調查截止日期，未自行補時刻；序號8/3 00:00 UTC＝台灣08:00。 |
+
+### 逐項對照
+
+以下列出本輪全部39個直接取得項目。每列來源已同步寫進既有資料的 `method_sources`，並有中英文取得方式與證據層級；`reviewed` 表示文字核對，不等於每項都有原始捕獲畫面。社群日田野僅指指定附背景任務，並非所有一般遭遇；付費特殊調查期限不與免費限時調查混用。
+
+| 背景 | 物種／變體 | 本輪核對的取得方式與期限 | 原始公告或同期任務紀錄 |
+| --- | --- | --- | --- |
+| BG-0225 | 新葉喵 / sprigatito | 2025/1/5 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/1/12當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-january-2025-sprigatito) |
+| BG-0225 | 拉魯拉絲 / ralts | 2025/1/25 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/2/1當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communitydayclassic-january-2025-ralts) |
+| BG-0225 | 蓋蓋蟲 / karrablast | 2025/2/9 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含2次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/2/16當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-february-2025-karrablast-shelmet) |
+| BG-0225 | 小嘴蝸 / shelmet | 2025/2/9 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含2次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/2/16當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-february-2025-karrablast-shelmet) |
+| BG-0226 | 扒手貓 / purrloin | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 豆豆鴿 / pidove | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 地幔岩 / boldore | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 滾滾蝙蝠 / woobat | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 另有全球免費Tour Pass第98級獎勵，須於3/2 18:00前升級解鎖，已解鎖遭遇可領至3/9 18:00（當地時間）。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml)、[來源3](https://pokemongo.com/news/tour-pass-2025)、[來源4](https://pokemongo.com/news/get-ready-for-gotour-unova?hl=en) |
+| BG-0226 | 搬運小匠 / timburr | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 圓蝌蚪 / tympole | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 黑眼鱷 / sandile | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 火紅不倒翁 / darumaka | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 達摩狒狒 / darmanitan-standard | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 另有全球免費Tour Pass第99級獎勵，須於3/2 18:00前升級解鎖，已解鎖遭遇可領至3/9 18:00（當地時間）。 亦可由附背景火紅不倒翁進化繼承；不只限於進化取得。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml)、[來源3](https://pokemongo.com/news/tour-pass-2025)、[來源4](https://pokemongo.com/news/get-ready-for-gotour-unova?hl=en) |
+| BG-0226 | 滑滑小子 / scraggy | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 象徵鳥 / sigilyph | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 索羅亞 / zorua | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 另有全球免費Tour Pass第100級獎勵，須於3/2 18:00前升級解鎖，已解鎖遭遇可領至3/9 18:00（當地時間）。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml)、[來源3](https://pokemongo.com/news/tour-pass-2025)、[來源4](https://pokemongo.com/news/get-ready-for-gotour-unova?hl=en) |
+| BG-0226 | 電電蟲 / joltik | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 種子鐵球 / ferroseed | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0226 | 齒輪兒 / klink | 同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 | [來源1](https://leekduck.com/events/pokemon-go-tour-unova-global-2025/)、[來源2](https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml) |
+| BG-0230 | 呆火鱷 / fuecoco | 2025/3/8 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/3/15當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-march-2025-fuecoco) |
+| BG-0230 | 小鋸鱷 / totodile | 2025/3/22 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/3/29當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communitydayclassic-march-2025-totodile) |
+| BG-0230 | 迷你冰 / vanillite | 2025/4/27 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/5/4當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-april-2025-vanillite) |
+| BG-0230 | 布撥 / pawmi | 2025/5/11 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/5/18當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-may-2025-pawmi) |
+| BG-0230 | 瑪沙那 / meditite | Final Strike：GO對戰週免費限時調查的指定附背景獎勵，2025/5/21 10:00開始，須於5/27當地20:00前完成並領取；不把同物種野外或團戰遭遇視為自動附背景。 | [來源1](https://pokemongo.com/news/final-strike-2025) |
+| BG-0230 | 臭鼬噗 / stunky | Final Strike：GO對戰週免費限時調查的指定附背景獎勵，2025/5/21 10:00開始，須於5/27當地20:00前完成並領取；不把同物種野外或團戰遭遇視為自動附背景。 | [來源1](https://pokemongo.com/news/final-strike-2025) |
+| BG-0230 | 好壞星 / mareanie | Final Strike：GO對戰週免費限時調查的指定附背景獎勵，2025/5/21 10:00開始，須於5/27當地20:00前完成並領取；不把同物種野外或團戰遭遇視為自動附背景。 | [來源1](https://pokemongo.com/news/final-strike-2025) |
+| BG-0230 | 炭小侍 / charcadet | 2025/5/21起解鎖的「力量與大師」季節特殊調查提供附背景炭小侍；6/3當地10:00是領取該特殊調查的期限，不是已領取調查的完成期限。 | [來源1](https://pokemongo.com/news/final-strike-2025) |
+| BG-0230 | 腕力 / machop | 2025/5/24 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/5/31當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communitydayclassic-may-2025-machop) |
+| BG-0231 | 急凍鳥 / articuno | 當月免費GO Pass的指定附背景傳說遭遇，2025/6/3當地10:00起；須在7/1 10:00前升級解鎖，已解鎖獎勵可領至7/3當地10:00。 | [來源1](https://pokemongo.com/news/go-pass-june-2025) |
+| BG-0231 | 心鱗寶 / jangmo-o | 2025/6/21 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/6/28當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-june-2025-jangmo-o) |
+| BG-0231 | 閃電鳥 / zapdos | 當月免費GO Pass的指定附背景傳說遭遇，2025/7/1當地10:00起；須在8/5 10:00前升級解鎖，已解鎖獎勵可領至8/7當地10:00。 | [來源1](https://pokemongo.com/news/go-pass-july-2025) |
+| BG-0231 | 伊布 / eevee | 2025/7/5–6 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/7/12當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communitydayclassic-july-2025-eevee) |
+| BG-0231 | 拉普拉斯（Scarf Lapras） / lapras-costume-2020 | 2025/7/15 10:00–7/20當地20:00水之祭典的三星團體戰，捕獲圍巾拉普拉斯有機會附季節背景。付費限時調查雖列同裝扮，官方未因此確認其背景資格。 | [來源1](https://pokemongo.com/news/water-festival-2025) |
+| BG-0231 | 潤水鴨 / quaxly | 2025/7/20 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/7/27當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-july-2025-quaxly) |
+| BG-0231 | 轟擂金剛猩 / rillaboom-gigantamax | GOFESTMAX代碼兌換的「極巨化之旅」分歧限時調查，三隻超極巨御三家擇一，獎勵附季節背景。代碼至2025/8/3 00:00 UTC（台灣08:00）到期，調查至8/24；不是超極巨對戰捕獲自動附此季節背景。 | [來源1](https://pokemongo.com/gofestmaxfinale?hl=en_US) |
+| BG-0231 | 閃焰王牌 / cinderace-gigantamax | GOFESTMAX代碼兌換的「極巨化之旅」分歧限時調查，三隻超極巨御三家擇一，獎勵附季節背景。代碼至2025/8/3 00:00 UTC（台灣08:00）到期，調查至8/24；不是超極巨對戰捕獲自動附此季節背景。 | [來源1](https://pokemongo.com/gofestmaxfinale?hl=en_US) |
+| BG-0231 | 千面避役 / inteleon-gigantamax | GOFESTMAX代碼兌換的「極巨化之旅」分歧限時調查，三隻超極巨御三家擇一，獎勵附季節背景。代碼至2025/8/3 00:00 UTC（台灣08:00）到期，調查至8/24；不是超極巨對戰捕獲自動附此季節背景。 | [來源1](https://pokemongo.com/gofestmaxfinale?hl=en_US) |
+| BG-0231 | 火焰鳥 / moltres | 當月免費GO Pass的指定附背景傳說遭遇，2025/8/5當地10:00起；須在9/2 10:00前升級解鎖，已解鎖獎勵可領至9/4當地10:00。 | [來源1](https://pokemongo.com/news/monthly-rewards-august-2025) |
+| BG-0231 | 稚山雀 / rookidee | 2025/8/30 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/9/6當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。 | [來源1](https://pokemongo.com/news/communityday-august-2025-rookidee) |
+
+### 驗證及剩餘範圍
+
+285筆背景ID唯一；四筆背景全部物種／變體總集合維持原值，僅達摩狒狒取得分類調整，沒有新增32個變體以外的Enigma物種。39個直接項目新增可追查雙語途徑；另53個進化繼承項目保留，本輪不宣稱53個均經原始遊戲畫面核驗。頂層統計、活動預告、商品關聯及其他281筆背景不變。npm ci、411/411測試、npm run build、git diff --check通過，僅JSON與BG-0226分享頁變更。
+
+資料提交 `aacee2bacf89b197b5f8b141700802d8919cfd93`，blob `a52ef8bb7dafcbe40a05566fb01b4589ee6b95bd`；分享頁提交 `2558ecdb023d534288d54bf27dd35274ebf1bdae`，blob `85566adbdade6ba25f87cbb0992c04a0bdabfd88`。
+
+第05項仍未整體結案。下一批核對2025其餘場館／城市及季節背景（含Tales of Transformation）、2026各批資料；先前「126筆無訊號」只代表候選差異掃描，不能當作所有日期、適用物種、取得方式已驗完。本輪沒有發送整體結案通知。
+
+發布時正式站公開JSON已HTTP 200且逐位元組相符（上述a52ef8bb blob）；分享頁仍等待第二次部署，不先記為完成驗收。
