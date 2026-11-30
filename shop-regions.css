@@ -25,7 +25,7 @@ html[lang="pt"] .shop-page #regionTitle [lang="pt"] { display: inline; }
 body.shop-page .region-showcase[data-layout="banner"] .region-viewer { margin: 0; }
 body.shop-page .region-showcase[data-layout="banner"] .region-stage {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  height: 160px;
+  height: 224px;
   min-height: 0;
   max-width: none;
   overflow: hidden;
@@ -42,16 +42,16 @@ body.shop-page .region-showcase[data-layout="banner"] .region-slide {
 }
 body.shop-page .region-showcase[data-layout="banner"] .region-slide.is-active { visibility: visible; }
 body.shop-page .region-showcase[data-layout="banner"] .region-art {
-  width: min(100%, 570px);
+  display: flex;
+  justify-content: center;
   height: 100%;
-  margin-inline: auto;
 }
 body.shop-page .region-showcase[data-layout="banner"] .region-art img {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: 100%;
   aspect-ratio: auto;
-  object-fit: cover;
-  object-position: 50% 42%;
+  object-fit: contain;
 }
 body.shop-page .region-showcase[data-layout="banner"] .region-slide figcaption {
   position: absolute;
