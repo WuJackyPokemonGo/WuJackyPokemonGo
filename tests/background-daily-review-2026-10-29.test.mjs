@@ -9,7 +9,7 @@ test('announced previews respect state, stock, dex, year, region and language se
  for(const query of ['Dynamax Trails','巨大足跡 2026 特殊背景'])assert.equal(filterBackgroundAnnouncements(rows,{query}).filter(x=>x.event_id==='dynamax-trails-2026').length,1);
  assert.ok(filterBackgroundAnnouncements(rows,{query:'#0624',year:'2026',region:'Global'}).some(x=>x.event_id==='pawniard-community-day-2026'));
  assert.equal(filterBackgroundAnnouncements(rows,{query:'Dynamax Trails',region:'India'}).length,0);
- assert.equal(filterBackgrounds(data.records).length,count);assert.equal(count,278);
+ assert.equal(filterBackgrounds(data.records).length,count);assert.equal(count,279);
 });
 test('Dynamax Trails is live, reuses Dark Skies without asserting Eternatus or unverified Max Battle routes',()=>{
  const found=rows.filter(x=>x.event_id==='dynamax-trails-2026');assert.equal(found.length,1);const r=found[0];
@@ -36,9 +36,9 @@ test('Duolingo availability is backed by an original player report and separates
  assert.equal(r.activity.id,'duolingo-2026');assert.equal(r.activity.schedule.start,'2026-11-17T09:00');assert.equal(r.activity.schedule.end,'2026-12-31T23:59');
  assert.match(r.date_note_en,/seven different days/i);assert.match(r.notes_en.join(' '),/remains upcoming/i);
 });
-test('Gunma keeps its date blank until firsthand redemption evidence resolves conflicting catalog dates',()=>{
+test('Gunma keeps the unresolved-catalog note while a player-tested opening day is recorded separately',()=>{
  const r=data.records.find(x=>x.background_id==='BG-0285');assert.ok(r);
- assert.equal(r.release_state,'upcoming');assert.equal(r.start_date,undefined);assert.ok(r.checked_on>='2026-11-20');
+ assert.equal(r.release_state,'released');assert.equal(r.start_date,'2026-11-13');assert.ok(r.checked_on>='2026-11-20');
  assert.ok(r.catalog_sources.includes('https://pokemongo-raku.com/post130804'));
  assert.match(r.notes_en.join(' '),/no traceable original player redemption screenshot or video/i);
  assert.match(r.notes_en.join(' '),/October 23.*November 9/i);
