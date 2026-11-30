@@ -1,3 +1,13 @@
+## 自助下單第一輪：本機完整驗收（2026-12-01，草稿 PR #54，分支 self-checkout/20261201，未合併）
+
+- 依使用者轉交的兩份交接文件開工；兩份方向一致（沿用 Supabase 骨架、先隔離環境驗收、不碰正式）。文件中 #33／#34「待審」已過時（11/30 已合併）。
+- 盤點：前端 checkout.*、審查 SQL、Edge Function 程式皆在 main；正式 DB 無任何 checkout 函式、未部署 self-checkout 函式、無 Supabase 分支（免費方案不能開）。#35 接最新 main 後 421/421。
+- 使用者指示：NT$1 不擋（當晚自行補價）。發現既有前端與 SQL 皆只擋 ≤0 元，未改。
+- 下單頁改進：應匯金額／銀行代碼／帳號一鍵複製（44px、剪貼簿失敗退回選取）、保留期限旁「剩約 N 分鐘」、未來匯款時間的明確錯誤訊息。
+- 新增 scripts/checkout-acceptance.cjs（PGlite＋fixture＋審查 SQL＋假資料、真實 worker、iPhone 13 跑真實 checkout.html，攔截所有正式 Supabase 請求）：14/14 通過，含 320–1280px 版面檢查。
+- 帶入 scripts/checkout-race-test.sh（#22）：原生 PostgreSQL 16（以 postgres 使用者於 /var/lib/postgresql/wj-race 暫建、跑完即刪）多連線全數符合預期。
+- 尚缺：真實 Supabase 環境（402）、真實 Turnstile、iPhone 實機、Email 通知（未實作，待選寄信服務）。
+
 ## 上線前調整（2026-12-01，PR #53 已合併 ae17d92，部署成功）
 
 - 慢速 4G 手機模擬：首頁首屏 1.5 秒、商品目錄與背景圖鑑約 2.7 秒，速度不需調整。
