@@ -20600,28 +20600,56 @@
           "name_en": "Sprigatito",
           "name_zh": "新葉喵",
           "variant_id": "sprigatito",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/1/5 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/1/12當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 1/5, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 1/12, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-january-2025-sprigatito"
+          ]
         },
         {
           "dex": 280,
           "name_en": "Ralts",
           "name_zh": "拉魯拉絲",
           "variant_id": "ralts",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/1/25 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/2/1當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 1/25, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 2/1, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communitydayclassic-january-2025-ralts"
+          ]
         },
         {
           "dex": 588,
           "name_en": "Karrablast",
           "name_zh": "蓋蓋蟲",
           "variant_id": "karrablast",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/2/9 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含2次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/2/16當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 2/9, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 2 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 2/16, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-february-2025-karrablast-shelmet"
+          ]
         },
         {
           "dex": 616,
           "name_en": "Shelmet",
           "name_zh": "小嘴蝸",
           "variant_id": "shelmet",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/2/9 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含2次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/2/16當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 2/9, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 2 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 2/16, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-february-2025-karrablast-shelmet"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -20641,7 +20669,7 @@
       "series": "Community & Season",
       "series_zh": "社群日與季節",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-17-duel-destiny"
@@ -20697,14 +20725,14 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-30",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "start_date": "2025-01-05",
       "end_date": "2025-02-16",
-      "date_note_zh": "多次社群日及領獎期間，並非整段時間持續發放。",
-      "date_note_en": "Separate Community Day and claim windows, not continuous availability.",
+      "date_note_zh": "各場當地14:00–17:00：新葉喵1/5、拉魯拉絲1/25、蓋蓋蟲／小嘴蝸2/9。免費背景限時調查分別至1/12、2/1、2/16當地22:00；不是整段連續發放，也不是已領取特殊調查的完成期限。",
+      "date_note_en": "Community Days ran 2–5 p.m. local time on January 5, January 25 and February 9. Free background Timed Research deadlines were January 12, February 1 and February 16 at 10 p.m. local time respectively; these are separate windows and do not expire previously acquired Special Research.",
       "reference_ids": [
         "dual_destiny_comm_day"
       ],
@@ -20721,98 +20749,231 @@
           "name_en": "Purrloin",
           "name_zh": "扒手貓",
           "variant_id": "purrloin",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 519,
           "name_en": "Pidove",
           "name_zh": "豆豆鴿",
           "variant_id": "pidove",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 525,
           "name_en": "Boldore",
           "name_zh": "地幔岩",
           "variant_id": "boldore",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 527,
           "name_en": "Woobat",
           "name_zh": "滾滾蝙蝠",
           "variant_id": "woobat",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 另有全球免費Tour Pass第98級獎勵，須於3/2 18:00前升級解鎖，已解鎖遭遇可領至3/9 18:00（當地時間）。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate. Also a reward at rank 98 of the free global Tour Pass: unlock by March 2 at 6 p.m. and claim by March 9 at 6 p.m. local time.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml",
+            "https://pokemongo.com/news/tour-pass-2025",
+            "https://pokemongo.com/news/get-ready-for-gotour-unova?hl=en"
+          ]
         },
         {
           "dex": 532,
           "name_en": "Timburr",
           "name_zh": "搬運小匠",
           "variant_id": "timburr",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 535,
           "name_en": "Tympole",
           "name_zh": "圓蝌蚪",
           "variant_id": "tympole",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 551,
           "name_en": "Sandile",
           "name_zh": "黑眼鱷",
           "variant_id": "sandile",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 554,
           "name_en": "Darumaka",
           "name_zh": "火紅不倒翁",
           "variant_id": "darumaka",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
+        },
+        {
+          "dex": 555,
+          "name_en": "Darmanitan Standard",
+          "name_zh": "達摩狒狒",
+          "variant_id": "darmanitan-standard",
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 另有全球免費Tour Pass第99級獎勵，須於3/2 18:00前升級解鎖，已解鎖遭遇可領至3/9 18:00（當地時間）。 亦可由附背景火紅不倒翁進化繼承；不只限於進化取得。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate. Also a reward at rank 99 of the free global Tour Pass: unlock by March 2 at 6 p.m. and claim by March 9 at 6 p.m. local time. It can also inherit the background by evolving Darumaka; evolution is not its only route.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml",
+            "https://pokemongo.com/news/tour-pass-2025",
+            "https://pokemongo.com/news/get-ready-for-gotour-unova?hl=en"
+          ]
         },
         {
           "dex": 559,
           "name_en": "Scraggy",
           "name_zh": "滑滑小子",
           "variant_id": "scraggy",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 561,
           "name_en": "Sigilyph",
           "name_zh": "象徵鳥",
           "variant_id": "sigilyph",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 570,
           "name_en": "Zorua",
           "name_zh": "索羅亞",
           "variant_id": "zorua",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。 另有全球免費Tour Pass第100級獎勵，須於3/2 18:00前升級解鎖，已解鎖遭遇可領至3/9 18:00（當地時間）。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate. Also a reward at rank 100 of the free global Tour Pass: unlock by March 2 at 6 p.m. and claim by March 9 at 6 p.m. local time.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml",
+            "https://pokemongo.com/news/tour-pass-2025",
+            "https://pokemongo.com/news/get-ready-for-gotour-unova?hl=en"
+          ]
         },
         {
           "dex": 595,
           "name_en": "Joltik",
           "name_zh": "電電蟲",
           "variant_id": "joltik",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 597,
           "name_en": "Ferroseed",
           "name_zh": "種子鐵球",
           "variant_id": "ferroseed",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         },
         {
           "dex": 599,
           "name_en": "Klink",
           "name_zh": "齒輪兒",
           "variant_id": "klink",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "同期任務紀錄列為Enigma田野調查「捕捉10種不同的合眾寶可夢」的附背景直接遭遇；2/21–23現場與2/27–3/2全球田野為不同窗口。",
+          "method_en": "Contemporary task records list a direct background encounter from the Enigma task to catch 10 different Unova species. The February 21–23 live and February 27–March 2 global Field Research windows are separate.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-records-crosschecked",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+            "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -20821,20 +20982,24 @@
       "name_zh": "GO Tour－謎團",
       "release_state": "released",
       "official_sources": [
-        "https://pokemongo.com/news/tour-pass-2025"
+        "https://pokemongo.com/news/tour-pass-2025",
+        "https://pokemongo.com/news/get-ready-for-gotour-unova?hl=en"
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票合眾現場活動與後續全球活動的 Enigma 田野調查；GO Tour Pass 另有索羅亞背景獎勵。",
-      "method_en": "Enigma Field Research at ticketed Unova live events and later Global play; Tour Pass also awards background Zorua.",
+      "method_zh": "Enigma指定田野調查提供附背景遭遇；現場2/21–23及全球2/27–3/2分段。同期任務表確認達摩狒狒可直接遭遇，也可進化繼承。全球免費Tour Pass第98／99／100級另提供滾滾蝙蝠、達摩狒狒、索羅亞；3/2 18:00停止升級，已解鎖獎勵可領至3/9 18:00（當地時間）。田野物種及前三者背景資格依同期任務紀錄；官方直接確認索羅亞附背景及通行證期限。",
+      "method_en": "Designated Enigma Field Research awards background encounters in separate live (February 21–23) and global (February 27–March 2) windows. Contemporary task records confirm direct Darmanitan encounters as well as evolution inheritance. The free global Tour Pass also awards Woobat, Darmanitan and Zorua at ranks 98, 99 and 100; ranking ended March 2 at 6 p.m., with unlocked rewards claimable until March 9 at 6 p.m. local time. Species and pass background details are based on contemporary task records; the official announcement directly confirms background Zorua and pass deadlines.",
       "series": "GO Tour",
       "series_zh": "GO Tour",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-go-tour-2025-enigma",
-        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+        "https://leekduck.com/events/pokemon-go-tour-unova-global-2025/",
+        "https://www.serebii.net/pokemongo/reallifeevents/gotourunova-newtaipeicity.shtml",
+        "https://pokemongohub.net/post/event/go-tour-unova-global/"
       ],
       "evolved_pokemon": [
         {
@@ -20915,13 +21080,6 @@
           "acquisition": "evolution"
         },
         {
-          "dex": 555,
-          "name_en": "Darmanitan Standard",
-          "name_zh": "達摩狒狒",
-          "variant_id": "darmanitan-standard",
-          "acquisition": "evolution"
-        },
-        {
           "dex": 560,
           "name_en": "Scrafty",
           "name_zh": "頭巾混混",
@@ -20964,14 +21122,14 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-30",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "start_date": "2025-02-21",
-      "end_date": "2025-03-02",
-      "date_note_zh": "2/21–23 現場與2/27–3/2後續調查為不同發放時段。",
-      "date_note_en": "February 21–23 live and February 27–March 2 research are separate windows.",
+      "end_date": "2025-03-09",
+      "date_note_zh": "2/21–23現場田野、2/27–3/2全球田野及Tour Pass領獎分開；3/9 18:00只適用已解鎖的通行證獎勵，不延長田野調查。",
+      "date_note_en": "Live Field Research, global Field Research and Tour Pass claims are separate. March 9 at 6 p.m. applies only to unlocked pass rewards, not extended Field Research.",
       "reference_ids": [
         "gt25_enigma"
       ],
@@ -21516,63 +21674,126 @@
           "name_en": "Fuecoco",
           "name_zh": "呆火鱷",
           "variant_id": "fuecoco",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/3/8 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/3/15當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 3/8, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 3/15, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-march-2025-fuecoco"
+          ]
         },
         {
           "dex": 158,
           "name_en": "Totodile",
           "name_zh": "小鋸鱷",
           "variant_id": "totodile",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/3/22 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/3/29當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 3/22, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 3/29, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communitydayclassic-march-2025-totodile"
+          ]
         },
         {
           "dex": 582,
           "name_en": "Vanillite",
           "name_zh": "迷你冰",
           "variant_id": "vanillite",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/4/27 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/5/4當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 4/27, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 5/4, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-april-2025-vanillite"
+          ]
         },
         {
           "dex": 921,
           "name_en": "Pawmi",
           "name_zh": "布撥",
           "variant_id": "pawmi",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/5/11 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/5/18當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 5/11, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 5/18, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-may-2025-pawmi"
+          ]
         },
         {
           "dex": 307,
           "name_en": "Meditite",
           "name_zh": "瑪沙那",
           "variant_id": "meditite",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "Final Strike：GO對戰週免費限時調查的指定附背景獎勵，2025/5/21 10:00開始，須於5/27當地20:00前完成並領取；不把同物種野外或團戰遭遇視為自動附背景。",
+          "method_en": "A designated background reward from the free Final Strike: GO Battle Week Timed Research, May 21, 2025 at 10 a.m. through May 27 at 8 p.m. local time. This does not grant background eligibility to ordinary wild or raid encounters of this species.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/final-strike-2025"
+          ]
         },
         {
           "dex": 434,
           "name_en": "Stunky",
           "name_zh": "臭鼬噗",
           "variant_id": "stunky",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "Final Strike：GO對戰週免費限時調查的指定附背景獎勵，2025/5/21 10:00開始，須於5/27當地20:00前完成並領取；不把同物種野外或團戰遭遇視為自動附背景。",
+          "method_en": "A designated background reward from the free Final Strike: GO Battle Week Timed Research, May 21, 2025 at 10 a.m. through May 27 at 8 p.m. local time. This does not grant background eligibility to ordinary wild or raid encounters of this species.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/final-strike-2025"
+          ]
         },
         {
           "dex": 747,
           "name_en": "Mareanie",
           "name_zh": "好壞星",
           "variant_id": "mareanie",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "Final Strike：GO對戰週免費限時調查的指定附背景獎勵，2025/5/21 10:00開始，須於5/27當地20:00前完成並領取；不把同物種野外或團戰遭遇視為自動附背景。",
+          "method_en": "A designated background reward from the free Final Strike: GO Battle Week Timed Research, May 21, 2025 at 10 a.m. through May 27 at 8 p.m. local time. This does not grant background eligibility to ordinary wild or raid encounters of this species.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/final-strike-2025"
+          ]
         },
         {
           "dex": 935,
           "name_en": "Charcadet",
           "name_zh": "炭小侍",
           "variant_id": "charcadet",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/5/21起解鎖的「力量與大師」季節特殊調查提供附背景炭小侍；6/3當地10:00是領取該特殊調查的期限，不是已領取調查的完成期限。",
+          "method_en": "Background Charcadet is awarded by the Might and Mastery Seasonal Special Research installment unlocked May 21, 2025. June 3 at 10 a.m. local time was the deadline to acquire the research, not to finish previously acquired research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/final-strike-2025"
+          ]
         },
         {
           "dex": 66,
           "name_en": "Machop",
           "name_zh": "腕力",
           "variant_id": "machop",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/5/24 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/5/31當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 5/24, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 5/31, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communitydayclassic-may-2025-machop"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -21580,7 +21801,14 @@
       "background_id": "BG-0230",
       "name_zh": "力量與大師",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/communityday-march-2025-fuecoco",
+        "https://pokemongo.com/news/communitydayclassic-march-2025-totodile",
+        "https://pokemongo.com/news/communityday-april-2025-vanillite",
+        "https://pokemongo.com/news/communityday-may-2025-pawmi",
+        "https://pokemongo.com/news/communitydayclassic-may-2025-machop",
+        "https://pokemongo.com/news/final-strike-2025"
+      ],
       "notes": [],
       "related_product_ids": [],
       "method_zh": "季節社群日田野、特殊及延續限時調查；季末特殊調查與 GO 對戰週亦有指定背景獎勵。不是整季所有寶可夢皆可取得。",
@@ -21588,7 +21816,7 @@
       "series": "Community & Season",
       "series_zh": "社群日與季節",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-18-might-and-mastery",
@@ -21701,14 +21929,14 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-30",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "start_date": "2025-03-08",
       "end_date": "2025-05-31",
-      "date_note_zh": "各次活動及調查領獎期間分開，不是連續發放。",
-      "date_note_en": "Separate event and claim windows, not continuous availability.",
+      "date_note_zh": "五場社群日免費背景限時調查分別至3/15、3/29、5/4、5/18、5/31當地22:00；對戰週免費調查至5/27 20:00。季節特殊調查可領取至6/3 10:00，已領取者不套用上述限時截止。各款詳見個別取得說明。",
+      "date_note_en": "Free Community Day background Timed Research expired March 15, March 29, May 4, May 18 and May 31 at 10 p.m. local time. Battle Week Timed Research ended May 27 at 8 p.m. Seasonal Special Research could be acquired until June 3 at 10 a.m.; those Timed Research deadlines do not expire acquired Special Research. See individual species for routes.",
       "reference_ids": [
         "might_and_mastery_comm_day"
       ],
@@ -21725,77 +21953,154 @@
           "name_en": "Articuno",
           "name_zh": "急凍鳥",
           "variant_id": "articuno",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "當月免費GO Pass的指定附背景傳說遭遇，2025/6/3當地10:00起；須在7/1 10:00前升級解鎖，已解鎖獎勵可領至7/3當地10:00。",
+          "method_en": "A designated background Legendary encounter from the free monthly GO Pass, starting 6/3, 2025 at 10 a.m. local time. Rank up to unlock by 7/1 at 10 a.m.; claim unlocked rewards by 7/3 at 10 a.m. local time.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/go-pass-june-2025"
+          ]
         },
         {
           "dex": 782,
           "name_en": "Jangmo-o",
           "name_zh": "心鱗寶",
           "variant_id": "jangmo-o",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/6/21 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/6/28當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 6/21, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 6/28, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-june-2025-jangmo-o"
+          ]
         },
         {
           "dex": 145,
           "name_en": "Zapdos",
           "name_zh": "閃電鳥",
           "variant_id": "zapdos",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "當月免費GO Pass的指定附背景傳說遭遇，2025/7/1當地10:00起；須在8/5 10:00前升級解鎖，已解鎖獎勵可領至8/7當地10:00。",
+          "method_en": "A designated background Legendary encounter from the free monthly GO Pass, starting 7/1, 2025 at 10 a.m. local time. Rank up to unlock by 8/5 at 10 a.m.; claim unlocked rewards by 8/7 at 10 a.m. local time.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/go-pass-july-2025"
+          ]
         },
         {
           "dex": 133,
           "name_en": "Eevee",
           "name_zh": "伊布",
           "variant_id": "eevee",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/7/5–6 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/7/12當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 7/5–6, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 7/12, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communitydayclassic-july-2025-eevee"
+          ]
         },
         {
           "dex": 131,
           "name_en": "Scarf Lapras",
           "name_zh": "拉普拉斯（Scarf Lapras）",
           "variant_id": "lapras-costume-2020",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/7/15 10:00–7/20當地20:00水之祭典的三星團體戰，捕獲圍巾拉普拉斯有機會附季節背景。付費限時調查雖列同裝扮，官方未因此確認其背景資格。",
+          "method_en": "Chance after catching scarf Lapras from three-star raids during Water Festival, July 15, 2025 at 10 a.m. through July 20 at 8 p.m. local time. The paid Timed Research also listed scarf Lapras, but the official background statement applies to raid catches.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/water-festival-2025"
+          ]
         },
         {
           "dex": 912,
           "name_en": "Quaxly",
           "name_zh": "潤水鴨",
           "variant_id": "quaxly",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/7/20 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/7/27當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 7/20, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 7/27, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-july-2025-quaxly"
+          ]
         },
         {
           "dex": 812,
           "name_en": "Gigantamax Rillaboom",
           "name_zh": "轟擂金剛猩",
           "variant_id": "rillaboom-gigantamax",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GOFESTMAX代碼兌換的「極巨化之旅」分歧限時調查，三隻超極巨御三家擇一，獎勵附季節背景。代碼至2025/8/3 00:00 UTC（台灣08:00）到期，調查至8/24；不是超極巨對戰捕獲自動附此季節背景。",
+          "method_en": "Choose one of the three Gigantamax starters in the branching Gigantamax Journey Timed Research redeemed with GOFESTMAX. Its encounter has the Seasonal Special Background. The code expired August 3, 2025 at 00:00 UTC; the research deadline was August 24. This does not make ordinary Gigantamax Battle catches eligible for this seasonal background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/gofestmaxfinale?hl=en_US"
+          ]
         },
         {
           "dex": 815,
           "name_en": "Gigantamax Cinderace",
           "name_zh": "閃焰王牌",
           "variant_id": "cinderace-gigantamax",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GOFESTMAX代碼兌換的「極巨化之旅」分歧限時調查，三隻超極巨御三家擇一，獎勵附季節背景。代碼至2025/8/3 00:00 UTC（台灣08:00）到期，調查至8/24；不是超極巨對戰捕獲自動附此季節背景。",
+          "method_en": "Choose one of the three Gigantamax starters in the branching Gigantamax Journey Timed Research redeemed with GOFESTMAX. Its encounter has the Seasonal Special Background. The code expired August 3, 2025 at 00:00 UTC; the research deadline was August 24. This does not make ordinary Gigantamax Battle catches eligible for this seasonal background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/gofestmaxfinale?hl=en_US"
+          ]
         },
         {
           "dex": 818,
           "name_en": "Gigantamax Inteleon",
           "name_zh": "千面避役",
           "variant_id": "inteleon-gigantamax",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GOFESTMAX代碼兌換的「極巨化之旅」分歧限時調查，三隻超極巨御三家擇一，獎勵附季節背景。代碼至2025/8/3 00:00 UTC（台灣08:00）到期，調查至8/24；不是超極巨對戰捕獲自動附此季節背景。",
+          "method_en": "Choose one of the three Gigantamax starters in the branching Gigantamax Journey Timed Research redeemed with GOFESTMAX. Its encounter has the Seasonal Special Background. The code expired August 3, 2025 at 00:00 UTC; the research deadline was August 24. This does not make ordinary Gigantamax Battle catches eligible for this seasonal background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/gofestmaxfinale?hl=en_US"
+          ]
         },
         {
           "dex": 146,
           "name_en": "Moltres",
           "name_zh": "火焰鳥",
           "variant_id": "moltres",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "當月免費GO Pass的指定附背景傳說遭遇，2025/8/5當地10:00起；須在9/2 10:00前升級解鎖，已解鎖獎勵可領至9/4當地10:00。",
+          "method_en": "A designated background Legendary encounter from the free monthly GO Pass, starting 8/5, 2025 at 10 a.m. local time. Rank up to unlock by 9/2 at 10 a.m.; claim unlocked rewards by 9/4 at 10 a.m. local time.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/monthly-rewards-august-2025"
+          ]
         },
         {
           "dex": 821,
           "name_en": "Rookidee",
           "name_zh": "稚山雀",
           "variant_id": "rookidee",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/8/30 當地14:00–17:00社群日的指定田野調查可提供背景遭遇；付費特殊調查含3次本款附背景遭遇。活動時段登入領取的免費背景限時調查，須於2025/9/6當地22:00前完成並領獎。此截止僅指限時調查，不套用至已領取的特殊調查。",
+          "method_en": "The Community Day on 8/30, 2025 ran 2–5 p.m. local time. Designated Field Research offered background encounters, and paid Special Research included 3 background encounters with this species. Log in during the event to obtain the free background Timed Research, then complete tasks and claim by 9/6, 2025 at 10 p.m. local time. This deadline applies to Timed Research, not previously acquired Special Research.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-august-2025-rookidee"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -21803,7 +22108,17 @@
       "background_id": "BG-0231",
       "name_zh": "繽紛日子",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/communityday-june-2025-jangmo-o",
+        "https://pokemongo.com/news/communitydayclassic-july-2025-eevee",
+        "https://pokemongo.com/news/communityday-july-2025-quaxly",
+        "https://pokemongo.com/news/communityday-august-2025-rookidee",
+        "https://pokemongo.com/news/go-pass-june-2025",
+        "https://pokemongo.com/news/go-pass-july-2025",
+        "https://pokemongo.com/news/water-festival-2025",
+        "https://pokemongo.com/news/monthly-rewards-august-2025",
+        "https://pokemongo.com/gofestmaxfinale?hl=en_US"
+      ],
       "notes": [],
       "related_product_ids": [
         "aa9b4b17-51c6-42f4-b1c3-4bd1098f88b9"
@@ -21813,7 +22128,7 @@
       "series": "Community & Season",
       "series_zh": "社群日與季節",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-19-delightful-days",
@@ -21919,14 +22234,14 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-30",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "start_date": "2025-06-03",
       "end_date": "2025-09-06",
-      "date_note_zh": "各次活動與調查領獎期限不同；不代表所有款可得至9/6。",
-      "date_note_en": "Event and claim deadlines vary; September 6 does not apply to every variant.",
+      "date_note_zh": "各款不共用同一期限：急凍鳥／閃電鳥／火焰鳥通行證分別可領至7/3、8/7、9/4當地10:00；四場社群日免費背景調查至6/28、7/12、7/27、9/6當地22:00。圍巾拉普拉斯團戰7/15–20，極巨化之旅調查至8/24。已領取特殊調查不套用限時調查截止。",
+      "date_note_en": "Deadlines vary by species: pass Articuno/Zapdos/Moltres claims ended July 3/August 7/September 4 at 10 a.m. local time. Community Day free background research ended June 28/July 12/July 27/September 6 at 10 p.m. Scarf Lapras raids ran July 15–20; Gigantamax Journey research ended August 24. Timed Research deadlines do not expire acquired Special Research.",
       "reference_ids": [
         "delightfuldays"
       ],
