@@ -21,7 +21,7 @@ const translateStatic=bindStaticTranslations();
 function translate(){
  translateStatic();
  document.documentElement.lang=localeTag();
- const label=tr('背景收藏圖鑑','Background collection');
+ const label=document.body.classList.contains('map-page')?tr('背景世界地圖','Background world map'):tr('背景收藏圖鑑','Background collection');
  document.title=getLocale()==='zh'?'Wu Jacky Pokémon GO｜'+label:'Wu Jacky Pokémon GO | '+label;
  document.querySelectorAll('[data-zh]').forEach(node=>node.textContent=tr(node.dataset.zh,node.dataset.en));
  document.querySelectorAll('[data-zh-placeholder]').forEach(node=>node.placeholder=tr(node.dataset.zhPlaceholder,node.dataset.enPlaceholder));
@@ -78,7 +78,7 @@ function backgroundCard(r,{variant=false,matched=false}={}){
     body.append(node('span','#'+String(species.dex).padStart(4,'0'),'dex'));
     if(matched)card.classList.add('matched-variant');
   }
-  const date=r.start_date||tr(`${r.year||''} 日期待核對`,`${r.year||''} · date to verify`);
+  const date=r.start_date||tr('{year} 日期待核對','{year} · date to verify').replace('{year}',r.year||'').trim();
   body.append(node('span',date,'carddate'));
   const bottom=node('span',null,'cardmeta');
   if(r.artwork_status==='pending')bottom.append(node('span',tr('圖樣待確認','Artwork unconfirmed'),'evidence pending'));
@@ -237,7 +237,7 @@ function renderViewer(){
  const fig=$('viewerFigure'),url=referenceArtwork(r,referenceData);fig.replaceChildren();
  if(url){const img=node('img');img.src=url;img.alt=title(r);img.referrerPolicy='no-referrer';img.decoding='async';img.onerror=()=>fig.replaceChildren(picture(r,''));fig.append(img)}else fig.append(picture(r,''));
  const dates=r.start_date?r.start_date+(r.end_date&&r.end_date!==r.start_date?' – '+r.end_date:''):tr('日期待核對','Date to verify');
- $('viewerInfo').textContent=[getLocale()!=='zh'?r.series:(r.series_zh||r.series),regionLabel(r),dates,r.background_id,tr(`${r.pokemon?.length||0} 款寶可夢`,`${r.pokemon?.length||0} Pokémon`)].filter(Boolean).join(' · ');
+ $('viewerInfo').textContent=[getLocale()!=='zh'?r.series:(r.series_zh||r.series),regionLabel(r),dates,r.background_id,tr('{n} 款寶可夢','{n} Pokémon').replace('{n}',r.pokemon?.length||0)].filter(Boolean).join(' · ');
  const actions=$('viewerActions');actions.replaceChildren();
  const detail=btn(tr('背景詳情','Background details'),()=>{viewerState.skipRestore=$('backgroundDialog').open;$('bgViewer').close();if($('backgroundDialog').open){active=r;renderDetail(r);const url=new URL(location.href);url.searchParams.set('background',r.background_id);history.replaceState(history.state,'',url)}else openDetail(r)});detail.className='primary';actions.append(detail);
  if(stockState!=='ready'){if((r.related_product_ids??[]).length)actions.append(node('span',stockState==='error'?tr('商品狀態暫時無法確認','Product status unavailable'):tr('正在確認商品狀態…','Checking products…'),'subtle'))}
@@ -267,7 +267,7 @@ function renderViewState(){
  document.querySelectorAll('.view-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
  document.querySelectorAll('[data-view-link]').forEach(a=>{if(a.dataset.viewLink===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('mapView').hidden=view!=='map';$('backgrounds').hidden=view==='map';
- const n=specialCount(),label=tr(`全球特殊背景（${n}）`,`Global special backgrounds (${n})`);$('globalEntry').textContent=label;$('globalEntryMap').textContent=label;
+ const n=specialCount(),label=tr('全球特殊背景（{n}）','Global special backgrounds ({n})').replace('{n}',n);$('globalEntry').textContent=label;$('globalEntryMap').textContent=label;
 }
 // 背景圖鑑 (backgrounds.html) and 世界地圖 (map.html) are separate pages sharing this script and the URL filters.
 const MAP_PAGE=document.body.classList.contains('map-page');
@@ -281,7 +281,7 @@ function ensureMap(){
   mapLoading=Promise.all([get(BACKGROUND_LOCATIONS_URL),get(WORLD_LAND_URL)]).then(([locations,land])=>{
    mapApi??=createAtlasMap({svg:$('worldMap'),markers:$('mapMarkers'),land:$('mapLand'),shell:document.querySelector('.map-shell'),zoomIn:$('mapZoomIn'),zoomOut:$('mapZoomOut'),reset:$('mapReset'),count:$('mapCount'),spotlight:$('mapSpotlight'),placeList:$('placeList'),placeFilter:$('placeFilter'),unmappedNote:$('unmappedNote'),tr,getLocale,
     titleOf:title,imageOf:r=>referenceArtwork(r,referenceData),onOpenDetail:openDetail,onZoom:(rows,i,opener)=>openViewer(rows,rows[i],opener),onSelect:()=>syncUrl(),
-    productSummary:r=>{if(stockState!=='ready')return '';const c=backgroundProductSummary(r,products);return c.onSale?tr(`${c.onSale} 樣商品在售中`,`${c.onSale} on sale`):''}});
+    productSummary:r=>{if(stockState!=='ready')return '';const c=backgroundProductSummary(r,products);return c.onSale?tr('{n} 樣商品在售中','{n} on sale').replace('{n}',c.onSale):''}});
    mapApi.setData(locations,land.land);$('mapStatus').textContent='';
    if(pendingCity){mapApi.update(currentList);mapApi.select(pendingCity,{center:true});pendingCity=null;
     // Phones: a deep-linked city opens the bottom sheet; bring the map to the top so it stays visible above it.
