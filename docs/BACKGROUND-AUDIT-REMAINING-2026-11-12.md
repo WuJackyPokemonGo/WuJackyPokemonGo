@@ -359,3 +359,27 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 ## 2026-11-30 BG-0231 三隻傳說鳥 GO Pass 等級
 
 只改 BG-0231 的 articuno、zapdos、moltres 三筆逐款資料。中英文取得方式補上「2025 年 6／7／8 月免費 GO Pass 第 100 級」，原本的官方公告與解鎖／領獎期限都保留。method_sources 加入 [Bulbapedia 依取得方式排列的寶可夢列表](https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO)，並註明第 100 級是社群名錄資料，官方公告沒寫等級。用 MediaWiki API 讀了該頁 wikitext：GO Pass 表把三款都列為「100 (Basic)」，日期分別是 Jun 3 – Jul 1、Jul 1 – Aug 5、Aug 5 – Sep 2, 2025，都附 Special Background 圖示。直接開該網頁會回 403。
+
+## 2026-11-30 BG-0236 千變萬化的故事 逐款核對（草稿 PR）
+
+中文名由「超級進化物語」改為「千變萬化的故事」，背景 ID 不變，舊名放進 search_aliases，新舊名都搜得到。花蓓蓓、花葉蒂、花潔夫人的中文顯示名補上花色（紅／藍／黃／橙／白花）。日期維持 2025/9/2–12/2；中英文日期註記寫明 12/2 當地 10:00 停止累積十一月 GO Pass 進度，已解鎖的畢力吉翁可領至 12/4 當地 10:00。year_verified 設為 true。名單維持 13 款遭遇＋20 款進化，每款都補上中英文取得方式與來源。
+
+| 款式 | 途徑 | 時段（當地） | 截止 | 來源 |
+| --- | --- | --- | --- | --- |
+| 勾帕路翁 | 9 月免費 GO Pass 第 100 級（等級依 Bulbapedia） | 9/2–10/7 10:00 | 10/9 10:00 | [官方](https://pokemongo.com/news/go-pass-september-2025) |
+| 代拉基翁 | 10 月免費 GO Pass 第 100 級 | 10/7–11/4 10:00 | 11/6 10:00 | [官方](https://pokemongo.com/news/go-pass-october-2025) |
+| 畢力吉翁 | 11 月免費 GO Pass 第 100 級；官方註明是最後一期附季節背景的傳說 GO Pass | 11/4–12/2 10:00 | 12/4 10:00 | [官方](https://pokemongo.com/news/go-pass-november-2025) |
+| 花蓓蓓 紅／藍／黃花 | 地區色。免費登入限時調查 1 次（花色依地區）、田野調查 | 9/14 14:00–17:00 | 限時調查 9/21 22:00 | [官方](https://pokemongo.com/en/news/communityday-september-2025-flabebe) |
+| 花蓓蓓 白／橙花 | 付費特殊調查 3 次（兩色合計）、田野調查（各地都可能出現） | 9/14 14:00–17:00 | 官方未公布 | 同上 |
+| 單卵細胞球 | 付費特殊調查 3 次、田野調查、社群大使限時調查；野生與 14:00–21:00 誘餌「可能」附背景 | 10/12 14:00–17:00 | 付費與社群大使調查未公布 | [官方](https://pokemongo.com/news/communityday-october-2025-solosis) |
+| 小篤兒 | 付費特殊調查「Pecking Order」3 次、田野調查、社群大使限時調查；野生有機會附背卡（[繁中官方](https://pokemongo.com/zh-Hant/news/communityday-november-2025-pikipek)）；14:00–21:00 誘餌「仍有機會」附背卡 | 11/30 14:00–17:00 | 付費與社群大使調查未公布 | [官方](https://pokemongo.com/news/communityday-november-2025-pikipek) |
+| 菊草葉／小鋸鱷／暖暖豬 | Z-A 慶祝活動免費分支限時調查，官方寫「either…or」附季節背景遭遇 | 10/16 10:00–10/20 20:00 | 10/20 20:00 | [官方](https://pokemongo.com/news/pokemon-legends-z-a-celebration) |
+| 20 款進化 | 由對應的附背景原始款進化繼承（花葉蒂、花潔夫人依花色對應） | — | — | [Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation)、[Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Background_(GO)) |
+
+待確認：
+- 花蓓蓓的野生與誘餌附背景。小篤兒野生附背景已依繁中官方公告補入（11/30 更新）。
+- 三場社群日付費特殊調查與社群大使限時調查的截止。
+- Z-A 調查：哪幾步附背景、遭遇次數、是否只能選一隻、日常冒險薰香遭遇是否附背景。
+- 地區色與地區的對應取自同篇公告的野生出現說明，限時調查段只寫「依地區」。
+
+npm test 411/411、npm run build、git diff --check 通過；285 筆 ID 唯一，只改 BG-0236。分享頁 bg/BG-0236.html 標題同步改為新名。未合併、未部署。

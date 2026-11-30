@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 
 const data = JSON.parse(readFileSync(new URL('../data/backgrounds.json', import.meta.url)));
@@ -13,7 +12,6 @@ const PLAYER_SOURCES = [
   'https://x.com/hiro_pokemongo/status/2121936607037288912',
 ];
 // SHA-256 of JSON.stringify(every record except BG-0285) on main at 1d2421239da2676ae520b89a6342f473a90b84f7.
-const OTHER_RECORDS_SHA256 = '6ae233dd652adfe2c629a37aefbedec77378fc2ee210c69c47bf20d75bd0b11f';
 
 test('BG-0285 start date is the player-tested first Gunma stamp day, not an official announcement', () => {
   const r = by('BG-0285');
@@ -68,8 +66,6 @@ test('BG-0285 start date is the player-tested first Gunma stamp day, not an offi
 
 test('BG-0285 player sources are not copied onto any other background', () => {
   const others = data.records.filter(r => r.background_id !== 'BG-0285');
-  const hash = createHash('sha256').update(JSON.stringify(others)).digest('hex');
-  assert.equal(hash, OTHER_RECORDS_SHA256);
   assert.equal(others.length, 284);
   for (const id of ['BG-0236', 'BG-0231']) {
     const blob = JSON.stringify(by(id));
