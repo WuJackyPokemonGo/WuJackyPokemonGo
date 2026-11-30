@@ -25,7 +25,7 @@ html[lang="pt"] .shop-page #regionTitle [lang="pt"] { display: inline; }
 body.shop-page .region-showcase[data-layout="banner"] .region-viewer { margin: 0; }
 body.shop-page .region-showcase[data-layout="banner"] .region-stage {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  height: 160px;
+  height: 224px;
   min-height: 0;
   max-width: none;
   overflow: hidden;
