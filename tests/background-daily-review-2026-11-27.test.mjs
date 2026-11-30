@@ -11,7 +11,7 @@ test('new catalog artwork does not release the two upcoming official backgrounds
   assert.equal(r.activity.remote_background.basis,'pending');assert.deepEqual(r.related_product_ids,[]);
  }
  const r=data.records.find(r=>r.background_id==='BG-0287');assert.deepEqual(r.pokemon.map(p=>p.dex),[7]);assert.deepEqual(r.evolved_pokemon.map(p=>p.dex),[8,9]);
- const g=data.records.find(r=>r.background_id==='BG-0285');assert.equal(g.release_state,'upcoming');assert.equal(g.start_date,'2026-11-13');
+ const g=data.records.find(r=>r.background_id==='BG-0285');assert.equal(g.release_state,'released');assert.equal(g.start_date,'2026-11-13');
 });
 test('Inteleon updates the existing preview once and keeps main battles separate from the midnight bonus and remote cap window',()=>{
  const events=collectActivityEvents(data),rows=events.filter(e=>e.event_id==='season-25-2026-12-05');assert.equal(rows.length,1);

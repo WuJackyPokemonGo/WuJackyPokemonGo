@@ -16,7 +16,7 @@ const PLAYER_SOURCES = [
 test('BG-0285 start date is the player-tested first Gunma stamp day, not an official announcement', () => {
   const r = by('BG-0285');
   assert.ok(r);
-  assert.equal(r.release_state, 'upcoming');
+  assert.equal(r.release_state, 'released');
   assert.equal(r.start_date, '2026-11-13');
   assert.equal(r.end_date, undefined);
   assert.equal(r.availability_evidence, 'original-player-report');
@@ -51,8 +51,8 @@ test('BG-0285 start date is the player-tested first Gunma stamp day, not an offi
   assert.match(r.notes_en.join('\n'), /no traceable original player redemption screenshot or video/i);
   assert.match(r.notes_en.join('\n'), /October 23.*November 9/i);
   assert.ok(r.notes.includes('確認有人在遊戲內取得後再改為已推出。'));
-  const added = r.notes.at(-1);
-  const addedEn = r.notes_en.at(-1);
+  const added = r.notes.find(n => n.startsWith('2026-11-30'));
+  const addedEn = r.notes_en.find(n => n.startsWith('2026-11-30'));
   assert.match(added, /^2026-11-30：/);
   assert.match(added, /玩家實測（不是官方公告）/);
   assert.match(added, /2121657473195237721/);
