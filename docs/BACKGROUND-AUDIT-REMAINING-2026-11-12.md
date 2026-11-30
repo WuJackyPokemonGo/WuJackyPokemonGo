@@ -355,3 +355,7 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 發布時正式站公開JSON已HTTP 200且逐位元組相符（上述a52ef8bb blob）；分享頁仍等待第二次部署，不先記為完成驗收。
 
 後續正式站驗收通過：`data/backgrounds.json`（1,344,862 bytes）及`bg/BG-0226.html`（3,214 bytes）皆HTTP 200，逐位元組與已測試的本機／發布產物一致；Git blob分別為 `a52ef8bb7dafcbe40a05566fb01b4589ee6b95bd`、`85566adbdade6ba25f87cbb0992c04a0bdabfd88`。前述分享頁等待已解除。本輪四筆修正已上線，第05項整體仍未結案。
+
+## 2026-11-30 BG-0231 三隻傳說鳥 GO Pass 等級
+
+只改 BG-0231 的 articuno、zapdos、moltres 三筆逐款資料。中英文取得方式補上「2025 年 6／7／8 月免費 GO Pass 第 100 級」，原本的官方公告與解鎖／領獎期限都保留。method_sources 加入 [Bulbapedia 依取得方式排列的寶可夢列表](https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO)，並註明第 100 級是社群名錄資料，官方公告沒寫等級。用 MediaWiki API 讀了該頁 wikitext：GO Pass 表把三款都列為「100 (Basic)」，日期分別是 Jun 3 – Jul 1、Jul 1 – Aug 5、Aug 5 – Sep 2, 2025，都附 Special Background 圖示。直接開該網頁會回 403。
