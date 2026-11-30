@@ -24515,270 +24515,555 @@
           "name_en": "Cobalion",
           "name_zh": "勾帕路翁",
           "variant_id": "cobalion",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025年9月免費GO Pass第100級的附背景傳說遭遇，9/2當地10:00起；須在10/7當地10:00前升級解鎖，已解鎖獎勵可領至10/9當地10:00。第100級依Bulbapedia社群名錄；官方公告只寫升級可得，未標等級。",
+          "method_en": "A background Legendary encounter at rank 100 of the free September 2025 GO Pass, from September 2 at 10 a.m. local time. Rank up by October 7 at 10 a.m. local; claim unlocked rewards by October 9 at 10 a.m. local. Rank 100 is from the Bulbapedia community catalog; the official announcement does not state the rank.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/go-pass-september-2025",
+            "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO"
+          ]
         },
         {
           "dex": 669,
           "name_en": "Flabébé Red",
-          "name_zh": "花蓓蓓",
+          "name_zh": "花蓓蓓（紅花）",
           "variant_id": "flabebe-red",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/9/14當地14:00–17:00花蓓蓓社群日。本色為地區色（野生出現於歐洲、中東與非洲）。活動時段登入取得的免費限時調查會給1次附背景遭遇，花色依所在地區決定，須於2025/9/21當地22:00前完成並領獎；田野調查亦可能遇到附背景的地區色花蓓蓓。付費特殊調查的3次只有白花與橙花，不含本色。野生與誘餌遭遇是否附本背景，官方未寫明，待確認。地區與花色的對應取自同篇公告的野生出現說明，限時調查段只寫「依地區」。",
+          "method_en": "Flabébé Community Day, September 14, 2025, 2–5 p.m. local time. This is a regional color (wild in Europe, the Middle East and Africa). Log in during the event to receive free Timed Research with one background encounter whose color depends on your region; claim by September 21, 2025 at 10 p.m. local. Field Research may also lead to background regional-color Flabébé. The 3 paid Special Research encounters are White and Orange only, not this color. Whether wild or Lure encounters had this background is not stated officially and remains unconfirmed. The region-to-color mapping comes from the same post’s wild-spawn text; the Timed Research section says only “based on your region.”",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/en/news/communityday-september-2025-flabebe",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+          ]
         },
         {
           "dex": 669,
           "name_en": "Flabébé Blue",
-          "name_zh": "花蓓蓓",
+          "name_zh": "花蓓蓓（藍花）",
           "variant_id": "flabebe-blue",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/9/14當地14:00–17:00花蓓蓓社群日。本色為地區色（野生出現於亞太地區）。活動時段登入取得的免費限時調查會給1次附背景遭遇，花色依所在地區決定，須於2025/9/21當地22:00前完成並領獎；田野調查亦可能遇到附背景的地區色花蓓蓓。付費特殊調查的3次只有白花與橙花，不含本色。野生與誘餌遭遇是否附本背景，官方未寫明，待確認。地區與花色的對應取自同篇公告的野生出現說明，限時調查段只寫「依地區」。",
+          "method_en": "Flabébé Community Day, September 14, 2025, 2–5 p.m. local time. This is a regional color (wild in Asia-Pacific). Log in during the event to receive free Timed Research with one background encounter whose color depends on your region; claim by September 21, 2025 at 10 p.m. local. Field Research may also lead to background regional-color Flabébé. The 3 paid Special Research encounters are White and Orange only, not this color. Whether wild or Lure encounters had this background is not stated officially and remains unconfirmed. The region-to-color mapping comes from the same post’s wild-spawn text; the Timed Research section says only “based on your region.”",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/en/news/communityday-september-2025-flabebe",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+          ]
         },
         {
           "dex": 669,
           "name_en": "Flabébé Yellow",
-          "name_zh": "花蓓蓓",
+          "name_zh": "花蓓蓓（黃花）",
           "variant_id": "flabebe-yellow",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/9/14當地14:00–17:00花蓓蓓社群日。本色為地區色（野生出現於美洲）。活動時段登入取得的免費限時調查會給1次附背景遭遇，花色依所在地區決定，須於2025/9/21當地22:00前完成並領獎；田野調查亦可能遇到附背景的地區色花蓓蓓。付費特殊調查的3次只有白花與橙花，不含本色。野生與誘餌遭遇是否附本背景，官方未寫明，待確認。地區與花色的對應取自同篇公告的野生出現說明，限時調查段只寫「依地區」。",
+          "method_en": "Flabébé Community Day, September 14, 2025, 2–5 p.m. local time. This is a regional color (wild in the Americas). Log in during the event to receive free Timed Research with one background encounter whose color depends on your region; claim by September 21, 2025 at 10 p.m. local. Field Research may also lead to background regional-color Flabébé. The 3 paid Special Research encounters are White and Orange only, not this color. Whether wild or Lure encounters had this background is not stated officially and remains unconfirmed. The region-to-color mapping comes from the same post’s wild-spawn text; the Timed Research section says only “based on your region.”",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/en/news/communityday-september-2025-flabebe",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+          ]
         },
         {
           "dex": 669,
           "name_en": "Flabébé Orange",
-          "name_zh": "花蓓蓓",
+          "name_zh": "花蓓蓓（橙花）",
           "variant_id": "flabebe-orange",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/9/14當地14:00–17:00花蓓蓓社群日。付費特殊調查含3次附季節背景的白花／橙花花蓓蓓，3次為兩色合計，官方未拆分各色次數。田野調查也可能遇到附背景的橙花花蓓蓓（白花與橙花各地都可能出現）。免費登入限時調查只給地區色，不含橙花。付費特殊調查的販售與領取期限官方未公布。野生與誘餌遭遇是否附本背景，官方未寫明，待確認。",
+          "method_en": "Flabébé Community Day, September 14, 2025, 2–5 p.m. local time. Paid Special Research included 3 Seasonal Special Background encounters with White and Orange Flower Flabébé combined; the split by color was not stated. Field Research could also lead to background Orange Flower Flabébé (White and Orange can appear anywhere). The free log-in Timed Research gave regional colors only, not Orange. The paid Special Research sale and claim deadlines were not announced. Whether wild or Lure encounters had this background is not stated officially and remains unconfirmed.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/en/news/communityday-september-2025-flabebe",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+          ]
         },
         {
           "dex": 669,
           "name_en": "Flabébé White",
-          "name_zh": "花蓓蓓",
+          "name_zh": "花蓓蓓（白花）",
           "variant_id": "flabebe-white",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/9/14當地14:00–17:00花蓓蓓社群日。付費特殊調查含3次附季節背景的白花／橙花花蓓蓓，3次為兩色合計，官方未拆分各色次數。田野調查也可能遇到附背景的白花花蓓蓓（白花與橙花各地都可能出現）。免費登入限時調查只給地區色，不含白花。付費特殊調查的販售與領取期限官方未公布。野生與誘餌遭遇是否附本背景，官方未寫明，待確認。",
+          "method_en": "Flabébé Community Day, September 14, 2025, 2–5 p.m. local time. Paid Special Research included 3 Seasonal Special Background encounters with White and Orange Flower Flabébé combined; the split by color was not stated. Field Research could also lead to background White Flower Flabébé (White and Orange can appear anywhere). The free log-in Timed Research gave regional colors only, not White. The paid Special Research sale and claim deadlines were not announced. Whether wild or Lure encounters had this background is not stated officially and remains unconfirmed.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/en/news/communityday-september-2025-flabebe",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+          ]
         },
         {
           "dex": 639,
           "name_en": "Terrakion",
           "name_zh": "代拉基翁",
           "variant_id": "terrakion",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025年10月免費GO Pass第100級的附背景傳說遭遇，10/7當地10:00起；須在11/4當地10:00前升級解鎖，已解鎖獎勵可領至11/6當地10:00。第100級依Bulbapedia社群名錄；官方公告只寫升級可得，未標等級。",
+          "method_en": "A background Legendary encounter at rank 100 of the free October 2025 GO Pass, from October 7 at 10 a.m. local time. Rank up by November 4 at 10 a.m. local; claim unlocked rewards by November 6 at 10 a.m. local. Rank 100 is from the Bulbapedia community catalog; the official announcement does not state the rank.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/go-pass-october-2025",
+            "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO"
+          ]
         },
         {
           "dex": 577,
           "name_en": "Solosis",
           "name_zh": "單卵細胞球",
           "variant_id": "solosis",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/10/12當地14:00–17:00單卵細胞球社群日。付費特殊調查含3次附千變萬化的故事背景的單卵細胞球；田野調查與參加社群大使活動取得的限時調查也提供遭遇。官方寫明野生單卵細胞球「可能」附特殊背景，14:00–21:00一般誘餌模組吸引的單卵細胞球也「可能」附背景，均非必得。付費特殊調查及社群大使限時調查的截止官方未公布，待確認。",
+          "method_en": "Solosis Community Day, October 12, 2025, 2–5 p.m. local time. Paid Special Research included 3 Solosis encounters with the Tales of Transformation background; Field Research and Community Ambassador check-in Timed Research also offered encounters. Officially, wild Solosis “may” have a Special Background, and Solosis attracted to regular Lure Modules from 2–9 p.m. local “may” too; neither is guaranteed. Deadlines for the paid Special Research and Community Ambassador Timed Research were not announced and remain unconfirmed.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-october-2025-solosis",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 152,
           "name_en": "Chikorita",
           "name_zh": "菊草葉",
           "variant_id": "chikorita",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "「寶可夢傳說 Z-A」慶祝活動（2025/10/16當地10:00–10/20當地20:00）的免費分支限時調查，獎勵含附季節背景的菊草葉、小鋸鱷或暖暖豬遭遇（官方用「either…or」）；調查須於結束前完成並領獎，即10/20當地20:00。各步驟何者附背景、遭遇次數、是否只能選一隻，以及所選御三家受日常冒險薰香吸引的遭遇是否附背景，官方未寫明，待確認。",
+          "method_en": "Free branching Timed Research in the Pokémon Legends: Z-A celebration (October 16, 2025 at 10 a.m. to October 20 at 8 p.m. local). Rewards include an encounter with either Chikorita, Totodile or Tepig with a Seasonal Special Background; tasks had to be completed and claimed before the research ended, October 20 at 8 p.m. local. Which steps carry the background, the encounter count, whether only one can be chosen, and whether Daily Adventure Incense encounters of the chosen partner have the background are not stated officially and remain unconfirmed.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-legends-z-a-celebration",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+          ]
         },
         {
           "dex": 158,
           "name_en": "Totodile",
           "name_zh": "小鋸鱷",
           "variant_id": "totodile",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "「寶可夢傳說 Z-A」慶祝活動（2025/10/16當地10:00–10/20當地20:00）的免費分支限時調查，獎勵含附季節背景的菊草葉、小鋸鱷或暖暖豬遭遇（官方用「either…or」）；調查須於結束前完成並領獎，即10/20當地20:00。各步驟何者附背景、遭遇次數、是否只能選一隻，以及所選御三家受日常冒險薰香吸引的遭遇是否附背景，官方未寫明，待確認。",
+          "method_en": "Free branching Timed Research in the Pokémon Legends: Z-A celebration (October 16, 2025 at 10 a.m. to October 20 at 8 p.m. local). Rewards include an encounter with either Chikorita, Totodile or Tepig with a Seasonal Special Background; tasks had to be completed and claimed before the research ended, October 20 at 8 p.m. local. Which steps carry the background, the encounter count, whether only one can be chosen, and whether Daily Adventure Incense encounters of the chosen partner have the background are not stated officially and remain unconfirmed.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-legends-z-a-celebration",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+          ]
         },
         {
           "dex": 498,
           "name_en": "Tepig",
           "name_zh": "暖暖豬",
           "variant_id": "tepig",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "「寶可夢傳說 Z-A」慶祝活動（2025/10/16當地10:00–10/20當地20:00）的免費分支限時調查，獎勵含附季節背景的菊草葉、小鋸鱷或暖暖豬遭遇（官方用「either…or」）；調查須於結束前完成並領獎，即10/20當地20:00。各步驟何者附背景、遭遇次數、是否只能選一隻，以及所選御三家受日常冒險薰香吸引的遭遇是否附背景，官方未寫明，待確認。",
+          "method_en": "Free branching Timed Research in the Pokémon Legends: Z-A celebration (October 16, 2025 at 10 a.m. to October 20 at 8 p.m. local). Rewards include an encounter with either Chikorita, Totodile or Tepig with a Seasonal Special Background; tasks had to be completed and claimed before the research ended, October 20 at 8 p.m. local. Which steps carry the background, the encounter count, whether only one can be chosen, and whether Daily Adventure Incense encounters of the chosen partner have the background are not stated officially and remain unconfirmed.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-legends-z-a-celebration",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+          ]
         },
         {
           "dex": 640,
           "name_en": "Virizion",
           "name_zh": "畢力吉翁",
           "variant_id": "virizion",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025年11月免費GO Pass第100級的附背景傳說遭遇，11/4當地10:00起；須在12/2當地10:00前升級解鎖，已解鎖獎勵可領至12/4當地10:00。第100級依Bulbapedia社群名錄；官方公告只寫升級可得，未標等級。官方註明這是最後一期附季節背景傳說寶可夢的月度GO Pass。",
+          "method_en": "A background Legendary encounter at rank 100 of the free November 2025 GO Pass, from November 4 at 10 a.m. local time. Rank up by December 2 at 10 a.m. local; claim unlocked rewards by December 4 at 10 a.m. local. Rank 100 is from the Bulbapedia community catalog; the official announcement does not state the rank. Officially the last monthly GO Pass with a Seasonal Special Background Legendary encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/go-pass-november-2025",
+            "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO"
+          ]
         },
         {
           "dex": 731,
           "name_en": "Pikipek",
           "name_zh": "小篤兒",
           "variant_id": "pikipek",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "2025/11/30當地14:00–17:00小篤兒社群日。付費特殊調查「Pecking Order」含3次附千變萬化的故事背景的小篤兒；運氣好時田野調查可遇到附背景的小篤兒，參加社群大使活動另有限時調查遭遇。官方寫明14:00–21:00一般誘餌模組吸引的小篤兒「可能」附特殊背景，非必得；野生小篤兒附背景官方未寫明。官方註明這是最後一場主角可附季節背景的社群日。付費特殊調查及社群大使限時調查的截止官方未公布，待確認。",
+          "method_en": "Pikipek Community Day, November 30, 2025, 2–5 p.m. local time. The paid Special Research “Pecking Order” included 3 Pikipek encounters with the Tales of Transformation background; lucky Field Research could lead to background Pikipek, and Community Ambassador check-in Timed Research offered encounters. Officially, Pikipek attracted to regular Lure Modules from 2–9 p.m. local “may” have a Special Background (not guaranteed); wild background chance is not stated. It was officially the last Community Day whose featured Pokémon could have a Seasonal Special Background. Deadlines for the paid Special Research and Community Ambassador Timed Research were not announced and remain unconfirmed.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/communityday-november-2025-pikipek",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
       "verification": "official-event-confirmed",
       "background_id": "BG-0236",
-      "name_zh": "超級進化物語",
+      "name_zh": "千變萬化的故事",
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/news/go-pass-september-2025",
         "https://pokemongo.com/news/go-pass-october-2025",
         "https://pokemongo.com/news/go-pass-november-2025",
-        "https://pokemongo.com/news/communityday-october-2025-solosis"
+        "https://pokemongo.com/en/news/communityday-september-2025-flabebe",
+        "https://pokemongo.com/news/communityday-october-2025-solosis",
+        "https://pokemongo.com/news/communityday-november-2025-pikipek",
+        "https://pokemongo.com/news/pokemon-legends-z-a-celebration",
+        "https://pokemongo.com/seasons/tales-of-transformation"
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "月度 GO Pass 獎勵勾帕路翁、代拉基翁與畢力吉翁；季節社群日的田野、特殊及指定限時調查亦可取得。部分社群日另含誘餌遭遇。",
-      "method_en": "Monthly GO Pass legendary rewards and seasonal Community Day research; some days also offer background lure encounters.",
+      "method_zh": "9–11月免費GO Pass第100級傳說遭遇（勾帕路翁、代拉基翁、畢力吉翁）、三場季節社群日（花蓓蓓、單卵細胞球、小篤兒）的付費特殊調查／限時調查／田野調查，以及「寶可夢傳說 Z-A」慶祝活動免費分支限時調查的菊草葉、小鋸鱷或暖暖豬。各款途徑與期限見逐款說明。",
+      "method_en": "Rank-100 Legendary encounters from the free September–November GO Pass (Cobalion, Terrakion, Virizion), research from three seasonal Community Days (Flabébé, Solosis, Pikipek), and Chikorita, Totodile or Tepig from the free branching Pokémon Legends: Z-A Timed Research. See each Pokémon for routes and deadlines.",
       "series": "Community & Season",
       "series_zh": "社群日與季節",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation"
+        "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+        "https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_availability_in_Pok%C3%A9mon_GO"
       ],
       "evolved_pokemon": [
         {
           "dex": 670,
           "name_en": "Floette Red",
-          "name_zh": "花葉蒂",
+          "name_zh": "花葉蒂（紅花）",
           "variant_id": "floette-red",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（紅花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Red Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 670,
           "name_en": "Floette Blue",
-          "name_zh": "花葉蒂",
+          "name_zh": "花葉蒂（藍花）",
           "variant_id": "floette-blue",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（藍花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Blue Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 670,
           "name_en": "Floette Yellow",
-          "name_zh": "花葉蒂",
+          "name_zh": "花葉蒂（黃花）",
           "variant_id": "floette-yellow",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（黃花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Yellow Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 670,
           "name_en": "Floette Orange",
-          "name_zh": "花葉蒂",
+          "name_zh": "花葉蒂（橙花）",
           "variant_id": "floette-orange",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（橙花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Orange Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 670,
           "name_en": "Floette White",
-          "name_zh": "花葉蒂",
+          "name_zh": "花葉蒂（白花）",
           "variant_id": "floette-white",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（白花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving White Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 671,
           "name_en": "Florges Red",
-          "name_zh": "花潔夫人",
+          "name_zh": "花潔夫人（紅花）",
           "variant_id": "florges-red",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（紅花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Red Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 671,
           "name_en": "Florges Blue",
-          "name_zh": "花潔夫人",
+          "name_zh": "花潔夫人（藍花）",
           "variant_id": "florges-blue",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（藍花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Blue Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 671,
           "name_en": "Florges Yellow",
-          "name_zh": "花潔夫人",
+          "name_zh": "花潔夫人（黃花）",
           "variant_id": "florges-yellow",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（黃花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Yellow Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 671,
           "name_en": "Florges Orange",
-          "name_zh": "花潔夫人",
+          "name_zh": "花潔夫人（橙花）",
           "variant_id": "florges-orange",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（橙花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Orange Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 671,
           "name_en": "Florges White",
-          "name_zh": "花潔夫人",
+          "name_zh": "花潔夫人（白花）",
           "variant_id": "florges-white",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的花蓓蓓（白花）進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving White Flower Flabébé with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 578,
           "name_en": "Duosion",
           "name_zh": "雙卵細胞球",
           "variant_id": "duosion",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的單卵細胞球進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Solosis with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 579,
           "name_en": "Reuniclus",
           "name_zh": "人造細胞卵",
           "variant_id": "reuniclus",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的單卵細胞球進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Solosis with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 153,
           "name_en": "Bayleef",
           "name_zh": "月桂葉",
           "variant_id": "bayleef",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的菊草葉進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Chikorita with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 154,
           "name_en": "Meganium",
           "name_zh": "大竺葵",
           "variant_id": "meganium",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的菊草葉進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Chikorita with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 159,
           "name_en": "Croconaw",
           "name_zh": "藍鱷",
           "variant_id": "croconaw",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的小鋸鱷進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Totodile with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 160,
           "name_en": "Feraligatr",
           "name_zh": "大力鱷",
           "variant_id": "feraligatr",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的小鋸鱷進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Totodile with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 499,
           "name_en": "Pignite",
           "name_zh": "炒炒豬",
           "variant_id": "pignite",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的暖暖豬進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Tepig with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 500,
           "name_en": "Emboar",
           "name_zh": "炎武王",
           "variant_id": "emboar",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的暖暖豬進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Tepig with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 732,
           "name_en": "Trumbeak",
           "name_zh": "喇叭啄鳥",
           "variant_id": "trumbeak",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的小篤兒進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Pikipek with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         },
         {
           "dex": 733,
           "name_en": "Toucannon",
           "name_zh": "銃嘴大鳥",
           "variant_id": "toucannon",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "由帶本背景的小篤兒進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving Pikipek with this background; not a direct encounter.",
+          "method_status": "reviewed",
+          "method_evidence": "catalog-evolution-inheritance",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/sb-season-20-tales-of-transformation",
+            "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+          ]
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-11-30",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "start_date": "2025-09-02",
       "end_date": "2025-12-02",
-      "date_note_zh": "月票、各次社群日、領獎期限各自分開，並非所有款連續可得。",
-      "date_note_en": "Separate pass, Community Day and claim windows.",
+      "date_note_zh": "季節期間2025/9/2當地10:00–12/2當地10:00。12/2當地10:00停止累積十一月GO Pass進度，已解鎖的畢力吉翁可領至12/4當地10:00。各月GO Pass、三場社群日（9/14、10/12、11/30）與Z-A限時調查（10/16–20）的期限各自分開，並非所有款連續可得。",
+      "date_note_en": "Season ran September 2, 2025 at 10 a.m. to December 2 at 10 a.m. local time. November GO Pass progress stopped on December 2 at 10 a.m. local; an unlocked Virizion could be claimed until December 4 at 10 a.m. local. Monthly passes, the three Community Days (September 14, October 12, November 30) and the Z-A Timed Research (October 16–20) had separate windows; not continuous availability.",
       "reference_ids": [
         "tales_of_transformation"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "search_aliases": [
+        "超級進化物語",
+        "千變萬化的故事",
+        "Tales of Transformation"
+      ],
+      "verification_note_zh": "2026-11-30依官方三期GO Pass、三場社群日、Z-A慶祝活動及季節頁核對逐款途徑與期限；GO Pass第100級依Bulbapedia。待確認：花蓓蓓、小篤兒野生附背景；花蓓蓓誘餌附背景；三場社群日付費特殊調查與社群大使限時調查的截止；Z-A各步驟附背景資格、遭遇次數與薰香遭遇。中文名原作「超級進化物語」，保留為搜尋別名。",
+      "verification_note_en": "Checked 2026-11-30 against the three official GO Pass posts, three Community Day posts, the Z-A celebration post and the season page; GO Pass rank 100 is from Bulbapedia. Unconfirmed: wild background for Flabébé and Pikipek; Lure backgrounds for Flabébé; deadlines for the paid Special Research and Community Ambassador Timed Research; Z-A per-step background eligibility, encounter count and Incense encounters."
     },
     {
       "name_en": "Pokemon Concierge",
