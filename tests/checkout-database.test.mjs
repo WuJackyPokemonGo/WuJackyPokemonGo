@@ -69,7 +69,8 @@ test('checkout v2 batch 1: contact fields, payment methods, public code, auto-ca
  await db.exec("select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false)");
  let s=await admin('settings');
  await t.test('defaults: 60-minute hold, new terms version, guest checkout and buyer cancel off',async()=>{
-  assert.equal(s.config.hold_minutes,60);assert.equal(s.config.terms_version,'2026-12-01');assert.match(s.config.terms_zh,/未付款保留 1 小時/);
+  assert.equal(s.config.hold_minutes,60);assert.equal(s.config.terms_version,'2026-12-01');assert.match(s.config.terms_zh,/4\. 未付款訂單保留 1 小時，逾時自動取消（8591 訂單依專屬賣場規則：開立後保留 24 小時）。/);
+  for(const line of ['2. Orders cannot be cancelled until the estimated delivery time has passed. Please double-check your order before placing it.','4. Unpaid orders are held for 1 hour and cancelled automatically after that (8591 orders follow the dedicated-listing rule: held for 24 hours after the listing is opened).','5. Reported payments are verified within 24 hours of your report.','7. Self-service checkout accepts Taiwan payment methods only. If you are paying from outside Taiwan, please contact us first.'])assert.ok(s.config.terms_en.split('\n').includes(line),line);
   assert.equal(s.config.allow_guest_checkout,false);assert.equal(s.config.allow_buyer_cancel_unpaid,false);assert.equal(s.config.max_unpaid_per_buyer,2);
  });
  const bank={bank_name:'測試銀行',bank_code:'004',bank_account:'0000012345',account_name:'測試戶名'};
@@ -354,6 +355,21 @@ test('8591 and LINE Pay: member number, no 60-minute cancel, 24 hours after the 
   await query('select private.checkout_expire_due()');const gone=await api('lookup',{id:o.id});assert.equal(gone.status,'cancelled');assert.equal(gone.auto_cancelled,true);assert.equal(await held(),before-1);
   await assert.rejects(admin('open_store',{id:(await api('create',order({payment_method:'linepay',p8591_member:undefined}))).id}),/Not an 8591 order/);
   await db.exec("select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false)");await assert.rejects(admin('open_store',{id:o.id}),/insufficient_privilege/);await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`);
+ });
+ await t.test('8591 waiting over 12 hours: one Discord reminder per 12 hours, only code, LINE name and hours; never cancelled',async()=>{
+  const reminders=async oid=>(await query("select dedupe_key,payload from private.notification_outbox where dedupe_key like 'checkout_8591_waiting:'||$1||':%' order by id",[oid])).map(r=>r.payload);
+  const at=async(oid,h)=>{await query(`update orders set created_at=now()-make_interval(hours=>${h}) where id=$1`,[oid]);await query('select private.checkout_expire_due()')};
+  const o=await api('create',order({line_name:'等候客人'})),opened=await api('create',order());await admin('open_store',{id:opened.id});
+  await at(o.id,11);assert.equal((await reminders(o.id)).length,0,'nothing before 12 hours');
+  await at(o.id,13);let r=await reminders(o.id);assert.equal(r.length,1);
+  assert.deepEqual(r[0],{type:'checkout_8591_waiting',code:o.code,line_name:'等候客人',hours:13},'code, LINE name and hours only');
+  for(let i=0;i<5;i++)await query('select private.checkout_expire_due()');await at(o.id,23);assert.equal((await reminders(o.id)).length,1,'no repeat inside the same 12 hours');
+  await at(o.id,25);assert.equal((await reminders(o.id)).length,2,'one more after another 12 hours');await at(o.id,30);assert.equal((await reminders(o.id)).length,2);
+  assert.equal((await api('lookup',{id:o.id})).status,'pending_review','still not cancelled');
+  await at(opened.id,30);assert.equal((await reminders(opened.id)).length,0,'opened listings are not reminded');
+  s=await admin('settings');s=await admin('save_settings',{version:s.version,config:{...s.config,discord_notify:false}});
+  const quiet=await api('create',order());await at(quiet.id,13);assert.equal((await reminders(quiet.id)).length,0,'Discord switch off: nothing queued');
+  s=await admin('settings');s=await admin('save_settings',{version:s.version,config:{...s.config,discord_notify:true}});
  });
  await t.test('Discord notice carries the 8591 member number',async()=>{
   const o=await api('create',order({p8591_member:'9988'}));const n=(await query("select payload from private.notification_outbox where dedupe_key=$1",['checkout_order:'+o.id]))[0].payload;assert.equal(n.p8591_member,'9988');assert.equal(n.method,'p8591');

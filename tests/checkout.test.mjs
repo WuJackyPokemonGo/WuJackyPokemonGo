@@ -89,6 +89,7 @@ test('Discord texts for self-checkout events show the WJ code and no private dat
  assert.match(b,/回報金額 NT\$ 200（訂單 NT\$ 240）/);assert.match(b,/LINE Pay（朋友代收）/);
  const c=discordText({type:'checkout_order',code:'WJ-1201-ZZ88',amount:80,method:'p8591',p8591_member:'1234567',units:1,line_name:'x',at:'2026/12/01 10:00'});assert.match(c,/8591 專屬賣場/);assert.match(c,/8591 會員編號 No\. 1234567/);
  assert.doesNotMatch(discordText({type:'checkout_order',code:'X',method:'p8591',p8591_member:'12\n@everyone'}),/@everyone|No\./,'only digits are printed');
+ assert.equal(discordText({type:'checkout_8591_waiting',code:'WJ-1201-ZZ88',line_name:'買家八',hours:13}),'Wu Jacky 8591 待開賣場提醒 WJ-1201-ZZ88\n買家八｜已等候 13 小時\n請到後台開立專屬賣場（未開不會自動取消）。');
 });
 test('screenshot file names are random UUIDs by default, never the buyer\'s file name',async()=>{
  const oid='12345678-1234-4234-8234-123456789abc',paths=[];

@@ -18,17 +18,17 @@ insert into public.app_settings(key,value) values('self_checkout',jsonb_build_ob
  'terms_zh','1. 預計交貨時間：1–2 天，實際依供應狀況，急單請先詢問。
 2. 未超過交貨時間不得取消，下單前請先確認。
 3. 交貨後有問題請聯繫我們，我們會盡快確認處理。
-4. 未付款保留 1 小時，逾時自動取消並釋放庫存。
+4. 未付款訂單保留 1 小時，逾時自動取消（8591 訂單依專屬賣場規則：開立後保留 24 小時）。
 5. 回報匯款後 24 小時內核對。
 6. 每單最多 20 件。
 7. 自助下單僅限台灣付款方式，其他地區請先聯繫。',
  'terms_en','1. Estimated delivery: 1–2 days, depending on supply. For urgent orders, please ask us first.
-2. Orders cannot be cancelled before the delivery time has passed. Please check your order before placing it.
+2. Orders cannot be cancelled until the estimated delivery time has passed. Please double-check your order before placing it.
 3. If anything is wrong after delivery, contact us and we will check and resolve it as soon as possible.
-4. Unpaid orders are held for 1 hour, then cancelled automatically and the stock is released.
-5. Payment reports are checked within 24 hours.
+4. Unpaid orders are held for 1 hour and cancelled automatically after that (8591 orders follow the dedicated-listing rule: held for 24 hours after the listing is opened).
+5. Reported payments are verified within 24 hours of your report.
 6. Up to 20 items per order.
-7. Self-service checkout accepts Taiwan payment methods only. From other regions, please contact us first.',
+7. Self-service checkout accepts Taiwan payment methods only. If you are paying from outside Taiwan, please contact us first.',
  'turnstile_site_key','')) on conflict(key) do nothing;
 
 -- Public order code WJ-MMDD-XXXX (Taiwan date + 4 random characters without 0/O/1/I).
@@ -193,6 +193,25 @@ language sql stable security definer set search_path='' as $$
 $$;
 revoke all on function private.checkout_held(uuid,uuid) from public,anon,authenticated;
 
+-- 8591 orders still waiting for their listing are never cancelled automatically. After 12 hours
+-- the owner gets a Discord reminder, then at most one more per further 12 hours: the dedupe key
+-- carries the 12-hour window number, so repeated runs inside a window add nothing.
+-- Only the public code, LINE name and hours waited are sent.
+create function private.checkout_8591_reminders() returns integer language plpgsql security definer set search_path='' as $$
+declare n integer:=0;r record;
+begin
+ if not coalesce((select (value->>'discord_notify')::boolean from public.app_settings where key='self_checkout'),false) then return 0;end if;
+ for r in select o.id,o.public_code,s.value#>>'{contact,line_name}' line_name,floor(extract(epoch from now()-o.created_at)/3600)::int hours
+  from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
+  where s.value->>'payment_method'='p8591' and s.value#>>'{p8591,opened_at}' is null and coalesce((s.value->>'active')::boolean,false)
+  and o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and o.created_at<=now()-interval '12 hours' loop
+  insert into private.notification_outbox(dedupe_key,payload) values('checkout_8591_waiting:'||r.id::text||':'||(r.hours/12)::text,
+   jsonb_build_object('type','checkout_8591_waiting','code',r.public_code,'line_name',r.line_name,'hours',r.hours)) on conflict(dedupe_key) do nothing;
+  if found then n:=n+1;end if;
+ end loop;return n;
+end $$;
+revoke all on function private.checkout_8591_reminders() from public,anon,authenticated;
+
 -- Terms say unpaid orders are cancelled after the hold: make it real, not just a display state.
 -- Runs from a schedule (pg_cron, test project first) and opportunistically on create/lookup.
 create function private.checkout_expire_due() returns integer language plpgsql security definer set search_path='' as $$
@@ -206,7 +225,9 @@ begin
   update public.app_settings set value=value||'{"active":false,"auto_cancelled":true}'::jsonb,updated_at=now() where key='checkout_order:'||r.id::text;
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',r.id::text,'checkout_auto_cancelled','Unpaid hold expired; stock released');
   n:=n+1;
- end loop;return n;
+ end loop;
+ perform private.checkout_8591_reminders();
+ return n;
 end $$;
 revoke all on function private.checkout_expire_due() from public,anon,authenticated;
 grant execute on function private.checkout_expire_due() to service_role;
