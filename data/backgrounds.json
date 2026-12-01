@@ -3483,7 +3483,14 @@
           "name_en": "Pikachu",
           "name_zh": "皮卡丘",
           "variant_id": "pikachu",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "釜山社稷棒球場2025/6/19 10:00–6/21 20:00（韓國時間）活動：一星皮卡丘團體戰可取得本背景，官方明示不能使用遠距團體戰入場券；指定田野調查的皮卡丘有機會附背景；免費限時調查直接獎勵附背景皮卡丘，須於6/25 23:59（韓國時間）前完成並領獎。活動野生皮卡丘不能因同物種就視為附背景。",
+          "method_en": "At Sajik Baseball Stadium in Busan, June 19, 2025 at 10 a.m. through June 21 at 8 p.m. KST: one-star Pikachu raids offered this background, and Remote Raid Passes were explicitly unavailable. Event Field Research Pikachu had a background chance; free Timed Research awarded background Pikachu and had to be completed and claimed by June 25 at 11:59 p.m. KST. The event wild Pikachu listing does not establish background eligibility.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/ko/news/ko-baseball-2025"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -3496,8 +3503,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "釜山社稷棒球場活動免費限時調查，直接獎勵附球場背景的皮卡丘，6/25 23:59 KST 前領獎。",
-      "method_en": "On-site free Timed Research awards background Pikachu; claim by June 25, 23:59 KST.",
+      "method_zh": "釜山社稷棒球場2025/6/19 10:00–6/21 20:00（韓國時間）活動：一星皮卡丘團體戰可取得本背景，官方明示不能使用遠距團體戰入場券；指定田野調查的皮卡丘有機會附背景；免費限時調查直接獎勵附背景皮卡丘，須於6/25 23:59（韓國時間）前完成並領獎。活動野生皮卡丘不能因同物種就視為附背景。",
+      "method_en": "At Sajik Baseball Stadium in Busan, June 19, 2025 at 10 a.m. through June 21 at 8 p.m. KST: one-star Pikachu raids offered this background, and Remote Raid Passes were explicitly unavailable. Event Field Research Pikachu had a background chance; free Timed Research awarded background Pikachu and had to be completed and claimed by June 25 at 11:59 p.m. KST. The event wild Pikachu listing does not establish background eligibility.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
@@ -3517,15 +3524,17 @@
       ],
       "start_date": "2025-06-19",
       "end_date": "2025-06-21",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-01直接重讀韓文官方公告，補回原資料漏列的一星團戰、禁止遠距及田野背景機率。免費限時調查附背景及6/25 23:59截止亦由同篇確認；不推定野生背景資格。",
+      "verification_note_en": "Re-read the Korean official announcement on December 1, 2026: restored the omitted one-star raid and Field Research routes and explicit Remote Raid Pass exclusion; confirmed the background Timed Research deadline of June 25 at 11:59 p.m. KST. Wild eligibility is not inferred.",
+      "checked_on": "2026-12-01",
       "region_en": "South Korea",
       "region_zh": "韓國",
       "reference_ids": [
         "sajik_stadium"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "主活動為2025/6/19 10:00–6/21 20:00（韓國時間）；免費限時調查可完成並領獎至6/25 23:59。兩者不是同一截止，亦不將誘餌／經驗值加成時段或現場攤位營業時間當成背景發放時段。",
+      "date_note_en": "Main event: June 19, 2025 at 10 a.m. to June 21 at 8 p.m. KST. Complete and claim the free Timed Research by June 25 at 11:59 p.m. KST. Bonus windows and booth opening hours are separate from background availability."
     },
     {
       "name_en": "Seattle Mariners",
@@ -3592,7 +3601,18 @@
           "name_en": "Summer Hat Pikachu",
           "name_zh": "皮卡丘（Summer Hat Pikachu）",
           "variant_id": "pikachu-summer-2018",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+          "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
+          "method_status": "reviewed",
+          "method_evidence": "official-and-contemporary-community-records",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-go-road-trip-2025-gameplay",
+            "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025",
+            "https://www.reddit.com/r/TheSilphRoad/comments/1m1r9uh",
+            "https://bigbossbattle.com/pokemon-go-road-trip-event/"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -3605,15 +3625,19 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "GO Truck 附近一星團體戰的夏日風情皮卡丘有機會附該城市背景。全國限時調查有皮卡丘獎勵，公告未保證該獎勵帶背景。",
-      "method_en": "Summer-flair Pikachu raids near the GO Truck may award the city background. Nationwide research does not promise a background.",
+      "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+      "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
       "series": "Road Trip",
       "series_zh": "歐洲公路之旅",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-manchester"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-manchester",
+        "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025",
+        "https://www.reddit.com/r/TheSilphRoad/comments/1m1r9uh",
+        "https://bigbossbattle.com/pokemon-go-road-trip-event/"
       ],
       "evolved_pokemon": [
         {
@@ -3626,15 +3650,17 @@
       ],
       "start_date": "2025-07-16",
       "end_date": "2025-07-16",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-01逐城比對官方日期／時段、Serebii與背景名錄，補回任務名錄所列的指定田野背景途徑。曼徹斯特與柏林有現場玩家文字，科隆有玩家影片說明；其餘城市依共同活動任務名錄，未逐城取得可辨認領獎過程的原始畫面。田野附背景屬社群紀錄層級；官方只明確將背景機率寫在團戰段落，沒有將社群說法升為官方保證。",
+      "verification_note_en": "Checked each city date/time against the official schedule, Serebii and background catalogs on December 1, 2026; restored the designated Field Research background route documented in task catalogs. On-site text reports exist for Manchester and Berlin, and a player video description for Cologne; other cities use the shared event task catalog, not individually verified reward footage. Field Research background eligibility is community evidence; the official post explicitly states the raid background chance only.",
+      "checked_on": "2026-12-01",
       "region_en": "United Kingdom",
       "region_zh": "英國",
       "reference_ids": [
         "rt25_manchester"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方列2025/7/16當地現場活動時段為11:00–19:00；是該城GO Truck活動，不是全國限時調查提前七天開始的時段，也不代表所有已領田野須於活動結束前兌換。",
+      "date_note_en": "Official on-site schedule: July 16, 2025, 11 a.m.–7 p.m. local time. This is the city GO Truck stop, not the nationwide Timed Research starting seven days earlier; it is not a claim deadline for all previously acquired Field Research."
     },
     {
       "name_en": "Miami Marlins",
@@ -3705,7 +3731,16 @@
           "name_en": "Summer Hat Pikachu",
           "name_zh": "皮卡丘（Summer Hat Pikachu）",
           "variant_id": "pikachu-summer-2018",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+          "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
+          "method_status": "reviewed",
+          "method_evidence": "official-and-contemporary-community-records",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-go-road-trip-2025-gameplay",
+            "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -3718,15 +3753,17 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "GO Truck 附近一星團體戰的夏日風情皮卡丘有機會附該城市背景。全國限時調查有皮卡丘獎勵，公告未保證該獎勵帶背景。",
-      "method_en": "Summer-flair Pikachu raids near the GO Truck may award the city background. Nationwide research does not promise a background.",
+      "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+      "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
       "series": "Road Trip",
       "series_zh": "歐洲公路之旅",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-london"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-london",
+        "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025"
       ],
       "evolved_pokemon": [
         {
@@ -3739,15 +3776,17 @@
       ],
       "start_date": "2025-07-19",
       "end_date": "2025-07-19",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-01逐城比對官方日期／時段、Serebii與背景名錄，補回任務名錄所列的指定田野背景途徑。曼徹斯特與柏林有現場玩家文字，科隆有玩家影片說明；其餘城市依共同活動任務名錄，未逐城取得可辨認領獎過程的原始畫面。田野附背景屬社群紀錄層級；官方只明確將背景機率寫在團戰段落，沒有將社群說法升為官方保證。",
+      "verification_note_en": "Checked each city date/time against the official schedule, Serebii and background catalogs on December 1, 2026; restored the designated Field Research background route documented in task catalogs. On-site text reports exist for Manchester and Berlin, and a player video description for Cologne; other cities use the shared event task catalog, not individually verified reward footage. Field Research background eligibility is community evidence; the official post explicitly states the raid background chance only.",
+      "checked_on": "2026-12-01",
       "region_en": "United Kingdom",
       "region_zh": "英國",
       "reference_ids": [
         "rt25_london"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方列2025/7/19當地現場活動時段為11:00–19:00；是該城GO Truck活動，不是全國限時調查提前七天開始的時段，也不代表所有已領田野須於活動結束前兌換。",
+      "date_note_en": "Official on-site schedule: July 19, 2025, 11 a.m.–7 p.m. local time. This is the city GO Truck stop, not the nationwide Timed Research starting seven days earlier; it is not a claim deadline for all previously acquired Field Research."
     },
     {
       "name_en": "Tampa Bay Rays",
@@ -3870,7 +3909,16 @@
           "name_en": "Summer Hat Pikachu",
           "name_zh": "皮卡丘（Summer Hat Pikachu）",
           "variant_id": "pikachu-summer-2018",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+          "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
+          "method_status": "reviewed",
+          "method_evidence": "official-and-contemporary-community-records",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-go-road-trip-2025-gameplay",
+            "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -3883,15 +3931,17 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "GO Truck 附近一星團體戰的夏日風情皮卡丘有機會附該城市背景。全國限時調查有皮卡丘獎勵，公告未保證該獎勵帶背景。",
-      "method_en": "Summer-flair Pikachu raids near the GO Truck may award the city background. Nationwide research does not promise a background.",
+      "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+      "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
       "series": "Road Trip",
       "series_zh": "歐洲公路之旅",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-paris"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-paris",
+        "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025"
       ],
       "evolved_pokemon": [
         {
@@ -3904,15 +3954,17 @@
       ],
       "start_date": "2025-07-26",
       "end_date": "2025-07-26",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-01逐城比對官方日期／時段、Serebii與背景名錄，補回任務名錄所列的指定田野背景途徑。曼徹斯特與柏林有現場玩家文字，科隆有玩家影片說明；其餘城市依共同活動任務名錄，未逐城取得可辨認領獎過程的原始畫面。田野附背景屬社群紀錄層級；官方只明確將背景機率寫在團戰段落，沒有將社群說法升為官方保證。",
+      "verification_note_en": "Checked each city date/time against the official schedule, Serebii and background catalogs on December 1, 2026; restored the designated Field Research background route documented in task catalogs. On-site text reports exist for Manchester and Berlin, and a player video description for Cologne; other cities use the shared event task catalog, not individually verified reward footage. Field Research background eligibility is community evidence; the official post explicitly states the raid background chance only.",
+      "checked_on": "2026-12-01",
       "region_en": "France",
       "region_zh": "法國",
       "reference_ids": [
         "rt25_paris"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方列2025/7/26當地現場活動時段為11:00–19:00；是該城GO Truck活動，不是全國限時調查提前七天開始的時段，也不代表所有已領田野須於活動結束前兌換。",
+      "date_note_en": "Official on-site schedule: July 26, 2025, 11 a.m.–7 p.m. local time. This is the city GO Truck stop, not the nationwide Timed Research starting seven days earlier; it is not a claim deadline for all previously acquired Field Research."
     },
     {
       "name_en": "Jangheung Water Festival",
@@ -3994,7 +4046,16 @@
           "name_en": "Summer Hat Pikachu",
           "name_zh": "皮卡丘（Summer Hat Pikachu）",
           "variant_id": "pikachu-summer-2018",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+          "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
+          "method_status": "reviewed",
+          "method_evidence": "official-and-contemporary-community-records",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-go-road-trip-2025-gameplay",
+            "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -4007,15 +4068,17 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "GO Truck 附近一星團體戰的夏日風情皮卡丘有機會附該城市背景。全國限時調查有皮卡丘獎勵，公告未保證該獎勵帶背景。",
-      "method_en": "Summer-flair Pikachu raids near the GO Truck may award the city background. Nationwide research does not promise a background.",
+      "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+      "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
       "series": "Road Trip",
       "series_zh": "歐洲公路之旅",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-valencia"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-valencia",
+        "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025"
       ],
       "evolved_pokemon": [
         {
@@ -4028,15 +4091,17 @@
       ],
       "start_date": "2025-08-02",
       "end_date": "2025-08-02",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-01逐城比對官方日期／時段、Serebii與背景名錄，補回任務名錄所列的指定田野背景途徑。曼徹斯特與柏林有現場玩家文字，科隆有玩家影片說明；其餘城市依共同活動任務名錄，未逐城取得可辨認領獎過程的原始畫面。田野附背景屬社群紀錄層級；官方只明確將背景機率寫在團戰段落，沒有將社群說法升為官方保證。",
+      "verification_note_en": "Checked each city date/time against the official schedule, Serebii and background catalogs on December 1, 2026; restored the designated Field Research background route documented in task catalogs. On-site text reports exist for Manchester and Berlin, and a player video description for Cologne; other cities use the shared event task catalog, not individually verified reward footage. Field Research background eligibility is community evidence; the official post explicitly states the raid background chance only.",
+      "checked_on": "2026-12-01",
       "region_en": "Spain",
       "region_zh": "西班牙",
       "reference_ids": [
         "rt25_valencia"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方列2025/8/2當地現場活動時段為14:00–22:00；是該城GO Truck活動，不是全國限時調查提前七天開始的時段，也不代表所有已領田野須於活動結束前兌換。",
+      "date_note_en": "Official on-site schedule: August 2, 2025, 2–10 p.m. local time. This is the city GO Truck stop, not the nationwide Timed Research starting seven days earlier; it is not a claim deadline for all previously acquired Field Research."
     },
     {
       "name_en": "Washington Nationals",
@@ -4070,7 +4135,8 @@
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-washington-nationals"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-washington-nationals",
+        "https://pokeradar.app/dex/location-backgrounds"
       ],
       "evolved_pokemon": [
         {
@@ -4083,9 +4149,9 @@
       ],
       "start_date": "2025-08-05",
       "end_date": "2025-08-05",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-23",
+      "verification_note_zh": "2026-12-01：8/5活動日期與團戰背景途徑由官方公告確認。裝扮名錄有差異：Serebii總表寫夏日風情皮卡丘，Dittobase與PokéRadar列普通皮卡丘；本輪沒有取得可辨認該場裝扮的原始領獎畫面，保留既有普通皮卡丘，不把夏日風情當成已確認新增款。",
+      "verification_note_en": "December 1, 2026: the official announcement confirms August 5 and the raid background route. Costume catalogs conflict: Serebii lists Summer Style Pikachu while Dittobase and PokéRadar list ordinary Pikachu. No original reward footage establishing the costume was verified in this review; retain the existing ordinary Pikachu and do not add Summer Style as confirmed.",
+      "checked_on": "2026-12-01",
       "region_en": "United States",
       "region_zh": "美國",
       "reference_ids": [
@@ -4104,7 +4170,17 @@
           "name_en": "Summer Hat Pikachu",
           "name_zh": "皮卡丘（Summer Hat Pikachu）",
           "variant_id": "pikachu-summer-2018",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+          "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
+          "method_status": "reviewed",
+          "method_evidence": "official-and-contemporary-community-records",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-go-road-trip-2025-gameplay",
+            "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025",
+            "https://www.reddit.com/r/TheSilphRoad/comments/1mlyu30"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -4117,15 +4193,18 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "GO Truck 附近一星團體戰的夏日風情皮卡丘有機會附該城市背景。全國限時調查有皮卡丘獎勵，公告未保證該獎勵帶背景。",
-      "method_en": "Summer-flair Pikachu raids near the GO Truck may award the city background. Nationwide research does not promise a background.",
+      "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+      "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
       "series": "Road Trip",
       "series_zh": "歐洲公路之旅",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-berlin"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-berlin",
+        "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025",
+        "https://www.reddit.com/r/TheSilphRoad/comments/1mlyu30"
       ],
       "evolved_pokemon": [
         {
@@ -4138,15 +4217,17 @@
       ],
       "start_date": "2025-08-09",
       "end_date": "2025-08-09",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-01逐城比對官方日期／時段、Serebii與背景名錄，補回任務名錄所列的指定田野背景途徑。曼徹斯特與柏林有現場玩家文字，科隆有玩家影片說明；其餘城市依共同活動任務名錄，未逐城取得可辨認領獎過程的原始畫面。田野附背景屬社群紀錄層級；官方只明確將背景機率寫在團戰段落，沒有將社群說法升為官方保證。",
+      "verification_note_en": "Checked each city date/time against the official schedule, Serebii and background catalogs on December 1, 2026; restored the designated Field Research background route documented in task catalogs. On-site text reports exist for Manchester and Berlin, and a player video description for Cologne; other cities use the shared event task catalog, not individually verified reward footage. Field Research background eligibility is community evidence; the official post explicitly states the raid background chance only.",
+      "checked_on": "2026-12-01",
       "region_en": "Germany",
       "region_zh": "德國",
       "reference_ids": [
         "rt25_berlin"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方列2025/8/9當地現場活動時段為11:00–19:00；是該城GO Truck活動，不是全國限時調查提前七天開始的時段，也不代表所有已領田野須於活動結束前兌換。",
+      "date_note_en": "Official on-site schedule: August 9, 2025, 11 a.m.–7 p.m. local time. This is the city GO Truck stop, not the nationwide Timed Research starting seven days earlier; it is not a claim deadline for all previously acquired Field Research."
     },
     {
       "name_en": "Arizona Diamond Backs",
@@ -4426,7 +4507,16 @@
           "name_en": "Summer Hat Pikachu",
           "name_zh": "皮卡丘（Summer Hat Pikachu）",
           "variant_id": "pikachu-summer-2018",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+          "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
+          "method_status": "reviewed",
+          "method_evidence": "official-and-contemporary-community-records",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-go-road-trip-2025-gameplay",
+            "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -4439,15 +4529,17 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "GO Truck 附近一星團體戰的夏日風情皮卡丘有機會附該城市背景。全國限時調查有皮卡丘獎勵，公告未保證該獎勵帶背景。",
-      "method_en": "Summer-flair Pikachu raids near the GO Truck may award the city background. Nationwide research does not promise a background.",
+      "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+      "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
       "series": "Road Trip",
       "series_zh": "歐洲公路之旅",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-hague"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-hague",
+        "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025"
       ],
       "evolved_pokemon": [
         {
@@ -4460,15 +4552,17 @@
       ],
       "start_date": "2025-08-16",
       "end_date": "2025-08-16",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-01逐城比對官方日期／時段、Serebii與背景名錄，補回任務名錄所列的指定田野背景途徑。曼徹斯特與柏林有現場玩家文字，科隆有玩家影片說明；其餘城市依共同活動任務名錄，未逐城取得可辨認領獎過程的原始畫面。田野附背景屬社群紀錄層級；官方只明確將背景機率寫在團戰段落，沒有將社群說法升為官方保證。",
+      "verification_note_en": "Checked each city date/time against the official schedule, Serebii and background catalogs on December 1, 2026; restored the designated Field Research background route documented in task catalogs. On-site text reports exist for Manchester and Berlin, and a player video description for Cologne; other cities use the shared event task catalog, not individually verified reward footage. Field Research background eligibility is community evidence; the official post explicitly states the raid background chance only.",
+      "checked_on": "2026-12-01",
       "region_en": "Netherlands",
       "region_zh": "荷蘭",
       "reference_ids": [
         "rt25_hague"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方列2025/8/16當地現場活動時段為11:00–19:00；是該城GO Truck活動，不是全國限時調查提前七天開始的時段，也不代表所有已領田野須於活動結束前兌換。",
+      "date_note_en": "Official on-site schedule: August 16, 2025, 11 a.m.–7 p.m. local time. This is the city GO Truck stop, not the nationwide Timed Research starting seven days earlier; it is not a claim deadline for all previously acquired Field Research."
     },
     {
       "name_en": "Road Trip 2025 Cologne",
@@ -4481,7 +4575,17 @@
           "name_en": "Summer Hat Pikachu",
           "name_zh": "皮卡丘（Summer Hat Pikachu）",
           "variant_id": "pikachu-summer-2018",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+          "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
+          "method_status": "reviewed",
+          "method_evidence": "official-and-contemporary-community-records",
+          "method_sources": [
+            "https://pokemongo.com/news/pokemon-go-road-trip-2025-gameplay",
+            "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025",
+            "https://www.youtube.com/watch?v=Vb6CSukQOm4"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -4494,15 +4598,18 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "GO Truck 附近一星團體戰的夏日風情皮卡丘有機會附該城市背景。全國限時調查有皮卡丘獎勵，公告未保證該獎勵帶背景。",
-      "method_en": "Summer-flair Pikachu raids near the GO Truck may award the city background. Nationwide research does not promise a background.",
+      "method_zh": "GO Truck附近的一星夏日風情皮卡丘團體戰，成功捕捉後有機會附該城市背景。另補列「交換1隻寶可夢」指定田野調查的背景途徑：官方確認此活動有田野皮卡丘，附背景資格依活動任務名錄及現場玩家回報交叉核對，不冒稱官方保證或所有一般田野皆附背景。全國限時調查的同裝扮皮卡丘未獲官方背景保證；GO Truck當地限時調查的主要遭遇是噗隆隆，兩者均不當成本背景保證途徑。",
+      "method_en": "One-star summer-flair Pikachu raids near the GO Truck had a chance of the city Location Background after a successful catch. The designated Trade a Pokémon Field Research is also a background route, crosschecked using event task catalogs and on-site player reports: the official post confirms Field Research Pikachu but does not explicitly guarantee its background. This does not apply to all ordinary Field Research. Nationwide Timed Research summer-flair Pikachu is not officially promised a background; the local GO Truck Timed Research encounter is Varoom. Neither is treated as a guaranteed background route.",
       "series": "Road Trip",
       "series_zh": "歐洲公路之旅",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-cologne"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-roadtrip-2025-cologne",
+        "https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025",
+        "https://www.youtube.com/watch?v=Vb6CSukQOm4"
       ],
       "evolved_pokemon": [
         {
@@ -4515,15 +4622,17 @@
       ],
       "start_date": "2025-08-20",
       "end_date": "2025-08-24",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-01逐城比對官方日期／時段、Serebii與背景名錄，補回任務名錄所列的指定田野背景途徑。曼徹斯特與柏林有現場玩家文字，科隆有玩家影片說明；其餘城市依共同活動任務名錄，未逐城取得可辨認領獎過程的原始畫面。田野附背景屬社群紀錄層級；官方只明確將背景機率寫在團戰段落，沒有將社群說法升為官方保證。",
+      "verification_note_en": "Checked each city date/time against the official schedule, Serebii and background catalogs on December 1, 2026; restored the designated Field Research background route documented in task catalogs. On-site text reports exist for Manchester and Berlin, and a player video description for Cologne; other cities use the shared event task catalog, not individually verified reward footage. Field Research background eligibility is community evidence; the official post explicitly states the raid background chance only.",
+      "checked_on": "2026-12-01",
       "region_en": "Germany",
       "region_zh": "德國",
       "reference_ids": [
         "rt25_cologne"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方列2025/8/20–24當地現場活動時段為gamescom開放時段；是該城GO Truck活動，不是全國限時調查提前七天開始的時段，也不代表所有已領田野須於活動結束前兌換。",
+      "date_note_en": "Official on-site schedule: August 20–24, 2025, gamescom opening hours local time. This is the city GO Truck stop, not the nationwide Timed Research starting seven days earlier; it is not a claim deadline for all previously acquired Field Research."
     },
     {
       "name_en": "New York Mets",

@@ -383,3 +383,63 @@ Pokéxperto 的 [鋼屬性任務](https://www.pokexperto.net/index2.php?seccion=
 - 地區色與地區的對應取自同篇公告的野生出現說明，限時調查段只寫「依地區」。
 
 npm test 411/411、npm run build、git diff --check 通過；285 筆 ID 唯一，只改 BG-0236。分享頁 bg/BG-0236.html 標題同步改為新名。未合併、未部署。
+
+## 2026-12-01：2025 球場與 Road Trip 專批（讀核23筆、修正9筆）
+
+起始 main 提交 `07398568cc34931c96be1595546196f272ea0a67`；資料 blob `bbdf54df3cb8b7752a853501d1e315fb6155f5de`。先讀最新JSON、本收尾紀錄、[歷年審核](BACKGROUND-HISTORICAL-AUDIT-2026-11-12.md)、PROGRESS及正式站；正式站起始JSON同blob，286筆。每日更新已加入雅加達2026等資料，千變萬化的故事也已有11/30逐款修正，全部保留，不重複覆寫或聲稱是本輪成果。
+
+### 修正範圍與來源層級
+
+- **BG-0038 樂天巨人**：直接重讀[韓文官方公告](https://pokemongo.com/ko/news/ko-baseball-2025)。舊資料只有免費限時調查，漏列一星皮卡丘團戰、官方明示禁止遠距入場券、田野調查背景機率，現已補齊。主活動6/19 10:00–6/21 20:00 KST與免費限時調查6/25 23:59截止分開；既有事件起迄日不變。野生、加成及攤位時段不套用為背景資格。次級任務表有6/25 20:00寫法，採官方23:59，不覆蓋為攻略時刻。
+- **Road Trip 七城**：以[官方玩法／日程](https://pokemongo.com/news/pokemon-go-road-trip-2025-gameplay)、[Serebii活動任務](https://www.serebii.net/pokemongo/reallifeevents/pokemongoroadtrip.shtml)、[共同活動任務名錄](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_Road_Trip_2025)與現場報告互核，補漏列的「交換1隻寶可夢」指定田野背景途徑。官方只在一星團戰段明寫背景機率，田野附背景依社群名錄／玩家報告，沒有升格為官方保證，也沒有寫所有普通田野都帶背景。全國限時調查皮卡丘與現場噗隆隆限時調查分開，均未當作必帶城市背景。
+- 曼徹斯特有[7/16現場玩家回報](https://www.reddit.com/r/TheSilphRoad/comments/1m1r9uh)及[親自參加者的文章](https://bigbossbattle.com/pokemon-go-road-trip-event/)交叉支持指定交換任務；柏林有[8/9現場文字](https://www.reddit.com/r/TheSilphRoad/comments/1mlyu30)；科隆有[玩家影片說明](https://www.youtube.com/watch?v=Vb6CSukQOm4)。本輪讀到搜尋索引／文章及影片說明，**未逐格檢視七城取得畫面**，不冒稱原始影片實證已全數驗過。其餘城市的田野途徑依共同活動任務名錄，不虛構逐城原始畫面。首場團戰保證說法在玩家留言間互有反例，仍採官方「有機會」，未寫保證。
+- **BG-0048 華盛頓國民隊**：8/5日期及團戰途徑確認，但[Serebii總表](https://www.serebii.net/pokemongo/backgrounds.shtml)將裝扮列夏日風情；[Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-washington-nationals)及[PokéRadar](https://pokeradar.app/dex/location-backgrounds)列普通皮卡丘。補寫中英文名錄衝突與來源；保留普通皮卡丘，不把夏日風情新增為已確認，也不因多數名錄相同就宣稱該原始畫面已證明。
+
+### Road Trip 日期逐城核對
+
+| ID | 城市 | 日期（2025年） | 官方現場時段（當地） | 判定 |
+| --- | --- | --- | --- | --- |
+| BG-0040 | 曼徹斯特 | 7/16 | 11:00–19:00 | 日期／夏日風情款相符；補指定田野途徑 |
+| BG-0042 | 倫敦 | 7/19 | 11:00–19:00 | 同上 |
+| BG-0045 | 巴黎 | 7/26 | 11:00–19:00 | 同上 |
+| BG-0047 | 瓦倫西亞 | 8/2 | 14:00–22:00 | 同上；不能套用其餘城市11:00開始 |
+| BG-0049 | 柏林 | 8/9 | 11:00–19:00 | 日期／夏日風情款相符；補指定田野途徑 |
+| BG-0055 | 海牙 | 8/16 | 11:00–19:00 | 同上 |
+| BG-0056 | 科隆 | 8/20–24 | gamescom開放時段 | 日期／夏日風情款相符；未補猜測的每日時刻 |
+
+以上都維持一個直接夏日風情皮卡丘及一個進化雷丘；日期註記僅是現場活動時段，不是所有已取得田野獎勵的兌換截止。Serebii活動頁總標頭寫至8/26，城別日程及原官方為8/24，故不將科隆結束改為8/26。Serebii舊場地和現行官方巴黎／柏林場地文字不一，本輪未把次級場地名寫入資料。
+
+### MLB 14場逐項對照
+
+[Pokémon GO官方2025公告](https://pokemongo.com/news/mlb-2025)逐隊日期與站內全部相符；[MLB原公告](https://www.mlb.com/news/mlb-and-pokemon-go-launch-partnership-for-2025)確認比賽團戰的背景皮卡丘。Serebii總表及各隊Dittobase頁交叉讀取；形態差異另列華盛頓，不將限時調查一般遭遇或全球虛擬帽子序號視為背景保證。未補官方沒有列的每場精確團戰分鐘、機率或所有票種的必要條件。
+
+| ID | 球隊 | 站內／官方日期（2025年） | 背景／物種比對 |
+| --- | --- | --- | --- |
+| BG-0039 | Seattle Mariners | 2025-07-02 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-mariners)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0041 | Miami Marlins | 2025-07-18 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-marlins)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0043 | Tampa Bay Rays | 2025-07-20 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-tampa-bay-rays)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0044 | Milwaukee Brewers | 2025-07-25 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-milwaukee-brewers)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0048 | Washington Nationals | 2025-08-05 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-washington-nationals)；日期相符；裝扮衝突如上，已補註 |
+| BG-0050 | Arizona Diamond Backs | 2025-08-10 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-arizona-diamondbacks)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0051 | Chicago White Sox | 2025-08-11 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-chicago-whitesox)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0052 | Baltimore Orioles | 2025-08-13 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-baltimore-orioles)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0053 | Cleveland Guardians | 2025-08-14 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-cleveland-guardians)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0057 | New York Mets | 2025-08-25 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-newyork-mets)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0058 | Boston Red Sox | 2025-08-29 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-boston-red-sox)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0059 | San Francisco Giants | 2025-08-29 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-san-francisco-giants)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0060 | Minnesota Twins | 2025-08-31 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-minnesota-twins)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+| BG-0061 | Texas Rangers | 2025-09-07 | [名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-mlb-texas-rangers)；既有普通皮卡丘／團戰記錄保留，本輪無新增差異 |
+
+西雅圖Dittobase將2024與2025同圖樣列於一頁，且2024段有年份文字互相矛盾；2025日程以原官方7/2為準，不用名錄混亂的首發日改站內。站內BG-0019（2024）與BG-0039（2025）為不同活動發放紀錄，本輪不把它們當兩款新圖樣，也不僅因共用球場圖樣就擅自刪除其中一屆。
+
+### NFL 相符紀錄
+
+BG-0082：重新讀[亞利桑那紅雀隊官方2025/12/9公告](https://www.azcardinals.com/news/cardinals-to-host-special-pokemon-go-event-at-state-farm-stadium)，確認12/21、Great Lawn 10:00開放、比賽票要求及球場／Great Lawn皮卡丘背景團戰。既有文字相符，不改資料；公告未給背景機率、完整團戰終止時刻或額外途徑，不補猜測。
+
+### 驗證與整體進度
+
+本輪23筆＝樂天1＋Road Trip7＋MLB14＋NFL1；資料修正9筆＝樂天1＋Road Trip7＋華盛頓來源衝突1，另14筆相符只記錄。286筆ID唯一；所有日期、直接／進化物種集合、商品關聯、頂層統計、活動預告與其他277筆背景均與起始版本相同。八筆路線雙語補述及華盛頓差異註記可逐筆追查，沒有新增待證裝扮。
+
+npm ci、420/420測試、npm run build及git diff --check通過。建置同步八筆分享頁，未改商品、價格、庫存或程式。發布資料預期blob為 `2d28b0d29f55310a2467c49e246b7efcfa26dee9`；以提交後的正式站逐位元驗收補記為準。
+
+第05項仍未整體結案：2025其餘會場／城市、2026各批仍需接續逐欄比對；華盛頓裝扮差異已定位，需可辨認裝扮的該場原始畫面才能新增夏日風情。Tales既有已列限制保留，第06～09項及使用者結案例外不重啟。本輪不發送整體結案通知。
