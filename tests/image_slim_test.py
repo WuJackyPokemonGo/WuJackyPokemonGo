@@ -19,6 +19,10 @@ class FakeApi:
     def upload(self, b, p, d): self.uploaded[(b, p)] = d; self.files[(b, p)] = d
     def remove(self, b, paths): self.removed += [(b, p) for p in paths]; [self.files.pop((b, p)) for p in paths]
     def public_ok(self, p): return (slim.PUBLIC, p) in self.files
+    def update_row(self, row_id, old, new):
+        for r in self.r:
+            if r['id'] == row_id and all(r[k] == v for k, v in old.items()): r.update(new); return 1
+        return 0
 
 def world():
     heavy = png()
@@ -48,23 +52,48 @@ class Tests(unittest.TestCase):
         self.assertNotIn((slim.PRIVATE, f'{P}/{I2}-thumb.webp'), {(o['bucket'], o['path']) for o in p['remove']}, 'a light copy still in use is kept')
         self.assertFalse(any('assets/' in o['path'] for o in p['remove']), 'images shipped with the website are never touched')
 
-    def test_apply_backs_up_first_then_uploads_and_writes_guarded_sql_delete_refuses_paths_in_use(self):
-        rows, files = world(); api = FakeApi(rows, files)
+    def test_backup_is_read_only_apply_needs_it_and_updates_rows_delete_needs_drive_confirmation(self):
+        rows, files = world(); api = FakeApi(rows, files); env = {'SLIM_URL': 'https://x.supabase.co'}
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(slim.main(['apply', '--replace-originals', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api), 0)
+            with self.assertRaises(SystemExit) as e: slim.main(['apply', '--replace-originals', '--out', d], env=env, api=api)
+            self.assertIn('先執行 backup', str(e.exception)); self.assertEqual(api.uploaded, {})
+            before = json.dumps(api.r, sort_keys=True); files_before = dict(api.files)
+            self.assertEqual(slim.main(['backup', '--replace-originals', '--out', d], env=env, api=api), 0)
+            self.assertEqual(json.dumps(api.r, sort_keys=True), before); self.assertEqual(api.files, files_before); self.assertEqual(api.uploaded, {}, 'backup writes nothing')
+            rep = json.load(open(os.path.join(d, 'backup-report.json')))
+            self.assertEqual(rep['files'], 5); self.assertEqual(len(rep['zip_sha256']), 64)
+            z = zipfile.ZipFile(rep['zip']); self.assertIn(f'{slim.PRIVATE}/{P}/{I1}.jpg', z.namelist()); self.assertIn('rows-before.json', z.namelist())
+            self.assertEqual(slim.main(['apply', '--replace-originals', '--out', d], env=env, api=api), 0)
             self.assertEqual(api.removed, [], 'apply never deletes')
-            z = zipfile.ZipFile([os.path.join(d, f) for f in os.listdir(d) if f.endswith('.zip')][0])
-            self.assertIn(f'{slim.PRIVATE}/{P}/{I1}.jpg', z.namelist()); self.assertIn('rows-before.json', z.namelist())
             self.assertIn((slim.PUBLIC, f'{P}/{I1}-thumb.webp'), api.uploaded)
-            sql = open(os.path.join(d, 'update-rows.sql')).read()
-            self.assertIn(f"where id='{I1}' and thumbnail_path is not distinct from '{P}/{I1}-thumb.png'", sql)
-            # Rows not updated yet: delete must refuse.
-            with self.assertRaises(SystemExit): slim.main(['delete', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api)
-            self.assertEqual(api.removed, [])
-            for r in api.r:
-                if r['id'] in (I1, I2): r.update(thumbnail_path=f'{P}/{r["id"]}-thumb.webp', public_path=f'{P}/{r["id"]}-thumb.webp', storage_path=f'{P}/{r["id"]}-thumb.webp')
-            self.assertEqual(slim.main(['delete', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api), 0)
-            self.assertEqual(slim.main(['verify', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api), 0)
+            r1 = next(r for r in api.r if r['id'] == I1); self.assertEqual(r1['storage_path'], f'{P}/{I1}-thumb.webp')
+            self.assertIn(f"thumbnail_path='{P}/{I1}-thumb.png'", open(os.path.join(d, 'restore-rows.sql')).read(), 'undo SQL keeps the old paths')
+            with self.assertRaises(SystemExit) as e: slim.main(['delete', '--out', d], env=env, api=api)
+            self.assertIn('Google Drive', str(e.exception)); self.assertEqual(api.removed, [])
+            self.assertEqual(slim.main(['delete', '--backup-in-drive', '--out', d], env=env, api=api), 0)
+            self.assertEqual(slim.main(['verify', '--out', d], env=env, api=api), 0)
+
+    def test_apply_stops_when_new_images_are_not_in_the_backup(self):
+        rows, files = world(); api = FakeApi(rows, files); env = {'SLIM_URL': 'https://x.supabase.co'}
+        with tempfile.TemporaryDirectory() as d:
+            slim.main(['backup', '--out', d], env=env, api=api)
+            api.files[(slim.PRIVATE, f'{P}/{I1}-thumb.png')] = png(900, 700)  # changed after the backup
+            with self.assertRaises(SystemExit) as e: slim.main(['apply', '--out', d], env=env, api=api)
+            self.assertIn('重新 backup', str(e.exception)); self.assertEqual(api.uploaded, {})
+
+    def test_login_asks_in_the_terminal_and_keeps_the_password_out_of_output_and_files(self):
+        sent = {}
+        class R:
+            def __init__(self, body): self.body = body
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+            def read(self): return self.body
+        def opener(req, timeout=60): sent['body'] = req.data; sent['url'] = req.full_url; return R(json.dumps({'access_token': 'tok'}).encode())
+        out = io.StringIO(); old = sys.stdout; sys.stdout = out
+        try: tok = slim.login('https://x.supabase.co', 'pk', ask=lambda p: 'admin@test.invalid', secret=lambda p: 'pw-not-printed', opener=opener)
+        finally: sys.stdout = old
+        self.assertEqual(tok, 'tok'); self.assertIn('/auth/v1/token?grant_type=password', sent['url'])
+        self.assertNotIn('pw-not-printed', out.getvalue())
 
     def test_heavy_webp_under_the_standard_name_gets_a_new_light_name(self):
         rows = [{'id': I1, 'product_id': P, 'storage_path': f'{P}/{I1}.jpg', 'thumbnail_path': f'{P}/{I1}-thumb.webp', 'public_path': f'{P}/{I1}-thumb.webp'}]
@@ -83,12 +112,11 @@ class Tests(unittest.TestCase):
         self.assertEqual(p['changes'], []); self.assertEqual(p['remove'], [])
 
     def test_delete_stops_when_a_file_changed_after_the_backup(self):
-        rows, files = world(); api = FakeApi(rows, files)
+        rows, files = world(); api = FakeApi(rows, files); env = {'SLIM_URL': 'https://x.supabase.co'}
         with tempfile.TemporaryDirectory() as d:
-            slim.main(['apply', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api)
-            api.r[0].update(thumbnail_path=f'{P}/{I1}-thumb.webp', public_path=f'{P}/{I1}-thumb.webp')
+            slim.main(['backup', '--out', d], env=env, api=api); slim.main(['apply', '--out', d], env=env, api=api)
             api.files[(slim.PRIVATE, f'{P}/old-unused.jpg')] = b'new content, longer than before'
-            with self.assertRaises(SystemExit) as e: slim.main(['delete', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api)
+            with self.assertRaises(SystemExit) as e: slim.main(['delete', '--backup-in-drive', '--out', d], env=env, api=api)
             self.assertIn('備份後被換過', str(e.exception)); self.assertEqual(api.removed, [])
 
     def test_production_is_refused_without_consent_flag(self):

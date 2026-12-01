@@ -22,7 +22,8 @@ test('uploader keeps shrinking PNG-only thumbnails toward the light target',asyn
  const {createThumbnail,THUMBNAIL_TARGET_BYTES}=await import('../image-upload.mjs');const sizes=[];
  const canvas={width:0,height:0,getContext:()=>({drawImage(){}})};
  const blob=await createThumbnail({naturalWidth:1800,naturalHeight:1800},{createCanvas:()=>canvas,encode:async c=>{sizes.push(c.width);return {size:c.width*c.width}}});
- assert.ok(blob.size<=THUMBNAIL_TARGET_BYTES);assert.deepEqual(sizes.slice(0,2),[900,720]);
+ // Starts at 800 px (one light copy per image) and shrinks; PNG-only browsers (Safari) stop at the 480 px edge and accept up to 2 MB.
+ assert.deepEqual(sizes.slice(0,2),[800,640]);assert.ok(sizes.at(-1)<=480);assert.ok(blob.size<=2*1024*1024);assert.equal(THUMBNAIL_TARGET_BYTES,100*1024);
 });
 test('common alternative names find the same products (世博／萬博, 三藩市／舊金山)',async()=>{
  const {matchesSearchText}=await import('../search-text.mjs');

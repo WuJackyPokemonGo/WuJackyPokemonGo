@@ -3,14 +3,13 @@
 > 每天台北時間 09:00（GitHub 排程可能晚幾分鐘到半小時）：**先巡查新商品圖、補輕量版**（GitHub Pages 上的 WebP，800px 以內、約 100 KB 以下），**再送 4 行**到 Discord：
 >
 > ```
-> ✅ 用量正常（或 ⚠️ 偏高：圖片流量、Storage）
+> ✅ 用量正常（或 ⚠️ 偏高：圖片流量）
 > 圖片流量（估）：本月約 X GB / 5 GB（Y%）
-> Storage：X GB / 1 GB（Y%）
 > 今天補輕量版：N 張
 > ```
 >
-> - 圖片流量估算＝昨日公開圖片請求次數 × 平均圖片大小（預設 389 KB，可在 GitHub Variables 設 `USAGE_AVG_IMAGE_KB`）× 本月天數。
-> - Storage＝正式＋測試專案的檔案合計，需要權杖有 **Database：Read**（唯讀 SQL）；沒有就顯示「Storage：讀不到（缺 Database：Read）」。
+> - 圖片流量估算＝昨日公開圖片請求次數 × 平均圖片大小（預設 389 KB；圖片瘦身完成後在 GitHub Variables 設 `USAGE_AVG_IMAGE_KB`＝40）× 本月天數。
+> - 不顯示 Storage、不需要 Database：Read（12/01 Jacky 決定）。Storage 請每週看 Supabase → Usage。
 > - 80% 以上才在該項後面加 ⚠️。其他項目不放。讀不到的原因只寫在 GitHub 執行紀錄。
 > - 補輕量版只寫 GitHub（有新圖才提交並部署），不寫 Supabase。
 > - 程式：`scripts/supabase-usage-report.mjs`、`scripts/sync-thumbnails.py`；排程：`.github/workflows/supabase-usage-report.yml`。

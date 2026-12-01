@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-import {taipeiYesterday,buildReport,discordMessage,main,validWebhook,FREE_LIMITS,LOGS_SQL,STORAGE_SQL,AVG_IMAGE_KB} from '../scripts/supabase-usage-report.mjs';
+import {taipeiYesterday,buildReport,discordMessage,main,validWebhook,FREE_LIMITS,LOGS_SQL,AVG_IMAGE_KB} from '../scripts/supabase-usage-report.mjs';
 const TOKEN='sbp_fc_test_token_never_printed',HOOK='https://discord.com/api/webhooks/123456/abc-DEF_9',MB=1024**2;
 // Stand-in for the Management API (logs, read-only SQL) and Discord. storage: bytes per project, or an HTTP status.
 function fake({requests={wlrwlqchlxehlvkyesnj:80,qhebuuydevjgpjhqeoxm:20},status={uhwhhdtwtzmuodvltijw:400},storage={wlrwlqchlxehlvkyesnj:300*MB,qhebuuydevjgpjhqeoxm:7*MB},publicCount=10}={}){
@@ -17,45 +17,27 @@ test('yesterday in Taipei as a UTC window; December has 31 days',()=>{
  assert.deepEqual(taipeiYesterday(NOW),{label:'2026-12-01',start:'2026-11-30T16:00:00.000Z',end:'2026-12-01T16:00:00.000Z',daysInMonth:31});
  assert.equal(taipeiYesterday(new Date('2026-12-31T20:00:00Z')).label,'2026-12-31','04:00 Taipei on 1/1 reports 12/31');
 });
-test('four lines; image estimate = requests × average image size × days; ⚠️ only at 80% or more and only on that item',()=>{
- assert.equal(AVG_IMAGE_KB,389);assert.equal(FREE_LIMITS.cached_egress_bytes,5*1024**3);assert.equal(FREE_LIMITS.storage_bytes,1024**3);
+test('three lines; image estimate = requests × average image size × days; ⚠️ only at 80% or more; no Storage line',()=>{
+ assert.equal(AVG_IMAGE_KB,389);assert.equal(FREE_LIMITS.cached_egress_bytes,5*1024**3);assert.equal(FREE_LIMITS.storage_bytes,undefined);
  const day={label:'d',daysInMonth:30};
- const ok=buildReport({day,requests:100,storageBytes:300*MB,lightAdded:3});assert.equal(ok.monthBytes,100*389*1024*30);
- assert.equal(discordMessage(ok),'✅ 用量正常\n圖片流量（估）：本月約 1.11 GB / 5 GB（22%）\nStorage：0.29 GB / 1 GB（29%）\n今天補輕量版：3 張');
- // 80% of 5 GB at 389 KB × 30 days ≈ 359.4 requests a day; 80% of 1 GB = 819.2 MB
+ const ok=buildReport({day,requests:100,lightAdded:3});assert.equal(ok.monthBytes,100*389*1024*30);
+ assert.equal(discordMessage(ok),'✅ 用量正常\n圖片流量（估）：本月約 1.11 GB / 5 GB（22%）\n今天補輕量版：3 張');
  assert.equal(buildReport({day,requests:359}).warn,false);assert.equal(buildReport({day,requests:360}).warn,true);
- assert.equal(discordMessage(buildReport({day,requests:360,storageBytes:300*MB,lightAdded:0})),'⚠️ 偏高：圖片流量\n圖片流量（估）：本月約 4.01 GB / 5 GB（80%） ⚠️\nStorage：0.29 GB / 1 GB（29%）\n今天補輕量版：0 張');
- assert.equal(discordMessage(buildReport({day,requests:10,storageBytes:820*MB,lightAdded:0})).split('\n')[0],'⚠️ 偏高：Storage');
- assert.equal(discordMessage(buildReport({day,requests:400,storageBytes:900*MB,lightAdded:0})).split('\n')[0],'⚠️ 偏高：圖片流量、Storage');
- assert.equal(discordMessage(buildReport({day,requests:null})),'✅ 用量正常\n圖片流量（估）：讀不到\nStorage：讀不到（缺 Database：Read）\n今天補輕量版：未執行');
+ assert.equal(discordMessage(buildReport({day,requests:360,lightAdded:0})),'⚠️ 偏高：圖片流量\n圖片流量（估）：本月約 4.01 GB / 5 GB（80%） ⚠️\n今天補輕量版：0 張');
+ assert.equal(discordMessage(buildReport({day,requests:null})),'✅ 用量正常\n圖片流量（估）：讀不到\n今天補輕量版：未執行');
 });
-test('a full run sends four lines, sums the active projects, skips the paused one, and never prints or sends the token',async()=>{
+test('a full run sends three lines, reads only the logs endpoint, skips the paused project, and never prints or sends the token',async()=>{
  const {fetcher,calls}=fake();const out=[];
  const res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN,DISCORD_USAGE_WEBHOOK:HOOK,USAGE_LIGHT_ADDED:'2'},fetcher,now:NOW,log:s=>out.push(s)});
  assert.equal(res.sent,true);
- assert.equal(res.content,'✅ 用量正常\n圖片流量（估）：本月約 1.15 GB / 5 GB（23%）\nStorage：0.30 GB / 1 GB（30%）\n今天補輕量版：2 張','(80+20) × 389 KB × 31 days; 300 + 7 MB');
+ assert.equal(res.content,'✅ 用量正常\n圖片流量（估）：本月約 1.15 GB / 5 GB（23%）\n今天補輕量版：2 張','(80+20) × 389 KB × 31 days');
  const api=calls.filter(c=>c.url.startsWith('https://api.supabase.com/'));
- assert.deepEqual(api.map(c=>new URL(c.url).pathname),[
-  '/v1/projects/wlrwlqchlxehlvkyesnj/analytics/endpoints/logs','/v1/projects/wlrwlqchlxehlvkyesnj/database/query/read-only',
-  '/v1/projects/qhebuuydevjgpjhqeoxm/analytics/endpoints/logs','/v1/projects/qhebuuydevjgpjhqeoxm/database/query/read-only',
-  '/v1/projects/uhwhhdtwtzmuodvltijw/analytics/endpoints/logs']);
+ assert.deepEqual(api.map(c=>new URL(c.url).pathname),['wlrwlqchlxehlvkyesnj','qhebuuydevjgpjhqeoxm','uhwhhdtwtzmuodvltijw'].map(r=>`/v1/projects/${r}/analytics/endpoints/logs`),'no read-only SQL (no Database: Read)');
  const q=new URL(api[0].url).searchParams;assert.equal(q.get('sql'),LOGS_SQL);assert.equal(q.get('iso_timestamp_start'),'2026-11-30T16:00:00.000Z');assert.equal(q.get('iso_timestamp_end'),'2026-12-01T16:00:00.000Z');
- assert.deepEqual(JSON.parse(api[1].init.body),{query:STORAGE_SQL});assert.match(STORAGE_SQL,/^select .* from storage\.objects$/,'a read-only select');
+ assert.ok(api.every(c=>(c.init.method||'GET')==='GET'),'read only');
  for(const c of calls){if(c.init.headers?.Authorization)assert.ok(c.url.startsWith('https://api.supabase.com/'),'token only goes to the Management API')}
  const body=JSON.parse(calls.find(c=>c.url===HOOK).init.body);assert.equal(body.content,res.content);assert.deepEqual(body.allowed_mentions,{parse:[]});
  assert.ok(!out.join('\n').includes(TOKEN)&&!out.join('\n').includes(HOOK),'no secret in output');
-});
-test('without Database: Read the Storage line says which permission is missing; details only in the run log',async()=>{
- const logged=[];const {fetcher}=fake({storage:{wlrwlqchlxehlvkyesnj:403,qhebuuydevjgpjhqeoxm:403}});
- const res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN},fetcher,now:NOW,log:t=>logged.push(t)});
- assert.equal(res.content.split('\n')[2],'Storage：讀不到（缺 Database：Read）');assert.equal(res.content.split('\n').length,4);
- assert.ok(logged.some(t=>t.includes('讀不到 Storage 用量（POST /v1/projects/{ref}/database/query/read-only，403；需 Database：Read）')));
-});
-test('average image size comes from the real public thumbnails when Storage can be read',async()=>{
- const {fetcher}=fake({publicCount:0});let res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN},fetcher,now:NOW,log:()=>{}});assert.match(res.content,/本月約 1\.15 GB/,'no thumbnails: 389 KB');
- const light=fake();const orig=light.fetcher;const fetcher2=async(u,i)=>{const r=await orig(u,i);if(String(u).endsWith('/database/query/read-only')){const [row]=await r.json();return Response.json([{...row,public_count:10,public_bytes:String(10*97*1024)}])}return r};
- const logs=[];res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN},fetcher:fetcher2,now:NOW,log:t=>logs.push(t)});
- assert.match(res.content,/本月約 0\.29 GB \/ 5 GB（6%）/,'(80+20) × 97 KB × 31 days');assert.ok(logs.some(t=>t.includes('× 97 KB ×')));
 });
 test('average image size can be changed with USAGE_AVG_IMAGE_KB',async()=>{
  const {fetcher}=fake();const res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN,USAGE_AVG_IMAGE_KB:'778'},fetcher,now:NOW,log:()=>{}});
@@ -67,8 +49,8 @@ test('no webhook or USAGE_DRY_RUN=1: prints the report and sends nothing',async(
   assert.equal(res.sent,false);assert.equal(calls.some(c=>c.url.includes('discord')),false);assert.match(out.at(-1),/未送出 Discord/);
  }
 });
-test('missing token or an unreadable active project still sends four lines',async()=>{
- let {fetcher}=fake();let res=await main({env:{},fetcher,now:NOW,log:()=>{}});assert.equal(res.content.split('\n').length,4);assert.match(res.content,/圖片流量（估）：讀不到/);
+test('missing token or an unreadable active project still sends three lines',async()=>{
+ let {fetcher}=fake();let res=await main({env:{},fetcher,now:NOW,log:()=>{}});assert.equal(res.content.split('\n').length,3);assert.match(res.content,/圖片流量（估）：讀不到/);
  const logged=[];({fetcher}=fake({status:{qhebuuydevjgpjhqeoxm:403}}));res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN},fetcher,now:NOW,log:t=>logged.push(t)});
  assert.match(res.content,/圖片流量（估）：讀不到/);assert.ok(logged.includes('讀不到：測試：讀不到昨日記錄（403）'));
 });

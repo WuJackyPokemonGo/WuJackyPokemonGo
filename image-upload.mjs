@@ -10,10 +10,11 @@ export async function encodeThumbnail(canvas){
  }
  throw Error('圖片縮圖產生失敗，請重新選取圖片後再試。');
 }
-// Thumbnails are shown at about 180–360 px wide; Safari can only encode PNG, so keep shrinking toward a light file.
-export const THUMBNAIL_TARGET_BYTES=400*1024,THUMBNAIL_MIN_EDGE=480;
+// One light copy is stored per image (Jacky, 12/01): longest side 800 px or less, aimed at 100 KB or less.
+// Browsers that encode WebP get a light WebP; Safari can only encode PNG, so it keeps shrinking toward a light file.
+export const THUMBNAIL_TARGET_BYTES=100*1024,THUMBNAIL_MIN_EDGE=480,THUMBNAIL_MAX_EDGE=800;
 export async function createThumbnail(img,{createCanvas=()=>document.createElement('canvas'),encode=encodeThumbnail}={}){
- const canvas=createCanvas();let limit=900;
+ const canvas=createCanvas();let limit=THUMBNAIL_MAX_EDGE;
  for(let attempt=0;attempt<7;attempt++){
   const scale=Math.min(1,limit/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const context=canvas.getContext('2d');if(!context)throw Error('此瀏覽器暫時無法處理圖片，請重新開啟後台後再試。');context.drawImage(img,0,0,canvas.width,canvas.height);
   const blob=await encode(canvas);if(blob.size<=THUMBNAIL_TARGET_BYTES||(limit<=THUMBNAIL_MIN_EDGE&&blob.size<=2*1024*1024))return blob;limit=Math.max(1,Math.floor(limit*.8));
@@ -27,6 +28,7 @@ export async function prepareImage(file){
  const url=URL.createObjectURL(file),img=new Image();
  try{img.src=url;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>40000000)throw Error('圖片尺寸過大或無法解碼。');
  const thumbnail=await createThumbnail(img);
- return {original:new Blob([file],{type:type.mime}),thumbnail,extension:type.extension};
+ // The large original is not uploaded any more: the light copy is the stored image (original and thumbnail).
+ return {original:null,thumbnail,extension:type.extension};
  }finally{URL.revokeObjectURL(url)}
 }

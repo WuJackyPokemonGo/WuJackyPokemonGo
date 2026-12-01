@@ -1,3 +1,12 @@
+## 圖片瘦身正式專案：準備（2026-12-01，PR #54 草稿；正式只讀，未寫入、未刪除）
+
+- Jacky 決定：縮圖＋原圖都換輕量版；原圖備份放 Jacky 的 Google Drive；刪檔用執行當次暫時加權限、做完移除並查證；用 Jacky 本人登入；後台上架直接存輕量版；Discord 拿掉 Storage、不加 Database：Read。
+- 第 6 項：每日 Discord 改 3 行（狀態、圖片流量估、今天補輕量版），報表只讀 Logs。
+- 第 5 項：後台上架只存一份輕量版（最長邊 800px、目標 100 KB），同時當原圖與縮圖；電腦／Android 為 WebP。iPhone Safari 無法存 WebP，要加 @jsquash/webp 套件，自動安全檢查擋下，待 Jacky 同意。
+- scripts/image-slim.py 拆成 plan／backup（只讀）／apply／verify／delete；--login 在終端機輸入帳密、不存檔；delete 需 --backup-in-drive；apply 需備份涵蓋全部要刪的檔、產生還原 SQL。
+- 只讀 plan：173 張要處理（138 張做輕量版、35 張只換原圖），可刪 447 個檔 309.2 MB，未使用 0；預估 Storage 57%→約 27%。執行步驟：docs/review/IMAGE-SLIM-PROD-RUNBOOK.md。
+- 測試：npm test 全過、Python 9/9、發布前檢查通過。
+
 ## 巡查（2026-12-01 晚上，PR #54 草稿；沒有用 Execute SQL、沒有動正式）
 
 - PR #54 與 main 衝突（只在自動產生的檔案），已合併 main 並重新打包；PR 現在 clean，GitHub 自動檢查通過。

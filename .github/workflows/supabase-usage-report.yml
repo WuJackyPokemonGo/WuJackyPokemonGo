@@ -1,8 +1,8 @@
 name: Supabase usage report
-# 每天台北時間 09:00：先巡查新商品圖、補 GitHub Pages 上的輕量版（WebP，800px 以內，約 100 KB 以下），再送 4 行到 Discord：
-#   ✅ 用量正常（或 ⚠️ 偏高：哪項）／圖片流量（估）／Storage／今天補輕量版：N 張。80% 以上才 ⚠️。
+# 每天台北時間 09:00：先巡查新商品圖、補 GitHub Pages 上的輕量版（WebP，800px 以內，約 100 KB 以下），再送 3 行到 Discord：
+#   ✅ 用量正常（或 ⚠️ 偏高：圖片流量）／圖片流量（估）／今天補輕量版：N 張。80% 以上才 ⚠️。
 # 圖片流量估算＝昨日公開圖片請求次數 × 平均圖片大小（預設 389 KB，可用變數 USAGE_AVG_IMAGE_KB 改）× 本月天數。
-# Supabase 只讀：Management API 的記錄查詢（Logs）與唯讀 SQL（Storage 合計，需 Database：Read；沒有就顯示讀不到）。
+# Supabase 只讀：只用 Management API 的記錄查詢（Logs）。不顯示 Storage、不需要 Database：Read。
 # 補輕量版只寫 GitHub（thumbnail-manifest.mjs 與 assets/products/opt），有變化才提交到 main 並啟動部署；不寫 Supabase。
 # 需要 Jacky 設定的 secrets：SUPABASE_USAGE_TOKEN、DISCORD_USAGE_WEBHOOK。步驟見 docs/review/USAGE-REPORT.md。
 on:

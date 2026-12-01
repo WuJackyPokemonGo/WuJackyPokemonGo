@@ -4,18 +4,23 @@ Light copy: WebP, longest side 800 px or less, aimed at 100 KB or less. It repla
 thumbnails (private product-images and public storefront-thumbnails). With --replace-originals the
 row's original also points at the light copy, so the original can be removed after it is backed up.
 
-Steps (each one can be stopped after):
-  plan    list what would change and how many MB it saves; downloads nothing it does not need, writes nothing
-  apply   back up every file that will later be removed (zip + sha256 list), upload the light copies,
-          and write the SQL that points the rows at them (the SQL is run separately, by a person)
+Steps (each one can be stopped after; nothing is deleted before `delete`):
+  plan    list what would change and how many MB it saves; writes nothing
+  backup  download every file that will later be removed into a zip (with the rows as they are now and a
+          sha256 list), read it back and check it; prints the file count, size and the zip's sha256. Read only.
+  apply   only after the backup is safe elsewhere: checks the zip still covers the plan, uploads the light
+          copies, points each row at them (an update only applies if the row still has the old paths), and
+          writes restore-rows.sql (to undo the row changes) and delete-list.json
   verify  every row's files exist and the public light copies load
-  delete  remove the old files listed by apply, refusing any path a row still uses
+  delete  remove the old files listed by apply; needs --backup-in-drive, refuses any path a row still uses
+          and any file that changed after the backup
 
-Signs in as a store admin (Storage policies decide what is allowed). Production is refused unless
-SLIM_ALLOW_PRODUCTION=yes is set, which needs Jacky's consent first.
-Env: SLIM_URL (https://<ref>.supabase.co), SLIM_APIKEY (publishable key), SLIM_TOKEN (admin access token).
+Signs in as a store admin (Storage policies decide what is allowed). --login asks for the admin e-mail and
+password in the terminal (the password is not shown, not saved, and only kept in memory for this run).
+Production is refused unless SLIM_ALLOW_PRODUCTION=yes is set, which needs Jacky's consent first.
+Env: SLIM_URL (https://<ref>.supabase.co), SLIM_APIKEY (publishable key), and SLIM_TOKEN unless --login.
 """
-import argparse, hashlib, io, json, os, re, sys, urllib.error, urllib.parse, urllib.request, uuid, zipfile
+import argparse, getpass, hashlib, io, json, os, re, sys, urllib.error, urllib.parse, urllib.request, uuid, zipfile
 from datetime import datetime, timezone
 
 PRODUCTION = 'wlrwlqchlxehlvkyesnj'
@@ -72,6 +77,12 @@ class Api:
     def remove(self, bucket, paths):
         for i in range(0, len(paths), 100):
             self.call('DELETE', f'/storage/v1/object/{bucket}', {'prefixes': paths[i:i + 100]})
+
+    def update_row(self, row_id, old, new):
+        """Points one row at new paths, only if it still has the old ones. Returns the number of rows changed."""
+        q = [f'id=eq.{row_id}'] + [f'{k}=is.null' if v is None else f'{k}=eq.{urllib.parse.quote(v, safe="")}' for k, v in old.items()]
+        out = self.call('PATCH', '/rest/v1/product_images?' + '&'.join(q), new, {'Prefer': 'return=representation'})
+        return len(out or [])
 
     def public_ok(self, path):
         req = urllib.request.Request(f'{self.url}/storage/v1/object/public/{PUBLIC}/{quote(path)}', method='GET')
@@ -163,16 +174,42 @@ def summary(plan, light_bytes=None):
     return '\n'.join(out)
 
 
-def main(argv=None, env=os.environ, api=None):
+def login(url, apikey, ask=input, secret=getpass.getpass, opener=urllib.request.urlopen):
+    """Admin sign-in in the terminal; the password is not echoed, stored or printed."""
+    email = ask('管理員 e-mail：').strip()
+    req = urllib.request.Request(url.rstrip('/') + '/auth/v1/token?grant_type=password', method='POST',
+                                 data=json.dumps({'email': email, 'password': secret('密碼（不會顯示）：')}).encode(),
+                                 headers={'apikey': apikey, 'Content-Type': 'application/json'})
+    try:
+        with opener(req, timeout=60) as r: return json.loads(r.read())['access_token']
+    except urllib.error.HTTPError as e: sys.exit(f'登入失敗（HTTP {e.code}），沒有做任何事。')
+
+
+def restore_sql(changes):
+    q = lambda v: 'null' if v is None else "'" + str(v).replace("'", "''") + "'"
+    lines = ['-- Undo for scripts/image-slim.py apply: points rows back at the old files (restore them from the backup zip first).', 'begin;']
+    for c in changes:
+        o = c['old']
+        lines.append(f"update public.product_images set thumbnail_path={q(o['thumbnail_path'])},public_path={q(o['public_path'])},storage_path={q(o['storage_path'])} where id={q(c['id'])};")
+    return '\n'.join(lines + ['commit;']) + '\n'
+
+
+def main(argv=None, env=os.environ, api=None, ask=input, secret=getpass.getpass):
     ap = argparse.ArgumentParser()
-    ap.add_argument('step', choices=['plan', 'apply', 'verify', 'delete'])
+    ap.add_argument('step', choices=['plan', 'backup', 'apply', 'verify', 'delete'])
     ap.add_argument('--replace-originals', action='store_true')
+    ap.add_argument('--login', action='store_true', help='sign in as the admin in this terminal (nothing is saved)')
+    ap.add_argument('--backup-in-drive', action='store_true', help='delete only: the backup zip is already safe in Google Drive')
     ap.add_argument('--out', default='image-slim-out', help='folder for the report, backup zip, SQL and delete list')
     a = ap.parse_args(argv)
     url = env.get('SLIM_URL', '')
     if PRODUCTION in url and env.get('SLIM_ALLOW_PRODUCTION') != 'yes':
         sys.exit('正式專案需要 Jacky 同意後設定 SLIM_ALLOW_PRODUCTION=yes 才能執行。')
-    api = api or Api(url, env['SLIM_APIKEY'], env['SLIM_TOKEN'])
+    if a.step == 'delete' and not a.backup_in_drive:
+        sys.exit('刪除前要先確認備份 zip 已放上 Google Drive，再加 --backup-in-drive。沒有刪任何檔案。')
+    if api is None:
+        token = login(url, env['SLIM_APIKEY'], ask, secret) if a.login else env['SLIM_TOKEN']
+        api = Api(url, env['SLIM_APIKEY'], token)
     os.makedirs(a.out, exist_ok=True)
     rows = api.rows()
     if a.step == 'verify':
@@ -194,45 +231,67 @@ def main(argv=None, env=os.environ, api=None):
         changed = [f"{o['bucket']}/{o['path']}" for o in listing if (o['bucket'], o['path']) in now and now[(o['bucket'], o['path'])] != o['size']]
         if changed: sys.exit('檔案在備份後被換過，已停止，沒有刪任何檔案：' + ', '.join(changed[:5]))
         for b in (PRIVATE, PUBLIC): api.remove(b, [o['path'] for o in listing if o['bucket'] == b])
-        print(json.dumps({'deleted': len(listing), 'bytes': sum(o['size'] for o in listing)}))
-        return 0
+        left = {(o['bucket'], o['path']) for bk in (PRIVATE, PUBLIC) for o in api.list(bk)}
+        remaining = [o for o in listing if (o['bucket'], o['path']) in left]
+        print(json.dumps({'deleted': len(listing) - len(remaining), 'not_deleted': len(remaining), 'bytes': sum(o['size'] for o in listing if o not in remaining)}))
+        return 1 if remaining else 0
     objects = api.list(PRIVATE) + api.list(PUBLIC)
     plan = build_plan(rows, objects, a.replace_originals)
     if a.step == 'plan':
         json.dump(plan, open(os.path.join(a.out, 'plan.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
         print(summary(plan)); return 0
-    # apply: back up first, then upload light copies, then write the SQL and the delete list.
-    stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    zpath = os.path.join(a.out, f'image-backup-{stamp}.zip')
-    listing = []
-    with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_STORED) as z:
-        for o in plan['remove']:
-            data = api.download(o['bucket'], o['path'])
-            if len(data) != o['size']: raise RuntimeError(f"{o['bucket']}/{o['path']} 大小不符，已停止")
-            z.writestr(f"{o['bucket']}/{o['path']}", data)
-            listing.append({**o, 'sha256': hashlib.sha256(data).hexdigest()})
-        z.writestr('rows-before.json', json.dumps(rows, ensure_ascii=False, indent=1))
-        z.writestr('files.json', json.dumps(listing, indent=1))
-    with zipfile.ZipFile(zpath) as z:  # read the backup back before anything else happens
-        for o in listing:
-            if hashlib.sha256(z.read(f"{o['bucket']}/{o['path']}")).hexdigest() != o['sha256']: raise RuntimeError('備份檔驗證失敗，已停止')
-    light_bytes, sizes = 0, []
+    if a.step == 'backup':
+        stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+        zpath = os.path.join(a.out, f'image-backup-{stamp}.zip')
+        listing = []
+        with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_STORED) as z:
+            for i, o in enumerate(plan['remove'], 1):
+                data = api.download(o['bucket'], o['path'])
+                if len(data) != o['size']: raise RuntimeError(f"{o['bucket']}/{o['path']} 大小不符，已停止")
+                z.writestr(f"{o['bucket']}/{o['path']}", data)
+                listing.append({**o, 'sha256': hashlib.sha256(data).hexdigest()})
+                if i % 50 == 0: print(f'已備份 {i} / {len(plan["remove"])}', file=sys.stderr)
+            z.writestr('rows-before.json', json.dumps(rows, ensure_ascii=False, indent=1))
+            z.writestr('files.json', json.dumps(listing, indent=1))
+        with zipfile.ZipFile(zpath) as z:  # read the backup back before reporting it
+            for o in listing:
+                if hashlib.sha256(z.read(f"{o['bucket']}/{o['path']}")).hexdigest() != o['sha256']: raise RuntimeError('備份檔驗證失敗，已停止')
+        zsha = hashlib.sha256(open(zpath, 'rb').read()).hexdigest()
+        report = {'zip': os.path.abspath(zpath), 'files': len(listing), 'files_mb': round(sum(o['size'] for o in listing) / 1048576, 1),
+                  'zip_mb': round(os.path.getsize(zpath) / 1048576, 1), 'zip_sha256': zsha}
+        json.dump(report, open(os.path.join(a.out, 'backup-report.json'), 'w'), indent=1)
+        print(json.dumps(report, ensure_ascii=False)); return 0
+    # apply: the backup must exist and still cover everything that will be removed.
+    zips = sorted(f for f in os.listdir(a.out) if f.startswith('image-backup-') and f.endswith('.zip'))
+    if not zips: sys.exit('找不到備份 zip，請先執行 backup。沒有改任何東西。')
+    with zipfile.ZipFile(os.path.join(a.out, zips[-1])) as z:
+        listing = json.loads(z.read('files.json'))
+        backed = {(o['bucket'], o['path']): o['size'] for o in listing}
+        missing = [f"{o['bucket']}/{o['path']}" for o in plan['remove'] if backed.get((o['bucket'], o['path'])) != o['size']]
+        if missing: sys.exit('備份沒有涵蓋這次要刪的檔案（可能有新上架的圖），請重新 backup：' + ', '.join(missing[:5]))
+    open(os.path.join(a.out, 'restore-rows.sql'), 'w', encoding='utf8').write(restore_sql(plan['changes']))
+    light_bytes, sizes, updated, skipped = 0, [], 0, []
     for c in plan['changes']:
-        if not c['make_light']: continue  # already light; only the original is replaced
-        src = c['old']['public_path'] if c['old']['public_path'] and not is_static(c['old']['public_path']) else c['old']['thumbnail_path']
-        bucket = PUBLIC if src == c['old']['public_path'] else PRIVATE
-        data = light(api.download(bucket, src))
-        api.upload(PRIVATE, c['new']['thumbnail_path'], data)
-        if c['new']['public_path']: api.upload(PUBLIC, c['new']['public_path'], data)
-        light_bytes += len(data) * (2 if c['new']['public_path'] else 1); sizes.append(len(data))
-    open(os.path.join(a.out, 'update-rows.sql'), 'w', encoding='utf8').write(sql_for(plan['changes']))
-    json.dump(listing, open(os.path.join(a.out, 'delete-list.json'), 'w', encoding='utf8'), indent=1)
-    report = {'backup': zpath, 'backup_files': len(listing), 'changes': len(plan['changes']), 'light_count': len(sizes),
+        if c['make_light']:
+            src = c['old']['public_path'] if c['old']['public_path'] and not is_static(c['old']['public_path']) else c['old']['thumbnail_path']
+            bucket = PUBLIC if src == c['old']['public_path'] else PRIVATE
+            data = light(api.download(bucket, src))
+            api.upload(PRIVATE, c['new']['thumbnail_path'], data)
+            if c['new']['public_path']: api.upload(PUBLIC, c['new']['public_path'], data)
+            light_bytes += len(data) * (2 if c['new']['public_path'] else 1); sizes.append(len(data))
+        if api.update_row(c['id'], c['old'], c['new']) == 1: updated += 1
+        else: skipped.append(c['id'])
+    remove = [o for o in listing if (o['bucket'], o['path']) in {(x['bucket'], x['path']) for x in plan['remove']}]
+    # A row that changed meanwhile keeps its old files: they are taken off the delete list.
+    keep = {(b, c['old'][k]) for c in plan['changes'] if c['id'] in skipped for b, k in ((PRIVATE, 'storage_path'), (PRIVATE, 'thumbnail_path'), (PUBLIC, 'public_path')) if c['old'][k]}
+    remove = [o for o in remove if (o['bucket'], o['path']) not in keep]
+    json.dump(remove, open(os.path.join(a.out, 'delete-list.json'), 'w', encoding='utf8'), indent=1)
+    report = {'rows_updated': updated, 'rows_skipped': skipped, 'light_count': len(sizes),
               'light_avg_kb': round(sum(sizes) / max(1, len(sizes)) / 1024, 1), 'light_max_kb': round(max(sizes or [0]) / 1024, 1),
-              'remove_bytes': plan['remove_bytes'], 'light_bytes': light_bytes}
+              'to_delete': len(remove), 'to_delete_mb': round(sum(o['size'] for o in remove) / 1048576, 1), 'light_mb': round(light_bytes / 1048576, 1)}
     json.dump(report, open(os.path.join(a.out, 'apply-report.json'), 'w'), indent=1)
     print(summary(plan, light_bytes)); print(json.dumps(report, ensure_ascii=False))
-    return 0
+    return 0 if not skipped else 1
 
 
 if __name__ == '__main__':

@@ -44,8 +44,10 @@ export function createCatalogService(client){
   async signed(path){const asset=catalogAssetPath(path);if(asset)return asset;return checked(await media().createSignedUrl(path,300)).signedUrl},
   async addImage(productId,{original,thumbnail,extension,alt}){
    const thumbnailType=imageType(new Uint8Array(await thumbnail.slice(0,12).arrayBuffer()));if(!['image/webp','image/png'].includes(thumbnailType.mime)||thumbnail.size>2*1024*1024)throw Error('縮圖格式或大小不符，請重新上傳圖片。');
-   const id=crypto.randomUUID(),path=`${productId}/${id}-original.${extension}`,thumb=`${productId}/${id}-thumb.${thumbnailType.extension}`;
-   checked(await media().upload(path,original,{contentType:original.type,upsert:false}));
+   const id=crypto.randomUUID(),thumb=`${productId}/${id}-thumb.${thumbnailType.extension}`;
+   // Without a separate original (the normal case now), the light copy is stored once and used as both.
+   const path=original?`${productId}/${id}-original.${extension}`:thumb;
+   if(original)checked(await media().upload(path,original,{contentType:original.type,upsert:false}));
    checked(await media().upload(thumb,thumbnail,{contentType:thumbnailType.mime,upsert:false}));
    // Retain uploaded objects if metadata write fails: recovery is safer than deleting an uncertain result.
    return checked(await client.from('product_images').insert({id,product_id:productId,storage_path:path,thumbnail_path:thumb,alt_text:alt,sort_order:0,is_approved:false}).select('id').single());
