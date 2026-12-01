@@ -1,3 +1,11 @@
+## 自助下單 v2 第 3–5 批（2026-12-01，PR #54 提交 5e609d9，草稿未合併、未部署）
+
+- 第 3 批付款截圖與 Discord：回報必附 1–3 張截圖（伺服器依檔頭判斷 JPG／PNG／WebP，HEIC 由手機先轉 JPG，每張 ≤5 MB），先確認訂單本人才上傳到私有 bucket payment-proofs，管理員用 5 分鐘簽名網址查看；Discord 新訂單／付款回報通知（預設關，不含 Email、查詢碼、帳號、截圖），沿用 store-maintenance＋Vault webhook（正式站的 store-maintenance 日後要重新部署，須同意）。
+- 第 4 批後台：自助下單設定（付款方式、Turnstile、上線檢查清單）、訂單清單（狀態篩選、計數、以訂單編號／LINE 名稱／LINE ID／Email 搜尋）、訂單詳情（截圖、聯絡資料、條款同意時間與版本）、會員清單與重設臨時密碼（只顯示一次）。SQL 未套用前顯示「尚未設定」，不影響現有後台。
+- 第 5 批環境切換：site-config.mjs 只有 wujackypokemongo.github.io 連正式專案，其他網域一律連測試專案（瀏覽器實測兩種網域各只呼叫對應專案）；staging-config.mjs 移除。docs/review/PREVIEW.md：Cloudflare Pages 預覽設定、測試專案 SQL／Auth／函式／金鑰步驟、iPhone 10 步驗收清單；由 Jacky 自己發布。
+- 測試：npm test 467/467、check-site、下單頁本機驗收 22/22、後台本機驗收 6/6。尚缺：真實 Supabase（兩專案仍 402）、真實 Turnstile、Edge Function 部署、iPhone 實機。
+- 待 Jacky 決定：英文條款、已暫停舊專案去留、銀行資料、Turnstile 金鑰、截圖保存期限。
+
 ## 自助下單 v2 第 2 批：會員（2026-12-01，PR #54 提交 f9f171b，草稿未合併）
 
 - 測試專案 wujacky-staging（qhebuuydevjgpjhqeoxm）已建立、空白、未複製正式資料或金鑰；Auth 與 API 同樣回 402 exceed_cached_egress_quota（額度以組織計）。只做過一次權限預設值探測（建空表、查、刪）。組織另有一個已暫停的舊專案 WuJackyPokemonGo（10/01），未動。
