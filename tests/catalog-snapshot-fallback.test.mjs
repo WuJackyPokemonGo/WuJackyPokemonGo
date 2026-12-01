@@ -29,10 +29,10 @@ test('storefront uses the fallback loader and tells customers when showing the b
 });
 test('catalog backup notice is English, Chinese stays the same, and ja/th fall back to English',async()=>{
  const {catalogBackupNotice}=await import('../catalog-backup-notice.mjs');
- const iso='2026-11-28T11:25:20Z',opt={timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'};
+ const iso='2026-11-28T11:25:20Z',opt={timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
  const at=lang=>new Date(iso).toLocaleString(lang==='zh'?'zh-Hant':lang,opt);
- const en=date=>`Showing a backup of the product catalog (${date}). Please confirm prices and stock on LINE.`;
- assert.equal(catalogBackupNotice(iso,'zh'),`目前顯示備份的商品資料（${at('zh')}），價格與庫存請以 LINE 確認為準。`);
+ const en=date=>`Ordering is paused for now. Please contact us on LINE. This is a backup of the product catalog (${date}); confirm prices and stock on LINE.`;
+ assert.equal(catalogBackupNotice(iso,'zh'),`目前暫停下單，請用 LINE 聯絡。現在顯示的是備份商品資料（${at('zh')}），價格與庫存以 LINE 確認為準。`);
  assert.equal(catalogBackupNotice(iso,'en'),en(at('en')));
  assert.doesNotMatch(catalogBackupNotice(iso,'en'),/[\u3400-\u9fff]/);
  assert.equal(catalogBackupNotice(iso,'ja'),en(at('ja')));
@@ -66,3 +66,11 @@ test('shop fallback shows the last confirmation time when the snapshot has one',
  const fetcher=async url=>String(url).includes('supabase')?new Response('',{status:402}):new Response(JSON.stringify({generated_at:'2026-11-27T07:00:00Z',checked_at:'2026-11-28T09:00:00Z',products}),{status:200});
  assert.equal((await loadCatalogWithFallback(fetcher)).snapshotAt,'2026-11-28T09:00:00Z');
 });
+
+test('backup mode shows a banner right under the header with the paused-ordering notice and a LINE link',()=>{
+ const html=readFileSync(new URL('../shop.html',import.meta.url),'utf8'),src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
+ assert.match(html,/<\/header>\n<div id="backupBanner" class="backup-banner wrap" role="alert" hidden><p id="backupBannerText"><\/p><a class="line-link" data-contact-line/);
+ assert.match(src,/showBackupBanner\(\)\{const b=\$\('backupBanner'\)/);assert.equal((src.match(/showBackupBanner\(\)/g)||[]).length,3,'defined, used on load and on language change');
+});
+
+test('backup notice uses the 24-hour clock in every language',async()=>{const {catalogBackupNotice}=await import('../catalog-backup-notice.mjs');for(const lang of ['zh','en','ja','th'])assert.doesNotMatch(catalogBackupNotice('2026-11-28T11:25:20Z',lang),/上午|下午|\bAM\b|\bPM\b/,lang)});

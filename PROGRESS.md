@@ -1,3 +1,11 @@
+## Supabase 免費額度保障：每日用量 Discord 通知＋讀不到時的備份提示（2026-12-01，PR #54，草稿未合併；正式專案資料與設定未動）
+
+- 每日額度通知：.github/workflows/supabase-usage-report.yml（每天台北 09:00）＋ scripts/supabase-usage-report.mjs。只讀：Management API 唯讀查詢（資料庫大小、儲存空間）與記錄查詢（昨日 Edge Function 呼叫、流量）。Supabase 沒有公開的用量頁 API，流量是估算並在訊息註明；80% 以上標 ⚠️。Secrets：SUPABASE_USAGE_TOKEN（限定權限權杖：Database Read＋Logs Read）、DISCORD_USAGE_WEBHOOK，由 Jacky 自己設定（步驟 docs/review/USAGE-REPORT.md）；沒有 webhook 只顯示不送出。GitHub 排程只在 main 上執行，合併前不會跑。
+- 測試專案實測：兩句查詢都在 wujacky-staging 實際跑過；用實際數字乾跑訊息（未送 Discord）。單元測試 8 項（百分比、80% 警告、時間範圍、權杖只送 Supabase 且不出現在輸出、沒 webhook 不送、讀不到時仍回報缺什麼、webhook 格式、排程時間）。
+- 讀不到 Supabase 時：商店頁原本就會改讀 data/catalog-snapshot.json；這次把提示改成「目前暫停下單，請用 LINE 聯絡。現在顯示的是備份商品資料（日期 24 小時制），價格與庫存以 LINE 確認為準。」，並在頁首下方加醒目橫幅與官方 LINE 按鈕（原本提示在清單上方、要往下捲才看得到）。自助下單頁讀不到時顯示「目前暫停自助下單，請先透過官方 LINE 洽購」且隱藏表單。scripts/catalog-fallback-check.cjs 以 iPhone 13 實測 402／逾時／500／斷線＋英文＋下單頁 6/6。
+- 測試：npm test 502/502、check-site、下單頁驗收 24/24、後台驗收 8/8。
+- 注意：data/catalog-snapshot.json 的 generated_at 仍是 11/27（每 30 分鐘的備份排程在 main 上跑，Supabase 恢復後應會更新，待確認）。
+
 ## 測試專案：後台「開啟訂單」詳情可用（2026-12-01，PR #54，草稿未合併；正式專案完全未碰，連只讀也沒有）
 
 - 新增 supabase/review/staging-admin-orders.sql（測試專用替身，依前端用法寫）：補後台讀取需要的欄位與關聯、purchase_batches／order_payments 兩張表、管理員可讀的 RLS；admin_store_operation 只實作自助下單用得到的 transition_order（→待付款／已收款／取消）、record_payment（收款）、complete_order，同一個 request id 重送只執行一次。看截圖與「已開專屬賣場」沿用 admin_checkout。已套到 wujacky-staging，函式雜湊與本機一致。
