@@ -9,8 +9,8 @@ export function discordText(payload){
  const clean=v=>String(v??'').replace(/[\r\n]/g,' ').slice(0,120);
  if(payload.type==='daily'){const a=payload.analytics??{},e=a.events??{},t=payload.tasks??{};return `Wu Jacky 每日摘要｜${clean(payload.day)}（台灣時間）\n瀏覽 ${Number(e.page_view??0)} 次｜匿名工作階段 ${Number(a.sessions??0)}\n商品瀏覽 ${Number(e.product_view??0)} 次｜搜尋無結果 ${Number(e.search_empty??0)} 次\n加入清單 ${Number(e.cart_add??0)} 次｜移除 ${Number(e.cart_remove??0)} 次｜複製詢價 ${Number(e.inquiry_copy??0)} 次\n待處理訂單 ${Number(t.pending_orders??0)} 筆｜低庫存商品 ${Number(t.low_stock??0)} 件\n複製詢價不代表已傳送訊息或成立訂單。`}
  // Self-checkout notices: public order code only; no email, lookup code, account numbers or screenshots.
- const method=v=>({bank:'台幣轉帳',cardless:'無卡存款',p8591:'8591 實收',linepay:'LINE Pay'})[v]||clean(v);
- if(payload.type==='checkout_order')return `Wu Jacky 新自助訂單 ${clean(payload.code)}\n金額 NT$ ${Number(payload.amount??0)}｜${method(payload.method)}｜${Number(payload.units??0)} 件｜${clean(payload.line_name)}\n${clean(payload.at)}（台灣時間）\n請到後台查看。`;
+ const method=v=>({bank:'台幣轉帳',cardless:'無卡存款',p8591:'8591 專屬賣場',linepay:'LINE Pay（朋友代收）'})[v]||clean(v);
+ if(payload.type==='checkout_order')return `Wu Jacky 新自助訂單 ${clean(payload.code)}\n金額 NT$ ${Number(payload.amount??0)}｜${method(payload.method)}｜${Number(payload.units??0)} 件｜${clean(payload.line_name)}${/^[0-9]{1,12}$/.test(String(payload.p8591_member??''))?`\n8591 會員編號 No. ${payload.p8591_member}（請於 12 小時內開專屬賣場）`:''}\n${clean(payload.at)}（台灣時間）\n請到後台查看。`;
  if(payload.type==='checkout_payment_report')return `Wu Jacky 付款回報 ${clean(payload.code)}\n回報金額 NT$ ${Number(payload.amount??0)}（訂單 NT$ ${Number(payload.total??0)}）｜${method(payload.method)}｜${Number(payload.units??0)} 件｜${clean(payload.line_name)}\n${clean(payload.at)}（台灣時間）\n請到後台核對截圖與入帳。`;
  if(payload.type==='new_order')return `Wu Jacky：新增待處理訂單 #${clean(payload.order_number)}，請到管理後台確認。`;
  if(payload.type==='refund_task')return `Wu Jacky：訂單 #${clean(payload.order_number)} 進入退款處理，請到後台確認。`;

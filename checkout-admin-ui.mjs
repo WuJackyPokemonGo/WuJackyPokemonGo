@@ -1,19 +1,21 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
+import {p8591LineMessage,taipeiShort} from './checkout-service.mjs';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
 const area=(label,name,value,max=2000)=>{const l=el('label',label),t=document.createElement('textarea');t.name=name;t.value=value??'';t.maxLength=max;t.rows=4;l.append(t);return l};
 const METHODS=[['bank','台幣轉帳',[['銀行名稱','bank_name'],['銀行代碼（3 碼）','bank_code'],['收款帳號','bank_account'],['戶名','account_name']]],
  ['cardless','無卡存款',[['可用銀行','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名','account_name']]],
- ['p8591','8591 實收',[['給客人的中文說明','instructions_zh','area'],['給客人的英文說明','instructions_en','area']]],
- ['linepay','LINE Pay（LP）',[['LINE Pay 識別資訊','linepay_id'],['給客人的中文說明','instructions_zh','area'],['給客人的英文說明','instructions_en','area']]]];
+ ['p8591','8591 專屬賣場',[['開放 8591（客人填會員編號；你 12 小時內開專屬賣場，開立後保留 24 小時）','enabled','checkbox']]],
+ ['linepay','LINE Pay（朋友代收）',[['代收人 LINE ID（英數字、. _ -）','linepay_id'],['代收人名稱','linepay_name']]]];
 const METHOD_NAME=Object.fromEntries(METHODS.map(m=>[m[0],m[1]]));
-const STATES=[['reported','已回報待核款'],['awaiting','待付款'],['auto_cancelled','逾時自動取消'],['all','全部自助訂單']];
+const STATES=[['reported','已回報待核款'],['awaiting_store','待開賣場'],['awaiting','待付款'],['store_open','已開賣場'],['auto_cancelled','逾時自動取消'],['all','全部自助訂單']];
+const STATE_NAME=Object.fromEntries(STATES);
 export function taipei(iso){if(!iso)return '';const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`}
 // Which settings still block opening checkout, for the owner's checklist.
 export function launchChecklist(c){
  const m=c.payment_methods||{},ok=(...v)=>v.every(x=>String(x??'').trim()),code=v=>/^[0-9]{3}$/.test(v||''),acct=v=>/^[0-9]{5,20}$/.test(v||'');
- const methods={bank:ok(m.bank?.bank_name,m.bank?.account_name)&&code(m.bank?.bank_code)&&acct(m.bank?.bank_account),cardless:ok(m.cardless?.bank_name,m.cardless?.account_name)&&code(m.cardless?.bank_code)&&acct(m.cardless?.bank_account),p8591:ok(m.p8591?.instructions_zh,m.p8591?.instructions_en),linepay:ok(m.linepay?.linepay_id,m.linepay?.instructions_zh,m.linepay?.instructions_en)};
+ const methods={bank:ok(m.bank?.bank_name,m.bank?.account_name)&&code(m.bank?.bank_code)&&acct(m.bank?.bank_account),cardless:ok(m.cardless?.bank_name,m.cardless?.account_name)&&code(m.cardless?.bank_code)&&acct(m.cardless?.bank_account),p8591:m.p8591?.enabled===true,linepay:/^[A-Za-z0-9._-]{1,50}$/.test(m.linepay?.linepay_id||'')&&String(m.linepay?.linepay_name??'').trim().length>=1&&String(m.linepay?.linepay_name??'').trim().length<=50};
  const items=[[Object.values(methods).some(Boolean),'至少一種付款方式資料完整（'+METHODS.map(([k,n])=>n+(methods[k]?' ✓':' ✗')).join('、')+'）'],[String(c.turnstile_site_key||'').length>=10,'Turnstile 公開 Site Key'],[ok(c.terms_version,c.terms_zh,c.terms_en),'條款中英文與版本']];
  return {methods,items,ready:items.every(i=>i[0])};
 }
@@ -28,15 +30,15 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  function renderSettings(data){
   configVersion=data.version;const c=data.config;settingsBody.replaceChildren();const form=el('form');
   const switches=el('fieldset');switches.append(el('legend','開關'));for(const [label,key] of [['開放自助下單','enabled'],['允許訪客（不登入）下單','allow_guest_checkout'],['允許客人自行取消未付款訂單','allow_buyer_cancel_unpaid'],['自助下單 Discord 通知','discord_notify']])switches.append(field(label,key,c[key],'checkbox'));form.append(switches);
-  for(const [key,name,fields] of METHODS){const fs=el('fieldset');fs.dataset.method=key;fs.append(el('legend',name));for(const [label,k,kind] of fields)fs.append(kind==='area'?area(label,k,c.payment_methods?.[key]?.[k],1000):field(label,k,c.payment_methods?.[key]?.[k]));form.append(fs)}
+  for(const [key,name,fields] of METHODS){const fs=el('fieldset');fs.dataset.method=key;fs.append(el('legend',name));for(const [label,k,kind] of fields)fs.append(kind==='checkbox'?field(label,k,c.payment_methods?.[key]?.[k],'checkbox'):field(label,k,c.payment_methods?.[key]?.[k]));form.append(fs)}
   const nums=el('fieldset');nums.append(el('legend','保留與上限'));for(const [label,key,min,max] of [['未付款保留分鐘（10–1440）','hold_minutes',10,1440],['回報付款後保留小時（1–72）','report_hold_hours',1,72],['每單最多件數（1–99）','max_units',1,99],['每位客人同時未付款訂單上限（1–20）','max_unpaid_per_buyer',1,20]])nums.append(field(label,key,c[key],'number',{min,max,step:1}));form.append(nums);
   const terms=el('fieldset');terms.append(el('legend','條款'),field('條款版本（修改內容時請一併改版本）','terms_version',c.terms_version),area('中文條款（一行一點）','terms_zh',c.terms_zh),area('英文條款（一行一點）','terms_en',c.terms_en));form.append(terms);
   form.append(field('Turnstile 公開 Site Key','turnstile_site_key',c.turnstile_site_key));
   const check=el('div',null,'notice');form.append(check);
   const read=()=>{const v=Object.fromEntries(new FormData(form));const out={...c,terms_version:v.terms_version,terms_zh:v.terms_zh,terms_en:v.terms_en,turnstile_site_key:v.turnstile_site_key,payment_methods:{}};
-   for(const k of ['enabled','allow_guest_checkout','allow_buyer_cancel_unpaid','discord_notify'])out[k]=form.elements[k].checked;for(const k of ['hold_minutes','report_hold_hours','max_units','max_unpaid_per_buyer'])out[k]=Number(v[k]);
-   for(const [key,,fields] of METHODS){out.payment_methods[key]={};for(const [,k] of fields)out.payment_methods[key][k]=String(form.querySelector(`fieldset[data-method=${key}] [name=${k}]`).value).trim()}return out};
-  const refreshCheck=()=>{const r=launchChecklist(read());check.replaceChildren(el('strong',r.ready?'開啟前檢查：可以開啟':'開啟前檢查：還不能開啟'));const ul=el('ul');for(const [ok,text] of r.items)ul.append(el('li',(ok?'✓ ':'✗ ')+text));ul.append(el('li','另需在伺服器端設定（此處無法檢查）：Turnstile Secret、允許來源、Discord webhook（Vault），以及 Auth 的 CAPTCHA 與關閉 Email 確認信。'));check.append(ul);form.elements.enabled.disabled=!r.ready&&!form.elements.enabled.checked};
+   for(const k of ['enabled','allow_guest_checkout','allow_buyer_cancel_unpaid','discord_notify'])out[k]=switches.querySelector(`[name=${k}]`).checked;for(const k of ['hold_minutes','report_hold_hours','max_units','max_unpaid_per_buyer'])out[k]=Number(v[k]);
+   for(const [key,,fields] of METHODS){out.payment_methods[key]={};for(const [,k,kind] of fields){const input=form.querySelector(`fieldset[data-method=${key}] [name=${k}]`);out.payment_methods[key][k]=kind==='checkbox'?input.checked:String(input.value).trim()}}return out};
+  const refreshCheck=()=>{const r=launchChecklist(read());check.replaceChildren(el('strong',r.ready?'開啟前檢查：可以開啟':'開啟前檢查：還不能開啟'));const ul=el('ul');for(const [ok,text] of r.items)ul.append(el('li',(ok?'✓ ':'✗ ')+text));ul.append(el('li','另需在伺服器端設定（此處無法檢查）：Turnstile Secret、允許來源、Discord webhook（Vault），以及 Auth 的 CAPTCHA 與關閉 Email 確認信。'));check.append(ul);const main=switches.querySelector('[name=enabled]');main.disabled=!r.ready&&!main.checked};
   form.oninput=refreshCheck;refreshCheck();
   const save=el('button','儲存已核對設定');form.append(save);
   form.onsubmit=e=>{e.preventDefault();run(async()=>{const version=epoch;const saved=await rpc('admin_checkout','save_settings',{config:read(),version:configVersion});if(version!==epoch)return;renderSettings(saved);notify('自助下單設定已儲存。')})};
@@ -45,15 +47,24 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  openSettings.onclick=()=>run(async()=>{const version=epoch;try{const data=await rpc('admin_checkout','settings');if(version===epoch)renderSettings(data)}catch(e){if(missing(e)){settingsBody.replaceChildren(el('p','自助下單資料庫尚未套用（等你同意後才會設定）。','muted'));return}throw e}});
  // ---------- order list ----------
  const panel=el('section',null,'card checkout-panel');panel.append(el('h3','自助下單訂單'),el('p','付款回報只是客人回報；請核對截圖與實際入帳後，在訂單詳情「登錄實際收款」。','muted'));
- const tabs=el('div',null,'actions'),search=document.createElement('input');search.type='search';search.placeholder='WJ 編號、LINE 名稱、LINE ID 或 Email';search.setAttribute('aria-label','搜尋自助訂單');
+ const tabs=el('div',null,'actions'),search=document.createElement('input');search.type='search';search.placeholder='WJ 編號、LINE 名稱、LINE ID、Email 或 8591 編號';search.setAttribute('aria-label','搜尋自助訂單');
  const load=el('button','讀取自助訂單');load.type='button';const list=el('div');panel.append(load,tabs,search,list);
  document.getElementById('ordersWorkspace')?.append(panel);
  async function loadList(){const version=epoch;let data;try{data=await rpc('admin_checkout','list',{state,q:query})}catch(e){if(missing(e)){list.replaceChildren(el('p','自助下單資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
-  tabs.replaceChildren();for(const [k,label] of STATES){const b=el('button',`${label}（${data.counts[k]??0}）`,k===state?'':'alt');b.type='button';if(k==='reported'&&data.counts.reported>0)b.classList.add('attention');b.onclick=()=>run(async()=>{state=k;await loadList()});tabs.append(b)}
+  tabs.replaceChildren();for(const [k,label] of STATES){const b=el('button',`${label}（${data.counts[k]??0}）`,k===state?'':'alt');b.type='button';if((k==='reported'||k==='awaiting_store')&&data.counts[k]>0)b.classList.add('attention');b.onclick=()=>run(async()=>{state=k;await loadList()});tabs.append(b)}
   list.replaceChildren();if(!data.orders.length)list.append(el('p','沒有符合的訂單。','muted'));
-  for(const o of data.orders){const row=el('div',null,'checkout-row');row.append(el('strong',o.code),el('span',`NT$ ${o.total}・${METHOD_NAME[o.payment_method]||o.payment_method}・${o.contact?.line_name||''}`),el('small',taipei(o.created_at)+'・'+({reported:'已回報待核款',awaiting:'待付款',auto_cancelled:'逾時自動取消'}[o.state]||o.status)));const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);list.append(row)}
+  for(const o of data.orders){const row=el('div',null,'checkout-row');row.append(el('strong',o.code),el('span',`NT$ ${o.total}・${METHOD_NAME[o.payment_method]||o.payment_method}・${o.contact?.line_name||''}`+(o.p8591?.member?`・8591 No. ${o.p8591.member}`:'')),el('small',taipei(o.created_at)+'・'+storeState(o)));const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);list.append(row)}
  }
  load.onclick=()=>run(loadList);search.onchange=()=>run(async()=>{query=search.value.trim();await loadList()});
+ function storeState(o){
+  if(o.state==='awaiting_store')return '待開賣場'+(o.p8591?.due_at&&new Date(o.p8591.due_at)<Date.now()?'（已超過 12 小時，請盡快開立）':`（請於 ${taipeiShort(o.p8591.due_at)} 前開立）`);
+  if(o.state==='store_open')return `已開賣場（保留至 ${taipeiShort(o.p8591.store_until)}）`;
+  return STATE_NAME[o.state]&&o.state!=='all'?STATE_NAME[o.state]:o.status;
+ }
+ // LINE message for the buyer after the 8591 listing is opened; the owner copies and sends it.
+ function showLineMessage(code,until){const d=el('dialog',null,'temp-password line-message');d.append(el('h3','已開專屬賣場：傳 LINE 給客人'));
+  for(const [label,text] of [['中文',p8591LineMessage(code,until)[0]],['English',p8591LineMessage(code,until)[1]]]){const t=el('p',text,'line-text');const b=el('button',`複製${label}訊息`);b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent='已複製 ✓'}catch{b.textContent='請長按文字手動複製'}};d.append(el('h4',label),t,b)}
+  const close=el('button','關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.append(close);document.body.append(d);d.showModal()}
  // ---------- members ----------
  const members=el('section',null,'card members-panel');members.append(el('h3','網站會員'),el('p','只顯示會員資料，不會顯示密碼。忘記密碼的客人可在這裡重設臨時密碼，再用 LINE 轉交。','muted'));
  const msearch=document.createElement('input');msearch.type='search';msearch.placeholder='Email、LINE ID 或 LINE 名稱';msearch.setAttribute('aria-label','搜尋會員');const mload=el('button','讀取會員');mload.type='button';const mlist=el('div');members.append(mload,msearch,mlist);
@@ -73,16 +84,19 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  mload.onclick=()=>run(loadMembers);msearch.onchange=()=>run(loadMembers);
  // ---------- order detail additions ----------
  return {
-  clear(){epoch++;settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password').forEach(d=>d.remove())},
+  clear(){epoch++;settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch;let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(b.textContent==='編輯資料／品項')b.remove();
    const s=data.snapshot,c=s.contact||{},r=data.report;
    body.append(el('h3',`買家自助下單 ${s.code||''}`),el('p','商品與售價快照已鎖定；需變更品項請取消原單後重新建立。請在下方「登錄實際收款」核對帳款。'));
    const dl=el('dl',null,'checkout-detail');const add=(k,v)=>{if(v){dl.append(el('dt',k),el('dd',v))}};
-   add('LINE ID',c.line_id);add('LINE 名稱',c.line_name);add('Email',c.email);add('FB 名稱',c.fb_name);add('付款方式',METHOD_NAME[s.payment_method]||s.payment_method);add('會員',data.user_id?'是（已登入下單）':'否（訪客）');
+   add('LINE ID',c.line_id);add('LINE 名稱',c.line_name);add('Email',c.email);add('FB 名稱',c.fb_name);add('付款方式',METHOD_NAME[s.payment_method]||s.payment_method);if(s.p8591){add('8591 會員編號','No. '+s.p8591.member);add('8591 賣場',s.p8591.store_until?`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`:`待開賣場，請於 ${taipei(s.p8591.due_at)} 前開立`)}add('會員',data.user_id?'是（已登入下單）':'否（訪客）');
    add('同意條款',s.terms?`版本 ${s.terms}，${taipei(s.terms_accepted_at)}`:'');
    if(r){add('回報金額',`NT$ ${r.amount}`);add('回報付款時間',taipei(r.paid_at));add('帳號末五碼',r.last_five);add('8591 訂單編號',r.order_ref);add('回報時間',taipei(data.reported_at))}
    body.append(dl);
+   const open8591=s.p8591&&!s.auto_cancelled&&['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
+   if(open8591&&!s.p8591.store_until){const b=el('button','已開專屬賣場');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id);notify('已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。');showLineMessage(opened.code,opened.p8591.store_until)})};body.append(b)}
+   else if(open8591){const b=el('button','再次複製 LINE 訊息','alt');b.type='button';b.onclick=()=>showLineMessage(s.code,s.p8591.store_until);body.append(b)}
    if(r?.proofs?.length){const box=el('div',null,'proof-thumbs');body.append(el('h4','付款截圖（連結 5 分鐘內有效）'),box);
     for(const path of r.proofs){const {data:signed,error}=await client.storage.from('payment-proofs').createSignedUrl(path,300);if(version!==epoch)return;if(error||!signed?.signedUrl){box.append(el('p','截圖讀取失敗','muted'));continue}
      const a=document.createElement('a');a.href=signed.signedUrl;a.target='_blank';a.rel='noopener noreferrer';const img=document.createElement('img');img.src=signed.signedUrl;img.alt='付款截圖';a.append(img);box.append(a)}}

@@ -8,8 +8,10 @@ insert into public.app_settings(key,value) values('self_checkout',jsonb_build_ob
  'payment_methods',jsonb_build_object(
   'bank',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
   'cardless',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
-  'p8591',jsonb_build_object('instructions_zh','','instructions_en',''),
-  'linepay',jsonb_build_object('linepay_id','','instructions_zh','','instructions_en','')),
+  -- 8591: no account details; the owner opens a private listing on 8591 for each order.
+  'p8591',jsonb_build_object('enabled',false),
+  -- LINE Pay is collected by a friend. Editable in the admin; these are the owner's starting values.
+  'linepay',jsonb_build_object('linepay_id','pkft4567','linepay_name','威')),
  'hold_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',2,
  'allow_guest_checkout',false,'allow_buyer_cancel_unpaid',false,'discord_notify',false,
  'terms_version','2026-12-01',
@@ -51,8 +53,8 @@ create function private.checkout_methods(p_cfg jsonb) returns text[] language sq
  select array_remove(array[
   case when length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,bank,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,bank,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,account_name}',''))) between 1 and 100 then 'bank' end,
   case when length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,cardless,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,cardless,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,account_name}',''))) between 1 and 100 then 'cardless' end,
-  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,p8591,instructions_zh}',''))) between 1 and 1000 and length(btrim(coalesce(p_cfg#>>'{payment_methods,p8591,instructions_en}',''))) between 1 and 1000 then 'p8591' end,
-  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,linepay_id}',''))) between 1 and 100 and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,instructions_zh}',''))) between 1 and 1000 and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,instructions_en}',''))) between 1 and 1000 then 'linepay' end
+  case when coalesce(p_cfg#>>'{payment_methods,p8591,enabled}','')='true' then 'p8591' end,
+  case when coalesce(p_cfg#>>'{payment_methods,linepay,linepay_id}','')~'^[A-Za-z0-9._-]{1,50}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,linepay_name}',''))) between 1 and 50 then 'linepay' end
  ],null);
 $$;
 revoke all on function private.checkout_methods(jsonb) from public,anon,authenticated;
@@ -174,7 +176,7 @@ begin
  select coalesce(sum(quantity),0) into units from public.order_items where order_id=p_order;
  insert into private.notification_outbox(dedupe_key,payload) values(p_type||':'||p_order::text,jsonb_build_object('type',p_type,'code',o.public_code,
   'amount',case when p_type='checkout_payment_report' then (m#>>'{payment_report,amount}')::int else o.public_subtotal_twd end,
-  'total',o.public_subtotal_twd,'method',m->>'payment_method','units',units,'line_name',m#>>'{contact,line_name}',
+  'total',o.public_subtotal_twd,'method',m->>'payment_method','units',units,'line_name',m#>>'{contact,line_name}','p8591_member',m#>>'{p8591,member}',
   'at',to_char(now() at time zone 'Asia/Taipei','YYYY/MM/DD HH24:MI'))) on conflict(dedupe_key) do nothing;
 end $$;
 revoke all on function private.checkout_notify(text,uuid) from public,anon,authenticated;
@@ -213,7 +215,8 @@ create function private.checkout_snapshot(p_id uuid) returns jsonb
 language sql stable security definer set search_path='' as $$
  select jsonb_build_object('id',o.id,'code',o.public_code,'status',o.status,
  'total',o.public_subtotal_twd,'received',o.received_amount_twd,'refunded',o.refund_amount_twd,
- 'hold_until',s.value->>'hold_until','created_at',o.created_at,
+ 'hold_until',nullif(s.value->>'hold_until','infinity'),'created_at',o.created_at,
+ 'p8591',case when s.value->>'payment_method'='p8591' then (s.value->'p8591')||jsonb_build_object('due_at',o.created_at+interval '12 hours') end,
  'expired',o.received_amount_twd=0 and o.status not in('completed','cancelled','refunded') and (s.value->>'hold_until')::timestamptz<=now(),
  'auto_cancelled',coalesce((s.value->>'auto_cancelled')::boolean,false),
  'payment_reported',s.value ? 'payment_report','reported_at',s.value->>'reported_at',
@@ -302,7 +305,8 @@ begin
   return jsonb_build_object('enabled',coalesce((cfg->>'enabled')::boolean,false),'terms_version',cfg->>'terms_version','terms_zh',cfg->>'terms_zh','terms_en',cfg->>'terms_en','turnstile_site_key',cfg->>'turnstile_site_key',
    'hold_minutes',(cfg->>'hold_minutes')::int,'report_hold_hours',(cfg->>'report_hold_hours')::int,'max_units',(cfg->>'max_units')::int,
    'allow_guest_checkout',coalesce((cfg->>'allow_guest_checkout')::boolean,false),'allow_buyer_cancel_unpaid',coalesce((cfg->>'allow_buyer_cancel_unpaid')::boolean,false),
-   'payment_methods',to_jsonb(private.checkout_methods(cfg)));
+   'payment_methods',to_jsonb(private.checkout_methods(cfg)),
+   'linepay',case when 'linepay'=any(private.checkout_methods(cfg)) then jsonb_build_object('linepay_id',cfg#>>'{payment_methods,linepay,linepay_id}','linepay_name',btrim(cfg#>>'{payment_methods,linepay,linepay_name}')) end);
  end if;
  if (p_action='create' or member is null) and (p_secret is null or p_secret!~'^[a-f0-9]{64}$') then raise invalid_parameter_value using message='Invalid lookup secret';end if;
  if p_secret is not null and p_secret!~'^[a-f0-9]{64}$' then raise invalid_parameter_value using message='Invalid lookup secret';end if;
@@ -333,6 +337,7 @@ begin
    or length(coalesce(p_payload->>'note',''))>2000 then raise check_violation using message='Invalid buyer details';end if;
   -- Only Taiwan methods with complete details can be used; overseas methods are contact-only.
   if not coalesce(p_payload->>'payment_method','')=any(private.checkout_methods(cfg)) then raise sqlstate 'PT422' using message='Payment method not available for self checkout';end if;
+  if p_payload->>'payment_method'='p8591' and coalesce(p_payload->>'p8591_member','')!~'^[0-9]{1,12}$' then raise sqlstate 'PT423' using message='8591 member number must be digits';end if;
   if jsonb_typeof(p_payload->'items') is distinct from 'array' then raise check_violation using message='Invalid items';end if;
   if jsonb_array_length(p_payload->'items') not between 1 and 20 then raise check_violation using message='Invalid items';end if;
   -- Same-contact limit is serialized, in addition to edge-side CAPTCHA and IP rate limits.
@@ -378,12 +383,15 @@ begin
   end loop;
   -- Payment details of the chosen method only, snapshotted so later admin edits do not change this order.
   bank:=cfg#>array['payment_methods',p_payload->>'payment_method'];
-  until_at:=now()+make_interval(mins=>(cfg->>'hold_minutes')::int);
+  -- 8591: the owner opens a private listing within 12 hours; until then the stock stays held and
+  -- the order is never auto-cancelled. Opening it starts a 24-hour hold (admin_checkout open_store).
+  until_at:=case when p_payload->>'payment_method'='p8591' then 'infinity'::timestamptz else now()+make_interval(mins=>(cfg->>'hold_minutes')::int) end;
   insert into public.app_settings(key,value) values('checkout_order:'||request_uuid::text,jsonb_build_object('active',true,'secret_hash',hashed,'payload_hash',fingerprint,'hold_until',until_at,
    'payment_method',p_payload->>'payment_method','payment',bank,
    'contact',jsonb_build_object('line_id',btrim(p_payload->>'line_id'),'line_name',btrim(p_payload->>'line_name'),'email',btrim(p_payload->>'email'),'fb_name',nullif(btrim(coalesce(p_payload->>'fb_name','')),'')),
    'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint','user_id',member,
-   'report_hold_hours',(cfg->>'report_hold_hours')::int));
+   'report_hold_hours',(cfg->>'report_hold_hours')::int,
+   'p8591',case when p_payload->>'payment_method'='p8591' then jsonb_build_object('member',p_payload->>'p8591_member','opened_at',null,'store_until',null) end));
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',request_uuid::text,'checkout_created','Buyer placed a self checkout order');
   delete from private.notification_outbox where dedupe_key like 'new_order:'||request_uuid::text||':%' and delivered_at is null;
   perform private.checkout_notify('checkout_order',request_uuid);
@@ -400,6 +408,7 @@ begin
    if (meta->'payment_report')-'proofs'-'delete_after' is distinct from (p_payload->'report')-'proofs' then raise unique_violation using message='Report already submitted; contact seller for corrections';end if;
    return private.checkout_snapshot(oid);
   end if;
+  if meta->>'payment_method'='p8591' then raise sqlstate 'PT434' using message='8591 orders are paid on 8591; no report needed';end if;
   if ord.status not in('pending_review','awaiting_payment') or (meta->>'hold_until')::timestamptz<=clock_timestamp() then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
   -- Renewal must not race a new order that started after this hold expired: take the same
   -- inventory row locks as create (UUID order), then re-check expiry with the wall clock
@@ -416,11 +425,10 @@ begin
    or coalesce(p_payload->'report'->>'amount','')!~'^[1-9][0-9]{0,9}$'
    or (p_payload->'report'->>'amount')::bigint>2147483647
    or (p_payload->'report'->>'paid_at')::timestamptz is null
-   -- Bank transfer needs the last five digits; 8591 needs its order number; others are optional.
+   -- Bank transfer needs the last five digits; others are optional.
    or (meta->>'payment_method'='bank' and coalesce(p_payload->'report'->>'last_five','')!~'^[0-9]{5}$')
    or (meta->>'payment_method'<>'bank' and coalesce(p_payload->'report'->>'last_five','')!~'^([0-9]{5})?$')
-   or (meta->>'payment_method'='p8591' and coalesce(p_payload->'report'->>'order_ref','')!~'^[A-Za-z0-9-]{3,40}$')
-   or (meta->>'payment_method'<>'p8591' and length(coalesce(p_payload->'report'->>'order_ref',''))>40) then raise check_violation using message='Invalid transfer report';end if;
+   or length(coalesce(p_payload->'report'->>'order_ref',''))>40 then raise check_violation using message='Invalid transfer report';end if;
   if jsonb_typeof(p_payload->'report'->'proofs') is distinct from 'array' or jsonb_array_length(p_payload->'report'->'proofs') not between 1 and 3
    or exists(select 1 from jsonb_array_elements_text(p_payload->'report'->'proofs') x where x!~('^'||oid::text||'/[0-9a-f-]{36}\.(jpg|png|webp)$')
     or not exists(select 1 from storage.objects so where so.bucket_id='payment-proofs' and so.name=x)) then raise sqlstate 'PT433' using message='Attach 1 to 3 payment screenshots';end if;
@@ -475,14 +483,17 @@ begin
    select o.id,o.created_at,o.status,o.received_amount_twd,coalesce(o.cancellation_reason,'') reason,st.value meta,private.checkout_snapshot(o.id) snap
    from public.orders o join public.app_settings st on st.key='checkout_order:'||o.id::text),
   tagged as(select *,case when coalesce((meta->>'auto_cancelled')::boolean,false) then 'auto_cancelled'
+    when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta->>'payment_method'='p8591' and meta#>>'{p8591,opened_at}' is null then 'awaiting_store'
+    when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta->>'payment_method'='p8591' then 'store_open'
     when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta ? 'payment_report' then 'reported'
     when status in('pending_review','awaiting_payment') and received_amount_twd=0 then 'awaiting' else 'other' end state from rows)
   select jsonb_build_object(
-   'counts',jsonb_build_object('awaiting',count(*) filter(where state='awaiting'),'reported',count(*) filter(where state='reported'),'auto_cancelled',count(*) filter(where state='auto_cancelled'),'all',count(*)),
+   'counts',jsonb_build_object('awaiting_store',count(*) filter(where state='awaiting_store'),'store_open',count(*) filter(where state='store_open'),'awaiting',count(*) filter(where state='awaiting'),'reported',count(*) filter(where state='reported'),'auto_cancelled',count(*) filter(where state='auto_cancelled'),'all',count(*)),
    'orders',coalesce((select jsonb_agg(t.snap||jsonb_build_object('state',t.state,'report',t.meta->'payment_report','user_id',t.meta->>'user_id') order by t.created_at desc)
     from (select * from tagged x where (coalesce(p_payload->>'state','all')='all' or x.state=p_payload->>'state')
      and (coalesce(p_payload->>'q','')='' or upper(x.snap->>'code')=upper(btrim(p_payload->>'q')) or x.snap#>>'{contact,line_name}' ilike '%'||btrim(p_payload->>'q')||'%'
-      or x.snap#>>'{contact,line_id}' ilike '%'||btrim(p_payload->>'q')||'%' or x.snap#>>'{contact,email}' ilike '%'||btrim(p_payload->>'q')||'%')
+      or x.snap#>>'{contact,line_id}' ilike '%'||btrim(p_payload->>'q')||'%' or x.snap#>>'{contact,email}' ilike '%'||btrim(p_payload->>'q')||'%'
+      or x.meta#>>'{p8591,member}'=regexp_replace(btrim(p_payload->>'q'),'^[Nn][Oo]\.?\s*',''))
      order by x.created_at desc limit 200) t),'[]'::jsonb))
   from tagged);
  end if;
@@ -490,6 +501,15 @@ begin
  select * into s from public.app_settings where key='checkout_order:'||ord.id::text;
  if ord.id is null or s.key is null then raise no_data_found;end if;
  if p_action='detail' then return jsonb_build_object('snapshot',private.checkout_snapshot(ord.id),'report',s.value->'payment_report','reported_at',s.value->>'reported_at','user_id',s.value->>'user_id');end if;
+ if p_action='open_store' then
+  if s.value->>'payment_method' is distinct from 'p8591' then raise check_violation using message='Not an 8591 order';end if;
+  if s.value#>>'{p8591,opened_at}' is not null then return private.checkout_snapshot(ord.id);end if;
+  if ord.status not in('pending_review','awaiting_payment') or not coalesce((s.value->>'active')::boolean,false) then raise check_violation using message='Order is closed';end if;
+  update public.app_settings set value=jsonb_set(value,'{p8591}',(value->'p8591')||jsonb_build_object('opened_at',clock_timestamp(),'store_until',clock_timestamp()+interval '24 hours'))
+   ||jsonb_build_object('hold_until',clock_timestamp()+interval '24 hours'),updated_at=now() where key=s.key;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_8591_store_opened','Owner opened the 8591 listing; 24-hour hold started');
+  return private.checkout_snapshot(ord.id);
+ end if;
  if p_action<>'ready' then raise invalid_parameter_value;end if;
  if ord.status='arrived_for_check' then return private.checkout_snapshot(ord.id);end if;
  if ord.updated_at is distinct from (p_payload->>'version')::timestamptz then raise sqlstate 'PT409' using message='Order changed';end if;

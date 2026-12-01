@@ -74,24 +74,28 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({viewport: {width: 375, height: 900}, locale: 'zh-TW', timezoneId: 'Asia/Taipei'})).newPage();
+  const actx = await browser.newContext({viewport: {width: 375, height: 900}, locale: 'zh-TW', timezoneId: 'Asia/Taipei'}); const page = await actx.newPage();
   page.on('dialog', d => d.accept());
-  await page.goto(base + '/harness.html'); await page.waitForFunction(() => window.ready);
+  await actx.grantPermissions(['clipboard-read', 'clipboard-write'], {origin: base}); await page.goto(base + '/harness.html'); await page.waitForFunction(() => window.ready);
   const noOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'horizontal scroll');
 
   await step('A1 設定：讀取、開啟前檢查清單、儲存付款方式與開關', async () => {
     await page.click('text=讀取自助下單設定'); await page.waitForSelector('fieldset[data-method=bank]');
     assert.equal(await page.inputValue('fieldset[data-method=bank] [name=bank_account]'), '0000012345');
     assert.match(await page.innerText('.notice'), /可以開啟/);
-    await page.fill('fieldset[data-method=linepay] [name=linepay_id]', 'fake-linepay');
-    await page.fill('fieldset[data-method=linepay] [name=instructions_zh]', '假資料說明'); await page.fill('fieldset[data-method=linepay] [name=instructions_en]', 'Fake instructions');
-    await page.check('[name=discord_notify]'); await page.click('text=儲存已核對設定'); await page.waitForFunction(() => /已儲存/.test(document.getElementById('note').textContent));
-    const saved = (await admin('admin_checkout', 'settings')).config; assert.equal(saved.payment_methods.linepay.linepay_id, 'fake-linepay'); assert.equal(saved.discord_notify, true);
+    assert.equal(await page.inputValue('fieldset[data-method=linepay] [name=linepay_id]'), 'pkft4567', 'default collector LINE ID');
+    assert.equal(await page.inputValue('fieldset[data-method=linepay] [name=linepay_name]'), '威', 'default collector name');
+    assert.equal((await api('config', {}, null)).linepay.linepay_id, 'pkft4567');
+    await page.fill('fieldset[data-method=linepay] [name=linepay_id]', 'fake.collector'); await page.fill('fieldset[data-method=linepay] [name=linepay_name]', '測試代收人');
+    await page.check('fieldset[data-method=p8591] [name=enabled]');
+    await page.check('[name=discord_notify]'); await page.click('text=儲存已核對設定'); await page.waitForFunction(() => /已儲存|錯誤/.test(document.getElementById('note').textContent)); assert.match(await page.innerText('#note'), /已儲存/);
+    const saved = (await admin('admin_checkout', 'settings')).config; assert.deepEqual(saved.payment_methods.linepay, {linepay_id: 'fake.collector', linepay_name: '測試代收人'}); assert.equal(saved.payment_methods.p8591.enabled, true); assert.equal(saved.discord_notify, true);
+    assert.deepEqual((await api('config', {}, null)).linepay, {linepay_id: 'fake.collector', linepay_name: '測試代收人'}, 'buyers see the new collector');
     await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, 'A1-settings-375.png'), fullPage: true});
   });
   await step('A2 檢查清單：付款資料全清空時顯示不能開啟', async () => {
     for (const k of ['bank_name', 'bank_code', 'bank_account', 'account_name']) await page.fill(`fieldset[data-method=bank] [name=${k}]`, '');
-    await page.fill('fieldset[data-method=linepay] [name=linepay_id]', '');
+    await page.fill('fieldset[data-method=linepay] [name=linepay_id]', ''); await page.uncheck('fieldset[data-method=p8591] [name=enabled]');
     assert.match(await page.innerText('.notice'), /還不能開啟/); assert.match(await page.innerText('.notice'), /✗ 至少一種付款方式/);
     await page.click('text=讀取自助下單設定');
   });
@@ -126,6 +130,23 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     await page.click('dialog.temp-password >> text=關閉'); assert.equal(await page.$('dialog.temp-password'), null, 'removed from the page');
     assert.equal((await page.content()).includes(shown), false, 'gone after closing');
     assert.match(await page.innerText('.members-panel'), /待客人改密碼/);
+  });
+  await step('A7 8591：待開賣場醒目、詳情有會員編號；按「已開專屬賣場」開始 24 小時並跳出可複製的 LINE 訊息；客人同步看到', async () => {
+    const o8 = await api('create', {...order('八五九一客人'), payment_method: 'p8591', p8591_member: '7654321'}, 'd'.repeat(64));
+    await page.fill('.checkout-panel input[type=search]', ''); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300);
+    const tab = page.locator('.checkout-panel .actions button', {hasText: '待開賣場'}); assert.match(await tab.innerText(), /（1）/); assert.match(await tab.getAttribute('class'), /attention/);
+    await tab.click(); await page.waitForTimeout(300);
+    const row = await page.innerText('.checkout-panel .checkout-row'); assert.match(row, /8591 No\. 7654321/); assert.match(row, /待開賣場（請於 \d{2}\/\d{2} \d{2}:\d{2} 前開立）/);
+    await page.click('.checkout-panel .checkout-row button'); await page.waitForSelector('#orderDetailDialog[open] .checkout-detail');
+    const t = await page.innerText('#orderDetailDialog'); assert.match(t, /8591 會員編號\s*No\. 7654321/); assert.match(t, /8591 賣場\s*待開賣場/);
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, `A7-8591-detail-${width}.png`), fullPage: true}); }
+    await page.click('#orderDetailDialog button:has-text("已開專屬賣場")'); await page.waitForSelector('dialog.line-message[open]');
+    const until = (await api('lookup', {id: o8.id}, 'd'.repeat(64))).p8591.store_until; assert.ok(Math.abs(new Date(until) - Date.now() - 24 * 3600e3) < 60e3, '24-hour hold');
+    const msg = await page.innerText('dialog.line-message'); assert.match(msg, new RegExp(`您好，您的訂單 ${o8.code} 已在 8591 開立專屬賣場，請於 \\d{2}/\\d{2} \\d{2}:\\d{2} 前完成購買，謝謝！`)); assert.match(msg, new RegExp(`Hello, your order ${o8.code} now has a private listing on 8591`));
+    await page.click('dialog.line-message button:has-text("複製中文訊息")'); assert.match(await page.evaluate(() => navigator.clipboard.readText()), new RegExp('^您好，您的訂單 ' + o8.code));
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); if (shots) await page.screenshot({path: path.join(shots, `A7-8591-line-message-${width}.png`)}); }
+    await page.click('dialog.line-message >> text=關閉'); assert.match(await page.innerText('#orderDetailDialog'), /8591 賣場\s*已開/);
+    await page.click('#orderDetailDialog >> text=關閉'); await page.setViewportSize({width: 375, height: 900});
   });
   await step('A6 桌機 1280px：無橫向捲動', async () => { await page.setViewportSize({width: 1280, height: 900}); await page.waitForTimeout(150); await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, 'A6-admin-1280.png'), fullPage: true}); });
 

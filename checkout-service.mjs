@@ -1,7 +1,7 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 export const CHECKOUT_ENDPOINT=SUPABASE_URL+'/functions/v1/self-checkout';
 // Taiwan methods can be used for self checkout once the owner fills in their details.
-export const TAIWAN_METHODS=[['bank','台幣轉帳','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['p8591','8591 實收','8591'],['linepay','LINE Pay（LP）','LINE Pay (LP)']];
+export const TAIWAN_METHODS=[['bank','台幣轉帳','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['p8591','8591 專屬賣場','8591 private listing'],['linepay','LINE Pay（朋友代收）','LINE Pay (via a friend)']];
 // Listed so buyers know they exist, but they always go to a person on official LINE.
 export const OTHER_METHODS=[['paypal','PayPal','PayPal','海外','Overseas'],['usdt','USDT','USDT','海外','Overseas'],['ebay','eBay','eBay','海外','Overseas'],['wise','Wise','Wise','海外','Overseas'],['crypto','加密貨幣','Crypto','海外','Overseas'],['binance','Binance','Binance','海外','Overseas'],
  ['alipay_hk','Alipay（香港）','Alipay (HK)','香港','Hong Kong'],['payme','PayMe','PayMe','香港','Hong Kong'],['fps','轉數快（FPS）','FPS','香港','Hong Kong'],
@@ -20,6 +20,8 @@ export const CHECKOUT_ERRORS={
  session_expired:['登入已過期，請重新登入。','Your session has expired. Please sign in again.'],
  member_missing:['找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.'],
  password_change_required:['請先到會員頁設定新密碼。','Please set a new password on your account page first.'],
+ p8591_member:['8591 會員編號只能填數字（No. 後面的數字）。','The 8591 member number must be digits only (the number after "No.").'],
+ p8591_no_report:['8591 訂單請直接在 8591 專屬賣場完成購買，不需要回報付款。','8591 orders are paid on your 8591 private listing; no payment report is needed.'],
  method_unavailable:['這個付款方式目前不開放自助下單，請改選其他方式或聯絡官方 LINE。','This payment method is not available for self checkout. Choose another or contact official LINE.'],
  report_time_future:['付款時間不能晚於現在，請填實際完成付款的時間（台灣時間）。','The payment time cannot be in the future. Enter when you actually paid (Taiwan time).'],
  report_time_before_order:['付款時間不能早於下單時間，請核對轉帳明細上的時間。','The payment time cannot be before the order. Check the time on your receipt.'],
@@ -39,6 +41,23 @@ export const CHECKOUT_ERRORS={
  items:['部分商品需先詢價或庫存不足。','Some items need a quote first or are out of stock.'],
  pending_unreadable:['待確認的下單紀錄無法讀取，請先核對訂單。','Unable to read the pending order. Check your order first.']
 };
+// 8591 and LINE Pay wording, Chinese and English (Jacky reviews the English).
+export const P8591_PLACED=['已收到訂單！Wu Jacky 會在 12 小時內於 8591 開立您的專屬賣場，開立後保留 24 小時，請於期限內在 8591 完成購買。','Order received! Wu Jacky will open a private listing for you on 8591 within 12 hours. It will be held for 24 hours after it opens; please complete your purchase on 8591 before then.'];
+export const P8591_MEMBER_PATTERN=/^[0-9]{1,12}$/;
+export function linepayNotice(lp){const id=lp?.linepay_id||'',name=lp?.linepay_name||'';
+ return [`LINE Pay 由朋友代收。請先加 LINE ID：${id}（名稱：${name}），加好友後直接轉帳，並提供轉帳截圖與您的 LINE 名稱即可。`,`LINE Pay payments are collected by a friend. Please add LINE ID: ${id} (name: ${name}), then send the transfer directly and provide the transfer screenshot and your LINE name.`]}
+// MM/DD HH:mm in Taiwan time, 24-hour clock.
+export function taipeiShort(iso){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.month}/${p.day} ${p.hour}:${p.minute}`}
+const OPEN_STATES=['pending_review','awaiting_payment'];
+// Status of an unpaid 8591 order, or null when another status applies.
+export function p8591Status(o){
+ if(o?.payment_method!=='p8591'||!o.p8591||o.auto_cancelled||o.received>0||!OPEN_STATES.includes(o.status))return null;
+ if(o.p8591.store_until){const t=taipeiShort(o.p8591.store_until);return [`已開專屬賣場（保留至 ${t}）`,`8591 listing opened (held until ${t})`]}
+ return ['待開賣場（12 小時內於 8591 開立）','Waiting for your 8591 listing (opened within 12 hours)'];
+}
+// LINE message the owner copies and sends after opening the 8591 listing.
+export function p8591LineMessage(code,until){const t=taipeiShort(until);
+ return [`您好，您的訂單 ${code} 已在 8591 開立專屬賣場，請於 ${t} 前完成購買，謝謝！`,`Hello, your order ${code} now has a private listing on 8591. Please complete your purchase before ${t} (Taiwan time). Thank you!`]}
 export class CheckoutError extends Error{constructor(code,status){super((CHECKOUT_ERRORS[code]||CHECKOUT_ERRORS.unknown)[0]);this.code=code;this.status=status}}
 export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function newLookupSecret(random=crypto){return [...random.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')}
@@ -50,10 +69,12 @@ export function checkoutPayload(values,cart,products,config,requestId){
  if(!line_id||!line_name||!email||line_id.length>100||line_name.length>100||fb_name.length>100||note.length>2000)throw new CheckoutError('contact');
  if(email.length>254||!EMAIL_PATTERN.test(email))throw new CheckoutError('email');
  if(!(config.payment_methods||[]).includes(values.payment_method))throw new CheckoutError('method');
+ const p8591_member=values.payment_method==='p8591'?String(values.p8591_member??'').trim():'';
+ if(values.payment_method==='p8591'&&!P8591_MEMBER_PATTERN.test(p8591_member))throw new CheckoutError('p8591_member');
  if(!values.accepted_terms)throw new CheckoutError('terms');
  if(!Array.isArray(cart)||!cart.length||cart.length>20||new Set(cart.map(i=>i.id)).size!==cart.length)throw new CheckoutError('cart');
  const items=cart.map(i=>{const p=products.find(p=>p.id===i.id);if(!Number.isInteger(i.qty)||i.qty<1||i.qty>99||itemState(p,i.qty)!=='ok'||!Number.isSafeInteger(p.price)||p.price<=0)throw new CheckoutError('items');return {id:p.id,qty:i.qty,expected_price:p.price}});
- return {request_id:requestId,line_id,line_name,email,fb_name,note,payment_method:values.payment_method,accepted_terms:true,terms_version:config.terms_version,items};
+ return {request_id:requestId,line_id,line_name,email,fb_name,note,payment_method:values.payment_method,accepted_terms:true,terms_version:config.terms_version,items,...(p8591_member?{p8591_member}:{})};
 }
 export function createCheckoutService({session,local,fetcher=fetch,random=crypto,token=async()=>null}={}){
  const key='wj_checkout_pending_v1',codeKey='wj_checkout_code_v1';let pending=null;
@@ -70,7 +91,7 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
  function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
  return {call,get pending(){return pending?structuredClone(pending):null},
   async create(payload,captcha){if(!pending){const secret=newLookupSecret(random);pending={payload:structuredClone(payload),secret};session.setItem(key,JSON.stringify(pending));remember(payload.request_id,secret)}
-   try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
+   try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required','p8591_member'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
   get lastCode(){try{return session.getItem(codeKey)||''}catch{return ''}},
   lookup(code){const {id,secret}=parseLookupCode(code);return call('lookup',{id},secret)},
   report(code,report,files){const {id,secret}=parseLookupCode(code);return callReport({id,report},secret,files)},

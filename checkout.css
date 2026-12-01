@@ -21,3 +21,7 @@ dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,calc(100vw -
 .member-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;margin:0 0 18px}.member-bar a{min-height:44px;display:inline-flex;align-items:center}
 .account-card .actions .button{flex:1 1 200px}
 .proof-field{margin:0 0 16px}.proof-field>label{margin-bottom:6px}#proofInput{min-height:48px;padding:10px}.proof-list{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:10px}.proof-list li{display:flex;flex-direction:column;gap:6px;width:96px}.proof-list img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.proof-list button{width:96px;min-height:44px;padding:6px;font-size:14px}
+.method-note{margin:12px 0 0;padding:14px;border-radius:10px;background:#eef6ec;overflow-wrap:anywhere}
+.p8591-field{margin-top:14px}.prefix-input{display:flex;align-items:stretch}.prefix-input .prefix{display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:#f1efe4;font-weight:650}.prefix-input input{flex:1;min-width:0;border-radius:0 10px 10px 0}.p8591-field small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.p8591-placed{margin:0 0 12px;padding:14px;border-radius:10px;background:#fff8dc;font-weight:650;overflow-wrap:anywhere}
+.prefix-input{margin-top:6px}.prefix-input input{margin-top:0;width:auto}

@@ -26,7 +26,7 @@ const P = {
 const results = [];
 const step = async (name, fn) => {
   try { await fn(); results.push(['PASS', name]); console.log('PASS', name); }
-  catch (e) { results.push(['FAIL', name, e.message]); console.log('FAIL', name, '-', e.message.split('\n')[0]); }
+  catch (e) { results.push(['FAIL', name, e.message]); console.log('FAIL', name, '-', e.message.split('\n').slice(0, 4).join(' | ')); }
 };
 
 (async () => {
@@ -60,8 +60,8 @@ const step = async (name, fn) => {
   const fakeBank = {bank_name: '測試銀行（假資料）', bank_code: '000', bank_account: '0000012345', account_name: '測試戶名（假資料）'};
   const cfg = await setConfig({enabled: true, allow_guest_checkout: true, turnstile_site_key: 'local_test_site_key', payment_methods: {
     bank: fakeBank, cardless: {...fakeBank, bank_account: '0000067890'},
-    p8591: {instructions_zh: '假資料：到測試 8591 賣場下標', instructions_en: 'Fake: buy on the test 8591 listing'},
-    linepay: {linepay_id: 'fake-linepay-id', instructions_zh: '假資料：LINE Pay 轉帳', instructions_en: 'Fake: LINE Pay transfer'}}});
+    p8591: {enabled: true},
+    linepay: {linepay_id: 'fake.collector', linepay_name: '測試代收人'}}});
 
   // Stand-in for Supabase Auth: users live in the local auth.users table (the signup trigger creates
   // the member row); passwords stay in this harness's memory only; tokens look like JWTs.
@@ -153,19 +153,21 @@ const step = async (name, fn) => {
     await ctx.route('https://challenges.cloudflare.com/**', route => route.fulfill({contentType: 'text/javascript',
       body: "window.turnstile={render:(el,o)=>{setTimeout(()=>o.callback('local-test-token'),50);return 'w1'},reset:()=>{},remove:()=>{}};"}));
     const page = await ctx.newPage();
+    page.on('pageerror', e => console.log('  page error:', e.message));
     await page.goto(origin + '/shop.html');
     await page.evaluate(([c, l]) => { localStorage.setItem('wj_live_inquiry_cart_v1', JSON.stringify(c || [])); localStorage.setItem('wj_store_locale', l); }, [cart, lang]);
     await page.goto(origin + start + (start.includes('?') ? '&' : '?') + 'lang=' + lang);
     return page;
   };
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, name + '.png'), fullPage: true}); };
-  const fill = async (page, {email = `buyer${Math.random().toString(36).slice(2, 7)}@example.com`, method = 'bank', terms = true} = {}) => {
+  const fill = async (page, {email = `buyer${Math.random().toString(36).slice(2, 7)}@example.com`, method = 'bank', terms = true, member8591 = '1234567'} = {}) => {
     await page.fill('input[name=line_id]', 'fake-line-id');
     await page.fill('input[name=line_name]', '測試買家');
     await page.fill('input[name=email]', email);
     await page.fill('input[name=fb_name]', '測試 FB');
     if (!['bank', 'cardless', 'p8591', 'linepay'].includes(method)) await page.click('#otherDetails summary');
     await page.check(`input[name=payment_method][value=${method}]`);
+    if (method === 'p8591') await page.fill('input[name=p8591_member]', member8591);
     if (terms) await page.check('input[name=accepted_terms]');
     return email;
   };
@@ -195,7 +197,7 @@ const step = async (name, fn) => {
     await fill(page, {terms: false});
     await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => document.querySelector('#submit').disabled), true);
-    assert.doesNotMatch(await page.content(), /0000012345|0000067890|fake-linepay-id/, 'no payment details in the page');
+    assert.doesNotMatch(await page.content(), /0000012345|0000067890|fake\.collector/, 'no payment details in the page');
     await shot(page, '01-terms-unchecked'); await page.context().close();
   });
   await step('2 正常下單：確認 Email 後同頁看到 WJ 編號、金額、收款資料；02 變唯讀摘要', async () => {
@@ -287,12 +289,11 @@ const step = async (name, fn) => {
     const r = await callFn({action: 'lookup', payload: {id: orderId}, secret: code.split('.')[1]});
     assert.equal(r.body.data.status, 'completed');
   });
-  await step('6 四種台灣付款方式各走一次下單＋回報', async () => {
+  await step('6 台幣轉帳、無卡存款、LINE Pay 各走一次下單＋回報（8591 不回報，見 6b）', async () => {
     for (const [method, check, report] of [
       ['bank', /0000012345/, {last_five: '11111'}],
       ['cardless', /0000067890/, {}],
-      ['p8591', /測試 8591 賣場/, {order_ref: 'A1234567'}],
-      ['linepay', /fake-linepay-id/, {}],
+      ['linepay', /LINE Pay 由朋友代收。請先加 LINE ID：fake\.collector（名稱：測試代收人）/, {}],
     ]) {
       const page = await newPage([{id: P.methods, qty: 1}]);
       await page.waitForSelector('#items >> text=付款方式');
@@ -300,12 +301,52 @@ const step = async (name, fn) => {
       assert.match(await page.innerText('#payInfo'), check, method + ' details');
       await page.fill('input[name=amount]', '120');
       if (report.last_five) await page.fill('input[name=last_five]', report.last_five);
-      if (report.order_ref) await page.fill('input[name=order_ref]', report.order_ref);
       await attachProof(page); await page.click('#paidNow'); await page.click('#report');
       await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
       if (method === 'linepay') await shot(page, '07-linepay');
       await page.context().close();
     }
+  });
+  await step('6a LINE Pay：選擇時顯示朋友代收說明（代收資料來自後台設定）；沒附截圖送不出', async () => {
+    const page = await newPage([{id: P.methods, qty: 1}]);
+    await page.waitForSelector('#items >> text=付款方式');
+    await fill(page, {method: 'linepay'});
+    assert.equal(await page.innerText('#methodNote'), 'LINE Pay 由朋友代收。請先加 LINE ID：fake.collector（名稱：測試代收人），加好友後直接轉帳，並提供轉帳截圖與您的 LINE 名稱即可。');
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(page); if (shots) { await page.locator('.methods').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `22-linepay-note-${width}.png`)}); } }
+    await submit(page);
+    assert.match(await page.innerText('#orderSummary'), /待付款（保留至 \d{2}:\d{2}）/, '60-minute hold');
+    await page.fill('input[name=amount]', '120'); await page.click('#paidNow'); await page.click('#report'); await page.waitForTimeout(300);
+    assert.match(await page.innerText('#message'), /請附上 1–3 張付款截圖/);
+    const r = await callFn({action: 'report', secret: (await page.inputValue('#privateCode')).split('.')[1], payload: {id: (await page.inputValue('#privateCode')).split('.')[0], report: {amount: 120, paid_at: new Date().toISOString()}}});
+    assert.equal(r.status, 400); assert.equal(r.body.error, 'proof_required', 'server refuses too');
+    await page.context().close();
+  });
+  await step('6b 8591：會員編號只收數字；送出後顯示 12 小時開賣場訊息、沒有銀行資料與回報表；開賣場後客人看到保留期限', async () => {
+    const page = await newPage([{id: P.methods, qty: 1}]);
+    await page.waitForSelector('#items >> text=付款方式');
+    await fill(page, {method: 'p8591', member8591: 'No.12a'});
+    assert.equal(await page.isVisible('#p8591Field'), true); assert.match(await page.innerText('#p8591Field'), /8591 會員編號（必填）\s*No\./);
+    await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000}); await page.click('#submit'); await page.waitForTimeout(300);
+    assert.match(await page.innerText('#message'), /8591 會員編號只能填數字/); assert.equal(await page.isVisible('#emailConfirm'), false, 'not sent');
+    await page.fill('input[name=p8591_member]', '1234567'); await page.evaluate(() => { document.getElementById('message').textContent = ''; });
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(page);
+      const tight = await page.$$eval('button, label.method, #p8591Field input', es => es.filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height < 44)).map(b => (b.id || b.name || b.textContent).trim().slice(0, 20)));
+      assert.deepEqual(tight, [], width + 'px: squeezed');
+      if (shots) { await page.locator('#p8591Field').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `20-8591-field-${width}.png`)}); } }
+    await submit(page);
+    const placed = '已收到訂單！Wu Jacky 會在 12 小時內於 8591 開立您的專屬賣場，開立後保留 24 小時，請於期限內在 8591 完成購買。';
+    assert.equal(await page.innerText('#message'), placed); assert.match(await page.innerText('#payInfo'), new RegExp(placed));
+    assert.doesNotMatch(await page.innerText('#payInfo'), /0000012345|銀行|帳號/, 'no bank details'); assert.equal(await page.isVisible('#paymentForm'), false, 'no payment report form');
+    const summary = await page.innerText('#orderSummary'); assert.match(summary, /待開賣場/); assert.match(summary, /8591 會員編號：No\. 1234567/); assert.doesNotMatch(summary, /保留期限/);
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(page); if (shots) { await page.locator('#result').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `21-8591-placed-${width}.png`)}); } }
+    const c = await page.inputValue('#privateCode'), id8 = c.split('.')[0];
+    await q("update orders set created_at=now()-interval '2 hours' where id=$1", [id8]); await q('select private.checkout_expire_due()');
+    assert.equal((await q('select status from orders where id=$1', [id8]))[0].status, 'pending_review', 'not cancelled after 60 minutes');
+    await admin('open_store', {id: id8});
+    await page.click('#refreshOrder'); await page.waitForFunction(() => /已開專屬賣場/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
+    assert.match(await page.innerText('#orderSummary'), /已開專屬賣場（保留至 \d{2}\/\d{2} \d{2}:\d{2}）/); noAmPm(await page.innerText('#orderSummary'));
+    if (shots) { await page.setViewportSize({width: 390, height: 900}); await page.locator('#result').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, '23-8591-opened-390.png')}); }
+    await page.context().close();
   });
   await step('7 海外付款方式：只顯示請先聯繫與綠色 LINE 按鈕，下單鍵不能按；直接打 API 也被拒', async () => {
     const page = await newPage([{id: P.methods, qty: 1}]);
@@ -463,8 +504,10 @@ const step = async (name, fn) => {
     const {temporary_password: temp} = await res.json(); assert.equal(temp.length, 14);
     assert.equal(JSON.stringify(await q("select * from audit_logs where action='member_password_reset'")).includes(temp), false, 'temp password not stored');
     const page = await newPage([{id: P.methods, qty: 1}], {start: '/account.html'});
-    await page.fill('#signInForm input[name=email]', memberEmailA); await page.fill('#signInForm input[name=password]', temp); await page.click('#signInButton');
-    await page.waitForSelector('#forceChange:not([hidden])');
+    await page.fill('#signInForm input[name=email]', memberEmailA); await page.fill('#signInForm input[name=password]', temp);
+    await page.waitForFunction(() => !!window.turnstile); await page.waitForTimeout(200); // let the stubbed CAPTCHA answer first, as a person would
+    await page.click('#signInButton');
+    try { await page.waitForSelector('#forceChange:not([hidden])', {timeout: 10000}); } catch (e) { throw new Error('force change not shown; page says: ' + (await page.evaluate(() => [...document.querySelectorAll('#message,[role=alert],.message')].map(x => x.textContent).join(' / '))) + ' | temp=' + JSON.stringify(temp.replace(/[A-Za-z0-9]/g, 'x'))); }
     assert.equal(await page.isVisible('#ordersCard'), false);
     const r = await callFn({action: 'my_orders', payload: {}}, '192.0.2.200', 'Bearer ' + [...fakeAuth.tokens].find(([, id]) => id === fakeAuth.passwords.get(memberEmailA).id)[0]);
     assert.equal(r.body.error, 'password_change_required', 'server refuses until changed');

@@ -73,11 +73,11 @@ test('checkout v2 batch 1: contact fields, payment methods, public code, auto-ca
   assert.equal(s.config.allow_guest_checkout,false);assert.equal(s.config.allow_buyer_cancel_unpaid,false);assert.equal(s.config.max_unpaid_per_buyer,2);
  });
  const bank={bank_name:'測試銀行',bank_code:'004',bank_account:'0000012345',account_name:'測試戶名'};
- s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,bank,p8591:{instructions_zh:'到 8591 賣場下標',instructions_en:'Buy on our 8591 listing'}}}});
+ s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,bank,p8591:{enabled:true},linepay:{linepay_id:'',linepay_name:''}}}});
  await t.test('guest checkout is refused while the switch is off',async()=>{await assert.rejects(api('create',order()),/Sign in/)});
  s=await admin('save_settings',{version:s.version,config:{...s.config,allow_guest_checkout:true}});
  await t.test('config lists available methods but never returns payment details',async()=>{
-  const c=await api('config');assert.deepEqual(c.payment_methods,['bank','p8591']);assert.doesNotMatch(JSON.stringify(c),/0000012345|測試戶名/);
+  const c=await api('config');assert.deepEqual(c.payment_methods,['bank','p8591']);assert.equal(c.linepay,null,'incomplete LINE Pay is not offered');assert.doesNotMatch(JSON.stringify(c),/0000012345|測試戶名/);
  });
  await t.test('LINE ID, LINE name and a valid email are required; FB name is optional',async()=>{
   for(const bad of [{line_id:''},{line_name:' '},{email:''},{email:'not-an-email'},{fb_name:'x'.repeat(101)}])await assert.rejects(api('create',order(bad)),/buyer details/);
@@ -86,7 +86,7 @@ test('checkout v2 batch 1: contact fields, payment methods, public code, auto-ca
  });
  await t.test('only complete Taiwan methods can be used; overseas and incomplete ones are refused',async()=>{
   for(const m of ['paypal','usdt','alipay','cardless','linepay',''])await assert.rejects(api('create',order({payment_method:m})),/Payment method not available/);
-  const o=await api('create',order({payment_method:'p8591'}));assert.equal(o.payment_method,'p8591');assert.equal(o.payment.instructions_zh,'到 8591 賣場下標');
+  const o=await api('create',order({payment_method:'p8591',p8591_member:'123456'}));assert.equal(o.payment_method,'p8591');assert.equal(o.p8591.member,'123456');assert.equal(o.payment.bank_account,undefined,'8591 orders carry no bank details');
   const b=await api('create',order());assert.equal(b.payment.bank_account,'0000012345');
  });
  await t.test('terms acceptance time comes from the server and an old terms version is refused',async()=>{
@@ -113,14 +113,13 @@ test('checkout v2 batch 1: contact fields, payment methods, public code, auto-ca
   assert.equal((await query('select cancellation_reason r from orders where id=$1',[a.request_id]))[0].r,'逾時未付款自動取消');
   const lb=await api('lookup',{id:b.request_id},'b'.repeat(64));assert.notEqual(lb.status,'cancelled','reported order not auto-cancelled');
  });
- await t.test('transfer time in the future and before the order are separate errors; 8591 needs its order number',async()=>{
+ await t.test('transfer time in the future and before the order are separate errors; 8591 orders have no payment report',async()=>{
   const o=order();await api('create',o);
   await assert.rejects(api('report',{id:o.request_id,report:{amount:80,last_five:'12345',paid_at:new Date(Date.now()+3600e3).toISOString()}}),e=>e.code==='PT431');
   await assert.rejects(api('report',{id:o.request_id,report:{amount:80,last_five:'12345',paid_at:new Date(Date.now()-86400e3).toISOString()}}),e=>e.code==='PT432');
   await assert.rejects(api('report',{id:o.request_id,report:{amount:80,paid_at:new Date().toISOString()}}),/Invalid transfer report/,'bank needs last five');
-  const p=order({payment_method:'p8591'});await api('create',p);
-  await assert.rejects(api('report',{id:p.request_id,report:{amount:80,paid_at:new Date().toISOString()}}),/Invalid transfer report/,'8591 needs order number');
-  assert.equal((await api('report',{id:p.request_id,report:{amount:80,order_ref:'A12345678',paid_at:new Date().toISOString()}})).payment_reported,true);
+  const p=order({payment_method:'p8591',p8591_member:'555'});await api('create',p);
+  await assert.rejects(api('report',{id:p.request_id,report:{amount:80,order_ref:'A12345678',paid_at:new Date().toISOString()}}),e=>e.code==='PT434','8591 is paid on 8591; nothing to report');
  });
  await t.test('each buyer may hold at most 2 unpaid orders (by email or by caller fingerprint)',async()=>{
   const email='limit@example.com',fp='f'.repeat(64);
@@ -300,11 +299,81 @@ test('checkout v2 batch 4: owner list filters by state and finds orders by WJ co
  const path=reported.id+'/'+crypto.randomUUID()+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);
  await api('report',{id:reported.id,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString(),proofs:[path]}});
  await query(`update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()-interval '1 minute')::text)) where key=$1`,['checkout_order:'+late.id]);
- const all=await admin('list');assert.deepEqual(all.counts,{awaiting:1,reported:1,auto_cancelled:1,all:3});
+ const all=await admin('list');assert.deepEqual(all.counts,{awaiting_store:0,store_open:0,awaiting:1,reported:1,auto_cancelled:1,all:3});
  assert.deepEqual((await admin('list',{state:'reported'})).orders.map(o=>o.code),[reported.code]);
  assert.equal((await admin('list',{state:'reported'})).orders[0].report.proofs[0],path);
  assert.deepEqual((await admin('list',{q:waiting.code.toLowerCase()})).orders.map(o=>o.id),[waiting.id],'WJ code search ignores case');
  assert.deepEqual((await admin('list',{q:'late@'})).orders.map(o=>o.id),[late.id],'email search');
  await db.exec("select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false)");await assert.rejects(admin('list'),/insufficient_privilege/);
+ await db.close();
+});
+
+test('8591 and LINE Pay: member number, no 60-minute cancel, 24 hours after the listing opens, LINE Pay from settings',async t=>{
+ const db=new PGlite();await db.exec(fixture);await db.exec(sql);
+ const query=async(s,args=[])=>(await db.query(s,args)).rows;
+ const api=async(action,payload={},secret='c'.repeat(64))=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ const ADMIN='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`);
+ const admin=async(action,payload={})=>(await query('select private.admin_checkout($1,$2::jsonb) data',[action,JSON.stringify(payload)]))[0].data;
+ const pid='77777777-7777-4777-8777-777777777777';await query("insert into products(id,sku,name_zh) values($1,'P8','8591 測試')",[pid]);await query('insert into inventory_balances values($1,100,now())',[pid]);await query('insert into inventory_valuations values($1,10)',[pid]);
+ let s=await admin('settings');
+ await t.test('defaults: 8591 off; LINE Pay collector pkft4567 / 威 stored as settings',async()=>{
+  assert.equal(s.config.payment_methods.p8591.enabled,false);assert.deepEqual(s.config.payment_methods.linepay,{linepay_id:'pkft4567',linepay_name:'威'});
+ });
+ s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,allow_guest_checkout:true,discord_notify:true,max_unpaid_per_buyer:20,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,p8591:{enabled:true}}}});
+ const order=(over={})=>({request_id:crypto.randomUUID(),line_id:'line-x',line_name:'買家八',email:`e${Math.random().toString(36).slice(2,8)}@example.com`,fb_name:'',note:'',payment_method:'p8591',p8591_member:'1234567',accepted_terms:true,terms_version:'2026-12-01',items:[{id:pid,qty:1,expected_price:80}],...over});
+ const held=async()=>(await query('select private.checkout_held($1) n',[pid]))[0].n;
+ const meta=async oid=>(await query('select value v from app_settings where key=$1',['checkout_order:'+oid]))[0].v;
+ await t.test('8591 member number: digits only (the "No." prefix is fixed on the page)',async()=>{
+  for(const bad of [undefined,'','No.123','12a','１２３',' 123','-1','1.5','1'.repeat(13)])await assert.rejects(api('create',order({p8591_member:bad})),e=>e.code==='PT423',String(bad));
+  const o=await api('create',order({p8591_member:'0012'}));assert.equal(o.p8591.member,'0012');
+ });
+ await t.test('8591 order: no bank details, no deadline, and never cancelled by the 60-minute rule (even after 13 hours)',async()=>{
+  const o=await api('create',order());assert.equal(o.hold_until,null);assert.equal(o.p8591.opened_at,null);assert.equal(o.payment.bank_account,undefined);
+  const before=await held();
+  await query("update orders set created_at=now()-interval '13 hours' where id=$1",[o.id]);
+  assert.equal((await query('select private.checkout_expire_due() n'))[0].n,0);
+  const after=await api('lookup',{id:o.id});assert.equal(after.status,'pending_review');assert.equal(after.auto_cancelled,false);assert.equal(after.expired,false);
+  assert.equal(await held(),before,'stock stays held while waiting for the listing');
+  const list=await admin('list',{state:'awaiting_store'});assert.ok(list.orders.some(x=>x.id===o.id));assert.ok(list.counts.awaiting_store>=1);
+  assert.deepEqual((await admin('list',{q:'No. 1234567'})).orders.map(x=>x.p8591.member).filter((v,i,a)=>a.indexOf(v)===i),['1234567'],'search by 8591 number');
+  assert.ok(new Date(after.p8591.due_at)-new Date(after.created_at)===12*3600e3,'12-hour target shown to the owner');
+ });
+ await t.test('"opened the 8591 listing": 24-hour hold, buyer sees it, repeating changes nothing; cancelled only after 24 hours',async()=>{
+  const o=await api('create',order());
+  const opened=await admin('open_store',{id:o.id});const until=new Date(opened.p8591.store_until);
+  assert.ok(Math.abs(until-Date.now()-24*3600e3)<60e3,'held for 24 hours from opening');assert.equal(opened.hold_until?new Date(opened.hold_until).getTime():0,until.getTime());
+  const mine=await api('lookup',{id:o.id});assert.equal(mine.p8591.store_until,opened.p8591.store_until,'buyer lookup shows the listing deadline');
+  assert.equal((await admin('open_store',{id:o.id})).p8591.store_until,opened.p8591.store_until,'second press keeps the first deadline');
+  assert.ok((await admin('list',{state:'store_open'})).orders.some(x=>x.id===o.id));
+  // 23 hours later: still open.
+  await query(`update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()+interval '1 hour')::text)) where key=$1`,['checkout_order:'+o.id]);
+  await query('select private.checkout_expire_due()');assert.equal((await api('lookup',{id:o.id})).status,'pending_review');
+  // Past 24 hours: cancelled automatically, stock released.
+  const before=await held();
+  await query(`update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()-interval '1 minute')::text)) where key=$1`,['checkout_order:'+o.id]);
+  await query('select private.checkout_expire_due()');const gone=await api('lookup',{id:o.id});assert.equal(gone.status,'cancelled');assert.equal(gone.auto_cancelled,true);assert.equal(await held(),before-1);
+  await assert.rejects(admin('open_store',{id:(await api('create',order({payment_method:'linepay',p8591_member:undefined}))).id}),/Not an 8591 order/);
+  await db.exec("select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false)");await assert.rejects(admin('open_store',{id:o.id}),/insufficient_privilege/);await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`);
+ });
+ await t.test('Discord notice carries the 8591 member number',async()=>{
+  const o=await api('create',order({p8591_member:'9988'}));const n=(await query("select payload from private.notification_outbox where dedupe_key=$1",['checkout_order:'+o.id]))[0].payload;assert.equal(n.p8591_member,'9988');assert.equal(n.method,'p8591');
+ });
+ await t.test('LINE Pay: 60-minute hold and a screenshot is required',async()=>{
+  const o=await api('create',order({payment_method:'linepay',p8591_member:undefined}));assert.equal(o.p8591,null);
+  assert.ok(Math.abs(new Date(o.hold_until)-Date.now()-60*60e3)<60e3,'60-minute hold');
+  const report={amount:80,paid_at:new Date().toISOString()};
+  await assert.rejects(api('report',{id:o.id,report}),e=>e.code==='PT433','no screenshot');
+  await assert.rejects(api('report',{id:o.id,report:{...report,proofs:[]}}),e=>e.code==='PT433','empty list');
+  const path=o.id+'/'+crypto.randomUUID()+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);
+  assert.equal((await api('report',{id:o.id,report:{...report,proofs:[path]}})).payment_reported,true);
+ });
+ await t.test('LINE Pay collector comes from settings: changing it in the admin changes what buyers see',async()=>{
+  assert.deepEqual((await api('config')).linepay,{linepay_id:'pkft4567',linepay_name:'威'});
+  s=await admin('settings');s=await admin('save_settings',{version:s.version,config:{...s.config,payment_methods:{...s.config.payment_methods,linepay:{linepay_id:'new.friend_01',linepay_name:'小明'}}}});
+  assert.deepEqual((await api('config')).linepay,{linepay_id:'new.friend_01',linepay_name:'小明'});
+  const o=await api('create',order({payment_method:'linepay',p8591_member:undefined}));assert.equal(o.payment.linepay_id,'new.friend_01');assert.equal(o.payment.linepay_name,'小明');
+  s=await admin('settings');await admin('save_settings',{version:s.version,config:{...s.config,payment_methods:{...s.config.payment_methods,linepay:{linepay_id:'bad id',linepay_name:'小明'}}}});
+  const c=await api('config');assert.equal(c.linepay,null);assert.ok(!c.payment_methods.includes('linepay'),'an invalid LINE ID turns LINE Pay off');
+ });
  await db.close();
 });

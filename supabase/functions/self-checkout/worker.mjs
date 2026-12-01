@@ -2,7 +2,8 @@
 const JSON_LIMIT=16384,MULTIPART_LIMIT=16*1024*1024,PROOF_LIMIT=5*1024*1024,PROOF_BUCKET='payment-proofs';
 const ERRORS={PT503:['closed',503],PT404:['not_found',404],PT409:['price_changed',409],PT429:['rate_limited',429],'23505':['conflict',409],
  PT401:['login_required',401],PT403:['member_missing',403],PT428:['password_change_required',403],PT412:['terms_changed',409],PT422:['method_unavailable',400],
- PT431:['report_time_future',400],PT432:['report_time_before_order',400],PT433:['proof_required',400]};
+ PT431:['report_time_future',400],PT432:['report_time_before_order',400],PT433:['proof_required',400],
+ PT423:['p8591_member',400],PT434:['p8591_no_report',400]};
 // Real file type from the first bytes, never from the name or the declared type.
 export function sniffImage(bytes){
  const b=bytes,at=(i,...v)=>v.every((x,k)=>b[i+k]===x),ascii=(i,s)=>[...s].every((c,k)=>b[i+k]===c.charCodeAt(0));

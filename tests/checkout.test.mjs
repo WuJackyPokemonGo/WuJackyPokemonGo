@@ -85,8 +85,10 @@ test('Discord texts for self-checkout events show the WJ code and no private dat
  const {discordText}=await import('../supabase/functions/store-maintenance/worker.mjs');
  const a=discordText({type:'checkout_order',code:'WJ-1201-AB2C',amount:240,method:'bank',units:2,line_name:'會員甲',at:'2026/12/01 09:16'});
  assert.match(a,/WJ-1201-AB2C/);assert.match(a,/NT\$ 240/);assert.match(a,/台幣轉帳/);assert.match(a,/2 件/);assert.match(a,/請到後台查看/);
- const b=discordText({type:'checkout_payment_report',code:'WJ-1201-AB2C',amount:200,total:240,method:'p8591',units:1,line_name:'x',at:'2026/12/01 09:30'});
- assert.match(b,/回報金額 NT\$ 200（訂單 NT\$ 240）/);assert.match(b,/8591 實收/);
+ const b=discordText({type:'checkout_payment_report',code:'WJ-1201-AB2C',amount:200,total:240,method:'linepay',units:1,line_name:'x',at:'2026/12/01 09:30'});
+ assert.match(b,/回報金額 NT\$ 200（訂單 NT\$ 240）/);assert.match(b,/LINE Pay（朋友代收）/);
+ const c=discordText({type:'checkout_order',code:'WJ-1201-ZZ88',amount:80,method:'p8591',p8591_member:'1234567',units:1,line_name:'x',at:'2026/12/01 10:00'});assert.match(c,/8591 專屬賣場/);assert.match(c,/8591 會員編號 No\. 1234567/);
+ assert.doesNotMatch(discordText({type:'checkout_order',code:'X',method:'p8591',p8591_member:'12\n@everyone'}),/@everyone|No\./,'only digits are printed');
 });
 test('screenshot file names are random UUIDs by default, never the buyer\'s file name',async()=>{
  const oid='12345678-1234-4234-8234-123456789abc',paths=[];
@@ -97,3 +99,22 @@ test('screenshot file names are random UUIDs by default, never the buyer\'s file
  assert.equal(paths.length,2);assert.notEqual(paths[0],paths[1],'a new name every upload');
  for(const p of paths){assert.match(p,new RegExp('^'+oid+'/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.jpg$'));assert.doesNotMatch(p,/bank|0000012345/)}
 });
+
+test('8591 member number: digits only; sent only with 8591; LINE Pay and 8591 texts in both languages',async()=>{
+ const {P8591_PLACED,linepayNotice,p8591Status,p8591LineMessage,CHECKOUT_ERRORS}=await import('../checkout-service.mjs');
+ const v={line_id:'lineID',line_name:'Test',email:'t@example.com',payment_method:'p8591',accepted_terms:true},p={id,price:80,stock_quantity:1,status:'available'},cart=[{id,qty:1}],cfg={terms_version:'v1',payment_methods:['p8591','bank']};
+ for(const bad of ['','No.123','12a','１２３','1.5','-1','1'.repeat(13)])assert.throws(()=>checkoutPayload({...v,p8591_member:bad},cart,[p],cfg,id),e=>e.code==='p8591_member',bad);
+ assert.equal(checkoutPayload({...v,p8591_member:' 0123 '},cart,[p],cfg,id).p8591_member,'0123');
+ assert.equal('p8591_member' in checkoutPayload({...v,payment_method:'bank',p8591_member:'123'},cart,[p],cfg,id),false,'not sent for other methods');
+ assert.match(P8591_PLACED[0],/^已收到訂單！Wu Jacky 會在 12 小時內於 8591 開立您的專屬賣場，開立後保留 24 小時，請於期限內在 8591 完成購買。$/);assert.match(P8591_PLACED[1],/12 hours/);
+ const [zh,en]=linepayNotice({linepay_id:'pkft4567',linepay_name:'威'});
+ assert.equal(zh,'LINE Pay 由朋友代收。請先加 LINE ID：pkft4567（名稱：威），加好友後直接轉帳，並提供轉帳截圖與您的 LINE 名稱即可。');assert.match(en,/pkft4567 \(name: 威\)/);
+ assert.match(linepayNotice({linepay_id:'other.id',linepay_name:'小明'})[0],/other\.id（名稱：小明）/,'text follows the settings');
+ const until='2026-12-02T13:30:00Z';
+ assert.deepEqual(p8591LineMessage('WJ-1201-AB2C',until),['您好，您的訂單 WJ-1201-AB2C 已在 8591 開立專屬賣場，請於 12/02 21:30 前完成購買，謝謝！','Hello, your order WJ-1201-AB2C now has a private listing on 8591. Please complete your purchase before 12/02 21:30 (Taiwan time). Thank you!']);
+ const o={payment_method:'p8591',status:'pending_review',received:0,auto_cancelled:false,p8591:{member:'1',store_until:null}};
+ assert.match(p8591Status(o)[0],/^待開賣場/);assert.equal(p8591Status({...o,p8591:{member:'1',store_until:until}})[0],'已開專屬賣場（保留至 12/02 21:30）');
+ assert.equal(p8591Status({...o,auto_cancelled:true}),null);assert.equal(p8591Status({...o,payment_method:'bank'}),null);
+ assert.ok(CHECKOUT_ERRORS.p8591_member&&CHECKOUT_ERRORS.p8591_no_report);
+});
+test('gateway maps the 8591 errors',async()=>{for(const [code,error] of [['PT423','p8591_member'],['PT434','p8591_no_report']]){const h=createCheckoutHandler({client:{rpc:async(n,a)=>a.p_action==='throttle'?{data:true}:{error:{code}}},origins:[origin],turnstileSecret:'s',turnstileHostname:'h'});const r=await h(request({action:'lookup',payload:{id},secret}));assert.equal(r.status,400);assert.equal((await r.json()).error,error)}});
