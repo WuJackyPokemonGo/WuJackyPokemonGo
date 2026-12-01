@@ -75,7 +75,7 @@ $('copyPreview').onclick=async()=>{if(!$('previewInquiry').value)return;try{awai
 $('exportProducts').onclick=()=>{if(locked)return;const rows=products.map(p=>({...p,inventory_balances:undefined}));const blob=new Blob([JSON.stringify({format:'wu-jacky-catalog-export',version:1,exported_at:new Date().toISOString(),categories,products:rows},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='wu-jacky-products-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);notify('已匯出商品與圖片索引；不含圖片檔案、庫存異動或訂單，不能作為完整備份。')};
 async function restoreLogin(){
  notify('正在確認登入狀態…');
- try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){await enterWorkspace(await service.authorize())}else notify('請登入已獲授權的管理員帳號。')}
+ try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){let user;try{user=await service.authorize()}catch(error){if(/管理員權限/.test(error?.message||'')){clearPrivateUI();try{await service.logout()}catch{}notify('此帳號沒有管理員權限，已登出。',true);return}throw error}await enterWorkspace(user)}else notify('請登入已獲授權的管理員帳號。')}
  catch(error){clearPrivateUI();notify('無法恢復登入，請確認網路後重新整理，或重新登入。'+describe(error),true)}
  finally{$('loginButton').disabled=false}
 }
