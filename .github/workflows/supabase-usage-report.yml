@@ -1,0 +1,31 @@
+name: Supabase usage report
+# 每天台北時間 09:00 回報 Supabase 免費方案用量到 Discord（資料庫大小、儲存空間、Edge Function 呼叫、流量估算），超過 80% 標警告。
+# 只讀：Management API 的唯讀查詢與記錄查詢，不寫入 Supabase。GitHub 的排程可能延遲幾分鐘到半小時。
+# 需要 Jacky 在 GitHub → Settings → Secrets and variables → Actions 設定：
+#   SUPABASE_USAGE_TOKEN（限定權限的個人存取權杖：Database 讀取、Logs 讀取）
+#   DISCORD_USAGE_WEBHOOK（Discord 頻道 webhook）
+# 沒設定 webhook 時只在執行摘要顯示，不會送出。步驟見 docs/review/USAGE-REPORT.md。
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: supabase-usage-report
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Report Supabase usage
+        env:
+          SUPABASE_USAGE_TOKEN: ${{ secrets.SUPABASE_USAGE_TOKEN }}
+          DISCORD_USAGE_WEBHOOK: ${{ secrets.DISCORD_USAGE_WEBHOOK }}
+          USAGE_PROJECTS: ${{ vars.USAGE_PROJECTS }}
+        run: node scripts/supabase-usage-report.mjs
