@@ -9,9 +9,6 @@ on:
   schedule:
     - cron: '0 1 * * *'
   workflow_dispatch:
-  # TEMPORARY: one first run on the PR #54 branch; removed right after.
-  push:
-    branches: [self-checkout/20261201]
 permissions:
   contents: read
 concurrency:

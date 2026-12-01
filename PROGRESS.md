@@ -2,7 +2,8 @@
 
 - Jacky 重建權杖，多加 Disk Config：Read（不給 Database：Read）。報表新增每個專案的「資料庫磁碟用量（接近資料庫大小）」：GET /v1/projects/{ref}/config/disk/util 的 fs_used_bytes，對 500 MB 算 %，80% 以上 ⚠️。儲存空間不顯示，訊息最後一行固定「儲存空間請每週看 Usage 頁」。
 - 專案：正式 wu-jacky-pokemon-prod（wlrwlqchlxehlvkyesnj）、測試 wujacky-staging；已暫停的舊專案 WuJackyPokemonGo（uhwhhdtwtzmuodvltijw）讀不到時只寫「舊專案：已暫停」，不算失敗、不進合計。
-- 第一次實跑：暫時加 push 觸發（只限 PR #54 分支）跑一次，確認後立即移除。結果見 PR #54 說明。
+- 第一次實跑（12/01 19:31 台灣，push 觸發，run 46637270632）：成功、紀錄顯示「已送出 Discord。」；報告日 11/30。正式磁碟 326.3 MB（65.3%）、測試 306.9 MB（61.4%）、Edge Function 96 次、流量估算 48.6 MB/日、舊專案已暫停。push 觸發已在下一個提交移除。
+- 注意：測試專案幾乎沒資料卻用了約 307 MB，表示磁碟用量含約 300 MB 的系統基本占用（Postgres 系統檔、交易記錄），比實際資料庫大小高很多；80% 警告（400 MB）可能在資料庫還遠低於 500 MB 時就出現。
 - 測試：npm test 502/502、發布前檢查通過。
 
 ## 每日額度通知改用 Logs＋Usage analytics；備份檔 11/27 原因（2026-12-01，PR #54，草稿未合併；正式資料未動）
