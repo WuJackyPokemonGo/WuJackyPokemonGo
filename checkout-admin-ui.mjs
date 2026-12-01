@@ -6,7 +6,7 @@ const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),
 const area=(label,name,value,max=2000)=>{const l=el('label',label),t=document.createElement('textarea');t.name=name;t.value=value??'';t.maxLength=max;t.rows=4;l.append(t);return l};
 const METHODS=[['bank','台幣轉帳',[['銀行名稱','bank_name'],['銀行代碼（3 碼）','bank_code'],['收款帳號','bank_account'],['戶名','account_name']]],
  ['cardless','無卡存款',[['可用銀行','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名','account_name']]],
- ['p8591','8591 專屬賣場',[['開放 8591（客人填會員編號；你 12 小時內開專屬賣場，開立後保留 24 小時）','enabled','checkbox'],['8591 手續費比例（%，由買家負擔；只影響之後的新訂單）','fee_percent','number']]],
+ ['p8591','8591 專屬賣場',[['開放 8591（客人填會員編號；你 12 小時內開專屬賣場，開立後保留 24 小時）','enabled','checkbox'],['8591 手續費比例（%，由買家負擔；只影響之後的新訂單）','fee_percent','number'],['8591 最低手續費（NT$，預設 6）','min_fee','number']]],
  ['linepay','LINE Pay（朋友代收）',[['代收人 LINE ID（英數字、. _ -）','linepay_id'],['代收人名稱','linepay_name']]]];
 const METHOD_NAME=Object.fromEntries(METHODS.map(m=>[m[0],m[1]]));
 const STATES=[['reported','已回報待核款'],['awaiting_store','待開賣場'],['awaiting','待付款'],['store_open','已開賣場'],['auto_cancelled','逾時自動取消'],['all','全部自助訂單']];
@@ -15,7 +15,7 @@ export function taipei(iso){if(!iso)return '';const p=Object.fromEntries(new Int
 // Which settings still block opening checkout, for the owner's checklist.
 export function launchChecklist(c){
  const m=c.payment_methods||{},ok=(...v)=>v.every(x=>String(x??'').trim()),code=v=>/^[0-9]{3}$/.test(v||''),acct=v=>/^[0-9]{5,20}$/.test(v||'');
- const methods={bank:ok(m.bank?.bank_name,m.bank?.account_name)&&code(m.bank?.bank_code)&&acct(m.bank?.bank_account),cardless:ok(m.cardless?.bank_name,m.cardless?.account_name)&&code(m.cardless?.bank_code)&&acct(m.cardless?.bank_account),p8591:m.p8591?.enabled===true&&Number.isFinite(m.p8591?.fee_percent)&&m.p8591.fee_percent>=0&&m.p8591.fee_percent<30,linepay:/^[A-Za-z0-9._-]{1,50}$/.test(m.linepay?.linepay_id||'')&&String(m.linepay?.linepay_name??'').trim().length>=1&&String(m.linepay?.linepay_name??'').trim().length<=50};
+ const methods={bank:ok(m.bank?.bank_name,m.bank?.account_name)&&code(m.bank?.bank_code)&&acct(m.bank?.bank_account),cardless:ok(m.cardless?.bank_name,m.cardless?.account_name)&&code(m.cardless?.bank_code)&&acct(m.cardless?.bank_account),p8591:m.p8591?.enabled===true&&Number.isFinite(m.p8591?.fee_percent)&&m.p8591.fee_percent>=0&&m.p8591.fee_percent<30&&Number.isInteger(m.p8591?.min_fee)&&m.p8591.min_fee>=0&&m.p8591.min_fee<=1000,linepay:/^[A-Za-z0-9._-]{1,50}$/.test(m.linepay?.linepay_id||'')&&String(m.linepay?.linepay_name??'').trim().length>=1&&String(m.linepay?.linepay_name??'').trim().length<=50};
  const items=[[Object.values(methods).some(Boolean),'至少一種付款方式資料完整（'+METHODS.map(([k,n])=>n+(methods[k]?' ✓':' ✗')).join('、')+'）'],[String(c.turnstile_site_key||'').length>=10,'Turnstile 公開 Site Key'],[ok(c.terms_version,c.terms_zh,c.terms_en),'條款中英文與版本']];
  return {methods,items,ready:items.every(i=>i[0])};
 }
@@ -30,7 +30,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  function renderSettings(data){
   configVersion=data.version;const c=data.config;settingsBody.replaceChildren();const form=el('form');
   const switches=el('fieldset');switches.append(el('legend','開關'));for(const [label,key] of [['開放自助下單','enabled'],['允許訪客（不登入）下單','allow_guest_checkout'],['允許客人自行取消未付款訂單','allow_buyer_cancel_unpaid'],['自助下單 Discord 通知','discord_notify']])switches.append(field(label,key,c[key],'checkbox'));form.append(switches);
-  for(const [key,name,fields] of METHODS){const fs=el('fieldset');fs.dataset.method=key;fs.append(el('legend',name));for(const [label,k,kind] of fields)fs.append(kind==='checkbox'?field(label,k,c.payment_methods?.[key]?.[k],'checkbox'):kind==='number'?field(label,k,c.payment_methods?.[key]?.[k]??6,'number',{min:0,max:29.99,step:0.01}):field(label,k,c.payment_methods?.[key]?.[k]));form.append(fs)}
+  for(const [key,name,fields] of METHODS){const fs=el('fieldset');fs.dataset.method=key;fs.append(el('legend',name));for(const [label,k,kind] of fields)fs.append(kind==='checkbox'?field(label,k,c.payment_methods?.[key]?.[k],'checkbox'):kind==='number'?field(label,k,c.payment_methods?.[key]?.[k]??6,'number',k==='min_fee'?{min:0,max:1000,step:1}:{min:0,max:29.99,step:0.01}):field(label,k,c.payment_methods?.[key]?.[k]));form.append(fs)}
   const nums=el('fieldset');nums.append(el('legend','保留與上限'));for(const [label,key,min,max] of [['未付款保留分鐘（10–1440）','hold_minutes',10,1440],['回報付款後保留小時（1–72）','report_hold_hours',1,72],['每單最多件數（1–99）','max_units',1,99],['每位客人同時未付款訂單上限（1–20）','max_unpaid_per_buyer',1,20]])nums.append(field(label,key,c[key],'number',{min,max,step:1}));form.append(nums);
   const terms=el('fieldset');terms.append(el('legend','條款'),field('條款版本（修改內容時請一併改版本）','terms_version',c.terms_version),area('中文條款（一行一點）','terms_zh',c.terms_zh),area('英文條款（一行一點）','terms_en',c.terms_en));form.append(terms);
   form.append(field('Turnstile 公開 Site Key','turnstile_site_key',c.turnstile_site_key));
@@ -90,7 +90,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    const s=data.snapshot,c=s.contact||{},r=data.report;
    body.append(el('h3',`買家自助下單 ${s.code||''}`),el('p','商品與售價快照已鎖定；需變更品項請取消原單後重新建立。請在下方「登錄實際收款」核對帳款。'));
    const dl=el('dl',null,'checkout-detail');const add=(k,v)=>{if(v){dl.append(el('dt',k),el('dd',v))}};
-   add('LINE ID',c.line_id);add('LINE 名稱',c.line_name);add('Email',c.email);add('FB 名稱',c.fb_name);add('付款方式',METHOD_NAME[s.payment_method]||s.payment_method);if(s.p8591){add('8591 會員編號','No. '+s.p8591.member+(p8591DigitsUnusual(s.p8591.member)?`（${s.p8591.member.length} 位數）`:''));if(s.p8591.payable!=null){add('商品小計',`NT$ ${s.p8591.subtotal}`);add(`8591 手續費（${s.p8591.fee_percent}%，買家負擔）`,`NT$ ${s.p8591.fee}`);add('8591 應付金額',`NT$ ${s.p8591.payable}`)}add('8591 賣場',s.p8591.store_until?`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`:`待開賣場，請於 ${taipei(s.p8591.due_at)} 前開立`)}add('會員',data.user_id?'是（已登入下單）':'否（訪客）');
+   add('LINE ID',c.line_id);add('LINE 名稱',c.line_name);add('Email',c.email);add('FB 名稱',c.fb_name);add('付款方式',METHOD_NAME[s.payment_method]||s.payment_method);if(s.p8591){add('8591 會員編號','No. '+s.p8591.member+(p8591DigitsUnusual(s.p8591.member)?`（${s.p8591.member.length} 位數）`:''));if(s.p8591.payable!=null){add('商品小計',`NT$ ${s.p8591.subtotal}`);add(`8591 手續費（${s.p8591.fee_percent}%，最低 ${s.p8591.min_fee??6} 元，買家負擔）`,`NT$ ${s.p8591.fee}`);add('8591 應付金額',`NT$ ${s.p8591.payable}`)}add('8591 賣場',s.p8591.store_until?`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`:`待開賣場，請於 ${taipei(s.p8591.due_at)} 前開立`)}add('會員',data.user_id?'是（已登入下單）':'否（訪客）');
    add('同意條款',s.terms?`版本 ${s.terms}，${taipei(s.terms_accepted_at)}`:'');
    if(r){add('回報金額',`NT$ ${r.amount}`);add('回報付款時間',taipei(r.paid_at));add('帳號末五碼',r.last_five);add('8591 訂單編號',r.order_ref);add('回報時間',taipei(data.reported_at))}
    body.append(dl);

@@ -36,7 +36,7 @@ function renderMethods(){
 // 8591: show subtotal, fee and amount to pay before ordering (the server fixes the same numbers).
 const amountLines=a=>{const [zh,en]=p8591AmountLines(a);return (locale==='zh'?zh:en).map(t=>n('p',t))};
 function cartSubtotal(){return cart.reduce((sum,i)=>{const p=products.find(p=>p.id===i.id);return itemState(p,i.qty)==='ok'?sum+p.price*i.qty:sum},0)}
-function renderP8591Preview(){const box=$('p8591Amounts');const a=method==='p8591'&&!current?p8591Amounts(cartSubtotal(),config?.p8591?.fee_percent??6):null;box.hidden=!a;box.replaceChildren(...(a?amountLines(a):[]))}
+function renderP8591Preview(){const box=$('p8591Amounts');const a=method==='p8591'&&!current?p8591Amounts(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!a;box.replaceChildren(...(a?amountLines(a):[]))}
 function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
 function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
 function renderCart(){

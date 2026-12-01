@@ -60,7 +60,7 @@ const step = async (name, fn) => {
   const fakeBank = {bank_name: '測試銀行（假資料）', bank_code: '000', bank_account: '0000012345', account_name: '測試戶名（假資料）'};
   const cfg = await setConfig({enabled: true, allow_guest_checkout: true, turnstile_site_key: 'local_test_site_key', payment_methods: {
     bank: fakeBank, cardless: {...fakeBank, bank_account: '0000067890'},
-    p8591: {enabled: true, fee_percent: 6},
+    p8591: {enabled: true, fee_percent: 6, min_fee: 6},
     linepay: {linepay_id: 'fake.collector', linepay_name: '測試代收人'}}});
 
   // Stand-in for Supabase Auth: users live in the local auth.users table (the signup trigger creates
@@ -329,7 +329,7 @@ const step = async (name, fn) => {
     assert.equal(await page.isVisible('#p8591Field'), true); assert.match(await page.innerText('#p8591Field'), /8591 會員編號（必填）\s*No\./);
     await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000}); await page.click('#submit'); await page.waitForTimeout(300);
     assert.match(await page.innerText('#message'), /8591 會員編號只能填數字/); assert.equal(await page.isVisible('#emailConfirm'), false, 'not sent');
-    assert.match(await page.innerText('#p8591Amounts'), /商品小計：NT\$ 120\s+8591 手續費（6%，由買家負擔）：NT\$ 8\s+8591 應付金額：NT\$ 128/, 'amounts shown before ordering');
+    assert.match(await page.innerText('#p8591Amounts'), /商品小計：NT\$ 120\s+8591 手續費（6%，最低 NT\$ 6，由買家負擔）：NT\$ 7\s+8591 應付金額：NT\$ 127/, 'amounts shown before ordering');
     // 5 digits: allowed only after the buyer confirms; "go back" keeps the form.
     await page.fill('input[name=p8591_member]', '12345'); await page.evaluate(() => { document.getElementById('message').textContent = ''; }); await page.click('#submit');
     await page.waitForSelector('#digitsConfirm[open]'); assert.equal(await page.innerText('#digitsText'), '這個編號是 5 位數，一般 8591 會員編號是 6–7 位數，請確認是否正確');
@@ -344,9 +344,9 @@ const step = async (name, fn) => {
       if (shots) { await page.locator('#p8591Amounts').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `20-8591-field-${width}.png`)}); } }
     await submit(page);
     const placed = '已收到訂單！Wu Jacky 會在 12 小時內於 8591 開立您的專屬賣場，開立後保留 24 小時，請於期限內在 8591 完成購買。';
-    assert.equal(await page.innerText('#message'), placed + ' 8591 應付金額：NT$ 128（商品小計 NT$ 120＋8591 手續費 NT$ 8）'); assert.match(await page.innerText('#payInfo'), new RegExp(placed));
-    assert.match(await page.innerText('#payInfo'), /商品小計：NT\$ 120\s+8591 手續費（6%，由買家負擔）：NT\$ 8\s+8591 應付金額：NT\$ 128/, 'three amount lines');
-    assert.match(await page.innerText('#orderSummary'), /8591 應付金額：NT\$ 128/);
+    assert.equal(await page.innerText('#message'), placed + ' 8591 應付金額：NT$ 127（商品小計 NT$ 120＋8591 手續費 NT$ 7）'); assert.match(await page.innerText('#payInfo'), new RegExp(placed));
+    assert.match(await page.innerText('#payInfo'), /商品小計：NT\$ 120\s+8591 手續費（6%，最低 NT\$ 6，由買家負擔）：NT\$ 7\s+8591 應付金額：NT\$ 127/, 'three amount lines');
+    assert.match(await page.innerText('#orderSummary'), /8591 應付金額：NT\$ 127/);
     assert.doesNotMatch(await page.innerText('#payInfo'), /0000012345|銀行|帳號/, 'no bank details'); assert.equal(await page.isVisible('#paymentForm'), false, 'no payment report form');
     const summary = await page.innerText('#orderSummary'); assert.match(summary, /待開賣場/); assert.match(summary, /8591 會員編號：No\. 1234567/); assert.doesNotMatch(summary, /保留期限/);
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(page); if (shots) { await page.locator('#result').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `21-8591-placed-${width}.png`)}); } }
@@ -495,7 +495,7 @@ const step = async (name, fn) => {
     const r8 = await callFn({action: 'create', captcha: 't', secret: 'f'.repeat(64), payload: apiOrder({payment_method: 'p8591', p8591_member: '7654321', items: [{id: P.methods, qty: 1, expected_price: 120}]})}, '192.0.2.150', 'Bearer ' + tokenA);
     assert.equal(r8.status, 200, JSON.stringify(r8.body));
     await page.reload(); await page.waitForSelector('#orders .order-row');
-    assert.match(await page.innerText('#orders'), /商品小計：NT\$ 120｜8591 手續費（6%，由買家負擔）：NT\$ 8｜8591 應付金額：NT\$ 128/);
+    assert.match(await page.innerText('#orders'), /商品小計：NT\$ 120｜8591 手續費（6%，最低 NT\$ 6，由買家負擔）：NT\$ 7｜8591 應付金額：NT\$ 127/);
     await noOverflow(page); await shot(page, '14-my-orders');
     await page.click(`#orders .order-row:has-text("${orderA}")`); await page.waitForURL(/checkout\.html\?order=/);
     await page.waitForFunction(code => document.querySelector('#orderSummary')?.innerText.includes(code), orderA, {timeout: 10000});

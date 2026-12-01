@@ -74,7 +74,7 @@ test('checkout v2 batch 1: contact fields, payment methods, public code, auto-ca
   assert.equal(s.config.allow_guest_checkout,false);assert.equal(s.config.allow_buyer_cancel_unpaid,false);assert.equal(s.config.max_unpaid_per_buyer,2);
  });
  const bank={bank_name:'測試銀行',bank_code:'004',bank_account:'0000012345',account_name:'測試戶名'};
- s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,bank,p8591:{enabled:true,fee_percent:6},linepay:{linepay_id:'',linepay_name:''}}}});
+ s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,bank,p8591:{enabled:true,fee_percent:6,min_fee:6},linepay:{linepay_id:'',linepay_name:''}}}});
  await t.test('guest checkout is refused while the switch is off',async()=>{await assert.rejects(api('create',order()),/Sign in/)});
  s=await admin('save_settings',{version:s.version,config:{...s.config,allow_guest_checkout:true}});
  await t.test('config lists available methods but never returns payment details',async()=>{
@@ -318,9 +318,9 @@ test('8591 and LINE Pay: member number, no 60-minute cancel, 24 hours after the 
  const pid='77777777-7777-4777-8777-777777777777';await query("insert into products(id,sku,name_zh) values($1,'P8','8591 測試')",[pid]);await query('insert into inventory_balances values($1,100,now())',[pid]);await query('insert into inventory_valuations values($1,10)',[pid]);
  let s=await admin('settings');
  await t.test('defaults: 8591 off; LINE Pay collector pkft4567 / 威 stored as settings',async()=>{
-  assert.equal(s.config.payment_methods.p8591.enabled,false);assert.equal(s.config.payment_methods.p8591.fee_percent,6);assert.deepEqual(s.config.payment_methods.linepay,{linepay_id:'pkft4567',linepay_name:'威'});
+  assert.equal(s.config.payment_methods.p8591.enabled,false);assert.equal(s.config.payment_methods.p8591.fee_percent,6);assert.equal(s.config.payment_methods.p8591.min_fee,6);assert.deepEqual(s.config.payment_methods.linepay,{linepay_id:'pkft4567',linepay_name:'威'});
  });
- s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,allow_guest_checkout:true,discord_notify:true,max_unpaid_per_buyer:20,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,p8591:{enabled:true,fee_percent:6}}}});
+ s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,allow_guest_checkout:true,discord_notify:true,max_unpaid_per_buyer:20,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,p8591:{enabled:true,fee_percent:6,min_fee:6}}}});
  const order=(over={})=>({request_id:crypto.randomUUID(),line_id:'line-x',line_name:'買家八',email:`e${Math.random().toString(36).slice(2,8)}@example.com`,fb_name:'',note:'',payment_method:'p8591',p8591_member:'1234567',accepted_terms:true,terms_version:'2026-12-01',items:[{id:pid,qty:1,expected_price:80}],...over});
  const held=async()=>(await query('select private.checkout_held($1) n',[pid]))[0].n;
  const meta=async oid=>(await query('select value v from app_settings where key=$1',['checkout_order:'+oid]))[0].v;
@@ -371,31 +371,30 @@ test('8591 and LINE Pay: member number, no 60-minute cancel, 24 hours after the 
   const quiet=await api('create',order());await at(quiet.id,13);assert.equal((await reminders(quiet.id)).length,0,'Discord switch off: nothing queued');
   s=await admin('settings');s=await admin('save_settings',{version:s.version,config:{...s.config,discord_notify:true}});
  });
- await t.test('8591 fee: the buyer pays it; 350 -> listing 372 with fee 22; every listing price follows round(S/(1-r)), +1 only if the seller would get less than S',async()=>{
-  const amounts=async(sub,pct)=>(await query('select private.checkout_8591_amounts($1,$2) a',[sub,pct]))[0].a;
-  assert.deepEqual(await amounts(350,6),{fee_percent:6,subtotal:350,fee:22,payable:372},'8591 calculator: 350 received -> 372 listed, 22 fee');
-  assert.deepEqual(await amounts(1,6),{fee_percent:6,subtotal:1,fee:0,payable:1});
-  assert.deepEqual(await amounts(16,6),{fee_percent:6,subtotal:16,fee:1,payable:17});
-  assert.equal((await amounts(2147483647,6)).payable,2284557071,'largest order total');
-  assert.deepEqual(await amounts(350,0),{fee_percent:0,subtotal:350,fee:0,payable:350});
-  for(const pct of [6,6.5,10,29.99]){const bp=Math.round(pct*100),fee=p=>Math.floor((p*bp+5000)/10000);
-   const rows=(await query('select n,private.checkout_8591_amounts(n,$1) a from generate_series(1,3000) n',[pct]));
-   // Reference: exact rational rounding (BigInt), independent of the SQL formula.
-   const ref=n=>{const N=BigInt(n)*10000n*2n,D=(10000n-BigInt(bp))*2n;let p=Number((N+D/2n)/D);while(p-fee(p)<n)p++;return p};
-   for(const {n,a} of rows){assert.equal(a.payable,ref(n),`${pct}% ${n}: listing price`);assert.ok(a.payable-fee(a.payable)>=n,`${pct}% ${n}: seller gets at least the subtotal`);assert.equal(a.fee,a.payable-n)}}
-  for(const bad of [-1,30,6.123,'6',null])await assert.rejects((async()=>{const cur=await admin('settings');return admin('save_settings',{version:cur.version,config:{...cur.config,payment_methods:{...cur.config.payment_methods,p8591:{enabled:true,fee_percent:bad}}}})})(),/Invalid checkout settings/,String(bad));
+ await t.test('8591 fee follows the official 8591 calculator: P = max(S + 6, floor(S / 0.94)), fee = P - S',async()=>{
+  const amounts=async(sub,pct=6,min=6)=>(await query('select private.checkout_8591_amounts($1,$2,$3) a',[sub,pct,min]))[0].a;
+  // Values Jacky measured on the official 8591 fee calculator.
+  for(const [sub,pay] of [[110,117],[120,127],[350,372],[5000,5319],[80,86],[94,100]])assert.deepEqual(await amounts(sub),{fee_percent:6,min_fee:6,subtotal:sub,fee:pay-sub,payable:pay},`${sub} -> ${pay}`);
+  assert.deepEqual(await amounts(1),{fee_percent:6,min_fee:6,subtotal:1,fee:6,payable:7},'minimum fee');
+  assert.equal((await amounts(2147483647)).payable,2284557071,'largest order total');
+  assert.deepEqual(await amounts(350,0,0),{fee_percent:0,min_fee:0,subtotal:350,fee:0,payable:350});
+  for(const [pct,min] of [[6,6],[6.5,6],[10,0],[29.99,20]]){const bp=Math.round(pct*100);
+   const rows=await query('select n,private.checkout_8591_amounts(n,$1,$2) a from generate_series(1,5000) n',[pct,min]);
+   for(const {n,a} of rows){assert.equal(a.payable,Math.max(n+min,Number(BigInt(n)*10000n/BigInt(10000-bp))),`${pct}% min ${min}: ${n}`);assert.equal(a.fee,a.payable-n);assert.ok(a.fee>=min)}}
+  for(const bad of [{fee_percent:-1},{fee_percent:30},{fee_percent:6.123},{fee_percent:'6'},{fee_percent:null},{min_fee:-1},{min_fee:1.5},{min_fee:'6'},{min_fee:1001},{min_fee:null}])
+   await assert.rejects((async()=>{const cur=await admin('settings');return admin('save_settings',{version:cur.version,config:{...cur.config,payment_methods:{...cur.config.payment_methods,p8591:{enabled:true,fee_percent:6,min_fee:6,...bad}}}})})(),/Invalid checkout settings/,JSON.stringify(bad));
  });
- await t.test('8591 fee rate and amounts are fixed on the order; changing the setting only affects new orders',async()=>{
-  assert.deepEqual((await api('config')).p8591,{fee_percent:6});
+ await t.test('8591 fee rate, minimum and amounts are fixed on the order; changing the setting only affects new orders',async()=>{
+  assert.deepEqual((await api('config')).p8591,{fee_percent:6,min_fee:6});
   const o=await api('create',order({items:[{id:pid,qty:1,expected_price:80}]}));
-  assert.deepEqual({pct:o.p8591.fee_percent,sub:o.p8591.subtotal,fee:o.p8591.fee,pay:o.p8591.payable},{pct:6,sub:80,fee:5,pay:85});assert.equal(o.total,80,'order total stays the product subtotal');
-  let cur=await admin('settings');cur=await admin('save_settings',{version:cur.version,config:{...cur.config,payment_methods:{...cur.config.payment_methods,p8591:{enabled:true,fee_percent:10}}}});
-  assert.equal((await api('lookup',{id:o.id})).p8591.payable,85,'old order unchanged');
-  const n=await api('create',order());assert.deepEqual([n.p8591.fee_percent,n.p8591.payable],[10,89]);
-  const bank=await api('create',order({payment_method:'linepay',p8591_member:undefined}));assert.equal(bank.p8591,null);assert.equal(bank.total,80,'other methods unchanged');
+  assert.deepEqual({pct:o.p8591.fee_percent,min:o.p8591.min_fee,sub:o.p8591.subtotal,fee:o.p8591.fee,pay:o.p8591.payable},{pct:6,min:6,sub:80,fee:6,pay:86});assert.equal(o.total,80,'order total stays the product subtotal');
+  let cur=await admin('settings');cur=await admin('save_settings',{version:cur.version,config:{...cur.config,payment_methods:{...cur.config.payment_methods,p8591:{enabled:true,fee_percent:10,min_fee:10}}}});
+  assert.equal((await api('lookup',{id:o.id})).p8591.payable,86,'old order unchanged');
+  const n=await api('create',order());assert.deepEqual([n.p8591.fee_percent,n.p8591.min_fee,n.p8591.payable],[10,10,90],'80 at 10% min 10: max(90, 88) = 90');
+  const lp=await api('create',order({payment_method:'linepay',p8591_member:undefined}));assert.equal(lp.p8591,null);assert.equal(lp.total,80,'other methods unchanged');
   const notice=(await query('select payload from private.notification_outbox where dedupe_key=$1',['checkout_order:'+o.id]))[0].payload;
-  assert.deepEqual([notice.p8591_subtotal,notice.p8591_fee,notice.p8591_payable,notice.p8591_fee_percent],[80,5,85,6]);
-  cur=await admin('settings');await admin('save_settings',{version:cur.version,config:{...cur.config,payment_methods:{...cur.config.payment_methods,p8591:{enabled:true,fee_percent:6}}}});
+  assert.deepEqual([notice.p8591_subtotal,notice.p8591_fee,notice.p8591_payable,notice.p8591_fee_percent,notice.p8591_min_fee],[80,6,86,6,6]);
+  cur=await admin('settings');await admin('save_settings',{version:cur.version,config:{...cur.config,payment_methods:{...cur.config.payment_methods,p8591:{enabled:true,fee_percent:6,min_fee:6}}}});
  });
  await t.test('Discord notice carries the 8591 member number',async()=>{
   const o=await api('create',order({p8591_member:'9988'}));const n=(await query("select payload from private.notification_outbox where dedupe_key=$1",['checkout_order:'+o.id]))[0].payload;assert.equal(n.p8591_member,'9988');assert.equal(n.method,'p8591');

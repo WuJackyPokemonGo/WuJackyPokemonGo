@@ -55,14 +55,15 @@ export function p8591Status(o){
  if(o.p8591.store_until){const t=taipeiShort(o.p8591.store_until);return [`已開專屬賣場（保留至 ${t}）`,`8591 listing opened (held until ${t})`]}
  return ['待開賣場（12 小時內於 8591 開立）','Waiting for your 8591 listing (opened within 12 hours)'];
 }
-// 8591 listing price: the buyer pays 8591's fee. P = round(S / (1 - r)), then P + 1 while the seller
-// would get less than S after 8591 keeps round(P * r). Integer basis points, same as the server.
-export function p8591Amounts(subtotal,feePercent=6){const bp=Math.round(Number(feePercent)*100),d=10000-bp;if(!Number.isSafeInteger(subtotal)||subtotal<1||bp<0||bp>=3000)return null;
- let p=Math.floor((subtotal*20000+d)/(2*d));while(p-Math.floor((p*bp+5000)/10000)<subtotal)p++;return {fee_percent:Number(feePercent),subtotal,fee:p-subtotal,payable:p}}
+// 8591 listing price, as the official 8591 fee calculator gives it; the buyer pays the fee.
+// P = max(S + minFee, floor(S / (1 - r))); fee = P - S. Integer basis points, same as the server.
+export function p8591Amounts(subtotal,feePercent=6,minFee=6){const bp=Math.round(Number(feePercent)*100),min=Number(minFee);
+ if(!Number.isSafeInteger(subtotal)||subtotal<1||bp<0||bp>=3000||!Number.isSafeInteger(min)||min<0)return null;
+ const p=Math.max(subtotal+min,Math.floor(subtotal*10000/(10000-bp)));return {fee_percent:Number(feePercent),min_fee:min,subtotal,fee:p-subtotal,payable:p}}
 const nt=v=>'NT$ '+Number(v).toLocaleString('en-US');
 // Three lines: product subtotal, 8591 fee, amount to pay on 8591.
-export function p8591AmountLines(a){if(!a||a.payable==null)return [[],[]];const pct=`${Number(a.fee_percent)}%`;
- return [[`商品小計：${nt(a.subtotal)}`,`8591 手續費（${pct}，由買家負擔）：${nt(a.fee)}`,`8591 應付金額：${nt(a.payable)}`],[`Product subtotal: ${nt(a.subtotal)}`,`8591 fee (${pct}, paid by the buyer): ${nt(a.fee)}`,`Amount to pay on 8591: ${nt(a.payable)}`]]}
+export function p8591AmountLines(a){if(!a||a.payable==null)return [[],[]];const pct=`${Number(a.fee_percent)}%`,min=nt(a.min_fee??6);
+ return [[`商品小計：${nt(a.subtotal)}`,`8591 手續費（${pct}，最低 ${min}，由買家負擔）：${nt(a.fee)}`,`8591 應付金額：${nt(a.payable)}`],[`Product subtotal: ${nt(a.subtotal)}`,`8591 fee (${pct}, min. ${min}, paid by the buyer): ${nt(a.fee)}`,`Amount to pay on 8591: ${nt(a.payable)}`]]}
 export function p8591PayableSentence(a){return [`8591 應付金額：${nt(a.payable)}（商品小計 ${nt(a.subtotal)}＋8591 手續費 ${nt(a.fee)}）`,`Amount to pay on 8591: ${nt(a.payable)} (product subtotal ${nt(a.subtotal)} + 8591 fee ${nt(a.fee)})`]}
 // Active 8591 member numbers have 6-7 digits; anything else is allowed after the buyer confirms.
 export function p8591DigitsWarning(member){const n=String(member??'').length;if(n>=6&&n<=7)return null;

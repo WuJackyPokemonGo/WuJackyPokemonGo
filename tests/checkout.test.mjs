@@ -123,15 +123,14 @@ test('gateway maps the 8591 errors',async()=>{for(const [code,error] of [['PT423
 
 test('8591 fee on the page matches the server formula: 350 -> 372 (fee 22), boundaries, and three lines in both languages',async()=>{
  const {p8591Amounts,p8591AmountLines,p8591PayableSentence,p8591DigitsWarning,p8591DigitsUnusual}=await import('../checkout-service.mjs');
- assert.deepEqual(p8591Amounts(350,6),{fee_percent:6,subtotal:350,fee:22,payable:372},'8591 calculator check');
- assert.deepEqual(p8591Amounts(1,6),{fee_percent:6,subtotal:1,fee:0,payable:1});
- assert.deepEqual(p8591Amounts(16,6),{fee_percent:6,subtotal:16,fee:1,payable:17});
- assert.deepEqual(p8591Amounts(8,6),{fee_percent:6,subtotal:8,fee:1,payable:9},'round(8/0.94)=9, as specified');
- assert.equal(p8591Amounts(2147483647,6).payable,2284557071);assert.equal(p8591Amounts(350,0).payable,350);
- for(const bad of [0,-1,1.5,NaN])assert.equal(p8591Amounts(bad,6),null);assert.equal(p8591Amounts(100,30),null);
- for(let s=1;s<=20000;s++){const a=p8591Amounts(s,6);assert.ok(a.payable-Math.floor((a.payable*600+5000)/10000)>=s,'seller nets the subtotal: '+s);assert.equal(a.payable,Math.round(s/0.94),'P = round(S / 0.94): '+s);assert.equal(a.fee,a.payable-s)}
- assert.deepEqual(p8591AmountLines(p8591Amounts(350,6)),[['商品小計：NT$ 350','8591 手續費（6%，由買家負擔）：NT$ 22','8591 應付金額：NT$ 372'],['Product subtotal: NT$ 350','8591 fee (6%, paid by the buyer): NT$ 22','Amount to pay on 8591: NT$ 372']]);
- assert.match(p8591PayableSentence(p8591Amounts(350,6))[0],/^8591 應付金額：NT\$ 372（商品小計 NT\$ 350＋8591 手續費 NT\$ 22）$/);
+ // Values Jacky measured on the official 8591 fee calculator.
+ for(const [sub,pay] of [[110,117],[120,127],[350,372],[5000,5319],[80,86],[94,100]])assert.deepEqual(p8591Amounts(sub),{fee_percent:6,min_fee:6,subtotal:sub,fee:pay-sub,payable:pay},`${sub} -> ${pay}`);
+ assert.deepEqual(p8591Amounts(1),{fee_percent:6,min_fee:6,subtotal:1,fee:6,payable:7},'minimum fee NT$ 6');
+ assert.equal(p8591Amounts(2147483647).payable,2284557071);assert.equal(p8591Amounts(350,0,0).payable,350);assert.equal(p8591Amounts(80,10,10).payable,90);
+ for(const bad of [0,-1,1.5,NaN])assert.equal(p8591Amounts(bad),null);assert.equal(p8591Amounts(100,30),null);assert.equal(p8591Amounts(100,6,-1),null);
+ for(let s=1;s<=20000;s++){const a=p8591Amounts(s);assert.equal(a.payable,Math.max(s+6,Number(BigInt(s)*100n/94n)),'P = max(S + 6, floor(S / 0.94)): '+s);assert.equal(a.fee,a.payable-s);assert.ok(a.fee>=6)}
+ assert.deepEqual(p8591AmountLines(p8591Amounts(350)),[['商品小計：NT$ 350','8591 手續費（6%，最低 NT$ 6，由買家負擔）：NT$ 22','8591 應付金額：NT$ 372'],['Product subtotal: NT$ 350','8591 fee (6%, min. NT$ 6, paid by the buyer): NT$ 22','Amount to pay on 8591: NT$ 372']]);
+ assert.match(p8591PayableSentence(p8591Amounts(350))[0],/^8591 應付金額：NT\$ 372（商品小計 NT\$ 350＋8591 手續費 NT\$ 22）$/);
  assert.equal(p8591DigitsWarning('123456'),null);assert.equal(p8591DigitsWarning('1234567'),null);
  assert.deepEqual(p8591DigitsWarning('12345'),['這個編號是 5 位數，一般 8591 會員編號是 6–7 位數，請確認是否正確','This number has 5 digits. 8591 member numbers usually have 6–7 digits. Please double-check it.']);
  assert.match(p8591DigitsWarning('12345678')[0],/8 位數/);assert.equal(p8591DigitsUnusual('1'),true);assert.equal(p8591DigitsUnusual('654321'),false);

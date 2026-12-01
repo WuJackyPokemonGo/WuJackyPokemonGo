@@ -9,8 +9,8 @@ insert into public.app_settings(key,value) values('self_checkout',jsonb_build_ob
   'bank',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
   'cardless',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
   -- 8591: no account details; the owner opens a private listing on 8591 for each order.
-  -- fee_percent: 8591 charges the seller this share of the listing price; the buyer pays it.
-  'p8591',jsonb_build_object('enabled',false,'fee_percent',6),
+  -- 8591 fee (paid by the buyer): fee_percent of the listing price, at least min_fee NT$.
+  'p8591',jsonb_build_object('enabled',false,'fee_percent',6,'min_fee',6),
   -- LINE Pay is collected by a friend. Editable in the admin; these are the owner's starting values.
   'linepay',jsonb_build_object('linepay_id','pkft4567','linepay_name','威')),
  'hold_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',2,
@@ -49,18 +49,17 @@ revoke all on function private.checkout_new_code() from public,anon,authenticate
 create table if not exists private.checkout_rate(bucket text primary key,count integer not null,updated_at timestamptz not null default now());
 revoke all on table private.checkout_rate from public,anon,authenticated;
 
--- 8591 listing price so that, after 8591 keeps fee_percent of it, the seller still receives the
--- product subtotal: P = round(S / (1 - r)), then P + 1 while P - round(P * r) < S. Integer
--- arithmetic in basis points (6% = 600) so the page, the server and the tests agree exactly.
-create function private.checkout_8591_amounts(p_subtotal bigint,p_fee_percent numeric) returns jsonb language plpgsql immutable set search_path='' as $$
-declare bp bigint:=round(p_fee_percent*100);d bigint:=10000-round(p_fee_percent*100);p bigint;
+-- 8591 listing price, as the official 8591 fee calculator gives it (Jacky checked it there):
+-- P = max(S + min_fee, floor(S / (1 - r))); fee = P - S. No rounding and no search for a
+-- smallest P. Integer arithmetic in basis points (6% = 600), identical on the page and here.
+create function private.checkout_8591_amounts(p_subtotal bigint,p_fee_percent numeric,p_min_fee bigint) returns jsonb language plpgsql immutable set search_path='' as $$
+declare bp bigint:=round(p_fee_percent*100);p bigint;
 begin
- if p_subtotal<1 or bp<0 or bp>=3000 then raise invalid_parameter_value using message='Invalid 8591 fee';end if;
- p:=(p_subtotal*20000+d)/(2*d);
- while p-(p*bp+5000)/10000<p_subtotal loop p:=p+1;end loop;
- return jsonb_build_object('fee_percent',p_fee_percent,'subtotal',p_subtotal,'fee',p-p_subtotal,'payable',p);
+ if p_subtotal<1 or bp<0 or bp>=3000 or p_min_fee<0 then raise invalid_parameter_value using message='Invalid 8591 fee';end if;
+ p:=greatest(p_subtotal+p_min_fee,(p_subtotal*10000)/(10000-bp));
+ return jsonb_build_object('fee_percent',p_fee_percent,'min_fee',p_min_fee,'subtotal',p_subtotal,'fee',p-p_subtotal,'payable',p);
 end $$;
-revoke all on function private.checkout_8591_amounts(bigint,numeric) from public,anon,authenticated;
+revoke all on function private.checkout_8591_amounts(bigint,numeric,bigint) from public,anon,authenticated;
 
 -- Which Taiwan payment methods have complete details. Others are listed but never self-service.
 create function private.checkout_methods(p_cfg jsonb) returns text[] language sql immutable set search_path='' as $$
@@ -191,7 +190,7 @@ begin
  insert into private.notification_outbox(dedupe_key,payload) values(p_type||':'||p_order::text,jsonb_build_object('type',p_type,'code',o.public_code,
   'amount',case when p_type='checkout_payment_report' then (m#>>'{payment_report,amount}')::int else o.public_subtotal_twd end,
   'total',o.public_subtotal_twd,'method',m->>'payment_method','units',units,'line_name',m#>>'{contact,line_name}','p8591_member',m#>>'{p8591,member}',
-  'p8591_subtotal',(m#>>'{p8591,subtotal}')::bigint,'p8591_fee',(m#>>'{p8591,fee}')::bigint,'p8591_payable',(m#>>'{p8591,payable}')::bigint,'p8591_fee_percent',(m#>>'{p8591,fee_percent}')::numeric,
+  'p8591_subtotal',(m#>>'{p8591,subtotal}')::bigint,'p8591_fee',(m#>>'{p8591,fee}')::bigint,'p8591_payable',(m#>>'{p8591,payable}')::bigint,'p8591_min_fee',(m#>>'{p8591,min_fee}')::bigint,'p8591_fee_percent',(m#>>'{p8591,fee_percent}')::numeric,
   'at',to_char(now() at time zone 'Asia/Taipei','YYYY/MM/DD HH24:MI'))) on conflict(dedupe_key) do nothing;
 end $$;
 revoke all on function private.checkout_notify(text,uuid) from public,anon,authenticated;
@@ -342,7 +341,7 @@ begin
    'hold_minutes',(cfg->>'hold_minutes')::int,'report_hold_hours',(cfg->>'report_hold_hours')::int,'max_units',(cfg->>'max_units')::int,
    'allow_guest_checkout',coalesce((cfg->>'allow_guest_checkout')::boolean,false),'allow_buyer_cancel_unpaid',coalesce((cfg->>'allow_buyer_cancel_unpaid')::boolean,false),
    'payment_methods',to_jsonb(private.checkout_methods(cfg)),
-   'p8591',case when 'p8591'=any(private.checkout_methods(cfg)) then jsonb_build_object('fee_percent',coalesce((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric,6)) end,
+   'p8591',case when 'p8591'=any(private.checkout_methods(cfg)) then jsonb_build_object('fee_percent',coalesce((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric,6),'min_fee',coalesce((cfg#>>'{payment_methods,p8591,min_fee}')::bigint,6)) end,
    'linepay',case when 'linepay'=any(private.checkout_methods(cfg)) then jsonb_build_object('linepay_id',cfg#>>'{payment_methods,linepay,linepay_id}','linepay_name',btrim(cfg#>>'{payment_methods,linepay,linepay_name}')) end);
  end if;
  if (p_action='create' or member is null) and (p_secret is null or p_secret!~'^[a-f0-9]{64}$') then raise invalid_parameter_value using message='Invalid lookup secret';end if;
@@ -430,7 +429,7 @@ begin
    'report_hold_hours',(cfg->>'report_hold_hours')::int,
    -- The fee rate and amounts are fixed on the order; later setting changes do not touch it.
    'p8591',case when p_payload->>'payment_method'='p8591' then jsonb_build_object('member',p_payload->>'p8591_member','opened_at',null,'store_until',null)
-    ||private.checkout_8591_amounts(subtotal,coalesce((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric,6)) end));
+    ||private.checkout_8591_amounts(subtotal,coalesce((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric,6),coalesce((cfg#>>'{payment_methods,p8591,min_fee}')::bigint,6)) end));
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',request_uuid::text,'checkout_created','Buyer placed a self checkout order');
   delete from private.notification_outbox where dedupe_key like 'new_order:'||request_uuid::text||':%' and delivered_at is null;
   perform private.checkout_notify('checkout_order',request_uuid);
@@ -512,6 +511,8 @@ begin
    or jsonb_typeof(cfg#>'{payment_methods,p8591,fee_percent}') is distinct from 'number'
    or (cfg#>>'{payment_methods,p8591,fee_percent}')::numeric<0 or (cfg#>>'{payment_methods,p8591,fee_percent}')::numeric>=30
    or (cfg#>>'{payment_methods,p8591,fee_percent}')::numeric*100<>trunc((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric*100)
+   or jsonb_typeof(cfg#>'{payment_methods,p8591,min_fee}') is distinct from 'number'
+   or coalesce(cfg#>>'{payment_methods,p8591,min_fee}','')!~'^[0-9]{1,4}$' or (cfg#>>'{payment_methods,p8591,min_fee}')::int>1000
    or jsonb_typeof(cfg->'allow_guest_checkout') is distinct from 'boolean' or jsonb_typeof(cfg->'allow_buyer_cancel_unpaid') is distinct from 'boolean' or jsonb_typeof(cfg->'discord_notify') is distinct from 'boolean' then raise check_violation using message='Invalid checkout settings';end if;
   if (cfg->>'enabled')::boolean and (cardinality(private.checkout_methods(cfg))=0 or length(coalesce(cfg->>'turnstile_site_key','')) not between 10 and 100) then raise check_violation using message='Complete at least one payment method and CAPTCHA settings first';end if;
   update public.app_settings set value=cfg,updated_by=auth.uid(),updated_at=clock_timestamp() where key='self_checkout' returning * into s;
