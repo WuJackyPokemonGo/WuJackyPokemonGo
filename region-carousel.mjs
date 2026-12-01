@@ -18,7 +18,7 @@ if (gallery) {
     get(key) { try { return globalThis.localStorage?.getItem(key) ?? null; } catch { return null; } },
     set(key, value) { try { globalThis.localStorage?.setItem(key, value); } catch {} },
   };
-  const INTERVAL = 2000;
+  const INTERVAL = 2750;
   const HOLD_AFTER_INPUT = 8000;
   let current = 0;
   // A stored choice wins; otherwise honour the reduced-motion preference.

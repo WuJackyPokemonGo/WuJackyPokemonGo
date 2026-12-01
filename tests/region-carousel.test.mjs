@@ -57,9 +57,9 @@ test('collapsed entry downloads no full artwork and does not autoplay', () => {
   assert.equal(ui.saved.wj_region_open, '1');
   assert.equal(ui.thumbs[4].attributes['aria-current'], 'true');
 });
-test('mobile advances every two seconds and loops through all nine images', () => {
+test('mobile advances every 2.75 seconds and loops through all nine images', () => {
   const ui = setup();
-  assert.equal(ui.delay(), 2000);
+  assert.equal(ui.delay(), 2750);
   for (let i = 0; i < 18; i++) { assert.equal(ui.active(), i % 9); ui.tick(); }
   assert.equal(ui.announcement.textContent, undefined);
   assert.equal(ui.slides.filter(s => s.attributes['aria-hidden'] === 'false').length, 1);
