@@ -5,6 +5,7 @@ import {parseThreadsExport,readThreadsZip,sha256Hex,chunk,CATEGORY_LABELS,TAG_LA
 import {CASE_STATUS,CASE_PRIORITY,DEFAULT_SETTINGS,DEFAULT_DISPLAY,FEATURES,CATEGORIES,SORTS,customerFeatures,matchesFilter,searchText,displayLayout,filterByWaitingProduct,assignOrders} from './crm-features.mjs';
 import {crmSummary,unconvertedCustomers,purchaseDaysByCustomer,taipeiDay} from './crm-insights.mjs';
 import {TASK_KINDS} from './crm-cases.mjs';
+import {crmCsv} from './crm-export.mjs';
 const $=id=>document.getElementById(id);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function btn(label,fn,cls='alt'){const b=el('button',label,cls);b.type='button';b.onclick=fn;return b}
@@ -20,7 +21,8 @@ const CHANNELS=['Threads','LINE','Instagram','Facebook','面交','其他'];
 export async function fetchAll(query,size=1000){const rows=[];for(let from=0;from<200000;from+=size){const part=checked(await query().range(from,from+size-1));rows.push(...part);if(part.length<size)break}return rows}
 // 每位客人一列（以 Threads 身分為主，轉 LINE 等其他身分掛在同一位客人下）。網站訂單以客人名稱（customer_alias）對應，
 // 每筆最多算給一位客人；同名對到多位的放在 rows.pendingOrders（待確認），不算給任何人。
-export function crmRows({identities,tags,inquiries,cases=[],deals=[],waits=[],orders=[],tasks=[],metas=[],profiles,aliases=new Map(),settings=DEFAULT_SETTINGS,now=Date.now()}){
+export function crmRows({identities,tags,inquiries,cases=[],deals=[],waits=[],orders=[],tasks=[],metas=[],profiles,aliases=new Map(),roster=null,settings=DEFAULT_SETTINGS,now=Date.now()}){
+ const ledgerOf=new Map((roster??[]).filter(c=>c.profileId).map(c=>[c.profileId,c]));
  const tagMap=group(tags),inqMap=group(inquiries),caseMap=group(cases),dealMap=group(deals),waitMap=group(waits),taskMap=group(tasks),idMap=group(identities);
  const metaMap=new Map(metas.map(m=>[m.customer_id,m]));
  const {byCustomer:orderMap,pending}=assignOrders(orders,profiles??[...aliases.entries()].map(([id,alias])=>({id,alias})));
@@ -30,7 +32,7 @@ export function crmRows({identities,tags,inquiries,cases=[],deals=[],waits=[],or
   const own={cases:(caseMap.get(cid)??[]).sort((a,b)=>String(b.last_at).localeCompare(String(a.last_at))),deals:(dealMap.get(cid)??[]).sort((a,b)=>String(b.occurred_at).localeCompare(String(a.occurred_at))),
    waits:waitMap.get(cid)??[],tasks:taskMap.get(cid)??[],identities:ids,meta:metaMap.get(cid)??null,orders:orderMap.get(cid)??[]};
   return {...id,...own,tags:tagMap.get(cid)??[],inquiries:inq,topTerms:[...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]),
-   features:customerFeatures({...own,inquiries:inq},settings,now)}})
+   roster:ledgerOf.get(cid)??null,features:customerFeatures({...own,inquiries:inq,ledger:roster?(ledgerOf.get(cid)?.purchases??[]):null},settings,now)}})
   .sort(SORTS.recent[1]);
  out.pendingOrders=pending;return out;
 }
@@ -43,7 +45,8 @@ export function filterCrm(rows,{query='',tag='',filters=[],status='',sort='recen
  if(waitingProduct)out=filterByWaitingProduct(out,waitingProduct,productNames?.get(waitingProduct)??'');
  return SORTS[sort]&&sort!=='recent'?out.sort(SORTS[sort][1]):out}
 
-export function initCrmUI({client,run,notify}){
+// getRoster：客人名單（同一份統計）；openCustomerPage：開單一客人頁；onDealsChanged：接受／略過成交後重算客人名單
+export function initCrmUI({client,run,notify,getRoster=()=>null,openCustomerPage=null,onDealsChanged=null}){
  let rows=[],followups=[],shown=PAGE,pending=null,loaded=false,settings={...DEFAULT_SETTINGS},display={...DEFAULT_DISPLAY},productNames=new Map();const active=new Set();
  let extra={identities:[],inquiries:[],tags:[],handled:[],profiles:[],orders:[],history:[],products:[]},insightsDay='';
  const host=$('crmPanel');if(!host)return {load(){}};
@@ -70,7 +73,13 @@ export function initCrmUI({client,run,notify}){
  const saveSet=btn('儲存門檻',()=>run(async()=>{settings={high_value_twd:Math.max(0,Number(hv.value)||DEFAULT_SETTINGS.high_value_twd),lapsed_days:Math.max(1,Number(lp.value)||DEFAULT_SETTINGS.lapsed_days)};
   checked(await client.from('crm_settings').upsert({key:'features',value:settings,updated_at:new Date().toISOString()}));notify('門檻已儲存。');await load(true)}));
  const displayBox=el('details',null,'crm-more');displayBox.append(el('summary','顯示設定（首頁特徵、排序、隱藏）'));const displayList=el('div');displayList.id='crmDisplay';displayBox.append(displayList);
- more.append(moreChips,grid,saveSet,displayBox);
+ // C6 匯出：目前篩選的客人；勿發廣告預設排除，勾選才包含並標示；文字欄位一律遮罩
+ const exportBox=el('div',null,'actions crm-export');const incl=el('input');incl.type='checkbox';incl.id='crmExportDnm';const inclLab=el('label');inclLab.append(incl,document.createTextNode(' 包含「勿發廣告」的客人（標示「是」）'));
+ const exportBtn=btn('匯出 CRM（目前篩選，CSV）',()=>run(async()=>{const {csv,count,excluded}=crmCsv(currentList(),{includeDoNotMarket:incl.checked});
+  const a=el('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`CRM-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  notify(`已匯出 ${count} 位客人${excluded?`（排除勿發廣告 ${excluded} 位）`:''}。帳號、密碼、電話等已遮罩，只寫聯絡平台、不寫帳號。`)}));exportBtn.id='crmExport';
+ exportBox.append(inclLab,exportBtn);
+ more.append(moreChips,grid,saveSet,displayBox,exportBox);
  const sl=el('label','搜尋');sl.append(search);
  const fuBox=el('div');fuBox.id='crmFollowups';const summary=el('p',null,'muted');summary.id='crmSummary';const list=el('div');list.id='crmList';
  const fuWrap=el('details',null,'crm-more');fuWrap.append(el('summary','待追蹤（舊版，最後一則是客人）'),fuBox);
@@ -156,7 +165,7 @@ export function initCrmUI({client,run,notify}){
   const setMap=new Map(set.map(x=>[x.key,x.value]));settings={...DEFAULT_SETTINGS,...(setMap.get('features')??{})};display={...DEFAULT_DISPLAY,...(setMap.get('display')??{})};
   hv.value=settings.high_value_twd;lp.value=settings.lapsed_days;
   productNames=new Map(products.map(p=>[p.id,p.name_zh]));
-  rows=crmRows({identities,tags,inquiries,cases,deals,waits,orders,tasks,metas,profiles,settings});followups=fu;loaded=true;
+  rows=crmRows({identities,tags,inquiries,cases,deals,waits,orders,tasks,metas,profiles,roster:getRoster(),settings});followups=fu;loaded=true;
   extra={identities,inquiries:inquiries.map(i=>({...i,day:taipeiDay(i.occurred_at)})),tags,handled,profiles,orders,history,products:products.map(p=>({id:p.id,name:p.name_zh})),purchases:purchaseDaysByCustomer({profiles,orders,history,tags})};
   const waitIds=[...new Set(rows.flatMap(r=>r.waits.filter(w=>w.status==='waiting').flatMap(w=>w.product_ids??[])))];
   waitSel.replaceChildren(new Option('（不限）',''),...waitIds.map(id=>new Option(productNames.get(id)??id,id)));
@@ -203,12 +212,13 @@ export function initCrmUI({client,run,notify}){
   for(const f of followups){const r=byCustomer.get(f.customer_id);const card=el('article',null,'product');
    card.append(el('strong',`${day(f.created_at)}｜${r?.display_name??'客人'}`),el('p',f.reason,'order-detail-line'),el('small',(f.excerpt?'「'+f.excerpt+'」 ':'')+(r?.folder??'')));
    const a=el('div',null,'actions');a.append(btn('已處理',()=>run(()=>resolve(f,'done'))),btn('略過',()=>run(()=>resolve(f,'dismissed'))));card.append(a);fuBox.append(card)}
-  const list2=filterCrm(rows,{query:search.value,tag:tagSel.value,status:statusSel.value,filters:[...active],sort:sortSel.value,productNames,category:catSel.value,categoryMode:catMode.value,waitingProduct:waitSel.value});
+  const list2=currentList();
   for(const b of host.querySelectorAll('.crm-chip'))b.classList.toggle('on',active.has(b.dataset.filter));
   summary.textContent=`共 ${rows.length} 位 Threads 客人，符合 ${list2.length} 位。`;
   list.replaceChildren();for(const r of list2.slice(0,shown))list.append(card(r));
   if(list2.length>shown)list.append(btn(`顯示更多（還有 ${list2.length-shown} 位）`,()=>{shown+=PAGE;render()}));
  }
+ function currentList(){return filterCrm(rows,{query:search.value,tag:tagSel.value,status:statusSel.value,filters:[...active],sort:sortSel.value,productNames,category:catSel.value,categoryMode:catMode.value,waitingProduct:waitSel.value})}
  const pill=(status)=>el('span',CASE_STATUS[status]??status,'crm-pill crm-'+status);
  function card(r){const f=r.features;const c=el('article',null,'crm-card');c.dataset.customer=r.customer_id;
   const top=el('div',null,'crm-card-head');top.append(el('strong',r.display_name||'（未命名）'),el('span',f.channel,'crm-channel'));c.append(top);
@@ -227,6 +237,7 @@ export function initCrmUI({client,run,notify}){
   const panel=el('div',null,'crm-detail');panel.hidden=true;
   const show=(fn)=>()=>{const same=panel.dataset.view===fn.name&&!panel.hidden;panel.hidden=same;panel.dataset.view=fn.name;if(!same){panel.replaceChildren();fn(r,panel)}};
   const a=el('div',null,'actions crm-actions');
+  if(openCustomerPage)a.append(btn('客人頁',()=>openCustomerPage(r),''));
   a.append(btn(`案件 ${r.cases.length}`,show(casesView)),btn(`成交 ${r.deals.length}`,show(dealsView)),btn(`等貨 ${r.waits.length}`,show(waitsView)),btn(`待辦 ${f.openTasks.length}`,show(tasksView)),btn('客人資料',show(metaView)),btn('詢問紀錄',show(inquiriesView)));
   c.append(a,panel);return c}
  function casesView(r,d){if(!r.cases.length){d.append(el('p','這位客人還沒有案件（第一輪只替 A 層產生）。','muted'));return}
@@ -250,7 +261,9 @@ export function initCrmUI({client,run,notify}){
    const save=async status=>{const amount=amt.value===''?null:Number(amt.value),refund=Number(ref.value)||0;
     if(status==='accepted'&&amount==null)throw Error('請先填成交金額再接受。');if(amount!=null&&refund>amount)throw Error('退款不能大於成交金額。');
     checked(await client.from('crm_deals').update({status,amount_twd:amount,refund_twd:refund,decided_at:status==='suggested'?null:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',x.id));
-    Object.assign(x,{status,amount_twd:amount,refund_twd:refund});refresh(r)};
+    Object.assign(x,{status,amount_twd:amount,refund_twd:refund});
+    // 接受／略過會改變客人名單的次數與金額：重算客人名單再重畫，三處數字保持一致
+    if(onDealsChanged)await onDealsChanged();else refresh(r)};
    const act=el('div',null,'actions');act.append(btn(x.status==='accepted'?'更新':'接受',()=>run(()=>save('accepted')),''),btn('略過',()=>run(()=>save('rejected'))));if(x.status!=='suggested')act.append(btn('改回待確認',()=>run(()=>save('suggested'))));
    row.append(act);d.append(row)}}
  const lab2=(t,n)=>{const l=el('label',t);l.append(n);return l};
@@ -298,9 +311,9 @@ export function initCrmUI({client,run,notify}){
    d.append(el('p',`${day(i.occurred_at)}｜${CATEGORY_LABELS[i.category]??i.category}${(i.terms??[]).length?'｜'+i.terms.join('、'):''}｜${i.excerpt}${(ev.cues??[]).length?'｜線索：'+ev.cues.join('、'):''}${marks.length?'｜'+marks.join('、'):''}`,'order-detail-line'))}
   if(r.inquiries.length>30)d.append(el('p',`另有 ${r.inquiries.length-30} 筆較早的紀錄。`,'muted'));d.append(el('small','原始對話位置：'+r.folder,'muted'))}
  // 單一客人資料變動後，重算特徵並只重畫這張卡
- function refresh(r){r.features=customerFeatures(r,settings);const old=list.querySelector(`[data-customer="${r.customer_id}"]`);const view=old?.querySelector('.crm-detail')?.dataset.view;const n=card(r);old?.replaceWith(n);
+ function refresh(r){r.features=customerFeatures({...r,ledger:r.roster?r.roster.purchases:null},settings);const old=list.querySelector(`[data-customer="${r.customer_id}"]`);const view=old?.querySelector('.crm-detail')?.dataset.view;const n=card(r);old?.replaceWith(n);
   if(view){const b=[...n.querySelectorAll('.crm-actions button')].find(x=>x.textContent.startsWith({casesView:'案件',dealsView:'成交',waitsView:'等貨',tasksView:'待辦',metaView:'客人資料',inquiriesView:'詢問'}[view]));b?.click()}
   renderChips()}
  async function resolve(f,status){checked(await client.from('crm_followups').update({status,resolved_at:new Date().toISOString()}).eq('id',f.id));followups=followups.filter(x=>x.id!==f.id);renderInsights();render()}
- return {load};
+  return {load,rowFor:id=>rows.find(r=>r.customer_id===id)??null};
 }

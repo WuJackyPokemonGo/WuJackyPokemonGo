@@ -1,4 +1,5 @@
 import {initCrmUI} from './crm-ui.mjs';
+import {renderCustomerPage} from './customer-page.mjs';
 import {createCustomersService,buildRoster,filterRoster,rosterCsv,parseHistoryImport,profilePayload,usedPlatforms,IMPORT_HEADERS} from './customers-service.mjs';
 const $=id=>document.getElementById(id);
 const money=n=>'NT$ '+Number(n??0).toLocaleString('zh-TW');
@@ -7,23 +8,25 @@ function btn(label,fn,cls='alt'){const b=el('button',label,cls);b.type='button';
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `import-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`}
 
 export function initCustomersUI({client,run,notify,loadOrders,showView}){
- const crm=initCrmUI({client,run,notify});
  const service=createCustomersService(client);let roster=[],epoch=0,editing=null,parsed=null;
- async function load(){const e=epoch;const [orders,history,profiles]=await Promise.all([loadOrders(),service.history(),service.profiles()]);if(e!==epoch)return;roster=buildRoster({orders,history,profiles});syncPlatforms();render()}
+ // 單一客人頁：客人名單與 CRM 卡片開同一頁，統計都來自 roster（同一份）
+ function openPage(entry,crmRow,name){$('customerDetailTitle').textContent=`客人頁：${name}`;renderCustomerPage($('customerDetailBody'),{entry,crm:crmRow});$('customerDetailDialog').showModal()}
+ const crm=initCrmUI({client,run,notify,getRoster:()=>roster,
+  openCustomerPage:r=>openPage(roster.find(c=>c.profileId===r.customer_id)??null,r,r.display_name||'（未命名）'),
+  onDealsChanged:async()=>{await load();await crm.load(true)}});
+ async function load(){const e=epoch;const [orders,history,profiles,deals]=await Promise.all([loadOrders(),service.history(),service.profiles(),service.acceptedDeals()]);if(e!==epoch)return;roster=buildRoster({orders,history,profiles,deals});syncPlatforms();render()}
  function syncPlatforms(){const platforms=usedPlatforms(roster),sel=$('customerPlatform'),cur=sel.value;sel.replaceChildren(new Option('全部平台',''),...platforms.map(p=>new Option('有 '+p,p)));sel.value=platforms.includes(cur)?cur:'';$('customerPlatformList').replaceChildren(...platforms.map(p=>new Option(p,p)))}
  function contactRow(platform='',handle=''){const row=el('div','','actions');row.style.flexWrap='nowrap';const p=el('input');p.setAttribute('list','customerPlatformList');p.placeholder='平台';p.maxLength=30;p.value=platform;p.dataset.role='platform';p.style.flex='0 0 38%';const h=el('input');h.placeholder='帳號、名稱或連結';h.maxLength=200;h.value=handle;h.dataset.role='handle';const x=btn('刪除',()=>row.remove());x.style.flex='0 0 auto';row.append(p,h,x);$('customerContactRows').append(row)}
  function filters(){return {search:$('customerSearch').value,minCount:Number($('customerMinCount').value),inactiveDays:Number($('customerInactive').value),marketableOnly:$('customerMarketable').checked,platform:$('customerPlatform').value}}
  function render(){const list=filterRoster(roster,filters()),box=$('customerList');box.replaceChildren();box.className='record-list';
-  $('customerSummary').textContent=`共 ${roster.length} 位客人，目前篩選 ${list.length} 位；回購 2 次以上 ${roster.filter(c=>c.count>=2).length} 位。`;
+  $('customerSummary').textContent=`共 ${roster.length} 位客人，目前篩選 ${list.length} 位；回購 2 次以上 ${roster.filter(c=>c.count>=2).length} 位。`+((roster.pending??[]).length?`另有 ${roster.pending.length} 筆購買的客人名稱同時對到多位客人，待確認、未計入（${[...new Set(roster.pending.map(p=>p.name))].slice(0,5).join('、')}），請到客人資料把名稱改成可區分。`:'');
   if(!list.length){box.append(el('p','沒有符合條件的客人。','muted'));return}
   for(const c of list){const card=el('article','','record');const head=el('div','','bar');const title=el('h3',c.alias);if(c.doNotMarket)title.append(el('span',' 勿發廣告','tag error'));head.append(title,el('strong',`${c.count} 次・${money(c.total)}`));
    const meta=el('p',`最後購買 ${c.lastDate||'—'}${c.daysSince!=null?`（${c.daysSince} 天前）`:''}${c.contact?'・'+c.contact:'・未填聯絡方式'}`,'muted');
    const names=[...c.otherAliases,...c.namesSeen];const items=el('p','買過：'+c.items.slice(0,6).join('、')+(c.items.length>6?`…等 ${c.items.length} 項`:''));
-   const actions=el('div','','actions');actions.append(btn('購買明細',()=>detail(c)),btn(c.profileId?'編輯資料':'建立資料',()=>edit(c)));
+   const actions=el('div','','actions');actions.append(btn('客人頁',()=>detail(c)),btn(c.profileId?'編輯資料':'建立資料',()=>edit(c)));
    card.append(head,meta);if(names.length)card.append(el('p','其他名稱：'+names.join('、'),'muted'));card.append(items,actions);box.append(card)}}
- function detail(c){$('customerDetailTitle').textContent=`${c.alias}（${c.count} 次・${money(c.total)}）`;const body=$('customerDetailBody');body.replaceChildren();
-  for(const p of c.purchases){const row=el('div','','record');row.append(el('strong',`${p.date} ${p.time||'未記時'}・${money(p.amount)}`),el('p',p.item),el('p',(p.source==='order'?'後台訂單 '+p.ref:'歷史匯入 '+p.ref)+(p.channel?'・'+p.channel:'')+(p.note?'・'+p.note:''),'muted'));body.append(row)}
-  $('customerDetailDialog').showModal()}
+ function detail(c){openPage(c,crm.rowFor(c.profileId),c.alias)}
  function edit(c){editing=c?.profileId??null;const f=$('customerForm');f.reset();$('customerFormTitle').textContent=c?(c.profileId?'編輯客人資料':'建立客人資料'):'新增客人';
   if(c){f.alias.value=c.alias;f.other_aliases.value=[...c.otherAliases,...(c.profileId?[]:c.namesSeen)].join('、');f.do_not_market.checked=c.doNotMarket;f.note_private.value=c.note}
   $('customerContactRows').replaceChildren();for(const x of (c?.contacts??[]).filter(x=>x.platform!=='訂單填寫'||!c.profileId))contactRow(x.platform,x.handle);if(!$('customerContactRows').children.length)contactRow();

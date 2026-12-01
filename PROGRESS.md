@@ -1,3 +1,9 @@
+## CRM C3 單一客人頁、C6 匯出（2026-12-01，PR #57 草稿；未合併、未部署、未動正式）
+
+- C3：客人名單與 CRM 卡片開同一個客人頁（統計＋時間軸：詢問、報價、付款、訂單、交貨）。統計合併為一份（buildRoster），三處數字一致：已收款以上網站訂單＋歷史購買＋已接受的 Threads 成交（同天同金額只算一次）；名稱歸戶與 CRM 同規則，共用別名列待確認。
+- C6：CRM 匯出 CSV，勿發廣告預設排除（可選包含並標示），帳密、電話、e-mail、LINE ID、長數字遮罩，不匯出聯絡帳號。另修：帳號／密碼標籤換行後的值一律遮罩。
+- 測試 npm test 435/435；瀏覽器 customer-page-check 14/14（390px、1280px）、crm-ui-check 10/10。
+
 ## CRM 客人分類：整合舊分支＋修 3 個問題（2026-12-01，分支 crm/customer-classification，草稿 PR；未合併、未部署、未動正式資料）
 
 - feature/crm-features-phase1（1ca608f）與 main 無共同歷史，從最新 main（703cd7d）開新分支逐檔移入；保留正式站 C4「問過沒買」、C5「營運摘要」。admin.html 與 cloud-admin.html 一致。

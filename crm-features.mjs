@@ -34,9 +34,11 @@ export function countedDeals(deals=[],orders=[]){
  const b=orders.filter(o=>o.status==='completed').map(o=>({at:o.completed_at??o.created_at,net:Math.max(0,(o.public_subtotal_twd??o.received_amount_twd??0)-(o.refund_amount_twd??0)),source:'order',id:o.id})).filter(o=>o.net>0);
  return [...a,...b].sort((x,y)=>String(y.at).localeCompare(String(x.at)));
 }
-export function customerFeatures({deals=[],orders=[],cases=[],waits=[],inquiries=[],tasks=[],identities=[],meta=null},settings=DEFAULT_SETTINGS,now=Date.now()){
+// ledger：客人名單的購買紀錄（buildRoster 的 purchases）。有的話，成交次數、累計、熟客都用它，和客人名單、客人頁一致；
+// 沒有（例如還沒有客人資料）才用 CRM 自己的已接受成交＋已完成網站訂單。
+export function customerFeatures({deals=[],orders=[],cases=[],waits=[],inquiries=[],tasks=[],identities=[],meta=null,ledger=null},settings=DEFAULT_SETTINGS,now=Date.now()){
  const s={...DEFAULT_SETTINGS,...settings};
- const done=countedDeals(deals,orders);const total=done.reduce((n,d)=>n+d.net,0);const max=done.reduce((n,d)=>Math.max(n,d.net),0);
+ const done=ledger?ledger.map(p=>({at:p.date,net:p.amount,source:p.source,id:p.id})).sort((x,y)=>String(y.at).localeCompare(String(x.at))):countedDeals(deals,orders);const total=done.reduce((n,d)=>n+d.net,0);const max=done.reduce((n,d)=>Math.max(n,d.net),0);
  const last=done[0]?.at??null;
  const open=cases.filter(c=>OPEN_STATUSES.has(c.status)).sort((a,b)=>CASE_PRIORITY.indexOf(a.status)-CASE_PRIORITY.indexOf(b.status)||String(b.last_at).localeCompare(String(a.last_at)));
  const waiting=waits.filter(w=>w.status==='waiting');

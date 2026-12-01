@@ -28,6 +28,8 @@ function deepFix(o){if(Array.isArray(o))return o.map(deepFix);if(o&&typeof o==='
 export function maskText(s){
  let t=String(s??'');
  // 交付訊息（含帳號／密碼字樣）裡，換行後的純英文帳號名稱也一律遮蔽
+ // 「帳號／密碼」標籤後換行才寫值：下一行開頭那一段（到空白或標點）一律遮蔽，不管長短或後面接什麼
+ t=t.replace(/((?:帳號|密碼|帳密|password|passwd|(?<![A-Za-z])pw(?![A-Za-z]))\s*[:：]?[ \t]*\r?\n[ \t]*)([^\s，。、,；;：:]+)/gi,'$1[遮蔽]');
  if(/帳號|密碼|帳密|password|passwd|(?<![A-Za-z])pw(?![A-Za-z])/i.test(t)){t=t.replace(/(?<![\w.@#$%&!*?+=\/-])[A-Za-z][\w.@#$%&!*?+=\/-]{5,}/g,'[遮蔽]');
   // 帳號／密碼另起一行：整行只有英數符號（短英文、純數字、帳號名稱）的行一律遮蔽，不管長短
   t=t.split(/\r?\n/).map(line=>/^\s*[\x21-\x7e]+(?:\s+[\x21-\x7e]+)*\s*$/.test(line)&&!/^\s*\[[^\]]*\]\s*$/.test(line)?'[遮蔽]':line).join('\n')}

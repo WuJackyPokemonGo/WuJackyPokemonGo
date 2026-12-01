@@ -1,9 +1,11 @@
-// 客人名單：把後台訂單與匯入的歷史購買合併，依客人統計次數、金額、買過什麼。
+// 客人名單：把後台訂單、匯入的歷史購買、已接受的 Threads 歷史成交合併，依客人統計次數、金額、買過什麼。
+// 客人名單、單一客人頁、CRM 卡片都用這份統計（purchases），數字一致。
 // 歷史購買存在 customer_history_purchases，不進 orders，不影響營收報表與庫存。
 export const COUNTED_ORDER_STATES=['paid_awaiting_purchase','ordered_from_supplier','arrived_for_check','completed'];
 export const PLATFORMS=['官方LINE','Messenger','IG','Threads','LINE社群','8591'];
 export const IMPORT_HEADERS=['客人','日期','時間','品項','金額','管道','備註'];
 const HEADER_ALIASES={客人:'customer_alias',客戶:'customer_alias',名稱:'customer_alias',日期:'purchased_on',時間:'purchased_time',品項:'item_text',商品:'item_text',金額:'amount_twd',管道:'channel',備註:'note_private'};
+import {nameIndex} from './crm-insights.mjs';
 const checked=({data,error})=>{if(error)throw error;return data};
 
 export const normAlias=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -54,22 +56,35 @@ export function parseHistoryImport(text,{defaultYear=new Date().getFullYear()}={
 function orderAmount(o){return Math.max(0,Number(o.public_subtotal_twd??0)+Number(o.private_adjustments_twd??0)-Number(o.refund_amount_twd??0))}
 function orderItems(o){const items=(o.order_items??[]).map(i=>(i.product_name_snapshot||'商品')+(i.quantity>1?'×'+i.quantity:''));return items.join('、')||'（訂單未列品項）'}
 
-export function buildRoster({orders=[],history=[],profiles=[],today=taipeiDate(Date.now())}={}){
- const byKey=new Map(),customers=new Map();
+// 名稱歸戶（與 CRM、營運摘要同一規則）：主名稱優先；別名只有不跟別人重複時才算。名稱同時對到多位客人的
+// 訂單／歷史購買不算給任何人，放在 roster.pending（待確認）。對不到任何客人資料的名稱照舊自成一位客人。
+// Threads 歷史成交：只算「已接受」且扣掉退款後還有金額的；和同一位客人同一天、同金額的歷史購買視為同一筆，只算一次。
+export function buildRoster({orders=[],history=[],profiles=[],deals=[],today=taipeiDate(Date.now())}={}){
+ const customers=new Map(),pending=[];
  const ensure=(alias,profile=null)=>{const main=profile?.alias??alias;const key=normAlias(main);
   if(!customers.has(key))customers.set(key,{key,alias:main,otherAliases:[...(profile?.other_aliases??[])],profileId:profile?.id??null,contacts:[...(profile?.contacts??[])],doNotMarket:!!profile?.do_not_market,note:profile?.note_private??'',updatedAt:profile?.updated_at??null,namesSeen:new Set(),purchases:[]});
   return customers.get(key)};
- for(const p of profiles){ensure(p.alias,p);byKey.set(normAlias(p.alias),p);for(const a of p.other_aliases??[])if(!byKey.has(normAlias(a)))byKey.set(normAlias(a),p)}
- const find=alias=>{const p=byKey.get(normAlias(alias));return ensure(p?p.alias:String(alias).trim(),p)};
- for(const o of orders){if(!COUNTED_ORDER_STATES.includes(o.status)||!String(o.customer_alias??'').trim())continue;const c=find(o.customer_alias);c.namesSeen.add(o.customer_alias.trim());
-  const at=o.received_at||o.created_at;c.purchases.push({source:'order',id:o.id,ref:o.order_number??'',date:taipeiDate(at),time:new Date(at).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}),item:orderItems(o),amount:orderAmount(o),channel:o.channel??''});
+ const byId=new Map(profiles.map(p=>[p.id,p]));for(const p of profiles)ensure(p.alias,p);
+ const {byName,ambiguous}=nameIndex(profiles);const amb=new Set(ambiguous);
+ const owners=k=>profiles.filter(p=>normAlias(p.alias)===k||(p.other_aliases??[]).some(a=>normAlias(a)===k)).map(p=>p.alias);
+ const find=(alias,entry)=>{const k=normAlias(alias);if(amb.has(k)){pending.push({...entry,name:String(alias).trim(),candidates:owners(k)});return null}
+  const p=byId.get(byName.get(k));return ensure(p?p.alias:String(alias).trim(),p??null)};
+ for(const o of orders){if(!COUNTED_ORDER_STATES.includes(o.status)||!String(o.customer_alias??'').trim())continue;
+  const at=o.received_at||o.created_at;const entry={source:'order',id:o.id,ref:o.order_number??'',date:taipeiDate(at),time:new Date(at).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}),item:orderItems(o),amount:orderAmount(o),channel:o.channel??'',status:o.status};
+  const c=find(o.customer_alias,entry);if(!c)continue;c.namesSeen.add(o.customer_alias.trim());c.purchases.push(entry);
   if(!c.contacts.length&&o.customer_contact_private&&!c.contacts.some(x=>x.handle===o.customer_contact_private))c.orderContact=o.customer_contact_private}
- for(const h of history){const c=find(h.customer_alias);c.namesSeen.add(h.customer_alias.trim());c.purchases.push({source:'history',id:h.id,ref:h.import_batch??'',date:h.purchased_on,time:h.purchased_time??'',item:h.item_text,amount:Number(h.amount_twd??0),channel:h.channel??'',note:h.note_private??''})}
- return [...customers.values()].map(c=>{c.purchases.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));const last=c.purchases[0]?.date??'';
+ for(const h of history){const entry={source:'history',id:h.id,ref:h.import_batch??'',date:h.purchased_on,time:h.purchased_time??'',item:h.item_text,amount:Number(h.amount_twd??0),channel:h.channel??'',note:h.note_private??''};
+  const c=find(h.customer_alias,entry);if(!c)continue;c.namesSeen.add(h.customer_alias.trim());c.purchases.push(entry)}
+ for(const d of deals){const net=Math.max(0,Number(d.amount_twd??0)-Number(d.refund_twd??0));const p=byId.get(d.customer_id);
+  if(d.status!=='accepted'||d.amount_twd==null||net<=0||!p)continue;const c=ensure(p.alias,p);const date=taipeiDate(d.occurred_at);
+  const same=c.purchases.find(x=>x.source==='history'&&x.date===date&&x.amount===net);if(same){same.alsoThreads=d.id;continue}
+  c.purchases.push({source:'threads',id:d.id,ref:'',date,time:new Date(d.occurred_at).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}),item:(d.items??[]).map(i=>i.text).join(' + ')||'（品項未辨識）',amount:net,channel:'Threads',refund:Number(d.refund_twd??0)})}
+ const out=[...customers.values()].map(c=>{c.purchases.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));const last=c.purchases[0]?.date??'';
   const contacts=c.contacts.length?c.contacts:(c.orderContact?[{platform:'訂單填寫',handle:c.orderContact}]:[]);
   return {...c,contacts,contact:contacts.map(x=>x.platform+'：'+x.handle).join('・'),namesSeen:[...c.namesSeen].filter(n=>normAlias(n)!==c.key&&!c.otherAliases.some(a=>normAlias(a)===normAlias(n))),count:c.purchases.length,total:c.purchases.reduce((s,p)=>s+p.amount,0),lastDate:last,daysSince:last?daysBetween(last,today):null,
    items:[...new Set(c.purchases.map(p=>p.item))]}})
-  .sort((a,b)=>b.count-a.count||b.total-a.total||a.alias.localeCompare(b.alias,'zh-Hant'))}
+  .sort((a,b)=>b.count-a.count||b.total-a.total||a.alias.localeCompare(b.alias,'zh-Hant'));
+ out.pending=pending;return out}
 
 export function filterRoster(list,{search='',minCount=0,inactiveDays=0,marketableOnly=false,platform=''}={}){
  const q=normAlias(search);
@@ -125,6 +140,8 @@ export function createCustomersService(client){
   profiles:()=>all('customer_profiles','id,alias,other_aliases,contacts,do_not_market,note_private,updated_at','alias'),
   history:()=>all('customer_history_purchases','id,customer_alias,purchased_on,purchased_time,item_text,amount_twd,channel,note_private,import_batch','purchased_on'),
   async saveProfile(id,payload){if(id)return checked(await client.from('customer_profiles').update(payload).eq('id',id).select('id').single());return checked(await client.from('customer_profiles').insert(payload).select('id').single())},
+  // 已接受的 Threads 歷史成交（CRM 新表尚未建立時回傳空的，不擋客人名單）
+  async acceptedDeals(){try{return await all('crm_deals','id,customer_id,occurred_at,items,amount_twd,refund_twd,status','occurred_at').then(r=>r.filter(d=>d.status==='accepted'))}catch(e){if(/does not exist|relation|schema cache/i.test(e?.message??''))return [];throw e}},
   async importHistory(rows,batch){let inserted=0;for(let i=0;i<rows.length;i+=200){const chunk=rows.slice(i,i+200).map(r=>({...r,import_batch:batch}));const data=checked(await client.from('customer_history_purchases').upsert(chunk,{onConflict:'import_key',ignoreDuplicates:true}).select('id'));inserted+=data.length}return {inserted,skipped:rows.length-inserted}},
   // 客人資料備份：只補回缺少的資料，不覆寫現有內容。
   async backup(){const [profiles,history]=await Promise.all([all('customer_profiles','id,alias,other_aliases,contacts,contact_private,do_not_market,note_private,created_at,updated_at','alias'),all('customer_history_purchases','id,customer_alias,purchased_on,purchased_time,item_text,amount_twd,channel,note_private,import_key,import_batch,created_at','purchased_on')]);
