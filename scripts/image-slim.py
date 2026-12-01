@@ -42,7 +42,10 @@ class Api:
             raise RuntimeError(f'{method} {path.split("?")[0]} -> HTTP {e.code}') from None
 
     def rows(self):
-        return self.call('GET', '/rest/v1/product_images?select=id,product_id,storage_path,thumbnail_path,public_path&order=id')
+        rows = self.call('GET', '/rest/v1/product_images?select=id,product_id,storage_path,thumbnail_path,public_path&order=id&limit=5000')
+        # The API returns at most 1000 rows by default; a full page means the list may be cut short, so stop.
+        if len(rows) >= 1000: raise RuntimeError('商品圖片超過 1000 筆，清單可能不完整，已停止')
+        return rows
 
     def list(self, bucket):
         files, folders = [], ['']

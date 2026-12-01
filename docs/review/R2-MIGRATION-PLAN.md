@@ -46,6 +46,7 @@
 2. **Jacky**：R2 → Manage API tokens → 建權杖：權限 **Object Read & Write**，只套用到上面兩個 bucket。記下 Account ID、Access Key ID、Secret Access Key（只顯示一次，不要貼到聊天）。
 3. **Jacky**：Supabase **測試專案** → Edge Functions → Secrets 新增：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BACKUP_BUCKET`＝`wujacky-backups-staging`。
 4. **Claude**：部署 store-maintenance、backup-files 到測試專案，跑一次備份，核對 R2 檔案，在測試專案做一次還原。
+   - `backup-files` 只接受 Edge Function secret `CHECKOUT_ALLOWED_ORIGINS` 列出的網址呼叫（和自助下單共用）；後台網址要在裡面，後台的「從雲端備份還原」才讀得到 R2。
 5. **Jacky 同意後**：Claude 部署到正式；Jacky 在正式專案設同樣 4 個 secrets（bucket 填 `wujacky-backups`）。第一次完整備份要從 Supabase 下載全部圖片一次（約 313 MB，約佔本月一般流量 6%），每 15 分鐘 25 張，約 5～6 小時完成。
 6. 正式跑滿 7 天、每天核對都正常後，**Jacky 同意**才刪 Supabase 的 app-backups（Storage → app-backups → 全選刪除，約 260 MB）。Storage 56% → 約 30%。
 

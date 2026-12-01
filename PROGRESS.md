@@ -1,3 +1,9 @@
+## 巡查（2026-12-01 晚上，PR #54 草稿；沒有用 Execute SQL、沒有動正式）
+
+- PR #54 與 main 衝突（只在自動產生的檔案），已合併 main 並重新打包；PR 現在 clean，GitHub 自動檢查通過。
+- 驗收：自助下單 24/24、後台 8/8、Supabase 讀不到時商店 6/6；Supabase 全斷時商品圖 171/171 由 GitHub 載入；232 頁 0 壞連結；npm test 連跑 7 次全過。
+- 建議待決定：iPhone 縮圖改 WebP（要新增套件 @jsquash/webp，安全檢查擋下）、付款截圖壓小、51 個商品沒有照片。細節：docs/review/PATROL-2026-12-01.md。
+
 ## 商品圖輕量化、Storage 縮減、每日排程 4 行（2026-12-01，PR #54 草稿；正式只做唯讀查詢）
 
 - scripts/image-slim.py（plan/apply/verify/delete；先備份再刪、刪前再查有無商品使用、正式需 SLIM_ALLOW_PRODUCTION=yes）。商店圖片：GitHub 輕量版 → 讀不到改用 Supabase 輕量版 → 都沒有才顯示整理中。
