@@ -135,3 +135,15 @@ test('8591 fee on the page matches the server formula: 350 -> 372 (fee 22), boun
  assert.deepEqual(p8591DigitsWarning('12345'),['這個編號是 5 位數，一般 8591 會員編號是 6–7 位數，請確認是否正確','This number has 5 digits. 8591 member numbers usually have 6–7 digits. Please double-check it.']);
  assert.match(p8591DigitsWarning('12345678')[0],/8 位數/);assert.equal(p8591DigitsUnusual('1'),true);assert.equal(p8591DigitsUnusual('654321'),false);
 });
+
+test('after "ready" or "opened the 8591 listing" the admin reopens the order from fresh data, not the cached list',async()=>{
+ const {readFile}=await import('node:fs/promises');const ui=await readFile(new URL('../checkout-admin-ui.mjs',import.meta.url),'utf8'),ops=await readFile(new URL('../operations-ui.mjs',import.meta.url),'utf8');
+ assert.match(ops,/async openOrder\(id,\{fresh=false\}=\{\}\)\{if\(fresh\|\|!orders\.some/);
+ assert.equal((ui.match(/openOrder\(order\.id,\{fresh:true\}\)/g)||[]).length,2);
+ const admin=await readFile(new URL('../cloud-admin.mjs',import.meta.url),'utf8');assert.match(admin,/openOrder:\(id,options\)=>operationsUI\.openOrder\(id,options\)/,'the admin page passes the fresh option through');
+});
+
+test('admin page: a press while the previous action is still running gets a message instead of being silently ignored',async()=>{
+ const {readFile}=await import('node:fs/promises');const admin=await readFile(new URL('../cloud-admin.mjs',import.meta.url),'utf8');
+ assert.match(admin,/async function run\(fn\)\{if\(locked\)\{notify\('上一個動作還在處理中，請等畫面更新完成再按一次。',true\);return\}/);
+});

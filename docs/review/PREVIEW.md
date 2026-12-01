@@ -9,7 +9,7 @@
 | 項目 | 狀態 |
 |---|---|
 | 測試專案 `wujacky-staging`（`qhebuuydevjgpjhqeoxm`） | 額度已恢復，可以使用 |
-| 資料庫 | **已套用**：`staging-base.sql` → `self-checkout.sql`（分 3 段）→ `staging-extra.sql` → `self-checkout-cron.sql` → `staging-discord.sql`。28 個函式內容與 repo 逐一比對相同 |
+| 資料庫 | **已套用**：`staging-base.sql` → `self-checkout.sql`（分 3 段）→ `staging-extra.sql` → `self-checkout-cron.sql` → `staging-discord.sql` → `staging-admin-orders.sql`。28 個函式內容與 repo 逐一比對相同 |
 | Edge Functions | **已部署**：`self-checkout`、`members`、`store-maintenance`（`verify_jwt=false`，函式自己驗證呼叫者） |
 | 假資料 | 3 件測試商品（NT$80／120／350）、假銀行資料（000／0000012345）、8591 已開（6%、最低 6 元）、LINE Pay 預設 pkft4567／威；另有 3 筆測試訂單 |
 | 安全檢查 | Supabase 安全建議只剩「有開 RLS 但沒有規則」的提示（等於全部擋掉，是刻意的） |
@@ -55,7 +55,7 @@ update public.app_settings set value=jsonb_set(value,'{discord_notify}','true') 
 ## 2. 測試專案的限制（請先知道）
 
 - 測試專案只有自助下單需要的資料表，沒有正式站後台其他功能（進貨、財務、備份、分析）。預覽站的 `admin.html` 會出現這些區塊的錯誤，屬正常。
-- **後台「開啟訂單」詳情目前在測試專案打不開**：它走正式站既有的訂單系統（`admin_store_operation`），那部分不在 repo 裡（是在 Supabase 後台直接建立的）。自助下單的清單、設定、會員、搜尋可以用；看截圖、按「已開專屬賣場」、標記已付款要靠訂單詳情。要補的話需要從正式專案**唯讀**匯出結構再建到測試專案，請 Jacky 決定。
+- **後台「開啟訂單」詳情：已可用**（`staging-admin-orders.sql`，測試專用替身）。可做：看付款截圖（5 分鐘連結）、「已開專屬賣場」、變更狀態到「待付款」、「記錄一筆收款」、「已核對收款與成本，標記待人工交付」、「完成交付並扣庫存」、「取消」。其他按鈕（退款、更正費用、退回入庫、編輯品項、採購）在測試專案會顯示「Only the self-checkout order actions are available on the test project」，屬正常。
 
 ## 3. 店家設定（預覽站後台 → 分頁「費率與排程」→「自助下單設定」）
 

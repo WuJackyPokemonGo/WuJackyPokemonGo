@@ -96,7 +96,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    body.append(dl);
    if(s.p8591&&p8591DigitsUnusual(s.p8591.member))dl.before(el('p',`編號位數異常，請核對：No. ${s.p8591.member} 是 ${s.p8591.member.length} 位數，一般 8591 會員編號是 6–7 位數（客人已按「確認無誤，送出」）。`,'digits-warning'));
    const open8591=s.p8591&&!s.auto_cancelled&&['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
-   if(open8591&&!s.p8591.store_until){const b=el('button','已開專屬賣場');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場，金額 NT$ ${s.p8591.payable}？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id);notify('已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。');showLineMessage(opened.code,opened.p8591.store_until,opened.p8591)})};body.append(b)}
+   if(open8591&&!s.p8591.store_until){const b=el('button','已開專屬賣場');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場，金額 NT$ ${s.p8591.payable}？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id,{fresh:true});notify('已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。');showLineMessage(opened.code,opened.p8591.store_until,opened.p8591)})};body.append(b)}
    else if(open8591){const b=el('button','再次複製 LINE 訊息','alt');b.type='button';b.onclick=()=>showLineMessage(s.code,s.p8591.store_until,s.p8591);body.append(b)}
    if(r?.proofs?.length){const box=el('div',null,'proof-thumbs');body.append(el('h4','付款截圖（連結 5 分鐘內有效）'),box);
     for(const path of r.proofs){const {data:signed,error}=await client.storage.from('payment-proofs').createSignedUrl(path,300);if(version!==epoch)return;if(error||!signed?.signedUrl){box.append(el('p','截圖讀取失敗','muted'));continue}
@@ -104,7 +104,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    if(!['cancelled','completed','refunded','refund_pending','arrived_for_check'].includes(order.status)){
     const form=el('form');form.append(el('h4','核款後準備交付'));for(const i of order.order_items){const f=field(i.product_name_snapshot+'：實際每件成本',i.id,i.unit_cost_snapshot_twd,'number',{min:0,max:9999999999.99,step:0.01,required:true});form.append(f)}
     const ready=el('button','已核對收款與成本，標記待人工交付');ready.disabled=order.received_amount_twd!==order.public_subtotal_twd||order.refund_amount_twd!==0;form.append(ready);
-    form.onsubmit=e=>{e.preventDefault();run(async()=>{const costs=Object.fromEntries(new FormData(form));await rpc('admin_checkout','ready',{id:order.id,version:order.updated_at,costs});document.getElementById('orderDetailDialog').close();notify('已標記待人工交付；交貨後請按「完成交付並扣庫存」。');await openOrder(order.id)})};body.append(form);
+    form.onsubmit=e=>{e.preventDefault();run(async()=>{const costs=Object.fromEntries(new FormData(form));await rpc('admin_checkout','ready',{id:order.id,version:order.updated_at,costs});document.getElementById('orderDetailDialog').close();notify('已標記待人工交付；交貨後請按「完成交付並扣庫存」。');await openOrder(order.id,{fresh:true})})};body.append(form);
    }
   }
  };
