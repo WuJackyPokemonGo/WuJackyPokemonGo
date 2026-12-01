@@ -1,22 +1,23 @@
-# Supabase 每日額度 Discord 通知：設定步驟
+# Supabase 每日圖片流量 Discord 通知：設定步驟
 
-> 每天台北時間 09:00（GitHub 排程可能晚幾分鐘到半小時），把 Supabase 免費方案用量送到 Discord：
-> 資料庫磁碟用量（每個專案）、Edge Function 呼叫、流量估算各用了幾 %（**80% 以上標 ⚠️**），另列 API 請求次數；
-> 檢查正式（wu-jacky-pokemon-prod）、測試（wujacky-staging），已暫停的舊專案只顯示「已暫停」。
-> 程式：`scripts/supabase-usage-report.mjs`；排程：`.github/workflows/supabase-usage-report.yml`。
-> **只讀**：只用 Supabase 的 `config/disk/util`（Disk Config）、「記錄查詢」（Logs）和 `usage.api-counts`（Usage analytics），不會改任何資料或設定。
-> **金鑰、權杖、webhook 都由 Jacky 自己貼在網站設定裡，不要貼到聊天。**
+> 每天台北時間 09:00（GitHub 排程可能晚幾分鐘到半小時）送 **2 行**到 Discord，只盯 **Cached Egress（商品圖片流量）**（12/01 Jacky 決定，其他項目不放）：
+>
+> ```
+> ✅ 圖片流量正常（或 ⚠️ 圖片流量偏高）
+> 圖片流量（估）：本月約 X GB / 5 GB（Y%）
+> ```
+>
+> - 估算＝昨日公開圖片請求次數（記錄查詢）× 平均圖片大小 × 本月天數。平均大小預設 **389 KB**（目前實際圖片平均）；圖片大小明顯改變時，在 GitHub Variables 設 `USAGE_AVG_IMAGE_KB` 即可，不用改程式。
+> - Y ≥ 80% 才顯示 ⚠️。讀不到時兩行都寫「讀不到」，原因只在 GitHub 執行紀錄。
+> - 已暫停的舊專案（uhwhhdtwtzmuodvltijw）讀不到不算失敗。
+> - 程式：`scripts/supabase-usage-report.mjs`；排程：`.github/workflows/supabase-usage-report.yml`。**只讀**：只用 Supabase 的記錄查詢（Logs），不會改任何資料或設定。
+> - **金鑰、權杖、webhook 都由 Jacky 自己貼在網站設定裡，不要貼到聊天。**
 
 ## 先知道的限制
 
-- 目前權杖（12/01 重建，約 2027-03-01 到期）只有 **Logs：Read**、**Usage analytics：Read**、**Disk Config：Read**。
-  - Usage analytics 只提供 REST／Auth／Storage／Realtime 的**請求次數**（Supabase API 規格確認），沒有資料庫大小、儲存空間、流量。
-  - **資料庫**：用 `GET /v1/projects/{ref}/config/disk/util` 的 `fs_used_bytes`，是**磁碟已用空間，接近資料庫大小**（含索引與交易記錄，可能比 Usage 頁的 Database size 略大），每個專案對 500 MB 算 %。
-  - **儲存空間不顯示**：需要 Database：Read，不會申請。訊息最後一行固定是「儲存空間請每週看 Usage 頁」。
-  - 舊專案 WuJackyPokemonGo（uhwhhdtwtzmuodvltijw）已暫停：讀不到時只寫「舊專案：已暫停」，不算失敗。
-- Supabase **沒有公開的「用量頁」API**。Edge Function 呼叫數是昨日精確值再乘以當月天數；
-  **流量是估算**（記錄裡沒有每個回應的大小），所以訊息會寫「估算」，正式數字仍以 Supabase → Organization → Usage 為準。
-- 免費方案的 Supabase 記錄只保留約 1 天，所以每天只能看「昨天」，用昨天推估整個月。
+- Supabase **沒有公開的「用量頁」API**，所以這是估算；正式數字以 Supabase → Organization → Usage 的 Cached Egress 為準。資料庫、儲存空間、一般流量請每週看 Usage 頁。
+- 記錄只算經過 Supabase 的公開圖片請求；瀏覽器或 CDN 快取命中、GitHub Pages 上的縮圖不會算進去。
+- 免費方案的記錄只保留約 1 天，所以每天只看「昨天」，用昨天推估整個月。
 - GitHub 的排程只會在 **main 分支**上執行：PR #54 合併前不會自動跑。
 
 ## Jacky 要做的事
@@ -50,19 +51,6 @@
 ### 4. 合併後試跑一次（要等 PR #54 合併到 main，合併由 Jacky 決定）
 1. GitHub → **Actions** → 左邊 **Supabase usage report** → **Run workflow**。
 2. 看 Discord 有沒有收到訊息；沒收到就打開這次執行的紀錄，摘要會顯示同一份內容和原因（例如「尚未設定 DISCORD_USAGE_WEBHOOK」）。
-
-## 訊息範例（測試專案 12/01 實際記錄數字，未送出）
-
-只有 4 行（12/01 Jacky 決定）。超過 80% 的項目後面才加 ⚠️；讀不到的數字寫「讀不到」，詳細原因只在 GitHub 執行紀錄：
-
-```
-✅ 用量正常
-資料庫：正式 65%｜測試 61%
-流量：29%（本月估）
-Edge Function：1%（本月估）
-```
-
-有項目超過 80% 時第一行改成「⚠️ 有項目超過 80%：資料庫（正式）、流量」這類寫法。資料庫是磁碟已用空間（接近資料庫大小，含約 300 MB 系統占用）；已暫停的舊專案不列；儲存空間請每週看 Usage 頁。
 
 ## 需要決定
 

@@ -1,8 +1,9 @@
 name: Supabase usage report
-# 每天台北時間 09:00 回報 Supabase 免費方案用量到 Discord（資料庫磁碟用量、Edge Function 呼叫、流量估算、API 請求次數），超過 80% 標警告。
-# 只讀：Management API 的 config/disk/util（Disk Config）、記錄查詢（Logs）與 usage.api-counts（Usage analytics），不寫入 Supabase。GitHub 的排程可能延遲幾分鐘到半小時。
+# 每天台北時間 09:00 送 2 行到 Discord：只盯 Cached Egress（商品圖片流量）估算，80% 以上才 ⚠️。
+# 估算＝昨日公開圖片請求次數 × 平均圖片大小（預設 389 KB，可用變數 USAGE_AVG_IMAGE_KB 改）× 本月天數。
+# 只讀：只用 Management API 的記錄查詢（Logs），不寫入 Supabase。GitHub 的排程可能延遲幾分鐘到半小時。
 # 需要 Jacky 在 GitHub → Settings → Secrets and variables → Actions 設定：
-#   SUPABASE_USAGE_TOKEN（限定權限的個人存取權杖：Logs、Usage analytics、Disk Config 讀取）
+#   SUPABASE_USAGE_TOKEN（限定權限的個人存取權杖；這個報表只用 Logs 讀取）
 #   DISCORD_USAGE_WEBHOOK（Discord 頻道 webhook）
 # 沒設定 webhook 時只在執行摘要顯示，不會送出。步驟見 docs/review/USAGE-REPORT.md。
 on:
