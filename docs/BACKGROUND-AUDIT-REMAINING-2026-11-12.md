@@ -443,3 +443,23 @@ BG-0082：重新讀[亞利桑那紅雀隊官方2025/12/9公告](https://www.azca
 npm ci、420/420測試、npm run build及git diff --check通過。建置同步八筆分享頁，未改商品、價格、庫存或程式。發布資料預期blob為 `2d28b0d29f55310a2467c49e246b7efcfa26dee9`；以提交後的正式站逐位元驗收補記為準。
 
 第05項仍未整體結案：2025其餘會場／城市、2026各批仍需接續逐欄比對；華盛頓裝扮差異已定位，需可辨認裝扮的該場原始畫面才能新增夏日風情。Tales既有已列限制保留，第06～09項及使用者結案例外不重啟。本輪不發送整體結案通知。
+
+### 2026-12-01 發布及正式站驗收收據
+
+合併發布提交 [`8c5fafd25696f04025c013345b4aa39d2da78560`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/8c5fafd25696f04025c013345b4aa39d2da78560)。以 main 當時 HEAD 為 expected_sha 做非強制更新，九筆資料、八份分享頁及本審核紀錄同一提交發布，沒有分批覆蓋同時更新。GitHub [Check and deploy site](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/46548758568) 及 [Store checks](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/46548758709)均成功。
+
+正式站以下九檔逐位元組與已測試本機產物一致，全數HTTP 200；圖鑑入口亦HTTP 200。資料維持286筆，完整JSON可解析，非僅檢查網址存在。
+
+| 公開檔案 | Bytes | Git blob |
+| --- | --- | --- |
+| [bg/BG-0038.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0038.html) | 3183 | `38549d9026920e372333aab9c6643af29dc19cdc` |
+| [bg/BG-0040.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0040.html) | 3427 | `f343be5bec48265779134c5495ce36293dac3f15` |
+| [bg/BG-0042.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0042.html) | 3397 | `93f4eef0d43013e382cbb4d43a6d4968d3c6b7f5` |
+| [bg/BG-0045.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0045.html) | 3394 | `2b550add060b1caad8ad8f5a08105a6468eee6d6` |
+| [bg/BG-0047.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0047.html) | 3421 | `ee92052a0e3064fab5bf82011a9e593419527a42` |
+| [bg/BG-0049.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0049.html) | 3397 | `af24432ee409d8abc78d64f856c2e76148badf91` |
+| [bg/BG-0055.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0055.html) | 3406 | `ff7aca0139cd3bd8ab6e03e41a8b2fcc59a2394b` |
+| [bg/BG-0056.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0056.html) | 3404 | `5f3f02655f50e7b351084cde98048808ea89cf6b` |
+| [data/backgrounds.json](https://wujackypokemongo.github.io/WuJackyPokemonGo/data/backgrounds.json) | 1420017 | `2d28b0d29f55310a2467c49e246b7efcfa26dee9` |
+
+本批修正已發布並驗收；第05項整體仍未結案，沒有發送整體結案通知。
