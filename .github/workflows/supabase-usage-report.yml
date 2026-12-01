@@ -1,32 +1,65 @@
 name: Supabase usage report
-# 每天台北時間 09:00 送 2 行到 Discord：只盯 Cached Egress（商品圖片流量）估算，80% 以上才 ⚠️。
-# 估算＝昨日公開圖片請求次數 × 平均圖片大小（預設 389 KB，可用變數 USAGE_AVG_IMAGE_KB 改）× 本月天數。
-# 只讀：只用 Management API 的記錄查詢（Logs），不寫入 Supabase。GitHub 的排程可能延遲幾分鐘到半小時。
-# 需要 Jacky 在 GitHub → Settings → Secrets and variables → Actions 設定：
-#   SUPABASE_USAGE_TOKEN（限定權限的個人存取權杖；這個報表只用 Logs 讀取）
-#   DISCORD_USAGE_WEBHOOK（Discord 頻道 webhook）
-# 沒設定 webhook 時只在執行摘要顯示，不會送出。步驟見 docs/review/USAGE-REPORT.md。
+# 每天台北時間 09:00：先巡查新商品圖、補 GitHub Pages 上的輕量版（WebP，800px 以內，約 100 KB 以下），再送 4 行到 Discord：
+#   ✅ 用量正常（或 ⚠️ 偏高：哪項）／圖片流量（估）／Storage／今天補輕量版：N 張。80% 以上才 ⚠️。
+# 圖片流量估算＝昨日公開圖片請求次數 × 平均圖片大小（預設 389 KB，可用變數 USAGE_AVG_IMAGE_KB 改）× 本月天數。
+# Supabase 只讀：Management API 的記錄查詢（Logs）與唯讀 SQL（Storage 合計，需 Database：Read；沒有就顯示讀不到）。
+# 補輕量版只寫 GitHub（thumbnail-manifest.mjs 與 assets/products/opt），有變化才提交到 main 並啟動部署；不寫 Supabase。
+# 需要 Jacky 設定的 secrets：SUPABASE_USAGE_TOKEN、DISCORD_USAGE_WEBHOOK。步驟見 docs/review/USAGE-REPORT.md。
 on:
   schedule:
     - cron: '0 1 * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+  pages: write
+  actions: write
 concurrency:
-  group: supabase-usage-report
+  group: main-data-writer
   cancel-in-progress: false
 jobs:
   report:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pillow
+      # 1. 巡查新商品圖，補輕量版（已有的不重做）。
+      - run: node scripts/list-public-thumbnails.mjs > "$RUNNER_TEMP/thumbnail-paths.txt"
+      - name: Make light copies of new product images
+        id: light
+        run: python3 scripts/sync-thumbnails.py "$RUNNER_TEMP/thumbnail-paths.txt"
+      - name: Commit light copies when there are new ones
+        id: commit
+        run: |
+          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          npm run build
+          npm test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Daily light copies of new product images"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Deploy after checks
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main || echo "::warning::Could not start the deploy workflow."
+      # 2. 送 Discord（4 行）。
       - name: Report Supabase usage
+        if: always()
         env:
           SUPABASE_USAGE_TOKEN: ${{ secrets.SUPABASE_USAGE_TOKEN }}
           DISCORD_USAGE_WEBHOOK: ${{ secrets.DISCORD_USAGE_WEBHOOK }}
           USAGE_PROJECTS: ${{ vars.USAGE_PROJECTS }}
+          USAGE_AVG_IMAGE_KB: ${{ vars.USAGE_AVG_IMAGE_KB }}
+          USAGE_LIGHT_ADDED: ${{ steps.light.outputs.added }}
         run: node scripts/supabase-usage-report.mjs

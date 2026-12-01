@@ -5,7 +5,7 @@ import {tr,t,getLocale,localeTag,setLocale,productName,productDescription,bindSt
 import {catalogBackupNotice} from './catalog-backup-notice.mjs';
 import {applyContactLink,initContactLinks} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
-import {loadCatalogWithFallback,imageURL,tagsFor,RECENT_STOCK_TAG,searchMatch,inquiryText,stockLabel,sortByFirstPublication} from './storefront-service.mjs';
+import {loadCatalogWithFallback,imageURL,imageFallbackURL,tagsFor,RECENT_STOCK_TAG,searchMatch,inquiryText,stockLabel,sortByFirstPublication} from './storefront-service.mjs';
 import {initHomeRefresh} from './home-refresh.mjs';
 import './region-carousel.mjs';
 const $=id=>document.getElementById(id),money=v=>v==null?t('私訊詢價'):'NT$ '+v.toLocaleString('zh-TW');
@@ -16,7 +16,7 @@ function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.te
 function button(text,fn,cls='btn'){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
 function saveCart(){try{localStorage.setItem('wj_live_inquiry_cart_v1',JSON.stringify(cart))}catch{}}
 const previewCovers=new Map();
-function cover(p,image=p.images[0]){const url=image&&imageURL(image.path);if(!url){const preview=previewCovers.get(p.id);if(preview){const box=el('div',null,'cover bg-preview'),img=document.createElement('img');img.src=preview.image;img.alt=(getLocale()==='zh'?preview.name_zh:preview.name_en)+' '+t('背景示意圖');img.loading='lazy';img.onerror=()=>{previewCovers.delete(p.id);box.replaceWith(cover(p,null))};box.append(img,el('span',t('背景示意圖'),'preview-badge'));return box}const box=el('div',null,'cover noimage');box.append(el('span','◓'),el('small',t('商品圖片整理中')));return box}const img=document.createElement('img');img.src=url;img.alt=getLocale()!=='zh'?productName(p):(image.alt||productName(p));img.className='cover';img.loading='lazy';img.onerror=()=>{img.replaceWith(cover({...p,images:[]},null))};return img}
+function cover(p,image=p.images[0]){const url=image&&imageURL(image.path);if(!url){const preview=previewCovers.get(p.id);if(preview){const box=el('div',null,'cover bg-preview'),img=document.createElement('img');img.src=preview.image;img.alt=(getLocale()==='zh'?preview.name_zh:preview.name_en)+' '+t('背景示意圖');img.loading='lazy';img.onerror=()=>{previewCovers.delete(p.id);box.replaceWith(cover(p,null))};box.append(img,el('span',t('背景示意圖'),'preview-badge'));return box}const box=el('div',null,'cover noimage');box.append(el('span','◓'),el('small',t('商品圖片整理中')));return box}const img=document.createElement('img');img.src=url;img.alt=getLocale()!=='zh'?productName(p):(image.alt||productName(p));img.className='cover';img.loading='lazy';img.onerror=()=>{const next=imageFallbackURL(image.path);if(next&&!img.dataset.fallback){img.dataset.fallback='1';img.src=next;return}img.replaceWith(cover({...p,images:[]},null))};return img}
 function status(p){return el('span',t(statusLabels[p.status]||'供貨待確認'),'status '+(p.status==='sold_out'?'sold':['inquiry_only','coming_soon','low_stock'].includes(p.status)?'inquiry':''))}
 function stock(p){const label=stockLabel(p,getLocale());return el('span',label.text,'stock-badge stock-'+label.tone)}
 function orderedFilterTags(){const counts=new Map();for(const p of products)for(const tag of new Set(tagsFor(p)))counts.set(tag,(counts.get(tag)??0)+1);const rest=[...counts.keys()].filter(t=>t!==RECENT_STOCK_TAG).sort((a,b)=>counts.get(b)-counts.get(a));return [RECENT_STOCK_TAG,...rest]}

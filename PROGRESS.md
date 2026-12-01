@@ -1,3 +1,11 @@
+## 商品圖輕量化、Storage 縮減、每日排程 4 行（2026-12-01，PR #54 草稿；正式只做唯讀查詢）
+
+- scripts/image-slim.py（plan/apply/verify/delete；先備份再刪、刪前再查有無商品使用、正式需 SLIM_ALLOW_PRODUCTION=yes）。商店圖片：GitHub 輕量版 → 讀不到改用 Supabase 輕量版 → 都沒有才顯示整理中。
+- 測試專案實跑：建立圖片 bucket 與權限（supabase/review/staging-images.sql，多一條僅測試專案的刪除權限），放 30 張仿正式測試圖＋3 個未使用檔案；產生 24 張輕量版（平均 35 KB、最大 84 KB），換掉 6 張已有輕量版的原圖，刪 81 個檔案；24.7 MB → 2.0 MB；verify 與 Chromium 顯示 31/31 正常。臨時管理員已刪。
+- 正式只讀估算：需要輕量版 138 張（123.2 MB 縮圖），原圖 173 張 186.1 MB，未使用 0。只換縮圖約 57%→46%；連原圖約 57%→27%。細節與待決定事項：docs/review/IMAGE-SLIM.md。
+- 每日排程：先跑 sync-thumbnails（800px、100 KB）補 GitHub 輕量版並提交，再送 4 行 Discord（狀態、圖片流量估、Storage、今天補輕量版）。Storage 需 Database：Read，目前權杖沒有，會顯示讀不到。無 push 觸發。
+- 測試：npm test 513/513、python 單元測試 4/4、發布前檢查通過。
+
 ## R2 第 1 階段程式：每日備份改寫到 Cloudflare R2（2026-12-01，PR #54，未部署；正式資料未動）
 
 - 新增 supabase/functions/_shared/r2-store.mjs（SigV4，AWS 文件範例兩組簽名一致）、backup-files Edge Function（管理員讀 R2 備份）；store-maintenance 依 R2 secrets 決定寫 R2 或 Supabase，中途切換會補齊、完成前逐檔確認；後台還原先找 Supabase 再找 R2。舊 app-backups 不動，刪除要 Jacky 同意。

@@ -1,16 +1,19 @@
-# Supabase 每日圖片流量 Discord 通知：設定步驟
+# Supabase 每日額度 Discord 通知：設定步驟
 
-> 每天台北時間 09:00（GitHub 排程可能晚幾分鐘到半小時）送 **2 行**到 Discord，只盯 **Cached Egress（商品圖片流量）**（12/01 Jacky 決定，其他項目不放）：
+> 每天台北時間 09:00（GitHub 排程可能晚幾分鐘到半小時）：**先巡查新商品圖、補輕量版**（GitHub Pages 上的 WebP，800px 以內、約 100 KB 以下），**再送 4 行**到 Discord：
 >
 > ```
-> ✅ 圖片流量正常（或 ⚠️ 圖片流量偏高）
+> ✅ 用量正常（或 ⚠️ 偏高：圖片流量、Storage）
 > 圖片流量（估）：本月約 X GB / 5 GB（Y%）
+> Storage：X GB / 1 GB（Y%）
+> 今天補輕量版：N 張
 > ```
 >
-> - 估算＝昨日公開圖片請求次數（記錄查詢）× 平均圖片大小 × 本月天數。平均大小預設 **389 KB**（目前實際圖片平均）；圖片大小明顯改變時，在 GitHub Variables 設 `USAGE_AVG_IMAGE_KB` 即可，不用改程式。
-> - Y ≥ 80% 才顯示 ⚠️。讀不到時兩行都寫「讀不到」，原因只在 GitHub 執行紀錄。
-> - 已暫停的舊專案（uhwhhdtwtzmuodvltijw）讀不到不算失敗。
-> - 程式：`scripts/supabase-usage-report.mjs`；排程：`.github/workflows/supabase-usage-report.yml`。**只讀**：只用 Supabase 的記錄查詢（Logs），不會改任何資料或設定。
+> - 圖片流量估算＝昨日公開圖片請求次數 × 平均圖片大小（預設 389 KB，可在 GitHub Variables 設 `USAGE_AVG_IMAGE_KB`）× 本月天數。
+> - Storage＝正式＋測試專案的檔案合計，需要權杖有 **Database：Read**（唯讀 SQL）；沒有就顯示「Storage：讀不到（缺 Database：Read）」。
+> - 80% 以上才在該項後面加 ⚠️。其他項目不放。讀不到的原因只寫在 GitHub 執行紀錄。
+> - 補輕量版只寫 GitHub（有新圖才提交並部署），不寫 Supabase。
+> - 程式：`scripts/supabase-usage-report.mjs`、`scripts/sync-thumbnails.py`；排程：`.github/workflows/supabase-usage-report.yml`。
 > - **金鑰、權杖、webhook 都由 Jacky 自己貼在網站設定裡，不要貼到聊天。**
 
 ## 先知道的限制
