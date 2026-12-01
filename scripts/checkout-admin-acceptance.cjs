@@ -87,9 +87,10 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     assert.equal(await page.inputValue('fieldset[data-method=linepay] [name=linepay_name]'), '威', 'default collector name');
     assert.equal((await api('config', {}, null)).linepay.linepay_id, 'pkft4567');
     await page.fill('fieldset[data-method=linepay] [name=linepay_id]', 'fake.collector'); await page.fill('fieldset[data-method=linepay] [name=linepay_name]', '測試代收人');
+    assert.equal(await page.inputValue('fieldset[data-method=p8591] [name=fee_percent]'), '6', 'default 8591 fee 6%');
     await page.check('fieldset[data-method=p8591] [name=enabled]');
     await page.check('[name=discord_notify]'); await page.click('text=儲存已核對設定'); await page.waitForFunction(() => /已儲存|錯誤/.test(document.getElementById('note').textContent)); assert.match(await page.innerText('#note'), /已儲存/);
-    const saved = (await admin('admin_checkout', 'settings')).config; assert.deepEqual(saved.payment_methods.linepay, {linepay_id: 'fake.collector', linepay_name: '測試代收人'}); assert.equal(saved.payment_methods.p8591.enabled, true); assert.equal(saved.discord_notify, true);
+    const saved = (await admin('admin_checkout', 'settings')).config; assert.deepEqual(saved.payment_methods.linepay, {linepay_id: 'fake.collector', linepay_name: '測試代收人'}); assert.equal(saved.payment_methods.p8591.enabled, true); assert.equal(saved.payment_methods.p8591.fee_percent, 6); assert.equal(saved.discord_notify, true);
     assert.deepEqual((await api('config', {}, null)).linepay, {linepay_id: 'fake.collector', linepay_name: '測試代收人'}, 'buyers see the new collector');
     await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, 'A1-settings-375.png'), fullPage: true});
   });
@@ -139,13 +140,26 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     const row = await page.innerText('.checkout-panel .checkout-row'); assert.match(row, /8591 No\. 7654321/); assert.match(row, /待開賣場（請於 \d{2}\/\d{2} \d{2}:\d{2} 前開立）/);
     await page.click('.checkout-panel .checkout-row button'); await page.waitForSelector('#orderDetailDialog[open] .checkout-detail');
     const t = await page.innerText('#orderDetailDialog'); assert.match(t, /8591 會員編號\s*No\. 7654321/); assert.match(t, /8591 賣場\s*待開賣場/);
-    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, `A7-8591-detail-${width}.png`), fullPage: true}); }
+    assert.match(t, /商品小計\s*NT\$ 80\s*8591 手續費（6%，買家負擔）\s*NT\$ 5\s*8591 應付金額\s*NT\$ 85/, 'three amount lines'); assert.doesNotMatch(t, /編號位數異常/, '7 digits are normal');
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow();
+      const narrow = await page.$$eval('#orderDetailDialog .checkout-detail dd', ds => ds.filter(d => d.getBoundingClientRect().width < 110).map(d => d.textContent.slice(0, 12))); assert.deepEqual(narrow, [], width + 'px: values squeezed');
+      if (shots) await page.screenshot({path: path.join(shots, `A7-8591-detail-${width}.png`)}); }
     await page.click('#orderDetailDialog button:has-text("已開專屬賣場")'); await page.waitForSelector('dialog.line-message[open]');
     const until = (await api('lookup', {id: o8.id}, 'd'.repeat(64))).p8591.store_until; assert.ok(Math.abs(new Date(until) - Date.now() - 24 * 3600e3) < 60e3, '24-hour hold');
-    const msg = await page.innerText('dialog.line-message'); assert.match(msg, new RegExp(`您好，您的訂單 ${o8.code} 已在 8591 開立專屬賣場，請於 \\d{2}/\\d{2} \\d{2}:\\d{2} 前完成購買，謝謝！`)); assert.match(msg, new RegExp(`Hello, your order ${o8.code} now has a private listing on 8591`));
+    assert.match(await page.innerText('dialog.line-message .line-amount'), /^8591 開立金額：NT\$ 85（商品小計 NT\$ 80＋8591 手續費 NT\$ 5）$/);
+    const msg = await page.innerText('dialog.line-message'); assert.match(msg, new RegExp(`您好，您的訂單 ${o8.code} 已在 8591 開立專屬賣場，應付金額 NT\\$ 85（商品小計 NT\\$ 80＋8591 手續費 NT\\$ 5），請於 \\d{2}/\\d{2} \\d{2}:\\d{2} 前完成購買，謝謝！`)); assert.match(msg, new RegExp(`Hello, your order ${o8.code} now has a private listing on 8591`));
     await page.click('dialog.line-message button:has-text("複製中文訊息")'); assert.match(await page.evaluate(() => navigator.clipboard.readText()), new RegExp('^您好，您的訂單 ' + o8.code));
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); if (shots) await page.screenshot({path: path.join(shots, `A7-8591-line-message-${width}.png`)}); }
     await page.click('dialog.line-message >> text=關閉'); assert.match(await page.innerText('#orderDetailDialog'), /8591 賣場\s*已開/);
+    await page.click('#orderDetailDialog >> text=關閉'); await page.setViewportSize({width: 375, height: 900});
+  });
+  await step('A8 8591 編號位數異常（5 位數）：清單與詳情都標示「編號位數異常，請核對」', async () => {
+    const odd = await api('create', {...order('位數客人'), payment_method: 'p8591', p8591_member: '12345'}, 'e'.repeat(64));
+    await page.fill('.checkout-panel input[type=search]', odd.code); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300);
+    assert.match(await page.innerText('.checkout-panel .checkout-row'), /8591 No\. 12345（位數異常）/);
+    await page.click('.checkout-panel .checkout-row button'); await page.waitForSelector('#orderDetailDialog[open] .checkout-detail');
+    assert.match(await page.innerText('#orderDetailDialog .digits-warning'), /^編號位數異常，請核對：No\. 12345 是 5 位數/);
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, `A8-8591-digits-${width}.png`)}); }
     await page.click('#orderDetailDialog >> text=關閉'); await page.setViewportSize({width: 375, height: 900});
   });
   await step('A6 桌機 1280px：無橫向捲動', async () => { await page.setViewportSize({width: 1280, height: 900}); await page.waitForTimeout(150); await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, 'A6-admin-1280.png'), fullPage: true}); });

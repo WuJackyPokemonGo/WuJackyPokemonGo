@@ -21,7 +21,7 @@ const P = {
   reprice: '10000000-0000-4000-8000-000000000005',  // NT$200 then changed to 250
   cancel: '10000000-0000-4000-8000-000000000006',   // NT$100, stock 5
   expire: '10000000-0000-4000-8000-000000000007',   // NT$150, stock 1
-  methods: '10000000-0000-4000-8000-000000000008',  // NT$120, stock 20 (one order per payment method)
+  methods: '10000000-0000-4000-8000-000000000008',  // NT$120, stock 50 (one order per payment method)
 };
 const results = [];
 const step = async (name, fn) => {
@@ -51,7 +51,7 @@ const step = async (name, fn) => {
   await add(P.reprice, 'TEST-5', '測試商品 會改價', 200, 2);
   await add(P.cancel, 'TEST-6', '測試商品 取消用', 100, 5);
   await add(P.expire, 'TEST-7', '測試商品 逾期用', 150, 1);
-  await add(P.methods, 'TEST-8', '測試商品 付款方式', 120, 20);
+  await add(P.methods, 'TEST-8', '測試商品 付款方式', 120, 50);
 
   // Owner settings: fake payment details for all four Taiwan methods, CAPTCHA placeholder. Never real data.
   await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`);
@@ -60,7 +60,7 @@ const step = async (name, fn) => {
   const fakeBank = {bank_name: '測試銀行（假資料）', bank_code: '000', bank_account: '0000012345', account_name: '測試戶名（假資料）'};
   const cfg = await setConfig({enabled: true, allow_guest_checkout: true, turnstile_site_key: 'local_test_site_key', payment_methods: {
     bank: fakeBank, cardless: {...fakeBank, bank_account: '0000067890'},
-    p8591: {enabled: true},
+    p8591: {enabled: true, fee_percent: 6},
     linepay: {linepay_id: 'fake.collector', linepay_name: '測試代收人'}}});
 
   // Stand-in for Supabase Auth: users live in the local auth.users table (the signup trigger creates
@@ -83,7 +83,7 @@ const step = async (name, fn) => {
     try {
       if (name === 'member_password_mark') return {data: (await q('select private.member_password_mark($1,$2,$3) data', [args.p_action, args.p_actor, args.p_user]))[0].data, error: null};
       return {data: (await q('select private.self_checkout($1,$2::jsonb,$3) data', [args.p_action, JSON.stringify(args.p_payload), args.p_secret]))[0].data, error: null};
-    } catch (e) { return {data: null, error: {code: e.code, message: e.message}}; }
+    } catch (e) { if (process.env.DEBUG_RPC) console.log('  rpc error', args.p_action, e.code, e.message); return {data: null, error: {code: e.code, message: e.message}}; }
   }};
   const server = http.createServer();
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -172,7 +172,8 @@ const step = async (name, fn) => {
     return email;
   };
   const submit = async page => {
-    await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000});
+    try { await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000}); }
+    catch { throw new Error('order button stays disabled; page says: ' + await page.evaluate(() => [document.querySelector('#message')?.textContent, document.querySelector('#cartWarning')?.textContent, document.querySelector('#items')?.innerText].join(' / '))); }
     await page.click('#submit');
     await page.waitForSelector('#emailConfirm[open]');
     await page.click('#emailOk');
@@ -328,14 +329,24 @@ const step = async (name, fn) => {
     assert.equal(await page.isVisible('#p8591Field'), true); assert.match(await page.innerText('#p8591Field'), /8591 會員編號（必填）\s*No\./);
     await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000}); await page.click('#submit'); await page.waitForTimeout(300);
     assert.match(await page.innerText('#message'), /8591 會員編號只能填數字/); assert.equal(await page.isVisible('#emailConfirm'), false, 'not sent');
-    await page.fill('input[name=p8591_member]', '1234567'); await page.evaluate(() => { document.getElementById('message').textContent = ''; });
+    assert.match(await page.innerText('#p8591Amounts'), /商品小計：NT\$ 120\s+8591 手續費（6%，由買家負擔）：NT\$ 8\s+8591 應付金額：NT\$ 128/, 'amounts shown before ordering');
+    // 5 digits: allowed only after the buyer confirms; "go back" keeps the form.
+    await page.fill('input[name=p8591_member]', '12345'); await page.evaluate(() => { document.getElementById('message').textContent = ''; }); await page.click('#submit');
+    await page.waitForSelector('#digitsConfirm[open]'); assert.equal(await page.innerText('#digitsText'), '這個編號是 5 位數，一般 8591 會員編號是 6–7 位數，請確認是否正確');
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); if (shots) await page.screenshot({path: path.join(shots, `24-8591-digits-${width}.png`)}); }
+    await page.click('#digitsBack'); assert.equal(await page.isVisible('#emailConfirm'), false, 'not sent after going back');
+    await page.click('#submit'); await page.waitForSelector('#digitsConfirm[open]'); await page.click('#digitsOk'); await page.waitForSelector('#emailConfirm[open]', {timeout: 5000}); await page.click('#emailBack');
+    await page.fill('input[name=p8591_member]', '1234567'); await page.click('#submit'); await page.waitForSelector('#emailConfirm[open]', {timeout: 5000}); assert.equal(await page.isVisible('#digitsConfirm'), false, '6-7 digits go straight on'); await page.click('#emailBack');
+    await page.evaluate(() => { document.getElementById('message').textContent = ''; });
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(page);
       const tight = await page.$$eval('button, label.method, #p8591Field input', es => es.filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height < 44)).map(b => (b.id || b.name || b.textContent).trim().slice(0, 20)));
       assert.deepEqual(tight, [], width + 'px: squeezed');
-      if (shots) { await page.locator('#p8591Field').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `20-8591-field-${width}.png`)}); } }
+      if (shots) { await page.locator('#p8591Amounts').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `20-8591-field-${width}.png`)}); } }
     await submit(page);
     const placed = '已收到訂單！Wu Jacky 會在 12 小時內於 8591 開立您的專屬賣場，開立後保留 24 小時，請於期限內在 8591 完成購買。';
-    assert.equal(await page.innerText('#message'), placed); assert.match(await page.innerText('#payInfo'), new RegExp(placed));
+    assert.equal(await page.innerText('#message'), placed + ' 8591 應付金額：NT$ 128（商品小計 NT$ 120＋8591 手續費 NT$ 8）'); assert.match(await page.innerText('#payInfo'), new RegExp(placed));
+    assert.match(await page.innerText('#payInfo'), /商品小計：NT\$ 120\s+8591 手續費（6%，由買家負擔）：NT\$ 8\s+8591 應付金額：NT\$ 128/, 'three amount lines');
+    assert.match(await page.innerText('#orderSummary'), /8591 應付金額：NT\$ 128/);
     assert.doesNotMatch(await page.innerText('#payInfo'), /0000012345|銀行|帳號/, 'no bank details'); assert.equal(await page.isVisible('#paymentForm'), false, 'no payment report form');
     const summary = await page.innerText('#orderSummary'); assert.match(summary, /待開賣場/); assert.match(summary, /8591 會員編號：No\. 1234567/); assert.doesNotMatch(summary, /保留期限/);
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(page); if (shots) { await page.locator('#result').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `21-8591-placed-${width}.png`)}); } }
@@ -468,7 +479,7 @@ const step = async (name, fn) => {
     await shot(page, '13-signup');
     await page.click('#signUpButton');
     await page.waitForURL(/checkout\.html/, {timeout: 15000});
-    await page.waitForFunction(() => document.querySelector('input[name=line_name]').value === '會員甲', null, {timeout: 10000});
+    try { await page.waitForFunction(() => document.querySelector('input[name=line_name]').value === '會員甲', null, {timeout: 10000}); } catch { throw new Error('profile not filled: ' + await page.evaluate(() => [location.href, document.querySelector('#message')?.textContent, document.querySelector('input[name=line_name]')?.value, document.querySelector('#memberBar')?.hidden].join(' / '))); }
     assert.equal(await page.inputValue('input[name=email]'), memberEmailA);
     assert.equal(await page.isVisible('#memberBar'), true);
     assert.equal(await page.evaluate(() => JSON.stringify(Object.values(localStorage)).includes('member-a-password')), false, 'password not kept in the browser');
@@ -479,8 +490,14 @@ const step = async (name, fn) => {
     await page.goto(origin + '/account.html?lang=zh');
     await page.waitForSelector('#orders .order-row');
     assert.match(await page.innerText('#orders'), new RegExp(orderA));
+    // An 8591 order by the same member: "my orders" shows subtotal, 8591 fee and amount to pay.
+    const tokenA = [...fakeAuth.tokens].filter(([, id]) => id === fakeAuth.passwords.get(memberEmailA).id).pop()[0];
+    const r8 = await callFn({action: 'create', captcha: 't', secret: 'f'.repeat(64), payload: apiOrder({payment_method: 'p8591', p8591_member: '7654321', items: [{id: P.methods, qty: 1, expected_price: 120}]})}, '192.0.2.150', 'Bearer ' + tokenA);
+    assert.equal(r8.status, 200, JSON.stringify(r8.body));
+    await page.reload(); await page.waitForSelector('#orders .order-row');
+    assert.match(await page.innerText('#orders'), /商品小計：NT\$ 120｜8591 手續費（6%，由買家負擔）：NT\$ 8｜8591 應付金額：NT\$ 128/);
     await noOverflow(page); await shot(page, '14-my-orders');
-    await page.click('#orders .order-row'); await page.waitForURL(/checkout\.html\?order=/);
+    await page.click(`#orders .order-row:has-text("${orderA}")`); await page.waitForURL(/checkout\.html\?order=/);
     await page.waitForFunction(code => document.querySelector('#orderSummary')?.innerText.includes(code), orderA, {timeout: 10000});
     await page.fill('input[name=amount]', '240'); await page.fill('input[name=last_five]', '22222'); await attachProof(page); await page.click('#paidNow'); await page.click('#report');
     await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});

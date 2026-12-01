@@ -1,5 +1,5 @@
 import {createMemberService,MEMBER_ERRORS} from './member-service.mjs';
-import {createCheckoutService,CHECKOUT_ERRORS,TAIWAN_METHODS,p8591Status} from './checkout-service.mjs';
+import {createCheckoutService,CHECKOUT_ERRORS,TAIWAN_METHODS,p8591Status,p8591AmountLines} from './checkout-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 const $=id=>document.getElementById(id);
@@ -25,7 +25,7 @@ function render(){
  $('goCheckout').hidden=!(Array.isArray(cart)&&cart.length);
  const box=$('orders');box.replaceChildren();
  if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
- for(const o of orders){const a=n('a',null,'order-row');a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o.payment_method)));box.append(a)}
+ for(const o of orders){const a=n('a',null,'order-row');a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o.payment_method)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)}
 }
 async function refresh(){if(!members.session){profile=null;orders=[];return render()}
  try{profile=await members.profile();if(!profile){tell('找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.')}else if(!profile.must_change_password)orders=await checkout.myOrders()}catch(e){tellError(e)}render()}

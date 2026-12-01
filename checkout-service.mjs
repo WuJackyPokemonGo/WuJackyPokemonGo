@@ -55,9 +55,22 @@ export function p8591Status(o){
  if(o.p8591.store_until){const t=taipeiShort(o.p8591.store_until);return [`已開專屬賣場（保留至 ${t}）`,`8591 listing opened (held until ${t})`]}
  return ['待開賣場（12 小時內於 8591 開立）','Waiting for your 8591 listing (opened within 12 hours)'];
 }
+// 8591 listing price: the buyer pays 8591's fee. P = round(S / (1 - r)), then P + 1 while the seller
+// would get less than S after 8591 keeps round(P * r). Integer basis points, same as the server.
+export function p8591Amounts(subtotal,feePercent=6){const bp=Math.round(Number(feePercent)*100),d=10000-bp;if(!Number.isSafeInteger(subtotal)||subtotal<1||bp<0||bp>=3000)return null;
+ let p=Math.floor((subtotal*20000+d)/(2*d));while(p-Math.floor((p*bp+5000)/10000)<subtotal)p++;return {fee_percent:Number(feePercent),subtotal,fee:p-subtotal,payable:p}}
+const nt=v=>'NT$ '+Number(v).toLocaleString('en-US');
+// Three lines: product subtotal, 8591 fee, amount to pay on 8591.
+export function p8591AmountLines(a){if(!a||a.payable==null)return [[],[]];const pct=`${Number(a.fee_percent)}%`;
+ return [[`商品小計：${nt(a.subtotal)}`,`8591 手續費（${pct}，由買家負擔）：${nt(a.fee)}`,`8591 應付金額：${nt(a.payable)}`],[`Product subtotal: ${nt(a.subtotal)}`,`8591 fee (${pct}, paid by the buyer): ${nt(a.fee)}`,`Amount to pay on 8591: ${nt(a.payable)}`]]}
+export function p8591PayableSentence(a){return [`8591 應付金額：${nt(a.payable)}（商品小計 ${nt(a.subtotal)}＋8591 手續費 ${nt(a.fee)}）`,`Amount to pay on 8591: ${nt(a.payable)} (product subtotal ${nt(a.subtotal)} + 8591 fee ${nt(a.fee)})`]}
+// Active 8591 member numbers have 6-7 digits; anything else is allowed after the buyer confirms.
+export function p8591DigitsWarning(member){const n=String(member??'').length;if(n>=6&&n<=7)return null;
+ return [`這個編號是 ${n} 位數，一般 8591 會員編號是 6–7 位數，請確認是否正確`,`This number has ${n} digits. 8591 member numbers usually have 6–7 digits. Please double-check it.`]}
+export const p8591DigitsUnusual=member=>!!member&&p8591DigitsWarning(member)!==null;
 // LINE message the owner copies and sends after opening the 8591 listing.
-export function p8591LineMessage(code,until){const t=taipeiShort(until);
- return [`您好，您的訂單 ${code} 已在 8591 開立專屬賣場，請於 ${t} 前完成購買，謝謝！`,`Hello, your order ${code} now has a private listing on 8591. Please complete your purchase before ${t} (Taiwan time). Thank you!`]}
+export function p8591LineMessage(code,until,a){const t=taipeiShort(until);
+ return [`您好，您的訂單 ${code} 已在 8591 開立專屬賣場，應付金額 ${nt(a.payable)}（商品小計 ${nt(a.subtotal)}＋8591 手續費 ${nt(a.fee)}），請於 ${t} 前完成購買，謝謝！`,`Hello, your order ${code} now has a private listing on 8591. Amount to pay: ${nt(a.payable)} (product subtotal ${nt(a.subtotal)} + 8591 fee ${nt(a.fee)}). Please complete your purchase before ${t} (Taiwan time). Thank you!`]}
 export class CheckoutError extends Error{constructor(code,status){super((CHECKOUT_ERRORS[code]||CHECKOUT_ERRORS.unknown)[0]);this.code=code;this.status=status}}
 export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function newLookupSecret(random=crypto){return [...random.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')}
