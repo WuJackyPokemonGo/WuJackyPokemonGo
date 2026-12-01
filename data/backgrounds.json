@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-11-28",
+  "as_of": "2026-12-01",
   "complete": false,
   "sources": [
     "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -30750,6 +30750,99 @@
       ],
       "artwork_note_zh": "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對；活動尚未開始，並非玩家實際入手證據，保留即將推出。",
       "artwork_note_en": "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event has not started; this is not evidence of an actual player acquisition and remains upcoming."
+    },
+    {
+      "background_id": "BG-0289",
+      "name_zh": "印尼皮卡丘之旅 2026－雅加達",
+      "name_en": "Pikachu’s Indonesia Journey 2026 — Jakarta",
+      "source": "https://pokemongo.com/news/pikachus-indonesia-journey-2026",
+      "official_sources": [
+        "https://pokemongo.com/news/pikachus-indonesia-journey-2026"
+      ],
+      "catalog_sources": [],
+      "related_product_ids": [],
+      "year": "2026",
+      "year_verified": true,
+      "checked_on": "2026-12-01",
+      "evidence_reviewed_on": "2026-12-01",
+      "type": "location",
+      "series": "Other",
+      "series_zh": "其他活動",
+      "region_zh": "印尼・雅加達",
+      "region_en": "Jakarta, Indonesia",
+      "release_state": "upcoming",
+      "verification": "official-event-confirmed",
+      "verification_scope": "acquisition-confirmed-artwork-unconfirmed",
+      "image_source": null,
+      "artwork_status": "pending",
+      "start_date": "2026-12-10",
+      "end_date": "2026-12-20",
+      "dates_source": "December 10–20, 2026, daily 10:00–20:00 local time in Jakarta (WIB, UTC+07:00)",
+      "date_note_zh": "雅加達WIB（UTC+07:00）12/10–20每日10:00–20:00；台灣每日11:00–21:00（UTC+08:00）。全國限時調查至2027/1/3 23:59及實體展期不延長背景團戰時窗。",
+      "date_note_en": "Dec 10–20, daily 10:00–20:00 Jakarta WIB (UTC+07:00), equivalent to 11:00–21:00 Taiwan time (UTC+08:00). The nationwide Timed Research deadline of Jan 3, 2027 at 23:59 and exhibition dates do not extend background raids.",
+      "method_zh": "僅雅加達Central Park Mall 1 & 2活動現場的蠟染襯衫皮卡丘團體戰，捕獲有機會附雅加達地點背景，並非保證。其他團戰頭目、野生、誘餌、田野與限時調查未確認附背景。",
+      "method_en": "Only on-site raids of Pikachu wearing a batik shirt at Central Park Mall 1 & 2, Jakarta, offer a chance of a Jakarta Location Background; it is not guaranteed. Other raid bosses, wild, lure, Field Research and Timed Research encounters are not confirmed background routes.",
+      "method_status": "reviewed",
+      "pokemon": [
+        {
+          "dex": 25,
+          "name_zh": "皮卡丘（蠟染襯衫）",
+          "name_en": "Pikachu wearing a batik shirt",
+          "acquisition": "raid"
+        }
+      ],
+      "evolved_pokemon": [],
+      "notes": [
+        "官方確認背景與取得條件，但未確認本次圖樣是否沿用2024雅加達；不套用舊圖、不合併舊活動。蠟染襯衫具體圖案／顏色及可進化形態未公布。"
+      ],
+      "notes_en": [
+        "The official notice confirms the background and route, but does not establish whether the 2024 Jakarta artwork is reused. No old artwork is assigned and the events remain separate. The exact batik pattern/color and evolutions are unconfirmed."
+      ],
+      "search_aliases": [
+        "Batik Pikachu",
+        "Indonesia Journey",
+        "印尼",
+        "雅加達",
+        "蠟染"
+      ],
+      "activity": {
+        "id": "pikachus-indonesia-journey-jakarta-2026",
+        "schedule": {
+          "start": "2026-12-10T10:00",
+          "end": "2026-12-20T20:00",
+          "daily": {
+            "start": "10:00",
+            "end": "20:00"
+          },
+          "zone": "Asia/Jakarta",
+          "basis": "confirmed"
+        },
+        "conditions_zh": "僅雅加達Central Park Mall 1 & 2活動現場的蠟染襯衫皮卡丘團體戰，捕獲有機會附雅加達地點背景，並非保證。其他團戰頭目、野生、誘餌、田野與限時調查未確認附背景。 印尼全國主活動12/10–20每日當地10:00–20:00；全國限時調查至2027/1/3 23:59當地時間，但未確認調查附背景。",
+        "conditions_en": "Only on-site raids of Pikachu wearing a batik shirt at Central Park Mall 1 & 2, Jakarta, offer a chance of a Jakarta Location Background; it is not guaranteed. Other raid bosses, wild, lure, Field Research and Timed Research encounters are not confirmed background routes. The nationwide event runs Dec 10–20 daily 10:00–20:00 local time; nationwide Timed Research runs until Jan 3, 2027 at 23:59 local time, with no background confirmed for research.",
+        "eligible_zh": "背景僅確認蠟染襯衫皮卡丘，可遇異色；風速狗、椰蛋樹、暴鯉龍團戰未列背景資格。特殊氣球飛翔皮卡丘為現場誘餌遭遇，未列背景資格。",
+        "eligible_en": "Only Pikachu wearing a batik shirt is confirmed for the background, with a Shiny chance. Arcanine, Exeggutor and Gyarados raids are not listed as background-eligible. Flying Pikachu with special balloons is an on-site lure encounter, not a confirmed background encounter.",
+        "remote_participation": {
+          "basis": "confirmed",
+          "text_zh": "公告限定現場團體戰；不可將一般遠距規則套用本活動。",
+          "text_en": "The announcement explicitly limits these raids to on-site participation."
+        },
+        "remote_background": {
+          "basis": "confirmed",
+          "text_zh": "僅限現場團體戰的蠟染襯衫皮卡丘背景機會，不列為可遠距取得。",
+          "text_en": "The background chance applies to the on-site batik-shirt Pikachu raid; remote background acquisition is not offered."
+        },
+        "background_type": "location",
+        "artwork_status": "pending",
+        "background_ids": [
+          "BG-0289"
+        ],
+        "uncertainty_zh": "官方確認背景與取得條件，但未確認本次圖樣是否沿用2024雅加達；不套用舊圖、不合併舊活動。蠟染襯衫具體圖案／顏色及可進化形態未公布。",
+        "uncertainty_en": "The official notice confirms the background and route, but does not establish whether the 2024 Jakarta artwork is reused. No old artwork is assigned and the events remain separate. The exact batik pattern/color and evolutions are unconfirmed.",
+        "checked_on": "2026-12-01",
+        "sources": [
+          "https://pokemongo.com/news/pikachus-indonesia-journey-2026"
+        ]
+      }
     }
   ],
   "additional_announced_events": [
@@ -32193,43 +32286,81 @@
     },
     {
       "event_id": "season-25-2026-12-19",
-      "name_zh": "團體戰日（2026/12/19）",
-      "name_en": "Raid Day (2026-12-19)",
+      "name_zh": "複製寶可夢特別團體戰日",
+      "name_en": "Clone Special Raid Day",
       "type": "event",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2026",
-      "region_zh": "地區待公布",
-      "region_en": "Regions unannounced",
+      "region_zh": "全球",
+      "region_en": "Global",
       "start_date": "2026-12-19",
       "end_date": "2026-12-19",
       "release_state": "upcoming",
       "verification": "official-event-confirmed",
       "image_source": null,
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-12-01",
       "official_sources": [
-        "https://pokemongo.com/news/save-the-date-s25"
+        "https://pokemongo.com/news/clone-special-raid-day-2026"
       ],
       "activity": {
         "id": "season-25-2026-12-19",
         "kind": "event",
         "schedule": {
-          "date_only": true,
-          "rolling_local": true,
+          "start": "2026-12-19T00:00",
+          "end": "2026-12-19T23:59",
           "zone": "Asia/Taipei",
-          "basis": "confirmed",
-          "start_date": "2026-12-19",
-          "end_date": "2026-12-19"
+          "rolling_local": true,
+          "basis": "confirmed"
         },
-        "conditions_zh": "官方先行公布活動日期。起訖時刻與玩法待正式公告。",
-        "conditions_en": "The official preview lists the date. Event hours and gameplay details await announcement.",
-        "eligible_zh": "寶可夢、服裝、形態及背景獎勵待公布。",
-        "eligible_en": "Pokémon, costumes, forms and background rewards await announcement.",
-        "checked_on": "2026-11-13",
+        "conditions_zh": "12/19全天活動；複製皮卡丘（一星）及複製妙蛙花、噴火龍、水箭龜（三星）約06:00–21:00登場，但14:00–17:00暫停，該時段改為裝甲超夢五星團戰，捕獲可學精神擊破。本次不開放上述異色。免費團戰入場券最多6張；付費加碼另依官方公告。遠距每日上限20次：12/18 02:00至12/20 01:59 PST（UTC−08:00），台灣12/18 18:00至12/20 17:59。官方未公告背景。",
+        "conditions_en": "All-day event on Dec 19. Clone Pikachu (one-star) and Clone Venusaur, Charizard and Blastoise (three-star) appear approximately 06:00–21:00, except 14:00–17:00 when Armored Mewtwo appears in five-star raids with Psystrike. No Shiny versions are available. Up to 6 free Raid Passes; paid bonuses follow the official notice. Daily remote raid cap 20 from Dec 18 02:00 to Dec 20 01:59 PST (UTC−08:00), equivalent to Dec 18 18:00–Dec 20 17:59 Taiwan time. No background announced.",
+        "eligible_zh": "複製皮卡丘、複製妙蛙花、複製噴火龍、複製水箭龜、裝甲超夢；不開放異色。",
+        "eligible_en": "Clone Pikachu, Clone Venusaur, Clone Charizard, Clone Blastoise and Armored Mewtwo; no Shiny versions.",
+        "checked_on": "2026-12-01",
         "sources": [
-          "https://pokemongo.com/news/save-the-date-s25"
-        ]
-      }
+          "https://pokemongo.com/news/clone-special-raid-day-2026"
+        ],
+        "background_type": "unannounced",
+        "artwork_status": "unannounced",
+        "remote_participation": {
+          "basis": "inferred",
+          "text_zh": "依一般團體戰規則推定可遠距；官方確認上限20次的加碼時窗，但未逐款另列遠距資格。",
+          "text_en": "Remote participation is inferred from standard raid rules. The official notice confirms the 20-raid cap window but does not separately specify each form’s remote eligibility."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未公告背景獎勵。",
+          "text_en": "No background reward announced."
+        }
+      },
+      "pokemon": [
+        {
+          "dex": 25,
+          "name_zh": "皮卡丘（複製）",
+          "name_en": "Clone Pikachu"
+        },
+        {
+          "dex": 3,
+          "name_zh": "妙蛙花（複製）",
+          "name_en": "Clone Venusaur"
+        },
+        {
+          "dex": 6,
+          "name_zh": "噴火龍（複製）",
+          "name_en": "Clone Charizard"
+        },
+        {
+          "dex": 9,
+          "name_zh": "水箭龜（複製）",
+          "name_en": "Clone Blastoise"
+        },
+        {
+          "dex": 150,
+          "name_zh": "超夢（裝甲）",
+          "name_en": "Armored Mewtwo"
+        }
+      ]
     },
     {
       "event_id": "season-25-2026-12-26",
@@ -32563,7 +32694,7 @@
     "catalog-crosschecked": 55,
     "official-event-confirmed": 224,
     "catalogued-needs-event-check": 3,
-    "upcoming": 3
+    "upcoming": 4
   },
   "review_counts": {
     "date_details_pending": 3,

@@ -66,7 +66,7 @@ test('BG-0285 start date is the player-tested first Gunma stamp day, not an offi
 
 test('BG-0285 player sources are not copied onto any other background', () => {
   const others = data.records.filter(r => r.background_id !== 'BG-0285');
-  assert.equal(others.length, 284);
+  assert.equal(others.length, 285);
   for (const id of ['BG-0236', 'BG-0231']) {
     const blob = JSON.stringify(by(id));
     assert.equal(by(id).release_state, 'released');
