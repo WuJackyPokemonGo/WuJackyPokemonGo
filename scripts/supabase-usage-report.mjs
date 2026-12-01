@@ -49,28 +49,29 @@ export function discordMessage(r){
   `今天補輕量版：${r.lightAdded==null?'未執行':r.lightAdded+' 張'}`].join('\n');
 }
 
-export const STORAGE_SQL="select coalesce(sum((metadata->>'size')::bigint),0)::bigint as bytes from storage.objects";
+// Storage total, plus the public thumbnails' count and size (their average is the real image size for the estimate).
+export const STORAGE_SQL="select coalesce(sum((metadata->>'size')::bigint),0)::bigint as bytes, count(*) filter (where bucket_id='storefront-thumbnails') as public_count, coalesce(sum((metadata->>'size')::bigint) filter (where bucket_id='storefront-thumbnails'),0)::bigint as public_bytes from storage.objects";
 export function createClient({token,fetcher=fetch}){
  const api=async(path,init={})=>{const r=await fetcher('https://api.supabase.com/v1'+path,{...init,headers:{Authorization:'Bearer '+token,...(init.body?{'Content-Type':'application/json'}:{})},signal:AbortSignal.timeout(30000)});
   if(!r.ok)throw Object.assign(Error(`Management API ${r.status}`),{status:r.status});return r.json()};
  return {
   logs:async(ref,day)=>{const q=new URLSearchParams({sql:LOGS_SQL,iso_timestamp_start:day.start,iso_timestamp_end:day.end});return ((await api(`/projects/${ref}/analytics/endpoints/logs?${q}`)).result||[])[0]||{}},
   // Read-only SQL over storage.objects; needs the Database: Read permission, which the token may not have.
-  storageBytes:async ref=>{const rows=await api(`/projects/${ref}/database/query/read-only`,{method:'POST',body:JSON.stringify({query:STORAGE_SQL})});return n((rows?.[0]||rows?.result?.[0]||{}).bytes)}
+  storage:async ref=>{const rows=await api(`/projects/${ref}/database/query/read-only`,{method:'POST',body:JSON.stringify({query:STORAGE_SQL})});const r=rows?.[0]||rows?.result?.[0]||{};return {bytes:n(r.bytes),publicCount:n(r.public_count),publicBytes:n(r.public_bytes)}}
  };
 }
 
 // Summed over the active projects (Free plan limits are per organization). The paused project is skipped.
 export async function collect({client,projects,day}){
- let total=0,ok=true,storage=0,storageOk=true;const errors=[];
+ let total=0,ok=true,storage=0,storageOk=true,publicCount=0,publicBytes=0;const errors=[];
  for(const ref of projects){
   try{total+=n((await client.logs(ref,day)).public_file_requests)}
   catch(e){if(PAUSED.has(ref))continue;ok=false;errors.push(`${NAMES[ref]||ref}：讀不到昨日記錄（${e.status||'錯誤'}）`)}
   if(PAUSED.has(ref))continue;
-  try{storage+=await client.storageBytes(ref)}
+  try{const st=await client.storage(ref);storage+=st.bytes;publicCount+=st.publicCount;publicBytes+=st.publicBytes}
   catch(e){storageOk=false;errors.push(`${NAMES[ref]||ref}：讀不到 Storage 用量（POST /v1/projects/{ref}/database/query/read-only，${e.status||'錯誤'}；需 Database：Read）`)}
  }
- return {requests:ok?total:null,storageBytes:storageOk?storage:null,errors};
+ return {requests:ok?total:null,storageBytes:storageOk?storage:null,avgImageKb:storageOk&&publicCount>0?publicBytes/publicCount/KB:null,errors};
 }
 
 export function validWebhook(url){return /^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/.test(url||'')}
@@ -82,14 +83,16 @@ export async function send({webhook,content,fetcher=fetch}){
 
 export async function main({env=process.env,fetcher=fetch,now=new Date(),log=console.log}={}){
  const day=taipeiYesterday(now),projects=(env.USAGE_PROJECTS||DEFAULT_PROJECTS.join(',')).split(',').map(s=>s.trim()).filter(Boolean);
- const avg=Number(env.USAGE_AVG_IMAGE_KB)>0?Number(env.USAGE_AVG_IMAGE_KB):AVG_IMAGE_KB;
+ const setAvg=Number(env.USAGE_AVG_IMAGE_KB)>0?Number(env.USAGE_AVG_IMAGE_KB):null;
  const lightAdded=/^\d+$/.test(env.USAGE_LIGHT_ADDED||'')?Number(env.USAGE_LIGHT_ADDED):null;
  let content;
  if(!env.SUPABASE_USAGE_TOKEN){content=discordMessage(buildReport({day,requests:null,lightAdded}));log('讀不到：尚未設定 SUPABASE_USAGE_TOKEN')}
- else{const {requests,storageBytes,errors}=await collect({client:createClient({token:env.SUPABASE_USAGE_TOKEN,fetcher}),projects,day});
+ else{const {requests,storageBytes,avgImageKb,errors}=await collect({client:createClient({token:env.SUPABASE_USAGE_TOKEN,fetcher}),projects,day});
   for(const e of errors)log('讀不到：'+e);
+  // Average image size: the GitHub variable if set, else the real public thumbnails' average, else 389 KB.
+  const avg=setAvg??avgImageKb??AVG_IMAGE_KB;
   content=discordMessage(buildReport({day,requests,avgImageKb:avg,storageBytes,lightAdded}));
-  if(requests!=null)log(`（${day.label} 公開圖片請求 ${requests} 次 × ${avg} KB × ${day.daysInMonth} 天）`)}
+  if(requests!=null)log(`（${day.label} 公開圖片請求 ${requests} 次 × ${Math.round(avg)} KB × ${day.daysInMonth} 天）`)}
  log(content);
  if(env.GITHUB_STEP_SUMMARY)try{appendFileSync(env.GITHUB_STEP_SUMMARY,content+'\n')}catch{}
  const dry=env.USAGE_DRY_RUN==='1'||!env.DISCORD_USAGE_WEBHOOK;

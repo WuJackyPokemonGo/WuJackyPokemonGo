@@ -2,11 +2,11 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {taipeiYesterday,buildReport,discordMessage,main,validWebhook,FREE_LIMITS,LOGS_SQL,STORAGE_SQL,AVG_IMAGE_KB} from '../scripts/supabase-usage-report.mjs';
 const TOKEN='sbp_fc_test_token_never_printed',HOOK='https://discord.com/api/webhooks/123456/abc-DEF_9',MB=1024**2;
 // Stand-in for the Management API (logs, read-only SQL) and Discord. storage: bytes per project, or an HTTP status.
-function fake({requests={wlrwlqchlxehlvkyesnj:80,qhebuuydevjgpjhqeoxm:20},status={uhwhhdtwtzmuodvltijw:400},storage={wlrwlqchlxehlvkyesnj:300*MB,qhebuuydevjgpjhqeoxm:7*MB}}={}){
+function fake({requests={wlrwlqchlxehlvkyesnj:80,qhebuuydevjgpjhqeoxm:20},status={uhwhhdtwtzmuodvltijw:400},storage={wlrwlqchlxehlvkyesnj:300*MB,qhebuuydevjgpjhqeoxm:7*MB},publicCount=10}={}){
  const calls=[];const fetcher=async(url,init={})=>{calls.push({url:String(url),init});const u=new URL(url);
   if(u.hostname==='api.supabase.com'){const ref=u.pathname.split('/')[3];if(status[ref])return new Response('{}',{status:status[ref]});
    if(u.pathname.endsWith('/analytics/endpoints/logs'))return Response.json({result:[{public_file_requests:requests[ref]??0}]});
-   if(u.pathname.endsWith('/database/query/read-only')){const v=storage[ref];if(typeof v==='number'&&v<1000)return new Response('{}',{status:v});return Response.json([{bytes:String(v??0)}])}}
+   if(u.pathname.endsWith('/database/query/read-only')){const v=storage[ref];if(typeof v==='number'&&v<1000)return new Response('{}',{status:v});return Response.json([{bytes:String(v??0),public_count:publicCount,public_bytes:String(publicCount*389*1024)}])}}
   if(u.hostname==='discord.com')return new Response(null,{status:204});
   return new Response('not found',{status:404})};
  return {fetcher,calls};
@@ -50,6 +50,12 @@ test('without Database: Read the Storage line says which permission is missing; 
  const res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN},fetcher,now:NOW,log:t=>logged.push(t)});
  assert.equal(res.content.split('\n')[2],'Storage：讀不到（缺 Database：Read）');assert.equal(res.content.split('\n').length,4);
  assert.ok(logged.some(t=>t.includes('讀不到 Storage 用量（POST /v1/projects/{ref}/database/query/read-only，403；需 Database：Read）')));
+});
+test('average image size comes from the real public thumbnails when Storage can be read',async()=>{
+ const {fetcher}=fake({publicCount:0});let res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN},fetcher,now:NOW,log:()=>{}});assert.match(res.content,/本月約 1\.15 GB/,'no thumbnails: 389 KB');
+ const light=fake();const orig=light.fetcher;const fetcher2=async(u,i)=>{const r=await orig(u,i);if(String(u).endsWith('/database/query/read-only')){const [row]=await r.json();return Response.json([{...row,public_count:10,public_bytes:String(10*97*1024)}])}return r};
+ const logs=[];res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN},fetcher:fetcher2,now:NOW,log:t=>logs.push(t)});
+ assert.match(res.content,/本月約 0\.29 GB \/ 5 GB（6%）/,'(80+20) × 97 KB × 31 days');assert.ok(logs.some(t=>t.includes('× 97 KB ×')));
 });
 test('average image size can be changed with USAGE_AVG_IMAGE_KB',async()=>{
  const {fetcher}=fake();const res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN,USAGE_AVG_IMAGE_KB:'778'},fetcher,now:NOW,log:()=>{}});

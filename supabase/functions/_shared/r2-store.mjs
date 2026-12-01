@@ -32,16 +32,17 @@ export function r2Store({accountId,accessKeyId,secretAccessKey,bucket,fetchImpl=
  const base=`https://${accountId}.r2.cloudflarestorage.com/${bucket}`;
  const send=async(method,key,{query='',headers={},body}={})=>{const url=base+(key?'/'+encodeKey(key):'')+(query?'?'+query:'');
   return fetchImpl(url,{method,headers:await signRequest({method,url,headers,accessKeyId,secretAccessKey}),body,signal:AbortSignal.timeout(60000)})};
- const fail=(r)=>({data:null,error:{message:'R2 HTTP '+r.status,status:r.status}});
+ // Error bodies are discarded so the connection is released (Deno keeps unread bodies open).
+ const fail=async r=>{try{await r.body?.cancel()}catch{}return {data:null,error:{message:'R2 HTTP '+r.status,status:r.status}}};
  return {kind:'r2',maxBytes,
   async ensure(){/* The bucket is created by the owner in Cloudflare; a missing bucket fails on the first write. */},
-  async download(key){const r=await send('GET',key);if(!r.ok)return fail(r);return {data:await r.blob(),error:null}},
+  async download(key){const r=await send('GET',key);if(!r.ok)return await fail(r);return {data:await r.blob(),error:null}},
   async upload(key,blob,{contentType,upsert=false}={}){const headers={'content-type':contentType||blob.type||'application/octet-stream'};if(!upsert)headers['if-none-match']='*';
-   const r=await send('PUT',key,{headers,body:blob});if(r.status===412)return {data:null,error:{message:'The resource already exists',status:412}};if(!r.ok)return fail(r);return {data:{path:key},error:null}},
-  async remove(keys){for(const key of keys){const r=await send('DELETE',key);if(!r.ok&&r.status!==404)return fail(r)}return {data:keys,error:null}},
+   const r=await send('PUT',key,{headers,body:blob});if(r.status===412){await fail(r);return {data:null,error:{message:'The resource already exists',status:412}}}if(!r.ok)return await fail(r);try{await r.body?.cancel()}catch{}return {data:{path:key},error:null}},
+  async remove(keys){for(const key of keys){const r=await send('DELETE',key);if(!r.ok&&r.status!==404)return await fail(r);try{await r.body?.cancel()}catch{}}return {data:keys,error:null}},
   async list(root=''){const files=[];let token='';
    do{const q=new URLSearchParams({'list-type':'2','max-keys':'1000',prefix:root?root.replace(/\/?$/,'/'):''});if(token)q.set('continuation-token',token);
-    const r=await send('GET','',{query:q.toString()});if(!r.ok)throw Error('BACKUP_LIST_FAILED');const xml=await r.text();
+    const r=await send('GET','',{query:q.toString()});if(!r.ok){await fail(r);throw Error('BACKUP_LIST_FAILED')}const xml=await r.text();
     for(const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)){const get=t=>unxml((m[1].match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`))||[])[1]);files.push({path:get('Key'),size:Number(get('Size')),updated_at:get('LastModified')})}
     token=/<IsTruncated>true<\/IsTruncated>/.test(xml)?unxml((xml.match(/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/)||[])[1]):'';
     if(files.length>10000)throw Error('OBJECT_COUNT_LIMIT');

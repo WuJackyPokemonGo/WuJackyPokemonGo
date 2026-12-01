@@ -66,6 +66,31 @@ class Tests(unittest.TestCase):
             self.assertEqual(slim.main(['delete', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api), 0)
             self.assertEqual(slim.main(['verify', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api), 0)
 
+    def test_heavy_webp_under_the_standard_name_gets_a_new_light_name(self):
+        rows = [{'id': I1, 'product_id': P, 'storage_path': f'{P}/{I1}.jpg', 'thumbnail_path': f'{P}/{I1}-thumb.webp', 'public_path': f'{P}/{I1}-thumb.webp'}]
+        files = {(slim.PRIVATE, f'{P}/{I1}.jpg'): b'o' * 900000, (slim.PRIVATE, f'{P}/{I1}-thumb.webp'): b'h' * 400000, (slim.PUBLIC, f'{P}/{I1}-thumb.webp'): b'h' * 400000}
+        api = FakeApi(rows, files); p = slim.build_plan(rows, api.list(slim.PRIVATE) + api.list(slim.PUBLIC), True)
+        c = p['changes'][0]
+        self.assertTrue(c['make_light']); self.assertNotEqual(c['new']['thumbnail_path'], f'{P}/{I1}-thumb.webp')
+        self.assertTrue(slim.THUMB_RE.match(c['new']['public_path']), 'still allowed by the public bucket policy')
+        self.assertEqual(c['new']['storage_path'], c['new']['thumbnail_path'])
+        self.assertIn((slim.PUBLIC, f'{P}/{I1}-thumb.webp'), {(o['bucket'], o['path']) for o in p['remove']}, 'the heavy WebP is removed')
+
+    def test_original_is_kept_when_there_is_no_private_light_copy_to_point_at(self):
+        rows = [{'id': I1, 'product_id': P, 'storage_path': f'{P}/{I1}.jpg', 'thumbnail_path': None, 'public_path': f'{P}/{I1}-thumb.webp'}]
+        files = {(slim.PRIVATE, f'{P}/{I1}.jpg'): b'o' * 900000, (slim.PUBLIC, f'{P}/{I1}-thumb.webp'): b'w' * 50000}
+        api = FakeApi(rows, files); p = slim.build_plan(rows, api.list(slim.PRIVATE) + api.list(slim.PUBLIC), True)
+        self.assertEqual(p['changes'], []); self.assertEqual(p['remove'], [])
+
+    def test_delete_stops_when_a_file_changed_after_the_backup(self):
+        rows, files = world(); api = FakeApi(rows, files)
+        with tempfile.TemporaryDirectory() as d:
+            slim.main(['apply', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api)
+            api.r[0].update(thumbnail_path=f'{P}/{I1}-thumb.webp', public_path=f'{P}/{I1}-thumb.webp')
+            api.files[(slim.PRIVATE, f'{P}/old-unused.jpg')] = b'new content, longer than before'
+            with self.assertRaises(SystemExit) as e: slim.main(['delete', '--out', d], env={'SLIM_URL': 'https://x.supabase.co'}, api=api)
+            self.assertIn('備份後被換過', str(e.exception)); self.assertEqual(api.removed, [])
+
     def test_production_is_refused_without_consent_flag(self):
         with self.assertRaises(SystemExit) as e: slim.main(['plan'], env={'SLIM_URL': 'https://wlrwlqchlxehlvkyesnj.supabase.co', 'SLIM_APIKEY': 'x', 'SLIM_TOKEN': 'x'})
         self.assertIn('Jacky', str(e.exception))

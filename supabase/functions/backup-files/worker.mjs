@@ -14,17 +14,20 @@ export function createBackupFilesHandler({userClient,store,origins}){
   if(!store)return json({error:'not_configured'},503,origin);
   try{
    const text=await request.text();if(text.length>1024)return json({error:'request_too_large'},413,origin);
-   const {id,path}=JSON.parse(text);
+   let id,path;try{({id,path}=JSON.parse(text))}catch{return json({error:'invalid_request'},400,origin)}
    const bearer=(request.headers.get('authorization')||'').match(/^Bearer\s+(\S+)$/i)?.[1]||'';
    if(!bearer)return json({error:'session_expired'},401,origin);
    if(!/^[0-9a-f-]{36}$/i.test(String(id||''))||typeof path!=='string')return json({error:'invalid_request'},400,origin);
    const info=await userClient(bearer).rpc('admin_job_control',{p_action:'backup_get',p_payload:{id}});
-   if(info.error)return json({error:info.error.code==='42501'?'forbidden':'not_found'},info.error.code==='42501'?403:404,origin);
+   if(info.error){const code=String(info.error.code||'');
+    // An expired or invalid login says so (sign in again), instead of looking like a missing file.
+    if(code==='PGRST301'||code==='PGRST302'||/jwt/i.test(info.error.message||''))return json({error:'session_expired'},401,origin);
+    return json({error:code==='42501'?'forbidden':'not_found'},code==='42501'?403:404,origin)}
    const manifest=info.data?.manifest_path;
    if(!(path===manifest&&/^daily\/\d{4}-\d{2}-\d{2}\/manifest\.json$/.test(path))&&!/^media\/[a-f0-9]{64}$/.test(path))return json({error:'invalid_request'},400,origin);
    const file=await store.download(path);
    if(file.error)return json({error:file.error.status===404?'not_found':'unavailable'},file.error.status===404?404:502,origin);
    return new Response(file.data,{status:200,headers:{...headers(origin),'Content-Type':'application/octet-stream'}});
-  }catch{return json({error:'invalid_request'},400,origin)}
+  }catch{return json({error:'unavailable'},502,origin)}
  };
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {signRequest,r2Store,r2FromEnv} from '../supabase/functions/_shared/r2-store.mjs';
-import {runMaintenance,supabaseBackupStore} from '../supabase/functions/store-maintenance/worker.mjs';
+import {runMaintenance,supabaseBackupStore,discordText} from '../supabase/functions/store-maintenance/worker.mjs';
 import {createBackupFilesHandler} from '../supabase/functions/backup-files/worker.mjs';
 import {TABLES,PROJECT,createDataIOService,digest} from '../data-io-service.mjs';
 
@@ -106,12 +106,15 @@ test('R2 secrets: none keeps Supabase; half-set fails only the backup, visibly',
 test('backup-files: admin only, only that backup\'s manifest or a media hash, read only',async()=>{
  const r2=fakeR2(),s=r2.store();await s.upload('daily/2026-12-01/manifest.json',new Blob(['{"m":1}']));const hash='a'.repeat(64);await s.upload('media/'+hash,new Blob(['img']));
  const ORIGIN='https://shop.example',ID='11111111-1111-4111-8111-111111111111',seen=[];
- const userClient=bearer=>({rpc:async(n,a)=>{seen.push({bearer,n,a});return bearer==='admin'?{data:{manifest_path:'daily/2026-12-01/manifest.json'}}:{error:{code:'42501'}}}});
+ const userClient=bearer=>({rpc:async(n,a)=>{seen.push({bearer,n,a});if(bearer==='expired')return {error:{code:'PGRST301',message:'JWT expired'}};if(bearer==='down')throw Error('network');return bearer==='admin'?{data:{manifest_path:'daily/2026-12-01/manifest.json'}}:{error:{code:'42501'}}}});
  const h=createBackupFilesHandler({userClient,store:s,origins:[ORIGIN]});
  const call=(body,{bearer='admin',origin=ORIGIN}={})=>h(new Request('https://x/functions/v1/backup-files',{method:'POST',headers:{origin,'content-type':'application/json',...(bearer?{authorization:'Bearer '+bearer}:{})},body:JSON.stringify(body)}));
  assert.equal((await call({id:ID,path:'daily/2026-12-01/manifest.json'},{origin:'https://evil.example'})).status,403);
  assert.equal((await call({id:ID,path:'daily/2026-12-01/manifest.json'},{bearer:''})).status,401);
  assert.equal((await call({id:ID,path:'daily/2026-12-01/manifest.json'},{bearer:'member'})).status,403);
+ assert.equal((await call({id:ID,path:'daily/2026-12-01/manifest.json'},{bearer:'expired'})).status,401,'expired login: sign in again, not "missing file"');
+ assert.equal((await call({id:ID,path:'daily/2026-12-01/manifest.json'},{bearer:'down'})).status,502);
+ assert.equal((await h(new Request('https://x',{method:'POST',headers:{origin:ORIGIN,authorization:'Bearer admin'},body:'{bad json'}))).status,400);
  let r=await call({id:ID,path:'daily/2026-12-01/manifest.json'});assert.equal(r.status,200);assert.equal(await r.text(),'{"m":1}');assert.equal(r.headers.get('cache-control'),'no-store');
  r=await call({id:ID,path:'media/'+hash});assert.equal(await r.text(),'img');
  for(const path of ['daily/2026-11-01/manifest.json','index/objects.json','media/../index/objects.json','media/abc'])assert.equal((await call({id:ID,path})).status,400,path);
@@ -129,4 +132,15 @@ test('restore from a cloud backup reads R2 through backup-files when the file is
  const s=createDataIOService(client,journal);s.attach('admin-1');
  const got=await s.getCloudBackup(ID);assert.equal(got.format,'wu-jacky-cloud-backup');
  assert.deepEqual(invoked,[{name:'backup-files',body:{id:ID,path:'daily/2026-12-01/manifest.json'}}]);
+});
+test('Discord 8591 amounts are printed only when all three are whole numbers (no NaN)',()=>{
+ const base={type:'checkout_order',code:'WJ-1',amount:1100,method:'p8591',units:1,line_name:'a',p8591_member:'1234567'};
+ assert.match(discordText({...base,p8591_payable:1170,p8591_subtotal:1100,p8591_fee:70}),/8591 手續費 NT\$ 70/);
+ const partial=discordText({...base,p8591_payable:1170});assert.doesNotMatch(partial,/NaN/);assert.doesNotMatch(partial,/8591 手續費/);
+});
+test('R2 error responses are closed (body cancelled) so connections are released',async()=>{
+ let cancelled=0;const fetchImpl=async()=>({ok:false,status:500,body:{cancel:async()=>{cancelled++}}});
+ const s=r2Store({accountId:ACCOUNT,accessKeyId:KEY_ID,secretAccessKey:SECRET,bucket:'wujacky-backups',fetchImpl});
+ assert.equal((await s.download('media/x')).error.status,500);assert.equal((await s.upload('media/x',new Blob(['a']))).error.status,500);assert.equal((await s.remove(['media/x'])).error.status,500);
+ await assert.rejects(s.list('media'),/BACKUP_LIST_FAILED/);assert.equal(cancelled,4);
 });
