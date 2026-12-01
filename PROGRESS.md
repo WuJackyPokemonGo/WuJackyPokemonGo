@@ -1,3 +1,8 @@
+## 圖片搬到 Cloudflare R2：調查與計畫（2026-12-01，PR #54，只寫計畫；正式站只做唯讀查詢）
+
+- 計畫：docs/review/R2-MIGRATION-PLAN.md。正式 Storage 約 0.56 GB：product-images 250 MB、storefront-thumbnails 63 MB、app-backups 260 MB（商品圖完整第二份＋29 天清單），沒有孤兒檔。每日備份在來源超過 512 MB 時會失敗。
+- 三階段：1 備份搬 R2（56%→約 30%）、2 付款截圖直接放 R2＋壓小＋保存天數、3 原圖與縮圖搬 R2。每階段刪 Supabase 舊檔前要 Jacky 同意。待 Jacky：開 R2、決定順序與截圖保存天數。
+
 ## 每日 Discord 通知改成只盯圖片流量（Cached Egress），2 行（2026-12-01，PR #54，草稿未合併；正式資料未動）
 
 - 依 Jacky 指定：第一行 ✅ 圖片流量正常／⚠️ 圖片流量偏高；第二行「圖片流量（估）：本月約 X GB / 5 GB（Y%）」，Y ≥ 80% 才 ⚠️。估算＝昨日公開圖片請求次數 × 平均圖片大小（預設 389 KB，可用 GitHub 變數 USAGE_AVG_IMAGE_KB 改）× 本月天數。資料庫、Edge Function、一般流量、API 請求、舊專案都拿掉；程式只剩記錄查詢一個 endpoint。
