@@ -10,7 +10,8 @@ const assert = require('assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const shots = process.argv[2] || null;
-const PROD = 'https://wlrwlqchlxehlvkyesnj.supabase.co';
+// Local pages (127.0.0.1) use the test project (site-config.mjs); intercept that, never production.
+const PROD = 'https://qhebuuydevjgpjhqeoxm.supabase.co';
 const ADMIN = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const P = {
   normal: '10000000-0000-4000-8000-000000000001',   // NT$500, stock 3

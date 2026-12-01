@@ -1,5 +1,5 @@
-import {STAGING_URL,STAGING_PUBLISHABLE_KEY} from './staging-config.mjs';
-export const CHECKOUT_ENDPOINT=STAGING_URL+'/functions/v1/self-checkout';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
+export const CHECKOUT_ENDPOINT=SUPABASE_URL+'/functions/v1/self-checkout';
 // Taiwan methods can be used for self checkout once the owner fills in their details.
 export const TAIWAN_METHODS=[['bank','台幣轉帳','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['p8591','8591 實收','8591'],['linepay','LINE Pay（LP）','LINE Pay (LP)']];
 // Listed so buyers know they exist, but they always go to a person on official LINE.
@@ -60,12 +60,12 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
  // Lookup codes used to persist in localStorage; they now live only as long as the tab.
  try{local?.removeItem('wj_checkout_last_code_v1')}catch{}
  try{pending=JSON.parse(session.getItem(key)||'null');if(pending){parseLookupCode(pending.payload.request_id+'.'+pending.secret);if(!Array.isArray(pending.payload.items))throw Error('invalid')}}catch{throw new CheckoutError('pending_unreadable')}
- async function call(action,payload={},secret=null,captcha){let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
+ async function call(action,payload={},secret=null,captcha){let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
   const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data;
  }
  // Payment reports carry 1-3 screenshots as multipart form data; the server checks the files.
  async function callReport(payload,secret,files=[]){const form=new FormData();form.set('request',JSON.stringify({action:'report',payload,secret}));files.forEach((f,i)=>form.append('proof',f,`proof-${i+1}.${f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'}`));
-  let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
+  let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
   const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data}
  function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
  return {call,get pending(){return pending?structuredClone(pending):null},

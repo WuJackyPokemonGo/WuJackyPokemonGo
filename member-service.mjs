@@ -1,8 +1,8 @@
 // Store members: Supabase Auth (email + password) over its REST API, plus the member's own
 // customer_accounts row (row security limits it to the signed-in member). Passwords are sent to
 // Supabase Auth only; they are never stored or logged here.
-import {STAGING_URL,STAGING_PUBLISHABLE_KEY} from './staging-config.mjs';
-export const MEMBERS_ENDPOINT=STAGING_URL+'/functions/v1/members';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
+export const MEMBERS_ENDPOINT=SUPABASE_URL+'/functions/v1/members';
 const SESSION_KEY='wj_member_session_v1';
 export const MEMBER_ERRORS={
  invalid_credentials:['Email 或密碼不正確。','The email or password is incorrect.'],
@@ -30,14 +30,14 @@ export function validateSignup(v){
 export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={}){
  let session=null;try{session=JSON.parse(storage.getItem(SESSION_KEY)||'null')}catch{session=null}
  const save=s=>{session=s;try{s?storage.setItem(SESSION_KEY,JSON.stringify(s)):storage.removeItem(SESSION_KEY)}catch{}};
- const headers=(token)=>({apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
- async function auth(path,body,method='POST',token){let r;try{r=await fetcher(STAGING_URL+'/auth/v1/'+path,{method,headers:headers(token),body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)})}catch{throw new MemberError('unknown')}
+ const headers=(token)=>({apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
+ async function auth(path,body,method='POST',token){let r;try{r=await fetcher(SUPABASE_URL+'/auth/v1/'+path,{method,headers:headers(token),body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)})}catch{throw new MemberError('unknown')}
   const data=await r.json().catch(()=>({}));
   if(!r.ok){const m=JSON.stringify(data);throw new MemberError(r.status===429?'rate_limited':/already|exists|registered/i.test(m)?'user_exists':/invalid.*(credential|grant|login)/i.test(m)?'invalid_credentials':/password/i.test(m)?'weak_password':/captcha/i.test(m)?'captcha':'unknown')}
   return data}
  const keep=d=>{if(!d.access_token)throw new MemberError('unknown');save({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:now()+((d.expires_in||3600)-60)*1000,user:{id:d.user?.id,email:d.user?.email}});return session};
  async function token(){if(!session)return null;if(now()<session.expires_at)return session.access_token;try{keep(await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token}));return session.access_token}catch{save(null);throw new MemberError('session_expired')}}
- async function rest(path,method='GET',body){const tk=await token();if(!tk)throw new MemberError('session_expired');const r=await fetcher(STAGING_URL+'/rest/v1/'+path,{method,headers:{...headers(tk),Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(r.status===401){save(null);throw new MemberError('session_expired')}if(!r.ok)throw new MemberError('unknown');return r.json()}
+ async function rest(path,method='GET',body){const tk=await token();if(!tk)throw new MemberError('session_expired');const r=await fetcher(SUPABASE_URL+'/rest/v1/'+path,{method,headers:{...headers(tk),Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(r.status===401){save(null);throw new MemberError('session_expired')}if(!r.ok)throw new MemberError('unknown');return r.json()}
  return {
   get session(){return session},
   token,

@@ -3,7 +3,7 @@ import {initBackgroundAdminUI} from './backgrounds-admin-ui.mjs';
 import {createAuthStorage} from './admin-auth-storage.mjs';
 import {publicStockFields,stockLabel,tagsFor,RECENT_STOCK_TAG} from './storefront-service.mjs';
 import {createClient} from '@supabase/supabase-js';
-import {STAGING_URL,STAGING_PUBLISHABLE_KEY} from './staging-config.mjs';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 import {createAdminService} from './cloud-admin-service.mjs';
 import {createCatalogService,publicProduct,sortCatalogProducts} from './catalog-service.mjs';
 import {prepareImage} from './image-upload.mjs';
@@ -17,7 +17,7 @@ const rememberKey='wj_admin_remember';
 let rememberDevice=true;
 try{rememberDevice=localStorage.getItem(rememberKey)!=='false'}catch{}
 const authStorage=createAuthStorage(localStorage,sessionStorage,()=>rememberDevice);
-const client=createClient(STAGING_URL,STAGING_PUBLISHABLE_KEY,{auth:{persistSession:true,storage:authStorage,storageKey:'wj_admin_auth',autoRefreshToken:true,detectSessionInUrl:false}});
+const client=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,storage:authStorage,storageKey:'wj_admin_auth',autoRefreshToken:true,detectSessionInUrl:false}});
 $('rememberDevice').checked=rememberDevice;
 const journal={getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value),removeItem:key=>sessionStorage.removeItem(key)};
 const service=createAdminService(client,undefined,journal),catalog=createCatalogService(client);
