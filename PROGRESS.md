@@ -1,3 +1,9 @@
+## 每日額度通知改用 Logs＋Usage analytics；備份檔 11/27 原因（2026-12-01，PR #54，草稿未合併；正式資料未動）
+
+- Jacky 已設定 GitHub secrets SUPABASE_USAGE_TOKEN（Logs Read＋Usage analytics Read，約 2027-03-01 到期）與 DISCORD_USAGE_WEBHOOK。報表改為：記錄查詢（Edge Function 呼叫、流量估算、公開圖片請求）＋ usage.api-counts（REST/Auth/Storage/Realtime 請求次數），正式＋測試合計。Supabase API 規格確認 Usage analytics 只有請求次數；資料庫大小、儲存空間需 Disk Config Read 或 Database Read，訊息會註明，未要求更大權限。
+- workflow_dispatch 無法在 PR 分支觸發：GitHub 只認得 main 上的 workflow 檔（目前未登記），待 Jacky 決定。
+- 備份檔 generated_at 停在 11/27 是設計如此：generated_at＝商品資料最後變動時間，checked_at＝最後確認時間。main 上 checked_at 為 12/01 04:36Z；12/01 07:18Z 排程（Supabase 恢復後）讀到即時資料、內容相同，故只記「unchanged」。另：排程設每 30 分鐘，GitHub 實際每天只跑 2–4 次。
+
 ## Supabase 免費額度保障：每日用量 Discord 通知＋讀不到時的備份提示（2026-12-01，PR #54，草稿未合併；正式專案資料與設定未動）
 
 - 每日額度通知：.github/workflows/supabase-usage-report.yml（每天台北 09:00）＋ scripts/supabase-usage-report.mjs。只讀：Management API 唯讀查詢（資料庫大小、儲存空間）與記錄查詢（昨日 Edge Function 呼叫、流量）。Supabase 沒有公開的用量頁 API，流量是估算並在訊息註明；80% 以上標 ⚠️。Secrets：SUPABASE_USAGE_TOKEN（限定權限權杖：Database Read＋Logs Read）、DISCORD_USAGE_WEBHOOK，由 Jacky 自己設定（步驟 docs/review/USAGE-REPORT.md）；沒有 webhook 只顯示不送出。GitHub 排程只在 main 上執行，合併前不會跑。

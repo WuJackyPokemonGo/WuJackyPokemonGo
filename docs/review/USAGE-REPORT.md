@@ -1,14 +1,17 @@
 # Supabase 每日額度 Discord 通知：設定步驟
 
 > 每天台北時間 09:00（GitHub 排程可能晚幾分鐘到半小時），把 Supabase 免費方案用量送到 Discord：
-> 資料庫大小、儲存空間、Edge Function 呼叫、流量估算，各用了幾 %；**80% 以上標 ⚠️**。
+> Edge Function 呼叫、流量估算各用了幾 %（**80% 以上標 ⚠️**），另列 API 請求次數；正式＋測試專案合計。
 > 程式：`scripts/supabase-usage-report.mjs`；排程：`.github/workflows/supabase-usage-report.yml`。
-> **只讀**：只用 Supabase 的「唯讀查詢」和「記錄查詢」，不會改任何資料或設定。
+> **只讀**：只用 Supabase 的「記錄查詢」（Logs）和 `usage.api-counts`（Usage analytics），不會改任何資料或設定。
 > **金鑰、權杖、webhook 都由 Jacky 自己貼在網站設定裡，不要貼到聊天。**
 
 ## 先知道的限制
 
-- Supabase **沒有公開的「用量頁」API**。資料庫大小、儲存空間是精確值；Edge Function 呼叫數是昨日精確值再乘以當月天數；
+- 目前權杖（12/01 設定，約 2027-03-01 到期）只有 **Logs：Read**、**Usage analytics：Read**。
+  - Usage analytics 只提供 REST／Auth／Storage／Realtime 的**請求次數**（Supabase API 規格確認），沒有資料庫大小、儲存空間、流量。
+  - **資料庫大小、儲存空間讀不到**：需要 Disk Config：Read（`GET /v1/projects/{ref}/config/disk/util`）或 Database：Read（`POST /v1/projects/{ref}/database/query/read-only`）。訊息會寫明，不會亂猜。
+- Supabase **沒有公開的「用量頁」API**。Edge Function 呼叫數是昨日精確值再乘以當月天數；
   **流量是估算**（記錄裡沒有每個回應的大小），所以訊息會寫「估算」，正式數字仍以 Supabase → Organization → Usage 為準。
 - 免費方案的 Supabase 記錄只保留約 1 天，所以每天只能看「昨天」，用昨天推估整個月。
 - GitHub 的排程只會在 **main 分支**上執行：PR #54 合併前不會自動跑。
@@ -19,8 +22,8 @@
 1. 打開 Supabase 網站 → 右上角頭像 → **Account preferences** → **Access Tokens**（網址：supabase.com/dashboard/account/tokens）。
 2. 按 **Generate new token**，名稱填 `github-usage-report`。
 3. **如果畫面有「選擇權限」**（Scoped token，Supabase 公開測試中）：
-   - 範圍：只選兩個專案 `wu-jacky-pokemon-staging`（正式，ref `wlrwlqchlxehlvkyesnj`）和 `wujacky-staging`（測試）。
-   - 權限：**Database → Read**、**Logs → Read**，其他全部不勾。
+   - 範圍：正式（ref `wlrwlqchlxehlvkyesnj`）和測試 `wujacky-staging`（另可含已暫停的舊專案，不影響）。
+   - 權限：**Logs → Read**、**Usage analytics → Read**，其他全部不勾（12/01 已照此建立）。
    - 到期日：選一年內，並記在行事曆提前更換。
 4. **如果畫面沒有「選擇權限」**：建出來的會是「完整權限」權杖，能改你所有專案。**先不要建**，回報給 Claude，再一起決定（見文末「需要決定」）。
 5. 權杖只會顯示一次：直接複製去下一步，不要存在別處、不要貼到聊天。
@@ -45,18 +48,9 @@
 1. GitHub → **Actions** → 左邊 **Supabase usage report** → **Run workflow**。
 2. 看 Discord 有沒有收到訊息；沒收到就打開這次執行的紀錄，摘要會顯示同一份內容和原因（例如「尚未設定 DISCORD_USAGE_WEBHOOK」）。
 
-## 訊息範例（測試專案 12/01 實際數字，未送出）
+## 訊息範例（測試專案 12/01 實際記錄數字，未送出）
 
-```
-Wu Jacky Supabase 每日額度｜2026-12-01（台灣時間，免費方案）
-✅ 全部低於 80%。
-・ 資料庫大小（測試）：2.5%（12.3 MB／500 MB）
-・ 儲存空間（組織合計）：0%（19 KB／1 GB）
-・ Edge Function 呼叫（推估本月）：0%（昨日 4 次 → 本月約 124／500,000 次）
-・ 一般流量（估算，推估本月）：0.9%（昨日約 1.4 MB → 本月約 44.3 MB／5 GB）
-・ 快取流量（公開圖片，估算，推估本月）：0%（昨日公開圖片請求 1 次、約 0 KB → 本月約 0 KB／5 GB）
-「估算」是用昨日記錄推估整月；Supabase 沒有公開的用量 API，正式數字以 Organization → Usage 頁為準。
-```
+見 PR #54 說明；格式為「Edge Function 呼叫（推估本月）％」「一般流量（估算，推估本月）％」「快取流量：公開圖片請求次數」「API 請求次數」，最後一行註明資料庫大小與儲存空間需要的權限。
 
 ## 需要決定
 

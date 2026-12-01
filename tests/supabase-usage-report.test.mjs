@@ -1,12 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-import {taipeiYesterday,buildReport,discordMessage,main,validWebhook,FREE_LIMITS,LOGS_SQL,SIZE_SQL} from '../scripts/supabase-usage-report.mjs';
+import {taipeiYesterday,buildReport,discordMessage,main,validWebhook,FREE_LIMITS,LOGS_SQL} from '../scripts/supabase-usage-report.mjs';
 const MB=1024**2;
 const TOKEN='sbp_fc_test_token_never_printed',HOOK='https://discord.com/api/webhooks/123456/abc-DEF_9';
 // Stand-in for the Management API, the public catalogue and Discord.
-function fake({sizes={},logs={},status={},catalog=30000}={}){
+function fake({counts={},logs={},status={},catalog=30000}={}){
  const calls=[];const fetcher=async(url,init={})=>{calls.push({url:String(url),init});const u=new URL(url);
   if(u.hostname==='api.supabase.com'){const ref=u.pathname.split('/')[3];if(status[ref])return new Response('{}',{status:status[ref]});
-   if(u.pathname.endsWith('/database/query/read-only'))return Response.json([sizes[ref]||{db_bytes:50*MB,storage_bytes:100*MB,avg_public_file_bytes:40000}]);
+   if(u.pathname.endsWith('/analytics/endpoints/usage.api-counts'))return Response.json({result:counts[ref]||[{timestamp:'2026-12-01T00:00:00Z',total_rest_requests:300,total_auth_requests:5,total_storage_requests:40,total_realtime_requests:0},{timestamp:'2026-12-01T12:00:00Z',total_rest_requests:200,total_auth_requests:1,total_storage_requests:10,total_realtime_requests:0}]});
    if(u.pathname.endsWith('/analytics/endpoints/logs'))return Response.json({result:[logs[ref]||{function_calls:100,function_bytes:10000,storage_out_bytes:5*MB,catalog_calls:300,other_api_calls:200,public_file_requests:10}]});}
   if(u.pathname.endsWith('/rpc/storefront_catalog'))return new Response(new Uint8Array(catalog));
   if(u.hostname==='discord.com')return new Response(null,{status:204});
@@ -19,14 +19,16 @@ test('yesterday in Taipei as a UTC window; December has 31 days',()=>{
  assert.deepEqual(taipeiYesterday(NOW),{label:'2026-12-01',start:'2026-11-30T16:00:00.000Z',end:'2026-12-01T16:00:00.000Z',daysInMonth:31});
  assert.equal(taipeiYesterday(new Date('2026-12-31T20:00:00Z')).label,'2026-12-31','04:00 Taipei on 1/1 reports 12/31');
 });
-test('percentages use the Free plan quotas; 80% and above is a warning',()=>{
+test('percentages use the Free plan quotas; 80% and above is a warning; database and storage say which permission is missing',()=>{
  const day={label:'2026-12-01',daysInMonth:30};
- const r=buildReport({day,projects:[{ref:'a',name:'正式',db_bytes:400*MB,storage_bytes:200*MB,function_calls:1000,function_bytes:0,storage_out_bytes:0,catalog_calls:0,other_api_calls:0,public_file_requests:0},{ref:'b',name:'測試',db_bytes:10*MB,storage_bytes:0}]});
+ const r=buildReport({day,projects:[{ref:'a',name:'正式',function_calls:14000,function_bytes:0,storage_out_bytes:0,catalog_calls:0,other_api_calls:0,public_file_requests:3,total_rest_requests:500,total_auth_requests:6,total_storage_requests:50,total_realtime_requests:0},{ref:'b',name:'測試',function_calls:0,total_rest_requests:10}]});
  const by=Object.fromEntries(r.items.map(i=>[i.key,i]));
- assert.equal(by['db:a'].percent,80);assert.equal(by['db:a'].warn,true,'exactly 80% warns');assert.equal(by['db:b'].warn,false);
- assert.equal(by.storage.percent,19.5);assert.equal(by.functions.used,30000,'yesterday × days in month');assert.equal(by.functions.percent,6);
- assert.deepEqual(r.warnings.map(w=>w.key),['db:a']);
- const msg=discordMessage(r);assert.match(msg,/⚠️ 有 1 項超過 80%/);assert.match(msg,/⚠️ 資料庫大小（正式）：80%（400.0 MB／500 MB）/);assert.match(msg,/正式數字以 Organization → Usage 頁為準/);
+ assert.deepEqual(Object.keys(by),['functions','egress'],'only what this token can read');
+ assert.equal(by.functions.used,420000);assert.equal(by.functions.percent,84);assert.equal(by.functions.warn,true,'84% warns');
+ assert.deepEqual(r.warnings.map(w=>w.key),['functions']);
+ const msg=discordMessage(r);assert.match(msg,/⚠️ 有 1 項超過 80%/);assert.match(msg,/⚠️ Edge Function 呼叫（推估本月）：84%（昨日 14,000 次 → 本月約 420,000／500,000 次）/);
+ assert.match(msg,/API 請求（近 24 小時，Usage analytics）：REST 510｜Auth 6｜Storage 50｜Realtime 0/,'both projects added up');
+ assert.match(msg,/資料庫大小、儲存空間：目前權杖讀不到（需 Disk Config：Read 或 Database：Read）/);assert.match(msg,/正式＋測試專案合計/);
  assert.equal(FREE_LIMITS.egress_bytes,5*1024**3);
 });
 test('egress estimate: function bytes + storage bytes sent + catalogue calls × page size + other calls',()=>{
@@ -38,13 +40,14 @@ test('a full run reads both projects, sends to Discord, and never prints or send
  const res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN,DISCORD_USAGE_WEBHOOK:HOOK},fetcher,now:NOW,log:s=>out.push(s)});
  assert.equal(res.sent,true);
  const api=calls.filter(c=>c.url.startsWith('https://api.supabase.com/'));
- assert.deepEqual(api.map(c=>new URL(c.url).pathname),['/v1/projects/wlrwlqchlxehlvkyesnj/database/query/read-only','/v1/projects/wlrwlqchlxehlvkyesnj/analytics/endpoints/logs','/v1/projects/qhebuuydevjgpjhqeoxm/database/query/read-only','/v1/projects/qhebuuydevjgpjhqeoxm/analytics/endpoints/logs']);
- assert.equal(JSON.parse(api[0].init.body).query,SIZE_SQL);
+ assert.deepEqual(api.map(c=>new URL(c.url).pathname),['/v1/projects/wlrwlqchlxehlvkyesnj/analytics/endpoints/usage.api-counts','/v1/projects/wlrwlqchlxehlvkyesnj/analytics/endpoints/logs','/v1/projects/qhebuuydevjgpjhqeoxm/analytics/endpoints/usage.api-counts','/v1/projects/qhebuuydevjgpjhqeoxm/analytics/endpoints/logs']);
+ assert.equal(new URL(api[0].url).searchParams.get('interval'),'1day');
+ assert.ok(api.every(c=>(c.init.method||'GET')==='GET'),'only GET requests: Logs and Usage analytics read endpoints');
+ assert.match(JSON.parse(calls.find(c=>c.url===HOOK).init.body).content,/REST 1,000｜Auth 12｜Storage 100/,'two projects × two buckets summed');
  const logsUrl=new URL(api[1].url);assert.equal(logsUrl.searchParams.get('sql'),LOGS_SQL);assert.equal(logsUrl.searchParams.get('iso_timestamp_start'),'2026-11-30T16:00:00.000Z');assert.equal(logsUrl.searchParams.get('iso_timestamp_end'),'2026-12-01T16:00:00.000Z');
  for(const c of calls){const auth=c.init.headers?.Authorization||'';if(auth)assert.ok(c.url.startsWith('https://api.supabase.com/'),'token only goes to the Management API: '+c.url)}
  const discord=calls.find(c=>c.url===HOOK);const body=JSON.parse(discord.init.body);assert.deepEqual(body.allowed_mentions,{parse:[]});assert.match(body.content,/Wu Jacky Supabase 每日額度\*\*｜2026-12-01/);
  assert.ok(!out.join('\n').includes(TOKEN)&&!body.content.includes(TOKEN)&&!out.join('\n').includes(HOOK),'no secret in output');
- assert.ok(!calls.some(c=>/api\.supabase\.com/.test(c.url)&&(c.init.method||'GET')!=='GET'&&!c.url.endsWith('/read-only')),'only read-only calls');
 });
 test('no webhook or USAGE_DRY_RUN=1: prints the report and sends nothing',async()=>{
  for(const env of [{SUPABASE_USAGE_TOKEN:TOKEN},{SUPABASE_USAGE_TOKEN:TOKEN,DISCORD_USAGE_WEBHOOK:HOOK,USAGE_DRY_RUN:'1'}]){
@@ -55,7 +58,7 @@ test('no webhook or USAGE_DRY_RUN=1: prints the report and sends nothing',async(
 test('missing token or an unreachable project still produces a message that says what is missing',async()=>{
  let {fetcher}=fake();let res=await main({env:{DISCORD_USAGE_WEBHOOK:HOOK},fetcher,now:NOW,log:()=>{}});assert.match(res.content,/尚未設定 SUPABASE_USAGE_TOKEN/);
  ({fetcher}=fake({status:{qhebuuydevjgpjhqeoxm:403}}));res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN},fetcher,now:NOW,log:()=>{}});
- assert.match(res.content,/❔ 測試：讀不到資料庫／儲存大小（403）/);assert.match(res.content,/❔ 測試：讀不到昨日記錄（403）/);assert.match(res.content,/資料庫大小（正式）：10%/);
+ assert.match(res.content,/❔ 測試：讀不到 API 請求次數（usage.api-counts，403）/);assert.match(res.content,/❔ 測試：讀不到昨日記錄（403）/);assert.match(res.content,/Edge Function 呼叫（推估本月）/);
 });
 test('only real Discord webhook URLs are accepted',()=>{
  assert.equal(validWebhook(HOOK),true);for(const bad of ['','http://discord.com/api/webhooks/1/a','https://evil.example/api/webhooks/1/a','https://discord.com/api/webhooks/x/a','https://discord.com/api/webhooks/1/a?wait=true'])assert.equal(validWebhook(bad),false,bad);
