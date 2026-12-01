@@ -1,6 +1,8 @@
 -- Local PostgreSQL WASM fixture. Never run this against a connected Supabase project.
 create role anon;create role authenticated;create role service_role;
 create schema auth;create schema private;
+-- Minimal stand-in for Supabase Auth's users table (only the columns the checkout SQL reads).
+create table auth.users(id uuid primary key default gen_random_uuid(),email text,raw_user_meta_data jsonb default '{}',raw_app_meta_data jsonb default '{}',created_at timestamptz default now(),updated_at timestamptz default now());
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create table public.admin_profiles(user_id uuid primary key);
 insert into public.admin_profiles values('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');

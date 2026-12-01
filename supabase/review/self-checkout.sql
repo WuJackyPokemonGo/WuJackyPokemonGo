@@ -58,6 +58,100 @@ $$;
 revoke all on function private.checkout_methods(jsonb) from public,anon,authenticated;
 create index if not exists checkout_metadata_prefix on public.app_settings(key text_pattern_ops);
 
+
+-- ===================== Members (batch 2) =====================
+-- Supabase Auth keeps the password hash; nothing here ever stores or returns a password.
+create table if not exists public.customer_accounts(
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ line_id text not null check(length(btrim(line_id)) between 1 and 100),
+ line_name text not null check(length(btrim(line_name)) between 1 and 100),
+ email text not null check(length(email) between 6 and 254),
+ fb_name text check(fb_name is null or length(fb_name)<=100),
+ -- Set by the owner's temporary-password reset; only the server can clear it.
+ must_change_password boolean not null default false,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now());
+alter table public.customer_accounts enable row level security;
+-- Supabase grants new public tables to anon/authenticated by default: take that back and
+-- allow members to read their own row and edit only the three contact fields.
+revoke all on table public.customer_accounts from public,anon,authenticated;
+grant select on table public.customer_accounts to authenticated;
+grant update(line_id,line_name,fb_name) on table public.customer_accounts to authenticated;
+drop policy if exists customer_accounts_own_read on public.customer_accounts;
+create policy customer_accounts_own_read on public.customer_accounts for select to authenticated using (user_id=auth.uid() or private.is_store_admin());
+drop policy if exists customer_accounts_own_update on public.customer_accounts;
+create policy customer_accounts_own_update on public.customer_accounts for update to authenticated using (user_id=auth.uid()) with check (user_id=auth.uid());
+create function private.customer_accounts_touch() returns trigger language plpgsql set search_path='' as $$begin new.updated_at:=now();return new;end$$;
+create trigger customer_accounts_touch before update on public.customer_accounts for each row execute function private.customer_accounts_touch();
+
+-- The store signup form marks its users with wj_member=true; other accounts (for example an
+-- admin created in the dashboard) are left alone. Missing member fields abort the signup.
+create function private.create_customer_account() returns trigger language plpgsql security definer set search_path='' as $$
+declare m jsonb:=coalesce(new.raw_user_meta_data,'{}');
+begin
+ if coalesce(m->>'wj_member','')<>'true' then return new;end if;
+ if length(btrim(coalesce(m->>'line_id',''))) not between 1 and 100 or length(btrim(coalesce(m->>'line_name',''))) not between 1 and 100
+  or length(btrim(coalesce(m->>'fb_name','')))>100 or coalesce(new.email,'')='' then
+  raise check_violation using message='LINE ID, LINE name and email are required';end if;
+ insert into public.customer_accounts(user_id,line_id,line_name,email,fb_name)
+ values(new.id,btrim(m->>'line_id'),btrim(m->>'line_name'),lower(btrim(new.email)),nullif(btrim(coalesce(m->>'fb_name','')),''));
+ return new;
+end $$;
+revoke all on function private.create_customer_account() from public,anon,authenticated;
+create trigger create_customer_account after insert on auth.users for each row execute function private.create_customer_account();
+
+-- Owner tools behind the admin check. Temporary passwords are set by the members Edge Function
+-- (Auth admin API); the database only records that a change is required, never the password.
+create function private.admin_members(p_action text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare uid uuid;r jsonb;
+begin
+ if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
+ if p_action='list' then
+  select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'line_id',a.line_id,'line_name',a.line_name,'email',a.email,'fb_name',a.fb_name,
+   'must_change_password',a.must_change_password,'created_at',a.created_at,
+   'orders',(select count(*) from public.app_settings s where s.key like 'checkout_order:%' and s.value->>'user_id'=a.user_id::text)) order by a.created_at desc),'[]')
+  into r from public.customer_accounts a
+  where coalesce(p_payload->>'q','')='' or a.email ilike '%'||(p_payload->>'q')||'%' or a.line_id ilike '%'||(p_payload->>'q')||'%' or a.line_name ilike '%'||(p_payload->>'q')||'%';
+  return r;
+ end if;
+ uid:=(p_payload->>'user_id')::uuid;
+ if p_action='orders' then
+  select coalesce(jsonb_agg(private.checkout_snapshot(o.id) order by o.created_at desc),'[]') into r
+  from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text where s.value->>'user_id'=uid::text;
+  return r;
+ end if;
+ raise invalid_parameter_value using message='Unknown member action';
+end $$;
+revoke all on function private.admin_members(text,jsonb) from public,anon;
+grant execute on function private.admin_members(text,jsonb) to authenticated;
+create function public.admin_members(p_action text,p_payload jsonb) returns jsonb language sql security invoker set search_path='' as $$select private.admin_members(p_action,p_payload);$$;
+revoke all on function public.admin_members(text,jsonb) from public,anon;
+grant execute on function public.admin_members(text,jsonb) to authenticated;
+
+-- Called only by the members Edge Function (service role) after it has checked who is asking.
+-- 'reset': the actor must be a store admin; marks the member so the next sign-in must change it.
+-- 'changed': the member has just set a new password through the function; clears the mark.
+create function private.member_password_mark(p_action text,p_actor uuid,p_user uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if p_action='reset' then
+  if p_actor is null or not exists(select 1 from public.admin_profiles where user_id=p_actor) then raise insufficient_privilege;end if;
+  update public.customer_accounts set must_change_password=true where user_id=p_user;
+  if not found then raise no_data_found;end if;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(p_actor,'customer_account',p_user::text,'member_password_reset','Temporary password issued by owner; not stored');
+ elsif p_action='changed' then
+  if p_actor is distinct from p_user then raise insufficient_privilege;end if;
+  update public.customer_accounts set must_change_password=false where user_id=p_user;
+  if not found then raise no_data_found;end if;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(p_user,'customer_account',p_user::text,'member_password_changed','Member set a new password');
+ else raise invalid_parameter_value;end if;
+ return jsonb_build_object('ok',true);
+end $$;
+revoke all on function private.member_password_mark(text,uuid,uuid) from public,anon,authenticated;
+grant execute on function private.member_password_mark(text,uuid,uuid) to service_role;
+create function public.member_password_mark(p_action text,p_actor uuid,p_user uuid) returns jsonb language sql security invoker set search_path='' as $$select private.member_password_mark(p_action,p_actor,p_user);$$;
+revoke all on function public.member_password_mark(text,uuid,uuid) from public,anon,authenticated;
+grant execute on function public.member_password_mark(text,uuid,uuid) to service_role;
+
 create function private.checkout_held(p_product uuid,p_except uuid default null) returns bigint
 language sql stable security definer set search_path='' as $$
  select coalesce(sum(i.quantity),0) from public.order_items i
@@ -150,6 +244,7 @@ language plpgsql security definer set search_path='' as $$
 declare cfg jsonb;meta jsonb;ord public.orders;pid uuid;oid uuid;item jsonb;p public.products;
  subtotal bigint:=0;qty integer;stock integer;units integer:=0;hashed text;fingerprint text;request_uuid uuid;
  pending_count integer;until_at timestamptz;new_hold timestamptz; bank jsonb;
+ member uuid;account public.customer_accounts;
 begin
  if p_action='throttle' then
   if coalesce(p_payload->>'fingerprint','')!~'^[a-f0-9]{64}$' then raise invalid_parameter_value;end if;
@@ -163,6 +258,18 @@ begin
    if pending_count>(case when hashed like 'global:%' then 600 else 120 end) then raise sqlstate 'PT429' using message='Rate limit';end if;
   end loop;return 'true'::jsonb;
  end if;
+ member:=nullif(p_payload->>'member_user_id','')::uuid;
+ if member is not null then
+  select * into account from public.customer_accounts where user_id=member;
+  if not found then raise sqlstate 'PT403' using message='Member account not found';end if;
+  if account.must_change_password and p_action not in('config','throttle') then raise sqlstate 'PT428' using message='Change your temporary password first';end if;
+ end if;
+ if p_action='my_orders' then
+  if member is null then raise sqlstate 'PT401' using message='Sign in to see your orders';end if;
+  perform private.checkout_expire_due();
+  return coalesce((select jsonb_agg(private.checkout_snapshot(o.id) order by o.created_at desc) from public.orders o
+   join public.app_settings s on s.key='checkout_order:'||o.id::text where s.value->>'user_id'=member::text),'[]'::jsonb);
+ end if;
  if p_action='config' then
   select value into cfg from public.app_settings where key='self_checkout';
   return jsonb_build_object('enabled',coalesce((cfg->>'enabled')::boolean,false),'terms_version',cfg->>'terms_version','terms_zh',cfg->>'terms_zh','terms_en',cfg->>'terms_en','turnstile_site_key',cfg->>'turnstile_site_key',
@@ -170,8 +277,9 @@ begin
    'allow_guest_checkout',coalesce((cfg->>'allow_guest_checkout')::boolean,false),'allow_buyer_cancel_unpaid',coalesce((cfg->>'allow_buyer_cancel_unpaid')::boolean,false),
    'payment_methods',to_jsonb(private.checkout_methods(cfg)));
  end if;
- if p_secret is null or p_secret!~'^[a-f0-9]{64}$' then raise invalid_parameter_value using message='Invalid lookup secret';end if;
- hashed:=encode(sha256(convert_to(p_secret,'UTF8')),'hex');
+ if (p_action='create' or member is null) and (p_secret is null or p_secret!~'^[a-f0-9]{64}$') then raise invalid_parameter_value using message='Invalid lookup secret';end if;
+ if p_secret is not null and p_secret!~'^[a-f0-9]{64}$' then raise invalid_parameter_value using message='Invalid lookup secret';end if;
+ hashed:=case when p_secret is null then null else encode(sha256(convert_to(p_secret,'UTF8')),'hex') end;
  if p_action='create' then
   request_uuid:=(p_payload->>'request_id')::uuid;
   if request_uuid is null then raise invalid_parameter_value;end if;
@@ -179,15 +287,15 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(request_uuid::text,41));
   select value into meta from public.app_settings where key='checkout_order:'||request_uuid::text;
   -- The edge adds the caller fingerprint; it is not part of what the buyer submitted.
-  fingerprint:=encode(sha256(convert_to((p_payload-'client_fingerprint')::text,'UTF8')),'hex');
+  fingerprint:=encode(sha256(convert_to((p_payload-'client_fingerprint'-'member_user_id')::text,'UTF8')),'hex');
   if found then
-   if meta->>'secret_hash'<>hashed or meta->>'payload_hash'<>fingerprint then raise unique_violation using message='Request key conflict';end if;
+   if meta->>'secret_hash'<>hashed or meta->>'payload_hash'<>fingerprint or coalesce(meta->>'user_id','')<>coalesce(member::text,'') then raise unique_violation using message='Request key conflict';end if;
    return private.checkout_snapshot(request_uuid);
   end if;
   select value into cfg from public.app_settings where key='self_checkout' for share;
   if not coalesce((cfg->>'enabled')::boolean,false) then raise sqlstate 'PT503' using message='Checkout is closed';end if;
   -- Members arrive in batch 2; until then only the guest path exists and it is off by default.
-  if not coalesce((cfg->>'allow_guest_checkout')::boolean,false) then raise sqlstate 'PT401' using message='Sign in to place an order';end if;
+  if member is null and not coalesce((cfg->>'allow_guest_checkout')::boolean,false) then raise sqlstate 'PT401' using message='Sign in to place an order';end if;
   perform private.checkout_expire_due();
   if p_payload->>'terms_version' is distinct from cfg->>'terms_version' or p_payload->'accepted_terms' is distinct from 'true'::jsonb then raise sqlstate 'PT412' using message='Review the current terms';end if;
   if length(btrim(coalesce(p_payload->>'line_id',''))) not between 1 and 100
@@ -206,7 +314,8 @@ begin
   select count(*) into pending_count from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
    where o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and coalesce((s.value->>'active')::boolean,false)
    and (s.value->>'hold_until')::timestamptz>now() and not (s.value ? 'payment_report')
-   and (lower(s.value#>>'{contact,email}')=lower(btrim(p_payload->>'email')) or (p_payload->>'client_fingerprint' is not null and s.value->>'fingerprint'=p_payload->>'client_fingerprint'));
+   and (lower(s.value#>>'{contact,email}')=lower(btrim(p_payload->>'email')) or (p_payload->>'client_fingerprint' is not null and s.value->>'fingerprint'=p_payload->>'client_fingerprint')
+    or (member is not null and s.value->>'user_id'=member::text));
   if pending_count>=coalesce((cfg->>'max_unpaid_per_buyer')::int,2) then raise sqlstate 'PT429' using message='Too many unpaid orders';end if;
   -- Compare product IDs as UUIDs, not raw text: upper/lower case spellings of one UUID are the same product.
   if exists(select 1 from jsonb_array_elements(p_payload->'items') x where jsonb_typeof(x) is distinct from 'object' or coalesce(x->>'id','')!~*'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') then raise check_violation using message='Invalid items';end if;
@@ -246,7 +355,7 @@ begin
   insert into public.app_settings(key,value) values('checkout_order:'||request_uuid::text,jsonb_build_object('active',true,'secret_hash',hashed,'payload_hash',fingerprint,'hold_until',until_at,
    'payment_method',p_payload->>'payment_method','payment',bank,
    'contact',jsonb_build_object('line_id',btrim(p_payload->>'line_id'),'line_name',btrim(p_payload->>'line_name'),'email',btrim(p_payload->>'email'),'fb_name',nullif(btrim(coalesce(p_payload->>'fb_name','')),'')),
-   'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint',
+   'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint','user_id',member,
    'report_hold_hours',(cfg->>'report_hold_hours')::int));
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',request_uuid::text,'checkout_created','Buyer placed a self checkout order');
   return private.checkout_snapshot(request_uuid);
@@ -255,7 +364,7 @@ begin
  perform private.checkout_expire_due();
  select * into ord from public.orders where id=oid for update;
  select value into meta from public.app_settings where key='checkout_order:'||oid::text;
- if ord.id is null or meta is null or meta->>'secret_hash'<>hashed then raise sqlstate 'PT404' using message='Order not found';end if;
+ if ord.id is null or meta is null or not (coalesce(meta->>'secret_hash'=hashed,false) or (member is not null and coalesce(meta->>'user_id'=member::text,false))) then raise sqlstate 'PT404' using message='Order not found';end if;
  if p_action='lookup' then return private.checkout_snapshot(oid);end if;
  if p_action='report' then
   if meta ? 'payment_report' then

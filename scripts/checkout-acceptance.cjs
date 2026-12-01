@@ -62,14 +62,28 @@ const step = async (name, fn) => {
     p8591: {instructions_zh: '假資料：到測試 8591 賣場下標', instructions_en: 'Fake: buy on the test 8591 listing'},
     linepay: {linepay_id: 'fake-linepay-id', instructions_zh: '假資料：LINE Pay 轉帳', instructions_en: 'Fake: LINE Pay transfer'}}});
 
-  // Supabase client stand-in for the Edge Function: same rpc() contract, backed by the local database.
-  const client = {rpc: async (_name, {p_action, p_payload, p_secret}) => {
-    try { return {data: (await q('select private.self_checkout($1,$2::jsonb,$3) data', [p_action, JSON.stringify(p_payload), p_secret]))[0].data, error: null}; }
-    catch (e) { return {data: null, error: {code: e.code, message: e.message}}; }
+  // Stand-in for Supabase Auth: users live in the local auth.users table (the signup trigger creates
+  // the member row); passwords stay in this harness's memory only; tokens look like JWTs.
+  const fakeAuth = {passwords: new Map(), tokens: new Map()};
+  const issue = uid => { const t = 'fake.' + crypto.randomUUID().replace(/-/g, '') + '.sig'; fakeAuth.tokens.set(t, uid); return t; };
+  const adminToken = issue(ADMIN);
+  const authApi = {
+    getUser: async t => fakeAuth.tokens.has(t) ? {data: {user: {id: fakeAuth.tokens.get(t)}}, error: null} : {data: null, error: {message: 'invalid'}},
+    admin: {updateUserById: async (id, {password}) => { for (const [email, v] of fakeAuth.passwords) if (v.id === id) fakeAuth.passwords.set(email, {...v, password}); return {error: null}; }},
+  };
+  const asMember = async (uid, sql, args = []) => { await db.exec(`select set_config('request.jwt.claim.sub','${uid}',false)`); await db.exec('set role authenticated'); try { return await q(sql, args); } finally { await db.exec('reset role'); await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`); } };
+  // Supabase client stand-in for the Edge Functions: same rpc()/auth contract, backed by the local database.
+  const client = {auth: authApi, rpc: async (name, args) => {
+    try {
+      if (name === 'member_password_mark') return {data: (await q('select private.member_password_mark($1,$2,$3) data', [args.p_action, args.p_actor, args.p_user]))[0].data, error: null};
+      return {data: (await q('select private.self_checkout($1,$2::jsonb,$3) data', [args.p_action, JSON.stringify(args.p_payload), args.p_secret]))[0].data, error: null};
+    } catch (e) { return {data: null, error: {code: e.code, message: e.message}}; }
   }};
   const server = http.createServer();
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const origin = `http://127.0.0.1:${server.address().port}`;
+  const {createMembersHandler} = await import(pathToFileURL(path.join(root, 'supabase/functions/members/worker.mjs')).href);
+  const membersHandler = createMembersHandler({client, origins: [origin]});
   const handler = createCheckoutHandler({client, origins: [origin], turnstileSecret: 'local-secret', turnstileHostname: '127.0.0.1',
     fetcher: async () => new Response(JSON.stringify({success: true, hostname: '127.0.0.1', action: 'checkout'}))});
   const types = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg'};
@@ -80,8 +94,8 @@ const step = async (name, fn) => {
   });
   // Calls the real handler the way the browser would (origin header, JSON body). Each IP is its own buyer.
   let ipSeq = 0;
-  const callFn = async (body, ip = '203.0.113.' + (++ipSeq % 250)) => {
-    const res = await handler(new Request(origin + '/fn', {method: 'POST', headers: {origin, 'content-type': 'application/json', 'x-forwarded-for': ip}, body: JSON.stringify(body)}));
+  const callFn = async (body, ip = '203.0.113.' + (++ipSeq % 250), authorization) => {
+    const res = await handler(new Request(origin + '/fn', {method: 'POST', headers: {origin, 'content-type': 'application/json', 'x-forwarded-for': ip, ...(authorization ? {authorization} : {})}, body: JSON.stringify(body)}));
     return {status: res.status, body: await res.json().catch(() => null)};
   };
   const apiOrder = (over = {}) => ({request_id: crypto.randomUUID(), line_id: 'fake-line', line_name: '測試買家', email: `b${Math.random().toString(36).slice(2, 8)}@example.com`, fb_name: '', note: '', payment_method: 'bank', accepted_terms: true, terms_version: cfg.terms_version, items: [{id: P.cancel, qty: 1, expected_price: 100}], ...over});
@@ -89,7 +103,7 @@ const step = async (name, fn) => {
   const browser = await chromium.launch();
   const iphone = devices['iPhone 13'];
   let pageIp = 0;
-  const newPage = async (cart, {lang = 'zh'} = {}) => {
+  const newPage = async (cart, {lang = 'zh', start = '/checkout.html'} = {}) => {
     const ctx = await browser.newContext({...iphone, locale: lang === 'zh' ? 'zh-TW' : 'en-US', timezoneId: 'Asia/Taipei'});
     const ip = '198.51.100.' + (++pageIp);
     await ctx.route(PROD + '/**', async route => {
@@ -99,9 +113,33 @@ const step = async (name, fn) => {
         const rows = (await q('select p from private.storefront_catalog($1,$2) p', [p_offset ?? 0, p_limit ?? 100])).map(r => r.p);
         return route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(rows)});
       }
+      const json = (status, body) => route.fulfill({status, contentType: 'application/json', headers: {'access-control-allow-origin': origin}, body: JSON.stringify(body)});
+      const bearer = (req.headers()['authorization'] || '').replace(/^Bearer /, '');
+      if (url.pathname === '/auth/v1/signup') {
+        const b = JSON.parse(req.postData()); if (!b.gotrue_meta_security?.captcha_token) return json(400, {msg: 'captcha required'});
+        if (fakeAuth.passwords.has(b.email)) return json(422, {msg: 'User already registered'});
+        try { const [{id}] = await q('insert into auth.users(email,raw_user_meta_data) values($1,$2) returning id', [b.email, JSON.stringify(b.data)]); fakeAuth.passwords.set(b.email, {id, password: b.password}); const t = issue(id); return json(200, {access_token: t, refresh_token: 'r-' + t, expires_in: 3600, user: {id, email: b.email}}); }
+        catch (e) { return json(500, {msg: 'Database error saving new user'}); }
+      }
+      if (url.pathname === '/auth/v1/token') {
+        const b = JSON.parse(req.postData()); const u = fakeAuth.passwords.get(b.email);
+        if (!u || u.password !== b.password) return json(400, {error: 'invalid_grant', error_description: 'Invalid login credentials'});
+        const t = issue(u.id); return json(200, {access_token: t, refresh_token: 'r-' + t, expires_in: 3600, user: {id: u.id, email: b.email}});
+      }
+      if (url.pathname === '/auth/v1/logout') { fakeAuth.tokens.delete(bearer); return route.fulfill({status: 204, headers: {'access-control-allow-origin': origin}}); }
+      if (url.pathname === '/rest/v1/customer_accounts') {
+        const uid = fakeAuth.tokens.get(bearer); if (!uid) return json(401, {message: 'JWT invalid'});
+        if (req.method() === 'GET') return json(200, await asMember(uid, 'select user_id,line_id,line_name,email,fb_name,must_change_password from customer_accounts'));
+        if (req.method() === 'PATCH') { const b = JSON.parse(req.postData()); const target = url.searchParams.get('user_id').replace(/^eq\./, '');
+          return json(200, await asMember(uid, 'update customer_accounts set line_id=$1,line_name=$2,fb_name=$3 where user_id=$4 returning user_id,line_id,line_name,email,fb_name,must_change_password', [b.line_id, b.line_name, b.fb_name, target])); }
+      }
+      if (url.pathname.endsWith('/functions/v1/members')) {
+        const res = await membersHandler(new Request(origin + '/members', {method: 'POST', headers: {origin, 'content-type': 'application/json', authorization: req.headers()['authorization'] || ''}, body: req.postData()}));
+        return json(res.status, await res.json());
+      }
       if (url.pathname.endsWith('/functions/v1/self-checkout')) {
         if (req.method() === 'OPTIONS') return route.fulfill({status: 200, headers: {'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type,apikey,authorization', 'access-control-allow-methods': 'POST,OPTIONS'}});
-        const r = await callFn(JSON.parse(req.postData()), ip);
+        const r = await callFn(JSON.parse(req.postData()), ip, req.headers()['authorization']);
         return route.fulfill({status: r.status, contentType: 'application/json', headers: {'access-control-allow-origin': origin}, body: JSON.stringify(r.body)});
       }
       return route.fulfill({status: 404, body: '{}'}); // analytics and anything else: never leaves the sandbox
@@ -111,7 +149,7 @@ const step = async (name, fn) => {
     const page = await ctx.newPage();
     await page.goto(origin + '/shop.html');
     await page.evaluate(([c, l]) => { localStorage.setItem('wj_live_inquiry_cart_v1', JSON.stringify(c || [])); localStorage.setItem('wj_store_locale', l); }, [cart, lang]);
-    await page.goto(origin + '/checkout.html?lang=' + lang);
+    await page.goto(origin + start + (start.includes('?') ? '&' : '?') + 'lang=' + lang);
     return page;
   };
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, name + '.png'), fullPage: true}); };
@@ -346,6 +384,89 @@ const step = async (name, fn) => {
     assert.doesNotMatch(text.replace(/測試[^\n]*|假資料[^\n]*/g, ''), /[一-鿿]/, 'no Chinese outside fake data');
     assert.match(text, /\d{4}-\d{2}-\d{2} \d{2}:\d{2} \(Taiwan time, UTC\+8\)/); noAmPm(text);
     await noOverflow(page); await shot(page, '12-english-order'); await page.context().close();
+  });
+
+  // ===================== Members (batch 2) =====================
+  const memberEmailA = 'member-a@example.com', memberEmailB = 'member-b@example.com', passA = 'member-a-password-1', passB = 'member-b-password-1';
+  let orderA;
+  await step('18 預設不開放訪客：未登入只看到「先登入／註冊」，購物清單保留', async () => {
+    await setConfig({allow_guest_checkout: false});
+    const page = await newPage([{id: P.methods, qty: 2}]);
+    await page.waitForSelector('#signInNotice:not([hidden])');
+    assert.equal(await page.isVisible('#contactCard'), false, 'no order form for guests');
+    assert.match(await page.getAttribute('#signInLink', 'href'), /account\.html\?next=checkout/);
+    await page.click('#signInLink'); await page.waitForURL(/account\.html/);
+    assert.match(await page.evaluate(() => localStorage.getItem('wj_live_inquiry_cart_v1')), /"qty":2/, 'cart kept');
+    await page.context().close();
+  });
+  await step('19 會員 A 註冊 → 自動回到下單頁並帶入資料 → 下單（沒有查詢碼）→ 我的訂單看得到', async () => {
+    const page = await newPage([{id: P.methods, qty: 2}], {start: '/account.html?next=checkout'});
+    await page.click('#tabSignUp');
+    const f = '#signUpForm ';
+    await page.fill(f + 'input[name=email]', memberEmailA); await page.fill(f + 'input[name=password]', passA); await page.fill(f + 'input[name=password_confirm]', passA);
+    await page.fill(f + 'input[name=line_id]', 'member-a-line'); await page.fill(f + 'input[name=line_name]', '會員甲'); await page.fill(f + 'input[name=fb_name]', '甲 FB');
+    await shot(page, '13-signup');
+    await page.click('#signUpButton');
+    await page.waitForURL(/checkout\.html/, {timeout: 15000});
+    await page.waitForFunction(() => document.querySelector('input[name=line_name]').value === '會員甲', null, {timeout: 10000});
+    assert.equal(await page.inputValue('input[name=email]'), memberEmailA);
+    assert.equal(await page.isVisible('#memberBar'), true);
+    assert.equal(await page.evaluate(() => JSON.stringify(Object.values(localStorage)).includes('member-a-password')), false, 'password not kept in the browser');
+    await page.check('input[name=payment_method][value=bank]'); await page.check('input[name=accepted_terms]');
+    await submit(page);
+    assert.equal(await page.isVisible('#codeBox'), false, 'members get no lookup code');
+    orderA = (await page.innerText('#orderSummary')).match(/WJ-\d{4}-[A-Z0-9]{4}/)[0];
+    await page.goto(origin + '/account.html?lang=zh');
+    await page.waitForSelector('#orders .order-row');
+    assert.match(await page.innerText('#orders'), new RegExp(orderA));
+    await noOverflow(page); await shot(page, '14-my-orders');
+    await page.click('#orders .order-row'); await page.waitForURL(/checkout\.html\?order=/);
+    await page.waitForFunction(code => document.querySelector('#orderSummary')?.innerText.includes(code), orderA, {timeout: 10000});
+    await page.fill('input[name=amount]', '240'); await page.fill('input[name=last_five]', '22222'); await page.click('#paidNow'); await page.click('#report');
+    await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
+    await page.context().close();
+  });
+  let orderAId;
+  await step('20 會員 B 看不到 A 的訂單：我的訂單沒有、直接開 A 的訂單網址也查不到', async () => {
+    orderAId = (await q('select id from orders where public_code=$1', [orderA]))[0].id;
+    const page = await newPage(null, {start: '/account.html'});
+    await page.click('#tabSignUp'); const f = '#signUpForm ';
+    await page.fill(f + 'input[name=email]', memberEmailB); await page.fill(f + 'input[name=password]', passB); await page.fill(f + 'input[name=password_confirm]', passB);
+    await page.fill(f + 'input[name=line_id]', 'member-b-line'); await page.fill(f + 'input[name=line_name]', '會員乙');
+    await page.click('#signUpButton'); await page.waitForSelector('#signedIn:not([hidden])');
+    assert.doesNotMatch(await page.innerText('#ordersCard'), new RegExp(orderA));
+    await page.goto(origin + '/checkout.html?order=' + orderAId + '&lang=zh'); await page.waitForTimeout(1500);
+    assert.equal(await page.isVisible('#result'), false); assert.match(await page.innerText('#message'), /找不到訂單/);
+    await page.context().close();
+  });
+  await step('21 管理員重設臨時密碼：A 用臨時密碼登入後必須先改密碼，改完才能下單', async () => {
+    const res = await membersHandler(new Request(origin + '/members', {method: 'POST', headers: {origin, 'content-type': 'application/json', authorization: 'Bearer ' + adminToken}, body: JSON.stringify({action: 'reset_password', user_id: fakeAuth.passwords.get(memberEmailA).id})}));
+    const {temporary_password: temp} = await res.json(); assert.equal(temp.length, 14);
+    assert.equal(JSON.stringify(await q("select * from audit_logs where action='member_password_reset'")).includes(temp), false, 'temp password not stored');
+    const page = await newPage([{id: P.methods, qty: 1}], {start: '/account.html'});
+    await page.fill('#signInForm input[name=email]', memberEmailA); await page.fill('#signInForm input[name=password]', temp); await page.click('#signInButton');
+    await page.waitForSelector('#forceChange:not([hidden])');
+    assert.equal(await page.isVisible('#ordersCard'), false);
+    const r = await callFn({action: 'my_orders', payload: {}}, '192.0.2.200', 'Bearer ' + [...fakeAuth.tokens].find(([, id]) => id === fakeAuth.passwords.get(memberEmailA).id)[0]);
+    assert.equal(r.body.error, 'password_change_required', 'server refuses until changed');
+    await shot(page, '15-force-change');
+    await page.fill('#changeForm input[name=password]', 'member-a-new-password'); await page.fill('#changeForm input[name=password_confirm]', 'member-a-new-password');
+    await page.click('#changeButton'); await page.waitForSelector('#signedIn:not([hidden])');
+    assert.match(await page.innerText('#ordersCard'), new RegExp(orderA));
+    await page.context().close();
+  });
+  await step('22 會員頁手機 320/360/390：無橫向捲動、按鈕文字完整不擠', async () => {
+    const page = await newPage(null, {start: '/account.html'});
+    for (const view of ['signin', 'signup']) {
+      if (view === 'signup') await page.click('#tabSignUp');
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({width, height: 900}); await page.waitForTimeout(120); await noOverflow(page);
+        const tight = await page.$$eval('button, a.line-button, input', es => es.filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height < 44)).map(b => (b.id || b.name || b.textContent).slice(0, 20)));
+        assert.deepEqual(tight, [], `${view} ${width}px`);
+        if (width === 320 && shots) await page.screenshot({path: path.join(shots, `16-account-${view}-320.png`), fullPage: true});
+      }
+    }
+    await page.context().close();
   });
 
   await browser.close(); server.close();

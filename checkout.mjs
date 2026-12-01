@@ -2,8 +2,10 @@ import {createCheckoutService,checkoutPayload,CHECKOUT_ERRORS,TAIWAN_METHODS,OTH
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
+import {createMemberService} from './member-service.mjs';
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
+let members=null,profile=null;
 let locale=getLocale()==='zh'?'zh':'en',config=null,products=[],cart=[],current=null,code='',captchaToken='',widget=null,busy=false,service,method='',lastMessage=null;
 const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -56,7 +58,7 @@ function renderCart(){
 const cartReady=()=>cart.length>0&&cart.every(i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok')&&cart.reduce((a,i)=>a+i.qty,0)<=(config?.max_units||20);
 function sync(){
  document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
- const taiwan=(config?.payment_methods||[]).includes(method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview);
+ const taiwan=(config?.payment_methods||[]).includes(method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
  $('submit').disabled=busy||!canOrder||(!preview&&!captchaToken)||!cartReady()||!taiwan||!accepted||!!current;
  $('buyerFields').disabled=busy||!!service?.pending;
  $('submit').textContent=service?.pending?tr('重試原訂單（資料已保留）','Retry the same order'):tr('確認下單，查看付款資訊','Place order & view payment details');
@@ -117,9 +119,9 @@ $('copyCode').onclick=()=>copyText(code,$('copyCode'));
 $('orderForm').onsubmit=e=>{e.preventDefault();if(busy)return;let payload;try{payload=service.pending?.payload??checkoutPayload({...Object.fromEntries(new FormData($('orderForm'))),payment_method:method,accepted_terms:$('orderForm').accepted_terms.checked},cart,products,config,crypto.randomUUID())}catch(err){tellError(err);return}
  if(service.pending){submitOrder(payload);return}
  $('emailConfirmValue').textContent=payload.email;const d=$('emailConfirm');d.showModal();$('emailOk').onclick=()=>{d.close();submitOrder(payload)};$('emailBack').onclick=()=>{d.close();$('orderForm').email.focus()}};
-function submitOrder(payload){run(async()=>{try{const result=await service.create(payload,captchaToken);code=service.lastCode;renderOrder(result);tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
+function submitOrder(payload){const update=!!profile&&$('orderForm').update_profile.checked;run(async()=>{try{const result=await service.create(payload,captchaToken);code=profile?'':service.lastCode;renderOrder(result);if(update){try{profile=await members.updateProfile(payload)}catch{}}tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null)})};
-$('refreshOrder').onclick=()=>run(async()=>{renderOrder(await service.lookup(code));tell('已更新訂單狀態。','Order status refreshed.')});
+$('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
 $('paymentForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
  if(!/^[1-9][0-9]*$/.test(v.amount||''))return tell('請填實際付款金額。','Enter the amount you paid.');
  if(current.payment_method==='bank'&&!/^[0-9]{5}$/.test(v.last_five||''))return tell('請填付款帳號末五碼。','Enter the last 5 digits of your account.');
@@ -129,15 +131,22 @@ $('paymentForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('paymen
  if(new Date(paid_at)>Date.now()+5*60000)return tell(...CHECKOUT_ERRORS.report_time_future);
  if(new Date(paid_at)<new Date(current.created_at)-5*60000)return tell(...CHECKOUT_ERRORS.report_time_before_order);
  const report={amount:Number(v.amount),paid_at:new Date(paid_at).toISOString(),...(v.last_five?{last_five:v.last_five}:{}),...(v.order_ref?{order_ref:v.order_ref.trim()}:{})};
- renderOrder(await service.report(code,report));tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')})};
+ renderOrder(await (code?service.report(code,report):service.reportMember(current.id,report)));tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')})};
 $('cancelOrder').onclick=()=>{if(confirm(tr('確認取消這筆未付款訂單並釋放庫存？','Cancel this unpaid order and release its stock?')))run(async()=>{renderOrder(await service.cancel(code));tell('訂單已取消。','Order cancelled.')})};
 function closeCheckout(){document.querySelector('.layout').style.display='none';tell(...CHECKOUT_ERRORS.closed)}
 async function boot(){try{
  if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}
- else{service=createCheckoutService({session:sessionStorage,local:localStorage});const loaded=await Promise.all([service.call('config'),loadPublicCatalog()]);config=loaded[0];products=loaded[1];let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{}cart=Array.isArray(saved)?saved.filter(i=>i&&typeof i.id==='string'&&Number.isInteger(i.qty)):[];
+ else{service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null});const loaded=await Promise.all([service.call('config'),loadPublicCatalog()]);config=loaded[0];products=loaded[1];let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{}cart=Array.isArray(saved)?saved.filter(i=>i&&typeof i.id==='string'&&Number.isInteger(i.qty)):[];
+  // Signed-in member: prefill from the account; a temporary password must be changed first.
+  members=createMemberService({storage:localStorage});
+  if(members.session){try{profile=await members.profile()}catch{profile=null}
+   if(profile?.must_change_password){location.href='account.html?next=checkout';return}
+   if(profile){const f=$('orderForm');for(const k of ['line_id','line_name','email','fb_name'])f[k].value=profile[k]||'';$('updateProfileRow').hidden=false;$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+profile.email}}
+  const wanted=new URLSearchParams(location.search).get('order');
+  if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted))}catch(e){tellError(e)}}
   if(config.enabled&&config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'checkout',callback:token=>{captchaToken=token;sync()},'expired-callback':()=>{captchaToken='';sync()},'error-callback':()=>{captchaToken='';tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');sync()}})};script.onerror=()=>tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');document.head.append(script)}}
  translate();
- if(!config.enabled)closeCheckout();else if(!config.allow_guest_checkout&&!preview)$('signInNotice').hidden=false;
+ if(!config.enabled)closeCheckout();else if(!config.allow_guest_checkout&&!preview&&!profile){$('signInNotice').hidden=false;$('contactCard').hidden=true;$('lookupCard').hidden=true}
  if(service.pending)tell('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.');sync();
 }catch(e){closeCheckout();$('submit').disabled=true}}
 boot();

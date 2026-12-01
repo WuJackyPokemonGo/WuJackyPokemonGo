@@ -17,6 +17,9 @@ export const CHECKOUT_ERRORS={
  rate_limited:['你目前有太多未付款訂單或操作太頻繁，請先完成付款或稍後再試。','You have too many unpaid orders or are going too fast. Pay first or try again later.'],
  conflict:['資料與上次送出的不同，請用原查詢碼確認訂單。','This differs from what you sent before. Check your original order with its lookup code.'],
  login_required:['請先登入或註冊會員再下單。','Please sign in or sign up before ordering.'],
+ session_expired:['登入已過期，請重新登入。','Your session has expired. Please sign in again.'],
+ member_missing:['找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.'],
+ password_change_required:['請先到會員頁設定新密碼。','Please set a new password on your account page first.'],
  method_unavailable:['這個付款方式目前不開放自助下單，請改選其他方式或聯絡官方 LINE。','This payment method is not available for self checkout. Choose another or contact official LINE.'],
  report_time_future:['付款時間不能晚於現在，請填實際完成付款的時間（台灣時間）。','The payment time cannot be in the future. Enter when you actually paid (Taiwan time).'],
  report_time_before_order:['付款時間不能早於下單時間，請核對轉帳明細上的時間。','The payment time cannot be before the order. Check the time on your receipt.'],
@@ -48,12 +51,12 @@ export function checkoutPayload(values,cart,products,config,requestId){
  const items=cart.map(i=>{const p=products.find(p=>p.id===i.id);if(!Number.isInteger(i.qty)||i.qty<1||i.qty>99||itemState(p,i.qty)!=='ok'||!Number.isSafeInteger(p.price)||p.price<=0)throw new CheckoutError('items');return {id:p.id,qty:i.qty,expected_price:p.price}});
  return {request_id:requestId,line_id,line_name,email,fb_name,note,payment_method:values.payment_method,accepted_terms:true,terms_version:config.terms_version,items};
 }
-export function createCheckoutService({session,local,fetcher=fetch,random=crypto}={}){
+export function createCheckoutService({session,local,fetcher=fetch,random=crypto,token=async()=>null}={}){
  const key='wj_checkout_pending_v1',codeKey='wj_checkout_code_v1';let pending=null;
  // Lookup codes used to persist in localStorage; they now live only as long as the tab.
  try{local?.removeItem('wj_checkout_last_code_v1')}catch{}
  try{pending=JSON.parse(session.getItem(key)||'null');if(pending){parseLookupCode(pending.payload.request_id+'.'+pending.secret);if(!Array.isArray(pending.payload.items))throw Error('invalid')}}catch{throw new CheckoutError('pending_unreadable')}
- async function call(action,payload={},secret=null,captcha){let response;try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
+ async function call(action,payload={},secret=null,captcha){let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
   const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data;
  }
  function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
@@ -63,6 +66,10 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
   get lastCode(){try{return session.getItem(codeKey)||''}catch{return ''}},
   lookup(code){const {id,secret}=parseLookupCode(code);return call('lookup',{id},secret)},
   report(code,report){const {id,secret}=parseLookupCode(code);return call('report',{id,report},secret)},
-  cancel(code){const {id,secret}=parseLookupCode(code);return call('cancel',{id},secret)}
+  cancel(code){const {id,secret}=parseLookupCode(code);return call('cancel',{id},secret)},
+  // Signed-in members reach their own orders by id; the server checks ownership.
+  myOrders(){return call('my_orders')},
+  lookupMember(id){return call('lookup',{id})},
+  reportMember(id,report){return call('report',{id,report})}
  };
 }

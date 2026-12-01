@@ -145,3 +145,76 @@ test('checkout v2 batch 1: contact fields, payment methods, public code, auto-ca
   await assert.rejects(admin('settings'),/insufficient_privilege|permission denied/);
  });
 });
+
+test('checkout v2 batch 2: members sign up, order without a guest switch, see only their own orders',async t=>{
+ const db=new PGlite();await db.exec(fixture);await db.exec(sql);
+ const query=async(s,args=[])=>(await db.query(s,args)).rows;
+ const as=async(uid,role,fn)=>{await db.exec(`select set_config('request.jwt.claim.sub','${uid??''}',false)`);if(role)await db.exec('set role '+role);try{return await fn()}finally{await db.exec('reset role')}};
+ const api=async(action,payload={},secret=null)=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ const ADMIN='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+ const admin=async(fn,action,payload={})=>as(ADMIN,null,async()=>(await query(`select private.${fn}($1,$2::jsonb) data`,[action,JSON.stringify(payload)]))[0].data);
+ const pid='44444444-4444-4444-8444-444444444444';await query("insert into products(id,sku,name_zh) values($1,'M','會員測試商品')",[pid]);await query('insert into inventory_balances values($1,50,now())',[pid]);await query('insert into inventory_valuations values($1,10)',[pid]);
+ let s=await admin('admin_checkout','settings');
+ await admin('admin_checkout','save_settings',{version:s.version,config:{...s.config,enabled:true,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,bank:{bank_name:'測試銀行',bank_code:'004',bank_account:'0000012345',account_name:'測試'}}}});
+ const signup=async(email,meta)=>(await query("insert into auth.users(email,raw_user_meta_data) values($1,$2) returning id",[email,JSON.stringify(meta)]))[0].id;
+ const A=await signup('a@example.com',{wj_member:'true',line_id:'line-a',line_name:'會員A',fb_name:'FB A'});
+ const B=await signup('b@example.com',{wj_member:'true',line_id:'line-b',line_name:'會員B'});
+ const order=(member,over={})=>({request_id:crypto.randomUUID(),line_id:'x',line_name:'x',email:`m${Math.random().toString(36).slice(2,8)}@example.com`,fb_name:'',note:'',payment_method:'bank',accepted_terms:true,terms_version:'2026-12-01',items:[{id:pid,qty:1,expected_price:80}],member_user_id:member,...over});
+ await t.test('signup creates the member row; missing LINE fields abort the signup; non-member users are left alone',async()=>{
+  const row=(await query('select * from customer_accounts where user_id=$1',[A]))[0];assert.equal(row.line_name,'會員A');assert.equal(row.email,'a@example.com');assert.equal(row.must_change_password,false);
+  await assert.rejects(signup('c@example.com',{wj_member:'true',line_id:'',line_name:'C'}),/required/);
+  const adminUser=await signup('owner@example.com',{});assert.equal((await query('select count(*)::int n from customer_accounts where user_id=$1',[adminUser]))[0].n,0);
+ });
+ await t.test('no password ever lands in member data',async()=>{await signup('p@example.com',{wj_member:'true',line_id:'p',line_name:'P',password:'should-not-be-copied'});const row=(await query("select to_jsonb(a) j from customer_accounts a where email='p@example.com'"))[0].j;assert.doesNotMatch(JSON.stringify(row),/should-not-be-copied/)});
+ let a1,b1;
+ await t.test('members can order while guest checkout is off; guests cannot',async()=>{
+  await assert.rejects(api('create',order(null),'a'.repeat(64)),/Sign in/);
+  a1=await api('create',order(A),'1'.repeat(64));b1=await api('create',order(B),'2'.repeat(64));assert.ok(a1.code&&b1.code);
+ });
+ await t.test('my orders: A sees only A\'s order; B only B\'s; a guest sees nothing',async()=>{
+  const la=await api('my_orders',{member_user_id:A}),lb=await api('my_orders',{member_user_id:B});
+  assert.deepEqual(la.map(o=>o.id),[a1.id]);assert.deepEqual(lb.map(o=>o.id),[b1.id]);
+  await assert.rejects(api('my_orders',{}),/Sign in/);
+ });
+ await t.test('A cannot look up, report on or cancel B\'s order without B\'s code',async()=>{
+  await assert.rejects(api('lookup',{id:b1.id,member_user_id:A}),/not found/);
+  await assert.rejects(api('report',{id:b1.id,member_user_id:A,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString()}}),/not found/);
+  assert.equal((await api('lookup',{id:a1.id,member_user_id:A})).id,a1.id,'owner can, without a code');
+ });
+ await t.test('RLS: member A reads only A\'s account row and no orders or order metadata at all',async()=>{
+  await as(A,'authenticated',async()=>{
+   assert.deepEqual((await query('select user_id from customer_accounts')).map(r=>r.user_id),[A]);
+   assert.equal((await query('select * from orders')).length,0);assert.equal((await query('select * from order_items')).length,0);
+   assert.equal((await query("select * from app_settings where key like 'checkout_order:%'")).length,0);
+   await assert.rejects(query("select private.self_checkout('my_orders','{}',null)"),/permission denied/);
+  });
+  await as(null,'anon',async()=>{await assert.rejects(query('select * from customer_accounts'),/permission denied/)});
+ });
+ await t.test('A can edit own LINE/FB fields only; cannot touch B, email or the password flag',async()=>{
+  await as(A,'authenticated',async()=>{
+   await query("update customer_accounts set line_name='會員A2'");
+   await assert.rejects(query('update customer_accounts set must_change_password=false'),/permission denied/);
+   await assert.rejects(query("update customer_accounts set email='x@example.com'"),/permission denied/);
+   await query("update customer_accounts set line_name='hacked' where user_id=$1",[B]);
+   await assert.rejects(query('insert into customer_accounts(user_id,line_id,line_name,email) values($1,$2,$3,$4)',[crypto.randomUUID(),'x','x','x@example.com']),/permission denied/);
+  });
+  assert.equal((await query('select line_name from customer_accounts where user_id=$1',[A]))[0].line_name,'會員A2');
+  assert.equal((await query('select line_name from customer_accounts where user_id=$1',[B]))[0].line_name,'會員B','B untouched');
+ });
+ await t.test('temporary password: only an admin can mark a reset; the member must change it before ordering',async()=>{
+  await assert.rejects(query("select private.member_password_mark('reset',$1,$2)",[B,A]),/insufficient_privilege|permission/,'a member cannot reset another');
+  await query("select private.member_password_mark('reset',$1,$2)",[ADMIN,A]);
+  await assert.rejects(api('create',order(A),'3'.repeat(64)),/temporary password/);
+  await assert.rejects(api('report',{id:a1.id,member_user_id:A,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString()}}),/temporary password/);
+  await assert.rejects(query("select private.member_password_mark('changed',$1,$2)",[B,A]),/insufficient_privilege|permission/,'only the member clears their own flag');
+  await query("select private.member_password_mark('changed',$1,$1)",[A]);
+  assert.ok((await api('create',order(A),'4'.repeat(64))).code);
+  assert.match(JSON.stringify(await query("select reason from audit_logs where action like 'member_password%'")),/not stored/);
+ });
+ await t.test('admin member list and orders; non-admin refused',async()=>{
+  const list=await admin('admin_members','list');assert.ok(list.some(m=>m.line_id==='line-a'&&m.orders>=1));for(const m of list)assert.deepEqual(Object.keys(m).filter(k=>/pass/i.test(k)),['must_change_password'],'only the yes/no flag, never a password value');
+  const orders=await admin('admin_members','orders',{user_id:A});assert.ok(orders.every(o=>o.id));
+  await as(B,'authenticated',async()=>{await assert.rejects(query("select public.admin_members('list','{}')"),/insufficient_privilege|permission/)});
+ });
+ await db.close();
+});

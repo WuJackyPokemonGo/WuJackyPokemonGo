@@ -21,3 +21,31 @@ test('gateway trusts only the last X-Forwarded-For entry and attaches the finger
  assert.match(seen[1].p_payload.client_fingerprint,/^[a-f0-9]{64}$/);assert.notEqual(seen[1].p_payload.client_fingerprint,'forged')});
 test('gateway maps new database errors to clear codes',async()=>{for(const [code,error,status] of [['PT401','login_required',401],['PT412','terms_changed',409],['PT422','method_unavailable',400],['PT431','report_time_future',400],['PT432','report_time_before_order',400]]){const h=createCheckoutHandler({client:{rpc:async(n,a)=>a.p_action==='throttle'?{data:true}:{error:{code}}},origins:[origin],turnstileSecret:'s',turnstileHostname:'h'});const r=await h(request({action:'lookup',payload:{id},secret}));assert.equal(r.status,status,code);assert.equal((await r.json()).error,error)}});
 test('checkout-review.html is the checkout page plus the preview flag only',async()=>{const {readFile}=await import('node:fs/promises');const a=await readFile(new URL('../checkout.html',import.meta.url),'utf8'),b=await readFile(new URL('../checkout-review.html',import.meta.url),'utf8');assert.equal(b,a.replace('<title>Wu Jacky｜自助下單</title>','<title>Wu Jacky｜自助下單流程預覽</title>').replace('<body>','<body data-preview="true">'))});
+
+test('gateway: member id comes only from a verified session; forged ids are dropped; bad sessions get 401',async()=>{
+ const seen=[];const uid='99999999-9999-4999-8999-999999999999';
+ const client={rpc:async(n,a)=>{seen.push(a);return {data:a.p_action==='throttle'?true:{}}},auth:{getUser:async t=>t==='aaa.bbb.ccc'?{data:{user:{id:uid}},error:null}:{data:null,error:{message:'bad'}}}};
+ const h=createCheckoutHandler({client,origins:[origin],turnstileSecret:'s',turnstileHostname:'h'});
+ const send=(headers,body)=>h(new Request('https://edge.test',{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:JSON.stringify(body)}));
+ await send({},{action:'my_orders',payload:{member_user_id:uid}});assert.equal(seen.at(-1).p_payload.member_user_id,undefined,'forged id dropped');
+ await send({authorization:'Bearer aaa.bbb.ccc'},{action:'my_orders',payload:{member_user_id:'11111111-1111-4111-8111-111111111111'}});assert.equal(seen.at(-1).p_payload.member_user_id,uid,'verified id used');
+ const bad=await send({authorization:'Bearer xxx.yyy.zzz'},{action:'my_orders',payload:{}});assert.equal(bad.status,401);assert.equal((await bad.json()).error,'session_expired');
+});
+test('members function: only a verified admin gets a temporary password; it is random, shown once and never logged',async()=>{
+ const {createMembersHandler,temporaryPassword}=await import('../supabase/functions/members/worker.mjs');
+ const a=temporaryPassword(),b=temporaryPassword();assert.equal(a.length,14);assert.notEqual(a,b);assert.match(a,/^[A-HJ-NP-Za-km-np-z2-9]+$/,'no look-alike characters');
+ const logs=[];const orig={log:console.log,error:console.error,warn:console.warn,info:console.info};for(const k of Object.keys(orig))console[k]=(...x)=>logs.push(x.join(' '));
+ try{
+  const ADMIN='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',MEMBER='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',calls=[];
+  const client={auth:{getUser:async t=>({data:{user:{id:t==='admin.tok.en'?ADMIN:MEMBER}},error:null}),admin:{updateUserById:async(id,attrs)=>{calls.push(['set',id,attrs.password]);return {error:null}}}},
+   rpc:async(n,args)=>{calls.push(['rpc',args.p_action,args.p_actor,args.p_user]);return args.p_actor===ADMIN||args.p_action==='changed'?{data:{ok:true}}:{error:{code:'42501'}}}};
+  const h=createMembersHandler({client,origins:[origin]});
+  const send=(tok,body)=>h(new Request('https://edge.test',{method:'POST',headers:{origin,'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)}));
+  const denied=await send('member.tok.en',{action:'reset_password',user_id:MEMBER});assert.equal(denied.status,403);assert.equal(calls.filter(c=>c[0]==='set').length,0,'no password set for a non-admin');
+  const ok=await send('admin.tok.en',{action:'reset_password',user_id:MEMBER});assert.equal(ok.status,200);assert.equal(ok.headers.get('cache-control'),'no-store');
+  const temp=(await ok.json()).temporary_password;assert.equal(calls.at(-1)[2],temp);assert.deepEqual(calls.at(-2),['rpc','reset',ADMIN,MEMBER],'flag set before the password');
+  assert.equal((await send('member.tok.en',{action:'change_password',password:'short'})).status,400);
+  assert.equal((await send('member.tok.en',{action:'change_password',password:'a-new-long-password'})).status,200);assert.deepEqual(calls.at(-1),['rpc','changed',MEMBER,MEMBER]);
+  assert.equal(logs.join('\n').includes(temp),false);assert.equal(logs.join('\n').includes('a-new-long-password'),false);
+ }finally{Object.assign(console,orig)}
+});

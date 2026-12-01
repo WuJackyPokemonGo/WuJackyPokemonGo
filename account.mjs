@@ -1,0 +1,47 @@
+import {createMemberService,MEMBER_ERRORS} from './member-service.mjs';
+import {createCheckoutService,CHECKOUT_ERRORS,TAIWAN_METHODS} from './checkout-service.mjs';
+import {getLocale,setLocale} from './storefront-locale.mjs';
+import {applyContactLink} from './contact.mjs';
+const $=id=>document.getElementById(id);
+let locale=getLocale()==='zh'?'zh':'en',lastMessage=null,captchaToken='',widget=null,busy=false,profile=null,orders=[];
+const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
+const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const members=createMemberService({storage:localStorage});
+const checkout=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members.token()});
+const next=new URLSearchParams(location.search).get('next');
+function tell(zh,en=zh){lastMessage=zh?[zh,en]:null;$('message').textContent=zh?tr(zh,en):''}
+function tellError(e){const pair=MEMBER_ERRORS[e?.code]||CHECKOUT_ERRORS[e?.code]||MEMBER_ERRORS.unknown;tell(...pair)}
+function parts(iso){return Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]))}
+const fmt=iso=>{const p=parts(iso);return locale==='zh'?`${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (Taiwan time, UTC+8)`};
+const statusOf=o=>o.auto_cancelled?tr('逾時未付款，已自動取消','Not paid in time; cancelled automatically'):o.payment_reported&&o.received===0&&['pending_review','awaiting_payment'].includes(o.status)?tr('已回報付款・待人工核對','Payment reported · awaiting verification'):['pending_review','awaiting_payment'].includes(o.status)?tr('待付款','Awaiting payment'):({arrived_for_check:tr('已核款・待人工交付','Payment verified · awaiting delivery'),completed:tr('已完成交付','Delivered'),cancelled:tr('已取消','Cancelled'),refund_pending:tr('退款處理中','Refund in progress'),refunded:tr('已退款','Refunded')}[o.status]||o.status);
+const methodName=v=>{const m=TAIWAN_METHODS.find(m=>m[0]===v);return m?tr(m[1],m[2]):v||''};
+function translate(){document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
+function render(){
+ const s=members.session,forced=!!profile?.must_change_password;
+ $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('ordersCard').hidden=!s||forced;
+ const dl=$('profileList');dl.replaceChildren();
+ if(profile)for(const [k,zh,en] of [['email','Email','Email'],['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['fb_name','FB 名稱','Facebook name']]){if(k==='fb_name'&&!profile[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',profile[k]))}
+ let cart=[];try{cart=JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')||'[]')}catch{}
+ $('goCheckout').hidden=!(Array.isArray(cart)&&cart.length);
+ const box=$('orders');box.replaceChildren();
+ if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
+ for(const o of orders){const a=n('a',null,'order-row');a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o.payment_method)));box.append(a)}
+}
+async function refresh(){if(!members.session){profile=null;orders=[];return render()}
+ try{profile=await members.profile();if(!profile){tell('找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.')}else if(!profile.must_change_password)orders=await checkout.myOrders()}catch(e){tellError(e)}render()}
+async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){tellError(e)}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+function after(){if(next==='checkout'&&!profile?.must_change_password)location.href='checkout.html'}
+function tab(signUp){$('signInForm').hidden=signUp;$('signUpForm').hidden=!signUp;$('tabSignIn').setAttribute('aria-selected',String(!signUp));$('tabSignUp').setAttribute('aria-selected',String(signUp));$('tabSignIn').className=signUp?'secondary':'';$('tabSignUp').className=signUp?'':'secondary'}
+$('tabSignIn').onclick=()=>tab(false);$('tabSignUp').onclick=()=>tab(true);
+const resetCaptcha=()=>{if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}};
+$('signInForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('signInForm');try{await members.signIn(f.email.value,f.password.value,captchaToken)}finally{resetCaptcha()}f.password.value='';tell('已登入。','Signed in.');await refresh();after()})};
+$('signUpForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('signUpForm');try{await members.signUp(Object.fromEntries(new FormData(f)),captchaToken)}finally{resetCaptcha()}f.password.value='';f.password_confirm.value='';tell('註冊完成，已登入。','Signed up and signed in.');await refresh();after()})};
+$('changeForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('changeForm');await members.changePassword(f.password.value,f.password_confirm.value);f.password.value='';f.password_confirm.value='';tell('新密碼已設定。','Your new password is set.');await refresh();after()})};
+$('signOut').onclick=()=>run(async()=>{await members.signOut();profile=null;orders=[];tell('已登出。','Signed out.');render()});
+$('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate()};
+applyContactLink($('lineLink'));
+async function boot(){translate();
+ try{const config=await checkout.call('config');if(config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'account',callback:t=>{captchaToken=t},'expired-callback':()=>{captchaToken=''}})};document.head.append(script)}}catch{}
+ if(new URLSearchParams(location.search).get('tab')==='signup')tab(true);
+ await refresh();if(members.session&&profile&&!profile.must_change_password&&next==='checkout')after()}
+boot();
