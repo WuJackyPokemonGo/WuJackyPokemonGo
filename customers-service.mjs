@@ -6,6 +6,7 @@ export const PLATFORMS=['官方LINE','Messenger','IG','Threads','LINE社群','85
 export const IMPORT_HEADERS=['客人','日期','時間','品項','金額','管道','備註'];
 const HEADER_ALIASES={客人:'customer_alias',客戶:'customer_alias',名稱:'customer_alias',日期:'purchased_on',時間:'purchased_time',品項:'item_text',商品:'item_text',金額:'amount_twd',管道:'channel',備註:'note_private'};
 import {nameIndex} from './crm-insights.mjs';
+import {maskSensitive} from './crm-export.mjs';
 const checked=({data,error})=>{if(error)throw error;return data};
 
 export const normAlias=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -92,11 +93,15 @@ export function filterRoster(list,{search='',minCount=0,inactiveDays=0,marketabl
   &&c.count>=minCount&&(!inactiveDays||(c.daysSince!=null&&c.daysSince>=inactiveDays))&&(!marketableOnly||!c.doNotMarket)&&(!platform||c.contacts.some(x=>x.platform===platform)))}
 export function usedPlatforms(list){const used=new Set(PLATFORMS);for(const c of list)for(const x of c.contacts)if(x.platform!=='訂單填寫')used.add(x.platform);return [...used]}
 
-// 匯出 CSV；以 ' 開頭避免試算表把 + - = @ 開頭的內容當公式（會出現 #ERROR!）。
+// 匯出 CSV（12/01 Jacky 同意，與 CRM 匯出同一套遮罩）：聯絡方式只寫平台名稱、不匯出帳號；客人名稱、其他名稱、
+// 買過什麼、備註都遮罩帳號／密碼、電話、e-mail、LINE ID、長數字；勿發廣告照舊標示「是」。
+// 以 ' 開頭避免試算表把 + - = @ 開頭的內容當公式（會出現 #ERROR!）。
 const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-export function rosterCsv(list){const platforms=[...usedPlatforms(list),...(list.some(c=>c.contacts.some(x=>x.platform==='訂單填寫'))?['訂單填寫']:[])];
- const head=['客人','其他名稱',...platforms,'購買次數','合計金額','最後購買','距今天數','買過什麼','勿發廣告','備註'];
- return '﻿'+[head,...list.map(c=>[c.alias,[...c.otherAliases,...c.namesSeen].join('、'),...platforms.map(p=>c.contacts.filter(x=>x.platform===p).map(x=>x.handle).join('、')),c.count,c.total,c.lastDate,c.daysSince??'',c.items.join('；'),c.doNotMarket?'是':'',c.note])].map(r=>r.map(cell).join(',')).join('\r\n')}
+export const ROSTER_CSV_HEAD=['客人','其他名稱','聯絡平台','購買次數','合計金額','最後購買','距今天數','買過什麼','勿發廣告','備註'];
+export function rosterCsv(list){
+ const rows=list.map(c=>[maskSensitive(c.alias),maskSensitive([...c.otherAliases,...c.namesSeen].join('、')),[...new Set(c.contacts.map(x=>x.platform))].join('、'),
+  c.count,c.total,c.lastDate,c.daysSince??'',maskSensitive(c.items.join('；')),c.doNotMarket?'是':'',maskSensitive(c.note)]);
+ return '\ufeff'+[ROSTER_CSV_HEAD,...rows].map(r=>r.map(cell).join(',')).join('\r\n')}
 
 export function profilePayload(v){const alias=String(v.alias??'').normalize('NFKC').trim().replace(/\s+/g,' ');if(!alias||alias.length>120)throw Error('客人名稱未填或超過 120 字。');
  const others=[...new Set(String(v.other_aliases??'').split(/[,，、\n]/).map(s=>s.normalize('NFKC').trim().replace(/\s+/g,' ')).filter(s=>s&&normAlias(s)!==normAlias(alias)))];

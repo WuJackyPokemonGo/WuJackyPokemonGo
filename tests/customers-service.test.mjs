@@ -37,13 +37,14 @@ test('buildRoster merges orders, history and alias profiles; ignores unpaid or c
  assert.deepEqual(filterRoster(list,{search:'hsu01'}).map(c=>c.alias),['許大哥']);
  assert.deepEqual(usedPlatforms(list),['官方LINE','Messenger','IG','Threads','LINE社群','8591','蝦皮']);
  const csv=rosterCsv(list).split('\r\n');
- assert.equal(csv[0],'\ufeff客人,其他名稱,官方LINE,Messenger,IG,Threads,LINE社群,8591,蝦皮,訂單填寫,購買次數,合計金額,最後購買,距今天數,買過什麼,勿發廣告,備註');
- assert.match(csv[1],/^許大哥,許醫師,hsu01,許大哥,,,,,,,2,1950,/);assert.match(csv[3],/^奶茶,,,,,,,,,LINE: milk,1,450,/);
+ assert.equal(csv[0],'\ufeff客人,其他名稱,聯絡平台,購買次數,合計金額,最後購買,距今天數,買過什麼,勿發廣告,備註');
+ assert.match(csv[1],/^許大哥,許醫師,Messenger、官方LINE,2,1950,/,'platforms only');assert.match(csv[3],/^奶茶,,訂單填寫,1,450,/);
+ assert.ok(!csv.join('\n').includes('hsu01')&&!csv.join('\n').includes('milk'),'no contact handles');
 });
 
 test('rosterCsv escapes quotes and neutralises spreadsheet formulas',()=>{
  const csv=rosterCsv([{alias:'+100詠儀',otherAliases:[],namesSeen:[],contacts:[{platform:'IG',handle:'=HYPERLINK("x")'}],count:1,total:100,lastDate:'2026-09-21',daysSince:3,items:['ana火龍, 色違'],doNotMarket:true,note:''}]);
- assert.ok(csv.startsWith('﻿客人,'));assert.match(csv,/\r\n'\+100詠儀,,,,"'=HYPERLINK\(""x""\)",,,,1,100,2026-09-21,3,"ana火龍, 色違",是,$/);
+ assert.ok(csv.startsWith('﻿客人,'));assert.match(csv,/\r\n'\+100詠儀,,IG,1,100,2026-09-21,3,"ana火龍, 色違",是,$/);assert.ok(!csv.includes('HYPERLINK'),'the handle is not exported');
 });
 
 test('profilePayload normalises aliases and validates lengths',()=>{
@@ -75,4 +76,11 @@ test('customer backup validates format and restore never overwrites existing row
  const r=await createCustomersService(client).restore({format:'wu-jacky-customers',version:1,profiles:[profile],history:[hist]});
  assert.deepEqual(r,{profiles:0,history:1,crm:0,skipped:1});
  assert.deepEqual(calls,[['customer_profiles',{onConflict:'id',ignoreDuplicates:true}],['customer_history_purchases',{onConflict:'import_key',ignoreDuplicates:true}]]);
+});
+
+test('rosterCsv masks passwords, phones, e-mails, LINE IDs and long numbers in names, items and notes; do-not-market stays marked',()=>{
+ const csv=rosterCsv([{alias:'0912345678',otherAliases:['line id: secretline'],namesSeen:[],contacts:[{platform:'官方LINE',handle:'U1234secret'},{platform:'IG',handle:'ig.secret'}],count:2,total:1300,lastDate:'2026-11-20',daysSince:11,items:['耿鬼 帳號 qkacct01 密碼 qkpw02','皮卡丘'],doNotMarket:true,
+  note:'電話 02-2345-6789，e-mail a.b@test.invalid，密碼：\n4821。匯款帳號 12345678901，2026/12/01 買 1200'}]);
+ for(const s of ['0912345678','secretline','U1234secret','ig.secret','qkacct01','qkpw02','02-2345-6789','a.b@test.invalid','4821','12345678901'])assert.ok(!csv.includes(s),'leaked: '+s);
+ const row=csv.split('\r\n')[1];assert.match(row,/,官方LINE、IG,2,1300,2026-11-20,11,/);assert.match(row,/,是,/);assert.match(row,/2026\/12\/01 買 1200/,'dates and prices stay');assert.match(row,/皮卡丘/);
 });

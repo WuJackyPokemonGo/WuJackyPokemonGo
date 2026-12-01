@@ -59,6 +59,10 @@ document.getElementById('tabCustomers').click();`;
    await p.check('#crmExportDnm');csv=await get();const row=csv.split('\r\n').find(l=>l.startsWith('假客人乙'));assert.ok(row&&row.split(',')[2]==='是');
    for(const s of ['4821','0912-345-678','line-secret-id'])assert.ok(!csv.includes(s),'leaked '+s);assert.match(csv,/常買背景款/);
    assert.match(csv.split('\r\n').find(l=>l.startsWith('假客人甲')),/,3,2600,/,'same numbers as 客人名單')});
+  await step(`${width}px：客人名單「匯出目前名單」：聯絡方式只寫平台、帳密電話遮罩、勿發廣告標示`,async()=>{
+   const [d]=await Promise.all([p.waitForEvent('download'),p.click('#exportCustomers')]);const csv=fs.readFileSync(await d.path(),'utf8');
+   assert.match(csv,/客人,其他名稱,聯絡平台,購買次數,合計金額/);assert.match(csv.split('\r\n').find(l=>l.startsWith('假客人甲')),/^假客人甲,,LINE,3,2600,/);
+   assert.ok(!csv.includes('line-secret-id'),'no contact handle');assert.match(csv.split('\r\n').find(l=>l.startsWith('假客人乙')),/,是,/)});
   await step(`${width}px：沒有橫向捲動`,async()=>{assert.ok(await noScroll())});
   await ctx.close()}
  await b.close();server.close();const ok=results.filter(Boolean).length;console.log(`\n${ok}/${results.length} passed`);process.exit(ok===results.length?0:1)})();
