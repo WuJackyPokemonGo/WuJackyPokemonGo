@@ -1,3 +1,10 @@
+## CRM 客人分類：整合舊分支＋修 3 個問題（2026-12-01，分支 crm/customer-classification，草稿 PR；未合併、未部署、未動正式資料）
+
+- feature/crm-features-phase1（1ca608f）與 main 無共同歷史，從最新 main（703cd7d）開新分支逐檔移入；保留正式站 C4「問過沒買」、C5「營運摘要」。admin.html 與 cloud-admin.html 一致。
+- 修正（各有回歸測試，tests/crm-regressions.test.mjs）：同名歸戶（每筆訂單最多一位客人、同名列待確認）、報價串單（依交付品項對應報價，不確定留空）、摘要遮蔽（密碼另起一行、短英文、純數字）。
+- 假資料驗證 A 層 119 位；歷史成交 60 筆全部存成建議、不計入、不建立訂單。後台瀏覽器檢查 10/10。測試 npm test 全過。
+- 未完成：C3 客人頁、C6 匯出。詳見 docs/review/CRM-FEATURES.md。
+
 ## 每日備份失敗警報（2026-11-28，SQL 已套用、已合併 main）
 
 - 背景：11/21～11/27 每日備份連續失敗，但 Discord 未設定，沒有人收到通知。
