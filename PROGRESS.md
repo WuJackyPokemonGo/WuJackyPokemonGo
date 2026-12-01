@@ -1,3 +1,12 @@
+## 自助下單 v2 第 2 批：會員（2026-12-01，PR #54 提交 f9f171b，草稿未合併）
+
+- 測試專案 wujacky-staging（qhebuuydevjgpjhqeoxm）已建立、空白、未複製正式資料或金鑰；Auth 與 API 同樣回 402 exceed_cached_egress_quota（額度以組織計）。只做過一次權限預設值探測（建空表、查、刪）。組織另有一個已暫停的舊專案 WuJackyPokemonGo（10/01），未動。
+- 第 1 批小修：海外 12 種付款方式收進預設收起的區塊；表單 320／360／390、下單後 320–1280 自動檢查按鈕不截字、不重疊、≥44px。
+- 會員：Supabase Auth（Email＋密碼）、customer_accounts（RLS 本人、只能改 LINE ID／名稱／FB）、註冊觸發器、會員可在訪客關閉時下單、我的訂單、會員訂單不需查詢碼、臨時密碼（members Edge Function，僅管理員、只顯示一次、不存不記錄）與強制改密碼、account.html。
+- 2-2：正式專案唯讀權限檢查無漏洞（docs/review/AUTHENTICATED-AUDIT.md）；後台恢復非管理員登入時自動登出。
+- 測試：npm test 455/455、build、本機驗收 22/22（含會員 5 項）、資料庫 RLS 測試 A 讀不到 B。尚缺：真實 Auth、Turnstile、Edge Function 部署、iPhone 實機（待額度重置）。
+- 下一批：第 3 批付款截圖上傳與 Discord 通知。
+
 ## 自助下單 v2 第 1 批（2026-12-01，PR #54 提交 547aa15，草稿未合併）
 
 - 依 Grok 轉交「PR #54 修正指令 v2」分 5 批進行。第 1 批完成：聯絡欄位（LINE ID／LINE 名稱／Email 必填、FB 選填）、Email 確認框與 02 唯讀摘要、四種台灣付款方式（資料不齊不開放、海外僅聯繫且伺服器拒絕）、新版七點條款與伺服器記錄同意時間、保留 60 分鐘且逾時真的改為已取消（checkout_expire_due＋選用 pg_cron）、WJ-MMDD-XXXX 隨機編號、回報欄位依付款方式、未來／早於下單兩種時間錯誤、每人未付款上限 2、訪客與客人取消開關（預設關）、限流改 private.checkout_rate、只信任 X-Forwarded-For 最後一段、查詢碼只存 sessionStorage、24 小時制。
