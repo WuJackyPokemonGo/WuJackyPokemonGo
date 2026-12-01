@@ -34,6 +34,21 @@
 - 驗收順序：測試專案先跑 → 正式「同時寫兩邊」3 天，每天核對檔案數、大小、雜湊一致 → 實際用 R2 備份在測試專案還原一次 → **Jacky 同意後**才刪 Supabase 的 app-backups。
 - 結果：Supabase 貨架 **56% → 約 30%**。
 
+#### 第 1 階段：程式已寫好（PR #54，未部署）
+- `supabase/functions/_shared/r2-store.mjs`：R2 讀寫（AWS SigV4 簽名，已用 AWS 文件範例驗證）。
+- `store-maintenance`：四個 R2 secrets 都設了就寫 R2，沒設就照舊寫 Supabase；只設一半時備份失敗並記錄 `BACKUP_STORE_INVALID`，通知照常。換到 R2 時如果當天備份做到一半，會先把前半段補進 R2 才標完成；完成前逐一確認每個檔案都在 R2。
+- 新 Edge Function `backup-files`：後台還原時讀 R2（只限管理員、只能讀該份備份清單或 `media/<雜湊>`，不能寫）。
+- 後台還原：先找 Supabase，找不到再經 `backup-files` 讀 R2。
+- 舊的 Supabase app-backups **完全不會被動到**，直到 Jacky 同意刪除。
+
+#### 第 1 階段：上線步驟
+1. **Jacky**：Cloudflare → R2 開通；建兩個不公開的 bucket：`wujacky-backups`（正式）、`wujacky-backups-staging`（測試）。
+2. **Jacky**：R2 → Manage API tokens → 建權杖：權限 **Object Read & Write**，只套用到上面兩個 bucket。記下 Account ID、Access Key ID、Secret Access Key（只顯示一次，不要貼到聊天）。
+3. **Jacky**：Supabase **測試專案** → Edge Functions → Secrets 新增：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BACKUP_BUCKET`＝`wujacky-backups-staging`。
+4. **Claude**：部署 store-maintenance、backup-files 到測試專案，跑一次備份，核對 R2 檔案，在測試專案做一次還原。
+5. **Jacky 同意後**：Claude 部署到正式；Jacky 在正式專案設同樣 4 個 secrets（bucket 填 `wujacky-backups`）。第一次完整備份要從 Supabase 下載全部圖片一次（約 313 MB，約佔本月一般流量 6%），每 15 分鐘 25 張，約 5～6 小時完成。
+6. 正式跑滿 7 天、每天核對都正常後，**Jacky 同意**才刪 Supabase 的 app-backups（Storage → app-backups → 全選刪除，約 260 MB）。Storage 56% → 約 30%。
+
 ### 第 2 階段：付款截圖直接放 R2（自助下單上正式前做最省事）
 - `self-checkout` 上傳截圖改寫到 R2 `wujacky-media/proofs/`；後台看截圖改由 Edge Function 發 5 分鐘臨時網址（只限管理員）。
 - 截圖壓小：最大 2000px → 1280px、畫質 0.85 → 0.75（轉帳文字仍可讀，每張約 0.15 MB）。

@@ -1,3 +1,9 @@
+## R2 第 1 階段程式：每日備份改寫到 Cloudflare R2（2026-12-01，PR #54，未部署；正式資料未動）
+
+- 新增 supabase/functions/_shared/r2-store.mjs（SigV4，AWS 文件範例兩組簽名一致）、backup-files Edge Function（管理員讀 R2 備份）；store-maintenance 依 R2 secrets 決定寫 R2 或 Supabase，中途切換會補齊、完成前逐檔確認；後台還原先找 Supabase 再找 R2。舊 app-backups 不動，刪除要 Jacky 同意。
+- 測試：npm test 510/510（新增 tests/r2-backup.test.mjs 8 項），連跑 5 次通過；其中更早一次出現 2 項失敗未能重現。發布前檢查通過，後台打包已重建。
+- 待 Jacky：開 R2、建 bucket 與權杖、在測試專案設 4 個 secrets（步驟見 docs/review/R2-MIGRATION-PLAN.md）；之後 Claude 在測試專案實測。
+
 ## 圖片搬到 Cloudflare R2：調查與計畫（2026-12-01，PR #54，只寫計畫；正式站只做唯讀查詢）
 
 - 計畫：docs/review/R2-MIGRATION-PLAN.md。正式 Storage 約 0.56 GB：product-images 250 MB、storefront-thumbnails 63 MB、app-backups 260 MB（商品圖完整第二份＋29 天清單），沒有孤兒檔。每日備份在來源超過 512 MB 時會失敗。
