@@ -4,10 +4,25 @@ export function imageType(bytes){
  if(String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP')return {mime:'image/webp',extension:'webp'};
  throw Error('只支援 JPG、PNG 或 WebP 圖片。');
 }
-export async function encodeThumbnail(canvas){
- for(const mime of ['image/webp','image/png']){
-  try{const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(resolve,mime,.85)}catch(error){reject(error)}});if(!blob?.size)continue;const actual=imageType(new Uint8Array(await blob.slice(0,12).arrayBuffer()));if(!['image/webp','image/png'].includes(actual.mime))continue;return blob.type===actual.mime?blob:new Blob([blob],{type:actual.mime})}catch{/* Unsupported WebP encoding falls back to the browser's PNG encoder. */}
- }
+// Browsers whose canvas cannot make WebP (Safari on iPhone) use a small WebAssembly WebP encoder
+// (@jsquash/webp 1.5.0 from Google Squoosh, Apache-2.0; Jacky approved 12/01). It is loaded only then,
+// from assets/vendor/webp/ on this site; nothing is sent anywhere.
+let wasmReady=null;
+export async function wasmWebp(canvas,{quality=75,base=document.baseURI,fetchImpl=fetch}={}){
+ const [{default:encode,init},{simd}]=await Promise.all([import('@jsquash/webp/encode.js'),import('wasm-feature-detect')]);
+ wasmReady??=(async()=>{const file=(await simd())?'webp_enc_simd.wasm':'webp_enc.wasm';const res=await fetchImpl(new URL('assets/vendor/webp/'+file,base));if(!res.ok)throw Error('webp encoder '+res.status);
+  await init(await WebAssembly.compile(await res.arrayBuffer()))})().catch(e=>{wasmReady=null;throw e});
+ await wasmReady;
+ const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+ return new Blob([await encode(data,{quality})],{type:'image/webp'});
+}
+// Order: the browser's own WebP → the WebAssembly WebP encoder → the browser's PNG (last resort).
+export async function encodeThumbnail(canvas,{wasm=wasmWebp}={}){
+ const own=mime=>new Promise((resolve,reject)=>{try{canvas.toBlob(resolve,mime,.85)}catch(error){reject(error)}});
+ const typed=async blob=>{if(!blob?.size)return null;const actual=imageType(new Uint8Array(await blob.slice(0,12).arrayBuffer()));if(!['image/webp','image/png'].includes(actual.mime))return null;return {blob:blob.type===actual.mime?blob:new Blob([blob],{type:actual.mime}),mime:actual.mime}};
+ try{const r=await typed(await own('image/webp'));if(r?.mime==='image/webp')return r.blob}catch{/* no WebP from the canvas */}
+ try{const r=await typed(await wasm(canvas));if(r?.mime==='image/webp')return r.blob}catch{/* encoder unavailable: PNG below */}
+ try{const r=await typed(await own('image/png'));if(r)return r.blob}catch{}
  throw Error('圖片縮圖產生失敗，請重新選取圖片後再試。');
 }
 // One light copy is stored per image (Jacky, 12/01): longest side 800 px or less, aimed at 100 KB or less.

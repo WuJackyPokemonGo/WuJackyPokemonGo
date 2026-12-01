@@ -1,3 +1,8 @@
+## iPhone 上架也存成輕量 WebP（2026-12-01，PR #54 草稿）
+
+- Jacky 同意加 @jsquash/webp 1.5.0（固定版本），只用在不能產生 WebP 的瀏覽器：順序為瀏覽器自己的 WebP → 網站內附 WebAssembly 編碼器（assets/vendor/webp/，與套件檔案逐位元相同，測試會檢查）→ PNG。
+- 瀏覽器實測（scripts/webp-fallback-check.cjs，Chromium 模擬 Safari）：1600×1200 測試圖 455 KB → WebP 58 KB、800×600；一般 Chromium 不載入編碼器（73 KB）。4/4。
+
 ## 圖片瘦身正式專案：準備（2026-12-01，PR #54 草稿；正式只讀，未寫入、未刪除）
 
 - Jacky 決定：縮圖＋原圖都換輕量版；原圖備份放 Jacky 的 Google Drive；刪檔用執行當次暫時加權限、做完移除並查證；用 Jacky 本人登入；後台上架直接存輕量版；Discord 拿掉 Storage、不加 Database：Read。

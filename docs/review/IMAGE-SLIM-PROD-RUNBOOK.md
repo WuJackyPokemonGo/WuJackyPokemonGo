@@ -61,5 +61,5 @@
 ## 之後新上架的圖片
 
 - 後台上架改成只存一份輕量版（最長邊 800px、目標 100 KB 以下），同時當原圖與縮圖用，不再另存大原圖。
-- 電腦和 Android 的瀏覽器直接存成 WebP。**iPhone 的 Safari 不能存 WebP**，目前會存成 PNG（會自動縮小，但通常仍有數百 KB）。要讓 iPhone 也存成輕量 WebP，需要加一個 WebP 編碼套件（`@jsquash/webp` 1.5.0，Google Squoosh，Apache-2.0）；新增第三方套件被自動安全檢查擋下，需要 Jacky 明確同意。
+- 電腦和 Android 的瀏覽器直接存成 WebP。iPhone 的 Safari 不能存 WebP，改用網站內附的 WebP 編碼器（`@jsquash/webp` 1.5.0 固定版本，Google Squoosh，Apache-2.0；Jacky 12/01 同意），只在不能產生 WebP 的瀏覽器才載入（`assets/vendor/webp/`，約 280～350 KB，只下載一次）。編碼器載入失敗時才退回 PNG。
 - 每日排程不寫入 Supabase（照 Jacky 的決定）。
