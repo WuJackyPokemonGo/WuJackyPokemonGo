@@ -9,7 +9,7 @@ OUT=${RACE_OUT:-$(mktemp -d)}; mkdir -p $OUT
 setup(){ $P >/dev/null <<SQL
 $ADMIN
 do \$\$declare s jsonb;begin s:=private.admin_checkout('settings','{}');
-perform private.admin_checkout('save_settings',jsonb_build_object('version',s->'version','config',(s->'config')||'{"enabled":true,"bank_name":"Test","bank_code":"004","bank_account":"0000012345","account_name":"Test only","turnstile_site_key":"test_public_key_12345","max_units":99}'::jsonb));end\$\$;
+perform private.admin_checkout('save_settings',jsonb_build_object('version',s->'version','config',(s->'config')||'{"enabled":true,"allow_guest_checkout":true,"payment_methods":{"bank":{"bank_name":"Test","bank_code":"004","bank_account":"0000012345","account_name":"Test only"}},"turnstile_site_key":"test_public_key_12345","max_units":99}'::jsonb));end\$\$;
 SQL
 }
 mkprod(){ # id stock
@@ -21,7 +21,7 @@ worker(){ # name payload secret
  $P -c "select pg_advisory_lock_shared(4242);" -c "select private.self_checkout('create','$2'::jsonb,'$3');" >$OUT/$1.ok 2>$OUT/$1.err; }
 gate_close(){ ( $P -c "select pg_advisory_lock(4242); select pg_sleep(3);" >/dev/null & ); sleep 0.5; }
 pay(){ # rid contact items_json
- echo "{\"request_id\":\"$1\",\"name\":\"Buyer\",\"contact_channel\":\"email\",\"contact\":\"$2\",\"note\":\"\",\"accepted_terms\":true,\"terms_version\":\"review-1\",\"items\":$3}"; }
+ echo "{\"request_id\":\"$1\",\"line_id\":\"race\",\"line_name\":\"Buyer\",\"email\":\"$2\",\"note\":\"\",\"payment_method\":\"bank\",\"accepted_terms\":true,\"terms_version\":\"2026-12-01\",\"items\":$3}"; }
 uuid(){ cat /proc/sys/kernel/random/uuid; }
 sec(){ head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 held(){ $P -c "select private.checkout_held('$1')"; }

@@ -14,7 +14,10 @@ export function createCheckoutHandler({client,origins,turnstileSecret,turnstileH
    const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}
    const body=JSON.parse(new TextDecoder().decode(bytes));
    if(!['config','create','lookup','report','cancel'].includes(body.action))return json({error:'invalid_request'},400,origin);
-   const ip=(request.headers.get('x-forwarded-for')||'unknown').slice(-200);
+   // Callers can prepend anything to X-Forwarded-For; only the last entry, appended by the
+   // platform proxy in front of the function, is trusted. No usable value: everyone shares one
+   // bucket, so the global limit still applies. Confirm on the test project before launch.
+   const ip=(request.headers.get('x-forwarded-for')||'').split(',').map(v=>v.trim()).filter(Boolean).pop()?.slice(0,64)||'unknown';
    const fingerprint=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip)))].map(v=>v.toString(16).padStart(2,'0')).join('');
    const rate=await client.rpc('self_checkout',{p_action:'throttle',p_payload:{fingerprint},p_secret:null});
    if(rate.error)return json({error:rate.error.code==='PT429'?'rate_limited':'unavailable'},rate.error.code==='PT429'?429:503,origin);
@@ -26,8 +29,16 @@ export function createCheckoutHandler({client,origins,turnstileSecret,turnstileH
     const verdict=await verification.json();
     if(!verdict.success||verdict.hostname!==turnstileHostname||verdict.action!=='checkout')return json({error:'captcha_failed'},400,origin);
    }
-   const result=await client.rpc('self_checkout',{p_action:body.action,p_payload:body.payload??{},p_secret:body.secret??null});
-   if(result.error){const code=result.error.code;return json({error:code==='PT503'?'closed':code==='PT404'?'not_found':code==='PT409'?'price_changed':code==='PT429'?'rate_limited':code==='23505'?'conflict':'check_order',...(code==='PT409'?{refresh:true}:{})},code==='PT404'?404:code==='PT503'?503:code==='PT429'?429:code==='PT409'||code==='23505'?409:400,origin)}
+   // The fingerprint is attached here, never taken from the buyer, for the unpaid-orders limit.
+   const payload=body.action==='create'&&body.payload&&typeof body.payload==='object'?{...body.payload,client_fingerprint:fingerprint}:body.payload??{};
+   const result=await client.rpc('self_checkout',{p_action:body.action,p_payload:payload,p_secret:body.secret??null});
+   if(result.error){
+    const code=result.error.code;
+    const map={PT503:['closed',503],PT404:['not_found',404],PT409:['price_changed',409],PT429:['rate_limited',429],'23505':['conflict',409],
+     PT401:['login_required',401],PT412:['terms_changed',409],PT422:['method_unavailable',400],PT431:['report_time_future',400],PT432:['report_time_before_order',400]};
+    const [error,status]=map[code]||['check_order',400];
+    return json({error,...(code==='PT409'||code==='PT412'?{refresh:true}:{})},status,origin);
+   }
    return json({data:result.data},200,origin);
   }catch{return json({error:'unavailable'},503,origin)}
  };

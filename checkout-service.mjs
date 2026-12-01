@@ -1,27 +1,66 @@
 import {STAGING_URL,STAGING_PUBLISHABLE_KEY} from './staging-config.mjs';
 export const CHECKOUT_ENDPOINT=STAGING_URL+'/functions/v1/self-checkout';
+// Taiwan methods can be used for self checkout once the owner fills in their details.
+export const TAIWAN_METHODS=[['bank','台幣轉帳','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['p8591','8591 實收','8591'],['linepay','LINE Pay（LP）','LINE Pay (LP)']];
+// Listed so buyers know they exist, but they always go to a person on official LINE.
+export const OTHER_METHODS=[['paypal','PayPal','PayPal','海外','Overseas'],['usdt','USDT','USDT','海外','Overseas'],['ebay','eBay','eBay','海外','Overseas'],['wise','Wise','Wise','海外','Overseas'],['crypto','加密貨幣','Crypto','海外','Overseas'],['binance','Binance','Binance','海外','Overseas'],
+ ['alipay_hk','Alipay（香港）','Alipay (HK)','香港','Hong Kong'],['payme','PayMe','PayMe','香港','Hong Kong'],['fps','轉數快（FPS）','FPS','香港','Hong Kong'],
+ ['tng','TNG','Touch ’n Go','馬來西亞','Malaysia'],['alipay_cn','支付寶','Alipay (China)','中國','China'],['wechat','微信支付','WeChat Pay','中國','China']];
+// Error texts per language; never glued together as "中文 / English".
+export const CHECKOUT_ERRORS={
+ closed:['目前暫停自助下單，請先透過官方 LINE 洽購。','Self-service checkout is paused. Please contact us on official LINE.'],
+ price_changed:['價格已更新，請重新整理後再確認。','Prices changed. Refresh and check your order again.'],
+ terms_changed:['條款已更新，請重新閱讀並勾選同意。','The terms were updated. Please read and accept them again.'],
+ not_found:['找不到訂單，請核對完整查詢碼。','Order not found. Check the full lookup code.'],
+ captcha_failed:['驗證失敗，請重新驗證。','Verification failed. Please verify again.'],
+ captcha_required:['請先完成驗證。','Please complete the verification first.'],
+ rate_limited:['你目前有太多未付款訂單或操作太頻繁，請先完成付款或稍後再試。','You have too many unpaid orders or are going too fast. Pay first or try again later.'],
+ conflict:['資料與上次送出的不同，請用原查詢碼確認訂單。','This differs from what you sent before. Check your original order with its lookup code.'],
+ login_required:['請先登入或註冊會員再下單。','Please sign in or sign up before ordering.'],
+ method_unavailable:['這個付款方式目前不開放自助下單，請改選其他方式或聯絡官方 LINE。','This payment method is not available for self checkout. Choose another or contact official LINE.'],
+ report_time_future:['付款時間不能晚於現在，請填實際完成付款的時間（台灣時間）。','The payment time cannot be in the future. Enter when you actually paid (Taiwan time).'],
+ report_time_before_order:['付款時間不能早於下單時間，請核對轉帳明細上的時間。','The payment time cannot be before the order. Check the time on your receipt.'],
+ check_order:['請檢查庫存、付款期限與填寫內容。','Check stock, the payment deadline and what you entered.'],
+ connection:['連線結果未確認，請保留查詢碼並重試原訂單。','Connection interrupted. Keep your lookup code and retry the same order.'],
+ unknown:['暫時無法確認結果，請稍後重試原操作。','Unable to confirm. Please retry the same action later.'],
+ invalid_code:['查詢碼格式不正確。','Invalid lookup code.'],
+ contact:['請填寫 LINE ID、LINE 名稱與 Email。','Please enter your LINE ID, LINE name and email.'],
+ email:['Email 格式不正確。','The email address is not valid.'],
+ terms:['請閱讀並勾選同意條款。','Please read and accept the terms.'],
+ method:['請選擇台灣的付款方式。','Please choose a Taiwan payment method.'],
+ cart:['請確認購物清單。','Please check your cart.'],
+ items:['部分商品需先詢價或庫存不足。','Some items need a quote first or are out of stock.'],
+ pending_unreadable:['待確認的下單紀錄無法讀取，請先核對訂單。','Unable to read the pending order. Check your order first.']
+};
+export class CheckoutError extends Error{constructor(code,status){super((CHECKOUT_ERRORS[code]||CHECKOUT_ERRORS.unknown)[0]);this.code=code;this.status=status}}
+export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function newLookupSecret(random=crypto){return [...random.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')}
-export function parseLookupCode(code){const [id,secret,...extra]=String(code).trim().split('.');if(extra.length||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)||!/^[a-f0-9]{64}$/.test(secret))throw Error('查詢碼格式不正確 / Invalid lookup code');return {id,secret}}
+export function parseLookupCode(code){const [id,secret,...extra]=String(code).trim().split('.');if(extra.length||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)||!/^[a-f0-9]{64}$/.test(secret))throw new CheckoutError('invalid_code');return {id,secret}}
+export function itemState(p,qty){if(!p)return 'missing';if(p.price==null)return 'inquiry';if(!['available','low_stock'].includes(p.status))return 'unavailable';if(!Number.isInteger(p.stock_quantity))return 'inquiry';if(p.stock_quantity<qty)return 'short';return 'ok'}
 export function checkoutPayload(values,cart,products,config,requestId){
- const name=String(values.name??'').trim(),contact=String(values.contact??'').trim(),note=String(values.note??'').trim();
- if(!name||name.length>120||contact.length<3||contact.length>500||note.length>2000)throw Error('請完整填寫聯絡資料 / Please complete your contact details');
- if(!['line','email','facebook','instagram','other'].includes(values.contact_channel))throw Error('請選聯絡方式 / Choose a contact method');
- if(!values.accepted_terms)throw Error('請閱讀並同意交易說明 / Please accept the terms');
- if(!Array.isArray(cart)||!cart.length||cart.length>20||new Set(cart.map(i=>i.id)).size!==cart.length)throw Error('請確認購物清單 / Check your cart');
- const items=cart.map(i=>{const p=products.find(p=>p.id===i.id);if(!p||!['available','low_stock'].includes(p.status)||!Number.isSafeInteger(p.price)||p.price<=0||!Number.isInteger(i.qty)||i.qty<1||i.qty>99||!Number.isInteger(p.stock_quantity)||p.stock_quantity<i.qty)throw Error('部分商品需先詢問或庫存不足 / Some items need confirmation or are unavailable');return {id:p.id,qty:i.qty,expected_price:p.price}});
- return {request_id:requestId,name,contact,contact_channel:values.contact_channel,note,accepted_terms:true,terms_version:config.terms_version,items};
+ const t=k=>String(values[k]??'').trim();
+ const line_id=t('line_id'),line_name=t('line_name'),email=t('email'),fb_name=t('fb_name'),note=t('note');
+ if(!line_id||!line_name||!email||line_id.length>100||line_name.length>100||fb_name.length>100||note.length>2000)throw new CheckoutError('contact');
+ if(email.length>254||!EMAIL_PATTERN.test(email))throw new CheckoutError('email');
+ if(!(config.payment_methods||[]).includes(values.payment_method))throw new CheckoutError('method');
+ if(!values.accepted_terms)throw new CheckoutError('terms');
+ if(!Array.isArray(cart)||!cart.length||cart.length>20||new Set(cart.map(i=>i.id)).size!==cart.length)throw new CheckoutError('cart');
+ const items=cart.map(i=>{const p=products.find(p=>p.id===i.id);if(!Number.isInteger(i.qty)||i.qty<1||i.qty>99||itemState(p,i.qty)!=='ok'||!Number.isSafeInteger(p.price)||p.price<=0)throw new CheckoutError('items');return {id:p.id,qty:i.qty,expected_price:p.price}});
+ return {request_id:requestId,line_id,line_name,email,fb_name,note,payment_method:values.payment_method,accepted_terms:true,terms_version:config.terms_version,items};
 }
 export function createCheckoutService({session,local,fetcher=fetch,random=crypto}={}){
- const key='wj_checkout_pending_v1';let pending=null;
- try{pending=JSON.parse(session.getItem(key)||'null');if(pending){parseLookupCode(pending.payload.request_id+'.'+pending.secret);if(!Array.isArray(pending.payload.items))throw Error('invalid')}}catch{throw Error('待確認下單紀錄無法讀取，請先核對訂單 / Unable to read pending order')}
- async function call(action,payload={},secret=null,captcha){let response;try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw Error('連線結果未確認，請保留查詢碼並重試原訂單 / Connection interrupted; retry the same order')}
-  const result=await response.json();if(!response.ok){const e=Error(({closed:'目前暫停下單 / Checkout is closed',price_changed:'價格已更新，請重新整理商品 / Prices changed; refresh the cart',not_found:'找不到訂單，請核對完整查詢碼 / Order not found',captcha_failed:'驗證失敗，請重新驗證 / Please complete verification again',captcha_required:'請先完成驗證 / Complete verification first',rate_limited:'操作較頻繁，請稍後再試 / Too many requests; try again later',conflict:'資料與上次不同，請用原查詢碼確認 / Request conflict; check your original order',check_order:'請檢查庫存、付款期限與填寫內容 / Check stock, deadline and entered details'})[result.error]||'暫時無法確認結果，請稍後重試原操作 / Unable to confirm; retry the same action');e.code=result.error;e.status=response.status;throw e}return result.data;
+ const key='wj_checkout_pending_v1',codeKey='wj_checkout_code_v1';let pending=null;
+ // Lookup codes used to persist in localStorage; they now live only as long as the tab.
+ try{local?.removeItem('wj_checkout_last_code_v1')}catch{}
+ try{pending=JSON.parse(session.getItem(key)||'null');if(pending){parseLookupCode(pending.payload.request_id+'.'+pending.secret);if(!Array.isArray(pending.payload.items))throw Error('invalid')}}catch{throw new CheckoutError('pending_unreadable')}
+ async function call(action,payload={},secret=null,captcha){let response;try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
+  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data;
  }
- function remember(id,secret){const code=id+'.'+secret;try{local.setItem('wj_checkout_last_code_v1',code)}catch{throw Error('無法保存查詢碼，請啟用瀏覽器儲存 / Enable browser storage before ordering')}return code}
+ function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
  return {call,get pending(){return pending?structuredClone(pending):null},
   async create(payload,captcha){if(!pending){const secret=newLookupSecret(random);pending={payload:structuredClone(payload),secret};session.setItem(key,JSON.stringify(pending));remember(payload.request_id,secret)}
-   try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
-  get lastCode(){return local.getItem('wj_checkout_last_code_v1')||''},
+   try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
+  get lastCode(){try{return session.getItem(codeKey)||''}catch{return ''}},
   lookup(code){const {id,secret}=parseLookupCode(code);return call('lookup',{id},secret)},
   report(code,report){const {id,secret}=parseLookupCode(code);return call('report',{id,report},secret)},
   cancel(code){const {id,secret}=parseLookupCode(code);return call('cancel',{id},secret)}

@@ -206,3 +206,14 @@ begin
   return query select p_order_id, 'completed'::public.order_status, v_movement_count;
 end;
 $function$;
+
+-- Supabase's default privileges grant anon and authenticated full table access in public;
+-- row-level security is what actually keeps buyers out. Mirror that here so tests can prove it.
+grant usage on schema public to anon,authenticated,service_role;
+grant all on all tables in schema public to anon,authenticated,service_role;
+alter table public.app_settings enable row level security;
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+create policy app_settings_admin on public.app_settings for all to authenticated using (private.is_store_admin()) with check (private.is_store_admin());
+create policy orders_admin on public.orders for all to authenticated using (private.is_store_admin()) with check (private.is_store_admin());
+create policy order_items_admin on public.order_items for all to authenticated using (private.is_store_admin()) with check (private.is_store_admin());

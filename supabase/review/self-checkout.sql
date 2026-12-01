@@ -3,11 +3,59 @@
 -- carry the new data, so existing full backups and restore retain it.
 begin;
 insert into public.app_settings(key,value) values('self_checkout',jsonb_build_object(
- 'enabled',false,'bank_name','','bank_code','','bank_account','','account_name','',
- 'hold_minutes',30,'report_hold_hours',24,'max_units',20,'terms_version','review-1',
- 'terms_zh','匯款後請回報，由 Wu Jacky 人工核對收款並聯絡交付。逾期請先聯絡，勿直接匯款。',
- 'terms_en','Report your transfer after payment. Wu Jacky checks payment and arranges delivery manually. Contact us before paying an expired order.',
+ 'enabled',false,
+ -- Taiwan payment methods. Details are filled in by the owner in the admin; never in this file.
+ 'payment_methods',jsonb_build_object(
+  'bank',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
+  'cardless',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
+  'p8591',jsonb_build_object('instructions_zh','','instructions_en',''),
+  'linepay',jsonb_build_object('linepay_id','','instructions_zh','','instructions_en','')),
+ 'hold_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',2,
+ 'allow_guest_checkout',false,'allow_buyer_cancel_unpaid',false,'discord_notify',false,
+ 'terms_version','2026-12-01',
+ 'terms_zh','1. 預計交貨時間：1–2 天，實際依供應狀況，急單請先詢問。
+2. 未超過交貨時間不得取消，下單前請先確認。
+3. 交貨後有問題請聯繫我們，我們會盡快確認處理。
+4. 未付款保留 1 小時，逾時自動取消並釋放庫存。
+5. 回報匯款後 24 小時內核對。
+6. 每單最多 20 件。
+7. 自助下單僅限台灣付款方式，其他地區請先聯繫。',
+ 'terms_en','1. Estimated delivery: 1–2 days, depending on supply. For urgent orders, please ask us first.
+2. Orders cannot be cancelled before the delivery time has passed. Please check your order before placing it.
+3. If anything is wrong after delivery, contact us and we will check and resolve it as soon as possible.
+4. Unpaid orders are held for 1 hour, then cancelled automatically and the stock is released.
+5. Payment reports are checked within 24 hours.
+6. Up to 20 items per order.
+7. Self-service checkout accepts Taiwan payment methods only. From other regions, please contact us first.',
  'turnstile_site_key','')) on conflict(key) do nothing;
+
+-- Public order code WJ-MMDD-XXXX (Taiwan date + 4 random characters without 0/O/1/I).
+-- Random, so it reveals nothing about order volume. Internal UUID and order_number stay.
+alter table public.orders add column if not exists public_code text;
+create unique index if not exists orders_public_code_key on public.orders(upper(public_code));
+create function private.checkout_new_code() returns text language plpgsql volatile set search_path='' as $$
+declare alphabet constant text:='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';b bytea:=uuid_send(gen_random_uuid());code text:='';
+begin
+ -- Bytes 0-3 of a v4 UUID are fully random; 256 is a multiple of 32, so the mapping is unbiased.
+ for i in 0..3 loop code:=code||substr(alphabet,(get_byte(b,i)&31)+1,1);end loop;
+ return 'WJ-'||to_char(now() at time zone 'Asia/Taipei','MMDD')||'-'||code;
+end $$;
+revoke all on function private.checkout_new_code() from public,anon,authenticated;
+
+-- Rate-limit counters live outside app_settings so they never reach backups or exports.
+create table if not exists private.checkout_rate(bucket text primary key,count integer not null,updated_at timestamptz not null default now());
+revoke all on table private.checkout_rate from public,anon,authenticated;
+
+-- Which Taiwan payment methods have complete details. Others are listed but never self-service.
+create function private.checkout_methods(p_cfg jsonb) returns text[] language sql immutable set search_path='' as $$
+ select array_remove(array[
+  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,bank,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,bank,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,account_name}',''))) between 1 and 100 then 'bank' end,
+  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,cardless,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,cardless,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,account_name}',''))) between 1 and 100 then 'cardless' end,
+  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,p8591,instructions_zh}',''))) between 1 and 1000 and length(btrim(coalesce(p_cfg#>>'{payment_methods,p8591,instructions_en}',''))) between 1 and 1000 then 'p8591' end,
+  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,linepay_id}',''))) between 1 and 100 and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,instructions_zh}',''))) between 1 and 1000 and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,instructions_en}',''))) between 1 and 1000 then 'linepay' end
+ ],null);
+$$;
+revoke all on function private.checkout_methods(jsonb) from public,anon,authenticated;
 create index if not exists checkout_metadata_prefix on public.app_settings(key text_pattern_ops);
 
 create function private.checkout_held(p_product uuid,p_except uuid default null) returns bigint
@@ -22,13 +70,34 @@ language sql stable security definer set search_path='' as $$
 $$;
 revoke all on function private.checkout_held(uuid,uuid) from public,anon,authenticated;
 
+-- Terms say unpaid orders are cancelled after the hold: make it real, not just a display state.
+-- Runs from a schedule (pg_cron, test project first) and opportunistically on create/lookup.
+create function private.checkout_expire_due() returns integer language plpgsql security definer set search_path='' as $$
+declare n integer:=0;r record;
+begin
+ for r in select o.id from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
+  where o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and not (s.value ? 'payment_report')
+  and coalesce((s.value->>'active')::boolean,false) and (s.value->>'hold_until')::timestamptz<=now()
+  order by o.id for update of o skip locked loop
+  update public.orders set status='cancelled',cancelled_at=now(),cancellation_reason='逾時未付款自動取消',updated_at=clock_timestamp() where id=r.id;
+  update public.app_settings set value=value||'{"active":false,"auto_cancelled":true}'::jsonb,updated_at=now() where key='checkout_order:'||r.id::text;
+  insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',r.id::text,'checkout_auto_cancelled','Unpaid hold expired; stock released');
+  n:=n+1;
+ end loop;return n;
+end $$;
+revoke all on function private.checkout_expire_due() from public,anon,authenticated;
+grant execute on function private.checkout_expire_due() to service_role;
+
 create function private.checkout_snapshot(p_id uuid) returns jsonb
 language sql stable security definer set search_path='' as $$
- select jsonb_build_object('id',o.id,'number',o.order_number::text,'status',o.status,
+ select jsonb_build_object('id',o.id,'code',o.public_code,'status',o.status,
  'total',o.public_subtotal_twd,'received',o.received_amount_twd,'refunded',o.refund_amount_twd,
- 'hold_until',s.value->>'hold_until',
+ 'hold_until',s.value->>'hold_until','created_at',o.created_at,
  'expired',o.received_amount_twd=0 and o.status not in('completed','cancelled','refunded') and (s.value->>'hold_until')::timestamptz<=now(),
- 'payment_reported',s.value ? 'payment_report','bank',s.value->'bank','terms',s.value->'terms',
+ 'auto_cancelled',coalesce((s.value->>'auto_cancelled')::boolean,false),
+ 'payment_reported',s.value ? 'payment_report','reported_at',s.value->>'reported_at',
+ 'payment_method',s.value->>'payment_method','payment',s.value->'payment',
+ 'contact',s.value->'contact','terms',s.value->'terms','terms_accepted_at',s.value->>'terms_accepted_at',
  'items',(select jsonb_agg(jsonb_build_object('name',i.product_name_snapshot,'quantity',i.quantity,'unit_price',i.sale_unit_price_twd) order by i.id) from public.order_items i where i.order_id=o.id))
  from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text where o.id=p_id;
 $$;
@@ -85,18 +154,21 @@ begin
  if p_action='throttle' then
   if coalesce(p_payload->>'fingerprint','')!~'^[a-f0-9]{64}$' then raise invalid_parameter_value;end if;
   perform pg_advisory_xact_lock(68427143);
-  delete from public.app_settings where key like 'checkout_rate:%' and updated_at<now()-interval '2 minutes';
+  delete from private.checkout_rate where updated_at<now()-interval '2 minutes';
   for hashed in select unnest(array['global',p_payload->>'fingerprint']) loop
-   hashed:='checkout_rate:'||hashed||':'||to_char(now(),'YYYYMMDDHH24MI');
-   insert into public.app_settings(key,value) values(hashed,'{"count":1}')
-   on conflict(key) do update set value=jsonb_build_object('count',(app_settings.value->>'count')::int+1),updated_at=now()
-   returning (value->>'count')::int into pending_count;
-   if pending_count>(case when hashed like 'checkout_rate:global:%' then 600 else 120 end) then raise sqlstate 'PT429' using message='Rate limit';end if;
+   hashed:=hashed||':'||to_char(now(),'YYYYMMDDHH24MI');
+   insert into private.checkout_rate(bucket,count) values(hashed,1)
+   on conflict(bucket) do update set count=checkout_rate.count+1,updated_at=now()
+   returning count into pending_count;
+   if pending_count>(case when hashed like 'global:%' then 600 else 120 end) then raise sqlstate 'PT429' using message='Rate limit';end if;
   end loop;return 'true'::jsonb;
  end if;
  if p_action='config' then
   select value into cfg from public.app_settings where key='self_checkout';
-  return jsonb_build_object('enabled',coalesce((cfg->>'enabled')::boolean,false),'terms_version',cfg->>'terms_version','terms_zh',cfg->>'terms_zh','terms_en',cfg->>'terms_en','turnstile_site_key',cfg->>'turnstile_site_key');
+  return jsonb_build_object('enabled',coalesce((cfg->>'enabled')::boolean,false),'terms_version',cfg->>'terms_version','terms_zh',cfg->>'terms_zh','terms_en',cfg->>'terms_en','turnstile_site_key',cfg->>'turnstile_site_key',
+   'hold_minutes',(cfg->>'hold_minutes')::int,'report_hold_hours',(cfg->>'report_hold_hours')::int,'max_units',(cfg->>'max_units')::int,
+   'allow_guest_checkout',coalesce((cfg->>'allow_guest_checkout')::boolean,false),'allow_buyer_cancel_unpaid',coalesce((cfg->>'allow_buyer_cancel_unpaid')::boolean,false),
+   'payment_methods',to_jsonb(private.checkout_methods(cfg)));
  end if;
  if p_secret is null or p_secret!~'^[a-f0-9]{64}$' then raise invalid_parameter_value using message='Invalid lookup secret';end if;
  hashed:=encode(sha256(convert_to(p_secret,'UTF8')),'hex');
@@ -106,24 +178,36 @@ begin
   -- Request UUID is also the order UUID: replay requires both the same secret and payload.
   perform pg_advisory_xact_lock(hashtextextended(request_uuid::text,41));
   select value into meta from public.app_settings where key='checkout_order:'||request_uuid::text;
-  fingerprint:=encode(sha256(convert_to(p_payload::text,'UTF8')),'hex');
+  -- The edge adds the caller fingerprint; it is not part of what the buyer submitted.
+  fingerprint:=encode(sha256(convert_to((p_payload-'client_fingerprint')::text,'UTF8')),'hex');
   if found then
    if meta->>'secret_hash'<>hashed or meta->>'payload_hash'<>fingerprint then raise unique_violation using message='Request key conflict';end if;
    return private.checkout_snapshot(request_uuid);
   end if;
   select value into cfg from public.app_settings where key='self_checkout' for share;
   if not coalesce((cfg->>'enabled')::boolean,false) then raise sqlstate 'PT503' using message='Checkout is closed';end if;
-  if p_payload->>'terms_version' is distinct from cfg->>'terms_version' or p_payload->'accepted_terms' is distinct from 'true'::jsonb then raise check_violation using message='Review the current terms';end if;
-  if length(btrim(coalesce(p_payload->>'name',''))) not between 1 and 120
-   or length(btrim(coalesce(p_payload->>'contact',''))) not between 3 and 500
-   or length(coalesce(p_payload->>'note',''))>2000
-   or coalesce(p_payload->>'contact_channel','') not in('line','email','facebook','instagram','other') then raise check_violation using message='Invalid buyer details';end if;
+  -- Members arrive in batch 2; until then only the guest path exists and it is off by default.
+  if not coalesce((cfg->>'allow_guest_checkout')::boolean,false) then raise sqlstate 'PT401' using message='Sign in to place an order';end if;
+  perform private.checkout_expire_due();
+  if p_payload->>'terms_version' is distinct from cfg->>'terms_version' or p_payload->'accepted_terms' is distinct from 'true'::jsonb then raise sqlstate 'PT412' using message='Review the current terms';end if;
+  if length(btrim(coalesce(p_payload->>'line_id',''))) not between 1 and 100
+   or length(btrim(coalesce(p_payload->>'line_name',''))) not between 1 and 100
+   or length(btrim(coalesce(p_payload->>'email',''))) not between 6 and 254
+   or btrim(coalesce(p_payload->>'email',''))!~'^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
+   or length(btrim(coalesce(p_payload->>'fb_name','')))>100
+   or length(coalesce(p_payload->>'note',''))>2000 then raise check_violation using message='Invalid buyer details';end if;
+  -- Only Taiwan methods with complete details can be used; overseas methods are contact-only.
+  if not coalesce(p_payload->>'payment_method','')=any(private.checkout_methods(cfg)) then raise sqlstate 'PT422' using message='Payment method not available for self checkout';end if;
   if jsonb_typeof(p_payload->'items') is distinct from 'array' then raise check_violation using message='Invalid items';end if;
   if jsonb_array_length(p_payload->'items') not between 1 and 20 then raise check_violation using message='Invalid items';end if;
   -- Same-contact limit is serialized, in addition to edge-side CAPTCHA and IP rate limits.
-  perform pg_advisory_xact_lock(hashtextextended(lower(btrim(p_payload->>'contact')),42));
-  select count(*) into pending_count from public.orders o where o.customer_contact_private=(p_payload->>'contact_channel')||': '||btrim(p_payload->>'contact') and o.created_at>now()-interval '15 minutes';
-  if pending_count>=3 then raise sqlstate 'PT429' using message='Too many orders';end if;
+  perform pg_advisory_xact_lock(hashtextextended(lower(btrim(p_payload->>'email')),42));
+  -- Unpaid orders a buyer may hold at once (same email, or same caller fingerprint from the edge).
+  select count(*) into pending_count from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
+   where o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and coalesce((s.value->>'active')::boolean,false)
+   and (s.value->>'hold_until')::timestamptz>now() and not (s.value ? 'payment_report')
+   and (lower(s.value#>>'{contact,email}')=lower(btrim(p_payload->>'email')) or (p_payload->>'client_fingerprint' is not null and s.value->>'fingerprint'=p_payload->>'client_fingerprint'));
+  if pending_count>=coalesce((cfg->>'max_unpaid_per_buyer')::int,2) then raise sqlstate 'PT429' using message='Too many unpaid orders';end if;
   -- Compare product IDs as UUIDs, not raw text: upper/lower case spellings of one UUID are the same product.
   if exists(select 1 from jsonb_array_elements(p_payload->'items') x where jsonb_typeof(x) is distinct from 'object' or coalesce(x->>'id','')!~*'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') then raise check_violation using message='Invalid items';end if;
   if (select count(*) from jsonb_array_elements(p_payload->'items'))<>(select count(distinct (x->>'id')::uuid) from jsonb_array_elements(p_payload->'items') x) then raise check_violation using message='Duplicate product';end if;
@@ -139,20 +223,36 @@ begin
    subtotal:=subtotal+qty::bigint*p.public_price_twd;units:=units+qty;
   end loop;
   if subtotal>2147483647 or units>(cfg->>'max_units')::int then raise check_violation using message='Order exceeds limit';end if;
-  insert into public.orders(id,channel,status,customer_alias,customer_contact_private,customer_note,public_subtotal_twd)
-  values(request_uuid,'website','pending_review',btrim(p_payload->>'name'),(p_payload->>'contact_channel')||': '||btrim(p_payload->>'contact'),coalesce(p_payload->>'note',''),subtotal) returning * into ord;
+  -- Random public code; retry inside this transaction on the rare collision.
+  for attempt in 1..10 loop
+   begin
+    insert into public.orders(id,channel,status,customer_alias,customer_contact_private,customer_note,public_subtotal_twd,public_code)
+    values(request_uuid,'website','pending_review',btrim(p_payload->>'line_name'),
+     'LINE ID: '||btrim(p_payload->>'line_id')||'｜LINE 名稱: '||btrim(p_payload->>'line_name')||'｜Email: '||btrim(p_payload->>'email')||coalesce('｜FB: '||nullif(btrim(p_payload->>'fb_name'),''),''),
+     coalesce(p_payload->>'note',''),subtotal,private.checkout_new_code()) returning * into ord;
+    exit;
+   exception when unique_violation then
+    if attempt=10 then raise;end if;
+   end;
+  end loop;
   for item in select * from jsonb_array_elements(p_payload->'items') loop
    select * into p from public.products where id=(item->>'id')::uuid;
    insert into public.order_items(order_id,product_id,product_name_snapshot,quantity,sale_unit_price_twd,unit_cost_snapshot_twd,is_inquiry_price)
    values(request_uuid,p.id,p.name_zh,(item->>'qty')::integer,p.public_price_twd,(select round(unit_cost_twd,2) from public.inventory_valuations where product_id=p.id),false);
   end loop;
-  bank:=jsonb_build_object('name',cfg->>'bank_name','code',cfg->>'bank_code','account',cfg->>'bank_account','account_name',cfg->>'account_name');
+  -- Payment details of the chosen method only, snapshotted so later admin edits do not change this order.
+  bank:=cfg#>array['payment_methods',p_payload->>'payment_method'];
   until_at:=now()+make_interval(mins=>(cfg->>'hold_minutes')::int);
-  insert into public.app_settings(key,value) values('checkout_order:'||request_uuid::text,jsonb_build_object('active',true,'secret_hash',hashed,'payload_hash',fingerprint,'hold_until',until_at,'bank',bank,'terms',cfg->>'terms_version','report_hold_hours',(cfg->>'report_hold_hours')::int));
+  insert into public.app_settings(key,value) values('checkout_order:'||request_uuid::text,jsonb_build_object('active',true,'secret_hash',hashed,'payload_hash',fingerprint,'hold_until',until_at,
+   'payment_method',p_payload->>'payment_method','payment',bank,
+   'contact',jsonb_build_object('line_id',btrim(p_payload->>'line_id'),'line_name',btrim(p_payload->>'line_name'),'email',btrim(p_payload->>'email'),'fb_name',nullif(btrim(coalesce(p_payload->>'fb_name','')),'')),
+   'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint',
+   'report_hold_hours',(cfg->>'report_hold_hours')::int));
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',request_uuid::text,'checkout_created','Buyer placed a self checkout order');
   return private.checkout_snapshot(request_uuid);
  end if;
  oid:=(p_payload->>'id')::uuid;
+ perform private.checkout_expire_due();
  select * into ord from public.orders where id=oid for update;
  select value into meta from public.app_settings where key='checkout_order:'||oid::text;
  if ord.id is null or meta is null or meta->>'secret_hash'<>hashed then raise sqlstate 'PT404' using message='Order not found';end if;
@@ -174,17 +274,24 @@ begin
    select quantity_on_hand into stock from public.inventory_balances where product_id=pid;
    if stock is null or stock-private.checkout_held(pid,oid)<qty then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
   end loop;
-  if jsonb_typeof(p_payload->'report') is distinct from 'object' or coalesce(p_payload->'report'->>'last_five','')!~'^[0-9]{5}$'
+  if jsonb_typeof(p_payload->'report') is distinct from 'object'
    or coalesce(p_payload->'report'->>'amount','')!~'^[1-9][0-9]{0,9}$'
    or (p_payload->'report'->>'amount')::bigint>2147483647
    or (p_payload->'report'->>'paid_at')::timestamptz is null
-   or (p_payload->'report'->>'paid_at')::timestamptz>now()+interval '5 minutes'
-   or (p_payload->'report'->>'paid_at')::timestamptz<ord.created_at-interval '5 minutes' then raise check_violation using message='Invalid transfer report';end if;
+   -- Bank transfer needs the last five digits; 8591 needs its order number; others are optional.
+   or (meta->>'payment_method'='bank' and coalesce(p_payload->'report'->>'last_five','')!~'^[0-9]{5}$')
+   or (meta->>'payment_method'<>'bank' and coalesce(p_payload->'report'->>'last_five','')!~'^([0-9]{5})?$')
+   or (meta->>'payment_method'='p8591' and coalesce(p_payload->'report'->>'order_ref','')!~'^[A-Za-z0-9-]{3,40}$')
+   or (meta->>'payment_method'<>'p8591' and length(coalesce(p_payload->'report'->>'order_ref',''))>40) then raise check_violation using message='Invalid transfer report';end if;
+  if (p_payload->'report'->>'paid_at')::timestamptz>now()+interval '5 minutes' then raise sqlstate 'PT431' using message='Transfer time is in the future';end if;
+  if (p_payload->'report'->>'paid_at')::timestamptz<ord.created_at-interval '5 minutes' then raise sqlstate 'PT432' using message='Transfer time is before the order';end if;
   new_hold:=greatest((meta->>'hold_until')::timestamptz,now()+make_interval(hours=>(meta->>'report_hold_hours')::int));
   update public.app_settings set value=value||jsonb_build_object('payment_report',p_payload->'report','reported_at',now(),'hold_until',new_hold),updated_at=now() where key='checkout_order:'||oid::text;
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',oid::text,'checkout_payment_reported','Buyer report only; payment has not been verified');
  elsif p_action='cancel' then
   if ord.status='cancelled' then return private.checkout_snapshot(oid);end if;
+  select value into cfg from public.app_settings where key='self_checkout';
+  if not coalesce((cfg->>'allow_buyer_cancel_unpaid')::boolean,false) then raise check_violation using message='Contact seller to cancel';end if;
   if ord.received_amount_twd>0 or meta ? 'payment_report' or ord.status not in('pending_review','awaiting_payment') then raise check_violation using message='Contact seller to cancel after payment or payment report';end if;
   update public.orders set status='cancelled',cancelled_at=now(),cancellation_reason='Buyer cancelled before payment',updated_at=clock_timestamp() where id=oid;
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',oid::text,'checkout_cancelled','Buyer cancelled before payment');
@@ -209,8 +316,11 @@ begin
   cfg:=p_payload->'config';
   if jsonb_typeof(cfg) is distinct from 'object' or jsonb_typeof(cfg->'enabled') is distinct from 'boolean' or (cfg->>'hold_minutes')::int not between 10 and 1440 or (cfg->>'report_hold_hours')::int not between 1 and 72 or (cfg->>'max_units')::int not between 1 and 99
    or nullif(cfg->>'hold_minutes','') is null or nullif(cfg->>'report_hold_hours','') is null or nullif(cfg->>'max_units','') is null
-   or length(coalesce(cfg->>'terms_version','')) not between 1 and 80 or length(coalesce(cfg->>'terms_zh','')) not between 1 and 2000 or length(coalesce(cfg->>'terms_en','')) not between 1 and 2000 then raise check_violation using message='Invalid checkout settings';end if;
-  if (cfg->>'enabled')::boolean and (length(btrim(coalesce(cfg->>'bank_name',''))) not between 1 and 100 or coalesce(cfg->>'bank_code','')!~'^[0-9]{3}$' or coalesce(cfg->>'bank_account','')!~'^[0-9]{5,20}$' or length(btrim(coalesce(cfg->>'account_name',''))) not between 1 and 100 or length(coalesce(cfg->>'turnstile_site_key','')) not between 10 and 100) then raise check_violation using message='Complete confirmed bank and CAPTCHA settings first';end if;
+   or length(coalesce(cfg->>'terms_version','')) not between 1 and 80 or length(coalesce(cfg->>'terms_zh','')) not between 1 and 2000 or length(coalesce(cfg->>'terms_en','')) not between 1 and 2000
+   or jsonb_typeof(cfg->'payment_methods') is distinct from 'object'
+   or coalesce((cfg->>'max_unpaid_per_buyer')::int,0) not between 1 and 20
+   or jsonb_typeof(cfg->'allow_guest_checkout') is distinct from 'boolean' or jsonb_typeof(cfg->'allow_buyer_cancel_unpaid') is distinct from 'boolean' or jsonb_typeof(cfg->'discord_notify') is distinct from 'boolean' then raise check_violation using message='Invalid checkout settings';end if;
+  if (cfg->>'enabled')::boolean and (cardinality(private.checkout_methods(cfg))=0 or length(coalesce(cfg->>'turnstile_site_key','')) not between 10 and 100) then raise check_violation using message='Complete at least one payment method and CAPTCHA settings first';end if;
   update public.app_settings set value=cfg,updated_by=auth.uid(),updated_at=clock_timestamp() where key='self_checkout' returning * into s;
   insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'app_setting','self_checkout','checkout_settings_saved','Owner reviewed checkout settings');
   return jsonb_build_object('config',s.value,'version',s.updated_at);
