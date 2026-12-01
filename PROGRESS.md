@@ -1,3 +1,10 @@
+## 自助下單 v2 第 1 批（2026-12-01，PR #54 提交 547aa15，草稿未合併）
+
+- 依 Grok 轉交「PR #54 修正指令 v2」分 5 批進行。第 1 批完成：聯絡欄位（LINE ID／LINE 名稱／Email 必填、FB 選填）、Email 確認框與 02 唯讀摘要、四種台灣付款方式（資料不齊不開放、海外僅聯繫且伺服器拒絕）、新版七點條款與伺服器記錄同意時間、保留 60 分鐘且逾時真的改為已取消（checkout_expire_due＋選用 pg_cron）、WJ-MMDD-XXXX 隨機編號、回報欄位依付款方式、未來／早於下單兩種時間錯誤、每人未付款上限 2、訪客與客人取消開關（預設關）、限流改 private.checkout_rate、只信任 X-Forwarded-For 最後一段、查詢碼只存 sessionStorage、24 小時制。
+- 測試：npm test 440/440、build、diff --check、本機驗收 17/17、原生 PostgreSQL 16 多連線搶購全數符合。fixture 改為比照 Supabase 預設授權＋RLS。
+- 使用者決定：不升級 Pro、等額度重置；NT$1 不擋。待決定：是否建立獨立 Supabase 測試專案。
+- 下一批：第 2 批會員（Supabase Auth、customer_accounts、我的訂單、authenticated 權限全面檢查）。
+
 ## 自助下單第一輪：本機完整驗收（2026-12-01，草稿 PR #54，分支 self-checkout/20261201，未合併）
 
 - 依使用者轉交的兩份交接文件開工；兩份方向一致（沿用 Supabase 骨架、先隔離環境驗收、不碰正式）。文件中 #33／#34「待審」已過時（11/30 已合併）。
