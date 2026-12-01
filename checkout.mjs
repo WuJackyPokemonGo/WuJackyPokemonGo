@@ -5,7 +5,7 @@ import {applyContactLink} from './contact.mjs';
 import {createMemberService} from './member-service.mjs';
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
-let members=null,profile=null;
+let members=null,profile=null,proofs=[];
 let locale=getLocale()==='zh'?'zh':'en',config=null,products=[],cart=[],current=null,code='',captchaToken='',widget=null,busy=false,service,method='',lastMessage=null;
 const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -106,6 +106,20 @@ function renderOrder(o){
  $('paymentForm').hidden=o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
  $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid;sync();
 }
+// Screenshots: decoded and re-encoded as JPEG with the long edge at most 2000px, so uploads stay
+// small; anything the browser cannot decode (HEIC, PDF, renamed files) is refused before sending.
+const MAX_PROOFS=3,MAX_EDGE=2000,MAX_BYTES=5*1024*1024;
+async function shrink(file){
+ let bitmap;try{bitmap=await createImageBitmap(file)}catch{throw Object.assign(Error('decode'),{code:/heic|heif/i.test(file.type+file.name)?'proof_heic':'proof_invalid'})}
+ const scale=Math.min(1,MAX_EDGE/Math.max(bitmap.width,bitmap.height)),c=document.createElement('canvas');c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);
+ c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close?.();
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));if(!blob)throw Object.assign(Error('encode'),{code:'proof_invalid'});if(blob.size>MAX_BYTES)throw Object.assign(Error('size'),{code:'proof_too_large'});return blob;
+}
+function renderProofs(){const list=$('proofList');list.replaceChildren();proofs.forEach((p,i)=>{const li=n('li');const img=document.createElement('img');img.src=p.url;img.alt=tr(`付款截圖 ${i+1}`,`Payment screenshot ${i+1}`);const b=n('button',tr('移除','Remove'),'secondary');b.type='button';b.onclick=()=>{URL.revokeObjectURL(p.url);proofs.splice(i,1);renderProofs()};li.append(img,b);list.append(li)});$('proofInput').disabled=proofs.length>=MAX_PROOFS}
+$('proofInput').onchange=async e=>{const files=[...e.target.files];e.target.value='';
+ for(const f of files){if(proofs.length>=MAX_PROOFS){tell('最多 3 張截圖。','Up to 3 screenshots.');break}
+  try{const blob=await shrink(f);proofs.push({blob,url:URL.createObjectURL(blob)})}catch(err){tellError(err)}}
+ renderProofs()};
 // Payment time: date + 24-hour selects, defaulting to now in Taiwan.
 function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f.paid_date.value=`${p.year}-${p.month}-${p.day}`;f.paid_hour.value=p.hour;f.paid_minute.value=p.minute}
 for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
@@ -130,8 +144,9 @@ $('paymentForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('paymen
  const paid_at=`${v.paid_date}T${v.paid_hour}:${v.paid_minute}:00+08:00`;
  if(new Date(paid_at)>Date.now()+5*60000)return tell(...CHECKOUT_ERRORS.report_time_future);
  if(new Date(paid_at)<new Date(current.created_at)-5*60000)return tell(...CHECKOUT_ERRORS.report_time_before_order);
+ if(!proofs.length)return tell(...CHECKOUT_ERRORS.proof_required);
  const report={amount:Number(v.amount),paid_at:new Date(paid_at).toISOString(),...(v.last_five?{last_five:v.last_five}:{}),...(v.order_ref?{order_ref:v.order_ref.trim()}:{})};
- renderOrder(await (code?service.report(code,report):service.reportMember(current.id,report)));tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')})};
+ const blobs=proofs.map(p=>p.blob);renderOrder(await (code?service.report(code,report,blobs):service.reportMember(current.id,report,blobs)));proofs=[];renderProofs();tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')})};
 $('cancelOrder').onclick=()=>{if(confirm(tr('確認取消這筆未付款訂單並釋放庫存？','Cancel this unpaid order and release its stock?')))run(async()=>{renderOrder(await service.cancel(code));tell('訂單已取消。','Order cancelled.')})};
 function closeCheckout(){document.querySelector('.layout').style.display='none';tell(...CHECKOUT_ERRORS.closed)}
 async function boot(){try{

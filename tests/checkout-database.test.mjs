@@ -3,7 +3,9 @@ const fixture=await readFile(new URL('./checkout-fixture.sql',import.meta.url),'
 test('checkout SQL: lifecycle, inventory, capabilities, immutable prices, and admin gates in PostgreSQL',async t=>{
  const db=new PGlite();await db.exec(fixture);await db.exec(sql);
  const query=async(s,args=[])=>(await db.query(s,args)).rows;
- const api=async(action,payload={},secret='a'.repeat(64))=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ const apiRaw=async(action,payload={},secret='a'.repeat(64))=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ // Reports need a stored screenshot: put a fake one under the order unless the test supplies proofs.
+ const api=async(action,payload={},secret='a'.repeat(64))=>{if(action==='report'&&payload.report&&!('proofs' in payload.report)){const path=payload.id+'/'+crypto.randomUUID()+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);payload={...payload,report:{...payload.report,proofs:[path]}}}return apiRaw(action,payload,secret)};
  const admin=async(action,payload={})=>(await query('select private.admin_checkout($1,$2::jsonb) data',[action,JSON.stringify(payload)]))[0].data;
  const pid='11111111-1111-4111-8111-111111111111';await query("insert into products(id,sku,name_zh) values($1,'TEST','測試商品')",[pid]);await query('insert into inventory_balances values($1,2,now())',[pid]);await query('insert into inventory_valuations values($1,10)',[pid]);
  const id=()=>crypto.randomUUID();const payload=(request_id=id(),contact=`buyer-${request_id.slice(0,8)}@example.com`)=>({request_id,line_id:'buyer-line',line_name:'Buyer',email:contact,fb_name:'',note:'',payment_method:'bank',accepted_terms:true,terms_version:'2026-12-01',items:[{id:pid,qty:1,expected_price:80}]});let p=payload(),first;
@@ -57,7 +59,9 @@ test('checkout SQL: lifecycle, inventory, capabilities, immutable prices, and ad
 test('checkout v2 batch 1: contact fields, payment methods, public code, auto-cancel, time errors, switches and row security',async t=>{
  const db=new PGlite();await db.exec(fixture);await db.exec(sql);
  const query=async(s,args=[])=>(await db.query(s,args)).rows;
- const api=async(action,payload={},secret='a'.repeat(64))=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ const apiRaw=async(action,payload={},secret='a'.repeat(64))=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ // Reports need a stored screenshot: put a fake one under the order unless the test supplies proofs.
+ const api=async(action,payload={},secret='a'.repeat(64))=>{if(action==='report'&&payload.report&&!('proofs' in payload.report)){const path=payload.id+'/'+crypto.randomUUID()+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);payload={...payload,report:{...payload.report,proofs:[path]}}}return apiRaw(action,payload,secret)};
  const admin=async(action,payload={})=>(await query('select private.admin_checkout($1,$2::jsonb) data',[action,JSON.stringify(payload)]))[0].data;
  const pid='33333333-3333-4333-8333-333333333333';await query("insert into products(id,sku,name_zh) values($1,'V2','測試商品 v2')",[pid]);await query('insert into inventory_balances values($1,100,now())',[pid]);await query('insert into inventory_valuations values($1,10)',[pid]);
  const id=()=>crypto.randomUUID();
@@ -150,7 +154,9 @@ test('checkout v2 batch 2: members sign up, order without a guest switch, see on
  const db=new PGlite();await db.exec(fixture);await db.exec(sql);
  const query=async(s,args=[])=>(await db.query(s,args)).rows;
  const as=async(uid,role,fn)=>{await db.exec(`select set_config('request.jwt.claim.sub','${uid??''}',false)`);if(role)await db.exec('set role '+role);try{return await fn()}finally{await db.exec('reset role')}};
- const api=async(action,payload={},secret=null)=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ const apiRaw=async(action,payload={},secret=null)=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ // Reports need a stored screenshot: put a fake one under the order unless the test supplies proofs.
+ const api=async(action,payload={},secret=null)=>{if(action==='report'&&payload.report&&!('proofs' in payload.report)){const path=payload.id+'/'+crypto.randomUUID()+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);payload={...payload,report:{...payload.report,proofs:[path]}}}return apiRaw(action,payload,secret)};
  const ADMIN='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
  const admin=async(fn,action,payload={})=>as(ADMIN,null,async()=>(await query(`select private.${fn}($1,$2::jsonb) data`,[action,JSON.stringify(payload)]))[0].data);
  const pid='44444444-4444-4444-8444-444444444444';await query("insert into products(id,sku,name_zh) values($1,'M','會員測試商品')",[pid]);await query('insert into inventory_balances values($1,50,now())',[pid]);await query('insert into inventory_valuations values($1,10)',[pid]);
@@ -215,6 +221,54 @@ test('checkout v2 batch 2: members sign up, order without a guest switch, see on
   const list=await admin('admin_members','list');assert.ok(list.some(m=>m.line_id==='line-a'&&m.orders>=1));for(const m of list)assert.deepEqual(Object.keys(m).filter(k=>/pass/i.test(k)),['must_change_password'],'only the yes/no flag, never a password value');
   const orders=await admin('admin_members','orders',{user_id:A});assert.ok(orders.every(o=>o.id));
   await as(B,'authenticated',async()=>{await assert.rejects(query("select public.admin_members('list','{}')"),/insufficient_privilege|permission/)});
+ });
+ await db.close();
+});
+
+test('checkout v2 batch 3: screenshots are required and private; Discord notices carry no private data',async t=>{
+ const db=new PGlite();await db.exec(fixture);await db.exec(sql);
+ const query=async(s,args=[])=>(await db.query(s,args)).rows;
+ const api=async(action,payload={},secret='a'.repeat(64))=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ const ADMIN='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`);
+ const admin=async(action,payload={})=>(await query('select private.admin_checkout($1,$2::jsonb) data',[action,JSON.stringify(payload)]))[0].data;
+ const pid='55555555-5555-4555-8555-555555555555';await query("insert into products(id,sku,name_zh) values($1,'P','截圖測試')",[pid]);await query('insert into inventory_balances values($1,50,now())',[pid]);await query('insert into inventory_valuations values($1,10)',[pid]);
+ let s=await admin('settings');
+ s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,allow_guest_checkout:true,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,bank:{bank_name:'測試銀行',bank_code:'004',bank_account:'0000012345',account_name:'測試戶名'}}}});
+ // Stand-in for the generic "new_order" notice that production adds on every order insert.
+ await db.exec(`create function private.fake_new_order() returns trigger language plpgsql as $$begin insert into private.notification_outbox(dedupe_key,payload) values('new_order:'||new.id::text||':x','{"type":"new_order"}');return new;end$$;create trigger fake_new_order after insert on public.orders for each row execute function private.fake_new_order();`);
+ const order=()=>({request_id:crypto.randomUUID(),line_id:'line-x',line_name:'截圖買家',email:`s${Math.random().toString(36).slice(2,8)}@example.com`,fb_name:'',note:'',payment_method:'bank',accepted_terms:true,terms_version:'2026-12-01',items:[{id:pid,qty:2,expected_price:80}]});
+ const proof=async(oid,ext='jpg')=>{const p=oid+'/'+crypto.randomUUID()+'.'+ext;await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[p]);return p};
+ const report=(over={})=>({amount:160,last_five:'12345',paid_at:new Date().toISOString(),...over});
+ await t.test('Discord switch off: nothing queued',async()=>{const o=order();await api('create',o);assert.equal((await query("select count(*)::int n from private.notification_outbox where dedupe_key like 'checkout_%'"))[0].n,0)});
+ s=await admin('save_settings',{version:s.version,config:{...s.config,discord_notify:true}});
+ let o;
+ await t.test('report without a screenshot, with another order\'s file, a missing file or more than 3 is refused',async()=>{
+  o=order();await api('create',o);const other=order();await api('create',other,'b'.repeat(64));
+  for(const proofs of [[],[await proof(other.request_id)],[o.request_id+'/'+crypto.randomUUID()+'.jpg'],[await proof(o.request_id),await proof(o.request_id),await proof(o.request_id),await proof(o.request_id)],[await proof(o.request_id,'pdf')]])
+   await assert.rejects(api('report',{id:o.request_id,report:report({proofs})}),e=>e.code==='PT433',JSON.stringify(proofs));
+  await assert.rejects(api('report',{id:o.request_id,report:report()}),e=>e.code==='PT433','proofs missing entirely');
+ });
+ await t.test('report with 1 to 3 stored screenshots works; a retry with newly uploaded files is the same report',async()=>{
+  const same=report();
+  const first=await api('report',{id:o.request_id,report:{...same,proofs:[await proof(o.request_id),await proof(o.request_id,'png')]}});assert.equal(first.payment_reported,true);
+  assert.equal((await api('report',{id:o.request_id,report:{...same,proofs:[await proof(o.request_id,'webp')]}})).id,o.request_id,'retry accepted');
+  await assert.rejects(api('report',{id:o.request_id,report:{...same,amount:999,proofs:[await proof(o.request_id)]}}),/already submitted/,'a different report is refused');
+  const meta=(await query("select value->'payment_report' r from app_settings where key=$1",['checkout_order:'+o.request_id]))[0].r;
+  assert.equal(meta.proofs.length,2,'first upload kept');assert.equal(meta.delete_after,null);
+ });
+ await t.test('Discord notices: new order and payment report, with code, amount, method, units, LINE name and Taiwan time only',async()=>{
+  const rows=(await query("select dedupe_key,payload from private.notification_outbox where dedupe_key like 'checkout_%:'||$1 order by id",[o.request_id]));
+  assert.deepEqual(rows.map(r=>r.payload.type),['checkout_order','checkout_payment_report']);
+  const p=rows[0].payload;assert.match(p.code,/^WJ-\d{4}-/);assert.equal(p.amount,160);assert.equal(p.method,'bank');assert.equal(p.units,2);assert.equal(p.line_name,'截圖買家');assert.match(p.at,/^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/);
+  assert.doesNotMatch(JSON.stringify(rows),/@example\.com|0000012345|12345|line-x|secret|\.jpg/,'no email, account, last five, LINE ID, secret or file');
+  assert.equal((await query("select count(*)::int n from private.notification_outbox where dedupe_key like 'new_order:'||$1||':%'",[o.request_id]))[0].n,0,'generic notice with the internal number removed');
+ });
+ await t.test('only store admins can read screenshots; anon and members cannot list or read them',async()=>{
+  await db.exec("select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false)");
+  for(const role of ['anon','authenticated']){await db.exec('set role '+role);assert.equal((await query("select * from storage.objects where bucket_id='payment-proofs'")).length,0,role);await assert.rejects(query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[o.request_id+'/x.jpg']),/row-level security|permission/);await db.exec('reset role')}
+  await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`);await db.exec('set role authenticated');
+  assert.ok((await query("select * from storage.objects where bucket_id='payment-proofs'")).length>0,'admin can read');await db.exec('reset role');
+  assert.equal((await query("select public from storage.buckets where id='payment-proofs'"))[0].public,false);
  });
  await db.close();
 });

@@ -152,6 +152,33 @@ create function public.member_password_mark(p_action text,p_actor uuid,p_user uu
 revoke all on function public.member_password_mark(text,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.member_password_mark(text,uuid,uuid) to service_role;
 
+-- ===================== Payment proofs and notifications (batch 3) =====================
+-- Private bucket: only the checkout Edge Function (service role) uploads; only store admins read,
+-- through short-lived signed URLs. Buyers cannot list or read files, not even their own.
+insert into storage.buckets(id,name,public) values('payment-proofs','payment-proofs',false) on conflict(id) do update set public=false;
+do $$begin
+ if exists(select 1 from information_schema.columns where table_schema='storage' and table_name='buckets' and column_name='file_size_limit') then
+  update storage.buckets set file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp'] where id='payment-proofs';
+ end if;
+end$$;
+drop policy if exists payment_proofs_admin_read on storage.objects;
+create policy payment_proofs_admin_read on storage.objects for select to authenticated using (bucket_id='payment-proofs' and private.is_store_admin());
+
+-- Discord notice for the owner (delivered by store-maintenance with the vault webhook). Contains no
+-- email, lookup code, account numbers or screenshots. Failure to deliver never affects the order.
+create function private.checkout_notify(p_type text,p_order uuid) returns void language plpgsql security definer set search_path='' as $$
+declare o public.orders;m jsonb;units integer;
+begin
+ if not coalesce((select (value->>'discord_notify')::boolean from public.app_settings where key='self_checkout'),false) then return;end if;
+ select * into o from public.orders where id=p_order;select value into m from public.app_settings where key='checkout_order:'||p_order::text;
+ select coalesce(sum(quantity),0) into units from public.order_items where order_id=p_order;
+ insert into private.notification_outbox(dedupe_key,payload) values(p_type||':'||p_order::text,jsonb_build_object('type',p_type,'code',o.public_code,
+  'amount',case when p_type='checkout_payment_report' then (m#>>'{payment_report,amount}')::int else o.public_subtotal_twd end,
+  'total',o.public_subtotal_twd,'method',m->>'payment_method','units',units,'line_name',m#>>'{contact,line_name}',
+  'at',to_char(now() at time zone 'Asia/Taipei','YYYY/MM/DD HH24:MI'))) on conflict(dedupe_key) do nothing;
+end $$;
+revoke all on function private.checkout_notify(text,uuid) from public,anon,authenticated;
+
 create function private.checkout_held(p_product uuid,p_except uuid default null) returns bigint
 language sql stable security definer set search_path='' as $$
  select coalesce(sum(i.quantity),0) from public.order_items i
@@ -358,6 +385,8 @@ begin
    'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint','user_id',member,
    'report_hold_hours',(cfg->>'report_hold_hours')::int));
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',request_uuid::text,'checkout_created','Buyer placed a self checkout order');
+  delete from private.notification_outbox where dedupe_key like 'new_order:'||request_uuid::text||':%' and delivered_at is null;
+  perform private.checkout_notify('checkout_order',request_uuid);
   return private.checkout_snapshot(request_uuid);
  end if;
  oid:=(p_payload->>'id')::uuid;
@@ -368,7 +397,7 @@ begin
  if p_action='lookup' then return private.checkout_snapshot(oid);end if;
  if p_action='report' then
   if meta ? 'payment_report' then
-   if meta->'payment_report' is distinct from p_payload->'report' then raise unique_violation using message='Report already submitted; contact seller for corrections';end if;
+   if (meta->'payment_report')-'proofs'-'delete_after' is distinct from (p_payload->'report')-'proofs' then raise unique_violation using message='Report already submitted; contact seller for corrections';end if;
    return private.checkout_snapshot(oid);
   end if;
   if ord.status not in('pending_review','awaiting_payment') or (meta->>'hold_until')::timestamptz<=clock_timestamp() then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
@@ -392,11 +421,16 @@ begin
    or (meta->>'payment_method'<>'bank' and coalesce(p_payload->'report'->>'last_five','')!~'^([0-9]{5})?$')
    or (meta->>'payment_method'='p8591' and coalesce(p_payload->'report'->>'order_ref','')!~'^[A-Za-z0-9-]{3,40}$')
    or (meta->>'payment_method'<>'p8591' and length(coalesce(p_payload->'report'->>'order_ref',''))>40) then raise check_violation using message='Invalid transfer report';end if;
+  if jsonb_typeof(p_payload->'report'->'proofs') is distinct from 'array' or jsonb_array_length(p_payload->'report'->'proofs') not between 1 and 3
+   or exists(select 1 from jsonb_array_elements_text(p_payload->'report'->'proofs') x where x!~('^'||oid::text||'/[0-9a-f-]{36}\.(jpg|png|webp)$')
+    or not exists(select 1 from storage.objects so where so.bucket_id='payment-proofs' and so.name=x)) then raise sqlstate 'PT433' using message='Attach 1 to 3 payment screenshots';end if;
   if (p_payload->'report'->>'paid_at')::timestamptz>now()+interval '5 minutes' then raise sqlstate 'PT431' using message='Transfer time is in the future';end if;
   if (p_payload->'report'->>'paid_at')::timestamptz<ord.created_at-interval '5 minutes' then raise sqlstate 'PT432' using message='Transfer time is before the order';end if;
   new_hold:=greatest((meta->>'hold_until')::timestamptz,now()+make_interval(hours=>(meta->>'report_hold_hours')::int));
-  update public.app_settings set value=value||jsonb_build_object('payment_report',p_payload->'report','reported_at',now(),'hold_until',new_hold),updated_at=now() where key='checkout_order:'||oid::text;
+  -- delete_after is reserved for a future retention rule; nothing is deleted automatically yet.
+  update public.app_settings set value=value||jsonb_build_object('payment_report',(p_payload->'report')||'{"delete_after":null}'::jsonb,'reported_at',now(),'hold_until',new_hold),updated_at=now() where key='checkout_order:'||oid::text;
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',oid::text,'checkout_payment_reported','Buyer report only; payment has not been verified');
+  perform private.checkout_notify('checkout_payment_report',oid);
  elsif p_action='cancel' then
   if ord.status='cancelled' then return private.checkout_snapshot(oid);end if;
   select value into cfg from public.app_settings where key='self_checkout';

@@ -73,7 +73,12 @@ const step = async (name, fn) => {
   };
   const asMember = async (uid, sql, args = []) => { await db.exec(`select set_config('request.jwt.claim.sub','${uid}',false)`); await db.exec('set role authenticated'); try { return await q(sql, args); } finally { await db.exec('reset role'); await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`); } };
   // Supabase client stand-in for the Edge Functions: same rpc()/auth contract, backed by the local database.
-  const client = {auth: authApi, rpc: async (name, args) => {
+  // Storage stand-in: files go to the local storage.objects table, so the database sees them.
+  const storageApi = {from: bucket => ({
+    upload: async (name, data, {contentType}) => { try { await q('insert into storage.objects(bucket_id,name,metadata) values($1,$2,$3)', [bucket, name, JSON.stringify({mimetype: contentType, size: data.length})]); return {error: null}; } catch (e) { return {error: {message: e.message}}; } },
+    remove: async names => { await q('delete from storage.objects where bucket_id=$1 and name=any($2)', [bucket, names]); return {error: null}; },
+  })};
+  const client = {auth: authApi, storage: storageApi, rpc: async (name, args) => {
     try {
       if (name === 'member_password_mark') return {data: (await q('select private.member_password_mark($1,$2,$3) data', [args.p_action, args.p_actor, args.p_user]))[0].data, error: null};
       return {data: (await q('select private.self_checkout($1,$2::jsonb,$3) data', [args.p_action, JSON.stringify(args.p_payload), args.p_secret]))[0].data, error: null};
@@ -139,8 +144,8 @@ const step = async (name, fn) => {
       }
       if (url.pathname.endsWith('/functions/v1/self-checkout')) {
         if (req.method() === 'OPTIONS') return route.fulfill({status: 200, headers: {'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type,apikey,authorization', 'access-control-allow-methods': 'POST,OPTIONS'}});
-        const r = await callFn(JSON.parse(req.postData()), ip, req.headers()['authorization']);
-        return route.fulfill({status: r.status, contentType: 'application/json', headers: {'access-control-allow-origin': origin}, body: JSON.stringify(r.body)});
+        const res = await handler(new Request(origin + '/fn', {method: 'POST', headers: {origin, 'content-type': req.headers()['content-type'] || 'application/json', 'x-forwarded-for': ip, ...(req.headers()['authorization'] ? {authorization: req.headers()['authorization']} : {})}, body: req.postDataBuffer()}));
+        return route.fulfill({status: res.status, contentType: 'application/json', headers: {'access-control-allow-origin': origin}, body: await res.text()});
       }
       return route.fulfill({status: 404, body: '{}'}); // analytics and anything else: never leaves the sandbox
     });
@@ -170,6 +175,12 @@ const step = async (name, fn) => {
     await page.click('#emailOk');
     await page.waitForFunction(() => !document.querySelector('#result').hidden, null, {timeout: 15000});
   };
+  const zlib = require('zlib');
+  const png = (() => { const w = 64, h = 64, raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw.set([x * 4, y * 4, 160], y * (w * 3 + 1) + 1 + x * 3);
+    const chunk = (t, d) => { const len = Buffer.alloc(4); len.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(td)); return Buffer.concat([len, td, crc]); };
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr.set([8, 2, 0, 0, 0], 8);
+    return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]); })();
+  const attachProof = async (page, n = 1) => { await page.setInputFiles('#proofInput', Array.from({length: n}, (_, i) => ({name: `receipt-${i}.png`, mimeType: 'image/png', buffer: png}))); await page.waitForFunction(k => document.querySelectorAll('#proofList li').length >= k, n, {timeout: 5000}); };
   const held = async id => Number((await q('select private.checkout_held($1) n', [id]))[0].n);
   const stock = async id => (await q('select quantity_on_hand n from inventory_balances where product_id=$1', [id]))[0]?.n;
   const noOverflow = async page => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'horizontal scroll');
@@ -249,9 +260,16 @@ const step = async (name, fn) => {
     await setTime(-24 * 60); await page.click('#report'); await page.waitForTimeout(300);
     assert.match(await page.innerText('#message'), /不能早於下單時間/);
     await shot(page, '05-report-form');
-    await page.click('#paidNow'); await page.click('#report');
+    await page.click('#paidNow'); await page.click('#report'); await page.waitForTimeout(300);
+    assert.match(await page.innerText('#message'), /請附上 1–3 張付款截圖/, 'screenshot required');
+    await page.setInputFiles('#proofInput', [{name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 fake')}]); await page.waitForTimeout(300);
+    assert.match(await page.innerText('#message'), /格式不支援/, 'PDF refused in the browser');
+    await attachProof(page, 2); await shot(page, '05b-proofs');
+    await page.click('#report');
     await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
     assert.match(await page.innerText('#orderSummary'), /已回報付款・待人工核對（24 小時內）/);
+    const stored = await q("select name,metadata from storage.objects where bucket_id='payment-proofs' and name like $1", [orderId + '/%']);
+    assert.equal(stored.length, 2, 'two screenshots stored under the order'); assert.ok(stored.every(r => r.name.endsWith('.jpg') && r.metadata.size < 200000), 'resized JPEGs');
     assert.equal((await q('select received_amount_twd n from orders where id=$1', [orderId]))[0].n, 0, 'not counted as received');
     await noOverflow(page); await shot(page, '06-reported'); await page.context().close();
   });
@@ -282,7 +300,7 @@ const step = async (name, fn) => {
       await page.fill('input[name=amount]', '120');
       if (report.last_five) await page.fill('input[name=last_five]', report.last_five);
       if (report.order_ref) await page.fill('input[name=order_ref]', report.order_ref);
-      await page.click('#paidNow'); await page.click('#report');
+      await attachProof(page); await page.click('#paidNow'); await page.click('#report');
       await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
       if (method === 'linepay') await shot(page, '07-linepay');
       await page.context().close();
@@ -422,7 +440,7 @@ const step = async (name, fn) => {
     await noOverflow(page); await shot(page, '14-my-orders');
     await page.click('#orders .order-row'); await page.waitForURL(/checkout\.html\?order=/);
     await page.waitForFunction(code => document.querySelector('#orderSummary')?.innerText.includes(code), orderA, {timeout: 10000});
-    await page.fill('input[name=amount]', '240'); await page.fill('input[name=last_five]', '22222'); await page.click('#paidNow'); await page.click('#report');
+    await page.fill('input[name=amount]', '240'); await page.fill('input[name=last_five]', '22222'); await attachProof(page); await page.click('#paidNow'); await page.click('#report');
     await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
     await page.context().close();
   });

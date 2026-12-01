@@ -23,6 +23,10 @@ export const CHECKOUT_ERRORS={
  method_unavailable:['這個付款方式目前不開放自助下單，請改選其他方式或聯絡官方 LINE。','This payment method is not available for self checkout. Choose another or contact official LINE.'],
  report_time_future:['付款時間不能晚於現在，請填實際完成付款的時間（台灣時間）。','The payment time cannot be in the future. Enter when you actually paid (Taiwan time).'],
  report_time_before_order:['付款時間不能早於下單時間，請核對轉帳明細上的時間。','The payment time cannot be before the order. Check the time on your receipt.'],
+ proof_required:['請附上 1–3 張付款截圖。','Attach 1–3 payment screenshots.'],
+ proof_invalid:['截圖格式不支援，請上傳 JPG、PNG 或 WebP。','Unsupported file. Upload a JPG, PNG or WebP image.'],
+ proof_heic:['這是 HEIC 照片，請改傳螢幕截圖或轉成 JPG。','This is a HEIC photo. Upload a screenshot or convert it to JPG.'],
+ proof_too_large:['截圖超過 5 MB，請改傳較小的圖。','A screenshot is over 5 MB. Please upload a smaller image.'],
  check_order:['請檢查庫存、付款期限與填寫內容。','Check stock, the payment deadline and what you entered.'],
  connection:['連線結果未確認，請保留查詢碼並重試原訂單。','Connection interrupted. Keep your lookup code and retry the same order.'],
  unknown:['暫時無法確認結果，請稍後重試原操作。','Unable to confirm. Please retry the same action later.'],
@@ -59,17 +63,21 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
  async function call(action,payload={},secret=null,captcha){let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
   const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data;
  }
+ // Payment reports carry 1-3 screenshots as multipart form data; the server checks the files.
+ async function callReport(payload,secret,files=[]){const form=new FormData();form.set('request',JSON.stringify({action:'report',payload,secret}));files.forEach((f,i)=>form.append('proof',f,`proof-${i+1}.${f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'}`));
+  let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
+  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data}
  function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
  return {call,get pending(){return pending?structuredClone(pending):null},
   async create(payload,captcha){if(!pending){const secret=newLookupSecret(random);pending={payload:structuredClone(payload),secret};session.setItem(key,JSON.stringify(pending));remember(payload.request_id,secret)}
    try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
   get lastCode(){try{return session.getItem(codeKey)||''}catch{return ''}},
   lookup(code){const {id,secret}=parseLookupCode(code);return call('lookup',{id},secret)},
-  report(code,report){const {id,secret}=parseLookupCode(code);return call('report',{id,report},secret)},
+  report(code,report,files){const {id,secret}=parseLookupCode(code);return callReport({id,report},secret,files)},
   cancel(code){const {id,secret}=parseLookupCode(code);return call('cancel',{id},secret)},
   // Signed-in members reach their own orders by id; the server checks ownership.
   myOrders(){return call('my_orders')},
   lookupMember(id){return call('lookup',{id})},
-  reportMember(id,report){return call('report',{id,report})}
+  reportMember(id,report,files){return callReport({id,report},null,files)}
  };
 }

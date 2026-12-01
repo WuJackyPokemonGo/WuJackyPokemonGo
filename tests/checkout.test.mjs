@@ -49,3 +49,42 @@ test('members function: only a verified admin gets a temporary password; it is r
   assert.equal(logs.join('\n').includes(temp),false);assert.equal(logs.join('\n').includes('a-new-long-password'),false);
  }finally{Object.assign(console,orig)}
 });
+
+const JPG=new Uint8Array([0xff,0xd8,0xff,0xe0,0,16,74,70,73,70]),PNG=new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,13]);
+const WEBP=new Uint8Array([...'RIFF'].map(c=>c.charCodeAt(0)).concat([0,0,0,0],[...'WEBPVP8 '].map(c=>c.charCodeAt(0))));
+const HEIC=new Uint8Array([0,0,0,24,...[...'ftypheic'].map(c=>c.charCodeAt(0)),0,0,0,0]),PDF=new TextEncoder().encode('%PDF-1.7\n'),EXE=new TextEncoder().encode('MZ\x90\x00 fake exe');
+test('screenshot type comes from the file bytes: JPEG, PNG and WebP only; HEIC is recognised for a helpful message',async()=>{
+ const {sniffImage}=await import('../supabase/functions/self-checkout/worker.mjs');
+ assert.equal(sniffImage(JPG).ext,'jpg');assert.equal(sniffImage(PNG).ext,'png');assert.equal(sniffImage(WEBP).ext,'webp');
+ assert.equal(sniffImage(HEIC).heic,true);assert.equal(sniffImage(PDF),null);assert.equal(sniffImage(EXE),null);
+});
+test('gateway stores screenshots only for the order owner, with server-chosen paths, and cleans up on failure',async()=>{
+ const oid='12345678-1234-4234-8234-123456789abc';const stored=new Map(),removed=[];let rpcs=[];let lookupOk=true,reportOk=true;
+ const client={auth:{getUser:async()=>({data:null,error:{}})},
+  storage:{from:b=>({upload:async(p,d,o)=>{assert.equal(b,'payment-proofs');stored.set(p,o.contentType);return {error:null}},remove:async ps=>{removed.push(...ps);for(const p of ps)stored.delete(p);return {error:null}}})},
+  rpc:async(n,a)=>{rpcs.push(a);if(a.p_action==='throttle')return {data:true};if(a.p_action==='lookup')return lookupOk?{data:{id:oid}}:{error:{code:'PT404'}};return reportOk?{data:{id:oid,payment_reported:true}}:{error:{code:'PT431'}}}};
+ let n=0;const h=createCheckoutHandler({client,origins:[origin],turnstileSecret:'s',turnstileHostname:'h',newId:()=>'00000000-0000-4000-8000-00000000000'+(++n)});
+ const send=(files,report={amount:80,last_five:'12345',paid_at:new Date().toISOString(),proofs:['evil/../x.jpg']})=>{const f=new FormData();f.set('request',JSON.stringify({action:'report',payload:{id:oid,report},secret:'a'.repeat(64)}));for(const [d,name] of files)f.append('proof',new Blob([d]),name);return h(new Request('https://edge.test',{method:'POST',headers:{origin},body:f}))};
+ const err=async r=>[r.status,(await r.json()).error];
+ assert.deepEqual(await err(await send([])),[400,'proof_required']);
+ assert.deepEqual(await err(await send([[JPG,'a.jpg'],[JPG,'b.jpg'],[JPG,'c.jpg'],[JPG,'d.jpg']])),[400,'proof_required']);
+ assert.deepEqual(await err(await send([[PDF,'x.png']])),[400,'proof_invalid'],'PDF renamed to .png');
+ assert.deepEqual(await err(await send([[EXE,'x.png']])),[400,'proof_invalid'],'.exe renamed to .png');
+ assert.deepEqual(await err(await send([[HEIC,'x.heic']])),[400,'proof_heic']);
+ const big=new Uint8Array(6*1024*1024);big.set(JPG);assert.deepEqual(await err(await send([[big,'big.jpg']])),[400,'proof_too_large']);
+ assert.equal(stored.size,0,'nothing stored for rejected files');
+ lookupOk=false;assert.deepEqual(await err(await send([[JPG,'a.jpg']])),[404,'not_found']);assert.equal(stored.size,0,'nothing stored for a non-owner');lookupOk=true;
+ rpcs=[];const ok=await send([[JPG,'a.jpg'],[PNG,'b.png']]);assert.equal(ok.status,200);
+ const sent=rpcs.at(-1).p_payload.report.proofs;assert.deepEqual(sent,[oid+'/00000000-0000-4000-8000-000000000001.jpg',oid+'/00000000-0000-4000-8000-000000000002.png'],'server paths, buyer-supplied path ignored');
+ assert.equal(stored.get(sent[1]),'image/png');
+ reportOk=false;const bad=await send([[WEBP,'c.webp']]);assert.equal(bad.status,400);assert.ok(removed.some(p=>p.endsWith('.webp')),'uploaded file removed when the report is refused');
+ const plain=await h(new Request('https://edge.test',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({action:'report',payload:{id:oid,report:{amount:80}},secret:'a'.repeat(64)})}));
+ assert.deepEqual(await err(plain),[400,'proof_required'],'a report without the upload form is refused');
+});
+test('Discord texts for self-checkout events show the WJ code and no private data',async()=>{
+ const {discordText}=await import('../supabase/functions/store-maintenance/worker.mjs');
+ const a=discordText({type:'checkout_order',code:'WJ-1201-AB2C',amount:240,method:'bank',units:2,line_name:'會員甲',at:'2026/12/01 09:16'});
+ assert.match(a,/WJ-1201-AB2C/);assert.match(a,/NT\$ 240/);assert.match(a,/台幣轉帳/);assert.match(a,/2 件/);assert.match(a,/請到後台查看/);
+ const b=discordText({type:'checkout_payment_report',code:'WJ-1201-AB2C',amount:200,total:240,method:'p8591',units:1,line_name:'x',at:'2026/12/01 09:30'});
+ assert.match(b,/回報金額 NT\$ 200（訂單 NT\$ 240）/);assert.match(b,/8591 實收/);
+});
