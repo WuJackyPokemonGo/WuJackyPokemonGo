@@ -1,3 +1,106 @@
+## 自助下單 v2 驗收補充（2026-12-01，PR #54，草稿未合併、未部署）
+
+- 使用者驗收第 3–5 批（本機假資料）。決定：付款截圖先永久保存、不自動刪除（保留 delete_after 欄位）；舊的暫停專案不動；英文條款由使用者自行核對；Turnstile 用只限預覽網域的免費金鑰，由使用者自建自填；預覽站等額度重置後由使用者依 PREVIEW.md 開。上正式站每一步另外同意。
+- 從此 PROGRESS.md 只更新在 PR #54 分支 self-checkout/20261201；claude/dreamy-hopper-yep9w6 不再使用。
+- Supabase 專案：uhwhhdtwtzmuodvltijw「WuJackyPokemonGo」（10/01 建立，已暫停）；wlrwlqchlxehlvkyesnj 名稱為「wu-jacky-pokemon-staging」（10/18 建立）但實際是正式站資料庫；qhebuuydevjgpjhqeoxm「wujacky-staging」（11/30 建立）是新的測試專案。三者是不同專案。
+- 排程「客服備份確認時間自動更新」（每 2 小時，會推送 main）因新規則「只推 PR #54」先停用，未刪除；是否恢復由使用者決定。
+- 新測試：會員 A 的付款截圖，會員 B、未登入者、A 本人都讀不到，只有管理員可讀（放寬存取規則時測試會失敗）；截圖檔名預設為隨機 UUID，不含原始檔名。
+- PREVIEW.md：iPhone 清單加「320 px 按鈕文字完整」「海外付款只能聯繫 LINE、送不出訂單」；Discord 兩個開關與 Vault 位置寫清楚。
+
+## 自助下單 v2 第 3–5 批（2026-12-01，PR #54 提交 5e609d9，草稿未合併、未部署）
+
+- 第 3 批付款截圖與 Discord：回報必附 1–3 張截圖（伺服器依檔頭判斷 JPG／PNG／WebP，HEIC 由手機先轉 JPG，每張 ≤5 MB），先確認訂單本人才上傳到私有 bucket payment-proofs，管理員用 5 分鐘簽名網址查看；Discord 新訂單／付款回報通知（預設關，不含 Email、查詢碼、帳號、截圖），沿用 store-maintenance＋Vault webhook（正式站的 store-maintenance 日後要重新部署，須同意）。
+- 第 4 批後台：自助下單設定（付款方式、Turnstile、上線檢查清單）、訂單清單（狀態篩選、計數、以訂單編號／LINE 名稱／LINE ID／Email 搜尋）、訂單詳情（截圖、聯絡資料、條款同意時間與版本）、會員清單與重設臨時密碼（只顯示一次）。SQL 未套用前顯示「尚未設定」，不影響現有後台。
+- 第 5 批環境切換：site-config.mjs 只有 wujackypokemongo.github.io 連正式專案，其他網域一律連測試專案（瀏覽器實測兩種網域各只呼叫對應專案）；staging-config.mjs 移除。docs/review/PREVIEW.md：Cloudflare Pages 預覽設定、測試專案 SQL／Auth／函式／金鑰步驟、iPhone 10 步驗收清單；由 Jacky 自己發布。
+- 測試：npm test 467/467、check-site、下單頁本機驗收 22/22、後台本機驗收 6/6。尚缺：真實 Supabase（兩專案仍 402）、真實 Turnstile、Edge Function 部署、iPhone 實機。
+- 待 Jacky 決定：英文條款、已暫停舊專案去留、銀行資料、Turnstile 金鑰、截圖保存期限。
+
+## 自助下單 v2 第 2 批：會員（2026-12-01，PR #54 提交 f9f171b，草稿未合併）
+
+- 測試專案 wujacky-staging（qhebuuydevjgpjhqeoxm）已建立、空白、未複製正式資料或金鑰；Auth 與 API 同樣回 402 exceed_cached_egress_quota（額度以組織計）。只做過一次權限預設值探測（建空表、查、刪）。組織另有一個已暫停的舊專案 WuJackyPokemonGo（10/01），未動。
+- 第 1 批小修：海外 12 種付款方式收進預設收起的區塊；表單 320／360／390、下單後 320–1280 自動檢查按鈕不截字、不重疊、≥44px。
+- 會員：Supabase Auth（Email＋密碼）、customer_accounts（RLS 本人、只能改 LINE ID／名稱／FB）、註冊觸發器、會員可在訪客關閉時下單、我的訂單、會員訂單不需查詢碼、臨時密碼（members Edge Function，僅管理員、只顯示一次、不存不記錄）與強制改密碼、account.html。
+- 2-2：正式專案唯讀權限檢查無漏洞（docs/review/AUTHENTICATED-AUDIT.md）；後台恢復非管理員登入時自動登出。
+- 測試：npm test 455/455、build、本機驗收 22/22（含會員 5 項）、資料庫 RLS 測試 A 讀不到 B。尚缺：真實 Auth、Turnstile、Edge Function 部署、iPhone 實機（待額度重置）。
+- 下一批：第 3 批付款截圖上傳與 Discord 通知。
+
+## 自助下單 v2 第 1 批（2026-12-01，PR #54 提交 547aa15，草稿未合併）
+
+- 依 Grok 轉交「PR #54 修正指令 v2」分 5 批進行。第 1 批完成：聯絡欄位（LINE ID／LINE 名稱／Email 必填、FB 選填）、Email 確認框與 02 唯讀摘要、四種台灣付款方式（資料不齊不開放、海外僅聯繫且伺服器拒絕）、新版七點條款與伺服器記錄同意時間、保留 60 分鐘且逾時真的改為已取消（checkout_expire_due＋選用 pg_cron）、WJ-MMDD-XXXX 隨機編號、回報欄位依付款方式、未來／早於下單兩種時間錯誤、每人未付款上限 2、訪客與客人取消開關（預設關）、限流改 private.checkout_rate、只信任 X-Forwarded-For 最後一段、查詢碼只存 sessionStorage、24 小時制。
+- 測試：npm test 440/440、build、diff --check、本機驗收 17/17、原生 PostgreSQL 16 多連線搶購全數符合。fixture 改為比照 Supabase 預設授權＋RLS。
+- 使用者決定：不升級 Pro、等額度重置；NT$1 不擋。待決定：是否建立獨立 Supabase 測試專案。
+- 下一批：第 2 批會員（Supabase Auth、customer_accounts、我的訂單、authenticated 權限全面檢查）。
+
+## 自助下單第一輪：本機完整驗收（2026-12-01，草稿 PR #54，分支 self-checkout/20261201，未合併）
+
+- 依使用者轉交的兩份交接文件開工；兩份方向一致（沿用 Supabase 骨架、先隔離環境驗收、不碰正式）。文件中 #33／#34「待審」已過時（11/30 已合併）。
+- 盤點：前端 checkout.*、審查 SQL、Edge Function 程式皆在 main；正式 DB 無任何 checkout 函式、未部署 self-checkout 函式、無 Supabase 分支（免費方案不能開）。#35 接最新 main 後 421/421。
+- 使用者指示：NT$1 不擋（當晚自行補價）。發現既有前端與 SQL 皆只擋 ≤0 元，未改。
+- 下單頁改進：應匯金額／銀行代碼／帳號一鍵複製（44px、剪貼簿失敗退回選取）、保留期限旁「剩約 N 分鐘」、未來匯款時間的明確錯誤訊息。
+- 新增 scripts/checkout-acceptance.cjs（PGlite＋fixture＋審查 SQL＋假資料、真實 worker、iPhone 13 跑真實 checkout.html，攔截所有正式 Supabase 請求）：14/14 通過，含 320–1280px 版面檢查。
+- 帶入 scripts/checkout-race-test.sh（#22）：原生 PostgreSQL 16（以 postgres 使用者於 /var/lib/postgresql/wj-race 暫建、跑完即刪）多連線全數符合預期。
+- 尚缺：真實 Supabase 環境（402）、真實 Turnstile、iPhone 實機、Email 通知（未實作，待選寄信服務）。
+
+## 上線前調整（2026-12-01，PR #53 已合併 ae17d92，部署成功）
+
+- 慢速 4G 手機模擬：首頁首屏 1.5 秒、商品目錄與背景圖鑑約 2.7 秒，速度不需調整。
+- sitemap.xml 改列首頁、商品目錄、背景圖鑑、世界地圖 × 9 語言共 36 筆（原 18 筆、缺 shop.html 與 map.html）；正式站已確認 36 筆。
+- 世界地圖 og／twitter 標題、說明與 meta description 改為世界地圖內容（原為背景收藏圖鑑）；正式站已確認。
+- 新增 trf（storefront-locale.mjs）；backgrounds.mjs、backgrounds-map.mjs、activity-feed-ui.mjs 剩餘 22 處樣板字串翻譯改為帶 {參數} 的鍵值並補 7 語言，另補「進行中 {a}・即將開始 {b}」。測試確保三檔不再出現 tr(` 樣板字串，且每個帶參數鍵值皆有 7 語言。npm test 418/418；本機 ja／ko／th／zh／en 三頁無殘留 {n}、無溢出、無 JS 錯誤。
+- 仍待使用者：Supabase 恢復（後台、流量統計、客服小幫手穩定）、51 件商品實拍圖、38 張外連背景示意圖。
+
+## 網站公開前檢視與世界地圖標題／翻譯修正（2026-11-30）
+
+- 正式站四頁 390／1440px 檢視：無版面溢出、無破圖（商品頁 4 張為延遲載入的地區桌布）、JS 錯誤僅 Supabase 401／402 與自助下單函式 CORS。商品 222 件中 51 件無實拍圖、23 件無價格；38 張背景示意圖外連 pokexperience.com／assets.dittobase.com。評估「現在大範圍公開」5/10：建議先給現有客人試用，Supabase 恢復並補圖後再宣傳。
+- PR #52（已合併 94e29bc，部署成功）：世界地圖分頁標題不再被改為「背景收藏圖鑑」；補 9 個圖鑑／地圖固定文字與 4 個數量文字（款寶可夢、全球特殊背景、樣商品在售中、日期待核對）的日韓越泰印西葡翻譯。npm test 417/417。正式站中／日標題與按鈕文字已確認。
+- 未處理：其餘 23 處含數字的動態字串（地圖說明、活動快訊計數等）在 7 種語言仍顯示英文。
+
+## 紫黑實拍圖現況（2026-11-29 查正式 DB）
+
+- 紫黑商品 78 件，49 件已有圖片（47 件為使用者 11/17–11/26 從後台上傳、2 件為 10/29 網站內建 assets/）；29 件無圖（上架 27：WJ-0184、0186–0189、0194、0195、0204、0206、0207、0209、0213–0216、0218、0219、0222、0234–0239、0241、0250、0256；下架 2：WJ-0221、0242）。先前「59 件」為舊數字。
+- 使用者決定等 Supabase 恢復後自行從後台上傳補齊，不經聊天室代傳。
+
+## Messenger 私訊無預覽圖：結案（2026-11-29）
+
+- 使用者實測：同一連結在 Messenger 群組有預覽、私訊沒有。正式站 shop.html 預覽設定完整（og:title／description／url／image 1200×630，圖片 200、image/jpeg、約 140 KB），以 Facebook 爬蟲 User-Agent 取得正常。判定為 Messenger 私訊端對端加密由手機端產生預覽的限制，網站端無需修改。
+- #28（LINE Worker 規則回覆）經使用者授權由 Claude 判斷：暫不合併、保留 PR；現行 Grok Worker 運作正常，合併只增加兩套設計並存的混淆。
+
+## 網站畫面 PR 依序合併：#37、#38、#34（2026-11-29）
+
+- 經使用者同意逐一合併，每個合併前接上最新 main 並重建（衝突皆僅版本戳記／打包檔），發布前檢查與部署皆成功。
+- #37（最新上架排序）：測試 408/408；正式站選項存在、預設推薦排序，最新上架前三名與 first_published_at 一致；使用者手機驗收 OK。
+- #38（背景圖鑑在售篩選／結果數字／快訊 44px）：測試 411/411；正式站 390px 勾選框在搜尋框下方 44px、「273 張背景卡／部分款式合併顯示」、快訊控制項 44px、勾選後 95 張；使用者手機驗收 OK（含 PR #16 的 iPhone 實機待驗收項目）。
+- #34（世界地圖展開活動切換背景）：測試 411/411；正式站 map.html 載入新版 backgrounds.bundle（ha766a8994f）、無 JS 錯誤；使用者手機驗收 OK。
+- #33（首頁活動快訊入口與多語文案）：合併 main 時 index.html 保留本分支首頁描述／分享標題，backgrounds.html、map.html 保留 main（#38）的在售篩選位置；測試 411/411，部署成功。正式站 390px 中／英／日首頁皆無 JS 錯誤、無橫向捲動，活動入口顯示「目前 8 個活動進行中／8 events in progress／開催中のイベント 8 件」。待使用者手機驗收。
+- #25、#35、#28 已接上最新 main（各自 npm test 432／414／422 全過、發布前檢查通過、重建無差異），未合併。#25、#35 需 Supabase 恢復後在後台驗收並套用 SQL；#28 僅程式碼（未部署 Cloudflare），已確認無金鑰或帳號 ID。
+
+## 合併背景資料 PR #21、#26（2026-11-29）
+
+- 經使用者同意合併。合併前各自接上最新 main 並重建（#26 資料版本改 20261129-national-trust-official-names），背景資料逐筆核對無遺失（#21：本分支 1 筆＋main 10 筆；#26：本分支 9 筆＋main 11 筆；均 285 筆）。npm test #21 402/402、#26 406/406，發布前檢查通過。
+- 發布流程（deploy-pages）兩次皆成功（f11e065、9cd94fa）。正式站：資料版本已更新、285 筆；BG-0240 六尾取得途徑已顯示；BG-0164／0177 等改為官方名稱，搜尋舊名「Lyme Park」仍找到「英國國民信託－Lyme」。
+
+## LINE Channel Secret 已重新產生；客服備份確認時間手動更新（2026-11-29）
+
+- 使用者在 LINE Developers 重新發行 Channel Secret，Cloudflare Worker wu-jacky-line 的 LINE_CHANNEL_SECRET 已 Rotate 並 Deploy；LINE Webhook Verify 成功，09:26 測試訊息正常轉給客服小幫手。Channel access token 是否曾外露未確認。
+- 小幫手因 catalog-snapshot.json 的 checked_at 停在 11/28 19:25（Supabase 402，排程無法確認）而只擬稿不自動回。以 Supabase 管理連線查正式 DB：products、inventory_balances、inventory_movements、product_images、product_categories 最後異動皆早於 generated_at（11/27 15:04 台北），經使用者同意直接在 main 只更新 checked_at 為 2026-11-29T01:35:31Z（提交 81ed835，商品內容未動）。效期 6 小時，Supabase 恢復前需重複查核更新。
+- 排程「客服備份確認時間自動更新」（trig_0185v9Q3hoZGSqRLHdxcoBr7，每 5 小時於 :46 UTC，首次 11/29 13:46 台北）：Supabase 仍被擋時查 DB 無變動才更新 checked_at；有變動則停下回報；Supabase 恢復即自行刪除排程。
+- PR #27（先檢查再發布）11/29 經使用者同意合併（486d5f0）：先補四頁改版的檢查（shop.html 版本號、landing 打包檔、四頁資源）與 catalog-snapshot 排程觸發部署，npm test 401/401。使用者已把 Pages Source 改為 GitHub Actions；合併時的自動執行與切換後手動執行（run 46212801003）檢查與部署皆成功。正式站 390px 實測首頁、商品目錄（222 件，備份資料 11/29 09:35）、背景圖鑑、世界地圖皆 200 且無 JS 錯誤。
+- 使用者決定不升級 Pro，等免費額度重置；重置日期需到 Supabase Organization → Usage 確認。額度被擋期間後台無法登入，資料修改改由 Claude 經管理連線代改、逐筆經使用者確認。
+
+## 背景圖鑑活動快訊尺寸複查與圖鑑三項優化（2026-11-28）
+
+- 複查 PR #16（11/16 合併）：正式站 390px「活動快訊」捷徑 48px 仍符合；但 #29 改版後的新活動快訊「展開／收起」、分頁、歷史活動僅 40px，#16 規則對新元件無效。
+- PR #38（分支 feature/atlas-quick-filters，未合併）：新快訊手機控制項補回 ≥44px；「只看有在售商品的背景」移到搜尋框下方（backgrounds.html、map.html）；結果數改「N 張背景卡」＋有合併時「部分款式合併顯示」；取得條件未確認的卡片加「取得條件待核對」（僅 BG-0072／0276／0277）。npm test 402/402、build 通過；本機 Playwright 390／1440px 實測通過；iPhone 實機待驗收。
+- 單隻與套組共用庫存（使用者優化順序第 1 項）：repo 與正式 DB 尚無套組組成或 SKU 對應可交付單位的資料表，需資料庫設計並改正式資料，尚未開始。
+
+## 待辦清單整理與 PR 清理（2026-11-28）
+
+- 依 11/23 待辦清單逐項核對：美觀版已由 #29 合併（之後 #30～#32）、Duolingo 截止已改當地時間（11/24）、首頁輪播已隨 #32 移除、WJ-0163 已換圖（14dc213），均結案。
+- #25（CRM 第一段）、#26（National Trust 官方地名）合併最新 main：衝突僅在自動產生的打包檔、版本戳記與資料版本字串，取 main 後重建；#26 資料版本改 20261128-national-trust-official-names。npm test：#25 420/420、#26 403/403，npm run build 通過，admin.html 與 cloud-admin.html 一致；兩分支與 main 已無衝突。未合併。
+- 經使用者同意關閉 #20、#23、#17、#18、#11、#6、#1、#8（各留言說明，可重新開啟）。
+- #9 由使用者交我決定：功能不在 main，改在新版 shop.html 重做為「最新上架」排序選項、預設仍推薦排序（PR #37，分支 feature/newest-sort-option，npm test 401/401、build 通過；瀏覽器實測未做，待驗收），#9 已關閉。#21、#33、#34 亦已合併最新 main（#34 只有版本戳記衝突；#33 保留本分支首頁描述與分享標題；#21 背景資料自動合併，逐筆核對 285 筆：本分支 BG-0240 與 main 10 筆更新皆保留，資料版本改 20261128-community-day-routes）。npm test：#33 399/399、#34 399/399、#21 400/400，build 通過，五個分支與 main 皆無衝突，未合併。#26 背景資料亦逐筆核對無遺失。
+- 仍待：LINE Channel Secret 使用者預計 11/29 重新產生（換完需同步更新 Worker secret）、Supabase 402 額度恢復後觀察增量備份。Supabase 11/28 晚間複查仍 402。
+
 ## 每日備份失敗警報（2026-11-28，SQL 已套用、已合併 main）
 
 - 背景：11/21～11/27 每日備份連續失敗，但 Discord 未設定，沒有人收到通知。

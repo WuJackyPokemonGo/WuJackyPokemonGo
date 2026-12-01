@@ -207,6 +207,20 @@ test('checkout v2 batch 2: members sign up, order without a guest switch, see on
   assert.equal((await query('select line_name from customer_accounts where user_id=$1',[A]))[0].line_name,'會員A2');
   assert.equal((await query('select line_name from customer_accounts where user_id=$1',[B]))[0].line_name,'會員B','B untouched');
  });
+ await t.test('A\'s payment screenshots: member B, a signed-out visitor and A cannot read them; only the admin can',async()=>{
+  const file=crypto.randomUUID(),path=a1.id+'/'+file+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);
+  await api('report',{id:a1.id,member_user_id:A,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString(),proofs:[path]}});
+  for(const [who,uid,role] of [['member B',B,'authenticated'],['signed-out visitor',null,'anon'],['member A (owner)',A,'authenticated']])await as(uid,role,async()=>{
+   assert.equal((await query("select name from storage.objects where bucket_id='payment-proofs' and name=$1",[path])).length,0,who+' cannot read the file');
+   assert.equal((await query("select name from storage.objects where bucket_id='payment-proofs'")).length,0,who+' cannot list the bucket');
+   await assert.rejects(query("update storage.objects set bucket_id='public' where name=$1",[path]).then(r=>{if(!r.length)throw new Error('row-level security: nothing visible')}),/row-level security|permission/);
+  });
+  // Buyers never get the stored file name back, so there is nothing to guess or share.
+  assert.doesNotMatch(JSON.stringify(await api('my_orders',{member_user_id:A})),new RegExp(file));
+  assert.doesNotMatch(JSON.stringify(await api('lookup',{id:a1.id,member_user_id:A})),new RegExp(file));
+  await assert.rejects(api('lookup',{id:a1.id,member_user_id:B}),/not found/);
+  await as(ADMIN,'authenticated',async()=>assert.deepEqual((await query("select name from storage.objects where bucket_id='payment-proofs' and name=$1",[path])).map(r=>r.name),[path],'admin can read'));
+ });
  await t.test('temporary password: only an admin can mark a reset; the member must change it before ordering',async()=>{
   await assert.rejects(query("select private.member_password_mark('reset',$1,$2)",[B,A]),/insufficient_privilege|permission/,'a member cannot reset another');
   await query("select private.member_password_mark('reset',$1,$2)",[ADMIN,A]);

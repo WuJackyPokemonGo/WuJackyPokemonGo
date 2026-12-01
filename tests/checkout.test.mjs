@@ -88,3 +88,12 @@ test('Discord texts for self-checkout events show the WJ code and no private dat
  const b=discordText({type:'checkout_payment_report',code:'WJ-1201-AB2C',amount:200,total:240,method:'p8591',units:1,line_name:'x',at:'2026/12/01 09:30'});
  assert.match(b,/回報金額 NT\$ 200（訂單 NT\$ 240）/);assert.match(b,/8591 實收/);
 });
+test('screenshot file names are random UUIDs by default, never the buyer\'s file name',async()=>{
+ const oid='12345678-1234-4234-8234-123456789abc',paths=[];
+ const client={auth:{getUser:async()=>({data:null,error:{}})},storage:{from:()=>({upload:async p=>{paths.push(p);return {error:null}},remove:async()=>({error:null})})},
+  rpc:async(n,a)=>a.p_action==='throttle'?{data:true}:{data:{id:oid}}};
+ const h=createCheckoutHandler({client,origins:[origin],turnstileSecret:'s',turnstileHostname:'h'});
+ for(let i=0;i<2;i++){const f=new FormData();f.set('request',JSON.stringify({action:'report',payload:{id:oid,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString()}},secret:'a'.repeat(64)}));f.append('proof',new Blob([JPG]),'my-bank-0000012345.jpg');assert.equal((await h(new Request('https://edge.test',{method:'POST',headers:{origin},body:f}))).status,200)}
+ assert.equal(paths.length,2);assert.notEqual(paths[0],paths[1],'a new name every upload');
+ for(const p of paths){assert.match(p,new RegExp('^'+oid+'/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.jpg$'));assert.doesNotMatch(p,/bank|0000012345/)}
+});
