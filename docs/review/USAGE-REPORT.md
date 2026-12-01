@@ -1,16 +1,19 @@
 # Supabase 每日額度 Discord 通知：設定步驟
 
 > 每天台北時間 09:00（GitHub 排程可能晚幾分鐘到半小時），把 Supabase 免費方案用量送到 Discord：
-> Edge Function 呼叫、流量估算各用了幾 %（**80% 以上標 ⚠️**），另列 API 請求次數；正式＋測試專案合計。
+> 資料庫磁碟用量（每個專案）、Edge Function 呼叫、流量估算各用了幾 %（**80% 以上標 ⚠️**），另列 API 請求次數；
+> 檢查正式（wu-jacky-pokemon-prod）、測試（wujacky-staging），已暫停的舊專案只顯示「已暫停」。
 > 程式：`scripts/supabase-usage-report.mjs`；排程：`.github/workflows/supabase-usage-report.yml`。
-> **只讀**：只用 Supabase 的「記錄查詢」（Logs）和 `usage.api-counts`（Usage analytics），不會改任何資料或設定。
+> **只讀**：只用 Supabase 的 `config/disk/util`（Disk Config）、「記錄查詢」（Logs）和 `usage.api-counts`（Usage analytics），不會改任何資料或設定。
 > **金鑰、權杖、webhook 都由 Jacky 自己貼在網站設定裡，不要貼到聊天。**
 
 ## 先知道的限制
 
-- 目前權杖（12/01 設定，約 2027-03-01 到期）只有 **Logs：Read**、**Usage analytics：Read**。
+- 目前權杖（12/01 重建，約 2027-03-01 到期）只有 **Logs：Read**、**Usage analytics：Read**、**Disk Config：Read**。
   - Usage analytics 只提供 REST／Auth／Storage／Realtime 的**請求次數**（Supabase API 規格確認），沒有資料庫大小、儲存空間、流量。
-  - **資料庫大小、儲存空間讀不到**：需要 Disk Config：Read（`GET /v1/projects/{ref}/config/disk/util`）或 Database：Read（`POST /v1/projects/{ref}/database/query/read-only`）。訊息會寫明，不會亂猜。
+  - **資料庫**：用 `GET /v1/projects/{ref}/config/disk/util` 的 `fs_used_bytes`，是**磁碟已用空間，接近資料庫大小**（含索引與交易記錄，可能比 Usage 頁的 Database size 略大），每個專案對 500 MB 算 %。
+  - **儲存空間不顯示**：需要 Database：Read，不會申請。訊息最後一行固定是「儲存空間請每週看 Usage 頁」。
+  - 舊專案 WuJackyPokemonGo（uhwhhdtwtzmuodvltijw）已暫停：讀不到時只寫「舊專案：已暫停」，不算失敗。
 - Supabase **沒有公開的「用量頁」API**。Edge Function 呼叫數是昨日精確值再乘以當月天數；
   **流量是估算**（記錄裡沒有每個回應的大小），所以訊息會寫「估算」，正式數字仍以 Supabase → Organization → Usage 為準。
 - 免費方案的 Supabase 記錄只保留約 1 天，所以每天只能看「昨天」，用昨天推估整個月。
@@ -23,7 +26,7 @@
 2. 按 **Generate new token**，名稱填 `github-usage-report`。
 3. **如果畫面有「選擇權限」**（Scoped token，Supabase 公開測試中）：
    - 範圍：正式（ref `wlrwlqchlxehlvkyesnj`）和測試 `wujacky-staging`（另可含已暫停的舊專案，不影響）。
-   - 權限：**Logs → Read**、**Usage analytics → Read**，其他全部不勾（12/01 已照此建立）。
+   - 權限：**Logs → Read**、**Usage analytics → Read**、**Disk Config → Read**，其他全部不勾（12/01 已照此重建）。
    - 到期日：選一年內，並記在行事曆提前更換。
 4. **如果畫面沒有「選擇權限」**：建出來的會是「完整權限」權杖，能改你所有專案。**先不要建**，回報給 Claude，再一起決定（見文末「需要決定」）。
 5. 權杖只會顯示一次：直接複製去下一步，不要存在別處、不要貼到聊天。
@@ -42,7 +45,7 @@
 | `SUPABASE_USAGE_TOKEN` | 第 1 步的 Supabase 權杖 |
 | `DISCORD_USAGE_WEBHOOK` | 第 2 步的 Discord webhook 網址 |
 
-3. （選填）同一頁的 **Variables** 分頁可新增 `USAGE_PROJECTS`，值是要檢查的專案 ref，用逗號分隔；不設就檢查正式與測試兩個專案。
+3. （選填）同一頁的 **Variables** 分頁可新增 `USAGE_PROJECTS`，值是要檢查的專案 ref，用逗號分隔；不設就檢查正式、測試和已暫停的舊專案。
 
 ### 4. 合併後試跑一次（要等 PR #54 合併到 main，合併由 Jacky 決定）
 1. GitHub → **Actions** → 左邊 **Supabase usage report** → **Run workflow**。
@@ -50,7 +53,7 @@
 
 ## 訊息範例（測試專案 12/01 實際記錄數字，未送出）
 
-見 PR #54 說明；格式為「Edge Function 呼叫（推估本月）％」「一般流量（估算，推估本月）％」「快取流量：公開圖片請求次數」「API 請求次數」，最後一行註明資料庫大小與儲存空間需要的權限。
+見 PR #54 說明；格式為「資料庫磁碟用量（接近資料庫大小，正式／測試）％」「Edge Function 呼叫（推估本月）％」「一般流量（估算，推估本月）％」「快取流量：公開圖片請求次數」「API 請求次數」「舊專案：已暫停」，最後一行「儲存空間請每週看 Usage 頁」。
 
 ## 需要決定
 

@@ -1,14 +1,15 @@
 // Daily Supabase Free-plan usage report for Discord (GitHub Actions, 09:00 Taipei).
-// Read-only, with a scoped token that has only Logs: Read and Usage analytics: Read:
+// Read-only, with a scoped token that has only Logs: Read, Usage analytics: Read and Disk Config: Read:
+//   * config/disk/util (Disk Config): disk used per project, close to (not exactly) the database size;
 //   * logs API (yesterday, Taipei): Edge Function calls and an egress estimate;
 //   * usage.api-counts (Usage analytics): REST / Auth / Storage / Realtime request counts.
 // Supabase has no public API for the Usage page, so egress is an estimate and the message says so.
-// Database size and storage size need Disk Config: Read or Database: Read, which this token does not
-// have; the message says what is missing instead of guessing.
+// Storage size needs Database: Read, which this token does not have: the message says to check weekly.
+// The paused old project is listed as paused when it cannot be read, never as a failure.
 // Secrets (GitHub → Settings → Secrets and variables → Actions):
-//   SUPABASE_USAGE_TOKEN   scoped personal access token: Logs Read + Usage analytics Read
+//   SUPABASE_USAGE_TOKEN   scoped personal access token: Logs + Usage analytics + Disk Config (Read)
 //   DISCORD_USAGE_WEBHOOK  Discord channel webhook; when missing (or USAGE_DRY_RUN=1) nothing is sent
-// Optional variable USAGE_PROJECTS: comma-separated project refs (default: both projects).
+// Optional variable USAGE_PROJECTS: comma-separated project refs (default: the three projects).
 // Nothing here writes to Supabase, and no secret is ever printed.
 import {appendFileSync} from 'node:fs';
 import {PROJECTS} from '../site-config.mjs';
@@ -17,9 +18,11 @@ const MB=1024**2,GB=1024**3;
 // Free plan quotas (docs: manage-your-usage). Egress, storage and function calls are per organization.
 export const FREE_LIMITS={db_bytes:500*MB,storage_bytes:1*GB,egress_bytes:5*GB,cached_egress_bytes:5*GB,function_calls:500000};
 export const WARN_AT=0.8;
-const NAMES={wlrwlqchlxehlvkyesnj:'正式',qhebuuydevjgpjhqeoxm:'測試'};
+const NAMES={wlrwlqchlxehlvkyesnj:'正式',qhebuuydevjgpjhqeoxm:'測試',uhwhhdtwtzmuodvltijw:'舊專案'};
+// Paused on purpose (old WuJackyPokemonGo project): unreadable means paused, not a failure.
+export const PAUSED=new Set(['uhwhhdtwtzmuodvltijw']);
 const KEYS=Object.fromEntries(Object.values(PROJECTS).map(p=>[new URL(p.url).hostname.split('.')[0],p.publishableKey]));
-export const DEFAULT_PROJECTS=['wlrwlqchlxehlvkyesnj','qhebuuydevjgpjhqeoxm'];
+export const DEFAULT_PROJECTS=['wlrwlqchlxehlvkyesnj','qhebuuydevjgpjhqeoxm','uhwhhdtwtzmuodvltijw'];
 // Rough size of an API answer other than the catalogue (orders, settings, analytics pings).
 export const OTHER_API_BYTES=2048;
 
@@ -37,8 +40,10 @@ export function size(bytes){return bytes>=GB?(bytes/GB).toFixed(2)+' GB':bytes>=
 const pct=(used,limit)=>Math.round(used/limit*1000)/10;
 
 // Turn the raw numbers into percentages and warnings. Monthly figures project yesterday over the month.
-export function buildReport({day,projects}){
+export function buildReport({day,projects,paused=[]}){
  const items=[];const add=(key,label,used,limit,text,estimate=false)=>{const p=pct(used,limit);items.push({key,label,used,limit,percent:p,warn:used>=limit*WARN_AT,text,estimate})};
+ // Database: per project (500 MB each). Disk used includes indexes and write-ahead log, so it is close to, not exactly, the database size.
+ for(const p of projects)if(p.disk_used_bytes!=null)add('db:'+p.ref,`資料庫磁碟用量（接近資料庫大小，${p.name}）`,n(p.disk_used_bytes),FREE_LIMITS.db_bytes,`${size(n(p.disk_used_bytes))}／500 MB`);
  const calls=projects.reduce((s,p)=>s+n(p.function_calls),0),callsMonth=calls*day.daysInMonth;
  add('functions','Edge Function 呼叫（推估本月）',callsMonth,FREE_LIMITS.function_calls,`昨日 ${calls.toLocaleString('en-US')} 次 → 本月約 ${callsMonth.toLocaleString('en-US')}／500,000 次`,true);
  const egress=projects.reduce((s,p)=>s+n(p.function_bytes)+n(p.storage_out_bytes)+n(p.catalog_calls)*n(p.catalog_bytes)+n(p.other_api_calls)*OTHER_API_BYTES,0),egressMonth=egress*day.daysInMonth;
@@ -47,17 +52,18 @@ export function buildReport({day,projects}){
  const api=['rest','auth','storage','realtime'].map(k=>[k,projects.reduce((s,p)=>s+n(p['total_'+k+'_requests']),0)]);
  const info=[`快取流量（公開圖片）：昨日公開圖片請求 ${files.toLocaleString('en-US')} 次（大小無法從記錄取得，請看 Usage 頁的 Cached Egress）`,
   `API 請求（近 24 小時，Usage analytics）：REST ${api[0][1].toLocaleString('en-US')}｜Auth ${api[1][1].toLocaleString('en-US')}｜Storage ${api[2][1].toLocaleString('en-US')}｜Realtime ${api[3][1].toLocaleString('en-US')}`];
- return {day:day.label,items,info,warnings:items.filter(i=>i.warn)};
+ return {day:day.label,items,info,paused,warnings:items.filter(i=>i.warn)};
 }
+export const LAST_LINE='儲存空間請每週看 Usage 頁';
 export function discordMessage(report,errors=[]){
  const lines=[`**Wu Jacky Supabase 每日額度**｜${report.day}（台灣時間，免費方案）`];
  lines.push(report.warnings.length?`⚠️ 有 ${report.warnings.length} 項超過 80%，請盡快處理。`:'✅ 全部低於 80%。');
  for(const i of report.items)lines.push(`${i.warn?'⚠️':'・'} ${i.label}：${i.percent}%（${i.text}）`);
  for(const t of report.info||[])lines.push('・ '+t);
- lines.push('・ 資料庫大小、儲存空間：目前權杖讀不到（需 Disk Config：Read 或 Database：Read），請到 Usage 頁查看。');
+ for(const name of report.paused||[])lines.push(`・ ${name}：已暫停`);
  for(const e of errors)lines.push(`❔ ${e}`);
- lines.push('檢查範圍：正式＋測試專案合計（免費額度整個組織共用）。「估算」是用昨日記錄推估整月；Supabase 沒有公開的用量 API，正式數字以 Organization → Usage 頁為準。');
- return lines.join('\n').slice(0,1900);
+ lines.push('檢查範圍：正式＋測試專案（資料庫每個專案各 500 MB；其他額度整個組織共用，合計）。「資料庫磁碟用量」是磁碟已用空間，接近資料庫大小；「估算」是用昨日記錄推估整月，正式數字以 Organization → Usage 頁為準。');
+ return lines.join('\n').slice(0,1900-LAST_LINE.length-1)+'\n'+LAST_LINE;
 }
 
 export function createClient({token,fetcher=fetch}){
@@ -65,6 +71,8 @@ export function createClient({token,fetcher=fetch}){
   if(!r.ok)throw Object.assign(Error(`Management API ${r.status}`),{status:r.status});return r.json()};
  return {
   // Usage analytics: request counts per service over the last 24 hours (interval=1day), summed.
+  // Disk Config: Read. fs_used_bytes = used space on the project's database disk.
+  diskUsed:async ref=>{const body=await api(`/projects/${ref}/config/disk/util`);const v=body?.metrics?.fs_used_bytes;if(!Number.isFinite(Number(v)))throw Object.assign(Error('no fs_used_bytes'),{status:'格式不符'});return Number(v)},
   apiCounts:async ref=>{const body=await api(`/projects/${ref}/analytics/endpoints/usage.api-counts?interval=1day`);const sum={};for(const row of body.result||[])for(const k of ['total_rest_requests','total_auth_requests','total_storage_requests','total_realtime_requests'])sum[k]=n(sum[k])+n(row[k]);return sum},
   logs:async(ref,day)=>{const q=new URLSearchParams({sql:LOGS_SQL,iso_timestamp_start:day.start,iso_timestamp_end:day.end});const body=await api(`/projects/${ref}/analytics/endpoints/logs?${q}`);return (body.result||[])[0]||{}},
   // One public catalogue page, the same request every shop visitor makes (a few KB).
@@ -73,14 +81,18 @@ export function createClient({token,fetcher=fetch}){
 }
 
 export async function collect({client,projects,day}){
- const rows=[],errors=[];
- for(const ref of projects){const name=NAMES[ref]||ref,row={ref,name};
-  try{Object.assign(row,await client.apiCounts(ref))}catch(e){errors.push(`${name}：讀不到 API 請求次數（usage.api-counts，${e.status||'錯誤'}）`)}
-  try{Object.assign(row,await client.logs(ref,day))}catch(e){errors.push(`${name}：讀不到昨日記錄（${e.status||'錯誤'}）`)}
+ const rows=[],errors=[],paused=[];
+ for(const ref of projects){const name=NAMES[ref]||ref,row={ref,name},errs=[];
+  try{row.disk_used_bytes=await client.diskUsed(ref)}catch(e){errs.push(`${name}：讀不到資料庫磁碟用量（GET /v1/projects/{ref}/config/disk/util，${e.status||'錯誤'}；需 Disk Config：Read）`)}
+  try{Object.assign(row,await client.apiCounts(ref))}catch(e){errs.push(`${name}：讀不到 API 請求次數（usage.api-counts，${e.status||'錯誤'}）`)}
+  try{Object.assign(row,await client.logs(ref,day))}catch(e){errs.push(`${name}：讀不到昨日記錄（${e.status||'錯誤'}）`)}
+  // The paused old project: anything unreadable means "paused"; it is left out of the totals and is not an error.
+  if(PAUSED.has(ref)&&errs.length){paused.push(name);continue}
+  errors.push(...errs);
   try{row.catalog_bytes=await client.catalogBytes(ref)}catch{row.catalog_bytes=0}
   rows.push(row);
  }
- return {rows,errors};
+ return {rows,errors,paused};
 }
 
 export function validWebhook(url){return /^https:\/\/(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/.test(url||'')}
@@ -94,8 +106,8 @@ export async function main({env=process.env,fetcher=fetch,now=new Date(),log=con
  const day=taipeiYesterday(now),projects=(env.USAGE_PROJECTS||DEFAULT_PROJECTS.join(',')).split(',').map(s=>s.trim()).filter(Boolean);
  let content;
  if(!env.SUPABASE_USAGE_TOKEN){content=`**Wu Jacky Supabase 每日額度**｜${day.label}\n❔ 尚未設定 SUPABASE_USAGE_TOKEN，無法讀取用量。請依 docs/review/USAGE-REPORT.md 設定。`}
- else{const {rows,errors}=await collect({client:createClient({token:env.SUPABASE_USAGE_TOKEN,fetcher}),projects,day});
-  content=discordMessage(buildReport({day,projects:rows}),errors)}
+ else{const {rows,errors,paused}=await collect({client:createClient({token:env.SUPABASE_USAGE_TOKEN,fetcher}),projects,day});
+  content=discordMessage(buildReport({day,projects:rows,paused}),errors)}
  log(content);
  if(env.GITHUB_STEP_SUMMARY)try{appendFileSync(env.GITHUB_STEP_SUMMARY,content+'\n')}catch{}
  const dry=env.USAGE_DRY_RUN==='1'||!env.DISCORD_USAGE_WEBHOOK;

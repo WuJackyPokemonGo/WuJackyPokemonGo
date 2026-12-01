@@ -1,3 +1,10 @@
+## 每日額度通知加入資料庫磁碟用量、舊專案顯示已暫停（2026-12-01，PR #54，草稿未合併；正式資料未動）
+
+- Jacky 重建權杖，多加 Disk Config：Read（不給 Database：Read）。報表新增每個專案的「資料庫磁碟用量（接近資料庫大小）」：GET /v1/projects/{ref}/config/disk/util 的 fs_used_bytes，對 500 MB 算 %，80% 以上 ⚠️。儲存空間不顯示，訊息最後一行固定「儲存空間請每週看 Usage 頁」。
+- 專案：正式 wu-jacky-pokemon-prod（wlrwlqchlxehlvkyesnj）、測試 wujacky-staging；已暫停的舊專案 WuJackyPokemonGo（uhwhhdtwtzmuodvltijw）讀不到時只寫「舊專案：已暫停」，不算失敗、不進合計。
+- 第一次實跑：暫時加 push 觸發（只限 PR #54 分支）跑一次，確認後立即移除。結果見 PR #54 說明。
+- 測試：npm test 502/502、發布前檢查通過。
+
 ## 每日額度通知改用 Logs＋Usage analytics；備份檔 11/27 原因（2026-12-01，PR #54，草稿未合併；正式資料未動）
 
 - Jacky 已設定 GitHub secrets SUPABASE_USAGE_TOKEN（Logs Read＋Usage analytics Read，約 2027-03-01 到期）與 DISCORD_USAGE_WEBHOOK。報表改為：記錄查詢（Edge Function 呼叫、流量估算、公開圖片請求）＋ usage.api-counts（REST/Auth/Storage/Realtime 請求次數），正式＋測試合計。Supabase API 規格確認 Usage analytics 只有請求次數；資料庫大小、儲存空間需 Disk Config Read 或 Database Read，訊息會註明，未要求更大權限。
