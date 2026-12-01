@@ -272,3 +272,25 @@ test('checkout v2 batch 3: screenshots are required and private; Discord notices
  });
  await db.close();
 });
+
+test('checkout v2 batch 4: owner list filters by state and finds orders by WJ code in any case',async()=>{
+ const db=new PGlite();await db.exec(fixture);await db.exec(sql);
+ const query=async(s,args=[])=>(await db.query(s,args)).rows;
+ const api=async(action,payload={},secret='a'.repeat(64))=>(await query('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data;
+ await db.exec("select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false)");
+ const admin=async(action,payload={})=>(await query('select private.admin_checkout($1,$2::jsonb) data',[action,JSON.stringify(payload)]))[0].data;
+ const pid='66666666-6666-4666-8666-666666666666';await query("insert into products(id,sku,name_zh) values($1,'L','清單測試')",[pid]);await query('insert into inventory_balances values($1,50,now())',[pid]);await query('insert into inventory_valuations values($1,10)',[pid]);
+ let s=await admin('settings');await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,allow_guest_checkout:true,turnstile_site_key:'test_public_key_12345',payment_methods:{...s.config.payment_methods,bank:{bank_name:'測試銀行',bank_code:'004',bank_account:'0000012345',account_name:'測試'}}}});
+ const make=async(name)=>{const o={request_id:crypto.randomUUID(),line_id:'id-'+name,line_name:name,email:name+'@example.com',fb_name:'',note:'',payment_method:'bank',accepted_terms:true,terms_version:'2026-12-01',items:[{id:pid,qty:1,expected_price:80}]};return api('create',o)};
+ const waiting=await make('waiting'),reported=await make('reported'),late=await make('late');
+ const path=reported.id+'/'+crypto.randomUUID()+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);
+ await api('report',{id:reported.id,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString(),proofs:[path]}});
+ await query(`update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()-interval '1 minute')::text)) where key=$1`,['checkout_order:'+late.id]);
+ const all=await admin('list');assert.deepEqual(all.counts,{awaiting:1,reported:1,auto_cancelled:1,all:3});
+ assert.deepEqual((await admin('list',{state:'reported'})).orders.map(o=>o.code),[reported.code]);
+ assert.equal((await admin('list',{state:'reported'})).orders[0].report.proofs[0],path);
+ assert.deepEqual((await admin('list',{q:waiting.code.toLowerCase()})).orders.map(o=>o.id),[waiting.id],'WJ code search ignores case');
+ assert.deepEqual((await admin('list',{q:'late@'})).orders.map(o=>o.id),[late.id],'email search');
+ await db.exec("select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false)");await assert.rejects(admin('list'),/insufficient_privilege/);
+ await db.close();
+});

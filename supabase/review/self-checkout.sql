@@ -468,10 +468,28 @@ begin
   insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'app_setting','self_checkout','checkout_settings_saved','Owner reviewed checkout settings');
   return jsonb_build_object('config',s.value,'version',s.updated_at);
  end if;
+ -- Owner list: filter by state and search by WJ code (any case), LINE name, LINE ID or email.
+ if p_action='list' then
+  perform private.checkout_expire_due();
+  return (with rows as(
+   select o.id,o.created_at,o.status,o.received_amount_twd,coalesce(o.cancellation_reason,'') reason,st.value meta,private.checkout_snapshot(o.id) snap
+   from public.orders o join public.app_settings st on st.key='checkout_order:'||o.id::text),
+  tagged as(select *,case when coalesce((meta->>'auto_cancelled')::boolean,false) then 'auto_cancelled'
+    when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta ? 'payment_report' then 'reported'
+    when status in('pending_review','awaiting_payment') and received_amount_twd=0 then 'awaiting' else 'other' end state from rows)
+  select jsonb_build_object(
+   'counts',jsonb_build_object('awaiting',count(*) filter(where state='awaiting'),'reported',count(*) filter(where state='reported'),'auto_cancelled',count(*) filter(where state='auto_cancelled'),'all',count(*)),
+   'orders',coalesce((select jsonb_agg(t.snap||jsonb_build_object('state',t.state,'report',t.meta->'payment_report','user_id',t.meta->>'user_id') order by t.created_at desc)
+    from (select * from tagged x where (coalesce(p_payload->>'state','all')='all' or x.state=p_payload->>'state')
+     and (coalesce(p_payload->>'q','')='' or upper(x.snap->>'code')=upper(btrim(p_payload->>'q')) or x.snap#>>'{contact,line_name}' ilike '%'||btrim(p_payload->>'q')||'%'
+      or x.snap#>>'{contact,line_id}' ilike '%'||btrim(p_payload->>'q')||'%' or x.snap#>>'{contact,email}' ilike '%'||btrim(p_payload->>'q')||'%')
+     order by x.created_at desc limit 200) t),'[]'::jsonb))
+  from tagged);
+ end if;
  select * into ord from public.orders where id=(p_payload->>'id')::uuid for update;
  select * into s from public.app_settings where key='checkout_order:'||ord.id::text;
  if ord.id is null or s.key is null then raise no_data_found;end if;
- if p_action='detail' then return jsonb_build_object('snapshot',private.checkout_snapshot(ord.id),'report',s.value->'payment_report','reported_at',s.value->>'reported_at');end if;
+ if p_action='detail' then return jsonb_build_object('snapshot',private.checkout_snapshot(ord.id),'report',s.value->'payment_report','reported_at',s.value->>'reported_at','user_id',s.value->>'user_id');end if;
  if p_action<>'ready' then raise invalid_parameter_value;end if;
  if ord.status='arrived_for_check' then return private.checkout_snapshot(ord.id);end if;
  if ord.updated_at is distinct from (p_payload->>'version')::timestamptz then raise sqlstate 'PT409' using message='Order changed';end if;
