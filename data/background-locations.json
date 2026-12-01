@@ -1,5 +1,5 @@
 {
-  "updated_on": "2026-11-23",
+  "updated_on": "2026-12-01",
   "note_zh": "試作用地點對照：座標為城市、縣代表點或場館所在城鎮，不是活動場地精確位置。沒有可靠單一地點的紀錄（例如多機場的寶可夢彩繪機、待確認素材）不列入地圖，只在列表瀏覽。",
   "note_en": "Prototype place lookup. Coordinates mark a city, prefecture reference point or the venue's town, not an exact event venue. Entries without one reliable place (multi-airport jets, unconfirmed assets) stay list-only.",
   "places": {
@@ -193,7 +193,8 @@
     "BG-0202": "london", "BG-0203": "toulouse", "BG-0204": "valencia", "BG-0205": "transinne", "BG-0207": "noordwijk",
     "BG-0208": "malaga", "BG-0209": "nagano", "BG-0210": "glendale-az", "BG-0211": "los-angeles", "BG-0212": "sendai",
     "BG-0213": "mexico-city", "BG-0214": "london", "BG-0266": "yokohama", "BG-0267": "yamagata", "BG-0268": "tampa-bay",
-    "BG-0269": "seoul", "BG-0279": "bangkok", "BG-0280": "mexico-city", "BG-0285": "maebashi"
+    "BG-0269": "seoul", "BG-0279": "bangkok", "BG-0280": "mexico-city", "BG-0285": "maebashi",
+    "BG-0289": "jakarta"
   },
   "unmapped": {
     "BG-0083": "Car Free Day：來源只寫印尼，城市未確認。",

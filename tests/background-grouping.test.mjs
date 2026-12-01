@@ -22,5 +22,5 @@ test('group does not restore entries excluded by non-search filters or overrides
  assert.ok(!groupBackgroundCards(filterBackgrounds(records,{type:'location'})).some(c=>c.activity_id));
 });
 test('released and all-entry counts are independent from presentation-card counts',()=>{
- assert.equal(records.length,285);const released=filterBackgrounds(records);assert.equal(released.length,279);assert.equal(groupBackgroundCards(released).length,274);assert.equal(groupBackgroundCards(records).length,280);
+ assert.equal(records.length,286);const released=filterBackgrounds(records);assert.equal(released.length,279);assert.equal(groupBackgroundCards(released).length,274);assert.equal(groupBackgroundCards(records).length,281);
 });
