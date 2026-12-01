@@ -27,7 +27,7 @@ function renderMethods(){
  const open=config?.payment_methods||[];
  for(const [v,zh,en] of TAIWAN_METHODS)tw.append(methodCard(v,tr(zh,en),'',open.includes(v)));
  for(const [v,zh,en,gzh,gen] of OTHER_METHODS)other.append(methodCard(v,tr(zh,en),tr(gzh,gen),true));
- $('otherNotice').hidden=!OTHER_METHODS.some(m=>m[0]===method);
+ const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;if(overseas)$('otherDetails').open=true;
 }
 function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
 function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}

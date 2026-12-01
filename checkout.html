@@ -12,7 +12,7 @@
 <label><span data-zh="備註（選填）" data-en="Notes (optional)">備註（選填）</span><textarea name="note" maxlength="2000" rows="3"></textarea></label>
 <div class="methods" role="radiogroup" aria-labelledby="methodTitle"><h3 id="methodTitle" data-zh="付款方式" data-en="Payment method">付款方式</h3>
 <p class="group-label" data-zh="台灣（可自助下單）" data-en="Taiwan (self-service)">台灣（可自助下單）</p><div id="twMethods" class="method-grid"></div>
-<p class="group-label" data-zh="其他地區（請先聯繫我們）" data-en="Other regions (contact us first)">其他地區（請先聯繫我們）</p><div id="otherMethods" class="method-grid"></div>
+<details id="otherDetails" class="other-details"><summary data-zh="其他地區付款（需先聯繫）" data-en="Other regions (contact us first)">其他地區付款（需先聯繫）</summary><div id="otherMethods" class="method-grid"></div></details>
 <div id="otherNotice" class="other-notice" hidden><p data-zh="此付款方式請先聯繫我們，由客服為你處理。" data-en="Please contact us first for this payment method.">此付款方式請先聯繫我們，由客服為你處理。</p><a id="otherLine" class="line-button" data-zh="前往官方 LINE @128wpoft 轉人工" data-en="Go to official LINE @128wpoft">前往官方 LINE @128wpoft 轉人工</a></div></div>
 <h3 data-zh="交易條款" data-en="Terms">交易條款</h3><ol id="terms" class="terms"></ol>
 <label class="check"><input name="accepted_terms" type="checkbox" required><span data-zh="我已詳閱並同意條款" data-en="I have read and agree to the terms">我已詳閱並同意條款</span></label>

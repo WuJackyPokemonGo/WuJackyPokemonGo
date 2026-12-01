@@ -120,6 +120,7 @@ const step = async (name, fn) => {
     await page.fill('input[name=line_name]', '測試買家');
     await page.fill('input[name=email]', email);
     await page.fill('input[name=fb_name]', '測試 FB');
+    if (!['bank', 'cardless', 'p8591', 'linepay'].includes(method)) await page.click('#otherDetails summary');
     await page.check(`input[name=payment_method][value=${method}]`);
     if (terms) await page.check('input[name=accepted_terms]');
     return email;
@@ -140,6 +141,7 @@ const step = async (name, fn) => {
   await step('1 條款未勾：下單鍵不能按、畫面上沒有任何收款資訊', async () => {
     const page = await newPage([{id: P.normal, qty: 2}]);
     await page.waitForSelector('#items >> text=測試商品 A');
+    assert.equal(await page.evaluate(() => document.querySelector('#otherDetails').open), false, 'overseas list collapsed by default');
     await fill(page, {terms: false});
     await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => document.querySelector('#submit').disabled), true);
@@ -151,6 +153,17 @@ const step = async (name, fn) => {
     await page.waitForSelector('#items >> text=測試商品 A');
     const email = await fill(page);
     await shot(page, '02-form');
+    await page.click('#otherDetails summary');
+    for (const width of [320, 360, 390]) {   // the form itself, with the overseas list open
+      await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150);
+      await noOverflow(page);
+      const tight = await page.$$eval('button, summary, label.method, a.line-button', es => es.filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height < 44)).map(b => (b.id || b.textContent).trim().slice(0, 20)));
+      assert.deepEqual(tight, [], width + 'px form: squeezed or under 44px');
+      const overlap = await page.$$eval('#twMethods label.method, #otherMethods label.method', ls => { const r = ls.map(l => l.getBoundingClientRect()); for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right && r[j].left < r[i].right && r[i].top < r[j].bottom && r[j].top < r[i].bottom) return true; return false; });
+      assert.equal(overlap, false, width + 'px: method buttons overlap');
+      if (shots) await page.screenshot({path: path.join(shots, `02-form-${width}.png`), fullPage: true});
+    }
+    await page.click('#otherDetails summary'); await page.setViewportSize({width: 390, height: 844});
     await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000});
     await page.click('#submit'); await page.waitForSelector('#emailConfirm[open]');
     assert.equal(await page.innerText('#emailConfirmValue'), email, 'email shown for confirmation');
@@ -170,7 +183,7 @@ const step = async (name, fn) => {
     await page.click('#payInfo button.copy >> nth=2');
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '0000012345', 'account copied');
     await noOverflow(page); await shot(page, '04-order-created');
-    for (const width of [320, 375, 390, 430, 1280]) {
+    for (const width of [320, 360, 375, 390, 430, 1280]) {
       await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150);
       await noOverflow(page);
       const tight = await page.$$eval('button, a.line-button, input, select', es => es.filter(b => b.offsetParent && b.type !== 'checkbox' && b.type !== 'radio' && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height < 44)).map(b => (b.id || b.name || b.textContent).slice(0, 20)));
