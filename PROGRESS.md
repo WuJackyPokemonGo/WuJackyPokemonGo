@@ -1,3 +1,10 @@
+## 自助下單：8591 官方算法＋測試專案實際驗收（2026-12-01，PR #54，草稿未合併；正式專案未動）
+
+- 8591 手續費改為官方計算機算法：P = max(小計 + 最低手續費, floor(小計 ÷ 0.94))，手續費 = P − 小計；比例 6%、最低 6 元都在後台設定並存進訂單。官方實測值 110→117、120→127、350→372、5000→5319，另 80→86、94→100 都進測試。
+- 測試專案 wujacky-staging（qhebuuydevjgpjhqeoxm）已套用：staging-base、self-checkout（分 3 段，28 個函式與 repo 雜湊逐一相同）、staging-extra（公開商品目錄、管理員檢查、其餘表全開 RLS、假商品與假付款設定）、cron、staging-discord（只處理通知的測試版，正式 maintenance.sql 寫死正式網址所以不能用）。已部署 self-checkout、members、store-maintenance。
+- 真實環境測試（scripts/staging-real-check.mjs）24/24：真 Auth 登入、錯密碼被拒、會員 A/B 只讀得到自己的會員資料、改不了別人和密碼旗標、訂單／設定／商品原始表三種身分都讀不到、管理員讀得到；8591 訂單 350→372 且不套 60 分鐘、LINE Pay 讀到 pkft4567；截圖 B／未登入／A 本人都不能列出、取連結、下載，管理員能取 5 分鐘連結，bucket 非公開。註冊觸發器在真 Auth 建立會員資料。函式擋未知來源 403、store-maintenance 實際執行 200、錯 token 401。測試帳號已刪除，保留 3 筆假訂單。
+- 未測：真實註冊表單（需 Jacky 關 Confirm email）、Turnstile、經由 Edge Function 的下單／上傳截圖／重設密碼（需 Jacky 填 CHECKOUT_ALLOWED_ORIGINS 等 secrets）、Discord 實際送達（需 webhook）、iPhone 實機。後台「開啟訂單」詳情在測試專案不能用（依賴正式站未進 repo 的訂單系統）。
+
 ## 自助下單：8591 手續費與會員編號位數提醒（2026-12-01，PR #54，草稿未合併、未部署）
 
 - 8591 手續費 6% 由客人負擔：刊登金額 P = round(小計 ÷ 0.94)，若 P − round(P × 6%) < 小計再 +1（前端與伺服器同一套整數算法）；350 → 372、手續費 22（8591 官方計算機實測）。比例在後台「自助下單設定」可改（預設 6，0–29.99），下單時連同金額存進訂單，改設定不影響舊單；訂單總額仍是商品小計，其他付款方式不變。
