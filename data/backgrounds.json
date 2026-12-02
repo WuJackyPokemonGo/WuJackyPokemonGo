@@ -2942,14 +2942,28 @@
           "name_en": "Flower Hat Pikachu",
           "name_zh": "皮卡丘（Flower Hat Pikachu）",
           "variant_id": "pikachu-april-2020",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "汝矣島指定田野調查與汝矣西路櫻花道附近領取的限時調查，皆列花帽皮卡丘及春季四季鹿的地點背景遭遇。官方現行主活動為2025/3/30 11:00–4/12 20:00（韓國時間）；限時調查須於4/17 23:59前完成並領獎。普通野生及其他任務物種不因參與活動就視為附背景。",
+          "method_en": "Designated Yeouido Field Research and Timed Research obtained around the Yeouiseo-ro cherry blossom road list Location Background encounters with flower-hat Pikachu and Spring Form Deerling. The current official main-event schedule is March 30, 2025 at 11 a.m. through April 12 at 8 p.m. KST; complete and claim the Timed Research by April 17 at 11:59 p.m. KST. Wild encounters and other research species are not automatically background-eligible.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/ko-spring-blossom-festival-2025"
+          ]
         },
         {
           "dex": 585,
           "name_en": "Deerling Spring",
           "name_zh": "四季鹿",
           "variant_id": "deerling-spring",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "汝矣島指定田野調查與汝矣西路櫻花道附近領取的限時調查，皆列花帽皮卡丘及春季四季鹿的地點背景遭遇。官方現行主活動為2025/3/30 11:00–4/12 20:00（韓國時間）；限時調查須於4/17 23:59前完成並領獎。普通野生及其他任務物種不因參與活動就視為附背景。",
+          "method_en": "Designated Yeouido Field Research and Timed Research obtained around the Yeouiseo-ro cherry blossom road list Location Background encounters with flower-hat Pikachu and Spring Form Deerling. The current official main-event schedule is March 30, 2025 at 11 a.m. through April 12 at 8 p.m. KST; complete and claim the Timed Research by April 17 at 11:59 p.m. KST. Wild encounters and other research species are not automatically background-eligible.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/news/ko-spring-blossom-festival-2025"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -2957,14 +2971,16 @@
       "background_id": "BG-0031",
       "name_zh": "汝矣島櫻花節",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/ko-spring-blossom-festival-2025"
+      ],
       "notes": [],
       "related_product_ids": [
         "29157011-fdeb-4717-90d4-af001c970835",
         "65585ac0-3ff4-4b40-9e4b-57e062352b51"
       ],
-      "method_zh": "汝矣島活動田野調查有機會取得背景；現場限時調查亦提供背景獎勵，領獎至 4/13。",
-      "method_en": "Chance from Yeouido event Field Research; on-site Timed Research also awards backgrounds, claimable through April 13.",
+      "method_zh": "汝矣島指定田野調查與汝矣西路櫻花道附近領取的限時調查，皆列花帽皮卡丘及春季四季鹿的地點背景遭遇。官方現行主活動為2025/3/30 11:00–4/12 20:00（韓國時間）；限時調查須於4/17 23:59前完成並領獎。普通野生及其他任務物種不因參與活動就視為附背景。",
+      "method_en": "Designated Yeouido Field Research and Timed Research obtained around the Yeouiseo-ro cherry blossom road list Location Background encounters with flower-hat Pikachu and Spring Form Deerling. The current official main-event schedule is March 30, 2025 at 11 a.m. through April 12 at 8 p.m. KST; complete and claim the Timed Research by April 17 at 11:59 p.m. KST. Wild encounters and other research species are not automatically background-eligible.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
@@ -2984,17 +3000,19 @@
         }
       ],
       "start_date": "2025-03-30",
-      "end_date": "2025-04-08",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "end_date": "2025-04-12",
+      "verification_note_zh": "2026-12-02直接核對原官方公告，修正主活動結束日與限時調查期限。官方對兩種指定調查的花帽皮卡丘／春季四季鹿均標背景，未將花帽皮卡丘普通野生等其他遭遇擴張為背景保證。",
+      "verification_note_en": "Checked the original official post on December 2, 2026; corrected the main-event end date and Timed Research deadline. Both designated research sections identify the flower-hat Pikachu and Spring Deerling background rewards; other encounters are not inferred to guarantee backgrounds.",
+      "checked_on": "2026-12-02",
       "region_en": "South Korea",
       "region_zh": "韓國",
       "reference_ids": [
         "25_korea_blossom"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "location_en": "Yeouido, Seoul"
+      "location_en": "Yeouido, Seoul",
+      "date_note_zh": "依現行韓文原官方公告：主活動2025/3/30 11:00–4/12 20:00（韓國時間），限時調查領獎至4/17 23:59。原資料及部分名錄所列4/8結束、4/13領獎未反映現行公告；收藏家挑戰的4/12 23:59亦非主活動20:00或限時調查截止。",
+      "date_note_en": "Current Korean official announcement: main event March 30, 2025 at 11 a.m. to April 12 at 8 p.m. KST; claim Timed Research by April 17 at 11:59 p.m. KST. Previous April 8/April 13 dates in the data and some catalogs do not match the current official post. The Collection Challenge deadline of April 12 at 11:59 p.m. is a separate window."
     },
     {
       "name_en": "Expo 2025 - Osaka",
@@ -3007,7 +3025,17 @@
           "name_en": "Pikachu",
           "name_zh": "皮卡丘",
           "variant_id": "pikachu",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "大阪夢洲EXPO 2025會場GO集章趣：累積7枚指定圖章的本物種附背景獎勵。官方活動2025/4/13–10/13，日本時間09:00–22:00，須持萬博入場票進入會場。物種／集章門檻依同期玩家實地報告與任務名錄，非官方逐款條列；不是野生、團戰或隨機四選一。",
+          "method_en": "EXPO 2025 GO Stamp Rally at Yumeshima, Osaka: this species is the background encounter for collecting 7 designated stamps. Official event: April 13–October 13, 2025, 9 a.m.–10 p.m. JST; an Expo admission ticket is required for the venue. Species and stamp thresholds are from contemporary on-site reporting and task catalogs, not an itemized official reward list; not a wild/raid route or a random choice of one of four.",
+          "method_status": "reviewed",
+          "method_evidence": "official-schedule-and-firsthand-task-report",
+          "method_sources": [
+            "https://pokemongo.com/news/go_stamp_rally",
+            "https://www.serebii.net/pokemongo/stamprally/expo2025stamprally.shtml",
+            "https://tangential-star.hatenablog.jp/entry/expo2025_and_Arduino_program_that_automatically_presses_F5_every_few_minutes",
+            "https://cdn-ak.f.st-hatena.com/images/fotolife/t/tangential_star/20250611/20250611112545.png"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -3015,13 +3043,15 @@
       "background_id": "BG-0032",
       "name_zh": "2025大阪萬博 - 大阪",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/go_stamp_rally"
+      ],
       "notes": [],
       "related_product_ids": [
         "d131d983-5a56-4590-89b0-167335cde607"
       ],
-      "method_zh": "大阪萬博期間於指定地點完成 GO 集章趣，取得皮卡丘或關都御三家對應背景。",
-      "method_en": "Complete the designated EXPO GO Stamp Rally for Pikachu or Kanto starter background encounters.",
+      "method_zh": "EXPO 2025大阪夢洲會場集滿7枚指定圖章，獎勵本款皮卡丘背景；御三家是另一背景BG-0033的1／3／5章獎勵，不是本款隨機四選一。需萬博入場票；物種／門檻依同期實地報告與任務名錄。",
+      "method_en": "Collect 7 designated stamps at the EXPO 2025 Yumeshima venue for this Pikachu background. The starters use BG-0033 at 1/3/5 stamps; this is not a random choice of one of four. Expo admission is required; reward thresholds are from contemporary on-site reporting and task catalogs.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
@@ -3029,7 +3059,10 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-2025-expo-1",
-        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+        "https://www.serebii.net/pokemongo/stamprally/expo2025stamprally.shtml",
+        "https://tangential-star.hatenablog.jp/entry/expo2025_and_Arduino_program_that_automatically_presses_F5_every_few_minutes",
+        "https://cdn-ak.f.st-hatena.com/images/fotolife/t/tangential_star/20250611/20250611112545.png"
       ],
       "evolved_pokemon": [
         {
@@ -3042,15 +3075,17 @@
       ],
       "start_date": "2025-04-13",
       "end_date": "2025-10-13",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-02補逐隻集章門檻，區分皮卡丘與御三家圖樣。官方確認日期、會場及入場票；指定物種／1、3、5、7章獎勵依2025/6/4實地體驗者的6/12文章及同期名錄，不冒稱官方完整任務表。 已目視同篇集章完成、接續皮卡丘遭遇及CP381附萬博背景詳情截圖，支持皮卡丘實際獎勵；未據此冒稱另三隻門檻均有逐一實拍。",
+      "verification_note_en": "December 2, 2026: added per-species stamp thresholds and separated Pikachu versus starter artwork. Official evidence establishes dates, venue and admission; species and 1/3/5/7-stamp rewards use the June 12 report of a June 4 visit and contemporary catalogs, not a complete official task list. Viewed the same report’s rally completion, subsequent Pikachu encounter and CP381 Pikachu detail screenshot with Expo artwork, supporting the actual Pikachu reward; this does not individually prove all three starter thresholds by footage.",
+      "checked_on": "2026-12-02",
       "region_en": "Japan",
       "region_zh": "日本",
       "reference_ids": [
         "25_osaka_expo_pika"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "原官方活動2025/4/13–10/13，日本時間09:00–22:00；Serebii集章子頁寫10/23，與官方及其活動總頁不符，未據此延長。萬博會場集章與吹田市集章為不同活動。",
+      "date_note_en": "Official dates: April 13–October 13, 2025, 9 a.m.–10 p.m. JST. The Serebii stamp subpage says October 23, conflicting with the original official post and its event page; that date is not adopted. The Expo venue rally is separate from Suita City."
     },
     {
       "name_en": "Expo 2025 - Osaka 2",
@@ -3063,21 +3098,48 @@
           "name_en": "Bulbasaur",
           "name_zh": "妙蛙種子",
           "variant_id": "bulbasaur",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "大阪夢洲EXPO 2025會場GO集章趣：累積1枚指定圖章的本物種附背景獎勵。官方活動2025/4/13–10/13，日本時間09:00–22:00，須持萬博入場票進入會場。物種／集章門檻依同期玩家實地報告與任務名錄，非官方逐款條列；不是野生、團戰或隨機四選一。",
+          "method_en": "EXPO 2025 GO Stamp Rally at Yumeshima, Osaka: this species is the background encounter for collecting 1 designated stamps. Official event: April 13–October 13, 2025, 9 a.m.–10 p.m. JST; an Expo admission ticket is required for the venue. Species and stamp thresholds are from contemporary on-site reporting and task catalogs, not an itemized official reward list; not a wild/raid route or a random choice of one of four.",
+          "method_status": "reviewed",
+          "method_evidence": "official-schedule-and-firsthand-task-report",
+          "method_sources": [
+            "https://pokemongo.com/news/go_stamp_rally",
+            "https://www.serebii.net/pokemongo/stamprally/expo2025stamprally.shtml",
+            "https://tangential-star.hatenablog.jp/entry/expo2025_and_Arduino_program_that_automatically_presses_F5_every_few_minutes"
+          ]
         },
         {
           "dex": 4,
           "name_en": "Charmander",
           "name_zh": "小火龍",
           "variant_id": "charmander",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "大阪夢洲EXPO 2025會場GO集章趣：累積3枚指定圖章的本物種附背景獎勵。官方活動2025/4/13–10/13，日本時間09:00–22:00，須持萬博入場票進入會場。物種／集章門檻依同期玩家實地報告與任務名錄，非官方逐款條列；不是野生、團戰或隨機四選一。",
+          "method_en": "EXPO 2025 GO Stamp Rally at Yumeshima, Osaka: this species is the background encounter for collecting 3 designated stamps. Official event: April 13–October 13, 2025, 9 a.m.–10 p.m. JST; an Expo admission ticket is required for the venue. Species and stamp thresholds are from contemporary on-site reporting and task catalogs, not an itemized official reward list; not a wild/raid route or a random choice of one of four.",
+          "method_status": "reviewed",
+          "method_evidence": "official-schedule-and-firsthand-task-report",
+          "method_sources": [
+            "https://pokemongo.com/news/go_stamp_rally",
+            "https://www.serebii.net/pokemongo/stamprally/expo2025stamprally.shtml",
+            "https://tangential-star.hatenablog.jp/entry/expo2025_and_Arduino_program_that_automatically_presses_F5_every_few_minutes"
+          ]
         },
         {
           "dex": 7,
           "name_en": "Squirtle",
           "name_zh": "傑尼龜",
           "variant_id": "squirtle",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "大阪夢洲EXPO 2025會場GO集章趣：累積5枚指定圖章的本物種附背景獎勵。官方活動2025/4/13–10/13，日本時間09:00–22:00，須持萬博入場票進入會場。物種／集章門檻依同期玩家實地報告與任務名錄，非官方逐款條列；不是野生、團戰或隨機四選一。",
+          "method_en": "EXPO 2025 GO Stamp Rally at Yumeshima, Osaka: this species is the background encounter for collecting 5 designated stamps. Official event: April 13–October 13, 2025, 9 a.m.–10 p.m. JST; an Expo admission ticket is required for the venue. Species and stamp thresholds are from contemporary on-site reporting and task catalogs, not an itemized official reward list; not a wild/raid route or a random choice of one of four.",
+          "method_status": "reviewed",
+          "method_evidence": "official-schedule-and-firsthand-task-report",
+          "method_sources": [
+            "https://pokemongo.com/news/go_stamp_rally",
+            "https://www.serebii.net/pokemongo/stamprally/expo2025stamprally.shtml",
+            "https://tangential-star.hatenablog.jp/entry/expo2025_and_Arduino_program_that_automatically_presses_F5_every_few_minutes"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -3085,13 +3147,15 @@
       "background_id": "BG-0033",
       "name_zh": "2025大阪萬博 - 大阪 2",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/go_stamp_rally"
+      ],
       "notes": [],
       "related_product_ids": [
         "d131d983-5a56-4590-89b0-167335cde607"
       ],
-      "method_zh": "大阪萬博期間於指定地點完成 GO 集章趣，取得皮卡丘或關都御三家對應背景。",
-      "method_en": "Complete the designated EXPO GO Stamp Rally for Pikachu or Kanto starter background encounters.",
+      "method_zh": "EXPO 2025大阪夢洲會場集章獎勵：1枚妙蛙種子、3枚小火龍、5枚傑尼龜，均為本背景；7枚皮卡丘屬另一背景BG-0032。需萬博入場票；物種／門檻依同期實地報告與任務名錄。",
+      "method_en": "EXPO 2025 Yumeshima stamp rewards: Bulbasaur at 1 stamp, Charmander at 3 and Squirtle at 5, with this background; Pikachu at 7 uses BG-0032. Expo admission is required; reward thresholds are from contemporary on-site reporting and task catalogs.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
@@ -3099,7 +3163,9 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-2025-expo-2",
-        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+        "https://www.serebii.net/pokemongo/stamprally/expo2025stamprally.shtml",
+        "https://tangential-star.hatenablog.jp/entry/expo2025_and_Arduino_program_that_automatically_presses_F5_every_few_minutes"
       ],
       "evolved_pokemon": [
         {
@@ -3147,15 +3213,17 @@
       ],
       "start_date": "2025-04-13",
       "end_date": "2025-10-13",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-02補逐隻集章門檻，區分皮卡丘與御三家圖樣。官方確認日期、會場及入場票；指定物種／1、3、5、7章獎勵依2025/6/4實地體驗者的6/12文章及同期名錄，不冒稱官方完整任務表。",
+      "verification_note_en": "December 2, 2026: added per-species stamp thresholds and separated Pikachu versus starter artwork. Official evidence establishes dates, venue and admission; species and 1/3/5/7-stamp rewards use the June 12 report of a June 4 visit and contemporary catalogs, not a complete official task list.",
+      "checked_on": "2026-12-02",
       "region_en": "Japan",
       "region_zh": "日本",
       "reference_ids": [
         "25_osaka_expo_kanto"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "原官方活動2025/4/13–10/13，日本時間09:00–22:00；Serebii集章子頁寫10/23，與官方及其活動總頁不符，未據此延長。萬博會場集章與吹田市集章為不同活動。",
+      "date_note_en": "Official dates: April 13–October 13, 2025, 9 a.m.–10 p.m. JST. The Serebii stamp subpage says October 23, conflicting with the original official post and its event page; that date is not adopted. The Expo venue rally is separate from Suita City."
     },
     {
       "name_en": "Suita City",
@@ -3977,21 +4045,42 @@
           "name_en": "Red Party Hat Pikachu",
           "name_zh": "皮卡丘（Red Party Hat Pikachu）",
           "variant_id": "pikachu-jan-2020",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "長興現場一星派對帽皮卡丘／夏季四季鹿、三星圍巾拉普拉斯團體戰有機會附背景，官方明示不可使用遠距入場券。會場「地點背景限時調查」直接獎勵上述三款背景，須於2025/8/15韓國時間20:00前完成並領獎；韓國全國每日限時調查是另一組，公告未保證其遭遇帶本背景。",
+          "method_en": "On-site one-star party-hat Pikachu and Summer Deerling raids, and three-star scarf Lapras raids, had a background chance; Remote Raid Passes were explicitly unavailable. The venue Location Background Timed Research awarded these three background encounters and had to be completed and claimed by August 15, 2025 at 8 p.m. KST. Nationwide daily Timed Research was separate and did not officially promise this background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/ko/news/ko-summer-water-festival-2025"
+          ]
         },
         {
           "dex": 131,
           "name_en": "Scarf Lapras",
           "name_zh": "拉普拉斯（Scarf Lapras）",
           "variant_id": "lapras-costume-2020",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "長興現場一星派對帽皮卡丘／夏季四季鹿、三星圍巾拉普拉斯團體戰有機會附背景，官方明示不可使用遠距入場券。會場「地點背景限時調查」直接獎勵上述三款背景，須於2025/8/15韓國時間20:00前完成並領獎；韓國全國每日限時調查是另一組，公告未保證其遭遇帶本背景。",
+          "method_en": "On-site one-star party-hat Pikachu and Summer Deerling raids, and three-star scarf Lapras raids, had a background chance; Remote Raid Passes were explicitly unavailable. The venue Location Background Timed Research awarded these three background encounters and had to be completed and claimed by August 15, 2025 at 8 p.m. KST. Nationwide daily Timed Research was separate and did not officially promise this background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/ko/news/ko-summer-water-festival-2025"
+          ]
         },
         {
           "dex": 585,
           "name_en": "Deerling Summer",
           "name_zh": "四季鹿",
           "variant_id": "deerling-summer",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "長興現場一星派對帽皮卡丘／夏季四季鹿、三星圍巾拉普拉斯團體戰有機會附背景，官方明示不可使用遠距入場券。會場「地點背景限時調查」直接獎勵上述三款背景，須於2025/8/15韓國時間20:00前完成並領獎；韓國全國每日限時調查是另一組，公告未保證其遭遇帶本背景。",
+          "method_en": "On-site one-star party-hat Pikachu and Summer Deerling raids, and three-star scarf Lapras raids, had a background chance; Remote Raid Passes were explicitly unavailable. The venue Location Background Timed Research awarded these three background encounters and had to be completed and claimed by August 15, 2025 at 8 p.m. KST. Nationwide daily Timed Research was separate and did not officially promise this background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/ko/news/ko-summer-water-festival-2025"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -4004,8 +4093,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "長興現場一星皮卡丘／夏季四季鹿、三星圍巾拉普拉斯團體戰機率取得背景，不可遠距。現場限時調查直接獎勵背景，領獎至 8/15。",
-      "method_en": "Chance from local one/three-star raids; no remote passes. On-site Timed Research awards backgrounds, claimable through August 15.",
+      "method_zh": "長興現場一星派對帽皮卡丘／夏季四季鹿、三星圍巾拉普拉斯團體戰有機會附背景，官方明示不可使用遠距入場券。會場「地點背景限時調查」直接獎勵上述三款背景，須於2025/8/15韓國時間20:00前完成並領獎；韓國全國每日限時調查是另一組，公告未保證其遭遇帶本背景。",
+      "method_en": "On-site one-star party-hat Pikachu and Summer Deerling raids, and three-star scarf Lapras raids, had a background chance; Remote Raid Passes were explicitly unavailable. The venue Location Background Timed Research awarded these three background encounters and had to be completed and claimed by August 15, 2025 at 8 p.m. KST. Nationwide daily Timed Research was separate and did not officially promise this background.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
@@ -4025,15 +4114,17 @@
       ],
       "start_date": "2025-07-28",
       "end_date": "2025-08-03",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-02核對韓文原官方公告，補8/15 20:00精確截止及會場／全國調查區別。官方寫派對帽皮卡丘；Serebii總表寫夏日風情，保留既有派對帽變體，不依總表新增夏日風情。",
+      "verification_note_en": "Checked the Korean official post on December 2, 2026; added the exact August 15, 8 p.m. KST deadline and venue/nationwide distinction. The official post says party-hat Pikachu; Serebii says Summer Style, so retain the existing party-hat variant rather than add Summer Style from the catalog.",
+      "checked_on": "2026-12-02",
       "region_en": "South Korea",
       "region_zh": "韓國",
       "reference_ids": [
         "jangheung"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "主活動2025/7/28 10:00–8/3 20:00（韓國時間）；會場背景限時調查至8/15 20:00。全國每日調查各有獨立領取期與完成期，不能把其中8/4或8/8等時刻當作會場背景調查截止。",
+      "date_note_en": "Main event: July 28, 2025 at 10 a.m.–August 3 at 8 p.m. KST. Venue background Timed Research: claim by August 15 at 8 p.m. KST. Nationwide daily research has separate availability/claim windows; its August 4/August 8 times are not the venue background deadline."
     },
     {
       "name_en": "Road Trip 2025 Valencia",
@@ -5853,7 +5944,17 @@
           "name_en": "Scarf Lapras",
           "name_zh": "拉普拉斯（Scarf Lapras）",
           "variant_id": "lapras-costume-2020",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "官方確認於台北兒童新樂園開園時段完成GO集章，可獲附園區背景的圍巾拉普拉斯。另補社群任務紀錄：同名三階段限時調查，每頁最終獎勵各1隻附背景圍巾拉普拉斯（共3隻），與集章獎勵分開；每頁任務為夥伴拍照、使用薰香、捕捉20隻、轉10個補給站／道館及5次Nice。官方原公告未列此調查的詳細可領取範圍與完成截止，不能逕套集章11/16結束日或單一攻略的12/24時刻。",
+          "method_en": "The official post confirms a park-background scarf Lapras reward for completing the Taipei Children’s Amusement Park GO Stamp Rally during park opening hours. Community task records additionally document a separate three-page Timed Research with one background scarf Lapras as each page-completion reward (three total): buddy snapshot, use Incense, catch 20 Pokémon, spin 10 PokéStops/Gyms and make 5 Nice Throws. The original official post does not detail this research’s distribution area or completion deadline; do not automatically apply the November 16 rally end date or one guide’s December 24 time.",
+          "method_status": "reviewed",
+          "method_evidence": "official-stamp-route-and-community-timed-research-records",
+          "method_sources": [
+            "https://pokemongo.com/news/tw-stamprally2025",
+            "https://9db.jp/pokemongo/data/23807",
+            "https://www.serebii.net/pokemongo/todaysviewresearch/taipeichildrensamusementparkstamprallytimedresearch.shtml",
+            "https://tomchun.tw/tomchun/2025/09/22/tw-stamprally2025-x-go/"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -5866,28 +5967,33 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "於台北兒童新樂園營業時間完成園內 GO 集章，獎勵戴圍巾拉普拉斯的園區背景。",
-      "method_en": "Complete the park GO Stamp Rally during opening hours for background scarf Lapras.",
+      "method_zh": "官方確認於台北兒童新樂園開園時段完成GO集章，可獲附園區背景的圍巾拉普拉斯。另補社群任務紀錄：同名三階段限時調查，每頁最終獎勵各1隻附背景圍巾拉普拉斯（共3隻），與集章獎勵分開；每頁任務為夥伴拍照、使用薰香、捕捉20隻、轉10個補給站／道館及5次Nice。官方原公告未列此調查的詳細可領取範圍與完成截止，不能逕套集章11/16結束日或單一攻略的12/24時刻。",
+      "method_en": "The official post confirms a park-background scarf Lapras reward for completing the Taipei Children’s Amusement Park GO Stamp Rally during park opening hours. Community task records additionally document a separate three-page Timed Research with one background scarf Lapras as each page-completion reward (three total): buddy snapshot, use Incense, catch 20 Pokémon, spin 10 PokéStops/Gyms and make 5 Nice Throws. The original official post does not detail this research’s distribution area or completion deadline; do not automatically apply the November 16 rally end date or one guide’s December 24 time.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
       "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-2025-taipei"
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-2025-taipei",
+        "https://9db.jp/pokemongo/data/23807",
+        "https://www.serebii.net/pokemongo/todaysviewresearch/taipeichildrensamusementparkstamprallytimedresearch.shtml",
+        "https://tomchun.tw/tomchun/2025/09/22/tw-stamprally2025-x-go/"
       ],
       "evolved_pokemon": [],
       "start_date": "2025-10-21",
       "end_date": "2025-11-16",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-02補漏列的三頁限時調查背景途徑：9DB明列每頁附背景，Serebii逐頁任務與台灣同期攻略互核；官方明確證實的是集章途徑。來源頁日期有誤植且攻略截止文字欠原始畫面佐證，保留截止不確定，不冒稱官方三隻保證。",
+      "verification_note_en": "December 2, 2026: restored the omitted three-page Timed Research background route using 9DB’s explicit background rewards, Serebii tasks and a contemporary Taiwanese guide. The official post directly confirms the stamp route. Source headings contain copied dates and the guide’s deadline lacks verified original-screen evidence; retain deadline uncertainty rather than claim an official three-encounter guarantee.",
+      "checked_on": "2026-12-02",
       "region_en": "Taiwan",
       "region_zh": "台灣",
       "reference_ids": [
         "taipei_amusement_park"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方集章活動為2025/10/21–11/16、兒童新樂園開園營業時間。三頁限時調查的完成／領獎截止未由本輪原官方公告確認；不以Serebii子頁誤植的濟州島10/2–26或其他活動10/18日期改寫。",
+      "date_note_en": "Official rally: October 21–November 16, 2025, during park opening hours. The three-page Timed Research completion/claim deadline is not established by the original official post in this review. The Jeju October 2–26 and unrelated October 18 headings in Serebii subpages are not used."
     },
     {
       "name_en": "Busan Fireworks Festival",
@@ -6182,13 +6288,15 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-02",
       "region_en": "Japan",
       "region_zh": "日本",
       "reference_ids": [
         "sr25_nagasaki"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-02核對2025/11/7 09:00（日本時間）九州沖繩先行開放及同縣每2枚親自集章的皮卡丘背景獎勵。Serebii總表另列電龍，但官方人孔蓋公告及Dittobase本款未證實電龍；保留既有皮卡丘／進化雷丘，不把長崎其他活動物種混入此人孔蓋背景。",
+      "verification_note_en": "December 2, 2026: checked the November 7, 2025, 9 a.m. JST Kyushu/Okinawa launch and Pikachu reward for every two personally collected same-prefecture stamps. Serebii additionally lists Ampharos, which is not established for this Poké Lid background by the official post or Dittobase entry; retain existing Pikachu/evolved Raichu without importing species from other Nagasaki events."
     },
     {
       "name_en": "Pokelid Saga",
@@ -25411,7 +25519,14 @@
           "name_en": "Clefairy",
           "name_zh": "皮皮",
           "variant_id": "clefairy",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "相模原市立博物館會場附近活動田野調查，直接獎勵附特殊背景的皮皮；太陽岩、月石為其他獎勵，公告未說其附背景。",
+          "method_en": "Event Field Research near Sagamihara City Museum awards background Clefairy; Solrock/Lunatone are not promised backgrounds.",
+          "method_status": "reviewed",
+          "method_evidence": "official-event-announcement",
+          "method_sources": [
+            "https://pokemongo.com/ja/news/observatory_sagamihara"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -25431,7 +25546,7 @@
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-observatory-exhibition-tour"
@@ -25445,7 +25560,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-02",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
@@ -25454,7 +25569,11 @@
       "reference_ids": [
         "25_observatory"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方遊戲活動2025/11/1日本時間10:00–2026/1/12 20:00；展覽開館09:30–17:00是另一時段，不代替遊戲活動起迄。僅會場附近指定田野列附背景皮皮；一般野生與太陽岩／月石不推定附背景。",
+      "date_note_en": "Official in-game event: November 1, 2025 at 10 a.m.–January 12, 2026 at 8 p.m. JST. Exhibition opening hours of 9:30 a.m.–5 p.m. are separate. Only designated venue Field Research lists background Clefairy; wild encounters and Solrock/Lunatone are not inferred to carry it.",
+      "verification_note_zh": "2026-12-02直接核對日文原官方公告，確認2025–2026跨年日期及10:00／20:00時刻；背景皮皮為田野獎勵，保留原1款直接＋1款進化名單。",
+      "verification_note_en": "December 2, 2026: the original Japanese announcement confirms the 2025–2026 dates and 10 a.m./8 p.m. times. Background Clefairy is a Field Research reward; the existing one direct/one evolved list is retained."
     },
     {
       "name_en": "Community Day 2026",

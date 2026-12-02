@@ -463,3 +463,41 @@ npm ci、420/420測試、npm run build及git diff --check通過。建置同步�
 | [data/backgrounds.json](https://wujackypokemongo.github.io/WuJackyPokemonGo/data/backgrounds.json) | 1420017 | `2d28b0d29f55310a2467c49e246b7efcfa26dee9` |
 
 本批修正已發布並驗收；第05項整體仍未結案，沒有發送整體結案通知。
+
+## 2026-12-02：2025 集章、汝矣島／長興與天文台（讀核15筆、修正7筆）
+
+起始 main `703cd7d8d18711df8673edede3cfb54def1c1003`，JSON blob `2d28b0d29f55310a2467c49e246b7efcfa26dee9`；先讀最新資料、本檔、歷年審核與PROGRESS，正式站起始JSON同blob，286筆；圖鑑入口HTTP 200。2026全國人孔蓋既有資料已記1/28分批開放及2/13全體可用，本輪不重做或覆寫這批既有修正。第06～09項專項及使用者結案例外不重啟。
+
+### 逐筆結果
+
+| ID | 日期、適用物種、途徑對照 | 本輪處理與證據 |
+| --- | --- | --- |
+| BG-0031 汝矣島 | 花帽皮卡丘、春季四季鹿的指定田野及汝矣西路附近領取的限時調查；萌芽鹿僅進化繼承。 | **修正主活動結束4/8→4/12、原取得方式4/13領獎→4/17 23:59 KST**。[現行韓文原官方](https://pokemongo.com/news/ko-spring-blossom-festival-2025)主活動3/30 11:00–4/12 20:00、限時調查4/17 23:59，與[早期公告轉載](https://www.pocketmonsters.net/news/8538)及部分名錄停留的4/8有別；原dates_source保留供追溯，不拿收藏家挑戰4/12 23:59或攤位日期代替主活動。官方兩個調查段都只將該兩款標背景，未新增其他野生物種。 |
+| BG-0032 EXPO皮卡丘 | 4/13–10/13；7枚指定圖章獎勵皮卡丘，本圖樣與御三家分開；雷丘為進化。 | **修正原籠統「皮卡丘或御三家」說法，補7章、會場入場票及時段。**[原官方](https://pokemongo.com/news/go_stamp_rally)確認9:00–22:00 JST、夢洲會場與萬博門票；逐物種門檻依[6/12發布的6/4實地體驗](https://tangential-star.hatenablog.jp/entry/expo2025_and_Arduino_program_that_automatically_presses_F5_every_few_minutes)及[Serebii獎勵名錄](https://www.serebii.net/pokemongo/stamprally/expo2025stamprally.shtml)。本輪目視同篇集章完成→皮卡丘遭遇→CP381背景詳情圖，見下方圖片收據。 |
+| BG-0033 EXPO御三家 | 4/13–10/13；1章妙蛙種子、3章小火龍、5章傑尼龜，另六款為進化繼承；不是四選一。 | **新增逐隻門檻／來源。**同上。官方沒有逐隻列門檻，故證據層級為官方日期＋實地報告／任務名錄；不宣稱三隻各自原始領獎畫面皆已核驗。Serebii集章子頁寫10/23，與其活動總頁、原官方10/13矛盾，保留10/13。 |
+| BG-0034 吹田 | 5/9開始；五處指定區域、無結束期限，完成獎勵皮卡丘，雷丘為進化。 | **相符，不改資料。**[原官方](https://pokemongo.com/news/suita_rally)列萬博紀念公園站、千里北公園、千里南公園、江坂公園、濱屋敷五區與無截止；[同期地方指南](https://shiropoke.com/pokemongo-fest-2025-osaka/)記5/9及五章背景皮卡丘。不混為4/13夢洲萬博或5/29 GO Fest開放。原官方正文未重列5/9及獎勵全文，日期與物種細節保留同期紀錄層級。 |
+| BG-0046 長興水節 | 7/28 10:00–8/3 20:00 KST；派對帽皮卡丘、夏季四季鹿一星團戰、圍巾拉普拉斯三星團戰，有背景機率且禁止遠距；會場背景限時調查亦給三款。 | **補8/15 20:00精確領獎截止、逐隻途徑及全國／會場調查區別。**[韓文原官方](https://pokemongo.com/ko/news/ko-summer-water-festival-2025)明列三款背景獎勵及期限；全國每日調查雖有同物種，未因此認定帶本背景。官方派對帽與Serebii總表夏日風情不一，保留既有派對帽，不新增未證裝扮。 |
+| BG-0062 巴黎集章1 | 9/13–14，小火龍＋兩款進化。 | **日期／活動／物種相符，資料不改。**[官方](https://pokemongo.com/news/stamprallyfrance)確認七處七章；[Serebii任務](https://www.serebii.net/pokemongo/stamprally/megaevolutioninparis.shtml)列三次小火龍及兩款新圖樣；[Dittobase本款](https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-paris-2025)列1直接＋2進化。本輪未定位各章對應此圖樣的原始領獎畫面，不把七章每章都寫成一隻背景小火龍。 |
+| BG-0063 巴黎集章2 | 同期另一圖樣，小火龍＋兩款進化。 | **同上，資料不改。**[本款名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-paris-2025-2)。既有重用GO Fest巴黎圖樣的小火龍保留在BG-0037，不複製新增；本輪未重驗6月GO Fest其他途徑。 |
+| BG-0071 台北兒童新樂園 | 官方集章10/21–11/16、開園營業時間，圍巾拉普拉斯。另有三頁同名限時調查。 | **補漏列三頁限時調查途徑，每頁最終獎勵一隻背景拉普拉斯。**[官方集章](https://pokemongo.com/news/tw-stamprally2025)、[9DB逐頁背景紀錄](https://9db.jp/pokemongo/data/23807)、[Serebii三頁任務](https://www.serebii.net/pokemongo/todaysviewresearch/taipeichildrensamusementparkstamprallytimedresearch.shtml)及[台灣同期攻略](https://tomchun.tw/tomchun/2025/09/22/tw-stamprally2025-x-go/)互核。官方原公告未直接明列此三頁調查，故分為社群證據，不冒稱官方三隻保證。 |
+| BG-0073 沖繩 | 11/7 09:00 JST開始、無截止；同縣每2枚親自集章為背景皮卡丘，雷丘進化。 | **相符，不改資料。**[原官方九州沖繩先行公告](https://pokemongo.com/ja/news/pokelidsr_kyushu_okinawa)、[Serebii總表](https://www.serebii.net/pokemongo/backgrounds.shtml)。好友印章不計獎勵；收到好友章後再親自到訪可計入。 |
+| BG-0074 福岡 | 同上，同縣背景。 | **相符，不改資料。**同上官方＋名錄；不混入GO Wild Area福岡圖樣。 |
+| BG-0075 鹿兒島 | 同上，同縣背景。 | **相符，不改資料。**同上。 |
+| BG-0076 宮崎 | 同上，同縣背景。 | **相符，不改資料。**同上。 |
+| BG-0077 長崎 | 同上，同縣背景；既有皮卡丘／進化雷丘。 | **新增名錄差異註記。**Serebii總表另列電龍，[Dittobase本款](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-nagasaki)及原官方只支持人孔蓋皮卡丘途徑，未取得電龍本款原始畫面，不新增已確認電龍，也不混入長崎曠野地帶物種。 |
+| BG-0078 佐賀 | 同上，同縣背景。 | **相符，不改資料。**同上。 |
+| BG-0239 寶可夢天文台 | 相模原：2025/11/1 10:00–2026/1/12 20:00 JST；指定田野背景皮皮，皮可西進化。 | **補精確起迄時刻，年份直接由原公告確認後標year_verified。**[日文原官方](https://pokemongo.com/ja/news/observatory_sagamihara)的遊戲時段與展覽開館09:30–17:00分開；太陽岩／月石只有一般任務獎勵，未加背景資格，普通野生皮皮也不推定帶背景。 |
+
+### 圖片核對與不能推論的部分
+
+- EXPO原帖：目視[2025/6/4蓋章日期](https://cdn-ak.f.st-hatena.com/images/fotolife/t/tangential_star/20250611/20250611112520.png)、[集章完成與領獎](https://cdn-ak.f.st-hatena.com/images/fotolife/t/tangential_star/20250611/20250611112529.png)、[隨後皮卡丘遭遇](https://cdn-ak.f.st-hatena.com/images/fotolife/t/tangential_star/20250611/20250611112535.png)、[CP381萬博照片背景皮卡丘](https://cdn-ak.f.st-hatena.com/images/fotolife/t/tangential_star/20250611/20250611112545.png)。這是同篇實地報告的連續圖序，支持該次集章皮卡丘；不是完整連續錄影，亦未逐一展示御三家全部門檻。
+- 台北：目視[三頁任務整理圖](https://tomchun.tw/tomchun/wp-content/uploads/2025/09/2-75.jpg)，它是有「WITH BACKGROUND」說明的攻略合成圖，**不是三隻實際捕獲的原始畫面**，證據層級仍為社群任務紀錄。圖中「剩33日14小時」沒有可確認的截圖時間，不能換算絕對截止。另[遊戲內集章資訊畫面](https://tomchun.tw/tomchun/wp-content/uploads/2025/09/681373_0.jpg)可見集章至11/16與園區背卡文字，但不是限時調查的截止畫面。
+- 9DB頁首把台灣當地日期錯換成10/20–11/15；Serebii台北集章子頁誤植濟州島10/2–26，任務子頁還有其他活動10/18標頭，本輪均以原官方10/21–11/16為集章日程。台灣攻略另寫12/24 17:00，未見可確認的原始截止畫面，未寫入固定領獎日。三頁調查的確切分發範圍／絕對截止保留待證，不將社群來源升為官方資格。
+
+### 驗證與後續
+
+286筆ID唯一；本輪7筆資料修改、8筆相符只寫本審核紀錄。沒有新增／刪除背景或寶可夢變體；7筆的直接／進化物種集合、商品關聯均不變；僅BG-0031主活動結束日4/8→4/12，其餘日期值不變。頂層統計、活動預告及其他279筆背景保留，既有全國人孔蓋等修正亦保持原值。新增不確定候選只作來源衝突註記，不當作已發放物種。
+
+npm ci、420/420測試、npm run build、git diff --check通過；建置只同步BG-0031／0032／0033／0046／0071五份分享頁。資料預期blob `77098c381161156c55173839b34263b74f3a82da`；發布提交及正式站逐位元組驗收另補收據。
+
+第05項仍未整體結案。下一批明確接續BG-0025／0026（2025 GO Tour兩城）、BG-0035～0037（2025 GO Fest三城）及尚未逐欄複核的2025城市／2026批次。巴黎各章圖樣、台北三頁調查截止、華盛頓裝扮等已定位差異仍保留原有證據界線；不能把「日期／物種表相符」說成所有遊戲實證及保證條件都已核驗。未發送整體結案通知。
