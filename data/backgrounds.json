@@ -904,6 +904,30 @@
           "name_zh": "伊布（探險帽）",
           "variant_id": "eevee-may-2023",
           "acquisition": "encounter"
+        },
+        {
+          "dex": 94,
+          "name_zh": "耿鬼（超極巨化）",
+          "name_en": "Gigantamax Gengar",
+          "variant_id": "gengar-gigantamax",
+          "acquisition": "encounter",
+          "method_zh": "2026 亡靈節（墨西哥城改革大道，10/31–11/5）：活動區域六星極巨對戰捕獲，有機會附地點背景；使用者實拍已確認存在。遠距取得背景資格待確認。",
+          "method_en": "Día de Muertos 2026 (Paseo de la Reforma, Mexico City, Oct 31–Nov 5): Six-star Max Battles in the event area offer a Location Background chance, confirmed by owner catch screenshots. Remote background eligibility remains unconfirmed.",
+          "method_sources": [
+            "https://pokemongo.com/es-MX/news/dia-de-muertos-2026"
+          ]
+        },
+        {
+          "dex": 355,
+          "name_zh": "夜巡靈（金盞花花冠）",
+          "name_en": "Duskull (Cempasúchil Crown)",
+          "variant_id": "duskull-cempasuchil-crown",
+          "acquisition": "encounter",
+          "method_zh": "2026 亡靈節（墨西哥城改革大道，10/31–11/5）：改革大道活動當地限時調查及GO集章獎勵，官方明列附地點背景；使用者實拍已確認存在。",
+          "method_en": "Día de Muertos 2026 (Paseo de la Reforma, Mexico City, Oct 31–Nov 5): Paseo de la Reforma local Timed Research and GO Stamp Rally explicitly award the Location Background; confirmed by owner catch screenshots.",
+          "method_sources": [
+            "https://pokemongo.com/es-MX/news/dia-de-muertos-2026"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -913,9 +937,12 @@
       "release_state": "released",
       "official_sources": [],
       "notes": [
-        "2026亡靈節超極巨耿鬼與金盞花花冠夜巡靈沿用此背景圖樣（依既有素材與實拍比對）；活動及取得方式另見BG-0280，不合併活動。"
+        "2026-12-03：原另列為BG-0280（2026 亡靈節墨西哥城），與本筆為同一張獨立天使紀念碑地點背景；依站長決定併入本筆並轉向BG-0280。2026 亡靈節的活動時間與取得條件保留在活動快訊，超極巨耿鬼與金盞花花冠夜巡靈列入本筆寶可夢。"
       ],
-      "related_product_ids": [],
+      "related_product_ids": [
+        "2a8a262f-c19d-4631-ba21-e6a5b5ecafde",
+        "7a2408b1-90c3-49d2-8187-8639cc6ff10e"
+      ],
       "method_zh": "持票參與當地城市狩獵，可透過活動特殊調查及「伊布探險隊」限時調查遇見探險帽伊布；八種進化款可由帶背景的探險帽伊布進化繼承。",
       "method_en": "Ticketed City Safari Special Research and Eevee Explorers Timed Research award explorer-hat Eevee. Evolving an Eevee with the background retains it in each of its eight Evolutions.",
       "series": "City Safari",
@@ -984,13 +1011,31 @@
           "name_zh": "仙子伊布（探險帽）",
           "variant_id": "sylveon-may-2023",
           "acquisition": "evolution"
+        },
+        {
+          "dex": 356,
+          "name_zh": "彷徨夜靈（金盞花花冠）",
+          "name_en": "Dusclops (Cempasúchil Crown)",
+          "variant_id": "dusclops-cempasuchil-crown",
+          "acquisition": "evolution",
+          "method_zh": "由帶背景的金盞花花冠夜巡靈進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving cempasúchil-crown Duskull with the background; not a direct encounter."
+        },
+        {
+          "dex": 477,
+          "name_zh": "黑夜魔靈（金盞花花冠）",
+          "name_en": "Dusknoir (Cempasúchil Crown)",
+          "variant_id": "dusknoir-cempasuchil-crown",
+          "acquisition": "evolution",
+          "method_zh": "由帶背景的金盞花花冠夜巡靈進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving cempasúchil-crown Duskull with the background; not a direct encounter."
         }
       ],
       "start_date": "2023-11-04",
       "end_date": "2023-11-05",
       "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
       "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-03",
       "region_en": "Mexico",
       "region_zh": "墨西哥",
       "reference_ids": [
@@ -998,7 +1043,7 @@
       ],
       "reference_review": "images-compared-2026-10-24",
       "notes_en": [
-        "The 2026 Día de Muertos Gigantamax Gengar and cempasúchil-crown Duskull reuse this artwork (visual comparison with original assets and catch screenshots). See BG-0280 for separate event and acquisition details."
+        "December 3, 2026: formerly listed separately as BG-0280 (Día de Muertos 2026, Mexico City). It is the same Angel of Independence Location Background, so per the site owner it is merged here and BG-0280 redirects to this entry. The 2026 event schedule and conditions stay in the event feed; Gigantamax Gengar and cempasúchil-crown Duskull are listed here."
       ]
     },
     {
@@ -30151,195 +30196,6 @@
       }
     },
     {
-      "name_en": "Día de Muertos 2026 — Mexico City Location Background",
-      "name_zh": "2026 亡靈節－墨西哥城地點背景",
-      "start_date": "2026-10-31",
-      "end_date": "2026-11-05",
-      "release_state": "released",
-      "verification": "official-event-confirmed",
-      "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs23_mexico_city.webp?v=20260816",
-      "official_sources": [
-        "https://pokemongo.com/es-MX/news/dia-de-muertos-2026",
-        "https://pokemongo.com/seasons/forever-forward",
-        "https://pokemongo.com/news/shadow-raid-max-battle-update",
-        "https://pokemongo.com/news/gowa_cdmx_additional_info"
-      ],
-      "notes": [
-        "沿用2023年「城市狩獵 墨西哥城」探險帽伊布的同款獨立天使紀念碑地點背景（BG-0008），不是新增背景圖樣。此判斷依既有背景素材與使用者實拍比對；2026亡靈節活動、寶可夢及取得條件仍獨立記錄。",
-        "2026/11/2依使用者原圖實拍確認圖樣與實際推出；官方公告核對寶可夢及取得方式。",
-        "與卡拉卡拉特殊背景、曠野地帶墨西哥城活動各自獨立，不因同城或外部名錄混列而合併。",
-        "官方公告的改革大道活動為當地 10/31 10:00 至 11/5 20:00。另有 14:00 的非官方說法。耿鬼每日 19:00–20:00、2 個點與每房 100 人為待確認的社群回報，與官方活動起訖分開。遠距參戰及遠距取得背景資格仍待查證。",
-        "2026-11-06：官方公告只寫超極巨耿鬼於活動區六星極巨對戰出現、有機會附地點背景，未公布固定場次；社群回報19:00–20:00時段仍無官方佐證。社群回報遠距可參戰但不附背景，官方未說明，維持待確認。",
-        "2026-11-06：連結賣場已上架的對應商品（依商品名稱與搜尋別名）。"
-      ],
-      "type": "location",
-      "series": "Other",
-      "series_zh": "其他活動",
-      "year": "2026",
-      "checked_on": "2026-11-04",
-      "region_en": "Mexico",
-      "region_zh": "墨西哥",
-      "notes_en": [
-        "Reuses the Angel of Independence Location Background from 2023 City Safari: Mexico City explorer-hat Eevee (BG-0008), rather than introducing new artwork. This identification is based on comparison of the existing artwork and owner catch screenshots; the 2026 Día de Muertos event, Pokémon and acquisition conditions remain separate.",
-        "Artwork and availability confirmed from original owner catch screenshots received November 2; Pokémon and acquisition routes follow the official announcement.",
-        "Keep separate from the Cubone Special Background and GO Wild Area: Mexico City event, regardless of shared city or conflicting external catalogs.",
-        "The event-start conflict (10:00 / 14:00) remains. TrainersGO’s daily 19:00–20:00 window, two spots and 100-per-lobby claim are unconfirmed community reports; remote background eligibility is also unconfirmed."
-      ],
-      "catalog_sources": [
-        "https://www.centropkmn.com/go/eventos/dia-de-muertos-2026/",
-        "https://www.wikidex.net/wiki/B%C3%BAsqueda_de_sellos_en_D%C3%ADa_de_Muertos_2026/Caza_de_sellos_de_D%C3%ADa_de_Muertos_2026",
-        "https://www.serebii.net/pokemongo/backgrounds.shtml",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
-        "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2023-mexico-city",
-        "https://x.com/trainersgo2022/status/2116701530732503182",
-        "https://teapaw.org/trainersgo2022/status/2116701530732503182"
-      ],
-      "activity": {
-        "id": "dia-de-muertos-mexico-city-2026",
-        "schedule": {
-          "start": "2026-10-31T10:00",
-          "end": "2026-11-05T20:00",
-          "zone": "America/Mexico_City",
-          "basis": "confirmed"
-        },
-        "conditions_zh": "改革大道當地限時調查及GO集章明列花冠夜巡靈附地點背景；六星極巨對戰超極巨耿鬼有機會附地點背景。 背景沿用2023墨西哥城探險帽伊布同款（實拍與既有素材比對），不是新背景圖樣。 官方補充：改革大道獨立天使紀念碑附近，其中一座 Pokémon GO Mexicráneos 裝置是亡靈節集章站。11/6–11/8 是曠野週末的展示日期，官方尚未公告該集章站延長開放。",
-        "conditions_en": "Paseo de la Reforma local Timed Research and GO Stamp Rally list a cempasúchil-crown Duskull with a Location Background. Six-star Gigantamax Gengar battles offer a background chance. The artwork reuses the 2023 Mexico City explorer-hat Eevee background (visual comparison with existing artwork), rather than a new design. Official update: One Pokémon GO Mexicráneos installation near the Angel of Independence on Paseo de la Reforma is a Día de Muertos Stamp Rally stop. November 6–8 are the Wild Area display dates; extended in-game stamp availability has not been announced.",
-        "eligible_zh": "夜巡靈（金盞花花冠）；耿鬼（超極巨化）。",
-        "eligible_en": "Duskull wearing a cempasúchil crown; Gigantamax Gengar.",
-        "remote_participation": {
-          "basis": "pending",
-          "text_zh": "官方公告活動區域的六星極巨對戰；該場次是否可遠距參戰仍待確認。",
-          "text_en": "The official announcement lists six-star Max Battles in the event area; remote participation in these specific battles remains unverified."
-        },
-        "remote_background": {
-          "basis": "pending",
-          "text_zh": "官方未說明；社群回報遠距參戰不附地點背景，未經官方確認。",
-          "text_en": "Not stated officially; community reports say remote participants do not receive the Location Background, unconfirmed."
-        },
-        "checked_on": "2026-11-04",
-        "sources": [
-          "https://pokemongo.com/es-MX/news/dia-de-muertos-2026",
-          "https://pokemongo.com/seasons/forever-forward",
-          "https://pokemongo.com/news/shadow-raid-max-battle-update",
-          "https://www.centropkmn.com/go/eventos/dia-de-muertos-2026/",
-          "https://www.wikidex.net/wiki/B%C3%BAsqueda_de_sellos_en_D%C3%ADa_de_Muertos_2026/Caza_de_sellos_de_D%C3%ADa_de_Muertos_2026",
-          "https://www.serebii.net/pokemongo/backgrounds.shtml",
-          "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
-          "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2023-mexico-city",
-          "https://x.com/trainersgo2022/status/2116701530732503182",
-          "https://teapaw.org/trainersgo2022/status/2116701530732503182",
-          "https://pokemongo.com/news/gowa_cdmx_additional_info"
-        ],
-        "background_type": "location",
-        "artwork_status": "existing",
-        "uncertainty_zh": "官方公告的改革大道活動為當地 10/31 10:00 至 11/5 20:00。另有 14:00 的非官方說法。耿鬼每日 19:00–20:00、2 個點與每房 100 人為待確認的社群回報，與官方活動起訖分開。遠距參戰及遠距取得背景資格仍待查證。",
-        "uncertainty_en": "Official Paseo de la Reforma event hours are October 31 at 10:00 through November 5 at 20:00 local time. An unofficial report cites 14:00. Gengar's daily 19:00–20:00 window, two spots and 100-per-lobby claim are unconfirmed community reports. Remote access and background eligibility remain unverified.",
-        "battle_window": {
-          "start": "19:00",
-          "end": "20:00",
-          "start_date": "2026-11-02",
-          "end_date": "2026-11-05",
-          "basis": "pending",
-          "source_url": "https://x.com/trainersgo2022/status/2116701530732503182"
-        },
-        "window_note_zh": "TrainersGO原文使用「Posiblemente／Por confirmar」（可能／待確認），非官方確認每日固定開放。以下依回報列11/2查核時的後續候選場次：墨西哥城11/2–11/5每日19:00–20:00，換算台灣11/3–11/6每日09:00–10:00。1小時指回報的對戰點開放窗口，不是單場戰鬥可打1小時；實際遊戲顯示優先。",
-        "window_note_en": "TrainersGO explicitly says “Posiblemente / Por confirmar” (possibly / to be confirmed), not an officially confirmed fixed daily schedule. These candidate future sessions as checked November 2 are Mexico City November 2–5, 19:00–20:00, equivalent to Taiwan November 3–6, 09:00–10:00. One hour refers to the reported Power Spot availability window, not the battle timer. Follow the actual in-game schedule.",
-        "battle_window_label_zh": "超極巨耿鬼社群回報：當地19:00–20:00（UTC−06:00）／台灣翌日09:00–10:00（UTC+08:00），每日固定開放仍待確認。",
-        "battle_window_label_en": "Gigantamax Gengar community report: 19:00–20:00 local (UTC−06:00) / 09:00–10:00 the next day in Taiwan (UTC+08:00); a fixed daily schedule remains unconfirmed.",
-        "reported_info_zh": "TrainersGO回報似乎只有2個對戰點、開放窗口1小時、每房最多100人；點數、容量及後續是否每天維持皆未獲官方確認。",
-        "reported_info_en": "TrainersGO reports apparently two battle spots, a one-hour availability window and up to 100 trainers per lobby. Spot count, capacity and whether these recur daily are not officially confirmed."
-      },
-      "background_id": "BG-0280",
-      "source": "https://pokemongo.com/es-MX/news/dia-de-muertos-2026",
-      "year_verified": true,
-      "related_product_ids": [
-        "2a8a262f-c19d-4631-ba21-e6a5b5ecafde",
-        "7a2408b1-90c3-49d2-8187-8639cc6ff10e"
-      ],
-      "verification_scope": "official-event-and-owner-catch-artwork",
-      "artwork_preview_source": "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2023-mexico-city",
-      "artwork_variants": [],
-      "owner_evidence": [
-        {
-          "label_zh": "超極巨耿鬼｜使用者原圖實拍",
-          "label_en": "Gigantamax Gengar | original owner catch screenshot",
-          "received_on": "2026-11-02",
-          "sha256": "393f556445ca602a16afb32e361feffab05a55281faccb5d0f94dfc44c724e9a"
-        },
-        {
-          "label_zh": "金盞花花冠夜巡靈｜使用者原圖實拍",
-          "label_en": "Cempasúchil-crown Duskull | original owner catch screenshot",
-          "received_on": "2026-11-02",
-          "sha256": "892097c696a6efad7c55193cd28b981981788a0597c5f3ab952a1ff7e9bc21c0"
-        }
-      ],
-      "reference_ids": [
-        "dia-de-muertos-2026-mexico-city"
-      ],
-      "reference_review": "official-eligibility-owner-original-catches-2026-11-02",
-      "date_note_zh": "活動日期依官方公告。開始時刻10:00／14:00歧異仍保留；11/2收到實拍，照片未顯示捕獲日期，不據此推定首次取得時刻。",
-      "date_note_en": "Event dates follow the official announcement. The 10:00/14:00 start-time conflict is retained. Catch screenshots received November 2 do not show catch dates and do not establish the first obtainable instant.",
-      "artwork_note_zh": "沿用2023年「城市狩獵 墨西哥城」探險帽伊布的同款獨立天使紀念碑地點背景（BG-0008），不是新增背景圖樣。此判斷依既有背景素材與使用者實拍比對；2026亡靈節活動、寶可夢及取得條件仍獨立記錄。 展示沿用既有墨西哥城伊布背景素材；使用者實拍不公開展示。遠距取得背景資格仍待確認。",
-      "artwork_note_en": "Reuses the Angel of Independence Location Background from 2023 City Safari: Mexico City explorer-hat Eevee (BG-0008), rather than introducing new artwork. This identification is based on comparison of the existing artwork and owner catch screenshots; the 2026 Día de Muertos event, Pokémon and acquisition conditions remain separate. Displays the existing Mexico City Eevee artwork; owner catch screenshots are not publicly displayed. Remote background eligibility remains unconfirmed.",
-      "pokemon": [
-        {
-          "dex": 94,
-          "name_zh": "耿鬼（超極巨化）",
-          "name_en": "Gigantamax Gengar",
-          "variant_id": "gengar-gigantamax",
-          "acquisition": "encounter",
-          "method_zh": "活動區域六星極巨對戰捕獲，有機會附地點背景；使用者實拍已確認存在。遠距取得背景資格待確認。",
-          "method_en": "Six-star Max Battles in the event area offer a Location Background chance, confirmed by owner catch screenshots. Remote background eligibility remains unconfirmed.",
-          "method_sources": [
-            "https://pokemongo.com/es-MX/news/dia-de-muertos-2026"
-          ]
-        },
-        {
-          "dex": 355,
-          "name_zh": "夜巡靈（金盞花花冠）",
-          "name_en": "Duskull (Cempasúchil Crown)",
-          "variant_id": "duskull-cempasuchil-crown",
-          "acquisition": "encounter",
-          "method_zh": "改革大道活動當地限時調查及GO集章獎勵，官方明列附地點背景；使用者實拍已確認存在。",
-          "method_en": "Paseo de la Reforma local Timed Research and GO Stamp Rally explicitly award the Location Background; confirmed by owner catch screenshots.",
-          "method_sources": [
-            "https://pokemongo.com/es-MX/news/dia-de-muertos-2026"
-          ]
-        }
-      ],
-      "evolved_pokemon": [
-        {
-          "dex": 356,
-          "name_zh": "彷徨夜靈（金盞花花冠）",
-          "name_en": "Dusclops (Cempasúchil Crown)",
-          "variant_id": "dusclops-cempasuchil-crown",
-          "acquisition": "evolution",
-          "method_zh": "由帶背景的金盞花花冠夜巡靈進化繼承；不是直接遭遇。",
-          "method_en": "Inherited by evolving cempasúchil-crown Duskull with the background; not a direct encounter."
-        },
-        {
-          "dex": 477,
-          "name_zh": "黑夜魔靈（金盞花花冠）",
-          "name_en": "Dusknoir (Cempasúchil Crown)",
-          "variant_id": "dusknoir-cempasuchil-crown",
-          "acquisition": "evolution",
-          "method_zh": "由帶背景的金盞花花冠夜巡靈進化繼承；不是直接遭遇。",
-          "method_en": "Inherited by evolving cempasúchil-crown Duskull with the background; not a direct encounter."
-        }
-      ],
-      "method_zh": "當地限時調查與GO集章獎勵的花冠夜巡靈附地點背景；六星極巨對戰超極巨耿鬼有機會附地點背景。實拍確認圖樣及實際推出；遠距背景資格仍待確認。 官方補充：改革大道獨立天使紀念碑附近，其中一座 Pokémon GO Mexicráneos 裝置是亡靈節集章站。11/6–11/8 是曠野週末的展示日期，官方尚未公告該集章站延長開放。",
-      "method_en": "Local Timed Research and GO Stamp Rally award cempasúchil-crown Duskull with the Location Background; six-star Gigantamax Gengar Max Battles offer a background chance. Artwork and availability are confirmed by catch screenshots; remote background eligibility remains unconfirmed. Official update: One Pokémon GO Mexicráneos installation near the Angel of Independence on Paseo de la Reforma is a Día de Muertos Stamp Rally stop. November 6–8 are the Wild Area display dates; extended in-game stamp availability has not been announced.",
-      "artwork_reuse": {
-        "background_id": "BG-0008",
-        "basis": "visual-comparison",
-        "checked_on": "2026-11-02",
-        "text_zh": "沿用2023年「城市狩獵 墨西哥城」探險帽伊布的同款獨立天使紀念碑地點背景（BG-0008），不是新增背景圖樣。此判斷依既有背景素材與使用者實拍比對；2026亡靈節活動、寶可夢及取得條件仍獨立記錄。",
-        "text_en": "Reuses the Angel of Independence Location Background from 2023 City Safari: Mexico City explorer-hat Eevee (BG-0008), rather than introducing new artwork. This identification is based on comparison of the existing artwork and owner catch screenshots; the 2026 Día de Muertos event, Pokémon and acquisition conditions remain separate.",
-        "source_url": "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2023-mexico-city"
-      },
-      "artwork_preview_url": "https://pokexperience.com/pokemon-variants/backgrounds/cs23_mexico_city.webp?v=20260816"
-    },
-    {
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
       "related_product_ids": [],
       "year": "2026",
@@ -32451,6 +32307,198 @@
       "former_background_id": "BG-0282"
     },
     {
+      "name_en": "Día de Muertos 2026 — Mexico City Location Background",
+      "name_zh": "2026 亡靈節－墨西哥城地點背景",
+      "start_date": "2026-10-31",
+      "end_date": "2026-11-05",
+      "release_state": "released",
+      "verification": "official-event-confirmed",
+      "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs23_mexico_city.webp?v=20260816",
+      "official_sources": [
+        "https://pokemongo.com/es-MX/news/dia-de-muertos-2026",
+        "https://pokemongo.com/seasons/forever-forward",
+        "https://pokemongo.com/news/shadow-raid-max-battle-update",
+        "https://pokemongo.com/news/gowa_cdmx_additional_info"
+      ],
+      "notes": [
+        "沿用2023年「城市狩獵 墨西哥城」探險帽伊布的同款獨立天使紀念碑地點背景（BG-0008），不是新增背景圖樣。此判斷依既有背景素材與使用者實拍比對；2026亡靈節活動、寶可夢及取得條件仍獨立記錄。",
+        "2026/11/2依使用者原圖實拍確認圖樣與實際推出；官方公告核對寶可夢及取得方式。",
+        "與卡拉卡拉特殊背景、曠野地帶墨西哥城活動各自獨立，不因同城或外部名錄混列而合併。",
+        "官方公告的改革大道活動為當地 10/31 10:00 至 11/5 20:00。另有 14:00 的非官方說法。耿鬼每日 19:00–20:00、2 個點與每房 100 人為待確認的社群回報，與官方活動起訖分開。遠距參戰及遠距取得背景資格仍待查證。",
+        "2026-11-06：官方公告只寫超極巨耿鬼於活動區六星極巨對戰出現、有機會附地點背景，未公布固定場次；社群回報19:00–20:00時段仍無官方佐證。社群回報遠距可參戰但不附背景，官方未說明，維持待確認。",
+        "2026-11-06：連結賣場已上架的對應商品（依商品名稱與搜尋別名）。"
+      ],
+      "type": "location",
+      "series": "Other",
+      "series_zh": "其他活動",
+      "year": "2026",
+      "checked_on": "2026-11-04",
+      "region_en": "Mexico",
+      "region_zh": "墨西哥",
+      "notes_en": [
+        "Reuses the Angel of Independence Location Background from 2023 City Safari: Mexico City explorer-hat Eevee (BG-0008), rather than introducing new artwork. This identification is based on comparison of the existing artwork and owner catch screenshots; the 2026 Día de Muertos event, Pokémon and acquisition conditions remain separate.",
+        "Artwork and availability confirmed from original owner catch screenshots received November 2; Pokémon and acquisition routes follow the official announcement.",
+        "Keep separate from the Cubone Special Background and GO Wild Area: Mexico City event, regardless of shared city or conflicting external catalogs.",
+        "The event-start conflict (10:00 / 14:00) remains. TrainersGO’s daily 19:00–20:00 window, two spots and 100-per-lobby claim are unconfirmed community reports; remote background eligibility is also unconfirmed."
+      ],
+      "catalog_sources": [
+        "https://www.centropkmn.com/go/eventos/dia-de-muertos-2026/",
+        "https://www.wikidex.net/wiki/B%C3%BAsqueda_de_sellos_en_D%C3%ADa_de_Muertos_2026/Caza_de_sellos_de_D%C3%ADa_de_Muertos_2026",
+        "https://www.serebii.net/pokemongo/backgrounds.shtml",
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+        "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2023-mexico-city",
+        "https://x.com/trainersgo2022/status/2116701530732503182",
+        "https://teapaw.org/trainersgo2022/status/2116701530732503182"
+      ],
+      "activity": {
+        "id": "dia-de-muertos-mexico-city-2026",
+        "schedule": {
+          "start": "2026-10-31T10:00",
+          "end": "2026-11-05T20:00",
+          "zone": "America/Mexico_City",
+          "basis": "confirmed"
+        },
+        "conditions_zh": "改革大道當地限時調查及GO集章明列花冠夜巡靈附地點背景；六星極巨對戰超極巨耿鬼有機會附地點背景。 背景沿用2023墨西哥城探險帽伊布同款（實拍與既有素材比對），不是新背景圖樣。 官方補充：改革大道獨立天使紀念碑附近，其中一座 Pokémon GO Mexicráneos 裝置是亡靈節集章站。11/6–11/8 是曠野週末的展示日期，官方尚未公告該集章站延長開放。",
+        "conditions_en": "Paseo de la Reforma local Timed Research and GO Stamp Rally list a cempasúchil-crown Duskull with a Location Background. Six-star Gigantamax Gengar battles offer a background chance. The artwork reuses the 2023 Mexico City explorer-hat Eevee background (visual comparison with existing artwork), rather than a new design. Official update: One Pokémon GO Mexicráneos installation near the Angel of Independence on Paseo de la Reforma is a Día de Muertos Stamp Rally stop. November 6–8 are the Wild Area display dates; extended in-game stamp availability has not been announced.",
+        "eligible_zh": "夜巡靈（金盞花花冠）；耿鬼（超極巨化）。",
+        "eligible_en": "Duskull wearing a cempasúchil crown; Gigantamax Gengar.",
+        "remote_participation": {
+          "basis": "pending",
+          "text_zh": "官方公告活動區域的六星極巨對戰；該場次是否可遠距參戰仍待確認。",
+          "text_en": "The official announcement lists six-star Max Battles in the event area; remote participation in these specific battles remains unverified."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未說明；社群回報遠距參戰不附地點背景，未經官方確認。",
+          "text_en": "Not stated officially; community reports say remote participants do not receive the Location Background, unconfirmed."
+        },
+        "checked_on": "2026-11-04",
+        "sources": [
+          "https://pokemongo.com/es-MX/news/dia-de-muertos-2026",
+          "https://pokemongo.com/seasons/forever-forward",
+          "https://pokemongo.com/news/shadow-raid-max-battle-update",
+          "https://www.centropkmn.com/go/eventos/dia-de-muertos-2026/",
+          "https://www.wikidex.net/wiki/B%C3%BAsqueda_de_sellos_en_D%C3%ADa_de_Muertos_2026/Caza_de_sellos_de_D%C3%ADa_de_Muertos_2026",
+          "https://www.serebii.net/pokemongo/backgrounds.shtml",
+          "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+          "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2023-mexico-city",
+          "https://x.com/trainersgo2022/status/2116701530732503182",
+          "https://teapaw.org/trainersgo2022/status/2116701530732503182",
+          "https://pokemongo.com/news/gowa_cdmx_additional_info"
+        ],
+        "background_type": "location",
+        "artwork_status": "existing",
+        "uncertainty_zh": "官方公告的改革大道活動為當地 10/31 10:00 至 11/5 20:00。另有 14:00 的非官方說法。耿鬼每日 19:00–20:00、2 個點與每房 100 人為待確認的社群回報，與官方活動起訖分開。遠距參戰及遠距取得背景資格仍待查證。",
+        "uncertainty_en": "Official Paseo de la Reforma event hours are October 31 at 10:00 through November 5 at 20:00 local time. An unofficial report cites 14:00. Gengar's daily 19:00–20:00 window, two spots and 100-per-lobby claim are unconfirmed community reports. Remote access and background eligibility remain unverified.",
+        "battle_window": {
+          "start": "19:00",
+          "end": "20:00",
+          "start_date": "2026-11-02",
+          "end_date": "2026-11-05",
+          "basis": "pending",
+          "source_url": "https://x.com/trainersgo2022/status/2116701530732503182"
+        },
+        "window_note_zh": "TrainersGO原文使用「Posiblemente／Por confirmar」（可能／待確認），非官方確認每日固定開放。以下依回報列11/2查核時的後續候選場次：墨西哥城11/2–11/5每日19:00–20:00，換算台灣11/3–11/6每日09:00–10:00。1小時指回報的對戰點開放窗口，不是單場戰鬥可打1小時；實際遊戲顯示優先。",
+        "window_note_en": "TrainersGO explicitly says “Posiblemente / Por confirmar” (possibly / to be confirmed), not an officially confirmed fixed daily schedule. These candidate future sessions as checked November 2 are Mexico City November 2–5, 19:00–20:00, equivalent to Taiwan November 3–6, 09:00–10:00. One hour refers to the reported Power Spot availability window, not the battle timer. Follow the actual in-game schedule.",
+        "battle_window_label_zh": "超極巨耿鬼社群回報：當地19:00–20:00（UTC−06:00）／台灣翌日09:00–10:00（UTC+08:00），每日固定開放仍待確認。",
+        "battle_window_label_en": "Gigantamax Gengar community report: 19:00–20:00 local (UTC−06:00) / 09:00–10:00 the next day in Taiwan (UTC+08:00); a fixed daily schedule remains unconfirmed.",
+        "reported_info_zh": "TrainersGO回報似乎只有2個對戰點、開放窗口1小時、每房最多100人；點數、容量及後續是否每天維持皆未獲官方確認。",
+        "reported_info_en": "TrainersGO reports apparently two battle spots, a one-hour availability window and up to 100 trainers per lobby. Spot count, capacity and whether these recur daily are not officially confirmed.",
+        "background_ids": [
+          "BG-0008"
+        ]
+      },
+      "background_id": "BG-0008",
+      "source": "https://pokemongo.com/es-MX/news/dia-de-muertos-2026",
+      "year_verified": true,
+      "related_product_ids": [],
+      "verification_scope": "official-event-and-owner-catch-artwork",
+      "artwork_preview_source": "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2023-mexico-city",
+      "artwork_variants": [],
+      "owner_evidence": [
+        {
+          "label_zh": "超極巨耿鬼｜使用者原圖實拍",
+          "label_en": "Gigantamax Gengar | original owner catch screenshot",
+          "received_on": "2026-11-02",
+          "sha256": "393f556445ca602a16afb32e361feffab05a55281faccb5d0f94dfc44c724e9a"
+        },
+        {
+          "label_zh": "金盞花花冠夜巡靈｜使用者原圖實拍",
+          "label_en": "Cempasúchil-crown Duskull | original owner catch screenshot",
+          "received_on": "2026-11-02",
+          "sha256": "892097c696a6efad7c55193cd28b981981788a0597c5f3ab952a1ff7e9bc21c0"
+        }
+      ],
+      "reference_ids": [
+        "dia-de-muertos-2026-mexico-city"
+      ],
+      "reference_review": "official-eligibility-owner-original-catches-2026-11-02",
+      "date_note_zh": "活動日期依官方公告。開始時刻10:00／14:00歧異仍保留；11/2收到實拍，照片未顯示捕獲日期，不據此推定首次取得時刻。",
+      "date_note_en": "Event dates follow the official announcement. The 10:00/14:00 start-time conflict is retained. Catch screenshots received November 2 do not show catch dates and do not establish the first obtainable instant.",
+      "artwork_note_zh": "沿用2023年「城市狩獵 墨西哥城」探險帽伊布的同款獨立天使紀念碑地點背景（BG-0008），不是新增背景圖樣。此判斷依既有背景素材與使用者實拍比對；2026亡靈節活動、寶可夢及取得條件仍獨立記錄。 展示沿用既有墨西哥城伊布背景素材；使用者實拍不公開展示。遠距取得背景資格仍待確認。",
+      "artwork_note_en": "Reuses the Angel of Independence Location Background from 2023 City Safari: Mexico City explorer-hat Eevee (BG-0008), rather than introducing new artwork. This identification is based on comparison of the existing artwork and owner catch screenshots; the 2026 Día de Muertos event, Pokémon and acquisition conditions remain separate. Displays the existing Mexico City Eevee artwork; owner catch screenshots are not publicly displayed. Remote background eligibility remains unconfirmed.",
+      "pokemon": [
+        {
+          "dex": 94,
+          "name_zh": "耿鬼（超極巨化）",
+          "name_en": "Gigantamax Gengar",
+          "variant_id": "gengar-gigantamax",
+          "acquisition": "encounter",
+          "method_zh": "活動區域六星極巨對戰捕獲，有機會附地點背景；使用者實拍已確認存在。遠距取得背景資格待確認。",
+          "method_en": "Six-star Max Battles in the event area offer a Location Background chance, confirmed by owner catch screenshots. Remote background eligibility remains unconfirmed.",
+          "method_sources": [
+            "https://pokemongo.com/es-MX/news/dia-de-muertos-2026"
+          ]
+        },
+        {
+          "dex": 355,
+          "name_zh": "夜巡靈（金盞花花冠）",
+          "name_en": "Duskull (Cempasúchil Crown)",
+          "variant_id": "duskull-cempasuchil-crown",
+          "acquisition": "encounter",
+          "method_zh": "改革大道活動當地限時調查及GO集章獎勵，官方明列附地點背景；使用者實拍已確認存在。",
+          "method_en": "Paseo de la Reforma local Timed Research and GO Stamp Rally explicitly award the Location Background; confirmed by owner catch screenshots.",
+          "method_sources": [
+            "https://pokemongo.com/es-MX/news/dia-de-muertos-2026"
+          ]
+        }
+      ],
+      "evolved_pokemon": [
+        {
+          "dex": 356,
+          "name_zh": "彷徨夜靈（金盞花花冠）",
+          "name_en": "Dusclops (Cempasúchil Crown)",
+          "variant_id": "dusclops-cempasuchil-crown",
+          "acquisition": "evolution",
+          "method_zh": "由帶背景的金盞花花冠夜巡靈進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving cempasúchil-crown Duskull with the background; not a direct encounter."
+        },
+        {
+          "dex": 477,
+          "name_zh": "黑夜魔靈（金盞花花冠）",
+          "name_en": "Dusknoir (Cempasúchil Crown)",
+          "variant_id": "dusknoir-cempasuchil-crown",
+          "acquisition": "evolution",
+          "method_zh": "由帶背景的金盞花花冠夜巡靈進化繼承；不是直接遭遇。",
+          "method_en": "Inherited by evolving cempasúchil-crown Duskull with the background; not a direct encounter."
+        }
+      ],
+      "method_zh": "當地限時調查與GO集章獎勵的花冠夜巡靈附地點背景；六星極巨對戰超極巨耿鬼有機會附地點背景。實拍確認圖樣及實際推出；遠距背景資格仍待確認。 官方補充：改革大道獨立天使紀念碑附近，其中一座 Pokémon GO Mexicráneos 裝置是亡靈節集章站。11/6–11/8 是曠野週末的展示日期，官方尚未公告該集章站延長開放。",
+      "method_en": "Local Timed Research and GO Stamp Rally award cempasúchil-crown Duskull with the Location Background; six-star Gigantamax Gengar Max Battles offer a background chance. Artwork and availability are confirmed by catch screenshots; remote background eligibility remains unconfirmed. Official update: One Pokémon GO Mexicráneos installation near the Angel of Independence on Paseo de la Reforma is a Día de Muertos Stamp Rally stop. November 6–8 are the Wild Area display dates; extended in-game stamp availability has not been announced.",
+      "artwork_reuse": {
+        "background_id": "BG-0008",
+        "basis": "visual-comparison",
+        "checked_on": "2026-11-02",
+        "text_zh": "沿用2023年「城市狩獵 墨西哥城」探險帽伊布的同款獨立天使紀念碑地點背景（BG-0008），不是新增背景圖樣。此判斷依既有背景素材與使用者實拍比對；2026亡靈節活動、寶可夢及取得條件仍獨立記錄。",
+        "text_en": "Reuses the Angel of Independence Location Background from 2023 City Safari: Mexico City explorer-hat Eevee (BG-0008), rather than introducing new artwork. This identification is based on comparison of the existing artwork and owner catch screenshots; the 2026 Día de Muertos event, Pokémon and acquisition conditions remain separate.",
+        "source_url": "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2023-mexico-city"
+      },
+      "artwork_preview_url": "https://pokexperience.com/pokemon-variants/backgrounds/cs23_mexico_city.webp?v=20260816",
+      "event_id": "dia-de-muertos-mexico-city-2026",
+      "former_background_id": "BG-0280",
+      "artwork_reuses_background_id": "BG-0008"
+    },
+    {
       "event_id": "festival-walk-hong-kong-2026",
       "name_zh": "香港又一城限時調查",
       "name_en": "Hong Kong Festival Walk Timed Research",
@@ -33209,7 +33257,7 @@
   },
   "counts": {
     "catalog-crosschecked": 55,
-    "official-event-confirmed": 224,
+    "official-event-confirmed": 223,
     "catalogued-needs-event-check": 3,
     "upcoming": 4
   },
@@ -33273,7 +33321,8 @@
   "redirects": {
     "BG-0270": "BG-0261",
     "BG-0281": "BG-0212",
-    "BG-0282": "BG-0213"
+    "BG-0282": "BG-0213",
+    "BG-0280": "BG-0008"
   },
   "owner_retained_pending_ids": [
     "BG-0072",

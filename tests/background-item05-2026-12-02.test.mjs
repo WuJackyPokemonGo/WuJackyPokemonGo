@@ -8,7 +8,7 @@ const data = JSON.parse(read('../data/backgrounds.json'));
 const spec = JSON.parse(read('../supabase/pending/background-product-links-2026-12-02.json'));
 const sql = read('../supabase/pending/background-product-links-2026-12-02.sql');
 const catalog = JSON.parse(read('../data/catalog-snapshot.json'));
-const by = id => data.records.find(r => r.background_id === id);
+const by = id => data.records.find(r => r.background_id === id) ?? data.additional_announced_events.find(e => e.former_background_id === id);
 const TRAILS = data.additional_announced_events.find(e => e.event_id === 'dynamax-trails-2026');
 
 test('GO Fest 2026 city windows are verified and costume rewards keep the player-reported limit', () => {
