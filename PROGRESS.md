@@ -1,6 +1,7 @@
 ## 自助下單正式上線進度（2026-12-02，正式專案）
 - 第 1～7 步已完成：Turnstile 正式網域 widget、3 個 Edge Function Secrets、Auth 設定（密碼最短 8 碼、關閉 Confirm email、Redirect URL）、正式專案套用 `self-checkout.sql` 與 `self-checkout-cron.sql`（先試跑後回滾，再正式套用）、部署 `members` 與 `self-checkout`（verify_jwt=false）、PR #54 合併（ec71d10）、後台自助下單設定已儲存（4 種付款方式、8591 6%／最低 NT$6）。
-- 第 8 步進行中：Jacky 已在正式站註冊會員；接著打開 `enabled`、自測下單→付款回報→後台核對→取消。
+- 第 8 步正式站自測通過（Jacky 實測）：註冊會員 → 開啟 `enabled` → 下單 WJ-1202-PD4A（NT$200）→ 付款回報上傳截圖 → 後台點開截圖 → 取消訂單；測完已把 `enabled` 關回 false（資料庫已核對）。
+- 預計週五（2026-12-04）正式開放；開放前要做的優化另列。
 - iPhone 預覽站只驗過付款回報；註冊、下單、取消改由第 8 步正式站實測涵蓋。
 - 未做：新版 `store-maintenance` 未部署，自助下單 Discord 通知還沒有；`backup-files` 不部署（R2 已取消）。
 - 暫不開 Supabase Auth CAPTCHA：後台登入沒有送驗證碼，開了會無法登入後台；之後另開 PR 修好再開。
