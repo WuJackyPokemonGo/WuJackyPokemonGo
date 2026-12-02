@@ -501,3 +501,9 @@ npm ci、420/420測試、npm run build及git diff --check通過。建置同步�
 npm ci、420/420測試、npm run build、git diff --check通過；建置只同步BG-0031／0032／0033／0046／0071五份分享頁。資料預期blob `77098c381161156c55173839b34263b74f3a82da`；發布提交及正式站逐位元組驗收另補收據。
 
 第05項仍未整體結案。下一批明確接續BG-0025／0026（2025 GO Tour兩城）、BG-0035～0037（2025 GO Fest三城）及尚未逐欄複核的2025城市／2026批次。巴黎各章圖樣、台北三頁調查截止、華盛頓裝扮等已定位差異仍保留原有證據界線；不能把「日期／物種表相符」說成所有遊戲實證及保證條件都已核驗。未發送整體結案通知。
+
+### 2026-12-02 首次發布與部署重試
+
+資料／五份分享頁／本審核紀錄以 [`4754d327fee8073e76bbf4e68208df77906ffbb2`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/4754d327fee8073e76bbf4e68208df77906ffbb2) 同一提交發布，main更新採expected_sha及非強制模式。遠端Store checks成功，Pages的check亦成功；[部署工作](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/46779523570)首次上傳成功後，deploy-pages立即查詢卻回報0個artifact而失敗。只重跑失敗工作後，則查到2個同名github-pages artifact而失敗，並非資料測試失敗。
+
+此補記提交會啟動全新工作流程，以獨立run避開前次同名artifact衝突；不改部署設定、不刪除既有產物。正式站尚待該新流程驗收，不先宣稱本批已上線。
