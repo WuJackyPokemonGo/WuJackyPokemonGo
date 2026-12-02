@@ -57,7 +57,7 @@ function renderCart(){
   }
   box.append(row);
  }
- if(!cart.length)box.append(n('p',tr('清單目前是空的，請先回賣場加入商品。','Your cart is empty. Add items in the store first.')));
+ if(!cart.length)box.append(n('p',tr('購物車目前是空的，請先回賣場加入商品。','Your cart is empty. Add items in the store first.')));
  $('total').textContent=tr('商品合計 ','Total ')+money(total);
  const warn=$('cartWarning')||Object.assign(n('p',null,'flag'),{id:'cartWarning'});if(!warn.isConnected)$('submit').before(warn);
  renderP8591Preview();
