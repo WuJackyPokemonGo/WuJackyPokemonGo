@@ -1,3 +1,11 @@
+## 正式站圖片瘦身（2026-12-02 晚，進行到刪舊檔前）
+- Jacky 用自己 Windows 電腦（Python 3.15.2、pillow 13.0.0）跑 `scripts/image-slim.py`，本人輸入管理員帳密，密碼未經聊天。
+- plan：531 檔 319.0 MB；做輕量版 143、只換原圖 35、可刪 462 檔 314.7 MB。
+- backup：`image-backup-20261202T124757Z.zip`，462 檔 314.7 MB（zip 315.0 MB），sha256 6a7538f264cee77950dc44fd1104f4440b93cbc7718a0d0cad7e85de5fb9bff7；已上傳 Jacky 的 Google Drive（Jacky 回報「備份好了」）。
+- apply：更新 178 筆、跳過 0；輕量版 143 張、平均 38.6 KB、最大 97.3 KB。之後誤重跑 apply 兩次，皆 0 筆變更（無害），但 `restore-rows.sql` 被覆蓋成空檔；還原改用 zip 內的 `rows-before.json`。
+- 驗證（Claude 從資料庫獨立核對，取代 verify）：184 筆商品圖片 0 筆缺檔；公開 WebP 抽 22 張皆 200。
+- 刪舊檔還沒做：臨時刪除權限 `tmp_image_slim_admin_delete_20261202` 已加上又移除（storage DELETE 政策數查證為 0）。舊 462 檔仍在、沒有商品使用，不影響網站。
+- 下次接續：重開 PowerShell 設定環境變數 → Claude 加臨時刪除權限 → `py image-slim.py delete --backup-in-drive --login`（遠端操作時剪貼簿未同步，指令要手打）→ Claude 移除權限並查證 → GitHub Variable `USAGE_AVG_IMAGE_KB=40` → 刪電腦上的 `image-slim-out`（Drive 已有備份）。
 ## 自助下單正式上線進度（2026-12-02，正式專案）
 - 第 1～7 步已完成：Turnstile 正式網域 widget、3 個 Edge Function Secrets、Auth 設定（密碼最短 8 碼、關閉 Confirm email、Redirect URL）、正式專案套用 `self-checkout.sql` 與 `self-checkout-cron.sql`（先試跑後回滾，再正式套用）、部署 `members` 與 `self-checkout`（verify_jwt=false）、PR #54 合併（ec71d10）、後台自助下單設定已儲存（4 種付款方式、8591 6%／最低 NT$6）。
 - 第 8 步正式站自測通過（Jacky 實測）：註冊會員 → 開啟 `enabled` → 下單 WJ-1202-PD4A（NT$200）→ 付款回報上傳截圖 → 後台點開截圖 → 取消訂單；測完已把 `enabled` 關回 false（資料庫已核對）。
