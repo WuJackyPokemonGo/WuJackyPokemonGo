@@ -19,6 +19,11 @@ if(video){
  const apply=()=>{if(reduce.matches){video.removeAttribute('autoplay');video.pause()}else{video.muted=true;video.play?.().catch(()=>{})}};
  apply();reduce.addEventListener?.('change',apply);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else if(!reduce.matches)video.play?.().catch(()=>{})});
+ // Some in-app browsers (Messenger, LINE) ignore loop or pause the video on their own: restart it.
+ const resume=()=>{if(!document.hidden&&!reduce.matches&&video.paused)video.play?.().catch(()=>{})};
+ video.addEventListener('ended',()=>{if(!reduce.matches){video.currentTime=0;resume()}});
+ video.addEventListener('pause',()=>{if(!document.hidden)setTimeout(resume,400)});
+ document.addEventListener('touchstart',resume,{once:true,passive:true});
 }
 
 function syncCrossLinks(){
@@ -30,20 +35,24 @@ syncCrossLinks();
 const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();initContactLinks();syncCrossLinks();renderCounters();window.dispatchEvent(new Event('wj-language-change'))}}
 
 const counts={products:null,live:null,backgrounds:null};
+// Show the badge once, with products and backgrounds together, so it never jumps from one number to two.
+let countersReady=false;
+const showCounters=()=>{if(countersReady)return;countersReady=true;renderCounters()};
+setTimeout(showCounters,4000);
 function renderCounters(){
  const host=$('heroCounts');if(!host)return;
  const parts=[];
  // Rounded down to the nearest 50 (222 → 200+), so the headline stays true while stock moves.
  if(counts.products!=null){const n=counts.products>=50?Math.floor(counts.products/50)*50+'+':String(counts.products);parts.push(t('{n} 件商品').replace('{n}',n))}
  if(counts.backgrounds!=null)parts.push(t('{n} 筆背景紀錄').replace('{n}',counts.backgrounds));
- host.textContent='⭐ '+parts.join(' · ');
+ if(countersReady&&parts.length)host.textContent='⭐ '+parts.join(' · ');
  const live=$('heroLive');if(live&&counts.live!=null){live.hidden=!counts.live;live.querySelector('span').textContent=t('目前 {n} 個活動進行中').replace('{n}',counts.live)}
 }
 renderCounters();
 
 window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+getLocale()});
-loadCatalogWithFallback().then(r=>{products=r.products;counts.products=products.length;renderCounters();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))}).catch(()=>window.dispatchEvent(new Event('wj-products-error')));
-fetch(BACKGROUNDS_DATA_URL).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.records)){counts.backgrounds=d.records.length;renderCounters()}}).catch(()=>{});
+loadCatalogWithFallback().then(r=>{products=r.products;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))}).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
+fetch(BACKGROUNDS_DATA_URL).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.records)){counts.backgrounds=d.records.length;if(counts.products!=null)showCounters();renderCounters()}}).catch(showCounters);
 fetch(ACTIVITY_FEED_URL).then(r=>r.ok?r.json():null).then(feed=>{
  if(!Array.isArray(feed?.events))return;
  counts.live=feed.events.filter(e=>{try{return eventGroup(e)==='live'}catch{return false}}).length;renderCounters();
