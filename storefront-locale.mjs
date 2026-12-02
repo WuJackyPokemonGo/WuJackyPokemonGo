@@ -33,6 +33,9 @@ export function setLocale(value){
  return locale;
 }
 export const labels={
+'🌐 選擇您的語言':'🌐 Choose your language',
+'Language / 語言':'Language',
+'聯絡方式 / Contact':'Contact',
 '色違與限定背景收藏':'Shiny Pokémon & Limited Backgrounds',
 '逛商品 →':'Browse products →',
 '看地圖 →':'Open the map →',
