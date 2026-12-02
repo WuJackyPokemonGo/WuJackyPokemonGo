@@ -1,3 +1,10 @@
+## 預覽站 ERR_FAILED 修正與功能清單（2026-12-02，PR #54 草稿；正式未動）
+
+- 原因：Edge Function 的允許網址要「一字不差」，Jacky 填的值（推測有結尾斜線、空白或大小寫差異）對不上，預檢回 403 沒有跨網域標頭，瀏覽器顯示 net::ERR_FAILED，下單頁因此暫停、Turnstile 沒有載入。
+- 修正：新增 supabase/functions/_shared/origins.mjs（忽略空白、結尾斜線、大小寫；*. 代表一層子網域；萬用只限 https），self-checkout、members、backup-files 共用；Turnstile 主機名稱同一規則。已部署 self-checkout、members 到**測試專案**（version 3），https://wujacky-preview.pages.dev 預檢回 200。
+- 預覽站實測（Chromium 模擬 iPhone）：下單頁讀到設定、4 種付款方式、購物車合計；Turnstile 腳本載入。登入與下單要先過驗證，Claude 環境連不到 Cloudflare 驗證伺服器，未能完成真實下單；暫時測試會員已刪除。
+- 功能清單：docs/review/SELF-CHECKOUT-STATUS.md。測試：npm test 全過（新增 4 項網址規則）。
+
 ## iPhone 上架也存成輕量 WebP（2026-12-01，PR #54 草稿）
 
 - Jacky 同意加 @jsquash/webp 1.5.0（固定版本），只用在不能產生 WebP 的瀏覽器：順序為瀏覽器自己的 WebP → 網站內附 WebAssembly 編碼器（assets/vendor/webp/，與套件檔案逐位元相同，測試會檢查）→ PNG。

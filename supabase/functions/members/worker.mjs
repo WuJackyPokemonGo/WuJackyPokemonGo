@@ -1,16 +1,17 @@
 // Member password operations. Passwords live only in Supabase Auth: this function never logs,
 // stores or returns a password, except the one-time temporary password shown to the owner.
+import {originMatcher} from '../_shared/origins.mjs';
 const ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
 export function temporaryPassword(random=crypto,length=14){
  // 56 symbols; reject bytes >= 224 (4*56) so every symbol is equally likely.
  let out='';while(out.length<length){for(const b of random.getRandomValues(new Uint8Array(32))){if(b<224&&out.length<length)out+=ALPHABET[b%56]}}return out;
 }
 export function createMembersHandler({client,origins,random=crypto}){
- const allowed=new Set(origins);
+ const allowed=originMatcher(origins);
  const json=(body,status,origin)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'content-type,apikey,authorization','Access-Control-Allow-Methods':'POST,OPTIONS'}});
  return async request=>{
   const origin=request.headers.get('origin')||'';
-  if(!allowed.has(origin))return new Response('Forbidden',{status:403});
+  if(!allowed(origin))return new Response('Forbidden',{status:403});
   if(request.method==='OPTIONS')return json({},200,origin);
   if(request.method!=='POST')return json({error:'method_not_allowed'},405,origin);
   try{

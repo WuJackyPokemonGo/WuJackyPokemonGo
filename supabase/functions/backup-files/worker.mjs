@@ -2,13 +2,14 @@
 // The browser never holds R2 keys: it asks this function with its own login, the database confirms the
 // caller is a store admin (admin_job_control backup_get), and only that backup's manifest or a
 // content-addressed media file (media/<sha256>) can be read. Nothing is written.
+import {originMatcher} from '../_shared/origins.mjs';
 export function createBackupFilesHandler({userClient,store,origins}){
- const allowed=new Set(origins);
+ const allowed=originMatcher(origins);
  const headers=origin=>({'Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'content-type,apikey,authorization,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'});
  const json=(body,status,origin)=>new Response(JSON.stringify(body),{status,headers:{...headers(origin),'Content-Type':'application/json'}});
  return async request=>{
   const origin=request.headers.get('origin')||'';
-  if(!allowed.has(origin))return new Response('Forbidden',{status:403});
+  if(!allowed(origin))return new Response('Forbidden',{status:403});
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:headers(origin)});
   if(request.method!=='POST')return json({error:'method_not_allowed'},405,origin);
   if(!store)return json({error:'not_configured'},503,origin);

@@ -1,4 +1,5 @@
 // No secrets or buyer details are logged. Production entry injects server-only values.
+import {originMatcher,hostnameMatcher} from '../_shared/origins.mjs';
 const JSON_LIMIT=16384,MULTIPART_LIMIT=16*1024*1024,PROOF_LIMIT=5*1024*1024,PROOF_BUCKET='payment-proofs';
 const ERRORS={PT503:['closed',503],PT404:['not_found',404],PT409:['price_changed',409],PT429:['rate_limited',429],'23505':['conflict',409],
  PT401:['login_required',401],PT403:['member_missing',403],PT428:['password_change_required',403],PT412:['terms_changed',409],PT422:['method_unavailable',400],
@@ -20,11 +21,11 @@ async function readLimited(request,limit){
  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}return bytes;
 }
 export function createCheckoutHandler({client,origins,turnstileSecret,turnstileHostname,anonKey='',fetcher=fetch,newId=()=>crypto.randomUUID()}) {
- const allowed=new Set(origins),json=(body,status,origin)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'content-type,apikey,authorization','Access-Control-Allow-Methods':'POST,OPTIONS'}});
+ const allowed=originMatcher(origins),hostnameOk=hostnameMatcher(turnstileHostname??''),json=(body,status,origin)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'content-type,apikey,authorization','Access-Control-Allow-Methods':'POST,OPTIONS'}});
  const fail=(result,origin)=>{const code=result.error.code;const [error,status]=ERRORS[code]||['check_order',400];return json({error,...(code==='PT409'||code==='PT412'?{refresh:true}:{})},status,origin)};
  return async request=>{
   const origin=request.headers.get('origin')||'';
-  if(!allowed.has(origin))return new Response('Forbidden',{status:403});
+  if(!allowed(origin))return new Response('Forbidden',{status:403});
   if(request.method==='OPTIONS')return json({},200,origin);
   if(request.method!=='POST')return json({error:'method_not_allowed'},405,origin);
   try {
@@ -56,7 +57,7 @@ export function createCheckoutHandler({client,origins,turnstileSecret,turnstileH
     const verification=await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:turnstileSecret,response:body.captcha,idempotency_key:body.payload?.request_id||''}),signal:AbortSignal.timeout(10000)});
     if(!verification.ok)return json({error:'unavailable'},503,origin);
     const verdict=await verification.json();
-    if(!verdict.success||verdict.hostname!==turnstileHostname||verdict.action!=='checkout')return json({error:'captcha_failed'},400,origin);
+    if(!verdict.success||!hostnameOk(verdict.hostname)||verdict.action!=='checkout')return json({error:'captcha_failed'},400,origin);
    }
    // The fingerprint is attached here, never taken from the buyer, for the unpaid-orders limit.
    const base=body.payload&&typeof body.payload==='object'&&!Array.isArray(body.payload)?{...body.payload}:{};

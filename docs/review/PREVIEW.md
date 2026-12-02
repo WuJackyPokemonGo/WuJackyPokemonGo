@@ -43,6 +43,11 @@ insert into public.admin_profiles(user_id) select id from auth.users where email
 
 沒填 `CHECKOUT_ALLOWED_ORIGINS` 前，所有下單／會員函式呼叫都會回 403（已實測）。
 
+**12/02 修正（ERR_FAILED）**：原本函式要求網址「一字不差」，多一個結尾斜線、空白或大寫就會被擋（瀏覽器顯示 `net::ERR_FAILED`，下單頁顯示暫停）。現在會自動忽略空白、結尾斜線與大小寫，也支援 `*.` 開頭代表「任何一層子網域」。
+- 建議 `CHECKOUT_ALLOWED_ORIGINS` 填：`https://wujacky-preview.pages.dev,https://*.wujacky-preview.pages.dev`（後者讓每次提交的預覽網址，例如 `https://74a1215a.wujacky-preview.pages.dev`，也能用）。
+- 建議 `CHECKOUT_TURNSTILE_HOSTNAME` 填：`wujacky-preview.pages.dev,*.wujacky-preview.pages.dev`。
+- 目前填的值已能讓固定網址 `https://wujacky-preview.pages.dev` 使用；每次提交的網址要加上面的 `*.` 那一項才行。
+
 ### 1-5 Discord（要測再做）
 SQL Editor 執行（網址只貼在 SQL Editor，不要貼到聊天）：
 ```sql
