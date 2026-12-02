@@ -30,8 +30,9 @@ export function createMembersHandler({client,origins,random=crypto}){
     if(set.error)return json({error:'password_update_failed'},502,origin);
     return json({temporary_password:temporary},200,origin);
    }
+   // Minimum 8 characters (Jacky, 12/02), same as the account page.
    if(body.action==='change_password'){
-    const password=String(body.password||'');if(password.length<10||password.length>72)return json({error:'weak_password'},400,origin);
+    const password=String(body.password||'');if(password.length<8||password.length>72)return json({error:'weak_password'},400,origin);
     const set=await client.auth.admin.updateUserById(caller,{password});
     if(set.error)return json({error:'password_update_failed'},502,origin);
     const mark=await client.rpc('member_password_mark',{p_action:'changed',p_actor:caller,p_user:caller});

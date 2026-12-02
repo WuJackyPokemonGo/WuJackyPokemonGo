@@ -191,13 +191,17 @@ const step = async (name, fn) => {
   const noAmPm = text => assert.doesNotMatch(text, /上午|下午|\bAM\b|\bPM\b/, '24-hour clock only');
 
   let code, orderId;
-  await step('1 條款未勾：下單鍵不能按、畫面上沒有任何收款資訊', async () => {
+  await step('1 條款未勾：按下單會在條款旁顯示紅字、捲過去，不會送出，畫面上沒有任何收款資訊', async () => {
     const page = await newPage([{id: P.normal, qty: 2}]);
     await page.waitForSelector('#items >> text=測試商品 A');
     assert.equal(await page.evaluate(() => document.querySelector('#otherDetails').open), false, 'overseas list collapsed by default');
     await fill(page, {terms: false});
     await page.waitForTimeout(400);
-    assert.equal(await page.evaluate(() => document.querySelector('#submit').disabled), true);
+    await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000}); await page.click('#submit'); await page.waitForTimeout(500);
+    assert.match(await page.innerText('#orderForm'), /請先閱讀並勾選同意條款/, 'red text next to the terms');
+    assert.equal(await page.evaluate(() => document.querySelector('[name=accepted_terms]').classList.contains('field-invalid')), true);
+    assert.equal(await page.evaluate(() => document.activeElement?.name), 'accepted_terms', 'focus moved to the first problem');
+    assert.equal(await page.isVisible('#emailConfirm'), false, 'not sent');
     assert.doesNotMatch(await page.content(), /0000012345|0000067890|fake\.collector/, 'no payment details in the page');
     await shot(page, '01-terms-unchecked'); await page.context().close();
   });
@@ -328,7 +332,7 @@ const step = async (name, fn) => {
     await fill(page, {method: 'p8591', member8591: 'No.12a'});
     assert.equal(await page.isVisible('#p8591Field'), true); assert.match(await page.innerText('#p8591Field'), /8591 會員編號（必填）\s*No\./);
     await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000}); await page.click('#submit'); await page.waitForTimeout(300);
-    assert.match(await page.innerText('#message'), /8591 會員編號只能填數字/); assert.equal(await page.isVisible('#emailConfirm'), false, 'not sent');
+    assert.match(await page.innerText('#p8591Field'), /8591 會員編號只能填數字/, 'red text under the field'); assert.equal(await page.isVisible('#emailConfirm'), false, 'not sent');
     assert.match(await page.innerText('#p8591Amounts'), /商品小計：NT\$ 120\s+8591 手續費（6%，最低 NT\$ 6，由買家負擔）：NT\$ 7\s+8591 應付金額：NT\$ 127/, 'amounts shown before ordering');
     // 5 digits: allowed only after the buyer confirms; "go back" keeps the form.
     await page.fill('input[name=p8591_member]', '12345'); await page.evaluate(() => { document.getElementById('message').textContent = ''; }); await page.click('#submit');

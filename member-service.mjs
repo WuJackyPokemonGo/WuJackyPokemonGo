@@ -2,12 +2,13 @@
 // customer_accounts row (row security limits it to the signed-in member). Passwords are sent to
 // Supabase Auth only; they are never stored or logged here.
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
+import {MIN_PASSWORD} from './form-errors.mjs';
 export const MEMBERS_ENDPOINT=SUPABASE_URL+'/functions/v1/members';
 const SESSION_KEY='wj_member_session_v1';
 export const MEMBER_ERRORS={
  invalid_credentials:['Email 或密碼不正確。','The email or password is incorrect.'],
  user_exists:['這個 Email 已經註冊過，請直接登入。','This email is already registered. Please sign in.'],
- weak_password:['密碼至少 10 個字元。','Passwords need at least 10 characters.'],
+ weak_password:[`密碼至少 ${MIN_PASSWORD} 個字元。`,`Passwords need at least ${MIN_PASSWORD} characters.`],
  password_mismatch:['兩次輸入的密碼不一樣。','The two passwords do not match.'],
  required:['請填寫 Email、密碼、LINE ID 與 LINE 名稱。','Please enter your email, password, LINE ID and LINE name.'],
  email:['Email 格式不正確。','The email address is not valid.'],
@@ -22,7 +23,7 @@ export function validateSignup(v){
  const t=k=>String(v[k]??'').trim();
  if(!t('email')||!String(v.password||'')||!t('line_id')||!t('line_name'))throw new MemberError('required');
  if(!EMAIL.test(t('email')))throw new MemberError('email');
- if(String(v.password).length<10)throw new MemberError('weak_password');
+ if(String(v.password).length<MIN_PASSWORD)throw new MemberError('weak_password');
  if(v.password!==v.password_confirm)throw new MemberError('password_mismatch');
  if(t('line_id').length>100||t('line_name').length>100||t('fb_name').length>100)throw new MemberError('required');
  return {email:t('email').toLowerCase(),password:String(v.password),line_id:t('line_id'),line_name:t('line_name'),fb_name:t('fb_name')};
@@ -49,7 +50,7 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
   async signOut(){const tk=session?.access_token;save(null);if(tk)try{await auth('logout',null,'POST',tk)}catch{}},
   async profile(){const rows=await rest('customer_accounts?select=user_id,line_id,line_name,email,fb_name,must_change_password');return rows[0]||null},
   async updateProfile(p){const id=session?.user?.id;const rows=await rest('customer_accounts?user_id=eq.'+encodeURIComponent(id),'PATCH',{line_id:String(p.line_id).trim(),line_name:String(p.line_name).trim(),fb_name:String(p.fb_name||'').trim()||null});return rows[0]},
-  async changePassword(password,confirm){if(String(password).length<10)throw new MemberError('weak_password');if(password!==confirm)throw new MemberError('password_mismatch');
+  async changePassword(password,confirm){if(String(password).length<MIN_PASSWORD)throw new MemberError('weak_password');if(password!==confirm)throw new MemberError('password_mismatch');
    const tk=await token();let r;try{r=await fetcher(MEMBERS_ENDPOINT,{method:'POST',headers:headers(tk),body:JSON.stringify({action:'change_password',password})})}catch{throw new MemberError('unknown')}
    if(!r.ok){const e=(await r.json().catch(()=>({}))).error;throw new MemberError(e==='weak_password'?'weak_password':e==='session_expired'?'session_expired':'unknown')}return true}
  };

@@ -1,8 +1,9 @@
-import {createCheckoutService,checkoutPayload,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {createMemberService} from './member-service.mjs';
+import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
 let members=null,profile=null,proofs=[];
@@ -66,7 +67,8 @@ const cartReady=()=>cart.length>0&&cart.every(i=>itemState(products.find(p=>p.id
 function sync(){
  document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
  const taiwan=(config?.payment_methods||[]).includes(method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
- $('submit').disabled=busy||!canOrder||(!preview&&!captchaToken)||!cartReady()||!taiwan||!accepted||!!current;
+ // 沒勾條款也可以按送出：按下去會在條款旁顯示紅字並捲過去，而不是讓按鈕沒反應
+ $('submit').disabled=busy||!canOrder||(!preview&&!captchaToken)||!cartReady()||!taiwan||!!current;
  $('buyerFields').disabled=busy||!!service?.pending;
  $('submit').textContent=service?.pending?tr('重試原訂單（資料已保留）','Retry the same order'):tr('確認下單，查看付款資訊','Place order & view payment details');
  if(current){const open=['pending_review','awaiting_payment'].includes(current.status);$('report').disabled=busy||current.payment_reported||current.expired||!open;$('cancelOrder').disabled=busy||current.received>0||current.payment_reported||!open}
@@ -116,7 +118,8 @@ function renderOrder(o){
 }
 // Screenshots: decoded and re-encoded as JPEG with the long edge at most 2000px, so uploads stay
 // small; anything the browser cannot decode (HEIC, PDF, renamed files) is refused before sending.
-const MAX_PROOFS=3,MAX_EDGE=2000,MAX_BYTES=5*1024*1024;
+// 付款截圖最長邊 1280px（12/02 Jacky 決定；轉帳文字仍看得清楚，檔案約小一半）
+const MAX_PROOFS=3,MAX_EDGE=1280,MAX_BYTES=5*1024*1024;
 async function shrink(file){
  let bitmap;try{bitmap=await createImageBitmap(file)}catch{throw Object.assign(Error('decode'),{code:/heic|heif/i.test(file.type+file.name)?'proof_heic':'proof_invalid'})}
  const scale=Math.min(1,MAX_EDGE/Math.max(bitmap.width,bitmap.height)),c=document.createElement('canvas');c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);
@@ -138,7 +141,10 @@ $('language').value=locale;$('language').onchange=()=>{locale=$('language').valu
 applyContactLink($('lineLink'));applyContactLink($('otherLine'));
 $('orderForm').accepted_terms.onchange=sync;
 $('copyCode').onclick=()=>copyText(code,$('copyCode'));
-$('orderForm').onsubmit=e=>{e.preventDefault();if(busy)return;let payload;try{payload=service.pending?.payload??checkoutPayload({...Object.fromEntries(new FormData($('orderForm'))),payment_method:method,accepted_terms:$('orderForm').accepted_terms.checked},cart,products,config,crypto.randomUUID())}catch(err){tellError(err);return}
+watchFieldErrors($('orderForm'));
+$('orderForm').onsubmit=e=>{e.preventDefault();if(busy)return;
+ if(!service.pending){const f=$('orderForm');const errors=checkFields('order',{...Object.fromEntries(new FormData(f)),accepted_terms:f.accepted_terms.checked},{method,captcha:preview||!!captchaToken,p8591Pattern:P8591_MEMBER_PATTERN});if(showFieldErrors(f,errors,tr)){tell('','');return}}
+ let payload;try{payload=service.pending?.payload??checkoutPayload({...Object.fromEntries(new FormData($('orderForm'))),payment_method:method,accepted_terms:$('orderForm').accepted_terms.checked},cart,products,config,crypto.randomUUID())}catch(err){tellError(err);return}
  if(service.pending){submitOrder(payload);return}
  // An 8591 number outside the usual 6-7 digits needs the buyer's explicit confirmation first.
  const warning=payload.payment_method==='p8591'&&p8591DigitsWarning(payload.p8591_member);

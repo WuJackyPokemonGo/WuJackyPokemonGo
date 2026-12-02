@@ -26,3 +26,8 @@ dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,calc(100vw -
 .p8591-placed{margin:0 0 12px;padding:14px;border-radius:10px;background:#fff8dc;font-weight:650;overflow-wrap:anywhere}
 .prefix-input{margin-top:6px}.prefix-input input{margin-top:0;width:auto}
 .p8591-amounts{margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff8dc}.p8591-amounts p{margin:2px 0}.p8591-amounts p:last-child{font-weight:700;font-size:17px}
+/* 欄位錯誤（註冊、登入、改密碼、下單）：紅框＋欄位下方紅字；手機上自動換行、完整顯示 */
+.field-invalid{border-color:#d92d20!important;box-shadow:0 0 0 2px rgba(217,45,32,.18)}
+input[type=checkbox].field-invalid{outline:2px solid #d92d20;outline-offset:2px}
+#captcha.field-invalid{outline:2px solid #d92d20;outline-offset:3px;border-radius:6px}
+.field-error-text{display:block;color:#b42318;font-size:14px;font-weight:600;line-height:1.5;margin-top:4px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}

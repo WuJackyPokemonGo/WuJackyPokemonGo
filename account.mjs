@@ -2,6 +2,7 @@ import {createMemberService,MEMBER_ERRORS} from './member-service.mjs';
 import {createCheckoutService,CHECKOUT_ERRORS,TAIWAN_METHODS,p8591Status,p8591AmountLines} from './checkout-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
+import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
 const $=id=>document.getElementById(id);
 let locale=getLocale()==='zh'?'zh':'en',lastMessage=null,captchaToken='',widget=null,busy=false,profile=null,orders=[];
 const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
@@ -34,9 +35,12 @@ function after(){if(next==='checkout'&&!profile?.must_change_password)location.h
 function tab(signUp){$('signInForm').hidden=signUp;$('signUpForm').hidden=!signUp;$('tabSignIn').setAttribute('aria-selected',String(!signUp));$('tabSignUp').setAttribute('aria-selected',String(signUp));$('tabSignIn').className=signUp?'secondary':'';$('tabSignUp').className=signUp?'':'secondary'}
 $('tabSignIn').onclick=()=>tab(false);$('tabSignUp').onclick=()=>tab(true);
 const resetCaptcha=()=>{if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}};
-$('signInForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('signInForm');try{await members.signIn(f.email.value,f.password.value,captchaToken)}finally{resetCaptcha()}f.password.value='';tell('已登入。','Signed in.');await refresh();after()})};
-$('signUpForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('signUpForm');try{await members.signUp(Object.fromEntries(new FormData(f)),captchaToken)}finally{resetCaptcha()}f.password.value='';f.password_confirm.value='';tell('註冊完成，已登入。','Signed up and signed in.');await refresh();after()})};
-$('changeForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('changeForm');await members.changePassword(f.password.value,f.password_confirm.value);f.password.value='';f.password_confirm.value='';tell('新密碼已設定。','Your new password is set.');await refresh();after()})};
+// 欄位不符合規則：在欄位下方顯示紅字、框變紅，捲到第一個錯誤欄位，不送出
+const invalid=(form,kind)=>{const errors=checkFields(kind,Object.fromEntries(new FormData(form)),{captcha:kind==='change'||!!captchaToken});if(errors.length)tell('');return showFieldErrors(form,errors,tr)};
+for(const id of ['signInForm','signUpForm','changeForm'])watchFieldErrors($(id));
+$('signInForm').onsubmit=e=>{e.preventDefault();if(invalid($('signInForm'),'signin'))return;run(async()=>{const f=$('signInForm');try{await members.signIn(f.email.value,f.password.value,captchaToken)}finally{resetCaptcha()}f.password.value='';tell('已登入。','Signed in.');await refresh();after()})};
+$('signUpForm').onsubmit=e=>{e.preventDefault();if(invalid($('signUpForm'),'signup'))return;run(async()=>{const f=$('signUpForm');try{await members.signUp(Object.fromEntries(new FormData(f)),captchaToken)}finally{resetCaptcha()}f.password.value='';f.password_confirm.value='';tell('註冊完成，已登入。','Signed up and signed in.');await refresh();after()})};
+$('changeForm').onsubmit=e=>{e.preventDefault();if(invalid($('changeForm'),'change'))return;run(async()=>{const f=$('changeForm');await members.changePassword(f.password.value,f.password_confirm.value);f.password.value='';f.password_confirm.value='';tell('新密碼已設定。','Your new password is set.');await refresh();after()})};
 $('signOut').onclick=()=>run(async()=>{await members.signOut();profile=null;orders=[];tell('已登出。','Signed out.');render()});
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate()};
 applyContactLink($('lineLink'));
