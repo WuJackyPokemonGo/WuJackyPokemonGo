@@ -23,7 +23,11 @@ if(video){
  const resume=()=>{if(!document.hidden&&!reduce.matches&&video.paused)video.play?.().catch(()=>{})};
  video.addEventListener('ended',()=>{if(!reduce.matches){video.currentTime=0;resume()}});
  video.addEventListener('pause',()=>{if(!document.hidden)setTimeout(resume,400)});
- document.addEventListener('touchstart',resume,{once:true,passive:true});
+ // Coming back from another app or tab: iOS often skips visibilitychange, so also listen for
+ // pageshow (back/forward cache) and focus, resume on any touch, and check every 2 s as a last resort.
+ for(const ev of ['pageshow','focus'])window.addEventListener(ev,()=>setTimeout(resume,200));
+ document.addEventListener('touchstart',resume,{passive:true});
+ setInterval(resume,2000);
 }
 
 function syncCrossLinks(){
