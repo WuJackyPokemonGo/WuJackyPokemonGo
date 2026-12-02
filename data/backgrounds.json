@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "complete": false,
   "sources": [
     "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -6353,7 +6353,7 @@
     {
       "name_en": "City Safari Sydney",
       "type": "location",
-      "dates_source": "December 14th 2025",
+      "dates_source": "December 13th - 14th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs25_sydney.webp?v=20260816",
       "pokemon": [
         {
@@ -6373,7 +6373,8 @@
       "official_sources": [],
       "notes": [
         "2026-11-12：官方同屆（同週末）邁阿密行前須知寫明「集章取代往屆城市狩獵的限時調查，獎勵相同」（https://pokemongo.com/en/news/city-safari-miami-know-before-you-go）；LeekDuck 活動前寫限時調查伊布附雪梨背景，但自註依往屆推測。Serebii、Dittobase 列探險帽伊布附背景，哪個管道必帶背景、開場特殊調查伊布是否附背景仍無官方或玩家實證。",
-        "2026-11-12: The same-weekend official Miami notice states the stamp rally replaced the Timed Research of earlier City Safaris with the same rewards; LeekDuck's pre-event note that Timed Research Eevee carry the Sydney background is marked as based on earlier events. Serebii and Dittobase list explorer-hat Eevee with the background; which route guarantees it, and whether the opening Special Research Eevee has it, remain unverified."
+        "2026-11-12: The same-weekend official Miami notice states the stamp rally replaced the Timed Research of earlier City Safaris with the same rewards; LeekDuck's pre-event note that Timed Research Eevee carry the Sydney background is marked as based on earlier events. Serebii and Dittobase list explorer-hat Eevee with the background; which route guarantees it, and whether the opening Special Research Eevee has it, remain unverified.",
+        "2026-12-02：dates_source 由 December 14th 2025 改為 December 13th - 14th 2025。報告引用的官方總頁已不再顯示 2025 場次，不把該網址或邁阿密行前須知寫進 official_sources。加購日能否再拿一輪附背景伊布維持待確認。"
       ],
       "related_product_ids": [],
       "method_zh": "持票參與雪梨城市狩獵集章，每章可遇見一隻探險帽伊布，每日最多八次。社群活動紀錄將前八章列為附地點背景的遭遇。社群活動紀錄也將開場特殊調查伊布列為附背景。額外日的背景發放仍缺可辨認領取途徑的遊戲實證。八種進化款由附背景的探險帽伊布進化取得。",
@@ -6450,7 +6451,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-11-16",
+      "checked_on": "2026-12-02",
       "start_date": "2025-12-13",
       "end_date": "2025-12-14",
       "region_en": "Australia",
@@ -6458,7 +6459,12 @@
       "reference_ids": [
         "cs25_sydney"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "來源日期原文改為 December 13th - 14th 2025，與既有開始日、結束日一致。官方城市狩獵總頁曾列出 2025/12/13 與 14，但現行頁面已換成 2026 場次，2025 版只見 Leek Duck 轉載，沒有可直接引用的現行官方網址，所以 official_sources 留空，此日期原文標待確認。加購日第二輪維持待確認。",
+      "date_note_en": "The source date text is now December 13th - 14th 2025, matching the existing start and end dates. The official City Safari hub listed December 13 and 14, 2025, but the live page has switched to 2026 events and the 2025 wording is only in a Leek Duck reprint, so official_sources stays empty and this source wording is pending confirmation. The Extra Day second round stays unconfirmed.",
+      "notes_en": [
+        "2026-12-02: dates_source changed from December 14th 2025 to December 13th - 14th 2025. The official hub cited in the cross-check no longer shows the 2025 events, so that URL and the Miami know-before-you-go page are not added to official_sources. Whether an Extra Day can award another round of background Eevee stays unconfirmed."
+      ]
     },
     {
       "name_en": "City Safari Miami",
@@ -6566,7 +6572,7 @@
     {
       "name_en": "City Safari Buenos Aires",
       "type": "location",
-      "dates_source": "December 14th 2025",
+      "dates_source": "December 13th - 14th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs25_buenos_aires.webp?v=20260816",
       "pokemon": [
         {
@@ -6586,7 +6592,8 @@
       "official_sources": [],
       "notes": [
         "2026-11-12：官方同屆（同週末）邁阿密行前須知寫明「集章取代往屆城市狩獵的限時調查，獎勵相同」（https://pokemongo.com/en/news/city-safari-miami-know-before-you-go）；LeekDuck 活動前寫限時調查伊布附布宜諾斯艾利斯背景，但自註依往屆推測。Serebii、Dittobase 列探險帽伊布附背景，哪個管道必帶背景、開場特殊調查伊布是否附背景仍無官方或玩家實證。",
-        "2026-11-12: The same-weekend official Miami notice states the stamp rally replaced the Timed Research of earlier City Safaris with the same rewards; LeekDuck's pre-event note that Timed Research Eevee carry the Buenos Aires background is marked as based on earlier events. Serebii and Dittobase list explorer-hat Eevee with the background; which route guarantees it, and whether the opening Special Research Eevee has it, remain unverified."
+        "2026-11-12: The same-weekend official Miami notice states the stamp rally replaced the Timed Research of earlier City Safaris with the same rewards; LeekDuck's pre-event note that Timed Research Eevee carry the Buenos Aires background is marked as based on earlier events. Serebii and Dittobase list explorer-hat Eevee with the background; which route guarantees it, and whether the opening Special Research Eevee has it, remain unverified.",
+        "2026-12-02：dates_source 由 December 14th 2025 改為 December 13th - 14th 2025。報告引用的官方總頁已不再顯示 2025 場次，不把該網址或邁阿密行前須知寫進 official_sources。加購日能否再拿一輪附背景伊布維持待確認。"
       ],
       "related_product_ids": [],
       "method_zh": "持票參與布宜諾斯艾利斯城市狩獵集章，每章可遇見一隻探險帽伊布，每日最多八次。社群活動紀錄將前八章列為附地點背景的遭遇。社群活動紀錄也將開場特殊調查伊布列為附背景。額外日的背景發放仍缺可辨認領取途徑的遊戲實證。八種進化款由附背景的探險帽伊布進化取得。",
@@ -6662,7 +6669,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-11-16",
+      "checked_on": "2026-12-02",
       "start_date": "2025-12-13",
       "end_date": "2025-12-14",
       "region_en": "Argentina",
@@ -6670,7 +6677,12 @@
       "reference_ids": [
         "cs25_buenos_aires"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "來源日期原文改為 December 13th - 14th 2025，與既有開始日、結束日一致。官方城市狩獵總頁曾列出 2025/12/13 與 14，但現行頁面已換成 2026 場次，2025 版只見 Leek Duck 轉載，沒有可直接引用的現行官方網址，所以 official_sources 留空，此日期原文標待確認。加購日第二輪維持待確認。",
+      "date_note_en": "The source date text is now December 13th - 14th 2025, matching the existing start and end dates. The official City Safari hub listed December 13 and 14, 2025, but the live page has switched to 2026 events and the 2025 wording is only in a Leek Duck reprint, so official_sources stays empty and this source wording is pending confirmation. The Extra Day second round stays unconfirmed.",
+      "notes_en": [
+        "2026-12-02: dates_source changed from December 14th 2025 to December 13th - 14th 2025. The official hub cited in the cross-check no longer shows the 2025 events, so that URL and the Miami know-before-you-go page are not added to official_sources. Whether an Extra Day can award another round of background Eevee stays unconfirmed."
+      ]
     },
     {
       "name_en": "NFL Cardinals",
@@ -9806,7 +9818,7 @@
     {
       "name_en": "GO Fest 2026 Tokyo",
       "type": "location",
-      "dates_source": "May 28th - May 31st 2026",
+      "dates_source": "May 25th - June 1st 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/gf26_tokyo.webp?v=20260816",
       "pokemon": [
         {
@@ -9915,12 +9927,15 @@
           "name_zh": "拉普拉斯（Blanche-themed Lapras）",
           "variant_id": "lapras-spring-2023-mystic",
           "acquisition": "encounter",
-          "method_zh": "Tokyo Complete 最終城市限時調查獎勵 Blanche 配飾拉普拉斯；既有調查名錄記載先完成四區城市挑戰及擊敗克里夫。據使用者提供的玩家回報，此配飾獎勵保證東京地標背景，每帳號1隻；保證及數量屬玩家回報，並非官方公告認證。",
-          "method_en": "Tokyo Complete awards Blanche-accessory Lapras after the four City District challenges and defeating Cliff, as documented in the existing research catalog. According to the owner-provided player report, this costume reward guarantees the Tokyo Location Background, one reward per account. The guarantee and quantity are player-reported, not certified by an official announcement.",
+          "method_zh": "Tokyo Complete 最終城市限時調查獎勵 Blanche 配飾拉普拉斯；既有調查名錄記載先完成四區城市挑戰及擊敗克里夫。據使用者提供的玩家回報，此配飾獎勵保證東京地標背景，每帳號1隻；保證及數量屬玩家回報，並非官方公告認證。公開玩家畫面：2026/5/25 @pokemapi 的東京 Complete 調查獎勵寫「背景ラプラス（ブランシェモチーフ）」；2026/6/1 @HRZ_Rnachi1224 截圖是拉普拉斯附東京灣景背景。途徑是四區都完成後解鎖 Complete、擊敗克里夫再領獎，不是擊敗後直接遭遇。",
+          "method_en": "Tokyo Complete awards Blanche-accessory Lapras after the four City District challenges and defeating Cliff, as documented in the existing research catalog. According to the owner-provided player report, this costume reward guarantees the Tokyo Location Background, one reward per account. The guarantee and quantity are player-reported, not certified by an official announcement. Public player posts: on May 25, 2026 @pokemapi showed the Tokyo Complete reward as Blanche-themed Lapras with a background, and on June 1 @HRZ_Rnachi1224 showed Lapras with the Tokyo bay background. The route is Complete research after all four districts, then defeat Cliff and claim the reward; it is not an immediate encounter after the battle.",
           "method_status": "reviewed",
           "method_sources": [
             "https://leekduck.com/events/pokemon-go-fest-2026-tokyo/",
-            "https://www.serebii.net/pokemongo/todaysviewresearch/gofest2026:tokyocomplete.shtml"
+            "https://www.serebii.net/pokemongo/todaysviewresearch/gofest2026:tokyocomplete.shtml",
+            "https://bulbapedia.bulbagarden.net/wiki/Timed_Research/GO_Fest_2026:_Complete",
+            "https://x.com/pokemapi/status/2058766287913070793",
+            "https://x.com/HRZ_Rnachi1224/status/2061342753267896760"
           ],
           "method_evidence": "owner-provided-player-report",
           "reward_per_account": 1,
@@ -9948,35 +9963,41 @@
         "https://pokemongo.com/en/news/save-the-date-go-fest-2026",
         "https://pokemongo.com/en/news/know-before-you-go-gofest-2026-in-person-events"
       ],
-      "notes": [],
+      "notes": [
+        "2026-12-02：補公開玩家截圖。保證與每帳號 1 隻仍是玩家回報，不是官方原文。"
+      ],
       "related_product_ids": [],
       "method_zh": "有效票券時段的指定團體戰有機會獲得地標背景；暗影與一般形態分開列出。公園末30分鐘超級超夢團體戰保證背景。公園特殊調查獎勵捷拉奧拉。隊長配飾款城市調查獎勵依使用者提供的玩家回報，保證對應城市地標背景，每帳號1隻；此為玩家回報，與全球隊伍特殊背景分開。",
       "method_en": "Eligible ticketed raids offer a chance of the city background; Shadow and regular forms are distinct. End-of-park Super Mega Raids guarantee background Mewtwo. Park Special Research awards Zeraora. According to the owner-provided player report, the city-research team-leader costume reward guarantees the corresponding city Location Background, one per account; this is player-reported and separate from global team Special Backgrounds.",
       "series": "GO Fest",
       "series_zh": "GO Fest",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2026-tokyo",
         "https://leekduck.com/events/pokemon-go-fest-2026-tokyo/",
-        "https://bulbapedia.bulbagarden.net/wiki/Zeraora_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Zeraora_(GO)",
+        "https://bulbapedia.bulbagarden.net/wiki/Timed_Research/GO_Fest_2026:_Complete"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-28",
+      "checked_on": "2026-12-02",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
       "method_status": "reviewed",
       "start_date": "2026-05-25",
       "end_date": "2026-06-01",
-      "date_note_zh": "此期間包含城市體驗限時調查；公園主活動日期另依票券。",
-      "date_note_en": "Range includes City Experience research; park dates follow the ticket.",
+      "date_note_zh": "此期間包含城市體驗限時調查；公園主活動日期另依票券。 日期原文改依官方 Save the Date：城市遊玩 5/25 起、公園 5/29–6/1，所以是 May 25th - June 1st 2026。",
+      "date_note_en": "Range includes City Experience research; park dates follow the ticket. Source dates now follow the official Save the Date: city gameplay from May 25, park May 29–June 1, so May 25th - June 1st 2026.",
       "reference_ids": [
         "gf26_tokyo"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "evidence_reviewed_on": "2026-10-28"
+      "evidence_reviewed_on": "2026-10-28",
+      "notes_en": [
+        "2026-12-02: public player screenshots added. The guarantee and one-per-account limit remain player-reported, not official text."
+      ]
     },
     {
       "name_en": "GO Fest Tokyo Koto",
@@ -10238,7 +10259,7 @@
     {
       "name_en": "GO Fest 2026 Chicago",
       "type": "location",
-      "dates_source": "June 5th - 7th 2026",
+      "dates_source": "June 4th - 7th 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/gf26_chicago.webp?v=20260816",
       "pokemon": [
         {
@@ -10347,12 +10368,17 @@
           "name_zh": "電擊怪（Spark-themed Elekid）",
           "variant_id": "elekid-spring-2023-instinct",
           "acquisition": "encounter",
-          "method_zh": "完成芝加哥四個城市區域的限時調查後，解鎖 Chicago Complete 最終限時調查；擊敗幹部希爾拉後，領取 Spark 配飾電擊怪。現場採訪記錄明確記載保證城市背景，並非全球 GO Pass 的隊伍特殊背景。 使用者另提供電擊怪附芝加哥城市背景的遊戲截圖，並轉述玩家確認此活動配飾獎勵每帳號1隻；數量屬玩家回報。",
-          "method_en": "Finish all four Chicago City District Timed Research sets to unlock Chicago Complete, defeat Sierra, then claim Spark-accessory Elekid. A firsthand event report explicitly records a guaranteed city Location Background; this is separate from the global GO Pass team Special Background. The owner also supplied an in-game screenshot of Elekid with the Chicago city background and a player report of one costume reward per account for this event; the quantity is player-reported.",
+          "method_zh": "完成芝加哥四個城市區域的限時調查後，解鎖 Chicago Complete 最終限時調查；擊敗幹部希爾拉後，領取 Spark 配飾電擊怪。現場採訪記錄明確記載保證城市背景，並非全球 GO Pass 的隊伍特殊背景。 使用者另提供電擊怪附芝加哥城市背景的遊戲截圖，並轉述玩家確認此活動配飾獎勵每帳號1隻；數量屬玩家回報。公開玩家畫面：2026/6/5 @McFlypogo 寫四區完成後的新調查獎勵是附芝加哥背景的電擊怪、只發 1 隻；2026/6/7 @tsuchinokoreaI 與 @cucciflora 的截圖是電擊怪附芝加哥背景。途徑是 Complete 調查領獎，不是擊敗後直接遭遇。",
+          "method_en": "Finish all four Chicago City District Timed Research sets to unlock Chicago Complete, defeat Sierra, then claim Spark-accessory Elekid. A firsthand event report explicitly records a guaranteed city Location Background; this is separate from the global GO Pass team Special Background. The owner also supplied an in-game screenshot of Elekid with the Chicago city background and a player report of one costume reward per account for this event; the quantity is player-reported. Public player posts: on June 5, 2026 @McFlypogo wrote that the research unlocked after all four districts awards one Elekid with the Chicago background, and on June 7 @tsuchinokoreaI and @cucciflora showed Elekid with the Chicago background. The route is a Complete-research claim, not an immediate encounter after the battle.",
           "method_status": "reviewed",
           "method_sources": [
             "https://operationrainfall.com/2026/06/19/review-pokemon-go-fest-2026-chicago-was-the-best-event-yet/",
-            "https://www.serebii.net/pokemongo/todaysviewresearch/gofest2026:chicagocomplete.shtml"
+            "https://www.serebii.net/pokemongo/todaysviewresearch/gofest2026:chicagocomplete.shtml",
+            "https://bulbapedia.bulbagarden.net/wiki/Timed_Research/GO_Fest_2026:_Complete",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2026-chicago",
+            "https://x.com/McFlypogo/status/2062573499944771665",
+            "https://x.com/tsuchinokoreaI/status/2063554769210179954",
+            "https://x.com/cucciflora/status/2063629819401711815"
           ],
           "method_evidence": "firsthand-report-crosschecked",
           "reward_per_account": 1,
@@ -10380,21 +10406,24 @@
         "https://pokemongo.com/en/news/save-the-date-go-fest-2026",
         "https://pokemongo.com/en/news/know-before-you-go-gofest-2026-in-person-events"
       ],
-      "notes": [],
+      "notes": [
+        "2026-12-02：補公開玩家截圖。保證與每帳號 1 隻仍是玩家回報，不是官方原文。"
+      ],
       "related_product_ids": [],
       "method_zh": "有效票券時段的指定團體戰有機會獲得地標背景；暗影與一般形態分開列出。公園末30分鐘超級超夢團體戰保證背景。公園特殊調查獎勵捷拉奧拉。完成四區城市限時調查及 Chicago Complete 可得城市背景電擊怪（現場採訪記錄與調查名錄交叉核對）。 使用者提供實物截圖及玩家回報：該配飾獎勵每帳號1隻。",
       "method_en": "Eligible ticketed raids can award the city Location Background, with regular and Shadow forms listed separately. Park-finale Super Mega Mewtwo raids guarantee a background; park Special Research awards Zeraora. Complete all four City District challenges and Chicago Complete for city-background Elekid, cross-checked using a firsthand event report and the research catalog. An owner-provided screenshot corroborates the city-background costume; a player reports one reward per account.",
       "series": "GO Fest",
       "series_zh": "GO Fest",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2026-chicago",
         "https://leekduck.com/events/pokemon-go-fest-2026-chicago/",
         "https://bulbapedia.bulbagarden.net/wiki/Zeraora_(GO)",
         "https://operationrainfall.com/2026/06/19/review-pokemon-go-fest-2026-chicago-was-the-best-event-yet/",
-        "https://www.serebii.net/pokemongo/todaysviewresearch/gofest2026:chicagocomplete.shtml"
+        "https://www.serebii.net/pokemongo/todaysviewresearch/gofest2026:chicagocomplete.shtml",
+        "https://bulbapedia.bulbagarden.net/wiki/Timed_Research/GO_Fest_2026:_Complete"
       ],
       "evolved_pokemon": [
         {
@@ -10418,25 +10447,28 @@
           "method_status": "reviewed"
         }
       ],
-      "checked_on": "2026-10-28",
+      "checked_on": "2026-12-02",
       "region_en": "United States",
       "region_zh": "美國",
       "verification_scope": "background-and-eligibility",
       "method_status": "reviewed",
       "start_date": "2026-06-04",
       "end_date": "2026-06-07",
-      "date_note_zh": "此期間包含城市體驗限時調查；公園主活動日期另依票券。",
-      "date_note_en": "Range includes City Experience research; park dates follow the ticket.",
+      "date_note_zh": "此期間包含城市體驗限時調查；公園主活動日期另依票券。 日期原文改依官方 Save the Date：城市遊玩 6/4 起、公園 6/5–6/7，所以是 June 4th - 7th 2026。",
+      "date_note_en": "Range includes City Experience research; park dates follow the ticket. Source dates now follow the official Save the Date: city gameplay from June 4, park June 5–7, so June 4th - 7th 2026.",
       "reference_ids": [
         "gf26_chicago"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "evidence_reviewed_on": "2026-10-28"
+      "evidence_reviewed_on": "2026-10-28",
+      "notes_en": [
+        "2026-12-02: public player screenshots added. The guarantee and one-per-account limit remain player-reported, not official text."
+      ]
     },
     {
       "name_en": "GO Fest 2026 Copenhagen",
       "type": "location",
-      "dates_source": "June 12th - 14th 2026",
+      "dates_source": "June 11th - 14th 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/gf26_copenhagen.webp?v=20260816",
       "pokemon": [
         {
@@ -10545,13 +10577,20 @@
           "name_zh": "小火馬（Candela-themed Ponyta）",
           "variant_id": "ponyta-spring-2023-valor",
           "acquisition": "encounter",
-          "method_zh": "哥本哈根城市調查的 Candela 配飾小火馬獎勵；據使用者提供的玩家回報，此配飾獎勵保證哥本哈根地標背景，每帳號1隻。保證及數量屬玩家回報，並非官方公告認證。",
-          "method_en": "Candela-accessory Ponyta is the Copenhagen city-research reward. According to the owner-provided player report, this costume reward guarantees the Copenhagen Location Background, one reward per account. The guarantee and quantity are player-reported, not certified by an official announcement.",
+          "method_zh": "哥本哈根城市調查的 Candela 配飾小火馬獎勵；據使用者提供的玩家回報，此配飾獎勵保證哥本哈根地標背景，每帳號1隻。保證及數量屬玩家回報，並非官方公告認證。公開玩家畫面：2026/6/14 @StuartBeckMP 截圖是坎德拉配件小火馬，捕獲資訊為 København；@mhvatumb 寫四區完成後另有調查可得附哥本哈根背景的小火馬。途徑是四區都完成後解鎖 Complete、擊敗阿爾洛再領獎，不是擊敗後直接遭遇。",
+          "method_en": "Candela-accessory Ponyta is the Copenhagen city-research reward. According to the owner-provided player report, this costume reward guarantees the Copenhagen Location Background, one reward per account. The guarantee and quantity are player-reported, not certified by an official announcement. Public player posts: on June 14, 2026 @StuartBeckMP showed Candela-themed Ponyta caught around København, and @mhvatumb wrote that finishing all four districts unlocks research for Ponyta with the Copenhagen background. The route is Complete research after all four districts, then defeat Arlo and claim the reward; it is not an immediate encounter after the battle.",
           "method_status": "reviewed",
           "method_evidence": "owner-provided-player-report",
           "reward_per_account": 1,
           "reward_quantity_evidence": "owner-provided-player-report",
-          "owner_evidence_note_zh": "2026/10/28使用者提供對話截圖：內嵌芝加哥電擊怪實物截圖；玩家文字回報三地區配飾均有背景、每帳號1隻。東京與哥本哈根未附個別實物畫面。"
+          "owner_evidence_note_zh": "2026/10/28使用者提供對話截圖：內嵌芝加哥電擊怪實物截圖；玩家文字回報三地區配飾均有背景、每帳號1隻。東京與哥本哈根未附個別實物畫面。",
+          "method_sources": [
+            "https://bulbapedia.bulbagarden.net/wiki/Timed_Research/GO_Fest_2026:_Complete",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2026-copenhagen",
+            "https://x.com/StuartBeckMP/status/2065843458250600505",
+            "https://x.com/mhvatumb/status/2065910475972358252",
+            "https://x.com/McFlypogo/status/2065239717906436353"
+          ]
         },
         {
           "dex": 807,
@@ -10574,19 +10613,22 @@
         "https://pokemongo.com/en/news/save-the-date-go-fest-2026",
         "https://pokemongo.com/en/news/know-before-you-go-gofest-2026-in-person-events"
       ],
-      "notes": [],
+      "notes": [
+        "2026-12-02：補公開玩家截圖。保證與每帳號 1 隻仍是玩家回報，不是官方原文。"
+      ],
       "related_product_ids": [],
       "method_zh": "有效票券時段的指定團體戰有機會獲得地標背景；暗影與一般形態分開列出。公園末30分鐘超級超夢團體戰保證背景。公園特殊調查獎勵捷拉奧拉。隊長配飾款城市調查獎勵依使用者提供的玩家回報，保證對應城市地標背景，每帳號1隻；此為玩家回報，與全球隊伍特殊背景分開。",
       "method_en": "Eligible ticketed raids offer a chance of the city background; Shadow and regular forms are distinct. End-of-park Super Mega Raids guarantee background Mewtwo. Park Special Research awards Zeraora. According to the owner-provided player report, the city-research team-leader costume reward guarantees the corresponding city Location Background, one per account; this is player-reported and separate from global team Special Backgrounds.",
       "series": "GO Fest",
       "series_zh": "GO Fest",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2026-copenhagen",
         "https://leekduck.com/events/pokemon-go-fest-2026-copenhagen/",
-        "https://bulbapedia.bulbagarden.net/wiki/Zeraora_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Zeraora_(GO)",
+        "https://bulbapedia.bulbagarden.net/wiki/Timed_Research/GO_Fest_2026:_Complete"
       ],
       "evolved_pokemon": [
         {
@@ -10600,21 +10642,24 @@
           "method_status": "reviewed"
         }
       ],
-      "checked_on": "2026-10-28",
+      "checked_on": "2026-12-02",
       "region_en": "Denmark",
       "region_zh": "丹麥",
       "verification_scope": "background-and-eligibility",
       "method_status": "reviewed",
       "start_date": "2026-06-11",
       "end_date": "2026-06-14",
-      "date_note_zh": "此期間包含城市體驗限時調查；公園主活動日期另依票券。",
-      "date_note_en": "Range includes City Experience research; park dates follow the ticket.",
+      "date_note_zh": "此期間包含城市體驗限時調查；公園主活動日期另依票券。 日期原文改依官方 Save the Date：城市遊玩 6/11 起、公園 6/12–6/14，所以是 June 11th - 14th 2026。",
+      "date_note_en": "Range includes City Experience research; park dates follow the ticket. Source dates now follow the official Save the Date: city gameplay from June 11, park June 12–14, so June 11th - 14th 2026.",
       "reference_ids": [
         "gf26_copenhagen"
       ],
       "reference_review": "images-compared-2026-10-24",
       "location_en": "Copenhagen",
-      "evidence_reviewed_on": "2026-10-28"
+      "evidence_reviewed_on": "2026-10-28",
+      "notes_en": [
+        "2026-12-02: public player screenshots added. The guarantee and one-per-account limit remain player-reported, not official text."
+      ]
     },
     {
       "name_en": "Tokyo Swallows",
@@ -17120,8 +17165,8 @@
           "name_zh": "鋁鋼龍（超極巨化）",
           "variant_id": "duraludon-gigantamax",
           "acquisition": "encounter",
-          "method_zh": "持票現場六星極巨對戰捕獲有機會附地點背景；活動特殊調查明列附地點背景。",
-          "method_en": "Ticketed in-person six-star Max Battles may award the Location Background; event Special Research explicitly awards it.",
+          "method_zh": "持票現場六星極巨對戰捕獲有機會附地點背景。持票特殊調查完成可遇見必得附仙台地點背景的超極巨鋁鋼龍（官方玩法頁明列，不是只有機率）。",
+          "method_en": "Ticketed in-person six-star Max Battles may award the Location Background. Ticketed Special Research explicitly awards a guaranteed Gigantamax Duraludon encounter with the Sendai Location Background; the official gameplay page states that research reward, separate from the Max Battle chance.",
           "method_sources": [
             "https://pokemongo.com/gowildarea/sendai/gameplay"
           ]
@@ -17354,13 +17399,14 @@
         "另有已開放的長期集章活動；依站長補充確認沿用同城背景，不變更本筆持票活動日期。",
         "2026-11-06：原另列為BG-0281，依官方長期集章公告「Sendai • Tohoku Location Background」與本筆為同一張背景，併入本筆並轉向BG-0281。",
         "2026-11-06：連結賣場已上架的對應商品（依商品名稱與搜尋別名）。",
-        "2026-11-08：社群實測整理：持票主活動日現場集章，第5章洗翠黏美兒、第6章強大的拉普拉斯、第7章現代夾克怪力附仙台地點背景。社群紀錄交叉核對：鋼／龍限時調查各有6種附背景獎勵，須現場轉動指定補給站，最晚當地20:00（台灣19:00）領取。"
+        "2026-11-08：社群實測整理：持票主活動日現場集章，第5章洗翠黏美兒、第6章強大的拉普拉斯、第7章現代夾克怪力附仙台地點背景。社群紀錄交叉核對：鋼／龍限時調查各有6種附背景獎勵，須現場轉動指定補給站，最晚當地20:00（台灣19:00）領取。",
+        "2026-12-02：官方玩法頁寫明持票特殊調查的超極巨鋁鋼龍附地點背景（必得）。六星極巨對戰仍是有機會，不是必得。鋼／龍限時調查維持既有社群紀錄，不改成官方保證。"
       ],
       "related_product_ids": [
         "d923a658-fc9c-44c3-8091-dce6fe918954"
       ],
-      "method_zh": "持票訓練家在活動期間參與指定現場團體戰與極巨對戰，成功捕獲後有機會獲得仙台地點背景；遠距對戰不提供地點背景。持票特殊調查明列附背景的超極巨鋁鋼龍。各寶可夢條件見下方。",
-      "method_en": "Ticket-holding Trainers may receive the Sendai Location Background from eligible in-person raids and Max Battles; remote battles do not award Location Backgrounds. Ticketed Special Research explicitly awards Gigantamax Duraludon with the background. See species-specific routes below.",
+      "method_zh": "持票訓練家在活動期間參與指定現場團體戰與極巨對戰，成功捕獲後有機會獲得仙台地點背景；遠距對戰不提供地點背景。持票特殊調查完成可遇見必得附地點背景的超極巨鋁鋼龍（官方玩法頁）。各寶可夢條件見下方。",
+      "method_en": "Ticket-holding Trainers may receive the Sendai Location Background from eligible in-person raids and Max Battles; remote battles do not award Location Backgrounds. Ticketed Special Research explicitly awards a guaranteed Gigantamax Duraludon encounter with the background on the official gameplay page. See species-specific routes below.",
       "series": "GO Wild Area",
       "series_zh": "曠野地帶",
       "year": "2026",
@@ -17370,7 +17416,7 @@
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-sendai-2026"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-11-08",
+      "checked_on": "2026-12-02",
       "start_date": "2026-11-03",
       "end_date": "2026-11-08",
       "region_en": "Japan",
@@ -17382,7 +17428,8 @@
       "notes_en": [
         "Official clarification checked October 29: the GO Stamp Rally runs only on the main ticketed day, 10:00–20:00 local time. Extra Day add-ons do not add stamp rallies, but do grant repeat Steel-/Dragon-type Timed Research. The seven stamps may be visited in any order. Background rewards from the stamp rally are not promised.",
         "A separate ongoing stamp rally is open. The site owner confirms same-city artwork reuse; ticketed dates stay unchanged.",
-        "November 8, 2026: Community reports list the ticketed main-day in-person stamps 5–7 as background encounters with Hisuian Sliggoo, mighty Lapras and modern-jacket Machamp, respectively. Cross-checked community records list six background encounters each from Steel and Dragon Timed Research. Spin the designated PokéStops in person and claim by 20:00 JST (19:00 Taiwan)."
+        "November 8, 2026: Community reports list the ticketed main-day in-person stamps 5–7 as background encounters with Hisuian Sliggoo, mighty Lapras and modern-jacket Machamp, respectively. Cross-checked community records list six background encounters each from Steel and Dragon Timed Research. Spin the designated PokéStops in person and claim by 20:00 JST (19:00 Taiwan).",
+        "2026-12-02: the official gameplay page states that ticketed Special Research awards Gigantamax Duraludon with the Location Background (guaranteed). Six-star Max Battles remain a chance. Steel/Dragon Timed Research stays a community record, not an official guarantee."
       ],
       "date_note_zh": "此地點背景最早自11/03起由長期集章（拉普拉斯）取得；持票曠野週末為11/6–11/8。 GO集章：僅主票券日期10:00–20:00（當地時間）；額外日加購不增加集章。額外日鋼／龍限時調查為不同內容，不能混為背景保證。",
       "date_note_en": "First obtainable from 2026-11-03 via the ongoing stamp rally (Lapras); the ticketed GO Wild Area weekend is November 6–8. GO Stamp Rally: main ticketed day only, 10:00–20:00 local time. Extra Day add-ons do not add a stamp rally. Repeat Steel-/Dragon-type Timed Research is separate and does not establish background eligibility.",
@@ -17399,8 +17446,8 @@
             "basis": "confirmed"
           }
         },
-        "conditions_zh": "持票訓練家在活動期間參與指定現場團體戰與極巨對戰，成功捕獲後有機會獲得仙台地點背景；遠距對戰不提供地點背景。持票特殊調查明列附背景的超極巨鋁鋼龍。各寶可夢條件見下方。 GO集章僅主票券日期10:00–20:00，額外日不新增集章；集章不等於背景保證。",
-        "conditions_en": "Ticket-holding Trainers may receive the Sendai Location Background from eligible in-person raids and Max Battles; remote battles do not award Location Backgrounds. Ticketed Special Research explicitly awards Gigantamax Duraludon with the background. See species-specific routes below. GO Stamp Rally: main ticketed day only, 10:00–20:00. Extra Day add-ons do not add a stamp rally; stamp rewards are not a background guarantee.",
+        "conditions_zh": "持票訓練家在活動期間參與指定現場團體戰與極巨對戰，成功捕獲後有機會獲得仙台地點背景；遠距對戰不提供地點背景。持票特殊調查完成可遇見必得附地點背景的超極巨鋁鋼龍（官方玩法頁）。各寶可夢條件見下方。 GO集章僅主票券日期10:00–20:00，額外日不新增集章；集章不等於背景保證。",
+        "conditions_en": "Ticket-holding Trainers may receive the Sendai Location Background from eligible in-person raids and Max Battles; remote battles do not award Location Backgrounds. Ticketed Special Research explicitly awards a guaranteed Gigantamax Duraludon encounter with the background on the official gameplay page. See species-specific routes below. GO Stamp Rally: main ticketed day only, 10:00–20:00. Extra Day add-ons do not add a stamp rally; stamp rewards are not a background guarantee.",
         "reported_info_zh": "社群實測整理：持票主活動日現場集章，第5章洗翠黏美兒、第6章強大的拉普拉斯、第7章現代夾克怪力附仙台地點背景。社群紀錄交叉核對：鋼／龍限時調查各有6種附背景獎勵，須現場轉動指定補給站，最晚當地20:00（台灣19:00）領取。",
         "reported_info_en": "Community reports list the ticketed main-day in-person stamps 5–7 as background encounters with Hisuian Sliggoo, mighty Lapras and modern-jacket Machamp, respectively. Cross-checked community records list six background encounters each from Steel and Dragon Timed Research. Spin the designated PokéStops in person and claim by 20:00 JST (19:00 Taiwan).",
         "eligible_zh": "現代夾克怪力、極巨化帝牙盧卡／帕路奇亞、超極巨化鋁鋼龍；蒼響／藏瑪然特捕獲形態沿用百戰勇者，對戰形態為劍之王／盾之王。 現場集章另有洗翠黏美兒及強大的拉普拉斯。鋼／龍限時調查名單見圖鑑詳情。",
@@ -17477,8 +17524,8 @@
           "name_zh": "鋁鋼龍（超極巨化）",
           "variant_id": "duraludon-gigantamax",
           "acquisition": "encounter",
-          "method_zh": "持票現場六星極巨對戰捕獲有機會附地點背景；活動特殊調查明列附地點背景。",
-          "method_en": "Ticketed in-person six-star Max Battles may award the Location Background; event Special Research explicitly awards it.",
+          "method_zh": "持票現場六星極巨對戰捕獲有機會附地點背景。持票特殊調查完成可遇見必得附墨西哥城地點背景的超極巨鋁鋼龍（官方玩法頁明列，不是只有機率）。",
+          "method_en": "Ticketed in-person six-star Max Battles may award the Location Background. Ticketed Special Research explicitly awards a guaranteed Gigantamax Duraludon encounter with the Mexico City Location Background; the official gameplay page states that research reward, separate from the Max Battle chance.",
           "method_sources": [
             "https://pokemongo.com/gowildarea/mexico-city/gameplay"
           ]
@@ -17518,6 +17565,206 @@
           ],
           "method_zh": "長期集章（所有訓練家，不需票券）：集滿墨西哥城八枚印章，獲得附墨西哥城地點背景的摔角鷹人；自當地2026/11/2 18:00開放，未定結束日。",
           "method_en": "Ongoing stamp rally (all Trainers, no ticket): eight Mexico City stamps award Hawlucha with the Mexico City Location Background; opened November 2, 18:00 local time with no end date."
+        },
+        {
+          "dex": 705,
+          "name_zh": "黏美兒（洗翠的樣子）",
+          "name_en": "Hisuian Sliggoo",
+          "form_zh": "洗翠的樣子",
+          "variant_id": "sliggoo-hisuian",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群名錄（Dittobase 墨西哥城 2026 背景頁）列有洗翠黏美兒。持票集章第 5～7 章是否附背景只有社群紀錄，本輪沒有另外找到截圖，不是官方保證。",
+          "method_en": "Dittobase lists Hisuian Sliggoo on the Mexico City 2026 background page. Whether ticketed stamps 5–7 award the background is only a community record; this round found no additional screenshot, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026"
+          ]
+        },
+        {
+          "dex": 462,
+          "name_zh": "自爆磁怪",
+          "name_en": "Magnezone",
+          "acquisition": "encounter",
+          "method_status": "reviewed",
+          "method_evidence": "original-player-report",
+          "method_zh": "玩家實測（仙台、墨西哥城都有鋼／龍限時調查截圖；這一隻是墨西哥城 @hudsonrunner12）：鋼屬性限時調查，轉動 2 個指定補給站可遇見附墨西哥城地點背景的個體。2026/11/7 @hudsonrunner12 寫自爆磁怪附背景。。同時見於 Dittobase、Pokéxperto。不是官方保證。",
+          "method_en": "Player-tested (Sendai and Mexico City both have Steel/Dragon Timed Research screenshots; this species is Mexico City @hudsonrunner12): Steel Timed Research, spin 2 designated PokéStops for an encounter with the Mexico City Location Background. On November 7, 2026 @hudsonrunner12 reported Magnezone with the background.. Also listed by Dittobase and Pokéxperto. Not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542",
+            "https://x.com/hudsonrunner12/status/2118881425243930922"
+          ]
+        },
+        {
+          "dex": 212,
+          "name_zh": "巨鉗螳螂",
+          "name_en": "Scizor",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：鋼屬性限時調查，轉動 4 個指定補給站可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Steel Timed Research, spin 4 designated PokéStops for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ]
+        },
+        {
+          "dex": 395,
+          "name_zh": "帝王拿波",
+          "name_en": "Empoleon",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：鋼屬性限時調查，轉動 6 個指定補給站可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Steel Timed Research, spin 6 designated PokéStops for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ]
+        },
+        {
+          "dex": 959,
+          "name_zh": "巨鍛匠",
+          "name_en": "Tinkaton",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：鋼屬性限時調查，轉動 8 個指定補給站可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Steel Timed Research, spin 8 designated PokéStops for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ]
+        },
+        {
+          "dex": 376,
+          "name_zh": "巨金怪",
+          "name_en": "Metagross",
+          "acquisition": "encounter",
+          "method_status": "reviewed",
+          "method_evidence": "original-player-report",
+          "method_zh": "玩家實測（仙台、墨西哥城都有鋼／龍限時調查截圖；這一隻是墨西哥城 @hudsonrunner12）：鋼屬性限時調查，轉動 10 個指定補給站可遇見附墨西哥城地點背景的個體。2026/11/10 @hudsonrunner12 貼出限時調查的異色巨金怪，捕獲資訊為 2026/11/8 Cuauhtémoc, CDMX。。同時見於 Dittobase、Pokéxperto。不是官方保證。",
+          "method_en": "Player-tested (Sendai and Mexico City both have Steel/Dragon Timed Research screenshots; this species is Mexico City @hudsonrunner12): Steel Timed Research, spin 10 designated PokéStops for an encounter with the Mexico City Location Background. On November 10, 2026 @hudsonrunner12 posted a shiny Metagross from the timed research, caught on November 8, 2026 around Cuauhtémoc, CDMX.. Also listed by Dittobase and Pokéxperto. Not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542",
+            "https://x.com/hudsonrunner12/status/2119831813187313987"
+          ]
+        },
+        {
+          "dex": 411,
+          "name_zh": "護城龍",
+          "name_en": "Bastiodon",
+          "acquisition": "encounter",
+          "method_status": "reviewed",
+          "method_evidence": "original-player-report",
+          "method_zh": "玩家實測（仙台、墨西哥城都有鋼／龍限時調查截圖；這一隻是墨西哥城 @hudsonrunner12）：鋼屬性限時調查完成整份可遇見附墨西哥城地點背景的個體。2026/11/7 @hudsonrunner12 寫護城龍附背景。。同時見於 Dittobase、Pokéxperto。不是官方保證。",
+          "method_en": "Player-tested (Sendai and Mexico City both have Steel/Dragon Timed Research screenshots; this species is Mexico City @hudsonrunner12): Complete the Steel Timed Research for an encounter with the Mexico City Location Background. On November 7, 2026 @hudsonrunner12 reported Bastiodon with the background.. Also listed by Dittobase and Pokéxperto. Not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542",
+            "https://x.com/hudsonrunner12/status/2118881425243930922"
+          ]
+        },
+        {
+          "dex": 230,
+          "name_zh": "刺龍王",
+          "name_en": "Kingdra",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：龍屬性限時調查，轉動 2 個指定補給站可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Dragon Timed Research, spin 2 designated PokéStops for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ]
+        },
+        {
+          "dex": 103,
+          "name_zh": "椰蛋樹（阿羅拉的樣子）",
+          "name_en": "Alolan Exeggutor",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：龍屬性限時調查，轉動 4 個指定補給站可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Dragon Timed Research, spin 4 designated PokéStops for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ],
+          "form_zh": "阿羅拉的樣子",
+          "variant_id": "exeggutor-alola"
+        },
+        {
+          "dex": 330,
+          "name_zh": "沙漠蜻蜓",
+          "name_en": "Flygon",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：龍屬性限時調查，轉動 6 個指定補給站可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Dragon Timed Research, spin 6 designated PokéStops for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ]
+        },
+        {
+          "dex": 635,
+          "name_zh": "三首惡龍",
+          "name_en": "Hydreigon",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：龍屬性限時調查，轉動 8 個指定補給站可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Dragon Timed Research, spin 8 designated PokéStops for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ]
+        },
+        {
+          "dex": 706,
+          "name_zh": "黏美龍",
+          "name_en": "Goodra",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：龍屬性限時調查，轉動 10 個指定補給站可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Dragon Timed Research, spin 10 designated PokéStops for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ]
+        },
+        {
+          "dex": 784,
+          "name_zh": "杖尾鱗甲龍",
+          "name_en": "Kommo-o",
+          "acquisition": "encounter",
+          "method_status": "unconfirmed",
+          "method_evidence": "catalog-community-no-individual-screenshot",
+          "method_zh": "社群整理（Dittobase 墨西哥城 2026 背景頁、Pokéxperto 鋼／龍限時調查）：龍屬性限時調查完成整份可遇見附墨西哥城地點背景的個體。。本輪沒有這隻的玩家截圖，不是官方保證。",
+          "method_en": "Community catalogs (Dittobase Mexico City 2026 and Pokéxperto Steel/Dragon Timed Research): Complete the Dragon Timed Research for an encounter with the Mexico City Location Background.. This round has no screenshot of this species, and it is not an official guarantee.",
+          "method_sources": [
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-wild-area-mexico-city-2026",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t541",
+            "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -17538,13 +17785,14 @@
         "2026-11-06：連結賣場已上架的對應商品（依商品名稱與搜尋別名）。",
         "官方 FAQ 確認鋼／龍屬性限時調查須在各適用日期當地 20:00 前完成並領獎。外部名錄另列阿羅拉椰蛋樹等候選，個別附背景的取得方式仍待實證。",
         "鋼屬性限時調查的補給站任務依序為 2 個自爆磁怪、4 個巨鉗螳螂、6 個帝王拿波、8 個巨鍛匠、10 個巨金怪，完成獎勵為護城龍。龍屬性依序為 2 個刺龍王、4 個阿羅拉椰蛋樹、6 個沙漠蜻蜓、8 個三首惡龍、10 個黏美龍，完成獎勵為杖尾鱗甲龍。以上 12 隻同見於墨西哥城背景名錄，仍缺可同時辨認本人領獎與背景的遊戲實證。名錄也列洗翠黏美兒，附背景的途徑尚未確認。",
-        "2026-11-22覆核：Pokéxperto 的墨西哥城鋼／龍限時調查頁逐隻明列上述12隻獎勵附地點背景，任務進度與GO Hub吻合，補強社群取得途徑紀錄。該站記載18:00截止，與官方FAQ的20:00不同，期限採官方。尚未取得可辨認個別領獎與背景的原始遊戲畫面，不提升為官方保證，亦未據此擴充已確認遭遇名單。"
+        "2026-11-22覆核：Pokéxperto 的墨西哥城鋼／龍限時調查頁逐隻明列上述12隻獎勵附地點背景，任務進度與GO Hub吻合，補強社群取得途徑紀錄。該站記載18:00截止，與官方FAQ的20:00不同，期限採官方。尚未取得可辨認個別領獎與背景的原始遊戲畫面，不提升為官方保證，亦未據此擴充已確認遭遇名單。",
+        "2026-12-02：比照仙台，把鋼／龍限時調查 12 隻和洗翠黏美兒寫進遭遇名單。巨金怪、護城龍、自爆磁怪有 @hudsonrunner12 的墨西哥城玩家回報；其餘 9 隻和洗翠黏美兒只有社群名錄（Dittobase、Pokéxperto），不是官方保證。2026-11-22 那則「尚未擴充名單」是當時的結論，以這則為準。"
       ],
       "related_product_ids": [
         "b89de60c-c1b3-475f-beba-124fffb4586a"
       ],
-      "method_zh": "持票訓練家在活動期間參與指定現場團體戰與極巨對戰，成功捕獲後有機會獲得墨西哥城地點背景；遠距對戰不提供地點背景。持票特殊調查明列附背景的超極巨鋁鋼龍。各寶可夢條件見下方。",
-      "method_en": "Ticket-holding Trainers may receive the Mexico City Location Background from eligible in-person raids and Max Battles; remote battles do not award Location Backgrounds. Ticketed Special Research explicitly awards Gigantamax Duraludon with the background. See species-specific routes below.",
+      "method_zh": "持票訓練家在活動期間參與指定現場團體戰與極巨對戰，成功捕獲後有機會獲得墨西哥城地點背景；遠距對戰不提供地點背景。持票特殊調查完成可遇見必得附地點背景的超極巨鋁鋼龍（官方玩法頁）。各寶可夢條件見下方。",
+      "method_en": "Ticket-holding Trainers may receive the Mexico City Location Background from eligible in-person raids and Max Battles; remote battles do not award Location Backgrounds. Ticketed Special Research explicitly awards a guaranteed Gigantamax Duraludon encounter with the background on the official gameplay page. See species-specific routes below.",
       "series": "GO Wild Area",
       "series_zh": "曠野地帶",
       "year": "2026",
@@ -17557,7 +17805,7 @@
         "https://www.pokexperto.net/index2.php?seccion=pokemongo/guia_investigacion_especial&v=t542"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-11-22",
+      "checked_on": "2026-12-02",
       "start_date": "2026-11-02",
       "end_date": "2026-11-08",
       "region_en": "Mexico",
@@ -17571,7 +17819,8 @@
         "A separate ongoing stamp rally is open. The site owner confirms same-city artwork reuse; ticketed dates stay unchanged.",
         "The official FAQ confirms that Steel- and Dragon-type Timed Research rewards must be claimed by 20:00 local time on each eligible day. External catalogs list additional candidates such as Alolan Exeggutor, but their individual background routes still lack direct evidence.",
         "GO Hub lists six encounters per Timed Research: Steel—Magnezone, Scizor, Empoleon, Tinkaton and Metagross at 2/4/6/8/10 stops, then Bastiodon on completion. Dragon—Kingdra, Alolan Exeggutor, Flygon, Hydreigon and Goodra at the same thresholds, then Kommo-o on completion. All twelve appear in the Mexico City background catalog. Direct footage linking individual claims to the background is still missing. Hisuian Sliggoo is also catalogued and its background route is unverified.",
-        "Checked November 22: PokeXperto explicitly labels the twelve Mexico City Steel/Dragon Timed Research encounters as background rewards; task thresholds agree with GO Hub. Its 18:00 deadline conflicts with the official FAQ, so retain the official 20:00 deadline. This corroborates community route records, not an official guarantee or individual in-game proof; the confirmed encounter roster is unchanged."
+        "Checked November 22: PokeXperto explicitly labels the twelve Mexico City Steel/Dragon Timed Research encounters as background rewards; task thresholds agree with GO Hub. Its 18:00 deadline conflicts with the official FAQ, so retain the official 20:00 deadline. This corroborates community route records, not an official guarantee or individual in-game proof; the confirmed encounter roster is unchanged.",
+        "2026-12-02: the Steel/Dragon Timed Research twelve and Hisuian Sliggoo are now encounter rows, matching Sendai. Metagross, Bastiodon and Magnezone have Mexico City player reports from @hudsonrunner12. The other nine and Hisuian Sliggoo are community catalogs only (Dittobase, Pokéxperto), not an official guarantee. The November 22 note that the roster was not expanded is superseded by this one."
       ],
       "date_note_zh": "此地點背景最早自11/02起由長期集章（摔角鷹人）取得；持票曠野週末為11/6–11/8。 GO集章：僅主票券日期10:00–20:00（當地時間）；額外日加購不增加集章。額外日鋼／龍限時調查為不同內容，不能混為背景保證。",
       "date_note_en": "First obtainable from 2026-11-02 via the ongoing stamp rally (Hawlucha); the ticketed GO Wild Area weekend is November 6–8. GO Stamp Rally: main ticketed day only, 10:00–20:00 local time. Extra Day add-ons do not add a stamp rally. Repeat Steel-/Dragon-type Timed Research is separate and does not establish background eligibility.",
@@ -17588,10 +17837,10 @@
             "basis": "confirmed"
           }
         },
-        "conditions_zh": "持票訓練家在活動期間參與指定現場團體戰與極巨對戰，成功捕獲後有機會獲得墨西哥城地點背景；遠距對戰不提供地點背景。持票特殊調查明列附背景的超極巨鋁鋼龍。各寶可夢條件見下方。 GO集章僅主票券日期10:00–20:00，額外日不新增集章；集章不等於背景保證。 11/6 週五革命紀念碑現場體驗提前結束。皮卡丘與伊布見面會為當地 10:00–12:50（台灣 11/7 00:00–02:50），訓練家見面活動為當地 12:00–14:00（台灣 11/7 02:00–04:00）。週六、週日現場體驗照常，遊戲內活動不受影響。",
-        "conditions_en": "Ticket-holding Trainers may receive the Mexico City Location Background from eligible in-person raids and Max Battles; remote battles do not award Location Backgrounds. Ticketed Special Research explicitly awards Gigantamax Duraludon with the background. See species-specific routes below. GO Stamp Rally: main ticketed day only, 10:00–20:00. Extra Day add-ons do not add a stamp rally; stamp rewards are not a background guarantee. Friday Nov 6 experiences at Monumento a la Revolución end early. Pikachu and Eevee meet-and-greet: 10:00–12:50 local (Nov 7, 00:00–02:50 Taiwan). Notable Trainer appearances: 12:00–14:00 local (Nov 7, 02:00–04:00 Taiwan). Weekend experiences and gameplay proceed as planned.",
-        "eligible_zh": "現代夾克怪力、極巨化帝牙盧卡／帕路奇亞、超極巨化鋁鋼龍；蒼響／藏瑪然特捕獲形態沿用百戰勇者，對戰形態為劍之王／盾之王。",
-        "eligible_en": "Modern-jacket Machamp, Dynamax Dialga/Palkia, Gigantamax Duraludon; Zacian/Zamazenta retain Hero of Many Battles catch entries, distinct from Crowned Sword/Shield battle forms.",
+        "conditions_zh": "持票訓練家在活動期間參與指定現場團體戰與極巨對戰，成功捕獲後有機會獲得墨西哥城地點背景；遠距對戰不提供地點背景。持票特殊調查完成可遇見必得附地點背景的超極巨鋁鋼龍（官方玩法頁）。各寶可夢條件見下方。 GO集章僅主票券日期10:00–20:00，額外日不新增集章；集章不等於背景保證。 11/6 週五革命紀念碑現場體驗提前結束。皮卡丘與伊布見面會為當地 10:00–12:50（台灣 11/7 00:00–02:50），訓練家見面活動為當地 12:00–14:00（台灣 11/7 02:00–04:00）。週六、週日現場體驗照常，遊戲內活動不受影響。",
+        "conditions_en": "Ticket-holding Trainers may receive the Mexico City Location Background from eligible in-person raids and Max Battles; remote battles do not award Location Backgrounds. Ticketed Special Research explicitly awards a guaranteed Gigantamax Duraludon encounter with the background on the official gameplay page. See species-specific routes below. GO Stamp Rally: main ticketed day only, 10:00–20:00. Extra Day add-ons do not add a stamp rally; stamp rewards are not a background guarantee. Friday Nov 6 experiences at Monumento a la Revolución end early. Pikachu and Eevee meet-and-greet: 10:00–12:50 local (Nov 7, 00:00–02:50 Taiwan). Notable Trainer appearances: 12:00–14:00 local (Nov 7, 02:00–04:00 Taiwan). Weekend experiences and gameplay proceed as planned.",
+        "eligible_zh": "現代夾克怪力、極巨化帝牙盧卡／帕路奇亞、超極巨化鋁鋼龍；蒼響／藏瑪然特捕獲形態沿用百戰勇者，對戰形態為劍之王／盾之王。 另列鋼／龍限時調查 12 隻與洗翠黏美兒：社群整理，其中巨金怪、護城龍、自爆磁怪有玩家實測，其餘不是官方保證。",
+        "eligible_en": "Modern-jacket Machamp, Dynamax Dialga/Palkia, Gigantamax Duraludon; Zacian/Zamazenta retain Hero of Many Battles catch entries, distinct from Crowned Sword/Shield battle forms. Also listed: 12 Steel/Dragon Timed Research encounters and Hisuian Sliggoo from community catalogs. Metagross, Bastiodon and Magnezone have player reports; the rest are not an official guarantee.",
         "remote_participation": {
           "basis": "inferred",
           "text_zh": "依現行一般團體戰／極巨對戰規則可遠距參戰；仍受活動票券、邀請與能量點限制。",
@@ -17602,7 +17851,7 @@
           "text_zh": "官方明確限定現場團體戰／極巨對戰；遠距參戰沒有本活動地點背景資格。",
           "text_en": "Officially restricted to in-person raids/Max Battles; remote participants cannot receive this event’s Location Background."
         },
-        "checked_on": "2026-11-06",
+        "checked_on": "2026-12-02",
         "sources": [
           "https://pokemongo.com/gowildarea/mexico-city/gameplay",
           "https://pokemongo.com/news/go-wild-area-stamp-rally-details-2026",
@@ -19897,7 +20146,8 @@
       ],
       "notes": [
         "2026/7/21～7/27 十週年究極解鎖再度提供隊伍背景；博士助手皮卡丘亦可帶隊伍背景。這是既有圖樣再次發放，不新增重複背景。",
-        "2026-11-06：移除「穿山王 ()」：Serebii形態欄空白，Dittobase未列，eBay及其他平台查無分享實物。依使用者決定刪除。"
+        "2026-11-06：移除「穿山王 ()」：Serebii形態欄空白，Dittobase未列，eBay及其他平台查無分享實物。依使用者決定刪除。",
+        "2026/5/26–6/1「布蘭雪的求知之旅」GO Pass 第 30 階再發放布蘭雪配件拉普拉斯，附的是隊伍特殊背景，不是 GO Fest 2026 東京地點背景（社群整理：Serebii、Pokémon GO Hub）。同期芝加哥、哥本哈根的全球活動（史帕克、坎德拉）是否也再發放隊伍背景，本輪沒查，待確認。"
       ],
       "related_product_ids": [
         "58d2177b-dd90-45d8-b94b-350db3c435b4"
@@ -19913,7 +20163,9 @@
         "https://www.dittobase.com/pokemon-go/backgrounds/sb-team-leader-blue",
         "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
         "https://nintendowire.com/guides/pokemon-go/season-of-shared-skies/triumph-together/",
-        "https://www.reddit.com/r/TheSilphRoad/comments/1f4f2f0/lapras_with_mystic_background_is_live/"
+        "https://www.reddit.com/r/TheSilphRoad/comments/1f4f2f0/lapras_with_mystic_background_is_live/",
+        "https://www.serebii.net/pokemongo/events/blanche'squestforknowledge.shtml",
+        "https://pokemongohub.net/post/event/blanches-quest-for-knowledge/"
       ],
       "evolved_pokemon": [
         {
@@ -20344,12 +20596,13 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-12-02",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "notes_en": [
-        "The team backgrounds returned July 21–27, 2026 during Ultra Unlock, including Professor Willow’s assistant Pikachu. This is a repeat availability period, not a separate artwork entry."
+        "The team backgrounds returned July 21–27, 2026 during Ultra Unlock, including Professor Willow’s assistant Pikachu. This is a repeat availability period, not a separate artwork entry.",
+        "May 26–June 1, 2026: Blanche’s Quest for Knowledge GO Pass rank 30 again awarded Blanche-themed Lapras with the team Special Background, not the GO Fest 2026 Tokyo Location Background (community catalogs: Serebii and Pokémon GO Hub). Whether the same-period global Spark and Candela events also reran their team backgrounds was not checked this round and stays unconfirmed."
       ],
       "start_date": "2024-08-29",
       "date_note_zh": "2024/8/29 15:03（PDT）解鎖免費隊伍限時調查，同日有附隊伍背景的玩家紀錄。後續重登場另計。",
@@ -23545,7 +23798,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-11-17",
+      "checked_on": "2026-12-02",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
@@ -23571,7 +23824,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23583,7 +23836,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23595,7 +23848,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23607,7 +23860,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23617,7 +23870,7 @@
           "variant_id": "pikachu",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23629,7 +23882,7 @@
           "variant_id": "growlithe",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23641,7 +23894,7 @@
           "variant_id": "abra",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23655,7 +23908,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23667,7 +23920,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23679,7 +23932,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23689,7 +23942,7 @@
           "variant_id": "hitmonlee",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23701,7 +23954,7 @@
           "variant_id": "hitmonchan",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23713,7 +23966,7 @@
           "variant_id": "rhyhorn",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23727,8 +23980,15 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
-          "method_status": "unconfirmed"
+          "release_state": "released",
+          "method_status": "reviewed",
+          "method_evidence": "original-player-report",
+          "method_zh": "玩家實測：2026/11/21 @stgdiamond 寫吉利蛋附 Dark Skies（暗黑蒼穹），來自 Dynamax Trails。這是這一隻的玩家實拍，不是官方逐款保證，也不把其他沒有截圖的極巨對戰款改成已逐隻證實。遠距能否附背景仍待確認。",
+          "method_en": "Player-tested: on November 21, 2026 @stgdiamond reported Chansey with Dark Skies from Dynamax Trails. This is a screenshot of this species, not an official per-species guarantee, and it does not mark every other Max Battle species as individually verified. Remote background eligibility stays unconfirmed.",
+          "method_sources": [
+            "https://x.com/stgdiamond/status/2124066500575100943",
+            "https://pokemongo.com/en/news/dynamax-trails-eternamax-eternatus-2026"
+          ]
         },
         {
           "dex": 125,
@@ -23737,7 +23997,7 @@
           "variant_id": "electabuzz",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23749,7 +24009,7 @@
           "variant_id": "magmar",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23761,7 +24021,7 @@
           "variant_id": "eevee",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23775,7 +24035,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23787,7 +24047,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23797,7 +24057,7 @@
           "variant_id": "hoothoot",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23811,7 +24071,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23821,7 +24081,7 @@
           "variant_id": "sneasel",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23833,7 +24093,7 @@
           "variant_id": "hitmontop",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23845,7 +24105,7 @@
           "variant_id": "ralts",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "reviewed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
@@ -23865,7 +24125,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23875,7 +24135,7 @@
           "variant_id": "mawile",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23889,7 +24149,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23899,7 +24159,7 @@
           "variant_id": "trapinch",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23913,7 +24173,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23923,7 +24183,7 @@
           "variant_id": "combee",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23937,7 +24197,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23947,7 +24207,7 @@
           "variant_id": "roggenrola",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23959,7 +24219,7 @@
           "variant_id": "woobat",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -23973,7 +24233,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23985,7 +24245,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -23997,7 +24257,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24009,7 +24269,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24019,7 +24279,7 @@
           "variant_id": "deino",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -24031,7 +24291,7 @@
           "variant_id": "inkay",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -24043,7 +24303,7 @@
           "variant_id": "bounsweet",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -24057,7 +24317,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24067,7 +24327,7 @@
           "variant_id": "drampa",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -24081,7 +24341,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24093,7 +24353,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24105,7 +24365,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24117,7 +24377,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24129,7 +24389,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24141,7 +24401,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24153,7 +24413,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24165,7 +24425,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24175,7 +24435,7 @@
           "variant_id": "sizzlipede",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -24187,7 +24447,7 @@
           "variant_id": "hattrem",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
@@ -24201,7 +24461,7 @@
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed"
         },
         {
@@ -24211,14 +24471,36 @@
           "variant_id": "duraludon",
           "start_date": "2026-11-16",
           "end_date": "2026-11-23",
-          "release_state": "upcoming",
+          "release_state": "released",
           "method_status": "unconfirmed",
           "acquisition": "max-battle",
           "source": "https://www.serebii.net/pokemongo/events/dynamaxtrails.shtml"
+        },
+        {
+          "dex": 677,
+          "name_en": "Espurr",
+          "name_zh": "妙喵",
+          "variant_id": "espurr",
+          "acquisition": "max-battle",
+          "source": "https://x.com/pokemongoraku/status/2124625671247065184",
+          "start_date": "2026-11-23",
+          "end_date": "2026-11-23",
+          "release_state": "released",
+          "method_status": "reviewed",
+          "method_evidence": "original-player-report",
+          "method_zh": "2026/11/23 極巨星期一：ポケらく記日本時間 6:00–21:00（並註可能只到 20:00），所有能量點是極巨化妙喵，極巨對戰捕獲有機會附暗黑蒼穹。玩家實測（@ChoCOData、@CHA_06_RO_12、@JK120935），不是官方逐款公告。GO Pass 開出的妙喵維持待確認，不記在這條。遠距極巨對戰能否附背景未確認。",
+          "method_en": "November 23, 2026 Max Monday: Pokéらく recorded 6:00–21:00 Japan time (and noted it might end at 20:00), with Espurr at every Power Spot. A Max Battle catch can have Dark Skies. Player-tested (@ChoCOData, @CHA_06_RO_12, @JK120935), not an official per-species announcement. GO Pass Espurr stays unconfirmed and is not recorded on this row. Remote Max Battle background eligibility is unconfirmed.",
+          "method_sources": [
+            "https://x.com/pokemongoraku/status/2124625671247065184",
+            "https://x.com/ChoCOData/status/2124639208229011630",
+            "https://x.com/CHA_06_RO_12/status/2124806687194574927",
+            "https://x.com/JK120935/status/2124681179639197713",
+            "https://pokemongo.com/en/news/dynamax-trails-eternamax-eternatus-2026"
+          ]
         }
       ],
-      "return_note_zh": "巨大足跡（Dynamax Trails）：當地 2026/11/16 10:00～11/23 20:00。符合條件者可自 11/14 10:00 提前使用通行證。GO Pass 核對名單為 58 款，顫弦蠑螈高調、低調分計。妙喵列為待確認，暫不計入。官方另列活動極巨對戰捕獲有機會附特殊背景，逐款分列於下方。 11/16 奧克蘭已有玩家實拍附暗黑蒼穹的極巨化拉魯拉絲，並回報由一般能量點極巨對戰取得。",
-      "return_note_en": "Dynamax Trails: November 16 at 10:00 to November 23, 2026 at 20:00 local time. Eligible players can access the GO Pass early from November 14 at 10:00. The cross-checked GO Pass roster has 58 variants, counting both Toxtricity forms separately. Espurr is pending and excluded from that count. Event Max Battles also offer a chance of a Special Background. See the separate roster below. A November 16 player screenshot shows Dynamax Ralts with Dark Skies caught in Auckland, reportedly from a Max Battle at a regular Power Spot.",
+      "return_note_zh": "巨大足跡（Dynamax Trails）：當地 2026/11/16 10:00～11/23 20:00。領過「深入荒野」GO Pass 第 1 階的人，可自當地 11/14 10:00 提前開通通行證；GO Pass 獎勵可領到當地 11/25 20:00，不延長極巨對戰。GO Pass 名單共 58 筆（顫弦蠑螈高調、低調分計），這 58 筆含妙喵；妙喵的 GO Pass 背景維持待確認，不把它算成已確認的附暗黑蒼穹 GO Pass 途徑。官方另列活動極巨對戰捕獲有機會附特殊背景（不含傳說、幻之），背景是暗黑蒼穹屬玩家實測。極巨化妙喵只記 2026/11/23 極巨對戰。遠距極巨對戰能否附背景維持待確認。11/16 奧克蘭已有玩家實拍附暗黑蒼穹的極巨化拉魯拉絲，並回報由一般能量點極巨對戰取得。",
+      "return_note_en": "Dynamax Trails: November 16 at 10:00 through November 23, 2026 at 20:00 local time. Trainers who claimed Into the Wild GO Pass rank 1 can open the pass early from November 14 at 10:00 local time. GO Pass rewards can be claimed until November 25 at 20:00 local time; that does not extend Max Battles. The GO Pass roster is 58 entries, counting both Toxtricity forms, and those 58 include Espurr. Espurr’s GO Pass background stays unconfirmed and is not counted as a confirmed Dark Skies GO Pass route. The official post also says event Max Battle catches can have a Special Background (excluding Legendary and Mythical Pokémon); that the artwork is Dark Skies is player-tested. Dynamax Espurr is recorded only for the November 23 Max Battle. Remote Max Battle background eligibility stays unconfirmed. A November 16 player screenshot shows Dynamax Ralts with Dark Skies caught in Auckland, reportedly from a Max Battle at a regular Power Spot.",
       "audit_2026_10_29": {
         "historical_encounters": 52,
         "historical_evolutions": 36,
@@ -24590,8 +24872,13 @@
           "variant_id": "espurr",
           "acquisition": "go-pass",
           "source": "https://leekduck.com/events/dynamax-trails-2026/",
-          "method_zh": "豪華 GO Pass 隨機遭遇池；2026-11-23（週一）起實際捕獲附紫黑背景，店內已有實拍。",
-          "method_en": "Deluxe GO Pass encounter pool; Dark Skies catches confirmed from 2026-11-23 (Monday) with in-store photos."
+          "method_zh": "豪華 GO Pass 隨機遭遇池有妙喵。2026/11/23 的 GO Pass 截圖（@KanaJo_Mini4wd、@560wowoyuyu）是紫色泡狀雲霧，不是暗黑蒼穹星空。GO Pass 開出的妙喵有沒有暗黑蒼穹維持待確認。已寫進極巨對戰清單的是同日極巨對戰。",
+          "method_en": "Espurr is in the Deluxe GO Pass encounter pool. November 23, 2026 GO Pass screenshots (@KanaJo_Mini4wd, @560wowoyuyu) show a purple bubbly backdrop, not the Dark Skies starfield. Whether a GO Pass Espurr has Dark Skies stays unconfirmed. The same-day Max Battle is the row on the Max Battle list.",
+          "method_status": "unconfirmed",
+          "method_sources": [
+            "https://x.com/KanaJo_Mini4wd/status/2124564090190541148",
+            "https://x.com/560wowoyuyu/status/2124829902516154528"
+          ]
         },
         {
           "dex": 686,
@@ -31543,7 +31830,7 @@
       "release_state": "released",
       "verification": "official-event-confirmed",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/dark_skies.webp?v=20260816",
-      "checked_on": "2026-11-17",
+      "checked_on": "2026-12-02",
       "official_sources": [
         "https://pokemongo.com/news/dynamax-trails-eternamax-eternatus-2026"
       ],
@@ -31551,13 +31838,15 @@
         "活動時間為當地11/16 10:00–11/23 20:00；已登場的非傳說、非幻之極巨化寶可夢可能出現在極巨對戰，捕獲有機會帶特殊背景。",
         "GO Pass免費及豪華路線明列帶特殊背景的活動極巨化寶可夢遭遇；符合深入荒野第一階段條件者可於11/14 10:00提前取得通行證。官方未公布逐隻名單及圖樣。Serebii 所列圖樣與既有暗黑蒼穹（BG-0235）相符，11/15 玩家畫面顯示先行 GO Pass 的極巨化破破袋附暗黑蒼穹，極巨對戰途徑仍待核。",
         "無極汰那是通行證的另一項獎勵，官方未承諾其帶特殊背景；無極巨化無極汰那對戰後不可捕獲，不列為背景遭遇。",
-        "2026-11-17：活動已於各地當地時間11/16 10:00開始；GO Pass實拍已確認沿用暗黑蒼穹（BG-0235），故由預告改為進行中資料並連回既有背景，不另建重複圖樣。極巨對戰途徑與遠距取得背景仍待實證。"
+        "2026-11-17：活動已於各地當地時間11/16 10:00開始；GO Pass實拍已確認沿用暗黑蒼穹（BG-0235），故由預告改為進行中資料並連回既有背景，不另建重複圖樣。極巨對戰途徑與遠距取得背景仍待實證。",
+        "2026-12-02：GO Pass 獎勵可領到當地 11/25 20:00；11/14 10:00 提前開通維持既有紀錄，兩者都不延長 11/23 20:00 的極巨對戰。極巨對戰有機會附暗黑蒼穹已有玩家實拍（例如吉利蛋、11/23 極巨化妙喵）。沒有逐款截圖的不升為逐隻保證。遠距極巨對戰能否附背景仍待確認。GO Pass 妙喵的暗黑蒼穹維持待確認。"
       ],
       "notes_en": [
         "Local event hours: November 16 at 10:00–November 23 at 20:00. Previously released non-Legendary, non-Mythical Dynamax Pokémon may appear in Max Battles, with a chance of a Special Background after catching.",
         "Both GO Pass tracks list event-themed Dynamax Pokémon with Special Backgrounds. Trainers who claimed Into the Wild Tier 1 receive early pass access on November 14 at 10:00. The official announcement does not name individual species or show the artwork. Serebii lists artwork matching Dark Skies (BG-0235), A November 15 gameplay image shows Dark Skies on Dynamax Trubbish with a GO Pass catch label. The Max Battle route still needs verification.",
         "Eternatus is listed as a separate pass reward without a promised background. Eternamax Eternatus cannot be caught after its battle and is not a background encounter.",
-        "2026-11-17: The event began at 10:00 local time on November 16. GO Pass gameplay confirms the reused Dark Skies artwork (BG-0235), so this is now linked to the existing background instead of creating a duplicate. Max Battle distribution and remote background eligibility still need evidence."
+        "2026-11-17: The event began at 10:00 local time on November 16. GO Pass gameplay confirms the reused Dark Skies artwork (BG-0235), so this is now linked to the existing background instead of creating a duplicate. Max Battle distribution and remote background eligibility still need evidence.",
+        "2026-12-02: GO Pass rewards can be claimed until 20:00 local time on November 25. Early access at 10:00 on November 14 stays as already recorded. Neither date extends Max Battles past 20:00 local time on November 23. Player screenshots show Dark Skies from Max Battles (for example Chansey, and Dynamax Espurr on November 23). Species without a per-species screenshot are not treated as individually guaranteed. Remote Max Battle background eligibility stays unconfirmed. GO Pass Espurr with Dark Skies stays unconfirmed."
       ],
       "activity": {
         "id": "dynamax-trails-2026",
@@ -31568,8 +31857,8 @@
           "basis": "confirmed",
           "rolling_local": true
         },
-        "conditions_zh": "非傳說／非幻之既有極巨化寶可夢對戰捕獲有機會附特殊背景；免費及豪華GO Pass明列附背景的活動極巨化遭遇。符合條件可11/14 10:00提前取得通行證，非背景提前開放保證。",
-        "conditions_en": "Previously released non-Legendary/non-Mythical Dynamax catches may have a Special Background; both GO Pass tracks list background encounters. Qualified Trainers get early pass access November 14 at 10:00; this is not a guaranteed early background release.",
+        "conditions_zh": "非傳說／非幻之既有極巨化寶可夢對戰捕獲有機會附特殊背景；免費及豪華GO Pass明列附背景的活動極巨化遭遇。符合條件可11/14 10:00提前取得通行證，非背景提前開放保證。 GO Pass 獎勵可領到當地 11/25 20:00，不延長 11/23 20:00 的極巨對戰。",
+        "conditions_en": "Previously released non-Legendary/non-Mythical Dynamax catches may have a Special Background; both GO Pass tracks list background encounters. Qualified Trainers get early pass access November 14 at 10:00; this is not a guaranteed early background release. GO Pass rewards can be claimed until 20:00 local time on November 25; that does not extend Max Battles past 20:00 on November 23.",
         "eligible_zh": "官方以族群描述資格，逐隻名單待確認；無極汰那未承諾附背景，無極巨化無極汰那不可捕獲。",
         "eligible_en": "Eligibility is described as a group; the species list is unconfirmed. Eternatus is not promised a background; Eternamax Eternatus is not catchable.",
         "remote_participation": {
@@ -31582,7 +31871,7 @@
           "text_zh": "本活動未明確確認遠距捕獲可得背景，不當作遠距背景保證。",
           "text_en": "The event does not explicitly confirm background eligibility for remote catches; no remote background guarantee is inferred."
         },
-        "checked_on": "2026-11-17",
+        "checked_on": "2026-12-02",
         "reported_info_zh": "Serebii 與 Bulbapedia 的通行證獎勵表均列免費及豪華路線在第 10、20、40、50、60、70、80、90、100 階提供隨機極巨化遭遇。官方確認通行證含附背景的極巨化遭遇，11/15 玩家畫面顯示附暗黑蒼穹（BG-0235）的極巨化破破袋，捕獲資訊標示 GO Pass，與 Serebii 圖樣相符。極巨對戰圖樣、逐款發放及遠距掉落仍待實證。通行證獎勵可領至當地 11/25 20:00。",
         "reported_info_en": "Serebii and Bulbapedia list random Dynamax encounters on both tracks at ranks 10, 20, 40, 50, 60, 70, 80, 90, and 100. The official announcement confirms background encounters in the pass. A November 15 gameplay image shows a Dynamax Trubbish with Dark Skies (BG-0235) and a GO Pass catch label, matching the Serebii artwork. Max Battle artwork, individual distributions and remote drops still need in-game evidence. Pass rewards can be claimed until November 25 at 20:00 local time.",
         "sources": [
@@ -31597,8 +31886,8 @@
         ],
         "background_type": "special",
         "artwork_status": "pending",
-        "uncertainty_zh": "先行 GO Pass 有暗黑蒼穹實拍。極巨對戰的背景圖樣、遠距資格及兩種途徑的逐款名單仍待核對。",
-        "uncertainty_en": "The early GO Pass has Dark Skies gameplay evidence. Max Battle artwork, remote eligibility and the full roster for each route still need verification.",
+        "uncertainty_zh": "極巨對戰附暗黑蒼穹已有玩家實拍（拉魯拉絲、吉利蛋、11/23 妙喵）。沒有逐款截圖的不升為逐隻保證。遠距資格仍待確認。GO Pass 妙喵的暗黑蒼穹維持待確認。",
+        "uncertainty_en": "Player screenshots show Dark Skies from Max Battles (Ralts, Chansey, and Espurr on November 23). Species without a per-species screenshot are not individually guaranteed. Remote eligibility stays unconfirmed. GO Pass Espurr with Dark Skies stays unconfirmed.",
         "early_access": {
           "start": "2026-11-14T10:00",
           "zone": "Asia/Taipei",
