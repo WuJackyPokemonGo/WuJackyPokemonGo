@@ -4,8 +4,8 @@ import {catalogAssetPath} from './catalog-assets.mjs';
 import {allLocalPokemonNames} from './pokemon-names.mjs';
 import {OPTIMIZED_THUMBNAILS} from './thumbnail-manifest.mjs';
 import {tr,t,productName,supportedLocales} from './storefront-locale.mjs';
-import {STAGING_URL,STAGING_PUBLISHABLE_KEY} from './staging-config.mjs';
-export const PUBLIC_STORAGE=STAGING_URL+'/storage/v1/object/public/storefront-thumbnails/';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
+export const PUBLIC_STORAGE=SUPABASE_URL+'/storage/v1/object/public/storefront-thumbnails/';
 export function publicStockFields(supply,quantity,threshold=3){
  const known=Number.isInteger(quantity)&&quantity>=0&&quantity<=2147483647;
  const stock_quantity=known&&['available','low_stock','sold_out'].includes(supply)?quantity:null;
@@ -25,6 +25,8 @@ export function stockLabel(p,locale='zh'){
  const template=low?tr('剩餘 {n} 帳','{n} left',locale):tr('庫存：{n} 帳','In stock: {n}',locale);
  return {text:template.replace('{n}',count),tone:low?'low':'normal'};
 }
+// Second choice when the light copy fails to load: the same image in Supabase's public thumbnails ('' when none).
+export function imageFallbackURL(path){if(!/^[0-9a-f-]{36}\/[0-9a-f-]{36}-thumb\.(webp|png)$/i.test(String(path)))return '';const url=PUBLIC_STORAGE+String(path).split('/').map(encodeURIComponent).join('/');return url===imageURL(path)?'':url}
 export function imageURL(path){const optimized=Object.hasOwn(OPTIMIZED_THUMBNAILS,String(path))?OPTIMIZED_THUMBNAILS[String(path)]:'';if(optimized)return optimized;const asset=catalogAssetPath(path);if(asset)return asset;if(!/^[0-9a-f-]{36}\/[0-9a-f-]{36}-thumb\.(webp|png)$/i.test(String(path)))return '';return PUBLIC_STORAGE+String(path).split('/').map(encodeURIComponent).join('/')}
 export const RECENT_STOCK_TAG='最近新庫存';
 const taipeiDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -68,7 +70,7 @@ export async function loadCatalogWithFallback(fetcher=fetch){
   return {products:data.products,snapshotAt:typeof data.checked_at==='string'&&!Number.isNaN(Date.parse(data.checked_at))?data.checked_at:data.generated_at};
  }
 }
-export async function loadPublicCatalog(fetcher=fetch){const rows=[];for(let offset=0;offset<=20000;offset+=100){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetcher(STAGING_URL+'/rest/v1/rpc/storefront_catalog',{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_offset:offset,p_limit:100}),signal:controller.signal});if(!response.ok)throw Error('商品資料暫時無法讀取。');const batch=await response.json();if(!Array.isArray(batch)||batch.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!Array.isArray(p.aliases)||!Array.isArray(p.tags)||!Array.isArray(p.images)))throw Error('商品資料格式無效。');rows.push(...batch);if(batch.length<100)return rows;if(rows.length>=20000)throw Error('商品資料超過可載入上限。')}finally{clearTimeout(timer)}}return rows}
+export async function loadPublicCatalog(fetcher=fetch){const rows=[];for(let offset=0;offset<=20000;offset+=100){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetcher(SUPABASE_URL+'/rest/v1/rpc/storefront_catalog',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_offset:offset,p_limit:100}),signal:controller.signal});if(!response.ok)throw Error('商品資料暫時無法讀取。');const batch=await response.json();if(!Array.isArray(batch)||batch.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!Array.isArray(p.aliases)||!Array.isArray(p.tags)||!Array.isArray(p.images)))throw Error('商品資料格式無效。');rows.push(...batch);if(batch.length<100)return rows;if(rows.length>=20000)throw Error('商品資料超過可載入上限。')}finally{clearTimeout(timer)}}return rows}
 
 // Newest first by first publication time; rows without one go last. Sorts in place.
 export function sortByFirstPublication(products){

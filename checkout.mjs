@@ -1,36 +1,193 @@
-import {createCheckoutService,checkoutPayload} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
-import {taipeiTimestamp} from './operations-service.mjs';
+import {createMemberService} from './member-service.mjs';
+import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
-let locale=getLocale(),config=null,products=[],cart=[],current=null,code='',captchaToken='',widget=null,busy=false;
-const tr=(zh,en)=>locale==='en'?en:zh,money=v=>'NT$ '+Number(v).toLocaleString(locale==='en'?'en-US':'zh-TW');
-const n=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
-let service;
-const CLOSED_ZH='目前程式更新中，暫不接受自助下單。請先透過官方 LINE 洽購，既有訂單仍可用查詢碼查詢。',CLOSED_EN='Self-service checkout is being updated and is not accepting orders right now. Please contact us on official LINE. Existing orders can still be checked with a lookup code.';
-function tell(message){$('message').textContent=message}
-function translate(){document.documentElement.lang=locale==='en'?'en':'zh-Hant';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=e.dataset[locale]);if(config)$('terms').textContent=locale==='en'?config.terms_en:config.terms_zh;renderCart();if(current)renderOrder(current)}
-async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){tell(e.message)}finally{busy=false;sync()}}
-function sync(){document.querySelectorAll('button').forEach(b=>b.disabled=false);$('submit').disabled=busy||!config?.enabled||(!preview&&!captchaToken)||!cart.length||!!current;$('buyerFields').disabled=busy||!!service?.pending;$('submit').textContent=service?.pending?tr('重試原訂單（資料已保留）','Retry the same order'):tr('確認下單，查看匯款資訊','Place order & view bank details');if(current){$('report').disabled=busy||current.payment_reported||current.expired||!['pending_review','awaiting_payment'].includes(current.status);$('cancelOrder').disabled=busy||current.received>0||current.payment_reported||!['pending_review','awaiting_payment'].includes(current.status)}}
-function renderCart(){const box=$('items');box.replaceChildren();let total=0;for(const item of cart){const p=products.find(p=>p.id===item.id);if(!p)continue;const row=n('div','');row.className='item';row.append(n('strong',locale==='en'?(p.name_en||p.name):p.name),n('small',p.sku+' · × '+item.qty),n('p',p.price==null?tr('需先詢價','Contact for a quote'):money(p.price*item.qty)));box.append(row);total+=(p.price||0)*item.qty}if(!cart.length)box.append(n('p',tr('清單目前是空的，請先回賣場加入商品。','Your cart is empty. Add items in the store first.')));$('total').textContent=tr('商品合計 ','Total ')+money(total)}
-const statuses={pending_review:['待付款／待確認','Awaiting payment / review'],awaiting_payment:['待付款','Awaiting payment'],arrived_for_check:['已核款・待人工交付','Payment verified · awaiting manual delivery'],completed:['已完成交付','Delivered'],cancelled:['已取消','Cancelled'],refund_pending:['退款處理中','Refund in progress'],refunded:['已退款','Refunded'],paid_awaiting_purchase:['已核款・待安排','Payment verified · processing'],ordered_from_supplier:['處理中','Processing']};
-function renderOrder(o){current=o;$('result').hidden=false;$('orderForm').hidden=true;$('privateCode').value=code;$('lookupCode').value=code;
- const status=o.expired?tr('付款期限已過，請先聯絡賣家','Payment deadline passed; contact the seller'):o.payment_reported&&o.received===0?tr('已回報匯款・待人工核對','Transfer reported · awaiting verification'):(statuses[o.status]||[o.status,o.status])[locale==='en'?1:0];
- $('orderSummary').textContent=tr('訂單 #','Order #')+o.number+' · '+status+'\n'+tr('金額：','Amount: ')+money(o.total)+'\n'+tr('保留期限：','Reserved until: ')+new Date(o.hold_until).toLocaleString(locale==='en'?'en-US':'zh-TW',{timeZone:'Asia/Taipei'})+' (UTC+8)';
- const bank=$('bankInfo');bank.replaceChildren();if(o.expired||['cancelled','completed','refunded','refund_pending'].includes(o.status)||o.received>=o.total){bank.append(n('p',tr('目前請勿再匯款；如有疑問請聯絡官方 LINE。','Please do not send another payment. Contact official LINE for assistance.')))}else{for(const [key,label,en] of [['name','收款銀行','Bank'],['code','銀行代碼','Bank code'],['account','收款帳號','Account'],['account_name','戶名','Account holder']])bank.append(n('p',tr(label,en)+'：'+(o.bank?.[key]||tr('待確認','To be confirmed'))));bank.append(n('strong',tr('請在期限內匯款並回報，交貨由 Wu Jacky 人工處理。','Transfer and report before the deadline. Wu Jacky handles delivery manually.')))}
- $('paymentForm').hidden=o.expired||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);sync();
+const CART_KEY='wj_live_inquiry_cart_v1';
+let members=null,profile=null,proofs=[];
+let locale=getLocale()==='zh'?'zh':'en',config=null,products=[],cart=[],current=null,code='',captchaToken='',widget=null,busy=false,service,method='',lastMessage=null;
+const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
+const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+// Messages are stored as [zh,en] so switching language re-renders them.
+function tell(zh,en=zh){lastMessage=zh?[zh,en]:null;$('message').textContent=zh?tr(zh,en):''}
+function tellError(e){const pair=e&&CHECKOUT_ERRORS[e.code];pair?tell(...pair):tell(...CHECKOUT_ERRORS.unknown)}
+// 24-hour Taiwan time, no seconds and no AM/PM, whatever the phone's locale is.
+function parts(iso){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return p}
+export function formatTaipei(iso,lang){const p=parts(iso);return lang==='zh'?`${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (Taiwan time, UTC+8)`}
+const fmt=iso=>formatTaipei(iso,locale),hhmm=iso=>{const p=parts(iso);return p.hour+':'+p.minute};
+function translate(){
+ document.documentElement.lang=locale==='zh'?'zh-Hant':'en';
+ document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);
+ renderTerms();renderMethods();renderCart();if(current)renderOrder(current);
+ $('message').textContent=lastMessage?tr(...lastMessage):'';
 }
-$('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate();sync()};applyContactLink($('lineLink'));
-$('copyCode').onclick=()=>run(async()=>{try{await navigator.clipboard.writeText(code);tell(tr('查詢碼已複製，請妥善保存。','Lookup code copied. Keep it private.'))}catch{$('privateCode').focus();$('privateCode').select();tell(tr('請長按全選並複製查詢碼。','Select and copy the lookup code.'))}});
-$('orderForm').onsubmit=e=>{e.preventDefault();run(async()=>{const values=Object.fromEntries(new FormData($('orderForm')));const payload=service.pending?.payload??checkoutPayload(values,cart,products,config,crypto.randomUUID());try{const result=await service.create(payload,captchaToken);code=service.lastCode;renderOrder(result);tell(tr('下單成功。請先保存查詢碼，再依訂單資訊匯款。','Order created. Save your lookup code before making a transfer.'));$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;$('lookupCode').value=code;tell(tr('下單結果尚待確認。請保存下方查詢碼，再按「重試原訂單」。\n','Order result is not confirmed. Save this code, then retry the same order.\n')+code)}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})};
-$('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell('')})};
-$('refreshOrder').onclick=()=>run(async()=>{renderOrder(await service.lookup(code));tell(tr('已更新訂單狀態。','Order status refreshed.'))});
-$('paymentForm').onsubmit=e=>{e.preventDefault();run(async()=>{const v=Object.fromEntries(new FormData($('paymentForm')));const report={amount:Number(v.amount),last_five:v.last_five,paid_at:taipeiTimestamp(v.paid_at)};renderOrder(await service.report(code,report));tell(tr('匯款回報已送出，等待 Wu Jacky 核對收款。','Transfer report submitted. Awaiting payment verification by Wu Jacky.'))})};
-$('cancelOrder').onclick=()=>{if(confirm(tr('確認取消這筆未付款訂單並釋放庫存？','Cancel this unpaid order and release its stock?')))run(async()=>{renderOrder(await service.cancel(code));tell(tr('訂單已取消。','Order cancelled.'))})};
-function closeCheckout(){document.querySelector('.layout').style.display='none';tell(tr(CLOSED_ZH,CLOSED_EN))}
-async function boot(){translate();try{
- if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}else{service=createCheckoutService({session:sessionStorage,local:localStorage});const loaded=await Promise.all([service.call('config'),loadPublicCatalog()]);config=loaded[0];products=loaded[1];const saved=JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')||'[]');cart=Array.isArray(saved)?saved:[];if(config.enabled&&config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'checkout',callback:token=>{captchaToken=token;sync()},'expired-callback':()=>{captchaToken='';sync()},'error-callback':()=>{captchaToken='';tell(tr('驗證載入失敗，請重新整理。','Verification failed to load; please reload.'));sync()}})};script.onerror=()=>tell(tr('驗證載入失敗，請重新整理。','Verification failed to load; please reload.'));document.head.append(script)}}
- $('lookupCode').value=service.lastCode;translate();if(!config.enabled)closeCheckout();if(service.pending)tell(tr('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.'));sync();
- }catch(e){closeCheckout();$('submit').disabled=true}}
+function renderTerms(){const box=$('terms');box.replaceChildren();if(!config)return;for(const line of String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean))box.append(n('li',line.replace(/^\d+\.\s*/,'')))}
+function methodCard(value,label,group,available){const l=n('label',null,'method'+(available?'':' off'));const i=document.createElement('input');i.type='radio';i.name='payment_method';i.value=value;i.disabled=!available;i.checked=method===value;i.onchange=()=>{method=value;renderMethods();sync()};l.append(i,n('span',label));if(group)l.append(n('small',group));if(!available)l.append(n('small',tr('暫不開放','Not available')));return l}
+function renderMethods(){
+ const tw=$('twMethods'),other=$('otherMethods');tw.replaceChildren();other.replaceChildren();
+ const open=config?.payment_methods||[];
+ for(const [v,zh,en] of TAIWAN_METHODS)tw.append(methodCard(v,tr(zh,en),'',open.includes(v)));
+ for(const [v,zh,en,gzh,gen] of OTHER_METHODS)other.append(methodCard(v,tr(zh,en),tr(gzh,gen),true));
+ const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;if(overseas)$('otherDetails').open=true;
+ const note=method==='linepay'&&config?.linepay?tr(...linepayNotice(config.linepay)):method==='p8591'?tr(...P8591_PLACED):'';$('methodNote').textContent=note;$('methodNote').hidden=!note;
+ $('p8591Field').hidden=method!=='p8591';$('orderForm').p8591_member.required=method==='p8591';renderP8591Preview();
+}
+// 8591: show subtotal, fee and amount to pay before ordering (the server fixes the same numbers).
+const amountLines=a=>{const [zh,en]=p8591AmountLines(a);return (locale==='zh'?zh:en).map(t=>n('p',t))};
+function cartSubtotal(){return cart.reduce((sum,i)=>{const p=products.find(p=>p.id===i.id);return itemState(p,i.qty)==='ok'?sum+p.price*i.qty:sum},0)}
+function renderP8591Preview(){const box=$('p8591Amounts');const a=method==='p8591'&&!current?p8591Amounts(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!a;box.replaceChildren(...(a?amountLines(a):[]))}
+function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
+function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
+function renderCart(){
+ const box=$('items');box.replaceChildren();let total=0;const problems=[];
+ for(const item of cart){
+  const p=products.find(p=>p.id===item.id),state=itemState(p,item.qty),name=p?(locale==='zh'?p.name:(p.name_en||p.name)):tr('已下架商品','Unlisted item');
+  const row=n('div',null,'item'+(state==='ok'?'':' problem'));row.append(n('strong',name),n('small',(p?.sku?p.sku+' · ':'')+(p&&p.price!=null?money(p.price)+' × '+item.qty:'')));
+  if(state!=='ok'){row.append(n('p',itemLabel(state,p),'flag'));problems.push(name)}else total+=p.price*item.qty;
+  if(!current){
+   const ctl=n('div',null,'qty-row'),minus=n('button','−'),qty=n('span',String(item.qty),'qty'),plus=n('button','＋'),remove=n('button',tr('移除此項','Remove'),'secondary remove');
+   for(const b of [minus,plus,remove])b.type='button';
+   minus.setAttribute('aria-label',tr('減少數量','Decrease'));plus.setAttribute('aria-label',tr('增加數量','Increase'));
+   const max=Math.min(Number.isInteger(p?.stock_quantity)?p.stock_quantity:1,config?.max_units||20);
+   minus.disabled=item.qty<=1;plus.disabled=item.qty>=max;
+   minus.onclick=()=>{item.qty--;saveCart();renderCart();sync()};plus.onclick=()=>{item.qty++;saveCart();renderCart();sync()};remove.onclick=()=>{cart=cart.filter(x=>x!==item);saveCart();renderCart();sync()};
+   ctl.append(minus,qty,plus,remove);row.append(ctl);
+  }
+  box.append(row);
+ }
+ if(!cart.length)box.append(n('p',tr('清單目前是空的，請先回賣場加入商品。','Your cart is empty. Add items in the store first.')));
+ $('total').textContent=tr('商品合計 ','Total ')+money(total);
+ const warn=$('cartWarning')||Object.assign(n('p',null,'flag'),{id:'cartWarning'});if(!warn.isConnected)$('submit').before(warn);
+ renderP8591Preview();
+ warn.textContent=problems.length?tr('以下商品不能自助下單，請移除或私訊詢價：','These items cannot be ordered here; remove them or ask us: ')+problems.join(locale==='zh'?'、':', '):'';warn.hidden=!problems.length;
+}
+const cartReady=()=>cart.length>0&&cart.every(i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok')&&cart.reduce((a,i)=>a+i.qty,0)<=(config?.max_units||20);
+function sync(){
+ document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
+ const taiwan=(config?.payment_methods||[]).includes(method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
+ // 沒勾條款也可以按送出：按下去會在條款旁顯示紅字並捲過去，而不是讓按鈕沒反應
+ $('submit').disabled=busy||!canOrder||(!preview&&!captchaToken)||!cartReady()||!taiwan||!!current;
+ $('buyerFields').disabled=busy||!!service?.pending;
+ $('submit').textContent=service?.pending?tr('重試原訂單（資料已保留）','Retry the same order'):tr('確認下單，查看付款資訊','Place order & view payment details');
+ if(current){const open=['pending_review','awaiting_payment'].includes(current.status);$('report').disabled=busy||current.payment_reported||current.expired||!open;$('cancelOrder').disabled=busy||current.received>0||current.payment_reported||!open}
+}
+const statuses={pending_review:['待付款','Awaiting payment'],awaiting_payment:['待付款','Awaiting payment'],arrived_for_check:['已核款・待人工交付','Payment verified · awaiting delivery'],completed:['已完成交付','Delivered'],cancelled:['已取消','Cancelled'],refund_pending:['退款處理中','Refund in progress'],refunded:['已退款','Refunded'],paid_awaiting_purchase:['已核款・處理中','Payment verified · processing'],ordered_from_supplier:['處理中','Processing']};
+function statusText(o){
+ if(o.auto_cancelled)return tr('逾時未付款，已自動取消','Not paid in time; cancelled automatically');
+ if(o.expired)return tr('付款期限已過，請先聯絡官方 LINE','Payment deadline passed; contact official LINE');
+ const p8=p8591Status(o);if(p8)return tr(...p8);
+ if(o.payment_reported&&o.received===0&&['pending_review','awaiting_payment'].includes(o.status))return tr(`已回報付款・待人工核對（${o.report_hold_hours||24} 小時內）`,`Payment reported · verified within ${o.report_hold_hours||24} hours`);
+ if(['pending_review','awaiting_payment'].includes(o.status)&&o.received===0)return tr(`待付款（保留至 ${hhmm(o.hold_until)}）`,`Awaiting payment (held until ${hhmm(o.hold_until)})`);
+ return tr(...(statuses[o.status]||[o.status,o.status]));
+}
+function holdLeft(o){if(!o||!o.hold_until||o.expired||o.payment_reported||o.received>0||!['pending_review','awaiting_payment'].includes(o.status))return '';const m=Math.ceil((new Date(o.hold_until)-Date.now())/60000);if(m<=0)return '';if(m>120){const h=Math.floor(m/60);return tr(`（剩約 ${h} 小時）`,` (about ${h} h left)`)}return tr(`（剩約 ${m} 分鐘）`,` (${m} min left)`)}
+function renderSummary(){const o=current;if(!o)return;const lines=[tr('訂單編號：','Order: ')+o.code+' · '+statusText(o),tr('金額：','Amount: ')+money(o.total),tr('付款方式：','Payment: ')+methodName(o.payment_method),tr('成立時間：','Placed: ')+fmt(o.created_at)];if(o.p8591?.member)lines.splice(3,0,tr('8591 會員編號：','8591 member number: ')+'No. '+o.p8591.member);if(o.p8591?.payable!=null)lines.splice(2,0,tr('8591 應付金額：','Amount to pay on 8591: ')+money(o.p8591.payable));if(o.hold_until&&['pending_review','awaiting_payment'].includes(o.status)&&!o.auto_cancelled)lines.push(tr('保留期限：','Held until: ')+fmt(o.hold_until)+holdLeft(o));$('orderSummary').textContent=lines.join('\n')}
+setInterval(renderSummary,30000);
+const methodName=v=>{const m=TAIWAN_METHODS.find(m=>m[0]===v);return m?tr(m[1],m[2]):v||''};
+async function copyText(text,button){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}const label=button.textContent;button.textContent=ok?tr('已複製 ✓','Copied ✓'):tr('請長按複製','Long-press to copy');setTimeout(()=>button.textContent=label,2000)}
+function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row');row.append(n('span',label+'：'+value));if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
+function renderPayInfo(o){
+ const box=$('payInfo');box.replaceChildren();
+ if(o.expired||o.auto_cancelled||['cancelled','completed','refunded','refund_pending'].includes(o.status)||o.received>=o.total){box.append(n('p',tr('目前請勿再付款；如有疑問請聯絡官方 LINE。','Please do not pay again. Contact official LINE if you have questions.')));return}
+ const p=o.payment||{},due=o.total-(o.received||0);
+ // 8591: no account details and no report here; the buyer pays on the private 8591 listing.
+ if(o.payment_method==='p8591'){const amounts=n('div',null,'p8591-amounts');amounts.append(...amountLines(o.p8591));box.append(n('p',tr(...(o.p8591?.store_until?p8591Status(o)||P8591_PLACED:P8591_PLACED)),'p8591-placed'),amounts,n('p',tr('預計交貨時間：1–2 天（實際依供應狀況；急單請先詢問官方 LINE）','Estimated delivery: 1–2 days (depends on supply; for urgent orders, ask on official LINE first)'),'delivery'));return}
+ box.append(copyRow(tr('應付金額','Amount to pay'),money(due),String(due)));
+ if(o.payment_method==='bank'||o.payment_method==='cardless'){
+  box.append(n('p',tr(o.payment_method==='bank'?'收款銀行':'可用銀行',o.payment_method==='bank'?'Bank':'Bank')+'：'+(p.bank_name||'')));
+  box.append(copyRow(tr('銀行代碼','Bank code'),p.bank_code||''),copyRow(tr('收款帳號','Account'),p.bank_account||''),n('p',tr('戶名','Account holder')+'：'+(p.account_name||'')));
+ }else if(o.payment_method==='linepay'){
+  box.append(n('p',tr(...linepayNotice(p)),'instructions'),copyRow(tr('代收人 LINE ID','Collector LINE ID'),p.linepay_id||''));
+ }
+ box.append(n('p',tr('預計交貨時間：1–2 天（實際依供應狀況；急單請先詢問官方 LINE）','Estimated delivery: 1–2 days (depends on supply; for urgent orders, ask on official LINE first)'),'delivery'));
+ box.append(n('strong',tr('請在期限內付款並回報，交貨由 Wu Jacky 人工處理。','Pay and report before the deadline. Wu Jacky handles delivery manually.')));
+}
+function renderContact(o){const dl=$('contactList');dl.replaceChildren();const c=o.contact||{};for(const [k,zh,en] of [['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['email','Email','Email'],['fb_name','FB 名稱','Facebook name']]){if(k==='fb_name'&&!c[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',c[k]||''))}}
+function renderReportFields(o){
+ const bank=o.payment_method==='bank';$('lastFiveLabel').textContent=bank?tr('付款帳號末五碼（必填）','Last 5 digits of your account (required)'):tr('付款帳號末五碼（選填）','Last 5 digits (optional)');
+ $('paymentForm').last_five.required=bank;
+}
+function renderOrder(o){
+ current=o;$('result').hidden=false;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
+ renderContact(o);renderSummary();renderPayInfo(o);renderReportFields(o);renderCart();
+ $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
+ $('paymentForm').hidden=o.payment_method==='p8591'||o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
+ $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid;sync();
+}
+// Screenshots: decoded and re-encoded as JPEG with the long edge at most 2000px, so uploads stay
+// small; anything the browser cannot decode (HEIC, PDF, renamed files) is refused before sending.
+// 付款截圖最長邊 1280px（12/02 Jacky 決定；轉帳文字仍看得清楚，檔案約小一半）
+const MAX_PROOFS=3,MAX_EDGE=1280,MAX_BYTES=5*1024*1024;
+async function shrink(file){
+ let bitmap;try{bitmap=await createImageBitmap(file)}catch{throw Object.assign(Error('decode'),{code:/heic|heif/i.test(file.type+file.name)?'proof_heic':'proof_invalid'})}
+ const scale=Math.min(1,MAX_EDGE/Math.max(bitmap.width,bitmap.height)),c=document.createElement('canvas');c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);
+ c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close?.();
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));if(!blob)throw Object.assign(Error('encode'),{code:'proof_invalid'});if(blob.size>MAX_BYTES)throw Object.assign(Error('size'),{code:'proof_too_large'});return blob;
+}
+function renderProofs(){const list=$('proofList');list.replaceChildren();proofs.forEach((p,i)=>{const li=n('li');const img=document.createElement('img');img.src=p.url;img.alt=tr(`付款截圖 ${i+1}`,`Payment screenshot ${i+1}`);const b=n('button',tr('移除','Remove'),'secondary');b.type='button';b.onclick=()=>{URL.revokeObjectURL(p.url);proofs.splice(i,1);renderProofs()};li.append(img,b);list.append(li)});$('proofInput').disabled=proofs.length>=MAX_PROOFS}
+$('proofInput').onchange=async e=>{const files=[...e.target.files];e.target.value='';
+ for(const f of files){if(proofs.length>=MAX_PROOFS){tell('最多 3 張截圖。','Up to 3 screenshots.');break}
+  try{const blob=await shrink(f);proofs.push({blob,url:URL.createObjectURL(blob)})}catch(err){tellError(err)}}
+ renderProofs()};
+// Payment time: date + 24-hour selects, defaulting to now in Taiwan.
+function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f.paid_date.value=`${p.year}-${p.month}-${p.day}`;f.paid_hour.value=p.hour;f.paid_minute.value=p.minute}
+for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
+for(let m=0;m<60;m++)$('paymentForm').paid_minute.append(new Option(String(m).padStart(2,'0')));
+fillTime();$('paidNow').onclick=fillTime;
+async function run(fn){if(busy)return;busy=true;sync();try{await fn()}catch(e){tellError(e)}finally{busy=false;sync()}}
+$('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate();sync()};
+applyContactLink($('lineLink'));applyContactLink($('otherLine'));
+$('orderForm').accepted_terms.onchange=sync;
+$('copyCode').onclick=()=>copyText(code,$('copyCode'));
+watchFieldErrors($('orderForm'));
+$('orderForm').onsubmit=e=>{e.preventDefault();if(busy)return;
+ if(!service.pending){const f=$('orderForm');const errors=checkFields('order',{...Object.fromEntries(new FormData(f)),accepted_terms:f.accepted_terms.checked},{method,captcha:preview||!!captchaToken,p8591Pattern:P8591_MEMBER_PATTERN});if(showFieldErrors(f,errors,tr)){tell('','');return}}
+ let payload;try{payload=service.pending?.payload??checkoutPayload({...Object.fromEntries(new FormData($('orderForm'))),payment_method:method,accepted_terms:$('orderForm').accepted_terms.checked},cart,products,config,crypto.randomUUID())}catch(err){tellError(err);return}
+ if(service.pending){submitOrder(payload);return}
+ // An 8591 number outside the usual 6-7 digits needs the buyer's explicit confirmation first.
+ const warning=payload.payment_method==='p8591'&&p8591DigitsWarning(payload.p8591_member);
+ if(warning){const d=$('digitsConfirm');$('digitsText').textContent=tr(...warning);d.showModal();$('digitsOk').onclick=()=>{d.close();confirmEmail(payload)};$('digitsBack').onclick=()=>{d.close();$('orderForm').p8591_member.focus()};return}
+ confirmEmail(payload)};
+function confirmEmail(payload){$('emailConfirmValue').textContent=payload.email;const d=$('emailConfirm');d.showModal();$('emailOk').onclick=()=>{d.close();submitOrder(payload)};$('emailBack').onclick=()=>{d.close();$('orderForm').email.focus()}}
+function submitOrder(payload){const update=!!profile&&$('orderForm').update_profile.checked;run(async()=>{try{const result=await service.create(payload,captchaToken);code=profile?'':service.lastCode;renderOrder(result);if(update){try{profile=await members.updateProfile(payload)}catch{}}if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
+$('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null)})};
+$('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
+// 付款回報：所有原因都顯示在「送出付款回報」按鈕下方（紅字），欄位本身也標紅；送出中顯示「送出中…」並防止重複按。
+// 付款回報不需要人機驗證：伺服器只在下單時檢查 Turnstile，回報靠查詢碼或會員登入確認是本人。
+let reportConfirmKey='',reportSending=false;
+function reportStatus(pair,kind='error'){const box=$('reportStatus');if(!pair){box.hidden=true;box.textContent='';delete box.dataset.zh;return}
+ box.hidden=false;box.className='report-status '+kind;box.dataset.zh=pair[0];box.dataset.en=pair[1];box.textContent=tr(...pair);if(kind==='error')box.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function reportButton(sending){reportSending=sending;const b=$('report');b.textContent=sending?tr('送出中…','Sending…'):tr('送出付款回報','Submit payment report');b.setAttribute('aria-busy',String(sending))}
+watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null)});
+$('paymentForm').onsubmit=e=>{e.preventDefault();if(busy||reportSending)return;const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
+ const {errors,mismatch}=checkReport(v,{method:current?.payment_method,total:current?.total,createdAt:current?.created_at,proofs:proofs.length});
+ if(showFieldErrors(f,errors,tr)){reportStatus(MESSAGES[errors[0].code]);return}
+ const key=[v.amount,current?.total].join('|');
+ if(mismatch&&reportConfirmKey!==key){reportConfirmKey=key;reportStatus([`填的金額 NT$ ${v.amount} 和這筆訂單應付 NT$ ${current.total} 不同。確認無誤請再按一次「送出付款回報」。`,`The amount NT$ ${v.amount} differs from the NT$ ${current.total} due for this order. If it is correct, press "Submit payment report" again.`]);return}
+ const paid_at=`${v.paid_date}T${String(v.paid_hour).padStart(2,'0')}:${String(v.paid_minute).padStart(2,'0')}:00+08:00`;
+ const report={amount:Number(v.amount),paid_at:new Date(paid_at).toISOString(),...(v.last_five?{last_five:v.last_five}:{})};
+ reportStatus(['送出中…請不要關閉頁面。','Sending… please keep this page open.'],'busy');reportButton(true);
+ run(async()=>{try{const blobs=proofs.map(p=>p.blob);renderOrder(await (code?service.report(code,report,blobs):service.reportMember(current.id,report,blobs)));proofs=[];renderProofs();reportConfirmKey='';
+   reportStatus(null);tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
+  catch(err){const pair=CHECKOUT_ERRORS[err?.code]||CHECKOUT_ERRORS.unknown;reportStatus(pair);if(err?.code==='proof_required')showFieldErrors(f,[{name:'proof',code:'proof_required'}],tr)}
+  finally{reportButton(false)}})};
+$('cancelOrder').onclick=()=>{if(confirm(tr('確認取消這筆未付款訂單並釋放庫存？','Cancel this unpaid order and release its stock?')))run(async()=>{renderOrder(await service.cancel(code));tell('訂單已取消。','Order cancelled.')})};
+function closeCheckout(){document.querySelector('.layout').style.display='none';tell(...CHECKOUT_ERRORS.closed)}
+async function boot(){try{
+ if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}
+ else{service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null});const loaded=await Promise.all([service.call('config'),loadPublicCatalog()]);config=loaded[0];products=loaded[1];let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{}cart=Array.isArray(saved)?saved.filter(i=>i&&typeof i.id==='string'&&Number.isInteger(i.qty)):[];
+  // Signed-in member: prefill from the account; a temporary password must be changed first.
+  members=createMemberService({storage:localStorage});
+  if(members.session){try{profile=await members.profile()}catch{profile=null}
+   if(profile?.must_change_password){location.href='account.html?next=checkout';return}
+   if(profile){const f=$('orderForm');for(const k of ['line_id','line_name','email','fb_name'])f[k].value=profile[k]||'';$('updateProfileRow').hidden=false;$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+profile.email}}
+  const wanted=new URLSearchParams(location.search).get('order');
+  if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted))}catch(e){tellError(e)}}
+  if(config.enabled&&config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'checkout',callback:token=>{captchaToken=token;sync()},'expired-callback':()=>{captchaToken='';sync()},'error-callback':()=>{captchaToken='';tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');sync()}})};script.onerror=()=>tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');document.head.append(script)}}
+ translate();
+ if(!config.enabled)closeCheckout();else if(!config.allow_guest_checkout&&!preview&&!profile){$('signInNotice').hidden=false;$('contactCard').hidden=true;$('lookupCard').hidden=true}
+ if(service.pending)tell('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.');sync();
+}catch(e){closeCheckout();$('submit').disabled=true}}
 boot();
