@@ -151,7 +151,7 @@ function pokemonItem(p){
 function renderAdditionalPokemon(r){
  for(const [key,zh,en,nzh,nen] of [
   ['go_pass_pokemon',`2026 巨大足跡｜GO Pass（${r.go_pass_pokemon?.length ?? 0} 款）`,`2026 Dynamax Trails · GO Pass (${r.go_pass_pokemon?.length ?? 0} variants)`,'依站長名單及 Leek Duck 通行證遭遇池核對；各款實際捕獲回報另行標示。','Cross-checked against the owner’s list and the Leek Duck GO Pass pool. Individual catch reports are marked where available.'],
-  ['upcoming_pokemon','2026 巨大足跡｜極巨對戰','2026 Dynamax Trails · Max Battles','依活動名錄列出，逐款背景發放與異色資格仍待確認。','Based on the event catalog. Individual background and Shiny availability are still under review.'],
+  ['upcoming_pokemon','2026 巨大足跡｜極巨對戰','2026 Dynamax Trails · Max Battles','活動已於當地 2026/11/23 20:00 結束。極巨對戰捕獲有機會附暗黑蒼穹（玩家實測）。沒有逐款截圖的仍標待確認；遠距取得維持待確認。','The event ended at 20:00 local time on November 23, 2026. Max Battle catches can have Dark Skies (player-tested). Species without a per-species screenshot stay unconfirmed, and remote background eligibility stays unconfirmed.'],
   ['unconfirmed_pokemon','名錄待核對｜尚無確認取得途徑','Unresolved catalog entries · no verified route','保留來源線索，不視為已發放。','Retained as catalog leads, not confirmed releases.']
  ]){if(!r[key]?.length)continue;const section=node('section',null,'pokemon-route');section.dataset.route=key;section.append(node('h4',tr(zh,en)),node('p',tr(nzh,nen),'subtle'));const items=node('div',null,'pokemon');for(const p of detailPokemonRows({pokemon:r[key]}))items.append(pokemonItem(p));section.append(items);$('detailPokemon').append(section)}
 }

@@ -67,5 +67,28 @@ export function sortCatalogProducts(products, order='default') {
   const stocked=p=>Date.parse(p.first_stocked_at)||0;
   return rows.sort((a,b)=>stocked(b)-stocked(a)||(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)||byName(a,b));
  }
+ if(order==='sku_asc'||order==='sku_desc'){
+  // 只有 WJ-數字 算商品編號；沒有編號或其他格式一律排最後（升冪降冪都一樣），再依名稱
+  const direction=order==='sku_asc'?1:-1;
+  return rows.sort((a,b)=>{const x=skuNumber(a.sku),y=skuNumber(b.sku);if(x===null&&y===null)return byName(a,b);if(x===null)return 1;if(y===null)return -1;return direction*(x-y)||byName(a,b)});
+ }
  return rows;
+}
+// 'WJ-0187' → 187；不是 WJ-數字 → null
+export function skuNumber(sku){const m=/^WJ-(\d+)$/i.exec(String(sku??'').trim());return m?Number(m[1]):null}
+// 後台商品搜尋。純數字或 WJ 開頭（187、wj187、WJ-187、wj 0187）視為編號搜尋：
+//  - 「商品編號」組：WJ 數字完全相等（WJ-1870 不算 187）
+//  - 「圖鑑號」組：只有純數字時才找，圖鑑號完全相等，已在商品編號組的不重複
+//  名稱、別名裡含有該數字（例如 2187）不算。
+// 其他文字：比對編號、中英文名稱、別名、圖鑑號；沒有編號的商品只在文字真的相符時出現。
+// 回傳 {numeric, groups:[{key,label,rows}]}，每組各自依 order 排序。
+export function searchCatalogProducts(products,termRaw='',{status='',order='default'}={}){
+ const term=String(termRaw).trim().toLocaleLowerCase(),pool=products.filter(p=>!status||p.publication_status===status);
+ const numeric=/^(wj[-\s]?)?(\d{1,6})$/i.exec(term);
+ if(!term)return {numeric:false,groups:[{key:'all',label:'',rows:sortCatalogProducts(pool,order)}]};
+ if(numeric){const n=Number(numeric[2]),sku=pool.filter(p=>skuNumber(p.sku)===n),seen=new Set(sku.map(p=>p.id));
+  const dex=numeric[1]?[]:pool.filter(p=>!seen.has(p.id)&&storedPokedexNumbers(p).map(Number).includes(n));
+  return {numeric:true,groups:[{key:'sku',label:'商品編號',rows:sortCatalogProducts(sku,order)},{key:'dex',label:'圖鑑號',rows:sortCatalogProducts(dex,order)}]}}
+ const text=p=>[p.sku,p.name_zh,p.name_en,...storedPokedexNumbers(p),...(p.aliases??[])].filter(v=>v!==null&&v!==undefined&&v!=='').join(' ').toLocaleLowerCase();
+ return {numeric:false,groups:[{key:'all',label:'',rows:sortCatalogProducts(pool.filter(p=>text(p).includes(term)),order)}]};
 }
