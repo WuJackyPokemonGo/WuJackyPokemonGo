@@ -5,7 +5,7 @@
 /* Keep language selection independent from contact links, including on phones. */
 .header-actions{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}.header-actions .language-control{flex:0 0 200px;width:200px;min-width:0;gap:7px}.language-control>span{font-size:13px;line-height:1.5}.header-actions #language{width:100%;max-width:none;min-height:56px;padding:14px 42px 14px 16px;font-size:17px;line-height:1.5;flex:none}.contact-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.contact-actions>.line-link{flex:none;min-height:52px;padding:14px 20px;font-size:16px}
 @media(max-width:600px){.toprow{display:block}.header-actions{display:block;width:100%;margin-top:20px}.header-actions .language-control{display:grid;width:100%;max-width:none}.header-actions #language{min-height:58px;font-size:18px;flex:none}.header-actions .contact-actions{display:flex;width:100%;margin-top:18px}.header-actions .contact-actions>.line-link{flex:0 1 auto;width:auto;min-width:174px;max-width:100%;min-height:52px;padding:14px 20px;font-size:16px}.language-hint{align-items:flex-start}}
-.language-control>span small{display:block;font-size:12px;line-height:1.65;font-weight:400;color:#dbe8f7;margin-top:2px;white-space:normal}
+.language-control>span small{display:block;font-size:12px;line-height:1.65;font-weight:400;color:#dbe8f7;margin-top:2px;white-space:normal}html[lang="en"] .language-control>span small{display:none}
 @media(max-width:600px){.filters{flex-wrap:wrap;overflow:visible;align-items:stretch;padding-bottom:0}.filters .chip{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5;min-height:44px;padding:9px 13px}}
 
 /* Catalog presentation: keep the navy identity and give the collection room to breathe. */
@@ -112,3 +112,5 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .bar-price{display:none}
 @media(max-width:700px){#detailDialog .actions .bar-price{display:block;flex:1 1 100%;margin:-2px 0 2px;font-size:20px;font-weight:800;color:#18283e}.header .language-hint{font-size:11px;padding:5px 10px;margin-top:8px;line-height:1.5;align-items:center}.header .language-hint button{min-height:24px;min-width:24px}}
 .language-hint{transition:opacity .4s ease}.language-hint.fading{opacity:0}
+
+.backup-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px;padding:14px 16px;border-radius:14px;background:#fff1d6;border:2px solid #e8b83b;color:#5a3d00;font-weight:700;line-height:1.5}.backup-banner[hidden]{display:none}.backup-banner p{margin:0;flex:1 1 220px;overflow-wrap:anywhere}.backup-banner .line-link{flex:0 0 auto}

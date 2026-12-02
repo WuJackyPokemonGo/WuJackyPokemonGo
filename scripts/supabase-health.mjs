@@ -2,7 +2,7 @@
 // Reads one catalog row with the public key (a few KB of uncached egress) and classifies the answer.
 // Used by .github/workflows/supabase-health.yml to open or close a GitHub issue, so the owner is notified.
 import {appendFileSync} from 'node:fs';
-import {STAGING_URL,STAGING_PUBLISHABLE_KEY} from '../staging-config.mjs';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from '../site-config.mjs';
 
 export function classify(status,body=''){
  if(status>=200&&status<300)return {state:'ok',summary:'Supabase 正常。'};
@@ -13,7 +13,7 @@ export function classify(status,body=''){
 
 export async function probe(fetcher=fetch){
  try{
-  const r=await fetcher(STAGING_URL+'/rest/v1/rpc/storefront_catalog',{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_offset:0,p_limit:1}),signal:AbortSignal.timeout(20000)});
+  const r=await fetcher(SUPABASE_URL+'/rest/v1/rpc/storefront_catalog',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_offset:0,p_limit:1}),signal:AbortSignal.timeout(20000)});
   const body=r.ok?'':(await r.text().catch(()=>'')).slice(0,2000);
   return {...classify(r.status,body),status:r.status};
  }catch{return {...classify(0),status:0}}
@@ -31,7 +31,7 @@ export function classifyBackup(h){
 }
 export async function probeBackup(fetcher=fetch){
  try{
-  const r=await fetcher(STAGING_URL+'/rest/v1/rpc/backup_health',{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000)});
+  const r=await fetcher(SUPABASE_URL+'/rest/v1/rpc/backup_health',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000)});
   if(!r.ok)return {state:'unknown',summary:`無法讀取備份狀態（HTTP ${r.status}）。`};
   return classifyBackup(await r.json());
  }catch{return {state:'unknown',summary:'無法讀取備份狀態（連線失敗）。'}}

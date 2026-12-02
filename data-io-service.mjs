@@ -46,9 +46,15 @@ export async function validateBundle(b){
 }
 export function validateCloudManifest(b){
  if(b?.format!=='wu-jacky-cloud-backup'||b.version!==2||!Array.isArray(b.objects)||b.objects.length>10000)throw Error('雲端完整備份格式不符。');validateDocument(b.document);
- const keys=new Set();let size=0;for(const o of b.objects){if(!BUCKETS.includes(o.bucket)||!validPath(o.path)||keys.has(objectKey(o))||!Number.isSafeInteger(o.size)||o.size<0||o.size>12*1024*1024||!/^[a-f0-9]{64}$/.test(o.sha256)||o.backup_path!=='media/'+o.sha256||typeof o.content_type!=='string'||o.content_type.length>100)throw Error('雲端圖片索引無效。');keys.add(objectKey(o));size+=o.size}if(size>512*1024*1024)throw Error('雲端備份超過 512 MB 上限。');for(const ref of references(b.document))if(!keys.has(objectKey(ref)))throw Error('雲端備份缺少商品圖片。');return b;
+ const keys=new Set();let size=0;for(const o of b.objects){if(!BUCKETS.includes(o.bucket)||!validPath(o.path)||keys.has(objectKey(o))||!Number.isSafeInteger(o.size)||o.size<0||o.size>12*1024*1024||!/^[a-f0-9]{64}$/.test(o.sha256)||o.backup_path!=='media/'+o.sha256||typeof o.content_type!=='string'||o.content_type.length>100)throw Error('雲端圖片索引無效。');keys.add(objectKey(o));size+=o.size}if(size>2*1024**3)throw Error('雲端備份超過 2 GB 上限。');for(const ref of references(b.document))if(!keys.has(objectKey(ref)))throw Error('雲端備份缺少商品圖片。');return b;
 }
 export function createDataIOService(client,journal,randomUUID=()=>crypto.randomUUID()){
+ // Daily backups live in Supabase (app-backups) or, after the move, in Cloudflare R2. Try Supabase first; when the
+ // file is not there, read it through the admin-only backup-files function (the browser never holds R2 keys).
+ const backupIds=new WeakMap();
+ async function backupFile(id,path){const local=await client.storage.from('app-backups').download(path);if(!local.error&&local.data)return local.data;
+  if(!id||!client.functions?.invoke)throw Error('雲端備份檔案讀取失敗。');const remote=await client.functions.invoke('backup-files',{body:{id,path}});
+  if(remote.error||!(remote.data instanceof Blob))throw Error('雲端備份檔案讀取失敗。');return remote.data}
  let actor=null,pending=null,inMemory=null;const journalKey=()=>`wj_pending_data_io:${actor}`;
  const rpc=(action,payload={})=>client.rpc('admin_data_io',{p_action:action,p_payload:payload,p_request_id:null}).then(checked);
  function persist(){try{if(pending)journal.setItem(journalKey(),JSON.stringify(pending));else journal.removeItem(journalKey())}catch{throw Error('無法保存操作重試資訊，本次沒有送出。請確認瀏覽器儲存空間。')}}
@@ -96,12 +102,12 @@ export function createDataIOService(client,journal,randomUUID=()=>crypto.randomU
   async retry(){if(!pending)throw Error('沒有待確認的資料操作。');const status=await rpc('request_status',{id:pending.request_id});if(status.applied){pending=null;inMemory=null;persist();return status.result}const payload=inMemory||pending.payload;if(!payload)throw Error('伺服器尚未確認完成。請重新選擇相同備份並解鎖，接著重試還原。');return perform(pending.action,payload)},
   backup,previewRestore,restore,
   async listFullBackups(){const status=checked(await client.rpc('admin_job_control',{p_action:'status',p_payload:{}}));return (status.backups??[]).filter(b=>b.state==='completed')},
-  async getCloudBackup(id){if(!actor)throw Error('請先登入。');const info=checked(await client.rpc('admin_job_control',{p_action:'backup_get',p_payload:{id}}));if(!/^daily\/\d{4}-\d{2}-\d{2}\/manifest\.json$/.test(info?.manifest_path??''))throw Error('找不到已完成的完整備份。');const blob=checked(await client.storage.from('app-backups').download(info.manifest_path));if(blob.size>24*1024*1024)throw Error('雲端備份索引過大。');return validateCloudManifest(JSON.parse(await blob.text()))},
+  async getCloudBackup(id){if(!actor)throw Error('請先登入。');const info=checked(await client.rpc('admin_job_control',{p_action:'backup_get',p_payload:{id}}));if(!/^daily\/\d{4}-\d{2}-\d{2}\/manifest\.json$/.test(info?.manifest_path??''))throw Error('找不到已完成的完整備份。');const blob=await backupFile(id,info.manifest_path);if(blob.size>24*1024*1024)throw Error('雲端備份索引過大。');const manifest=validateCloudManifest(JSON.parse(await blob.text()));backupIds.set(manifest,id);return manifest},
   async previewCloud(b,progress=()=>{}){if(!actor)throw Error('請先登入。');validateCloudManifest(b);const database=await rpc('restore_preview',{document:b.document}),media=await mediaPlan(b,progress);return {database,media,can_restore:database.can_restore&&media.conflicts.length===0}},
   async restoreCloud(b,progress=()=>{}){
    if(pending&&(pending.action!=='restore_missing'||pending.fingerprint!==await digest(encoder.encode(canonical({document:b.document})))))throw Error('上一筆結果尚未確認，請選擇相同備份。');
    const plan=await this.previewCloud(b,progress);if(!plan.can_restore)throw Object.assign(Error('現有資料或圖片與備份不同，已停止還原。'),{code:'PT409'});
-   for(const [i,o]of plan.media.missing.entries()){progress(`正在逐一補回圖片 ${i+1} / ${plan.media.missing.length}`);const blob=checked(await client.storage.from('app-backups').download(o.backup_path));if(blob.size!==o.size||await digest(new Uint8Array(await blob.arrayBuffer()))!==o.sha256)throw Error('雲端圖片完整性驗證失敗，資料尚未套用。');const response=await client.storage.from(o.bucket).upload(o.path,blob,{contentType:o.content_type,upsert:false});if(response.error){const existing=await client.storage.from(o.bucket).download(o.path);if(existing.error||await digest(new Uint8Array(await existing.data.arrayBuffer()))!==o.sha256)throw Error('圖片補回中斷，可使用相同備份重試。')}}
+   for(const [i,o]of plan.media.missing.entries()){progress(`正在逐一補回圖片 ${i+1} / ${plan.media.missing.length}`);const blob=await backupFile(backupIds.get(b),o.backup_path);if(blob.size!==o.size||await digest(new Uint8Array(await blob.arrayBuffer()))!==o.sha256)throw Error('雲端圖片完整性驗證失敗，資料尚未套用。');const response=await client.storage.from(o.bucket).upload(o.path,blob,{contentType:o.content_type,upsert:false});if(response.error){const existing=await client.storage.from(o.bucket).download(o.path);if(existing.error||await digest(new Uint8Array(await existing.data.arrayBuffer()))!==o.sha256)throw Error('圖片補回中斷，可使用相同備份重試。')}}
    const result=await perform('restore_missing',{document:b.document});return {...result,images:plan.media.missing.length};
   },
   listBackups:()=>rpc('backup_list'),
