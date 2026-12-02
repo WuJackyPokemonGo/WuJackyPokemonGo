@@ -64,7 +64,7 @@ revoke all on function private.checkout_8591_amounts(bigint,numeric,bigint) from
 -- Which Taiwan payment methods have complete details. Others are listed but never self-service.
 create function private.checkout_methods(p_cfg jsonb) returns text[] language sql immutable set search_path='' as $$
  select array_remove(array[
-  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,bank,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,bank,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,account_name}',''))) between 1 and 100 then 'bank' end,
+  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,bank,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,bank,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,account_name}','')))<=100 then 'bank' end,
   case when length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,cardless,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,cardless,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,account_name}',''))) between 1 and 100 then 'cardless' end,
   case when coalesce(p_cfg#>>'{payment_methods,p8591,enabled}','')='true' then 'p8591' end,
   case when coalesce(p_cfg#>>'{payment_methods,linepay,linepay_id}','')~'^[A-Za-z0-9._-]{1,50}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,linepay_name}',''))) between 1 and 50 then 'linepay' end

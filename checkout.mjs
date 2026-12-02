@@ -97,7 +97,8 @@ function renderPayInfo(o){
  box.append(copyRow(tr('應付金額','Amount to pay'),money(due),String(due)));
  if(o.payment_method==='bank'||o.payment_method==='cardless'){
   box.append(n('p',tr(o.payment_method==='bank'?'收款銀行':'可用銀行',o.payment_method==='bank'?'Bank':'Bank')+'：'+(p.bank_name||'')));
-  box.append(copyRow(tr('銀行代碼','Bank code'),p.bank_code||''),copyRow(tr('收款帳號','Account'),p.bank_account||''),n('p',tr('戶名','Account holder')+'：'+(p.account_name||'')));
+  box.append(copyRow(tr('銀行代碼','Bank code'),p.bank_code||''),copyRow(tr('收款帳號','Account'),p.bank_account||''));
+  if(String(p.account_name||'').trim())box.append(n('p',tr('戶名','Account holder')+'：'+p.account_name));
  }else if(o.payment_method==='linepay'){
   box.append(n('p',tr(...linepayNotice(p)),'instructions'),copyRow(tr('代收人 LINE ID','Collector LINE ID'),p.linepay_id||''));
  }
