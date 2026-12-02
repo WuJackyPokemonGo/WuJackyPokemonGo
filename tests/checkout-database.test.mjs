@@ -78,7 +78,9 @@ test('checkout v2 batch 1: contact fields, payment methods, public code, auto-ca
  await t.test('guest checkout is refused while the switch is off',async()=>{await assert.rejects(api('create',order()),/Sign in/)});
  s=await admin('save_settings',{version:s.version,config:{...s.config,allow_guest_checkout:true}});
  await t.test('config lists available methods but never returns payment details',async()=>{
-  const c=await api('config');assert.deepEqual(c.payment_methods,['bank','p8591']);assert.equal(c.linepay,null,'incomplete LINE Pay is not offered');assert.doesNotMatch(JSON.stringify(c),/0000012345|測試戶名/);
+  const c=await api('config');assert.deepEqual(c.payment_methods,['bank','p8591']);
+  assert.deepEqual((await query("select private.checkout_methods(jsonb_build_object('payment_methods',jsonb_build_object('bank',jsonb_build_object('bank_name','銀行','bank_code','013','bank_account','123456789012','account_name','')))) m"))[0].m,['bank'],'bank holder name is optional');
+  assert.deepEqual((await query("select private.checkout_methods(jsonb_build_object('payment_methods',jsonb_build_object('bank',jsonb_build_object('bank_name','銀行','bank_code','013','bank_account','123456789012','account_name',repeat('名',101))))) m"))[0].m,[],'an over-long holder name still closes it');assert.equal(c.linepay,null,'incomplete LINE Pay is not offered');assert.doesNotMatch(JSON.stringify(c),/0000012345|測試戶名/);
  });
  await t.test('LINE ID, LINE name and a valid email are required; FB name is optional',async()=>{
   for(const bad of [{line_id:''},{line_name:' '},{email:''},{email:'not-an-email'},{fb_name:'x'.repeat(101)}])await assert.rejects(api('create',order(bad)),/buyer details/);
