@@ -1,4 +1,4 @@
-// 欄位錯誤提示（註冊、登入、改密碼、下單共用）：欄位不符合規則時，在該欄位下方顯示紅字並把框變紅，
+// 欄位錯誤提示（註冊、登入、改密碼、下單、付款回報共用）：欄位不符合規則時，在該欄位下方顯示紅字並把框變紅，
 // 按送出時捲到第一個錯誤欄位並讓它取得焦點；改了該欄位就清掉它的錯誤。中英文訊息成對，跟著語言切換。
 // 規則（checkFields）是純函式，方便測試；畫面處理只在 showFieldErrors／clearFieldErrors。
 export const MIN_PASSWORD=8;
@@ -12,8 +12,27 @@ export const MESSAGES={
  terms:['請先閱讀並勾選同意條款。','Please read and accept the terms.'],
  // 與 checkout-service 的 CHECKOUT_ERRORS.p8591_member 同一句
  p8591_member:['8591 會員編號只能填數字（No. 後面的數字）。','The 8591 member number must be digits only (the number after "No.").'],
- captcha:['請先完成驗證。','Please complete the verification first.']
+ captcha:['請先完成驗證。','Please complete the verification first.'],
+ // 付款回報（時間與截圖的句子與 checkout-service 的 CHECKOUT_ERRORS 相同）
+ amount:['請填實際付款金額（正整數）。','Enter the amount you paid (a whole number).'],
+ last_five:['請填付款帳號末五碼（5 位數字）。','Enter the last 5 digits of the paying account (5 digits).'],
+ paid_date:['請選擇付款日期。','Choose the payment date.'],
+ report_time_future:['付款時間不能晚於現在，請填實際完成付款的時間（台灣時間）。','The payment time cannot be in the future. Enter when you actually paid (Taiwan time).'],
+ report_time_before_order:['付款時間不能早於下單時間，請核對轉帳明細上的時間。','The payment time cannot be before the order. Check the time on your receipt.'],
+ proof_required:['請附上 1–3 張付款截圖。','Attach 1–3 payment screenshots.']
 };
+// 付款回報檢查（純函式）。回傳 {errors:[{name,code}], mismatch}；mismatch＝填的金額和訂單應付金額不同（提醒，不擋，
+// 再按一次送出才送）。method 為 'bank' 時末五碼必填。
+export function checkReport(values={},{method='',total=null,createdAt=null,proofs=0,now=Date.now()}={}){
+ const errors=[],add=(name,code)=>{if(!errors.some(e=>e.name===name))errors.push({name,code})};
+ const amount=String(values.amount??'').trim();if(!/^[1-9][0-9]*$/.test(amount))add('amount','amount');
+ if(method==='bank'&&!/^[0-9]{5}$/.test(String(values.last_five??'').trim()))add('last_five','last_five');
+ if(!values.paid_date)add('paid_date','paid_date');
+ else{const at=Date.parse(`${values.paid_date}T${String(values.paid_hour??'00').padStart(2,'0')}:${String(values.paid_minute??'00').padStart(2,'0')}:00+08:00`);
+  if(at>now+5*60000)add('paid_date','report_time_future');else if(createdAt&&at<Date.parse(createdAt)-5*60000)add('paid_date','report_time_before_order')}
+ if(!proofs)add('proof','proof_required');
+ return {errors,mismatch:!errors.some(e=>e.name==='amount')&&total!=null&&Number(amount)!==Number(total)};
+}
 // values：表單內容；kind：'signup'｜'signin'｜'change'｜'order'。回傳 [{name, code}]，依畫面由上到下的順序。
 export function checkFields(kind,values={},{method='',captcha=true,p8591Pattern=/^\d{1,12}$/}={}){
  const t=k=>String(values[k]??'').trim(),out=[],add=(name,code)=>{if(!out.some(e=>e.name===name))out.push({name,code})};
@@ -35,6 +54,7 @@ export function checkFields(kind,values={},{method='',captcha=true,p8591Pattern=
 // 錯誤訊息放在欄位所在的 <label> 最後面（勾選框則放在它的 label 後面），用 aria-describedby 連起來。
 function anchorOf(form,name){
  if(name==='captcha')return form.ownerDocument.getElementById('captcha');
+ if(name==='proof')return form.ownerDocument.getElementById('proofInput');
  const input=form.elements[name];if(!input||input instanceof RadioNodeList)return null;return input;
 }
 export function clearFieldErrors(form,name=null){

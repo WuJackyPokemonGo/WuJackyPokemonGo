@@ -3,7 +3,7 @@ import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {createMemberService} from './member-service.mjs';
-import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
+import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
 let members=null,profile=null,proofs=[];
@@ -154,16 +154,25 @@ function confirmEmail(payload){$('emailConfirmValue').textContent=payload.email;
 function submitOrder(payload){const update=!!profile&&$('orderForm').update_profile.checked;run(async()=>{try{const result=await service.create(payload,captchaToken);code=profile?'':service.lastCode;renderOrder(result);if(update){try{profile=await members.updateProfile(payload)}catch{}}if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null)})};
 $('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
-$('paymentForm').onsubmit=e=>{e.preventDefault();run(async()=>{const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
- if(!/^[1-9][0-9]*$/.test(v.amount||''))return tell('請填實際付款金額。','Enter the amount you paid.');
- if(current.payment_method==='bank'&&!/^[0-9]{5}$/.test(v.last_five||''))return tell('請填付款帳號末五碼。','Enter the last 5 digits of your account.');
- if(!v.paid_date)return tell('請選擇付款日期。','Choose the payment date.');
- const paid_at=`${v.paid_date}T${v.paid_hour}:${v.paid_minute}:00+08:00`;
- if(new Date(paid_at)>Date.now()+5*60000)return tell(...CHECKOUT_ERRORS.report_time_future);
- if(new Date(paid_at)<new Date(current.created_at)-5*60000)return tell(...CHECKOUT_ERRORS.report_time_before_order);
- if(!proofs.length)return tell(...CHECKOUT_ERRORS.proof_required);
+// 付款回報：所有原因都顯示在「送出付款回報」按鈕下方（紅字），欄位本身也標紅；送出中顯示「送出中…」並防止重複按。
+// 付款回報不需要人機驗證：伺服器只在下單時檢查 Turnstile，回報靠查詢碼或會員登入確認是本人。
+let reportConfirmKey='',reportSending=false;
+function reportStatus(pair,kind='error'){const box=$('reportStatus');if(!pair){box.hidden=true;box.textContent='';delete box.dataset.zh;return}
+ box.hidden=false;box.className='report-status '+kind;box.dataset.zh=pair[0];box.dataset.en=pair[1];box.textContent=tr(...pair);if(kind==='error')box.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function reportButton(sending){reportSending=sending;const b=$('report');b.textContent=sending?tr('送出中…','Sending…'):tr('送出付款回報','Submit payment report');b.setAttribute('aria-busy',String(sending))}
+watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null)});
+$('paymentForm').onsubmit=e=>{e.preventDefault();if(busy||reportSending)return;const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
+ const {errors,mismatch}=checkReport(v,{method:current?.payment_method,total:current?.total,createdAt:current?.created_at,proofs:proofs.length});
+ if(showFieldErrors(f,errors,tr)){reportStatus(MESSAGES[errors[0].code]);return}
+ const key=[v.amount,current?.total].join('|');
+ if(mismatch&&reportConfirmKey!==key){reportConfirmKey=key;reportStatus([`填的金額 NT$ ${v.amount} 和這筆訂單應付 NT$ ${current.total} 不同。確認無誤請再按一次「送出付款回報」。`,`The amount NT$ ${v.amount} differs from the NT$ ${current.total} due for this order. If it is correct, press "Submit payment report" again.`]);return}
+ const paid_at=`${v.paid_date}T${String(v.paid_hour).padStart(2,'0')}:${String(v.paid_minute).padStart(2,'0')}:00+08:00`;
  const report={amount:Number(v.amount),paid_at:new Date(paid_at).toISOString(),...(v.last_five?{last_five:v.last_five}:{})};
- const blobs=proofs.map(p=>p.blob);renderOrder(await (code?service.report(code,report,blobs):service.reportMember(current.id,report,blobs)));proofs=[];renderProofs();tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')})};
+ reportStatus(['送出中…請不要關閉頁面。','Sending… please keep this page open.'],'busy');reportButton(true);
+ run(async()=>{try{const blobs=proofs.map(p=>p.blob);renderOrder(await (code?service.report(code,report,blobs):service.reportMember(current.id,report,blobs)));proofs=[];renderProofs();reportConfirmKey='';
+   reportStatus(null);tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
+  catch(err){const pair=CHECKOUT_ERRORS[err?.code]||CHECKOUT_ERRORS.unknown;reportStatus(pair);if(err?.code==='proof_required')showFieldErrors(f,[{name:'proof',code:'proof_required'}],tr)}
+  finally{reportButton(false)}})};
 $('cancelOrder').onclick=()=>{if(confirm(tr('確認取消這筆未付款訂單並釋放庫存？','Cancel this unpaid order and release its stock?')))run(async()=>{renderOrder(await service.cancel(code));tell('訂單已取消。','Order cancelled.')})};
 function closeCheckout(){document.querySelector('.layout').style.display='none';tell(...CHECKOUT_ERRORS.closed)}
 async function boot(){try{

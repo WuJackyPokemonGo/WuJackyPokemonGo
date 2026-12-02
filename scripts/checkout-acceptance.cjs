@@ -264,16 +264,17 @@ const step = async (name, fn) => {
     await page.fill('input[name=amount]', '1000'); await page.fill('input[name=last_five]', '12345');
     const setTime = async offsetMin => { const d = new Date(Date.now() + 8 * 3600e3 + offsetMin * 60e3).toISOString(); await page.fill('input[name=paid_date]', d.slice(0, 10)); await page.selectOption('select[name=paid_hour]', d.slice(11, 13)); await page.selectOption('select[name=paid_minute]', d.slice(14, 16)); };
     await setTime(180); await page.click('#report'); await page.waitForTimeout(300);
-    assert.match(await page.innerText('#message'), /不能晚於現在/);
+    assert.match(await page.innerText('#reportStatus'), /不能晚於現在/, 'reason right under the button');
     await setTime(-24 * 60); await page.click('#report'); await page.waitForTimeout(300);
-    assert.match(await page.innerText('#message'), /不能早於下單時間/);
+    assert.match(await page.innerText('#reportStatus'), /不能早於下單時間/);
     await shot(page, '05-report-form');
     await page.click('#paidNow'); await page.click('#report'); await page.waitForTimeout(300);
-    assert.match(await page.innerText('#message'), /請附上 1–3 張付款截圖/, 'screenshot required');
+    assert.match(await page.innerText('#reportStatus'), /請附上 1–3 張付款截圖/, 'screenshot required');
     await page.setInputFiles('#proofInput', [{name: 'scan.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 fake')}]); await page.waitForTimeout(300);
     assert.match(await page.innerText('#message'), /格式不支援/, 'PDF refused in the browser');
     await attachProof(page, 2); await shot(page, '05b-proofs');
-    await page.click('#report');
+    await page.click('#report'); await page.waitForTimeout(300);
+    if (/和這筆訂單應付/.test(await page.innerText('#reportStatus'))) await page.click('#report'); // amount differs from the total: press again to confirm
     await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
     assert.match(await page.innerText('#orderSummary'), /已回報付款・待人工核對（24 小時內）/);
     const stored = await q("select name,metadata from storage.objects where bucket_id='payment-proofs' and name like $1", [orderId + '/%']);
@@ -293,6 +294,25 @@ const step = async (name, fn) => {
     assert.equal(await stock(P.normal), 1); assert.equal(await held(P.normal), 0);
     const r = await callFn({action: 'lookup', payload: {id: orderId}, secret: code.split('.')[1]});
     assert.equal(r.body.data.status, 'completed');
+  });
+  await step('4b iPhone 實測重現：金額 2、末五碼 2、1 張截圖連按 3 次 → 按鈕下方紅字說末五碼、不送出；改好後提醒金額不同，再按一次才送出，送出中顯示「送出中…」', async () => {
+    const page = await newPage([{id: P.methods, qty: 1}]);
+    await page.waitForSelector('#items >> text=付款方式');
+    await fill(page, {method: 'bank'}); await submit(page);
+    const calls = []; page.on('request', r => { if (r.method() === 'POST' && /functions\/v1\/self-checkout/.test(r.url()) && /multipart/.test(r.headers()['content-type'] || '')) calls.push(r.url()); });
+    await page.fill('input[name=amount]', '2'); await page.fill('input[name=last_five]', '2'); await attachProof(page); await page.click('#paidNow');
+    for (let i = 0; i < 3; i++) { await page.click('#report'); await page.waitForTimeout(200); }
+    assert.match(await page.innerText('#reportStatus'), /請填付款帳號末五碼（5 位數字）/, 'reason under the button');
+    assert.equal(await page.isVisible('#reportStatus'), true);
+    assert.equal(await page.evaluate(() => document.querySelector('[name=last_five]').classList.contains('field-invalid')), true, 'field marked red');
+    assert.equal(calls.length, 0, 'nothing sent'); assert.equal(await page.isDisabled('#report'), false, 'button not stuck');
+    await page.fill('input[name=last_five]', '12345'); await page.click('#report'); await page.waitForTimeout(300);
+    assert.match(await page.innerText('#reportStatus'), /填的金額 NT\$ 2 和這筆訂單應付 NT\$ 120 不同/, 'amount differs: asks to confirm'); assert.equal(calls.length, 0);
+    await page.evaluate(() => { window.__states = []; new MutationObserver(() => window.__states.push(document.querySelector('#report').textContent)).observe(document.querySelector('#report'), {childList: true, characterData: true, subtree: true}); });
+    await page.click('#report'); await page.click('#report', {force: true}).catch(() => {});
+    await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
+    assert.ok((await page.evaluate(() => window.__states)).includes('送出中…'), 'shows 送出中…'); assert.equal(calls.length, 1, 'sent once even when pressed twice');
+    await shot(page, '05c-report-reasons'); await page.context().close();
   });
   await step('6 台幣轉帳、無卡存款、LINE Pay 各走一次下單＋回報（8591 不回報，見 6b）', async () => {
     for (const [method, check, report] of [
@@ -321,7 +341,7 @@ const step = async (name, fn) => {
     await submit(page);
     assert.match(await page.innerText('#orderSummary'), /待付款（保留至 \d{2}:\d{2}）/, '60-minute hold');
     await page.fill('input[name=amount]', '120'); await page.click('#paidNow'); await page.click('#report'); await page.waitForTimeout(300);
-    assert.match(await page.innerText('#message'), /請附上 1–3 張付款截圖/);
+    assert.match(await page.innerText('#reportStatus'), /請附上 1–3 張付款截圖/);
     const r = await callFn({action: 'report', secret: (await page.inputValue('#privateCode')).split('.')[1], payload: {id: (await page.inputValue('#privateCode')).split('.')[0], report: {amount: 120, paid_at: new Date().toISOString()}}});
     assert.equal(r.status, 400); assert.equal(r.body.error, 'proof_required', 'server refuses too');
     await page.context().close();

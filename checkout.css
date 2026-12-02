@@ -31,3 +31,8 @@ dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,calc(100vw -
 input[type=checkbox].field-invalid{outline:2px solid #d92d20;outline-offset:2px}
 #captcha.field-invalid{outline:2px solid #d92d20;outline-offset:3px;border-radius:6px}
 .field-error-text{display:block;color:#b42318;font-size:14px;font-weight:600;line-height:1.5;margin-top:4px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+/* 付款回報：按鈕下方的狀態（紅字＝原因；送出中＝一般提示），手機上完整換行 */
+.report-status{margin:8px 0 0;font-size:15px;line-height:1.55;font-weight:600;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.report-status.error{color:#b42318}
+.report-status.busy{color:#475467}
+#report[aria-busy="true"]{opacity:.75}
