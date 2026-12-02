@@ -84,7 +84,7 @@ test('gateway stores screenshots only for the order owner, with server-chosen pa
 test('Discord texts for self-checkout events show the WJ code and no private data',async()=>{
  const {discordText}=await import('../supabase/functions/store-maintenance/worker.mjs');
  const a=discordText({type:'checkout_order',code:'WJ-1201-AB2C',amount:240,method:'bank',units:2,line_name:'會員甲',at:'2026/12/01 09:16'});
- assert.match(a,/WJ-1201-AB2C/);assert.match(a,/NT\$ 240/);assert.match(a,/台幣轉帳/);assert.match(a,/2 件/);assert.match(a,/請到後台查看/);
+ assert.match(a,/WJ-1201-AB2C/);assert.match(a,/NT\$ 240/);assert.match(a,/轉帳／匯款/);assert.match(a,/2 件/);assert.match(a,/請到後台查看/);
  const b=discordText({type:'checkout_payment_report',code:'WJ-1201-AB2C',amount:200,total:240,method:'linepay',units:1,line_name:'x',at:'2026/12/01 09:30'});
  assert.match(b,/回報金額 NT\$ 200（訂單 NT\$ 240）/);assert.match(b,/LINE Pay（朋友代收）/);
  const c=discordText({type:'checkout_order',code:'WJ-1201-ZZ88',amount:80,method:'p8591',p8591_member:'1234567',units:1,line_name:'x',at:'2026/12/01 10:00'});assert.match(c,/8591 專屬賣場/);assert.match(c,/8591 會員編號 No\. 1234567/);
