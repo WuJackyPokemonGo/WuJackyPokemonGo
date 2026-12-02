@@ -7,7 +7,7 @@
 
 | # | 排程 | 負責 | 時間（台北） | 讀取 | 寫入 | 決定 |
 |---|---|---|---|---|---|---|
-| 1 | 檢查並更新背景圖鑑 | ChatGPT | 每天 08:00 | 官方公告、PokéXperience、repo、正式站 | repo main（圖鑑、活動快訊）並發布 | 保留 |
+| 1 | [檢查並更新背景圖鑑](BACKGROUND-DAILY-RUNBOOK.md) | ChatGPT | 每天 08:00 | 官方公告、PokéXperience、repo、正式站 | repo main（圖鑑、活動快訊）並發布 | 保留 |
 | 2 | 背景圖鑑第 05 項補查與結案通知 | ChatGPT | 每天 08:30 | data/backgrounds.json、審核紀錄、Serebii 等 | repo main | 保留，結案後停止 |
 | 3 | 每日網站 bug 巡檢 | Grok 主管 | 每天 09:09 | 正式站、storefront_catalog、Actions 紀錄、supabase-health issue | 不寫入 | 保留；supabase-health issue 開著時不重複回報 Supabase 問題 |
 | 4 | 每日五店比價與新品 | Grok 主管 | 每天 09:49 | 五店公開資料、storefront_catalog，失敗改讀 catalog-snapshot.json | Grok 電腦 /workspace/shops/daily/日期/ | 保留；部分失敗須明確回報，不可顯示成功 |
