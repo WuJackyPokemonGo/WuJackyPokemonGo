@@ -3,7 +3,7 @@
 整理日期：2026-12-02。**等 Jacky 說「上線」才開始；每一步做完核對再做下一步。**
 
 ## 正式專案現況（2026-12-02 只讀確認）
-- 正式 Supabase（wlrwlqchlxehlvkyesnj）**還沒有任何自助下單的東西**：沒有 `self_checkout` 設定、沒有訂單／會員資料表或函式、沒有 `payment-proofs` 儲存桶。
+- 正式 Supabase（wlrwlqchlxehlvkyesnj）**還沒有任何自助下單的東西**：沒有 `self_checkout` 設定、會員資料表 `customer_accounts`、自助下單函式與 `payment-proofs` 儲存桶。原本的後台訂單系統（`orders` 等）已存在，自助下單建在它上面。
 - Edge Function 只有 `store-maintenance`（第 4 版）。
 - 排程只有 `wu-jacky-maintenance`。Discord 通知用的 `private.notification_outbox` 已存在（由 `supabase/production/maintenance.sql` 建立）。
 
