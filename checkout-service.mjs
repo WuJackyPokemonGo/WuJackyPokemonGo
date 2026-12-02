@@ -1,7 +1,7 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 export const CHECKOUT_ENDPOINT=SUPABASE_URL+'/functions/v1/self-checkout';
 // Taiwan methods can be used for self checkout once the owner fills in their details.
-export const TAIWAN_METHODS=[['bank','台幣轉帳','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['p8591','8591 專屬賣場','8591 private listing'],['linepay','LINE Pay（朋友代收）','LINE Pay (via a friend)']];
+export const TAIWAN_METHODS=[['bank','轉帳／匯款','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['p8591','8591 專屬賣場','8591 private listing'],['linepay','LINE Pay（朋友代收）','LINE Pay (via a friend)']];
 // Listed so buyers know they exist, but they always go to a person on official LINE.
 export const OTHER_METHODS=[['paypal','PayPal','PayPal','海外','Overseas'],['usdt','USDT','USDT','海外','Overseas'],['ebay','eBay','eBay','海外','Overseas'],['wise','Wise','Wise','海外','Overseas'],['crypto','加密貨幣','Crypto','海外','Overseas'],['binance','Binance','Binance','海外','Overseas'],
  ['alipay_hk','Alipay（香港）','Alipay (HK)','香港','Hong Kong'],['payme','PayMe','PayMe','香港','Hong Kong'],['fps','轉數快（FPS）','FPS','香港','Hong Kong'],
