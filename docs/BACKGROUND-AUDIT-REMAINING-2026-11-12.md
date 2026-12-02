@@ -507,3 +507,20 @@ npm ci、420/420測試、npm run build、git diff --check通過；建置只同�
 資料／五份分享頁／本審核紀錄以 [`4754d327fee8073e76bbf4e68208df77906ffbb2`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/4754d327fee8073e76bbf4e68208df77906ffbb2) 同一提交發布，main更新採expected_sha及非強制模式。遠端Store checks成功，Pages的check亦成功；[部署工作](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/46779523570)首次上傳成功後，deploy-pages立即查詢卻回報0個artifact而失敗。只重跑失敗工作後，則查到2個同名github-pages artifact而失敗，並非資料測試失敗。
 
 此補記提交會啟動全新工作流程，以獨立run避開前次同名artifact衝突；不改部署設定、不刪除既有產物。正式站尚待該新流程驗收，不先宣稱本批已上線。
+
+### 2026-12-02 正式站驗收完成
+
+全新流程對應提交 [`ae45c180b3735b86472dfdd6579a47089dfbdcb0`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/ae45c180b3735b86472dfdd6579a47089dfbdcb0)，[Check and deploy site](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/46779877177)與[Store checks](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/46779877096)均成功，前述部署問題已由新流程解除，未修改部署設定或刪除產物。
+
+正式站JSON與五份分享頁皆HTTP 200，逐位元組與已核驗本機產物一致；JSON可解析、286筆ID唯一。以下為公開檔案收據：
+
+| 檔案 | Bytes | Git blob |
+| --- | --- | --- |
+| [data/backgrounds.json](https://wujackypokemongo.github.io/WuJackyPokemonGo/data/backgrounds.json) | 1442535 | `77098c381161156c55173839b34263b74f3a82da` |
+| [bg/BG-0031.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0031.html) | 3123 | `f6cac9d824c8f339046973c9bc32b758cd483e8b` |
+| [bg/BG-0032.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0032.html) | 3018 | `c6f0ec58f6564cd4a1d10f2179366e1de950be41` |
+| [bg/BG-0033.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0033.html) | 3006 | `019d4b73cb31f6d1e21b54c137f91092248f56a3` |
+| [bg/BG-0046.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0046.html) | 3164 | `e5ed1a02047a76ea81ca037948d165e6eceed364` |
+| [bg/BG-0071.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0071.html) | 3395 | `a0b560cb7d8b64013e175f6c03a7fbe09cc3c087` |
+
+本批15筆已完成所述核對、7筆修正已上線並驗收；這不是第05項全部結案。保留上方明列的來源限制、下一批ID及既有使用者結案決議，未發送整體結案通知。
