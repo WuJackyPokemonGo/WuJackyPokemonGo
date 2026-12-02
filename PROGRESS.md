@@ -3,7 +3,8 @@
 - 第 8 步正式站自測通過（Jacky 實測）：註冊會員 → 開啟 `enabled` → 下單 WJ-1202-PD4A（NT$200）→ 付款回報上傳截圖 → 後台點開截圖 → 取消訂單；測完已把 `enabled` 關回 false（資料庫已核對）。
 - 預計週五（2026-12-04）正式開放；開放前要做的優化另列。
 - iPhone 預覽站只驗過付款回報；註冊、下單、取消改由第 8 步正式站實測涵蓋。
-- 未做：新版 `store-maintenance` 未部署，自助下單 Discord 通知還沒有；`backup-files` 不部署（R2 已取消）。
+- Discord 下單通知（2026-12-02 晚，Jacky 同意）：正式站 store-maintenance 第 6 版＝原第 5 版＋3 種自助下單通知文字，備份程式未改（R2 版不部署）。正式站原本從未設定 Discord：Jacky 新建「訂單通知」頻道 webhook（存 Vault）並啟用；11/2～11/27 累積的 25 則舊 system_alert 標記略過（attempts=3、last_status=skipped_stale_20261202，未刪除）。實測 WJ-1202-MX8H 新訂單、付款回報與每日摘要 3 則皆送達。額度通知仍用原本的 webhook，不動。通知每 15 分鐘一輪。
+- `backup-files` 不部署（R2 已取消）。
 - 暫不開 Supabase Auth CAPTCHA：後台登入沒有送驗證碼，開了會無法登入後台；之後另開 PR 修好再開。
 - 待確認：Auth 的 Site URL 是否已從 localhost 改成正式網址。
 ## 後台 SKU 排序與數字搜尋（2026-12-02，PR #60 已合併 06584c1，已部署）
