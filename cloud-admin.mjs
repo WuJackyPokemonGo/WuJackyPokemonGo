@@ -3,7 +3,7 @@ import {initBackgroundAdminUI} from './backgrounds-admin-ui.mjs';
 import {createAuthStorage} from './admin-auth-storage.mjs';
 import {publicStockFields,stockLabel,tagsFor,RECENT_STOCK_TAG} from './storefront-service.mjs';
 import {createClient} from '@supabase/supabase-js';
-import {STAGING_URL,STAGING_PUBLISHABLE_KEY} from './staging-config.mjs';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 import {createAdminService} from './cloud-admin-service.mjs';
 import {createCatalogService,publicProduct,searchCatalogProducts} from './catalog-service.mjs';
 import {prepareImage} from './image-upload.mjs';
@@ -11,17 +11,19 @@ import {initOperationsUI} from './operations-ui.mjs';
 import {initDataToolsUI} from './data-tools-ui.mjs';
 import {initFinanceUI} from './finance-ui.mjs';
 import {initCustomersUI} from './customers-ui.mjs';
+import {initCheckoutAdminUI} from './checkout-admin-ui.mjs';
 const $=id=>document.getElementById(id);
 const rememberKey='wj_admin_remember';
 let rememberDevice=true;
 try{rememberDevice=localStorage.getItem(rememberKey)!=='false'}catch{}
 const authStorage=createAuthStorage(localStorage,sessionStorage,()=>rememberDevice);
-const client=createClient(STAGING_URL,STAGING_PUBLISHABLE_KEY,{auth:{persistSession:true,storage:authStorage,storageKey:'wj_admin_auth',autoRefreshToken:true,detectSessionInUrl:false}});
+const client=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,storage:authStorage,storageKey:'wj_admin_auth',autoRefreshToken:true,detectSessionInUrl:false}});
 $('rememberDevice').checked=rememberDevice;
 const journal={getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value),removeItem:key=>sessionStorage.removeItem(key)};
 const service=createAdminService(client,undefined,journal),catalog=createCatalogService(client);
-const operationsUI=initOperationsUI({client,journal,run,notify,getProducts:()=>products,refreshProducts:refresh,extendOrder:(...args)=>financeUI.extendOrder(...args),extendPurchase:(...args)=>financeUI.extendPurchase(...args)});
+const operationsUI=initOperationsUI({client,journal,run,notify,getProducts:()=>products,refreshProducts:refresh,extendOrder:async(...args)=>{await financeUI.extendOrder(...args);await checkoutUI.extendOrder(...args)},extendPurchase:(...args)=>financeUI.extendPurchase(...args)});
 const financeUI=initFinanceUI({client,run,notify,operations:operationsUI,getProducts:()=>products});
+const checkoutUI=initCheckoutAdminUI({client,run,notify,openOrder:(id,options)=>operationsUI.openOrder(id,options)});
 const customersUI=initCustomersUI({client,run,notify,loadOrders:()=>operationsUI.loadOrderRows(),showView:name=>operationsUI.showView(name)});
 const backgroundsUI=initBackgroundAdminUI({client,journal,run,notify,getProducts:()=>products,showView:name=>operationsUI.showView(name)});
 const dataTools=initDataToolsUI({client,journal,run,notify,getProducts:()=>products,getCategories:()=>categories,refresh:()=>operationsUI.refresh()});
@@ -33,8 +35,8 @@ function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.
 function button(label,fn,cls='alt'){const b=node('button',label,cls);b.type='button';b.onclick=fn;return b}
 function notify(message,error=false){$('message').textContent=message;$('message').classList.toggle('error',error)}
 function describe(error){const message=error?.message||'';if(message.includes('insufficient stock')||message.includes('negative inventory'))return '目前庫存不足，請先確認到貨或盤點數量。整筆操作未完成。';if(message.includes('return quantity exceeds'))return '退回數量超過這筆訂單尚未退回的銷售量，請重新確認。';if(message.includes('Confirm all selling prices')||message.includes('unconfirmed price'))return '請先補齊並確認所有品項的售價與成本。';if(message.includes('Only unconfirmed or unpaid'))return '這筆訂單已收款或進入後續處理，不能直接改寫品項。';if(message.includes('Invalid order status'))return '目前訂單狀態不允許這項變更，請重新載入確認。';if(message.includes('Full actual payment'))return '實際收款尚未記錄足額，請先記錄每一筆收款。';if(message.includes('Refund exceeds'))return '退款超過這筆原收款的可退餘額，請核對原收款及既有退款。';if(message.includes('Paid orders cannot'))return '已有收款的訂單不能改寫歷史品項；費用誤記請使用費用更正。';if(message.includes('no confirmed fee rule'))return '此通路尚未設定費率，請先設定或手動填寫實際手續費。';if(error?.code==='P0002')return '找不到這筆資料，或商品已封存，請重新載入確認。';if(error?.code==='23505')return '此資料已存在，或這筆操作已經完成。請重新載入確認，避免重複記錄。';if(['40001','PT409'].includes(error?.code))return '資料已被其他裝置修改，請關閉視窗並重新載入。';if(error?.message?.includes('Published product changes require'))return '這批資料包含已公開商品，請預覽後勾選公開商品變更確認。';if(error?.message?.includes('Restore conflicts'))return '現有資料與備份不同，已停止還原，沒有覆寫資料。';if(error?.code==='42501')return '登入已失效或沒有操作權限，請重新登入。';if(error?.message==='Invalid login credentials')return '帳號或密碼不正確。';return error?.message||'連線失敗，請稍後再試。'}
-function clearPrivateUI(){generation++;operationsUI.clear();customersUI.clear();dataTools.clear();financeUI.clear();backgroundsUI.clear();products=[];categories=[];preview=[];cart.clear();editing=null;stockProduct=null;imageProduct=null;for(const id of ['productList','categoryList','productCategories','imageList','historyList','previewGrid','previewCart','previewTags'])$(id).replaceChildren();$('previewInquiry').value='';$('previewSearch').value='';$('productSearch').value='';$('productSort').value='newest';$('productStats').textContent='';$('workspace').hidden=true;$('loginCard').hidden=false;$('logout').hidden=true;$('session').textContent='';document.querySelectorAll('dialog').forEach(d=>d.close());$('productForm').reset();$('stockForm').reset();$('imageForm').reset()}
-async function run(fn){if(locked)return;locked=true;const controls=[...document.querySelectorAll('button')].map(b=>[b,b.disabled]);controls.forEach(([b])=>b.disabled=true);try{await fn()}catch(error){notify(describe(error),true);if(document.querySelector('dialog[open]'))alert(describe(error))}finally{locked=false;controls.forEach(([b,disabled])=>b.disabled=disabled);renderPager();$('copyPreview').disabled=!cart.size;operationsUI.sync();dataTools.sync();financeUI.sync();backgroundsUI.sync()}}
+function clearPrivateUI(){generation++;operationsUI.clear();checkoutUI.clear();customersUI.clear();dataTools.clear();financeUI.clear();backgroundsUI.clear();products=[];categories=[];preview=[];cart.clear();editing=null;stockProduct=null;imageProduct=null;for(const id of ['productList','categoryList','productCategories','imageList','historyList','previewGrid','previewCart','previewTags'])$(id).replaceChildren();$('previewInquiry').value='';$('previewSearch').value='';$('productSearch').value='';$('productSort').value='newest';$('productStats').textContent='';$('workspace').hidden=true;$('loginCard').hidden=false;$('logout').hidden=true;$('session').textContent='';document.querySelectorAll('dialog').forEach(d=>d.close());$('productForm').reset();$('stockForm').reset();$('imageForm').reset()}
+async function run(fn){if(locked){notify('上一個動作還在處理中，請等畫面更新完成再按一次。',true);return}locked=true;const controls=[...document.querySelectorAll('button')].map(b=>[b,b.disabled]);controls.forEach(([b])=>b.disabled=true);try{await fn()}catch(error){notify(describe(error),true);if(document.querySelector('dialog[open]'))alert(describe(error))}finally{locked=false;controls.forEach(([b,disabled])=>b.disabled=disabled);renderPager();$('copyPreview').disabled=!cart.size;operationsUI.sync();dataTools.sync();financeUI.sync();backgroundsUI.sync()}}
 async function refresh(){const version=generation;const [p,c]=await Promise.all([catalog.list(),catalog.categories()]);if(version!==generation)return;products=p;categories=c;renderProducts()}
 function searchResult(){return searchCatalogProducts(products,$('productSearch').value,{status:$('statusFilter').value,order:$('productSort').value})}
 function filtered(){return searchResult().groups.flatMap(g=>g.rows)}
@@ -76,7 +78,7 @@ $('copyPreview').onclick=async()=>{if(!$('previewInquiry').value)return;try{awai
 $('exportProducts').onclick=()=>{if(locked)return;const rows=products.map(p=>({...p,inventory_balances:undefined}));const blob=new Blob([JSON.stringify({format:'wu-jacky-catalog-export',version:1,exported_at:new Date().toISOString(),categories,products:rows},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='wu-jacky-products-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);notify('已匯出商品與圖片索引；不含圖片檔案、庫存異動或訂單，不能作為完整備份。')};
 async function restoreLogin(){
  notify('正在確認登入狀態…');
- try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){await enterWorkspace(await service.authorize())}else notify('請登入已獲授權的管理員帳號。')}
+ try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){let user;try{user=await service.authorize()}catch(error){if(/管理員權限/.test(error?.message||'')){clearPrivateUI();try{await service.logout()}catch{}notify('此帳號沒有管理員權限，已登出。',true);return}throw error}await enterWorkspace(user)}else notify('請登入已獲授權的管理員帳號。')}
  catch(error){clearPrivateUI();notify('無法恢復登入，請確認網路後重新整理，或重新登入。'+describe(error),true)}
  finally{$('loginButton').disabled=false}
 }

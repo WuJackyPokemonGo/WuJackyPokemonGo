@@ -1,5 +1,5 @@
 import {safeBackgroundImage,safeSource} from './backgrounds-service.mjs';
-import {STAGING_URL,STAGING_PUBLISHABLE_KEY} from './staging-config.mjs';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 
 const checked=({data,error})=>{if(error)throw error;return data};
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -19,7 +19,7 @@ export function mergeBackgroundOverrides(records,overrides,{includeHidden=false}
  return [...byId.values()];
 }
 export async function loadBackgroundOverrides(fetcher=fetch){
- const response=await fetcher(STAGING_URL+'/rest/v1/rpc/background_catalog_overrides',{method:'POST',headers:{apikey:STAGING_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(15000),cache:'no-store'});
+ const response=await fetcher(SUPABASE_URL+'/rest/v1/rpc/background_catalog_overrides',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(15000),cache:'no-store'});
  if(!response.ok)throw Error('暫時無法讀取圖鑑最新修改，請稍後重試。');
  const rows=await response.json();
  if(!Array.isArray(rows)||rows.length>2000)throw Error('雲端圖鑑資料格式不正確。');
