@@ -582,6 +582,12 @@
     "image": "assets/products/opt/602b45a7-97ed-4214-9109-c5c5f0595464-ea6de3ac-60ff-47af-9dab-ce46f09da72d.webp"
   },
   {
+    "id": "61374bb7-ba82-4e53-b8b9-55c05db1babe",
+    "name": "雷吉斯奇魯-遠古復甦",
+    "name_en": "Shiny Registeel - Ancients Recovered",
+    "image": "assets/products/opt/61374bb7-ba82-4e53-b8b9-55c05db1babe-5cffc95a-6249-4906-876d-b6f563cae394.webp"
+  },
+  {
     "id": "6151e136-9d7d-4fd5-ac17-0526d635a2a1",
     "name": "帕路奇亞（極巨化）-曠野地帶2026全球（大師球）",
     "name_en": "Dynamax Palkia - GO Wild Area 2026 Global (Master Ball)",
@@ -780,6 +786,12 @@
     "image": ""
   },
   {
+    "id": "7ea40ce0-6ccc-4253-8247-0d2117c11e58",
+    "name": "雷吉艾勒奇-遠古復甦",
+    "name_en": "Shiny Regieleki - Ancients Recovered",
+    "image": "assets/products/opt/7ea40ce0-6ccc-4253-8247-0d2117c11e58-847cb0b3-1a70-4694-9ec0-cb36a0da49d9.webp"
+  },
+  {
     "id": "7ff020b2-3d11-4f3f-bb76-d5311fe13495",
     "name": "帕路奇亞（極巨化）-曠野地帶2026全球",
     "name_en": "Dynamax Palkia - GO Wild Area 2026 Global",
@@ -832,6 +844,12 @@
     "name": "黑眼鱷-孵化日（LV.1）",
     "name_en": "Sandile - Hatch Day (LV.1)",
     "image": "assets/products/opt/8ddfc3e4-9621-4a42-bf3e-a4370262400a-096c545e-2250-454a-baa7-b1107debbbcd.webp"
+  },
+  {
+    "id": "8e16f88f-dac2-4827-837d-650941537915",
+    "name": "雷吉洛克-遠古復甦",
+    "name_en": "Shiny Regirock - Ancients Recovered",
+    "image": "assets/products/opt/8e16f88f-dac2-4827-837d-650941537915-23fc204a-80a7-42d4-bc50-1b815dbec1fb.webp"
   },
   {
     "id": "8f902aa2-6e38-415b-9ca7-17dc26f15faa",
@@ -948,6 +966,12 @@
     "image": "assets/products/opt/a40115ad-1426-4982-835a-f22289f8030a-b279bb7b-8b6c-4775-9e2e-8af117bcb1d3.webp"
   },
   {
+    "id": "a5104381-a874-4213-97a7-9fddef72a896",
+    "name": "遠古復甦限定背景（6隻套組）",
+    "name_en": "Ancients Recovered Background - 6 Pokémon Set",
+    "image": "assets/products/opt/a5104381-a874-4213-97a7-9fddef72a896-6dc852b3-ba89-47f7-88ae-832515191a7c.webp"
+  },
+  {
     "id": "a66f6d3f-6703-4797-9992-5804bfd3070a",
     "name": "皮卡丘-公路之旅柏林",
     "name_en": "Pikachu (Summer Style) - Road Trip 2025 Berlin",
@@ -964,6 +988,12 @@
     "name": "三蜜蜂（極巨化）*公-紫黑",
     "name_en": "Dynamax Combee (Male) - Dark Skies",
     "image": ""
+  },
+  {
+    "id": "a9e27c04-ae00-4ebc-8e41-1eb15a9423cf",
+    "name": "雷吉艾斯-遠古復甦",
+    "name_en": "Shiny Regice - Ancients Recovered",
+    "image": "assets/products/opt/a9e27c04-ae00-4ebc-8e41-1eb15a9423cf-b0334988-b10a-40b8-92f8-590424bef95a.webp"
   },
   {
     "id": "aa9b4b17-51c6-42f4-b1c3-4bd1098f88b9",
@@ -1254,6 +1284,12 @@
     "image": "assets/products/opt/dd9f267b-dcbc-430c-b7d7-0f345d926fdb-9f0a0de4-f45c-4f62-ace6-bb1ea8a5a593.webp"
   },
   {
+    "id": "de331b58-2ece-44af-86e8-b800337c68a3",
+    "name": "雷吉奇卡斯-遠古復甦",
+    "name_en": "Shiny Regigigas - Ancients Recovered",
+    "image": "assets/products/opt/de331b58-2ece-44af-86e8-b800337c68a3-351388e5-045f-46ab-b194-efd96c3703f1.webp"
+  },
+  {
     "id": "df4d41b2-07e9-4584-ad91-e21be8617df6",
     "name": "淚眼蜥（極巨化）-紫黑",
     "name_en": "Dynamax Sobble - Dark Skies",
@@ -1354,6 +1390,12 @@
     "name": "皮卡丘-公路之旅科隆",
     "name_en": "Pikachu (Summer Style) - Road Trip 2025 Cologne",
     "image": ""
+  },
+  {
+    "id": "f15e7b0e-f7d3-4e0c-8afb-71a1428d42df",
+    "name": "雷吉鐸拉戈-遠古復甦",
+    "name_en": "Shiny Regidrago - Ancients Recovered",
+    "image": "assets/products/opt/f15e7b0e-f7d3-4e0c-8afb-71a1428d42df-257b2ed6-0e1f-4775-9548-7cae2f3fc833.webp"
   },
   {
     "id": "f185c6ae-34a2-48cd-b45b-74dc66954e34",
