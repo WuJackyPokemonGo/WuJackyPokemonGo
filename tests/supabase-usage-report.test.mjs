@@ -59,7 +59,7 @@ test('only real Discord webhook URLs are accepted',()=>{
 });
 test('workflow: daily 09:00 Taipei, light copies first then the report, secrets by name, no push trigger',async()=>{
  const y=await readFile(new URL('../.github/workflows/supabase-usage-report.yml',import.meta.url),'utf8');
- assert.match(y,/cron: '0 1 \* \* \*'/);assert.match(y,/secrets\.SUPABASE_USAGE_TOKEN/);assert.match(y,/secrets\.DISCORD_USAGE_WEBHOOK/);assert.doesNotMatch(y,/discord\.com\/api\/webhooks\/\d/);
+ assert.doesNotMatch(y,/^\s*schedule:/m,'started daily by pg_cron, see supabase/review/usage-report-dispatch.sql');assert.match(y,/workflow_dispatch/);assert.ok((await readFile(new URL('../supabase/review/usage-report-dispatch.sql',import.meta.url),'utf8')).includes("cron.schedule('wu-jacky-usage-report','47 0 * * *'"));assert.match(y,/secrets\.SUPABASE_USAGE_TOKEN/);assert.match(y,/secrets\.DISCORD_USAGE_WEBHOOK/);assert.doesNotMatch(y,/discord\.com\/api\/webhooks\/\d/);
  assert.doesNotMatch(y,/^\s*push:/m,'the temporary push trigger is gone');
  assert.ok(y.indexOf('sync-thumbnails.py')>0&&y.indexOf('sync-thumbnails.py')<y.indexOf('supabase-usage-report.mjs'),'light copies are made before the report');
  assert.match(y,/USAGE_LIGHT_ADDED: \$\{\{ steps\.light\.outputs\.added \}\}/);
