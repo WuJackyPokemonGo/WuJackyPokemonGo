@@ -1,3 +1,16 @@
+## 2026-12-03 下午：管理登入連結移除、#28 關閉、#57 CRM 上線
+- PR #73 已合併：首頁、商品頁頁尾拿掉「管理登入」（admin.html 仍需管理員帳密；noindex）。
+- #28 LINE 規則回覆：關閉，分支保留（現行 Grok＋20 秒合併已在運作，避免兩套並存）。
+- #57 CRM：正式套用 migration crm_features_phase1（新增 crm_cases、crm_deals、crm_stock_waits、crm_settings、crm_customer_meta、crm_tasks 與 2 個匯入函式；只新增、不動既有資料）。驗證：6 表 RLS 開啟、各 1 條管理員 policy、anon 無 select；2 函式 security definer、anon 不能執行。客人名單「匯出目前名單」本來就只輸出平台名稱並遮蔽敏感字，不需再改。
+- 待 Jacky：後台上傳 Threads ZIP 匯入、接受成交建議、兩份 CSV 匯出抽查（見 docs/review/CRM-LAUNCH.md 第 5、6 步）。
+
+## LINE Channel access token 重發（2026-12-03，完成）
+- 舊 token 重新發行（LINE Developers，舊 token 延後 1 小時失效，約 14:10）。
+- token 存在 **Composio**（LINE 連線），不在 Cloudflare Worker；Worker 只有 GROK_WEBHOOK_URL、GROK_WEBHOOK_AUTH、LINE_CHANNEL_SECRET 三個 secret，都沒動。
+- 新 Composio 連線 line_tat-araca 已啟用並設為預設，連 Wu Jacky（@128wpoft）；舊連線 line_illeck-kilt 已由 Grok 刪除，Composio 現在只剩新連線。
+- 驗收：測試帳號 13:16「耿鬼有嗎」→ 13:17 自動回覆；刪除舊連線前後 13:19「…紫黑…」→ 13:20 自動回覆（搜尋「紫黑」連結）。
+- 注意：之後重發 token 要改 Composio 連線，不要改 Cloudflare 的 LINE_CHANNEL_SECRET；token 不貼到任何聊天。
+
 ## 客服小幫手與 Grok 規則確認（2026-12-03，Jacky 轉問）
 - 結帳頁條款 Jacky 手機實看：2026-12-03 版第 1、10、15、16 條正確，第 15 條已無 100 公尺。
 - 客服小幫手：Supabase 正常優先讀即時資料；出錯才讀備份，新鮮度看 checked_at（無則 generated_at）。402／連不上：備份 48 小時內自動回；其他錯誤：6 小時內；超過或無法判斷改擬草稿；兩邊都讀不到轉人工。風險：402 期間站外成交不會反映在備份，需人工留意庫存。
