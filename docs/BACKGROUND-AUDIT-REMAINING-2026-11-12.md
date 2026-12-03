@@ -524,3 +524,31 @@ npm ci、420/420測試、npm run build、git diff --check通過；建置只同�
 | [bg/BG-0071.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0071.html) | 3395 | `a0b560cb7d8b64013e175f6c03a7fbe09cc3c087` |
 
 本批15筆已完成所述核對、7筆修正已上線並驗收；這不是第05項全部結案。保留上方明列的來源限制、下一批ID及既有使用者結案決議，未發送整體結案通知。
+
+## 2026-12-03：2025 GO Tour兩城／GO Fest三城（核對並補述5筆）
+
+起始main `7f61d46407021cde5605ebfb11504bfa67cf5202`，data/backgrounds.json blob `8baad2d73f1cee2c64bdf38a1b71c453662d814a`。先讀最新JSON、歷年審核、本檔及PROGRESS；正式站JSON與起始blob相同、286筆，backgrounds.html HTTP 200。保留當日冬日假期等例行更新；第06～09項專項與使用者結案例外不重啟。
+
+### 逐筆核對
+
+| ID | 日期／物種／途徑結果 | 寫入內容與證據界線 |
+| --- | --- | --- |
+| BG-0025 新北GO Tour | 2025/2/21–23；萊希拉姆、捷克羅姆及普通酋雷姆3直接＋黑／白酋雷姆2合體衍生，無新增／刪除。 | 補逐隻五星團戰途徑、持票日及已購城市加購日的背景機率。[原官方](https://pokemongo.com/news/go-tour-unova-community-meetups)確認兩城日期；[原官方追加資訊](https://pokemongo.com/news/get-ready-for-gotour-unova)確認黑／白酋雷姆戰後捕捉普通酋雷姆；加購日背景資格來自[2025同期指南](https://leekduck.com/events/pokemon-go-tour-unova-new-taipei-city-2025/)，不升格為現存官方逐項規則或逐隻實拍。 |
+| BG-0026 洛杉磯GO Tour | 同期2/21–23；3直接＋2合體衍生相符。 | 同上補逐隻團戰及加購日，year_verified依原官方日期改true。[洛杉磯同期指南](https://leekduck.com/events/pokemon-go-tour-unova-los-angeles-2025/)明列加購日可抽背景；[Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-go-tour-2025-los-angeles)活動欄寫2/24與原官方不符，未延長結束日。貼圖、全球Tour Pass期限不當作城市背景日程。 |
+| BG-0035 大阪GO Fest | 官方5/29–6/1；超極巨轟擂金剛猩六星極巨對戰、百戰勇者蒼響／藏瑪然特五星團戰，王者2款為形態變化。 | 取代籠統「當地御三家」文字，補逐隻途徑及形態區別。[原官方日期](https://pokemongo.com/news/save-the-date-go-fest-2025)、[原官方王者機制](https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta)與[同期指南](https://leekduck.com/events/pokemon-go-fest-2025-osaka-japan/)互核。Serebii活動子頁標頭至6/2，與官方及其背景總表不符，不採。 |
+| BG-0036 澤西市GO Fest | 官方公園6/6–8；超極巨閃焰王牌六星、百戰勇者兩隻五星＋王者2衍生相符。 | 同上補逐隻／形態途徑；[同期指南](https://leekduck.com/events/pokemon-go-fest-2025-jersey-city-united-states/)。Bulbapedia背景表列6/5，未找到該日可辨認取得途徑的原始捕獲證據，不把全日團戰通行證／交易加成當背景時窗；保留6/6主活動起日並明記6/5背景資格待證。 |
+| BG-0037 巴黎GO Fest | 公園6/13–15；既有6/12城市加購起日保留。六星超極巨千面避役、五星百戰勇者兩隻；王者2衍生。9/13起集章小火龍及2進化仍獨立描述。 | 補三隻6月途徑，保留9月小火龍原方法／起日及既有商品關聯。[同期指南](https://leekduck.com/events/pokemon-go-fest-2025-paris-france/)；[6/12同期玩家原帖](https://www.reddit.com/r/TheSilphRoad/comments/1l9pp0q/confirmed_that_paris_bg_is_out_for_inteleon_and/)標題報城市加購、頁面日期可對至6/12，並附背景圖連結，但本輪未重新目視圖檔，故不是本輪新增逐款原始畫面驗收。[Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-paris)也分6月三款與9月小火龍；不把6～9月連成連續活動。 |
+
+### 證據限制與保留項
+
+背景名單仍為catalog-crosschecked，不因加入官方日期來源就升格為官方完整背景保證。原官方王者公告清楚區分現場百戰勇者團戰、全球王者團戰與變更形態；既有evolved_pokemon結構／acquisition值保留以相容圖鑑，逐隻文字註明不是一般進化。沒有新增研究獎勵保證背景，也未將全球超極巨首發或其他城市推作本城市背景來源。
+
+GO Tour原城市頁已失效或轉成新版活動；未套用2026卡洛斯頁的「現場團戰」規則。同期指南有明確加購日背景段，但不是原始官方頁快照；未由此補定遠距資格、背景機率數值或精確每日截止。巴黎原帖留言雖聲稱持票遠距也可得，只有留言及朋友轉述，本輪不提升成正式遠距保證。兩城黑／白酋雷姆衍生名單保留，未假裝已補齊城市背景合體前後連續畫面。
+
+### 驗證與下一批
+
+本輪只修改5筆方法／來源與差異說明，保留286個唯一ID、全部直接／衍生變體集合、所有start_date/end_date、商品關聯、活動預告、頂層統計及其餘281筆背景。沒有修改售價、庫存、商品或排程。建置同步五份分享頁；測試、發布與正式站逐位元組驗收於下方補記。
+
+第05項仍未整體結案。除上述已定位證據界線，尚須接續未逐欄複核的2025城市及2026批次；不能把268筆候選名稱對上或本批5筆補述當作全部完成。前次使用者已准予關閉的檀香山尾日、2026 Tour好啦魷等不重啟；本輪不發送整體結案通知。
+
+本輪npm ci、552/552測試、npm run build及git diff --check通過。資料預期blob `47bdf01162068428657039e33f90a3dd7a0b90e1`；五份分享頁由建置產生，無程式修改。以下發布及正式站收據以實際驗收為準。
