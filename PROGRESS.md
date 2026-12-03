@@ -1,3 +1,15 @@
+## 購物車改名＋追蹤清單 v1（2026-12-03，A7，草稿 PR；正式資料未動）
+- 「詢價清單」全站改叫「購物車」（9 國語言、商品分享頁 p/*.html、後台預覽文字、分析報表標籤）；結帳第 1 步改「確認購物車」。localStorage 鍵仍是 `wj_live_inquiry_cart_v1`，客人原本放的東西不會不見。
+- 新增追蹤清單（`watchlist.mjs`，鍵 `wj_watchlist_v1`，最多 200 筆）：商品卡右上愛心、詳情頁按鈕、頁首愛心＋數字；清單內可直接加入購物車，下架商品顯示「已下架」。明講只存在這台裝置。追蹤清單和購物車互不影響。
+- 測試：tests/cart-watchlist.test.mjs 5 項；npm test 557/557；check-site 通過；320／390px 截圖無橫向捲動、愛心 44×44。
+- 剩一處「詢價清單」在曼谷皮卡丘商品說明（商品資料，要在後台改，未動）。與 #56、#65 有重疊（#65 改首頁 285 筆），後合併的要 rebase。
+## 本輪已上線（2026-12-02～03）
+- #39 地圖 `>` 修正、#62 「轉帳／匯款」改名＋台灣分組標題、#63 首頁地球回前景自動續播＋計數徽章一起出現、#64 戶名改選填（正式與測試專案已套 SQL，正式開放 bank、cardless、p8591、linepay）。Discord 付款方式名稱要等 store-maintenance 重新部署才會跟著改。
+- #57 CRM 已合併 main 解衝突（568/568），仍是草稿；正式還沒建 crm_* 表。
+- #65（C1）BG-0280 併入 BG-0008：已合併 925c521（Jacky「合併 65」），558/558，背景 285 筆，舊網址轉址到 BG-0008，正式資料不用改。
+- #59 商品資料備份自動更新：Jacky 建 fine-grained 權杖（只限本 repo、Actions 讀寫，2027-12-01 到期）並自己存進 Vault `wj_github_actions_token`；Jacky「開始執行」後正式專案套用 catalog-snapshot-dispatch.sql（cron `wu-jacky-catalog-snapshot` 每 5 分鐘），手動觸發 GitHub 回 204，catalog-snapshot.json checked_at 更新為 2026-12-03 08:12（台北）；#59 已合併 2518df9，部署成功。待驗收：後台改商品後約 10 分鐘內出現新的 Refresh catalog snapshot。
+- GitHub Variable `USAGE_AVG_IMAGE_KB=40` 已由 Jacky 設好；只剩刪電腦上的 `image-slim-out`。
+- A9 網址 404：站內連結、sitemap、README 都用完整路徑；只有網域的地方是來源檢查（應如此）。方案 (a) 另建使用者頁轉址 vs (b) 已等同完成，待 Jacky 選（C13）。
 ## 商品資料備份排程漏跑：原因與可靠更新（2026-12-02，分支 fix/catalog-snapshot-reliable-20261202，草稿 PR；未合併、未套用 SQL）
 
 - 原因：GitHub 排程不可靠，整個 repo 的排程都被漏跑（30 分鐘的備份 11/28 起只跑 9 次、全部成功；12/01 16:22 UTC 後所有排程都沒跑）；工作流程未被停用、沒有失敗。讀不到 Supabase 時只是黃色警告，執行仍顯示綠色。

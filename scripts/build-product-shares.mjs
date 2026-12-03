@@ -12,7 +12,7 @@ const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 export function productSharePage(row){
  if(!productId.test(row.id))throw Error('Invalid product share ID');
  // 預覽標題用中文名稱（台灣客人為主），英文名稱放在說明行
- const title=escapeHtml(row.name||row.name_en),description=escapeHtml([row.name_en&&row.name_en!==row.name?row.name_en:'','Wu Jacky Pokémon GO｜加入清單後透過 LINE 詢問供貨'].filter(Boolean).join('・'));
+ const title=escapeHtml(row.name||row.name_en),description=escapeHtml([row.name_en&&row.name_en!==row.name?row.name_en:'','Wu Jacky Pokémon GO｜加入購物車後透過 LINE 確認供貨'].filter(Boolean).join('・'));
  const defaultImage=new URL('assets/og/store.jpg?v=20261106',SITE);
  const og=ogImages['p/'+row.id]?.source===row.image?ogImages['p/'+row.id]:null;
  const url=new URL(og?og.file+'?v='+og.sig:(row.image||defaultImage),SITE);

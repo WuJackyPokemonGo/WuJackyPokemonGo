@@ -10,7 +10,7 @@ test('English low-stock labels retain accurate quantity and tone',()=>assert.dee
 test('English landing cards, shop banner title and header prompt do not stay in Chinese',()=>{
  const pairs=[
   ['商品目錄','Collection'],
-  ['色違、極巨化、限定背景，挑好加入清單','Browse Shiny and Dynamax Pokémon and limited backgrounds, then add your picks to a list.'],
+  ['色違、極巨化、限定背景，挑好加入購物車','Browse Shiny and Dynamax Pokémon and limited backgrounds, then add your picks to your cart.'],
   ['逛商品 →','Browse products →'],
   ['背景圖鑑','Backgrounds'],
   ['歷年地點與特殊背景，9 種語言可查','Explore past Location and Special Backgrounds in nine languages.'],
@@ -74,7 +74,7 @@ test('new storefront locales localize categories, stock and inquiries and surviv
   assert.equal(resolveLocale(lang,['zh-TW']),lang);
   assert.ok(searchMatch(expo,category));
   assert.ok(stockLabel({status:'available',stock_quantity:10},lang).text.includes(stock));
-  assert.ok(inquiryText([expo],[], '',lang).includes(t('詢價清單',lang)));
+  assert.ok(inquiryText([expo],[], '',lang).includes(t('購物車',lang)));
   assert.equal(productName(expo,lang),expo.name_en);
  }
 });

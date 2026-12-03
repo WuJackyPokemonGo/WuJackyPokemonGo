@@ -33,6 +33,8 @@ export function setLocale(value){
  return locale;
 }
 export const labels={
+'追蹤清單':"Watchlist",'查看追蹤清單':"View watchlist",'加入追蹤清單：':"Add to watchlist: ",'從追蹤清單移除：':"Remove from watchlist: ",'♡ 加入追蹤清單':"♡ Add to watchlist",'♥ 已追蹤（再點一次取消）':"♥ Watching (tap again to remove)",'追蹤清單目前是空的，點商品上的愛心就能加入。':"Your watchlist is empty. Tap the heart on a product to add it.",'追蹤清單只存在這台裝置的瀏覽器，換裝置不會同步。':"Your watchlist is saved only in this browser on this device. It does not sync to other devices.",'已下架':"No longer listed",'這項商品已下架':"This product is no longer listed",
+'加入購物車：':'Add to cart: ','＋ 加入購物車':'＋ Add to cart','已加入購物車：':'Added to cart: ','（此購物清單不代表訂單成立）':'(This cart list is not a confirmed order.)','確認購物車':'Review your cart',
 '🌐 選擇您的語言':'🌐 Choose your language',
 'Language / 語言':'Language',
 '聯絡方式 / Contact':'Contact',
@@ -40,7 +42,7 @@ export const labels={
 '逛商品 →':'Browse products →',
 '看地圖 →':'Open the map →',
 '查背景 →':'Explore backgrounds →',
-'色違、極巨化、限定背景，挑好加入清單':'Browse Shiny and Dynamax Pokémon and limited backgrounds, then add your picks to a list.',
+'色違、極巨化、限定背景，挑好加入購物車':'Browse Shiny and Dynamax Pokémon and limited backgrounds, then add your picks to your cart.',
 '歷年地點與特殊背景，9 種語言可查':'Explore past Location and Special Backgrounds in nine languages.',
 '按城市找活動與限定背景':'Find events and limited backgrounds by city.',
 'Wu Jacky Pokémon GO 開場動畫':'Wu Jacky Pokémon GO intro animation',
@@ -59,24 +61,24 @@ export const labels={
 
 '從喜歡的款式開始，收藏你的下一段旅程。':'Find a favorite. Start your next collection.',
 '探索背景圖鑑 ↗':'Explore backgrounds ↗',
-'挑選商品，加入清單後透過 LINE 確認。':'Choose your favorites, then confirm your inquiry on LINE.',
+'挑選商品，加入購物車後透過 LINE 確認。':'Choose your favorites, add them to your cart, then confirm on LINE.',
 
 '背景收藏圖鑑 ↗':'Background collection ↗',
 '官方 LINE ↗':'Official LINE ↗','尋找你的下一隻收藏。':'Find your next collectible.',
-'瀏覽商品、整理想詢問的清單，再透過 LINE 與我確認供貨和交付方式。':'Browse the collection, make an inquiry list, then contact me on LINE to confirm availability and delivery.',
+'瀏覽商品、把想要的放進購物車，再透過 LINE 與我確認供貨和交付方式。':'Browse the collection, add what you want to your cart, then contact me on LINE to confirm availability and delivery.',
 '商品供應、最終價格與交付時間，以私訊確認為準。':'Availability, final prices and delivery times are confirmed by private message.',
 '搜尋寶可夢、英文名稱、圖鑑編號或分類':'Search Chinese or English names, Pokédex numbers or categories',
 '搜尋商品':'Search products','首頁':'Home','背景圖鑑':'Backgrounds','世界地圖':'World map','按城市找歷年活動與限定背景。':'Find past events and location backgrounds by city.','探索世界地圖':'Explore the world map','色違與限定背景，':'Shiny & limited backgrounds, ','一次找齊':'all in one place','活動快訊與限定背景，看進行中活動':'Events & limited backgrounds — see what is on now','搜尋':'Search','九大地區':'Nine regions','點選地區瀏覽完整原圖':'Tap a region to view the full artwork','正在載入活動…':'Loading events…','主要導覽':'Main navigation','快速搜尋商品':'Quick product search','活動快訊':'Event updates','清除':'Clear','商品排序':'Sort products','推薦排序':'Recommended','最新上架':'Newest listings','價格由低至高':'Price: low to high','價格由高至低':'Price: high to low','名稱排序':'Name','商品分類':'Categories','商品目錄':'Collection','正在載入商品…':'Loading products…',
-'詢價清單不成立訂單、不保留庫存。請確認供貨後再付款。':'An inquiry list does not place an order or reserve stock. Confirm availability before paying.',
+'放進購物車不代表訂單成立，也不保留庫存。沒有走自助下單的話，請複製購物清單到官方 LINE 確認供貨後再付款。':'Adding items to your cart does not place an order or reserve stock. If you do not use self-checkout, copy your cart list to official LINE and confirm availability before paying.',
 '聯絡 Wu Jacky':'Contact Wu Jacky','管理登入':'Admin login','匿名統計':'Anonymous analytics','停用匿名統計':'Disable anonymous analytics','啟用匿名統計':'Enable anonymous analytics','匿名統計已停用':'Anonymous analytics disabled','匿名統計已啟用':'Anonymous analytics enabled','已依瀏覽器隱私設定停用':'Disabled by your browser privacy settings','此瀏覽器無法使用匿名統計':'Analytics unavailable in this browser','匿名統計暫時無法送達':'Analytics temporarily unavailable',
 '匿名統計只累計瀏覽與清單操作，保留 30 天；不記錄姓名、聯絡資料、完整 IP 或搜尋文字，並遵守瀏覽器隱私設定。':'Anonymous analytics count views and list actions for 30 days. Names, contact details, full IP addresses and search text are not recorded. Browser privacy settings are respected.',
-'查看詢價清單':'View inquiry list','關閉':'Close','減少數量':'Decrease quantity','增加數量':'Increase quantity','加入詢價清單':'Add to inquiry list','已售罄商品可詢問能否補貨；即將推出商品暫不加入詢價。':'Ask about restocking sold-out items. Coming-soon items cannot be added yet.',
-'詢價清單':'Inquiry list','補充說明':'Additional notes','例如希望的交付方式、想確認的細節':'For example, preferred delivery method or questions',
-'複製下方內容，貼到官方 LINE 與我確認。清單只用於詢價，尚未成立訂單。':'Copy the text below and send it to me on LINE. This is an inquiry, not a confirmed order.',
-'複製詢價文字':'Copy inquiry','可長按全選並複製':'Press and hold to select and copy','全選文字':'Select all','前往官方 LINE ↗':'Open official LINE ↗','清空清單':'Clear list',
+'查看購物車':'View cart','關閉':'Close','減少數量':'Decrease quantity','增加數量':'Increase quantity','加入購物車':'Add to cart','已售罄商品可以加入購物車詢問補貨；即將推出的商品暫時不能加入。':'Sold-out items can be added to your cart to ask about restocking. Coming-soon items cannot be added yet.',
+'購物車':'Cart','補充說明':'Additional notes','例如希望的交付方式、想確認的細節':'For example, preferred delivery method or questions',
+'複製購物清單，貼到官方 LINE 與我確認。購物車尚未成立訂單。':'Copy your cart list and send it to me on official LINE. Your cart is not a confirmed order yet.',
+'複製購物清單':'Copy cart list','可長按全選並複製':'Press and hold to select and copy','全選文字':'Select all','前往官方 LINE ↗':'Open official LINE ↗','清空購物車':'Empty cart',
 '孵蛋':'Egg hatching','色違':'Shiny','背景':'Background','傳說':'Legendary','裝扮':'Costume','超極巨化/極巨化':'Gigantamax / Dynamax','皮卡丘':'Pikachu','水墨色背系列':'Ink background series','三隊伍隊長色背系列':'Team leader background series','最近新庫存':'Recent arrivals','即將推出商品（待活動開始）':'Coming soon','LV.1 一等色':'Lv.1 Shiny','XXL/XXS 特殊尺寸':'XXL/XXS size','大師球':'Master Ball','神獸/傳說/究極異獸':'Legendary / Mythical / Ultra Beasts',
 '可供貨':'Available','庫存偏低':'Low stock','已售罄':'Sold out','供貨待確認':'Availability to confirm','即將推出':'Coming soon','庫存待確認':'Stock to confirm',
-'私訊詢價':'Ask for price','背景示意圖':'Background preview','更多分類':'More categories','收合分類':'Fewer categories','也可以把關鍵字用空格分開搜尋，例如「櫻花 四季鹿」。':'Tip: separate words with a space, e.g. “cherry Deerling”.','商品圖片整理中':'Image coming soon','全部':'All','沒有符合的商品':'No matching products','商品陸續整理中':'More products coming soon','試試其他名稱或分類。':'Try another name or category.','新商品會陸續上架，歡迎稍後回來查看。':'New products will be added. Please check back soon.','透過官方 LINE 詢問':'Ask on official LINE','查看商品':'View product','查看另一張商品圖片':'View another product image','移除':'Remove','已售罄，請確認能否補貨':'Sold out — please ask about restocking','清單目前是空的。':'Your list is empty.','公開價格小計：':'Listed-price subtotal: ','（不含詢價商品）':' (excludes unpriced items)','確定清空詢價清單？':'Clear your inquiry list?','已複製，可以貼到官方 LINE。':'Copied. You can paste it into LINE.','請在文字框長按全選後複製。':'Press and hold in the text box to select and copy.','商品資料暫時無法載入，請稍後重試。':'Products could not be loaded. Please try again.','重新載入':'Retry',
+'私訊詢價':'Ask for price','背景示意圖':'Background preview','更多分類':'More categories','收合分類':'Fewer categories','也可以把關鍵字用空格分開搜尋，例如「櫻花 四季鹿」。':'Tip: separate words with a space, e.g. “cherry Deerling”.','商品圖片整理中':'Image coming soon','全部':'All','沒有符合的商品':'No matching products','商品陸續整理中':'More products coming soon','試試其他名稱或分類。':'Try another name or category.','新商品會陸續上架，歡迎稍後回來查看。':'New products will be added. Please check back soon.','透過官方 LINE 詢問':'Ask on official LINE','查看商品':'View product','查看另一張商品圖片':'View another product image','移除':'Remove','已售罄，請確認能否補貨':'Sold out — please ask about restocking','購物車目前是空的，請先回賣場加入商品。':'Your cart is empty. Add items in the store first.','公開價格小計：':'Listed-price subtotal: ','（不含詢價商品）':' (excludes unpriced items)','確定清空購物車？':'Empty your cart?','已複製，可以貼到官方 LINE。':'Copied. You can paste it into LINE.','請在文字框長按全選後複製。':'Press and hold in the text box to select and copy.','商品資料暫時無法載入，請稍後重試。':'Products could not be loaded. Please try again.','重新載入':'Retry',
 '小火龍1/200\\n皮卡丘、傑尼龜、妙蛙種子1/150\\n四隻各一套500':'Charmander: NT$200 each\nPikachu, Squirtle or Bulbasaur: NT$150 each\nOne of each (4 total): NT$500'
 };
 export const t=(text,lang=getLocale())=>tr(text,labels[text]??text,lang);
