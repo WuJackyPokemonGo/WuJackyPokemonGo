@@ -56,10 +56,13 @@ renderCounters();
 
 window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+getLocale()});
 loadCatalogWithFallback().then(r=>{products=r.products;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))}).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
-fetch(BACKGROUNDS_DATA_URL).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.records)){counts.backgrounds=d.records.length;if(counts.products!=null)showCounters();renderCounters()}}).catch(showCounters);
+// Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.
+const setBackgroundCount=n=>{counts.backgrounds=n;if(counts.products!=null)showCounters();renderCounters()};
+const loadBackgroundCount=()=>fetch(BACKGROUNDS_DATA_URL).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.records))setBackgroundCount(d.records.length)}).catch(showCounters);
 fetch(ACTIVITY_FEED_URL).then(r=>r.ok?r.json():null).then(feed=>{
+ if(Number.isInteger(feed?.background_count))setBackgroundCount(feed.background_count);else loadBackgroundCount();
  if(!Array.isArray(feed?.events))return;
  counts.live=feed.events.filter(e=>{try{return eventGroup(e)==='live'}catch{return false}}).length;renderCounters();
-}).catch(()=>{});
+}).catch(loadBackgroundCount);
 document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]'))track('line_click')});
 track('page_view');track.source?.('home');
