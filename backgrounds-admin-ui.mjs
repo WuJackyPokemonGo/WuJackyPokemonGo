@@ -29,7 +29,7 @@ export function initBackgroundAdminUI({client,journal,run,notify,getProducts,sho
   const response=await fetch(BACKGROUNDS_DATA_URL,{signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('無法載入背景基礎資料。');
   const data=await response.json();const overrides=await service.list();if(version!==epoch)return;
-  base=data.records;rows=mergeBackgroundOverrides(base,overrides,{includeHidden:true});loaded=true;render();
+  base=data.records;rows=mergeBackgroundOverrides(base,overrides,{includeHidden:true,redirects:data.redirects||{}});loaded=true;render();
  }
  function productsOptions(row){
   const select=$('backgroundRelatedProducts');select.replaceChildren();const selected=new Set(row.related_product_ids??[]),products=getProducts();

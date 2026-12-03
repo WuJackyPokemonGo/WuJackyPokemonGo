@@ -6,7 +6,15 @@
 ## 本輪已上線（2026-12-02～03）
 - #39 地圖 `>` 修正、#62 「轉帳／匯款」改名＋台灣分組標題、#63 首頁地球回前景自動續播＋計數徽章一起出現、#64 戶名改選填（正式與測試專案已套 SQL，正式開放 bank、cardless、p8591、linepay）。Discord 付款方式名稱要等 store-maintenance 重新部署才會跟著改。
 - #57 CRM 已合併 main 解衝突（568/568），仍是草稿；正式還沒建 crm_* 表。
-- #65（C1）BG-0280 併入 BG-0008：草稿，553/553，舊網址轉址到 BG-0008，正式資料不用改。
+- #65（C1）BG-0280 併入 BG-0008：已合併 925c521（Jacky「合併 65」），558/558，背景 285 筆，舊網址轉址到 BG-0008，正式資料不用改。
+- #59 商品資料備份自動更新：Jacky 建 fine-grained 權杖（只限本 repo、Actions 讀寫，2027-12-01 到期）並自己存進 Vault `wj_github_actions_token`；Jacky「開始執行」後正式專案套用 catalog-snapshot-dispatch.sql（cron `wu-jacky-catalog-snapshot` 每 5 分鐘），手動觸發 GitHub 回 204，catalog-snapshot.json checked_at 更新為 2026-12-03 08:12（台北）；#59 已合併 2518df9，部署成功。待驗收：後台改商品後約 10 分鐘內出現新的 Refresh catalog snapshot。
+- GitHub Variable `USAGE_AVG_IMAGE_KB=40` 已由 Jacky 設好；只剩刪電腦上的 `image-slim-out`。
+- A9 網址 404：站內連結、sitemap、README 都用完整路徑；只有網域的地方是來源檢查（應如此）。方案 (a) 另建使用者頁轉址 vs (b) 已等同完成，待 Jacky 選（C13）。
+## 商品資料備份排程漏跑：原因與可靠更新（2026-12-02，分支 fix/catalog-snapshot-reliable-20261202，草稿 PR；未合併、未套用 SQL）
+
+- 原因：GitHub 排程不可靠，整個 repo 的排程都被漏跑（30 分鐘的備份 11/28 起只跑 9 次、全部成功；12/01 16:22 UTC 後所有排程都沒跑）；工作流程未被停用、沒有失敗。讀不到 Supabase 時只是黃色警告，執行仍顯示綠色。
+- 修法：保留排程；新增 supabase/review/catalog-snapshot-dispatch.sql（pg_cron 每 5 分鐘偵測商品／庫存／圖片／公開縮圖／分類／背景變動，等 2 分鐘、最多每 10 分鐘用 workflow_dispatch 叫 GitHub 更新，未被接受會重送；需 Jacky 建 GitHub 權杖存 Vault）；每日分享同步照舊也更新；備份程式讀不到 Supabase 或部署啟動失敗時執行顯示紅色（保留上一份）。
+- 測試：npm test 425/425（新增 5 項）。步驟：docs/review/CATALOG-SNAPSHOT-DISPATCH.md。
 ## 正式站圖片瘦身（2026-12-02 晚～12-03 早，已完成刪舊檔）
 - Jacky 用自己 Windows 電腦（Python 3.15.2、pillow 13.0.0）跑 `scripts/image-slim.py`，本人輸入管理員帳密，密碼未經聊天。
 - plan：531 檔 319.0 MB；做輕量版 143、只換原圖 35、可刪 462 檔 314.7 MB。
