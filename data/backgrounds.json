@@ -2420,21 +2420,45 @@
           "name_en": "Reshiram",
           "name_zh": "萊希拉姆",
           "variant_id": "reshiram",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "本物種五星團體戰捕捉。持票日及已購城市加購日有機會附本背景；加購資格依2025同期指南，不是每場保證。",
+          "method_en": "Catch this species from five-star raids. The 2025 guide includes the ticketed day and purchased Citywide Gameplay days; this background is a chance, not a guarantee.",
+          "method_status": "reviewed",
+          "method_evidence": "official-encounter-details-and-contemporary-guide",
+          "method_sources": [
+            "https://pokemongo.com/news/get-ready-for-gotour-unova",
+            "https://leekduck.com/events/pokemon-go-tour-unova-new-taipei-city-2025/"
+          ]
         },
         {
           "dex": 644,
           "name_en": "Zekrom",
           "name_zh": "捷克羅姆",
           "variant_id": "zekrom",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "本物種五星團體戰捕捉。持票日及已購城市加購日有機會附本背景；加購資格依2025同期指南，不是每場保證。",
+          "method_en": "Catch this species from five-star raids. The 2025 guide includes the ticketed day and purchased Citywide Gameplay days; this background is a chance, not a guarantee.",
+          "method_status": "reviewed",
+          "method_evidence": "official-encounter-details-and-contemporary-guide",
+          "method_sources": [
+            "https://pokemongo.com/news/get-ready-for-gotour-unova",
+            "https://leekduck.com/events/pokemon-go-tour-unova-new-taipei-city-2025/"
+          ]
         },
         {
           "dex": 646,
           "name_en": "Kyurem",
           "name_zh": "酋雷姆",
           "variant_id": "kyurem",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "擊敗黑酋雷姆或白酋雷姆的五星團體戰後，捕捉普通酋雷姆。持票日及已購城市加購日有機會附本背景；加購資格依2025同期指南，不是每場保證。",
+          "method_en": "Catch unfused Kyurem after defeating Black Kyurem or White Kyurem in a five-star raid. The 2025 guide includes the ticketed day and purchased Citywide Gameplay days; this background is a chance, not a guarantee.",
+          "method_status": "reviewed",
+          "method_evidence": "official-encounter-details-and-contemporary-guide",
+          "method_sources": [
+            "https://pokemongo.com/news/get-ready-for-gotour-unova",
+            "https://leekduck.com/events/pokemon-go-tour-unova-new-taipei-city-2025/"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -2442,11 +2466,14 @@
       "background_id": "BG-0025",
       "name_zh": "GO Tour 新北",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/go-tour-unova-community-meetups",
+        "https://pokemongo.com/news/get-ready-for-gotour-unova"
+      ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票現場活動團體戰捕捉萊希拉姆、捷克羅姆或酋雷姆，有機會附城市背景。",
-      "method_en": "Chance from Reshiram, Zekrom or Kyurem event raids during ticketed in-person gameplay.",
+      "method_zh": "持票日或已購城市加購日的五星團體戰，成功捕捉萊希拉姆、捷克羅姆或普通酋雷姆有機會附本城市背景；擊敗黑／白酋雷姆後遭遇普通酋雷姆。加購日資格依2025同期指南，非每場保證。",
+      "method_en": "Chance from Reshiram, Zekrom or unfused Kyurem in five-star raids on the ticketed day or purchased Citywide Gameplay days, per the 2025 guide. Black/White Kyurem raids lead to an unfused Kyurem encounter; backgrounds are not guaranteed.",
       "series": "GO Tour",
       "series_zh": "GO Tour",
       "year": "2025",
@@ -2454,7 +2481,8 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-tour-2025-new-taipei-city",
-        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+        "https://leekduck.com/events/pokemon-go-tour-unova-new-taipei-city-2025/"
       ],
       "evolved_pokemon": [
         {
@@ -2474,15 +2502,18 @@
       ],
       "start_date": "2025-02-21",
       "end_date": "2025-02-23",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-03：原官方確認兩城活動2/21–23及黑／白酋雷姆戰後捕捉普通酋雷姆；城市加購日背景機率依2025同期LeekDuck指南，非現存原官方逐項資格或逐隻捕獲實證。保留3直接＋2合體衍生名單。",
+      "verification_note_en": "December 3, 2026: official sources confirm February 21–23 and unfused Kyurem encounters. Citywide add-on background eligibility uses the contemporary Leek Duck guide, not a surviving itemized official rule or per-species capture proof. The three direct and two fused entries are retained.",
+      "checked_on": "2026-12-03",
       "region_en": "Taiwan",
       "region_zh": "台灣",
       "reference_ids": [
         "gt25_new_taipei_city"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "原官方兩城日期2025/2/21–23；不以貼圖、全球Tour Pass或其他獎勵領取期限延長本城市活動。",
+      "date_note_en": "Official city-event dates are February 21–23, 2025; sticker and global Tour Pass windows do not extend this event."
     },
     {
       "name_en": "GO Tour Unova Los Angeles",
@@ -2495,21 +2526,45 @@
           "name_en": "Reshiram",
           "name_zh": "萊希拉姆",
           "variant_id": "reshiram",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "本物種五星團體戰捕捉。持票日及已購城市加購日有機會附本背景；加購資格依2025同期指南，不是每場保證。",
+          "method_en": "Catch this species from five-star raids. The 2025 guide includes the ticketed day and purchased Citywide Gameplay days; this background is a chance, not a guarantee.",
+          "method_status": "reviewed",
+          "method_evidence": "official-encounter-details-and-contemporary-guide",
+          "method_sources": [
+            "https://pokemongo.com/news/get-ready-for-gotour-unova",
+            "https://leekduck.com/events/pokemon-go-tour-unova-los-angeles-2025/"
+          ]
         },
         {
           "dex": 644,
           "name_en": "Zekrom",
           "name_zh": "捷克羅姆",
           "variant_id": "zekrom",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "本物種五星團體戰捕捉。持票日及已購城市加購日有機會附本背景；加購資格依2025同期指南，不是每場保證。",
+          "method_en": "Catch this species from five-star raids. The 2025 guide includes the ticketed day and purchased Citywide Gameplay days; this background is a chance, not a guarantee.",
+          "method_status": "reviewed",
+          "method_evidence": "official-encounter-details-and-contemporary-guide",
+          "method_sources": [
+            "https://pokemongo.com/news/get-ready-for-gotour-unova",
+            "https://leekduck.com/events/pokemon-go-tour-unova-los-angeles-2025/"
+          ]
         },
         {
           "dex": 646,
           "name_en": "Kyurem",
           "name_zh": "酋雷姆",
           "variant_id": "kyurem",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "擊敗黑酋雷姆或白酋雷姆的五星團體戰後，捕捉普通酋雷姆。持票日及已購城市加購日有機會附本背景；加購資格依2025同期指南，不是每場保證。",
+          "method_en": "Catch unfused Kyurem after defeating Black Kyurem or White Kyurem in a five-star raid. The 2025 guide includes the ticketed day and purchased Citywide Gameplay days; this background is a chance, not a guarantee.",
+          "method_status": "reviewed",
+          "method_evidence": "official-encounter-details-and-contemporary-guide",
+          "method_sources": [
+            "https://pokemongo.com/news/get-ready-for-gotour-unova",
+            "https://leekduck.com/events/pokemon-go-tour-unova-los-angeles-2025/"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -2517,19 +2572,23 @@
       "background_id": "BG-0026",
       "name_zh": "GO Tour Unova 洛杉磯",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/go-tour-unova-community-meetups",
+        "https://pokemongo.com/news/get-ready-for-gotour-unova"
+      ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票現場活動團體戰捕捉萊希拉姆、捷克羅姆或酋雷姆，有機會附城市背景。",
-      "method_en": "Chance from Reshiram, Zekrom or Kyurem event raids during ticketed in-person gameplay.",
+      "method_zh": "持票日或已購城市加購日的五星團體戰，成功捕捉萊希拉姆、捷克羅姆或普通酋雷姆有機會附本城市背景；擊敗黑／白酋雷姆後遭遇普通酋雷姆。加購日資格依2025同期指南，非每場保證。",
+      "method_en": "Chance from Reshiram, Zekrom or unfused Kyurem in five-star raids on the ticketed day or purchased Citywide Gameplay days, per the 2025 guide. Black/White Kyurem raids lead to an unfused Kyurem encounter; backgrounds are not guaranteed.",
       "series": "GO Tour",
       "series_zh": "GO Tour",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-tour-2025-los-angeles",
-        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+        "https://leekduck.com/events/pokemon-go-tour-unova-los-angeles-2025/"
       ],
       "evolved_pokemon": [
         {
@@ -2547,7 +2606,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-03",
       "region_en": "United States",
       "region_zh": "美國",
       "verification_scope": "background-and-eligibility",
@@ -2556,7 +2615,12 @@
       "reference_ids": [
         "gt25_la"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "verification_note_zh": "2026-12-03：原官方確認兩城活動2/21–23及黑／白酋雷姆戰後捕捉普通酋雷姆；城市加購日背景機率依2025同期LeekDuck指南，非現存原官方逐項資格或逐隻捕獲實證。保留3直接＋2合體衍生名單。",
+      "verification_note_en": "December 3, 2026: official sources confirm February 21–23 and unfused Kyurem encounters. Citywide add-on background eligibility uses the contemporary Leek Duck guide, not a surviving itemized official rule or per-species capture proof. The three direct and two fused entries are retained.",
+      "date_note_zh": "原官方兩城日期2025/2/21–23；不以貼圖、全球Tour Pass或其他獎勵領取期限延長本城市活動。Dittobase活動欄列2/24與官方不符，未採用。",
+      "date_note_en": "Official city-event dates are February 21–23, 2025; sticker and global Tour Pass windows do not extend this event. Dittobase lists February 24 in its event panel, conflicting with the official dates; not adopted."
     },
     {
       "name_en": "City Safari Singapore",
@@ -3341,21 +3405,48 @@
           "name_en": "Gigantamax Rillaboom",
           "name_zh": "轟擂金剛猩",
           "variant_id": "rillaboom-gigantamax",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "六星極巨對戰捕捉超極巨化轟擂金剛猩，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from this city’s six-star Gigantamax Max Battles. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-osaka-japan/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         },
         {
           "dex": 888,
           "name_en": "Zacian (Hero of Many Battles)",
           "name_zh": "蒼響",
           "variant_id": "zacian",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "五星團體戰捕捉本物種百戰勇者形態，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from five-star raids for this species in Hero of Many Battles form. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-osaka-japan/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         },
         {
           "dex": 889,
           "name_en": "Zamazenta (Hero of Many Battles)",
           "name_zh": "藏瑪然特",
           "variant_id": "zamazenta",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "五星團體戰捕捉本物種百戰勇者形態，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from five-star raids for this species in Hero of Many Battles form. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-osaka-japan/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -3363,11 +3454,14 @@
       "background_id": "BG-0035",
       "name_zh": "GO Fest 2025 大阪",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/save-the-date-go-fest-2025",
+        "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta"
+      ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "活動現場團體戰的蒼響／藏瑪然特及極巨對戰的當地超極巨化御三家，有機會附城市背景；適用票券與加購日依當年活動。",
-      "method_en": "Chance from Zacian/Zamazenta raids and the city’s Gigantamax starter Max Battles; ticket/add-on rules apply.",
+      "method_zh": "2025持票活動：五星團體戰捕捉蒼響／藏瑪然特、六星極巨對戰捕捉超極巨化轟擂金剛猩，有機會附本城市背景。劍之王／盾之王列為變更形態衍生；不是現場團戰直接捕捉王者形態。",
+      "method_en": "During ticketed 2025 gameplay, chance from five-star Zacian/Zamazenta raids and six-star Max Battles for the city’s Gigantamax starter. Crowned entries are form-change derivatives, not direct Crowned raid catches at these in-person events.",
       "series": "GO Fest",
       "series_zh": "GO Fest",
       "year": "2025",
@@ -3375,7 +3469,8 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-osaka",
-        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+        "https://leekduck.com/events/pokemon-go-fest-2025-osaka-japan/"
       ],
       "evolved_pokemon": [
         {
@@ -3383,28 +3478,44 @@
           "name_en": "Zacian Crowned Sword",
           "name_zh": "蒼響",
           "variant_id": "zacian-crowned-sword",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "已帶本背景的百戰勇者形態經變更形態衍生；不是進化或本屆現場王者形態團戰直接捕捉。官方確認變更形態機制，背景衍生名單依交叉名錄；本輪未取得個別形態變更前後連續畫面。",
+          "method_en": "Form-change derivative of an existing background-bearing Hero of Many Battles, not an evolution or direct Crowned raid catch at this in-person event. Official evidence establishes form changing; background derivatives use cross-checked catalogs, without a before/after capture sequence reviewed in this batch.",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-osaka"
+          ]
         },
         {
           "dex": 889,
           "name_en": "Zamazenta Crowned Shield",
           "name_zh": "藏瑪然特",
           "variant_id": "zamazenta-crowned-shield",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "已帶本背景的百戰勇者形態經變更形態衍生；不是進化或本屆現場王者形態團戰直接捕捉。官方確認變更形態機制，背景衍生名單依交叉名錄；本輪未取得個別形態變更前後連續畫面。",
+          "method_en": "Form-change derivative of an existing background-bearing Hero of Many Battles, not an evolution or direct Crowned raid catch at this in-person event. Official evidence establishes form changing; background derivatives use cross-checked catalogs, without a before/after capture sequence reviewed in this batch.",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-osaka"
+          ]
         }
       ],
       "start_date": "2025-05-29",
       "end_date": "2025-06-01",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-03：補三城各自六星超極巨物種與五星百戰勇者團戰，王者形態為變更形態衍生。原官方支持主活動日期／形態機制；背景名單與對戰等級另依同期指南／名錄。未將特殊調查、遠距或未證加購時段升為背景保證。",
+      "verification_note_en": "December 3, 2026: specified each city’s six-star Gigantamax starter and five-star Hero raids; Crowned forms are form-change derivatives. Official sources establish main event dates and form mechanics; background lists and battle tiers use contemporary guides/catalogs. No guaranteed background claim is added for research, remote raids or unverified add-on windows.",
+      "checked_on": "2026-12-03",
       "region_en": "Japan",
       "region_zh": "日本",
       "method_status": "reviewed",
       "reference_ids": [
         "gf25_osaka"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方2025/5/29–6/1；Serebii大阪活動子頁標頭延至6/2，與原官方及其背景總表不符，未採用。",
+      "date_note_en": "Official dates: May 29–June 1, 2025. The Serebii event-subpage header extends to June 2, conflicting with the official post and background index; not adopted."
     },
     {
       "name_en": "GO Fest 2025 Jersey City",
@@ -3417,21 +3528,48 @@
           "name_en": "Gigantamax Cinderace",
           "name_zh": "閃焰王牌",
           "variant_id": "cinderace-gigantamax",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "六星極巨對戰捕捉超極巨化閃焰王牌，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from this city’s six-star Gigantamax Max Battles. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-jersey-city-united-states/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         },
         {
           "dex": 888,
           "name_en": "Zacian (Hero of Many Battles)",
           "name_zh": "蒼響",
           "variant_id": "zacian",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "五星團體戰捕捉本物種百戰勇者形態，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from five-star raids for this species in Hero of Many Battles form. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-jersey-city-united-states/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         },
         {
           "dex": 889,
           "name_en": "Zamazenta (Hero of Many Battles)",
           "name_zh": "藏瑪然特",
           "variant_id": "zamazenta",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "五星團體戰捕捉本物種百戰勇者形態，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from five-star raids for this species in Hero of Many Battles form. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-jersey-city-united-states/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -3439,11 +3577,14 @@
       "background_id": "BG-0036",
       "name_zh": "GO Fest 2025 澤西市",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/save-the-date-go-fest-2025",
+        "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta"
+      ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "活動現場團體戰的蒼響／藏瑪然特及極巨對戰的當地超極巨化御三家，有機會附城市背景；適用票券與加購日依當年活動。",
-      "method_en": "Chance from Zacian/Zamazenta raids and the city’s Gigantamax starter Max Battles; ticket/add-on rules apply.",
+      "method_zh": "2025持票活動：五星團體戰捕捉蒼響／藏瑪然特、六星極巨對戰捕捉超極巨化閃焰王牌，有機會附本城市背景。劍之王／盾之王列為變更形態衍生；不是現場團戰直接捕捉王者形態。",
+      "method_en": "During ticketed 2025 gameplay, chance from five-star Zacian/Zamazenta raids and six-star Max Battles for the city’s Gigantamax starter. Crowned entries are form-change derivatives, not direct Crowned raid catches at these in-person events.",
       "series": "GO Fest",
       "series_zh": "GO Fest",
       "year": "2025",
@@ -3451,7 +3592,8 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-jersey-city",
-        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)"
+        "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
+        "https://leekduck.com/events/pokemon-go-fest-2025-jersey-city-united-states/"
       ],
       "evolved_pokemon": [
         {
@@ -3459,28 +3601,44 @@
           "name_en": "Zacian Crowned Sword",
           "name_zh": "蒼響",
           "variant_id": "zacian-crowned-sword",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "已帶本背景的百戰勇者形態經變更形態衍生；不是進化或本屆現場王者形態團戰直接捕捉。官方確認變更形態機制，背景衍生名單依交叉名錄；本輪未取得個別形態變更前後連續畫面。",
+          "method_en": "Form-change derivative of an existing background-bearing Hero of Many Battles, not an evolution or direct Crowned raid catch at this in-person event. Official evidence establishes form changing; background derivatives use cross-checked catalogs, without a before/after capture sequence reviewed in this batch.",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-jersey-city"
+          ]
         },
         {
           "dex": 889,
           "name_en": "Zamazenta Crowned Shield",
           "name_zh": "藏瑪然特",
           "variant_id": "zamazenta-crowned-shield",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "已帶本背景的百戰勇者形態經變更形態衍生；不是進化或本屆現場王者形態團戰直接捕捉。官方確認變更形態機制，背景衍生名單依交叉名錄；本輪未取得個別形態變更前後連續畫面。",
+          "method_en": "Form-change derivative of an existing background-bearing Hero of Many Battles, not an evolution or direct Crowned raid catch at this in-person event. Official evidence establishes form changing; background derivatives use cross-checked catalogs, without a before/after capture sequence reviewed in this batch.",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-jersey-city"
+          ]
         }
       ],
       "start_date": "2025-06-06",
       "end_date": "2025-06-08",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-03：補三城各自六星超極巨物種與五星百戰勇者團戰，王者形態為變更形態衍生。原官方支持主活動日期／形態機制；背景名單與對戰等級另依同期指南／名錄。未將特殊調查、遠距或未證加購時段升為背景保證。",
+      "verification_note_en": "December 3, 2026: specified each city’s six-star Gigantamax starter and five-star Hero raids; Crowned forms are form-change derivatives. Official sources establish main event dates and form mechanics; background lists and battle tiers use contemporary guides/catalogs. No guaranteed background claim is added for research, remote raids or unverified add-on windows.",
+      "checked_on": "2026-12-03",
       "region_en": "United States",
       "region_zh": "美國",
       "method_status": "reviewed",
       "reference_ids": [
         "gf25_jersey"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "官方公園主活動2025/6/6–8。Bulbapedia背景表另列6/5開始，但本輪未找到該日可辨認取得途徑的原始背景捕獲畫面；保留6/6主活動起日，6/5背景資格待證。",
+      "date_note_en": "The official park event ran June 6–8, 2025. Bulbapedia lists June 5 as a background start, but no route-identifiable original June 5 capture was located in this batch. Retain June 6 as the documented main-event start; June 5 background eligibility remains unconfirmed."
     },
     {
       "name_en": "GO Fest 2025 Paris",
@@ -3493,21 +3651,48 @@
           "name_en": "Gigantamax Inteleon",
           "name_zh": "千面避役",
           "variant_id": "inteleon-gigantamax",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "六星極巨對戰捕捉超極巨化千面避役，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from this city’s six-star Gigantamax Max Battles. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-paris-france/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         },
         {
           "dex": 888,
           "name_en": "Zacian (Hero of Many Battles)",
           "name_zh": "蒼響",
           "variant_id": "zacian",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "五星團體戰捕捉本物種百戰勇者形態，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from five-star raids for this species in Hero of Many Battles form. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-paris-france/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         },
         {
           "dex": 889,
           "name_en": "Zamazenta (Hero of Many Battles)",
           "name_zh": "藏瑪然特",
           "variant_id": "zamazenta",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "五星團體戰捕捉本物種百戰勇者形態，有機會附本城市背景。物種／對戰等級依2025同期活動指南，背景名單依交叉名錄；不推定特殊調查同物種獎勵必帶背景。",
+          "method_en": "Chance from five-star raids for this species in Hero of Many Battles form. Battle tiers use the contemporary 2025 guide and background eligibility uses cross-checked catalogs. Special Research rewards of the same species are not assumed to guarantee a background.",
+          "method_status": "reviewed",
+          "method_evidence": "official-raid-form-details-and-contemporary-catalogs",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://leekduck.com/events/pokemon-go-fest-2025-paris-france/",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml"
+          ]
         },
         {
           "dex": 4,
@@ -3525,13 +3710,16 @@
       "background_id": "BG-0037",
       "name_zh": "GO Fest 2025 巴黎",
       "release_state": "released",
-      "official_sources": [],
+      "official_sources": [
+        "https://pokemongo.com/news/save-the-date-go-fest-2025",
+        "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta"
+      ],
       "notes": [],
       "related_product_ids": [
         "4b099bcd-cfbc-4892-995e-2431aa9228e9"
       ],
-      "method_zh": "6月持票 GO Fest 團體戰／極巨對戰機率取得；小火龍另於9/13起巴黎超級進化集章發放，重用相同巴黎圖樣。",
-      "method_en": "June ticketed raids/Max Battles; Charmander comes from the September 13 Paris rally reusing this artwork.",
+      "method_zh": "2025持票活動：五星團體戰捕捉蒼響／藏瑪然特、六星極巨對戰捕捉超極巨化千面避役，有機會附本城市背景。劍之王／盾之王列為變更形態衍生；不是現場團戰直接捕捉王者形態。小火龍另為9/13起巴黎集章重用本圖樣。",
+      "method_en": "During ticketed 2025 gameplay, chance from five-star Zacian/Zamazenta raids and six-star Max Battles for the city’s Gigantamax starter. Crowned entries are form-change derivatives, not direct Crowned raid catches at these in-person events. Charmander separately reuses this artwork in the September Paris rally.",
       "series": "GO Fest",
       "series_zh": "GO Fest",
       "year": "2025",
@@ -3541,7 +3729,8 @@
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-paris",
         "https://bulbapedia.bulbagarden.net/wiki/Background_(GO)",
         "https://www.serebii.net/pokemongo/reallifeevents/megaevolutionparis.shtml",
-        "https://www.reddit.com/r/TheSilphRoad/comments/1l9pp0q/confirmed_that_paris_bg_is_out_for_inteleon_and/"
+        "https://www.reddit.com/r/TheSilphRoad/comments/1l9pp0q/confirmed_that_paris_bg_is_out_for_inteleon_and/",
+        "https://leekduck.com/events/pokemon-go-fest-2025-paris-france/"
       ],
       "evolved_pokemon": [
         {
@@ -3549,14 +3738,28 @@
           "name_en": "Zacian Crowned Sword",
           "name_zh": "蒼響",
           "variant_id": "zacian-crowned-sword",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "已帶本背景的百戰勇者形態經變更形態衍生；不是進化或本屆現場王者形態團戰直接捕捉。官方確認變更形態機制，背景衍生名單依交叉名錄；本輪未取得個別形態變更前後連續畫面。",
+          "method_en": "Form-change derivative of an existing background-bearing Hero of Many Battles, not an evolution or direct Crowned raid catch at this in-person event. Official evidence establishes form changing; background derivatives use cross-checked catalogs, without a before/after capture sequence reviewed in this batch.",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-paris"
+          ]
         },
         {
           "dex": 889,
           "name_en": "Zamazenta Crowned Shield",
           "name_zh": "藏瑪然特",
           "variant_id": "zamazenta-crowned-shield",
-          "acquisition": "evolution"
+          "acquisition": "evolution",
+          "method_zh": "已帶本背景的百戰勇者形態經變更形態衍生；不是進化或本屆現場王者形態團戰直接捕捉。官方確認變更形態機制，背景衍生名單依交叉名錄；本輪未取得個別形態變更前後連續畫面。",
+          "method_en": "Form-change derivative of an existing background-bearing Hero of Many Battles, not an evolution or direct Crowned raid catch at this in-person event. Official evidence establishes form changing; background derivatives use cross-checked catalogs, without a before/after capture sequence reviewed in this batch.",
+          "method_sources": [
+            "https://pokemongo.com/news/crowned-energy-resource-zacian-zamazenta",
+            "https://www.serebii.net/pokemongo/backgrounds.shtml",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-go-fest-2025-paris"
+          ]
         },
         {
           "dex": 5,
@@ -3573,7 +3776,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-03",
       "region_en": "France",
       "region_zh": "法國",
       "verification_scope": "background-and-eligibility",
@@ -3585,7 +3788,9 @@
       "reference_ids": [
         "gf25_paris"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-03：補三城各自六星超極巨物種與五星百戰勇者團戰，王者形態為變更形態衍生。原官方支持主活動日期／形態機制；背景名單與對戰等級另依同期指南／名錄。未將特殊調查、遠距或未證加購時段升為背景保證。",
+      "verification_note_en": "December 3, 2026: specified each city’s six-star Gigantamax starter and five-star Hero raids; Crowned forms are form-change derivatives. Official sources establish main event dates and form mechanics; background lists and battle tiers use contemporary guides/catalogs. No guaranteed background claim is added for research, remote raids or unverified add-on windows."
     },
     {
       "name_en": "Lotte Giants",
