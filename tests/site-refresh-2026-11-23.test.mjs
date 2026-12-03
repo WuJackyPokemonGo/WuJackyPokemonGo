@@ -58,6 +58,19 @@ test('each ESA museum, Jakarta Car Free Day and GO Lab appear under the correct 
   assert.ok(!Object.hasOwn(locations.unmapped,id), id);
  }
 });
+test('Poké Lid backgrounds use prefecture markers while venues keep their own places',()=>{
+ const placeFor = id => locations.places[locations.assignments[id]];
+ const lids = data.records.filter(row=>/^Pok[eé] ?Lid /i.test(row.name_en));
+ assert.ok(lids.length >= 43);
+ for(const row of lids){
+  assert.equal(placeFor(row.background_id).precision,'prefecture',row.background_id);
+  assert.ok(placeFor(row.background_id).en.startsWith(row.name_en.split(' ').at(-1)),row.background_id);
+ }
+ assert.equal(placeFor('BG-0152').en,'Kitanakagusuku (Okinawa)');
+ assert.equal(placeFor('BG-0043').en,'Tampa');
+ assert.equal(placeFor('BG-0268').en,'St. Petersburg, Florida');
+});
+
 test('map and list use the same filtered rows: mapped + unmapped + special = list total',()=>{
  for(const filters of [{},{query:'GO Fest'},{year:'2025'},{region:'Japan'},{type:'special'},{state:'all'}]){
   const rows=filterBackgrounds(data.records,filters),g=groupRowsByPlace(rows,locations);
