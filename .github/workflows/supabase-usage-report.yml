@@ -5,9 +5,8 @@ name: Supabase usage report
 # Supabase 只讀：只用 Management API 的記錄查詢（Logs）。不顯示 Storage、不需要 Database：Read。
 # 補輕量版只寫 GitHub（thumbnail-manifest.mjs 與 assets/products/opt），有變化才提交到 main 並啟動部署；不寫 Supabase。
 # 需要 Jacky 設定的 secrets：SUPABASE_USAGE_TOKEN、DISCORD_USAGE_WEBHOOK。步驟見 docs/review/USAGE-REPORT.md。
+# GitHub 自己的排程常被跳過（12/02、12/03 都沒跑），改由 Supabase pg_cron 每天 08:47（台北）觸發，見 supabase/review/usage-report-dispatch.sql。
 on:
-  schedule:
-    - cron: '0 1 * * *'
   workflow_dispatch:
 permissions:
   contents: write
