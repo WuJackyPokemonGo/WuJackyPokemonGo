@@ -505,7 +505,7 @@ begin
   cfg:=p_payload->'config';
   if jsonb_typeof(cfg) is distinct from 'object' or jsonb_typeof(cfg->'enabled') is distinct from 'boolean' or (cfg->>'hold_minutes')::int not between 10 and 1440 or (cfg->>'report_hold_hours')::int not between 1 and 72 or (cfg->>'max_units')::int not between 1 and 99
    or nullif(cfg->>'hold_minutes','') is null or nullif(cfg->>'report_hold_hours','') is null or nullif(cfg->>'max_units','') is null
-   or length(coalesce(cfg->>'terms_version','')) not between 1 and 80 or length(coalesce(cfg->>'terms_zh','')) not between 1 and 2000 or length(coalesce(cfg->>'terms_en','')) not between 1 and 2000
+   or length(coalesce(cfg->>'terms_version','')) not between 1 and 80 or length(coalesce(cfg->>'terms_zh','')) not between 1 and 4000 or length(coalesce(cfg->>'terms_en','')) not between 1 and 4000
    or jsonb_typeof(cfg->'payment_methods') is distinct from 'object'
    or coalesce((cfg->>'max_unpaid_per_buyer')::int,0) not between 1 and 20
    or jsonb_typeof(cfg#>'{payment_methods,p8591,fee_percent}') is distinct from 'number'

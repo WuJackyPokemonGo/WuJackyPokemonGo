@@ -7,7 +7,7 @@ export function backgroundsForProduct(records,productId){
 }
 let pending=null;
 export function loadBackgroundRecords(fetcher=fetch){
- if(!pending)pending=(async()=>{const r=await fetcher(BACKGROUNDS_DATA_URL,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('catalog unavailable');const data=await r.json();if(!Array.isArray(data.records))throw Error('invalid catalog');let overrides={};try{overrides=await loadPublicBackgroundOverrides(fetcher)}catch{}return mergeBackgroundOverrides(data.records,overrides)})().catch(e=>{pending=null;throw e});
+ if(!pending)pending=(async()=>{const r=await fetcher(BACKGROUNDS_DATA_URL,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('catalog unavailable');const data=await r.json();if(!Array.isArray(data.records))throw Error('invalid catalog');let overrides={};try{overrides=await loadPublicBackgroundOverrides(fetcher)}catch{}return mergeBackgroundOverrides(data.records,overrides,{redirects:data.redirects||{}})})().catch(e=>{pending=null;throw e});
  return pending;
 }
 function safeImage(u){try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password&&/\.(jpe?g|png|webp)$/i.test(x.pathname)?x.href:''}catch{return ''}}

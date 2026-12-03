@@ -1,5 +1,8 @@
 name: Catalog snapshot refresh
-# 每 30 分鐘只更新商品資料備份（data/catalog-snapshot.json 與背景覆寫備份），不做縮圖和分享頁。
+# 更新商品資料備份（data/catalog-snapshot.json 與背景覆寫備份），不做縮圖和分享頁。
+# 觸發方式（12/02 起）：① GitHub 排程每 30 分鐘（GitHub 常常漏跑，只當備援）；② Supabase pg_cron 偵測到商品、庫存、
+# 圖片、分類或背景有變動時，用 workflow_dispatch 叫這個工作（supabase/review/catalog-snapshot-dispatch.sql）；
+# ③ 每日分享頁同步也會跑同一支 scripts/snapshot-catalog.mjs。讀不到 Supabase 或推送／部署失敗時，這次執行會顯示紅色。
 # Supabase 被限流或無法連線時，網站和 LINE 客服小幫手改讀這份備份；讀不到 Supabase 時保留上一份，不會清空。
 # 每次約讀取 200 KB（屬 Supabase 非快取流量），一個月約 0.3 GB。沒有變化就不提交。
 on:
@@ -19,7 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # 排隊等到輪到自己時，要從最新的 main 開始，不能用觸發當下的舊版本，否則推送時會跟別的排程撞在一起。
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -44,5 +50,5 @@ jobs:
         # Bot pushes don't trigger workflows, so start the checked deploy directly.
         # The Pages build request stays as a fallback until Pages is switched to GitHub Actions.
         run: |
-          gh workflow run deploy-pages.yml --ref main || echo "::warning::Could not start the deploy workflow."
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null 2>&1 || echo "::warning::Pages build request failed; the site updates on the next push to main."
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null 2>&1 || echo "::warning::Pages build request failed; the checked deploy below still runs."
+          gh workflow run deploy-pages.yml --ref main || { echo "::error::Could not start the deploy workflow; the new snapshot is committed but not published."; exit 1; }

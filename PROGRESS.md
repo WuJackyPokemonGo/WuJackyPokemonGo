@@ -1,11 +1,45 @@
+## 客服小幫手與 Grok 規則確認（2026-12-03，Jacky 轉問）
+- 結帳頁條款 Jacky 手機實看：2026-12-03 版第 1、10、15、16 條正確，第 15 條已無 100 公尺。
+- 客服小幫手：Supabase 正常優先讀即時資料；出錯才讀備份，新鮮度看 checked_at（無則 generated_at）。402／連不上：備份 48 小時內自動回；其他錯誤：6 小時內；超過或無法判斷改擬草稿；兩邊都讀不到轉人工。風險：402 期間站外成交不會反映在備份，需人工留意庫存。
+- #66 把網站複製到 LINE 的清單開頭從「Wu Jacky Pokémon GO 詢價清單」改成「…購物清單」；小幫手原本只認舊開頭，12/03 已改成兩者都認，固定回覆「已收到你的清單…」不含「詢價清單」，並新增規則：提到清單一律稱「購物車」。驗收通過：12/03 12:53 測試帳號貼「Wu Jacky Pokémon GO 購物清單」（皮卡丘-寶可夢之夜倫敦 ×1），12:54 收到「已收到你的清單…（此為自動回覆）」。
+- Grok 主管：比價看 checked_at，超過 24 小時仍照跑但報告註明備份時間；先讀即時、失敗才讀備份。
+- LINE Worker：最新程式為同一客人 20 秒內訊息合併（舊版 600 秒→60 秒），另有「#我來／#接手」暫停轉發 30 分鐘、「#交給你」恢復；12/03 實測確認線上已是 20 秒合併：測試訊息 13:00:00／04／06 進 Worker，13:00:28 一批 3 則轉給小幫手（200）；線上版本 ID 開頭 fa505fb4，Cloudflare 最後部署約 11/29。f7a1 帳號為真實客人、非測試帳號（測試帳號仍為 f3a9），不加入測試名單。
+- LINE Channel access token：Grok 在聊天與電腦檔案未找到明文；建議有空時重發並立刻貼進 Cloudflare LINE_CHANNEL_ACCESS_TOKEN（可選）。
+## 下單條款改版 2026-12-03（正式已寫入）
+- Jacky 確認中文、同意後，Claude 以 SQL 更新正式 app_settings.self_checkout：terms_version 2026-12-01→2026-12-03，terms_zh／terms_en 第 1（帳號＋密碼）、10（48 小時確認＋7 天）、15（交換到買家帳號，刪面對面 100 公尺）、16（僅限圖鑑已登錄此異色、好朋友 20,000 星塵）條；其他條不變。
+- 驗證：以正式站來源呼叫 self-checkout config，回傳版本 2026-12-03，中英文新句皆在、「100 公尺／100 m」已移除。未截下單頁畫面（條款要放商品進購物車後才顯示）。
+- 注意：改版當下正在填單的客人送出會因版本不符被擋（PT412），重新整理即可。
+- 條款上限修正（12/03，Jacky 同意方案 a）：正式 private.admin_checkout 的 terms_zh／terms_en 上限 2000→4000（migration checkout_terms_limit_4000，只改這兩處數字，權限與 security definer 不變，已查證）。repo 同步改 supabase/review/self-checkout.sql 與後台輸入框上限（checkout-admin-ui.mjs，重建 cloud-admin.bundle.js），新增測試：3500 字可存、4001 字拒絕；改回 2000 時該測試會失敗。npm test 565/565、build 通過。後台程式要合併 main 才上線；資料庫端已生效，未改英文時後台儲存已不會被擋。
+## 待辦清點（2026-12-03 Claude 整理）
+- 已完成：圖片瘦身結案；#59 驗收通過；A9 選 (b)；曼谷皮卡丘「詢價清單」已清除；LINE Channel Secret 11/29 已重發；LINE 客服小幫手已重新開啟（Jacky 回報）；記帳表多算 100 元（Jacky 記得已修，Claude 未查證）。
+- 待 Grok 回覆（Jacky 轉問）：新鮮度看 checked_at 或 generated_at、Supabase 恢復後是否優先讀即時資料、Worker 實際是 20 秒合併或 10 分鐘冷卻、LINE Channel access token 是否曾外露。
+- 待 Jacky 同意：#22 合併（只加測試）、#25 關閉（已併入 #57）、#56 關閉（被 #66 購物車取代且衝突）。#57 CRM、#28 LINE 規則回覆先擱置。
+## 購物車改名＋追蹤清單 v1（2026-12-03，A7，草稿 PR；正式資料未動）
+- 「詢價清單」全站改叫「購物車」（9 國語言、商品分享頁 p/*.html、後台預覽文字、分析報表標籤）；結帳第 1 步改「確認購物車」。localStorage 鍵仍是 `wj_live_inquiry_cart_v1`，客人原本放的東西不會不見。
+- 新增追蹤清單（`watchlist.mjs`，鍵 `wj_watchlist_v1`，最多 200 筆）：商品卡右上愛心、詳情頁按鈕、頁首愛心＋數字；清單內可直接加入購物車，下架商品顯示「已下架」。明講只存在這台裝置。追蹤清單和購物車互不影響。
+- 測試：tests/cart-watchlist.test.mjs 5 項；npm test 557/557；check-site 通過；320／390px 截圖無橫向捲動、愛心 44×44。
+- ~~剩一處「詢價清單」在曼谷皮卡丘商品說明~~ 已處理：12/03 查正式 products 全表 0 筆含「詢價清單」。與 #56、#65 有重疊（#65 改首頁 285 筆），後合併的要 rebase。
+## 本輪已上線（2026-12-02～03）
+- #39 地圖 `>` 修正、#62 「轉帳／匯款」改名＋台灣分組標題、#63 首頁地球回前景自動續播＋計數徽章一起出現、#64 戶名改選填（正式與測試專案已套 SQL，正式開放 bank、cardless、p8591、linepay）。Discord 付款方式名稱要等 store-maintenance 重新部署才會跟著改。
+- #57 CRM 已合併 main 解衝突（568/568），仍是草稿；正式還沒建 crm_* 表。
+- #65（C1）BG-0280 併入 BG-0008：已合併 925c521（Jacky「合併 65」），558/558，背景 285 筆，舊網址轉址到 BG-0008，正式資料不用改。
+- #59 商品資料備份自動更新：Jacky 建 fine-grained 權杖（只限本 repo、Actions 讀寫，2027-12-01 到期）並自己存進 Vault `wj_github_actions_token`；Jacky「開始執行」後正式專案套用 catalog-snapshot-dispatch.sql（cron `wu-jacky-catalog-snapshot` 每 5 分鐘），手動觸發 GitHub 回 204，catalog-snapshot.json checked_at 更新為 2026-12-03 08:12（台北）；#59 已合併 2518df9，部署成功。驗收通過（12/03 Claude 查證）：商品 01:57:16 UTC 異動 → 02:00:22 UTC 出現 Refresh catalog snapshot（約 3 分鐘），cron `wu-jacky-catalog-snapshot` 啟用中。
+- GitHub Variable `USAGE_AVG_IMAGE_KB=40` 已由 Jacky 設好；電腦上的 `image-slim-out` 已於 12/03 刪除（見圖片瘦身段）。
+- A9 網址 404：站內連結、sitemap、README 都用完整路徑；只有網域的地方是來源檢查（應如此）。方案 (a) 另建使用者頁轉址 vs (b) 已等同完成：12/03 Jacky 交由 Claude 決定，選 (b)，不另建轉址頁，C13 結案。
+## 商品資料備份排程漏跑：原因與可靠更新（2026-12-02，分支 fix/catalog-snapshot-reliable-20261202，草稿 PR；未合併、未套用 SQL）
+
+- 原因：GitHub 排程不可靠，整個 repo 的排程都被漏跑（30 分鐘的備份 11/28 起只跑 9 次、全部成功；12/01 16:22 UTC 後所有排程都沒跑）；工作流程未被停用、沒有失敗。讀不到 Supabase 時只是黃色警告，執行仍顯示綠色。
+- 修法：保留排程；新增 supabase/review/catalog-snapshot-dispatch.sql（pg_cron 每 5 分鐘偵測商品／庫存／圖片／公開縮圖／分類／背景變動，等 2 分鐘、最多每 10 分鐘用 workflow_dispatch 叫 GitHub 更新，未被接受會重送；需 Jacky 建 GitHub 權杖存 Vault）；每日分享同步照舊也更新；備份程式讀不到 Supabase 或部署啟動失敗時執行顯示紅色（保留上一份）。
+- 測試：npm test 425/425（新增 5 項）。步驟：docs/review/CATALOG-SNAPSHOT-DISPATCH.md。
 ## 正式站圖片瘦身（2026-12-02 晚～12-03 早，已完成刪舊檔）
+- **12/03 11:08 結案**：Jacky 刪除電腦上的 `C:\Users\user\Desktop\slim\image-slim-out`，再搜尋確認已無此資料夾。刪前核對 Google Drive「我的雲端硬碟」有 `image-backup-20261202T124757Z.zip`（315 MB，修改時間 12/02 20:56，與本機備份同名同時間）。資源回收筒是否清空由 Jacky 自行處理。
 - Jacky 用自己 Windows 電腦（Python 3.15.2、pillow 13.0.0）跑 `scripts/image-slim.py`，本人輸入管理員帳密，密碼未經聊天。
 - plan：531 檔 319.0 MB；做輕量版 143、只換原圖 35、可刪 462 檔 314.7 MB。
 - backup：`image-backup-20261202T124757Z.zip`，462 檔 314.7 MB（zip 315.0 MB），sha256 6a7538f264cee77950dc44fd1104f4440b93cbc7718a0d0cad7e85de5fb9bff7；已上傳 Jacky 的 Google Drive（Jacky 回報「備份好了」）。
 - apply：更新 178 筆、跳過 0；輕量版 143 張、平均 38.6 KB、最大 97.3 KB。之後誤重跑 apply 兩次，皆 0 筆變更（無害），但 `restore-rows.sql` 被覆蓋成空檔；還原改用 zip 內的 `rows-before.json`。
 - 驗證（Claude 從資料庫獨立核對，取代 verify）：184 筆商品圖片 0 筆缺檔；公開 WebP 抽 22 張皆 200。
 - 12/03 早上刪舊檔：Claude 加臨時刪除權限 `tmp_image_slim_admin_delete_20261203` → Jacky 跑 `delete --backup-in-drive` → Claude 移除權限並查證 storage DELETE 政策數為 0。刪後 product-images 178 檔 7.6 MB、storefront-thumbnails 175 檔 7.4 MB（原 815 檔 329.7 MB）；184 筆商品圖片 0 筆缺檔。
-- 待 Jacky：GitHub Variable `USAGE_AVG_IMAGE_KB=40`；刪電腦上的 `image-slim-out`（Drive 已有備份）；Supabase Usage 的 Storage 數字幾小時後才更新。
+- ~~待 Jacky：GitHub Variable `USAGE_AVG_IMAGE_KB=40`；刪電腦上的 `image-slim-out`~~ 兩項皆已完成；Supabase Usage 的 Storage 數字幾小時後才更新。
 - （前一晚紀錄）刪舊檔還沒做：臨時刪除權限 `tmp_image_slim_admin_delete_20261202` 已加上又移除（storage DELETE 政策數查證為 0）。舊 462 檔仍在、沒有商品使用，不影響網站。
 - 下次接續：重開 PowerShell 設定環境變數 → Claude 加臨時刪除權限 → `py image-slim.py delete --backup-in-drive --login`（遠端操作時剪貼簿未同步，指令要手打）→ Claude 移除權限並查證 → GitHub Variable `USAGE_AVG_IMAGE_KB=40` → 刪電腦上的 `image-slim-out`（Drive 已有備份）。
 ## 自助下單正式上線進度（2026-12-02，正式專案）

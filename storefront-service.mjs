@@ -54,7 +54,7 @@ export function searchMatch(p,keyword){
  return matchesSearchText([...names,p.sku,...tags,...localNames,...regions,...indiaCostumes,...colors],term);
 }
 export function inquiryText(products,cart,note='',locale='zh'){
- const lines=[tr('Wu Jacky Pokémon GO 詢價清單','Wu Jacky Pokémon GO — '+t('詢價清單',locale),locale),tr('（此內容為詢價，不代表訂單成立）','(This is an inquiry, not a confirmed order.)',locale),''];let total=0,unknown=false;
+ const lines=[tr('Wu Jacky Pokémon GO 購物清單','Wu Jacky Pokémon GO — '+t('購物車',locale),locale),tr('（此購物清單不代表訂單成立）','(This cart list is not a confirmed order.)',locale),''];let total=0,unknown=false;
  for(const item of cart){const p=products.find(p=>p.id===item.id);if(!p)continue;lines.push(`${productName(p,locale)}${locale!=='zh'&&productName(p,locale)!==p.name?'（'+p.name+'）':''} × ${item.qty}｜${p.price==null?t('私訊詢價',locale):'NT$ '+(p.price*item.qty).toLocaleString('zh-TW')}${p.status==='sold_out'?'｜'+t('已售罄，請確認能否補貨',locale):''}`);if(p.price==null)unknown=true;else total+=p.price*item.qty}
  lines.push(t('公開價格小計：',locale)+'NT$ '+total.toLocaleString('zh-TW')+(unknown?t('（不含詢價商品）',locale):''));if(note.trim())lines.push(tr('備註：','Notes: ',locale)+note.trim());lines.push(tr('請協助確認供貨、最終價格及交付方式。','Please confirm availability, final prices and delivery.',locale));return lines.join('\n');
 }

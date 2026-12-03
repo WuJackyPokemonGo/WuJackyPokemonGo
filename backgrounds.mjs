@@ -320,7 +320,7 @@ async function load(){
   const catalog=fetch(BACKGROUNDS_DATA_URL,{signal:AbortSignal.timeout(15000)}).then(response=>{if(!response.ok)throw Error('catalog unavailable');return response.json()});
   const [nextData,overrides]=await Promise.all([catalog,loadPublicBackgroundOverrides()]);
   if(!Array.isArray(nextData.records))throw Error('invalid catalog');
-  nextData.records=mergeBackgroundOverrides(nextData.records,overrides);data=nextData;
+  nextData.records=mergeBackgroundOverrides(nextData.records,overrides,{redirects:nextData.redirects||{}});data=nextData;
   buildOptions();applyUrlState();if(view==='map')ensureMap().then(()=>{if(view==='map')render()});render();$('loadStatus').hidden=true;
   const id=new URL(location.href).searchParams.get('background');
   const target=data.records.find(r=>r.background_id===(data.redirects?.[id]||id));
