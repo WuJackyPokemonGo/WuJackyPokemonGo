@@ -51,6 +51,7 @@ body.atlas-page .site-nav{margin-top:0;padding:4px 0 2px}
 .ev-feed-toggle{flex:none;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--wj-line);background:var(--wj-card);color:var(--wj-green);font-weight:800}
 .ev-intro{margin:0 0 10px;font-size:13px;color:var(--wj-muted);line-height:1.55}
 .ev-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.ev-filters .ev-tabs{margin:0 0 6px}.ev-filters{margin:0 0 10px}
 .ev-tab{min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid #cfc3a4;background:transparent;color:var(--wj-ink);font-weight:750;font-size:14px}
 .ev-tab[aria-pressed=true]{background:var(--wj-green);border-color:var(--wj-green);color:#fff}
 .ev-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -501,7 +502,7 @@ body.landing-page:has(.hero-banner){background:#0b1424 linear-gradient(180deg,#0
 .hero-banner .hero-frame{box-shadow:0 18px 30px -18px #0b1424 inset}
 .hero-banner .hero-accent{white-space:nowrap}
 /* Landing: compact event block — featured event, three upcoming rows and a link to the full feed. */
-body.landing-page #homeEvents .ev-asof,body.landing-page #homeEvents .ev-intro,body.landing-page #homeEvents .ev-tabs{display:none}
+body.landing-page #homeEvents .ev-asof,body.landing-page #homeEvents .ev-intro,body.landing-page #homeEvents .ev-tabs,body.landing-page #homeEvents .ev-filters{display:none}
 body.landing-page #homeEvents .ev-more{display:flex;justify-content:center;margin-top:12px}
 body.landing-page #homeEvents .ev-more-link{background:#4b370f;border-color:#4b370f;color:#fff;font-weight:800;min-height:46px;padding:10px 22px}
 /* Nav and entry cards already link to 背景圖鑑／世界地圖: give the copy a little more room instead. */
