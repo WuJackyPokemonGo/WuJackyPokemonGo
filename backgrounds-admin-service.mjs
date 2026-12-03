@@ -3,12 +3,20 @@ import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 
 const checked=({data,error})=>{if(error)throw error;return data};
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
-export function mergeBackgroundOverrides(records,overrides,{includeHidden=false}={}){
+export function mergeBackgroundOverrides(records,overrides,{includeHidden=false,redirects={}}={}){
  if(!Array.isArray(records)||!object(overrides))throw Error('圖鑑資料格式不正確。');
  const byId=new Map(records.map(r=>[r.background_id,{...r,cloud_version:0,is_visible:true}]));
  for(const [id,entry] of Object.entries(overrides)){
   if(!/^BG-(?:\d{4}|U-[0-9a-f-]{36})$/i.test(id)||!object(entry)||typeof entry.is_visible!=='boolean')throw Error('雲端圖鑑資料格式不正確。');
   const base=byId.get(id);
+  // A merged-away ID (e.g. BG-0280 → BG-0008) must not come back as a half-empty record:
+  // its saved product links join the surviving entry instead.
+  const target=!base&&object(redirects)?byId.get(redirects[id]):null;
+  if(target){
+   const ids=entry.is_visible&&object(entry.record)&&Array.isArray(entry.record.related_product_ids)?entry.record.related_product_ids:[];
+   if(ids.length)byId.set(target.background_id,{...target,related_product_ids:[...new Set([...(target.related_product_ids||[]),...ids])]});
+   continue;
+  }
   if(entry.is_visible||includeHidden){
    if(!object(entry.record))throw Error('雲端圖鑑內容不完整。');
    // 有 fields（後台實際改過的欄位）時只套用這些欄位，其餘照 repo 最新資料；舊資料或後台新增的背景沒有 fields，套用整筆
