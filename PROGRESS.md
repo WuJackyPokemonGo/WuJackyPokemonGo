@@ -8,7 +8,7 @@
 - #57 CRM 已合併 main 解衝突（568/568），仍是草稿；正式還沒建 crm_* 表。
 - #65（C1）BG-0280 併入 BG-0008：已合併 925c521（Jacky「合併 65」），558/558，背景 285 筆，舊網址轉址到 BG-0008，正式資料不用改。
 - #59 商品資料備份自動更新：Jacky 建 fine-grained 權杖（只限本 repo、Actions 讀寫，2027-12-01 到期）並自己存進 Vault `wj_github_actions_token`；Jacky「開始執行」後正式專案套用 catalog-snapshot-dispatch.sql（cron `wu-jacky-catalog-snapshot` 每 5 分鐘），手動觸發 GitHub 回 204，catalog-snapshot.json checked_at 更新為 2026-12-03 08:12（台北）；#59 已合併 2518df9，部署成功。待驗收：後台改商品後約 10 分鐘內出現新的 Refresh catalog snapshot。
-- GitHub Variable `USAGE_AVG_IMAGE_KB=40` 已由 Jacky 設好；只剩刪電腦上的 `image-slim-out`。
+- GitHub Variable `USAGE_AVG_IMAGE_KB=40` 已由 Jacky 設好；電腦上的 `image-slim-out` 已於 12/03 刪除（見圖片瘦身段）。
 - A9 網址 404：站內連結、sitemap、README 都用完整路徑；只有網域的地方是來源檢查（應如此）。方案 (a) 另建使用者頁轉址 vs (b) 已等同完成，待 Jacky 選（C13）。
 ## 商品資料備份排程漏跑：原因與可靠更新（2026-12-02，分支 fix/catalog-snapshot-reliable-20261202，草稿 PR；未合併、未套用 SQL）
 
@@ -16,13 +16,14 @@
 - 修法：保留排程；新增 supabase/review/catalog-snapshot-dispatch.sql（pg_cron 每 5 分鐘偵測商品／庫存／圖片／公開縮圖／分類／背景變動，等 2 分鐘、最多每 10 分鐘用 workflow_dispatch 叫 GitHub 更新，未被接受會重送；需 Jacky 建 GitHub 權杖存 Vault）；每日分享同步照舊也更新；備份程式讀不到 Supabase 或部署啟動失敗時執行顯示紅色（保留上一份）。
 - 測試：npm test 425/425（新增 5 項）。步驟：docs/review/CATALOG-SNAPSHOT-DISPATCH.md。
 ## 正式站圖片瘦身（2026-12-02 晚～12-03 早，已完成刪舊檔）
+- **12/03 11:08 結案**：Jacky 刪除電腦上的 `C:\Users\user\Desktop\slim\image-slim-out`，再搜尋確認已無此資料夾。刪前核對 Google Drive「我的雲端硬碟」有 `image-backup-20261202T124757Z.zip`（315 MB，修改時間 12/02 20:56，與本機備份同名同時間）。資源回收筒是否清空由 Jacky 自行處理。
 - Jacky 用自己 Windows 電腦（Python 3.15.2、pillow 13.0.0）跑 `scripts/image-slim.py`，本人輸入管理員帳密，密碼未經聊天。
 - plan：531 檔 319.0 MB；做輕量版 143、只換原圖 35、可刪 462 檔 314.7 MB。
 - backup：`image-backup-20261202T124757Z.zip`，462 檔 314.7 MB（zip 315.0 MB），sha256 6a7538f264cee77950dc44fd1104f4440b93cbc7718a0d0cad7e85de5fb9bff7；已上傳 Jacky 的 Google Drive（Jacky 回報「備份好了」）。
 - apply：更新 178 筆、跳過 0；輕量版 143 張、平均 38.6 KB、最大 97.3 KB。之後誤重跑 apply 兩次，皆 0 筆變更（無害），但 `restore-rows.sql` 被覆蓋成空檔；還原改用 zip 內的 `rows-before.json`。
 - 驗證（Claude 從資料庫獨立核對，取代 verify）：184 筆商品圖片 0 筆缺檔；公開 WebP 抽 22 張皆 200。
 - 12/03 早上刪舊檔：Claude 加臨時刪除權限 `tmp_image_slim_admin_delete_20261203` → Jacky 跑 `delete --backup-in-drive` → Claude 移除權限並查證 storage DELETE 政策數為 0。刪後 product-images 178 檔 7.6 MB、storefront-thumbnails 175 檔 7.4 MB（原 815 檔 329.7 MB）；184 筆商品圖片 0 筆缺檔。
-- 待 Jacky：GitHub Variable `USAGE_AVG_IMAGE_KB=40`；刪電腦上的 `image-slim-out`（Drive 已有備份）；Supabase Usage 的 Storage 數字幾小時後才更新。
+- ~~待 Jacky：GitHub Variable `USAGE_AVG_IMAGE_KB=40`；刪電腦上的 `image-slim-out`~~ 兩項皆已完成；Supabase Usage 的 Storage 數字幾小時後才更新。
 - （前一晚紀錄）刪舊檔還沒做：臨時刪除權限 `tmp_image_slim_admin_delete_20261202` 已加上又移除（storage DELETE 政策數查證為 0）。舊 462 檔仍在、沒有商品使用，不影響網站。
 - 下次接續：重開 PowerShell 設定環境變數 → Claude 加臨時刪除權限 → `py image-slim.py delete --backup-in-drive --login`（遠端操作時剪貼簿未同步，指令要手打）→ Claude 移除權限並查證 → GitHub Variable `USAGE_AVG_IMAGE_KB=40` → 刪電腦上的 `image-slim-out`（Drive 已有備份）。
 ## 自助下單正式上線進度（2026-12-02，正式專案）
