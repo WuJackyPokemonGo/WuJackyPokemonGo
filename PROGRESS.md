@@ -2,7 +2,7 @@
 - Jacky 確認中文、同意後，Claude 以 SQL 更新正式 app_settings.self_checkout：terms_version 2026-12-01→2026-12-03，terms_zh／terms_en 第 1（帳號＋密碼）、10（48 小時確認＋7 天）、15（交換到買家帳號，刪面對面 100 公尺）、16（僅限圖鑑已登錄此異色、好朋友 20,000 星塵）條；其他條不變。
 - 驗證：以正式站來源呼叫 self-checkout config，回傳版本 2026-12-03，中英文新句皆在、「100 公尺／100 m」已移除。未截下單頁畫面（條款要放商品進購物車後才顯示）。
 - 注意：改版當下正在填單的客人送出會因版本不符被擋（PT412），重新整理即可。
-- 既有問題（未修）：後台 admin_checkout 儲存時檢查 terms_en ≤ 2000 字，但英文條款原本就 3194 字、現為 3327 字，後台按儲存下單設定可能會失敗；需放寬上限或縮短英文，待 Jacky 決定。
+- 條款上限修正（12/03，Jacky 同意方案 a）：正式 private.admin_checkout 的 terms_zh／terms_en 上限 2000→4000（migration checkout_terms_limit_4000，只改這兩處數字，權限與 security definer 不變，已查證）。repo 同步改 supabase/review/self-checkout.sql 與後台輸入框上限（checkout-admin-ui.mjs，重建 cloud-admin.bundle.js），新增測試：3500 字可存、4001 字拒絕；改回 2000 時該測試會失敗。npm test 565/565、build 通過。後台程式要合併 main 才上線；資料庫端已生效，未改英文時後台儲存已不會被擋。
 ## 待辦清點（2026-12-03 Claude 整理）
 - 已完成：圖片瘦身結案；#59 驗收通過；A9 選 (b)；曼谷皮卡丘「詢價清單」已清除；LINE Channel Secret 11/29 已重發；LINE 客服小幫手已重新開啟（Jacky 回報）；記帳表多算 100 元（Jacky 記得已修，Claude 未查證）。
 - 待 Grok 回覆（Jacky 轉問）：新鮮度看 checked_at 或 generated_at、Supabase 恢復後是否優先讀即時資料、Worker 實際是 20 秒合併或 10 分鐘冷卻、LINE Channel access token 是否曾外露。
