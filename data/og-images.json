@@ -1389,11 +1389,6 @@
   "source": "https://wujackypokemongo.github.io/WuJackyPokemonGo/assets/backgrounds/pokexciting-bangkok-preview.png",
   "file": "assets/og/bg/BG-0279.jpg"
  },
- "bg/BG-0280": {
-  "sig": "6ff2e9c57a45976a",
-  "source": "https://pokexperience.com/pokemon-variants/backgrounds/cs23_mexico_city.webp?v=20260816",
-  "file": "assets/og/bg/BG-0280.jpg"
- },
  "bg/BG-0283": {
   "sig": "79082fd73f33fb80",
   "source": "https://www.serebii.net/pokemongo/locationcard/th/festivaloflights.jpg",
@@ -1664,10 +1659,20 @@
   "source": "assets/products/opt/4bc4658d-3532-482a-a11b-20eebe4c2e55-7a0f223a-48af-4bcc-b18a-eed8441a79b1.webp",
   "file": "assets/og/p/4bc4658d-3532-482a-a11b-20eebe4c2e55.jpg"
  },
+ "p/4d0420a5-3f10-49df-ab65-efc61b1a46a3": {
+  "sig": "0b3744da735c16c8",
+  "source": "assets/products/opt/4d0420a5-3f10-49df-ab65-efc61b1a46a3-8762db0a-6313-4daf-a50b-cc84e468003e.webp",
+  "file": "assets/og/p/4d0420a5-3f10-49df-ab65-efc61b1a46a3.jpg"
+ },
  "p/4d95d470-6669-4c77-a85d-1190cae442e5": {
   "sig": "948f6e2443815e0b",
   "source": "assets/products/opt/4d95d470-6669-4c77-a85d-1190cae442e5-c38efae1-c0d0-4210-bbe2-5892d5dfb07a.webp",
   "file": "assets/og/p/4d95d470-6669-4c77-a85d-1190cae442e5.jpg"
+ },
+ "p/4ff7af91-6ddf-4f9d-9132-7d8482d174db": {
+  "sig": "0f9ce2e0442d53b0",
+  "source": "assets/products/opt/4ff7af91-6ddf-4f9d-9132-7d8482d174db-b1153312-5497-4878-82cb-191634b9e3cc.webp",
+  "file": "assets/og/p/4ff7af91-6ddf-4f9d-9132-7d8482d174db.jpg"
  },
  "p/500e3e31-5d82-4a96-8b1b-343729e98661": {
   "sig": "5e3d85422bdc8aca",
@@ -1869,11 +1874,6 @@
   "source": "assets/products/opt/70c64ddc-ff2d-41ab-8be9-dabca68b38c6-e3300d6e-ec14-4ddb-9ebc-2d7ee704ac6b.webp",
   "file": "assets/og/p/70c64ddc-ff2d-41ab-8be9-dabca68b38c6.jpg"
  },
- "p/72d40e23-fa06-44c7-8d6a-caa662364e1a": {
-  "sig": "420fdb79c572d653",
-  "source": "assets/products/opt/72d40e23-fa06-44c7-8d6a-caa662364e1a-a3d0856f-bea7-406b-ba48-c850d39dd23d.webp",
-  "file": "assets/og/p/72d40e23-fa06-44c7-8d6a-caa662364e1a.jpg"
- },
  "p/73b2ec0a-1ab6-4d26-b0b2-850a1f754ed9": {
   "sig": "6081eb7d34ea696b",
   "source": "assets/products/opt/73b2ec0a-1ab6-4d26-b0b2-850a1f754ed9-c815a384-444a-41e5-a8e8-4609a401bd4e.webp",
@@ -1914,6 +1914,11 @@
   "source": "assets/products/opt/7ded568d-2ee5-4168-96da-f273c8e7f0c5-d8f8bc0e-d362-40b1-9774-c48ff3cb6077.webp",
   "file": "assets/og/p/7ded568d-2ee5-4168-96da-f273c8e7f0c5.jpg"
  },
+ "p/7ff020b2-3d11-4f3f-bb76-d5311fe13495": {
+  "sig": "2ab576a15c3b5789",
+  "source": "assets/products/opt/7ff020b2-3d11-4f3f-bb76-d5311fe13495-993e08f5-1a96-4c1c-a676-9c4419295e25.webp",
+  "file": "assets/og/p/7ff020b2-3d11-4f3f-bb76-d5311fe13495.jpg"
+ },
  "p/80f07cc1-301b-466c-aad4-1ca85d248a5a": {
   "sig": "4dde802caeef292f",
   "source": "assets/products/opt/80f07cc1-301b-466c-aad4-1ca85d248a5a-3eba8270-e429-4ce9-bde2-5c43d362f41b.webp",
@@ -1943,6 +1948,11 @@
   "sig": "aecd4b4d5902cee8",
   "source": "assets/products/opt/90d68c23-ead1-4708-a43e-96b504e2cfa5-a17d5510-760b-40de-83d7-126fcf291cee.webp",
   "file": "assets/og/p/90d68c23-ead1-4708-a43e-96b504e2cfa5.jpg"
+ },
+ "p/9521886f-7266-4c0c-999a-5de41eb8cbf0": {
+  "sig": "14b69fb9e04f0a4b",
+  "source": "assets/products/opt/9521886f-7266-4c0c-999a-5de41eb8cbf0-7fd1bb20-7055-4e28-9179-31f7727c24ae.webp",
+  "file": "assets/og/p/9521886f-7266-4c0c-999a-5de41eb8cbf0.jpg"
  },
  "p/95cd141f-3c7e-4aad-b07c-416d8e70ca6a": {
   "sig": "e10617b008a71ea4",
@@ -2018,6 +2028,11 @@
   "sig": "3d3f778eaba6d02b",
   "source": "assets/products/opt/aa9b4b17-51c6-42f4-b1c3-4bd1098f88b9-68d01227-76ac-4b5d-990b-95597df64a87.webp",
   "file": "assets/og/p/aa9b4b17-51c6-42f4-b1c3-4bd1098f88b9.jpg"
+ },
+ "p/acde8a79-ba7e-471c-a66b-515450152fb4": {
+  "sig": "2da64f2993d5ce1f",
+  "source": "assets/products/opt/acde8a79-ba7e-471c-a66b-515450152fb4-b0616d49-7985-42a7-802a-dd8e075c9a7e.webp",
+  "file": "assets/og/p/acde8a79-ba7e-471c-a66b-515450152fb4.jpg"
  },
  "p/aec9139e-7d87-4fe3-97e4-2c4ddcc5490f": {
   "sig": "bb5c56827921af42",
@@ -2245,8 +2260,8 @@
   "file": "assets/og/p/ebf1276e-54d1-4af2-90a9-96189b683a86.jpg"
  },
  "p/ed3c4bf2-fcb4-4701-8033-f26b98fb74b6": {
-  "sig": "adc6d1be4a0bf6c2",
-  "source": "assets/products/opt/ed3c4bf2-fcb4-4701-8033-f26b98fb74b6-02005b97-022a-4476-9a20-37840fd5b307.webp",
+  "sig": "3e5d9f7609c4ce1a",
+  "source": "assets/products/opt/ed3c4bf2-fcb4-4701-8033-f26b98fb74b6-a2b2f74f-a5a7-57aa-ba26-c6851f88022d.webp",
   "file": "assets/og/p/ed3c4bf2-fcb4-4701-8033-f26b98fb74b6.jpg"
  },
  "p/f185c6ae-34a2-48cd-b45b-74dc66954e34": {
