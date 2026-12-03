@@ -66,7 +66,7 @@ export function buildActivityFeed(data){
   const products=[...new Set([...(e.related_product_ids??[]),...linked.flatMap(r=>r.related_product_ids??[])])];
   return {event_id:e.event_id,name_zh:e.name_zh,name_en:e.name_en,region_zh:e.region_zh??'',region_en:e.region_en??'',series:e.series??'',series_zh:e.series_zh??'',year:e.year??null,activity:e.activity,background_ids:ids,related_product_ids:products,official_sources:[...(e.official_sources??[])],image:linked.map(r=>safeArtwork(r.artwork_preview_url)||safeArtwork(r.image_source)).find(Boolean)||'',pokemon:slimPokemon(e.pokemon),notes_zh:Array.isArray(e.notes)?e.notes.filter(n=>typeof n==='string'):[],notes_en:Array.isArray(e.notes_en)?e.notes_en.filter(n=>typeof n==='string'):[]};
  });
- return {as_of:data.as_of??null,events:out,backgrounds};
+ return {as_of:data.as_of??null,background_count:records.length,events:out,backgrounds};
 }
 // Pokémon shown for an event: event list first, else linked backgrounds (deduplicated).
 export function eventPokemon(event,feed){
