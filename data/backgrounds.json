@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "complete": false,
   "sources": [
     "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -368,7 +368,9 @@
     "https://pokemongo.com/en/news/get-ready-for-gowildarea-2026",
     "https://pokemongo.com/news/dynamax-trails-eternamax-eternatus-2026",
     "https://note.com/chic_badger3860/n/n71cd150fae5e",
-    "https://pokemongo.com/news/duolingo-2026"
+    "https://pokemongo.com/news/duolingo-2026",
+    "https://pokemongo.com/zh-Hant/news/winter-holiday-2026",
+    "https://pokemongo.com/news/winter-holiday-2026"
   ],
   "records": [
     {
@@ -31618,52 +31620,55 @@
     },
     {
       "event_id": "winter-holiday-2026",
-      "name_zh": "冬日假期（暫譯）",
+      "name_zh": "冬日假期",
       "name_en": "Winter Holiday",
       "type": "event",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2026",
-      "region_zh": "地區待詳細公告",
-      "region_en": "Regions await detailed announcement",
+      "region_zh": "全球",
+      "region_en": "Global",
       "start_date": "2026-12-22",
       "end_date": "2026-12-28",
       "release_state": "upcoming",
       "verification": "official-event-confirmed",
       "image_source": null,
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-03",
       "official_sources": [
+        "https://pokemongo.com/zh-Hant/news/winter-holiday-2026",
+        "https://pokemongo.com/news/winter-holiday-2026",
         "https://pokemongo.com/news/monthly-content-update-dec2026"
       ],
       "activity": {
         "id": "winter-holiday-2026",
         "kind": "event",
         "schedule": {
-          "date_only": true,
-          "rolling_local": true,
+          "start": "2026-12-22T10:00",
+          "end": "2026-12-28T20:00",
           "zone": "Asia/Taipei",
-          "basis": "confirmed",
-          "start_date": "2026-12-22",
-          "end_date": "2026-12-28"
+          "rolling_local": true,
+          "basis": "confirmed"
         },
-        "conditions_zh": "官方12月活動行事曆已確認日期，起訖時刻、時區、適用地區與取得條件待詳細公告；不以日期推定午夜開放。",
-        "conditions_en": "The official December calendar confirms the dates only. Start/end hours, time zones, regions and acquisition conditions await the detailed announcement; midnight is not assumed.",
-        "eligible_zh": "寶可夢、服裝與形態待公布；尚未確認有背景獎勵或圖樣。",
-        "eligible_en": "Pokémon, costumes and forms are unannounced; background rewards and artwork are not confirmed.",
+        "conditions_zh": "活動期間可透過野外遭遇、團體戰與田野調查取得活動獎勵。GO Pass 已解鎖的獎勵可領至當地 12/30 20:00。官方未公告背景獎勵。",
+        "conditions_en": "Wild encounters, raids and Field Research offer event rewards. Unlocked GO Pass rewards may be claimed until December 30 at 8:00 p.m. local time. No background reward has been announced.",
+        "eligible_zh": "換上假日服飾的蔓藤怪、帕底亞烏波可在野外遇見；同款服飾的巨蔓藤、土王出現在三星團體戰。四款都有機會遇到異色。",
+        "eligible_en": "Holiday-costumed Tangela and Paldean Wooper can appear in the wild. Holiday-costumed Tangrowth and Clodsire feature in three-star raids. All four can be Shiny.",
         "background_type": "unannounced",
         "artwork_status": "unannounced",
         "remote_participation": {
-          "basis": "pending",
-          "text_zh": "遠距參與資格待公告。",
-          "text_en": "Remote participation eligibility is unannounced."
+          "basis": "inferred",
+          "text_zh": "依一般團體戰規則推定可遠距參戰，本活動未另行明示。",
+          "text_en": "Remote raid participation is inferred from standard raid rules. The event announcement does not address it."
         },
         "remote_background": {
           "basis": "pending",
           "text_zh": "是否有背景及遠距取得資格均待公告。",
           "text_en": "Background rewards and remote background eligibility are unannounced."
         },
-        "checked_on": "2026-11-25",
+        "checked_on": "2026-12-03",
         "sources": [
+          "https://pokemongo.com/zh-Hant/news/winter-holiday-2026",
+          "https://pokemongo.com/news/winter-holiday-2026",
           "https://pokemongo.com/news/monthly-content-update-dec2026"
         ]
       }
