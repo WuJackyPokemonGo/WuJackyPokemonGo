@@ -619,3 +619,8 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 
 /* Phone tap targets for the shared event feed: at least 44px (PR #16 rule, carried to the new feed). */
 @media(max-width:700px){.ev-feed-toggle,.ev-tab,.ev-history>summary{min-height:44px}}
+/* Below 390px the four tabs must all be visible. 390px and wider keep the single scrolling row. */
+@media(max-width:389px){
+ .site-nav{flex-wrap:wrap;overflow:visible;gap:4px}
+ .site-nav a{flex:0 0 auto;max-width:100%;justify-content:center;padding:6px 8px;font-size:13px;line-height:1.35;white-space:normal;text-align:center;overflow-wrap:anywhere}
+}

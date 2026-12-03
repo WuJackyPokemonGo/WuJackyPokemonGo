@@ -12,3 +12,6 @@ export function environmentFor(hostname){return hostname==null||PRODUCTION_HOSTS
 export const ENVIRONMENT=environmentFor(typeof location==='undefined'?null:location.hostname);
 export const SUPABASE_URL=PROJECTS[ENVIRONMENT].url;
 export const SUPABASE_PUBLISHABLE_KEY=PROJECTS[ENVIRONMENT].publishableKey;
+// Cart button for self-checkout. Leave false until checkout.html is ready for customers.
+// Set this to true and rebuild to show 「前往自助下單」. The server still has to report enabled.
+export const SELF_CHECKOUT_ENTRY=false;

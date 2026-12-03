@@ -24,7 +24,8 @@ test('storefront wording says 購物車 in all nine languages, with no inquiry-l
  for(const lang of LANGS)for(const key of keys){const text=t(key,lang);assert.ok(text&&text.trim(),lang+' '+key);assert.doesNotMatch(text,old,lang+' '+key);if(lang!=='zh')assert.notEqual(text,key,lang+' '+key)}
  const cart={zh:'購物車',en:'Cart',ja:'カート',ko:'장바구니',vi:'Giỏ hàng',th:'ตะกร้าสินค้า',id:'Keranjang',es:'Carrito',pt:'Carrinho'};
  for(const lang of LANGS)assert.equal(t('購物車',lang),cart[lang]);
- assert.match(read('shop.html'),/放進購物車不代表訂單成立，也不保留庫存。沒有走自助下單的話，請複製購物清單到官方 LINE/);
+ assert.match(read('shop.html'),/放進購物車不代表訂單成立，也不保留庫存。請複製購物清單到官方 LINE/);
+ assert.doesNotMatch(read('shop.html'),/沒有走自助下單/);
  assert.match(read('checkout.html'),/data-zh="確認購物車" data-en="Review your cart"/);
 });
 

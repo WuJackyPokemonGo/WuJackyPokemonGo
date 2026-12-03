@@ -134,3 +134,7 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .watchitem .watch-actions .btn{min-height:44px;padding:8px 10px;white-space:normal}
 .watch-removed{background:#f3f4f6;color:#4b5563;border-radius:6px;padding:4px 7px;font-size:11px}
 @media(max-width:600px){.watch-toggle{top:6px;right:6px}}
+/* Self-checkout link stays in the cart button stack. An inline link was sitting at the lower left and overlapping the cart bar. */
+#cartDialog #checkoutEntry:empty{display:none}
+#cartDialog #checkoutEntry a.btn{display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;text-align:center;white-space:normal;position:static;margin-top:12px}
+.delivery-note{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#fbf6df;color:#5f5a2e;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
