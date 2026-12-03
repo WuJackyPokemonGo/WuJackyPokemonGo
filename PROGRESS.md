@@ -1,3 +1,8 @@
+## 商品資料備份排程漏跑：原因與可靠更新（2026-12-02，分支 fix/catalog-snapshot-reliable-20261202，草稿 PR；未合併、未套用 SQL）
+
+- 原因：GitHub 排程不可靠，整個 repo 的排程都被漏跑（30 分鐘的備份 11/28 起只跑 9 次、全部成功；12/01 16:22 UTC 後所有排程都沒跑）；工作流程未被停用、沒有失敗。讀不到 Supabase 時只是黃色警告，執行仍顯示綠色。
+- 修法：保留排程；新增 supabase/review/catalog-snapshot-dispatch.sql（pg_cron 每 5 分鐘偵測商品／庫存／圖片／公開縮圖／分類／背景變動，等 2 分鐘、最多每 10 分鐘用 workflow_dispatch 叫 GitHub 更新，未被接受會重送；需 Jacky 建 GitHub 權杖存 Vault）；每日分享同步照舊也更新；備份程式讀不到 Supabase 或部署啟動失敗時執行顯示紅色（保留上一份）。
+- 測試：npm test 425/425（新增 5 項）。步驟：docs/review/CATALOG-SNAPSHOT-DISPATCH.md。
 ## 正式站圖片瘦身（2026-12-02 晚～12-03 早，已完成刪舊檔）
 - Jacky 用自己 Windows 電腦（Python 3.15.2、pillow 13.0.0）跑 `scripts/image-slim.py`，本人輸入管理員帳密，密碼未經聊天。
 - plan：531 檔 319.0 MB；做輕量版 143、只換原圖 35、可刪 462 檔 314.7 MB。
