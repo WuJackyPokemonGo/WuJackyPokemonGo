@@ -1,6 +1,7 @@
 name: Daily product share sync
 # 每天台灣時間 10:00、14:00、18:00、22:00 同步商品清單（含商品縮圖與商品資料備份），替新上架的商品產生分享頁與橫式預覽圖（貼到 Messenger／LINE／Threads 會顯示商品圖、不切到寶可夢）。
 # 背景圖鑑的預覽圖也一併更新（只重做圖片有變的）。
+# 12/03 起另由 Supabase pg_cron 觸發（supabase/review/product-shares-dispatch.sql）：同樣四個時段，以及新增商品圖後一小時內；GitHub 排程留作備援。
 # 沒有變化就不提交。推送後啟動「先檢查再部署」（GITHUB_TOKEN 推送不會自動觸發部署）。
 on:
   schedule:
