@@ -72,3 +72,15 @@ test('snapshot script: when Supabase cannot be read it keeps the published files
  assert.equal(r.status,1,r.stdout+r.stderr);assert.match(r.stdout,/::error::catalog snapshot could not be refreshed/);assert.match(r.stdout,/::error::background overrides snapshot could not be refreshed/);
  assert.deepEqual([await read('../data/catalog-snapshot.json'),await read('../data/background-overrides-snapshot.json')],before,'previous snapshot kept');
 });
+
+// 2026-12-03: the share sync queued behind a snapshot refresh, then checked out the commit it was triggered on
+// and hit a rebase conflict on data/catalog-snapshot.json. Every workflow that pushes to main waits in the
+// same queue and must start from the latest main.
+test('workflows that push to main share one queue and check out the latest main',async()=>{
+ for(const name of ['product-shares-sync','catalog-snapshot','supabase-usage-report']){
+  const y=await read(`../.github/workflows/${name}.yml`);
+  assert.match(y,/concurrency:\s*\n(?:\s*#.*\n)?\s*group: main-data-writer\s*\n\s*cancel-in-progress: false/,name+' queue');
+  assert.match(y,/- uses: actions\/checkout@v4\n\s+with:\n\s+ref: main\n/,name+' checks out main');
+  assert.match(y,/git pull --rebase origin main\n\s+git push origin HEAD:main/,name+' rebases before pushing');
+ }
+});

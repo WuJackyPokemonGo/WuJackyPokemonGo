@@ -17,7 +17,10 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      # 排隊等到輪到自己時，要從最新的 main 開始，不能用觸發當下的舊版本，否則推送時會跟別的排程撞在一起。
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
