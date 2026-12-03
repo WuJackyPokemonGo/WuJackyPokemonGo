@@ -46,6 +46,18 @@ test('every location background is either mapped to a reliable place or explicit
  for(const [id,key] of Object.entries(locations.assignments)){const p=locations.places[key];assert.ok(p,id);assert.ok(p.lat>=-90&&p.lat<=90&&p.lon>=-180&&p.lon<=180,key);assert.ok(['city','site','prefecture'].includes(p.precision));assert.ok(location.some(r=>r.background_id===id),'only location records are mapped: '+id)}
  for(const id of ['BG-0189','BG-0195','BG-0287','BG-0276','BG-0277'])assert.ok(locations.unmapped[id],'multi-airport jets and unconfirmed assets stay off the map');
 });
+test('each ESA museum, Jakarta Car Free Day and GO Lab appear under the correct city',()=>{
+ const expected = {
+  'BG-0202':'london', 'BG-0203':'toulouse', 'BG-0204':'valencia',
+  'BG-0205':'transinne', 'BG-0206':'nuremberg', 'BG-0207':'noordwijk',
+  'BG-0083':'jakarta', 'BG-0145':'tokyo'
+ };
+ const {places} = groupRowsByPlace(filterBackgrounds(data.records), locations);
+ for(const [id,city] of Object.entries(expected)){
+  assert.ok(places.find(place=>place.key===city)?.rows.some(row=>row.background_id===id), id);
+  assert.ok(!Object.hasOwn(locations.unmapped,id), id);
+ }
+});
 test('map and list use the same filtered rows: mapped + unmapped + special = list total',()=>{
  for(const filters of [{},{query:'GO Fest'},{year:'2025'},{region:'Japan'},{type:'special'},{state:'all'}]){
   const rows=filterBackgrounds(data.records,filters),g=groupRowsByPlace(rows,locations);

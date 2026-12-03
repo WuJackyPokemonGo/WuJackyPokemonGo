@@ -1,5 +1,5 @@
 {
-  "updated_on": "2026-12-01",
+  "updated_on": "2026-12-03",
   "note_zh": "試作用地點對照：座標為城市、縣代表點或場館所在城鎮，不是活動場地精確位置。沒有可靠單一地點的紀錄（例如多機場的寶可夢彩繪機、待確認素材）不列入地圖，只在列表瀏覽。",
   "note_en": "Prototype place lookup. Coordinates mark a city, prefecture reference point or the venue's town, not an exact event venue. Entries without one reliable place (multi-airport jets, unconfirmed assets) stay list-only.",
   "places": {
@@ -116,6 +116,7 @@
     "munich": {"zh": "慕尼黑", "en": "Munich", "lat": 48.14, "lon": 11.58, "precision": "city"},
     "marseille": {"zh": "馬賽", "en": "Marseille", "lat": 43.3, "lon": 5.37, "precision": "city"},
     "lisbon": {"zh": "里斯本", "en": "Lisbon", "lat": 38.72, "lon": -9.14, "precision": "city"},
+    "nuremberg": {"zh": "紐倫堡", "en": "Nuremberg", "lat": 49.45, "lon": 11.08, "precision": "city"},
     "toulouse": {"zh": "土魯斯", "en": "Toulouse", "lat": 43.6, "lon": 1.44, "precision": "city"},
     "transinne": {"zh": "特蘭西訥（比利時）", "en": "Transinne, Belgium", "lat": 50.0, "lon": 5.2, "precision": "site"},
     "noordwijk": {"zh": "諾德韋克", "en": "Noordwijk", "lat": 52.24, "lon": 4.43, "precision": "site"},
@@ -165,7 +166,7 @@
     "BG-0066": "valencia", "BG-0067": "cancun", "BG-0068": "vancouver", "BG-0069": "jeju", "BG-0070": "nagasaki",
     "BG-0071": "taipei", "BG-0072": "busan", "BG-0073": "naha", "BG-0074": "fukuoka", "BG-0075": "kagoshima",
     "BG-0076": "miyazaki", "BG-0077": "nagasaki", "BG-0078": "saga", "BG-0079": "sydney", "BG-0080": "miami",
-    "BG-0081": "buenos-aires", "BG-0082": "glendale-az", "BG-0084": "pyeongchang", "BG-0085": "nagoya",
+    "BG-0081": "buenos-aires", "BG-0082": "glendale-az", "BG-0083": "jakarta", "BG-0084": "pyeongchang", "BG-0085": "nagoya",
     "BG-0086": "akita", "BG-0087": "aomori", "BG-0088": "chiba", "BG-0089": "fukui", "BG-0090": "fukushima",
     "BG-0091": "gifu", "BG-0092": "sapporo", "BG-0093": "kobe", "BG-0094": "mito", "BG-0095": "kanazawa",
     "BG-0096": "morioka", "BG-0097": "yokohama", "BG-0098": "kyoto", "BG-0099": "tsu", "BG-0100": "sendai",
@@ -177,7 +178,7 @@
     "BG-0126": "nishinomiya", "BG-0127": "sendai", "BG-0128": "hiroshima", "BG-0129": "fukuoka", "BG-0130": "tokorozawa",
     "BG-0131": "osaka", "BG-0132": "yokohama", "BG-0133": "chiba", "BG-0134": "kitahiroshima", "BG-0135": "nagoya",
     "BG-0136": "tokyo", "BG-0137": "tokyo", "BG-0138": "tokyo", "BG-0139": "tokyo", "BG-0140": "chicago",
-    "BG-0141": "copenhagen", "BG-0142": "tokyo", "BG-0143": "toyama", "BG-0144": "fukuoka", "BG-0146": "hiroshima",
+    "BG-0141": "copenhagen", "BG-0142": "tokyo", "BG-0143": "toyama", "BG-0144": "fukuoka", "BG-0145": "tokyo", "BG-0146": "hiroshima",
     "BG-0147": "takamatsu", "BG-0148": "kanazawa", "BG-0149": "kyoto", "BG-0150": "tokyo", "BG-0151": "nagoya",
     "BG-0152": "naha", "BG-0153": "osaka", "BG-0154": "osaka", "BG-0155": "sapporo", "BG-0156": "tokyo",
     "BG-0157": "tokyo", "BG-0158": "sendai", "BG-0159": "funabashi", "BG-0160": "tokyo", "BG-0161": "new-york",
@@ -190,18 +191,15 @@
     "BG-0186": "nt-trelissick", "BG-0187": "nt-tyntesfield", "BG-0188": "nt-wimpole", "BG-0190": "san-francisco",
     "BG-0191": "kuala-lumpur", "BG-0192": "taipei", "BG-0193": "singapore", "BG-0194": "manila", "BG-0196": "brisbane",
     "BG-0197": "munich", "BG-0198": "marseille", "BG-0199": "lisbon", "BG-0200": "rio", "BG-0201": "boston",
-    "BG-0202": "london", "BG-0203": "toulouse", "BG-0204": "valencia", "BG-0205": "transinne", "BG-0207": "noordwijk",
+    "BG-0202": "london", "BG-0203": "toulouse", "BG-0204": "valencia", "BG-0205": "transinne", "BG-0206": "nuremberg", "BG-0207": "noordwijk",
     "BG-0208": "malaga", "BG-0209": "nagano", "BG-0210": "glendale-az", "BG-0211": "los-angeles", "BG-0212": "sendai",
     "BG-0213": "mexico-city", "BG-0214": "london", "BG-0266": "yokohama", "BG-0267": "yamagata", "BG-0268": "tampa-bay",
     "BG-0269": "seoul", "BG-0279": "bangkok", "BG-0285": "maebashi",
     "BG-0289": "jakarta"
   },
   "unmapped": {
-    "BG-0083": "Car Free Day：來源只寫印尼，城市未確認。",
-    "BG-0145": "Pokémon Center GO Lab：實體位置未確認。",
     "BG-0189": "寶可夢彩繪機：多個機場，沒有單一地點。",
     "BG-0195": "寶可夢彩繪機：多個機場，沒有單一地點。",
-    "BG-0206": "Germany Space Center：場館城市未確認。",
     "BG-0276": "球場素材：活動與地點待確認。",
     "BG-0277": "城市夜景素材：活動與地點待確認。",
     "BG-0287": "寶可夢彩繪機：多個機場，沒有單一地點。"
