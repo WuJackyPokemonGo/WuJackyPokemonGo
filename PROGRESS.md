@@ -1,3 +1,9 @@
+## 2026-12-03 下午：管理登入連結移除、#28 關閉、#57 CRM 上線
+- PR #73 已合併：首頁、商品頁頁尾拿掉「管理登入」（admin.html 仍需管理員帳密；noindex）。
+- #28 LINE 規則回覆：關閉，分支保留（現行 Grok＋20 秒合併已在運作，避免兩套並存）。
+- #57 CRM：正式套用 migration crm_features_phase1（新增 crm_cases、crm_deals、crm_stock_waits、crm_settings、crm_customer_meta、crm_tasks 與 2 個匯入函式；只新增、不動既有資料）。驗證：6 表 RLS 開啟、各 1 條管理員 policy、anon 無 select；2 函式 security definer、anon 不能執行。客人名單「匯出目前名單」本來就只輸出平台名稱並遮蔽敏感字，不需再改。
+- 待 Jacky：後台上傳 Threads ZIP 匯入、接受成交建議、兩份 CSV 匯出抽查（見 docs/review/CRM-LAUNCH.md 第 5、6 步）。
+
 ## LINE Channel access token 重發（2026-12-03，完成）
 - 舊 token 重新發行（LINE Developers，舊 token 延後 1 小時失效，約 14:10）。
 - token 存在 **Composio**（LINE 連線），不在 Cloudflare Worker；Worker 只有 GROK_WEBHOOK_URL、GROK_WEBHOOK_AUTH、LINE_CHANNEL_SECRET 三個 secret，都沒動。
@@ -63,6 +69,25 @@
 - 搜尋 187、wj187、WJ-187、wj 0187 都找到 WJ-0187；純數字時結果分「商品編號相符」「圖鑑號相符」兩組，WJ 開頭只找編號；WJ-1870、名稱含 2187 不算 187。
 - 沒有編號的商品只在文字真的相符時出現（修掉舊分支空字串比對全中的錯誤）。
 - 測試：tests/sku-search.test.mjs 11 項；npm test 432/432；check-site 通過。後台畫面需登入，未做瀏覽器實測，待 Jacky 在正式後台驗收。
+
+## 客人名單匯出套用遮罩（2026-12-01，PR #57 草稿）
+
+- Jacky 同意：「匯出目前名單」CSV 聯絡方式只寫平台名稱（一欄「聯絡平台」），不匯出帳號；名稱、其他名稱、買過什麼、備註套用與 CRM 匯出同一套遮罩；勿發廣告照舊標示。
+- 測試 npm test 436/436；瀏覽器 customer-page-check 16/16（390px、1280px，含實際下載兩種匯出檔）。
+
+## CRM C3 單一客人頁、C6 匯出（2026-12-01，PR #57 草稿；未合併、未部署、未動正式）
+
+- C3：客人名單與 CRM 卡片開同一個客人頁（統計＋時間軸：詢問、報價、付款、訂單、交貨）。統計合併為一份（buildRoster），三處數字一致：已收款以上網站訂單＋歷史購買＋已接受的 Threads 成交（同天同金額只算一次）；名稱歸戶與 CRM 同規則，共用別名列待確認。
+- C6：CRM 匯出 CSV，勿發廣告預設排除（可選包含並標示），帳密、電話、e-mail、LINE ID、長數字遮罩，不匯出聯絡帳號。另修：帳號／密碼標籤換行後的值一律遮罩。
+- 測試 npm test 435/435；瀏覽器 customer-page-check 14/14（390px、1280px）、crm-ui-check 10/10。
+
+## CRM 客人分類：整合舊分支＋修 3 個問題（2026-12-01，分支 crm/customer-classification，草稿 PR；未合併、未部署、未動正式資料）
+
+- feature/crm-features-phase1（1ca608f）與 main 無共同歷史，從最新 main（703cd7d）開新分支逐檔移入；保留正式站 C4「問過沒買」、C5「營運摘要」。admin.html 與 cloud-admin.html 一致。
+- 修正（各有回歸測試，tests/crm-regressions.test.mjs）：同名歸戶（每筆訂單最多一位客人、同名列待確認）、報價串單（依交付品項對應報價，不確定留空）、摘要遮蔽（密碼另起一行、短英文、純數字）。
+- 假資料驗證 A 層 119 位；歷史成交 60 筆全部存成建議、不計入、不建立訂單。後台瀏覽器檢查 10/10。測試 npm test 全過。
+- 未完成：C3 客人頁、C6 匯出。詳見 docs/review/CRM-FEATURES.md。
+
 ## 付款回報「按了沒反應」修正（2026-12-02，PR #54 草稿；正式未動）
 - 原因：轉帳的「付款帳號末五碼」必須是 5 位數字，iPhone 實測填了「2」被擋下，但錯誤只寫在頁面最上方的訊息區，手機看不到，看起來像按鈕沒反應。付款回報本來就不用 Turnstile（伺服器只在下單時驗證；回報靠查詢碼或會員登入＋頻率限制），所以表單上沒有驗證元件是正常的。
 - 修正：回報前先在瀏覽器檢查（金額正整數、轉帳末五碼 5 位、付款時間、截圖），原因用紅字顯示在「送出付款回報」按鈕正下方並標紅該欄；金額和訂單應付不同時先紅字提醒，再按一次才送；送出中按鈕顯示「送出中…」並擋住重複按；伺服器或網路錯誤也顯示在按鈕下方。
