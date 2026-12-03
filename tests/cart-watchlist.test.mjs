@@ -18,8 +18,7 @@ test('storefront wording says 購物車 in all nine languages, with no inquiry-l
  const leftovers=[];
  for(const f of ['shop.html','index.html','checkout.html','checkout-review.html','storefront.mjs','storefront-service.mjs','storefront-translations.mjs','checkout.mjs','landing.mjs'])
   read(f).split('\n').forEach((line,i)=>{if(old.test(line))leftovers.push(f+':'+(i+1))});
- // storefront-locale.mjs: only product descriptions (text stored on the product itself) may still mention it.
- read('storefront-locale.mjs').split('\n').forEach((line,i)=>{if(old.test(line)&&!/^"泰國・曼谷：/.test(line))leftovers.push('storefront-locale.mjs:'+(i+1))});
+ read('storefront-locale.mjs').split('\n').forEach((line,i)=>{if(old.test(line))leftovers.push('storefront-locale.mjs:'+(i+1))});
  assert.deepEqual(leftovers,[]);
  const keys=['購物車','查看購物車','加入購物車','加入購物車：','＋ 加入購物車','已加入購物車：','購物車目前是空的，請先回賣場加入商品。','複製購物清單','確定清空購物車？','清空購物車','確認購物車'];
  for(const lang of LANGS)for(const key of keys){const text=t(key,lang);assert.ok(text&&text.trim(),lang+' '+key);assert.doesNotMatch(text,old,lang+' '+key);if(lang!=='zh')assert.notEqual(text,key,lang+' '+key)}
