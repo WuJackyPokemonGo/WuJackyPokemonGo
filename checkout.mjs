@@ -1,3 +1,5 @@
+import {SELF_CHECKOUT_ENTRY} from './site-config.mjs';
+import {checkoutPageClosed,applyCheckoutClosed} from './checkout-closed.mjs';
 import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
@@ -177,6 +179,7 @@ $('paymentForm').onsubmit=e=>{e.preventDefault();if(busy||reportSending)return;c
 $('cancelOrder').onclick=()=>{if(confirm(tr('確認取消這筆未付款訂單並釋放庫存？','Cancel this unpaid order and release its stock?')))run(async()=>{renderOrder(await service.cancel(code));tell('訂單已取消。','Order cancelled.')})};
 function closeCheckout(){document.querySelector('.layout').style.display='none';tell(...CHECKOUT_ERRORS.closed)}
 async function boot(){try{
+ if(checkoutPageClosed(SELF_CHECKOUT_ENTRY,preview)){applyCheckoutClosed(document);return}
  if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}
  else{service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null});const loaded=await Promise.all([service.call('config'),loadPublicCatalog()]);config=loaded[0];products=loaded[1];let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{}cart=Array.isArray(saved)?saved.filter(i=>i&&typeof i.id==='string'&&Number.isInteger(i.qty)):[];
   // Signed-in member: prefill from the account; a temporary password must be changed first.
