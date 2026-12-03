@@ -548,8 +548,9 @@ begin
   if s.value->>'payment_method' is distinct from 'p8591' then raise check_violation using message='Not an 8591 order';end if;
   if s.value#>>'{p8591,opened_at}' is not null then return private.checkout_snapshot(ord.id);end if;
   if ord.status not in('pending_review','awaiting_payment') or not coalesce((s.value->>'active')::boolean,false) then raise check_violation using message='Order is closed';end if;
-  update public.app_settings set value=jsonb_set(value,'{p8591}',(value->'p8591')||jsonb_build_object('opened_at',clock_timestamp(),'store_until',clock_timestamp()+interval '24 hours'))
-   ||jsonb_build_object('hold_until',clock_timestamp()+interval '24 hours'),updated_at=now() where key=s.key;
+  -- One clock reading so the listing deadline and the stock hold end at exactly the same instant.
+  update public.app_settings set value=jsonb_set(value,'{p8591}',(value->'p8591')||jsonb_build_object('opened_at',c.t,'store_until',c.t+interval '24 hours'))
+   ||jsonb_build_object('hold_until',c.t+interval '24 hours'),updated_at=now() from (select clock_timestamp() t) c where key=s.key;
   insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_8591_store_opened','Owner opened the 8591 listing; 24-hour hold started');
   return private.checkout_snapshot(ord.id);
  end if;
