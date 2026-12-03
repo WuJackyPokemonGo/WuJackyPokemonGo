@@ -552,3 +552,20 @@ GO Tour原城市頁已失效或轉成新版活動；未套用2026卡洛斯頁的
 第05項仍未整體結案。除上述已定位證據界線，尚須接續未逐欄複核的2025城市及2026批次；不能把268筆候選名稱對上或本批5筆補述當作全部完成。前次使用者已准予關閉的檀香山尾日、2026 Tour好啦魷等不重啟；本輪不發送整體結案通知。
 
 本輪npm ci、552/552測試、npm run build及git diff --check通過。資料預期blob `47bdf01162068428657039e33f90a3dd7a0b90e1`；五份分享頁由建置產生，無程式修改。以下發布及正式站收據以實際驗收為準。
+
+### 2026-12-03 發布與正式站驗收
+
+資料、五份分享頁與核對紀錄以 [`50b4374725a1d09ae0d62abd6ab230b9323972a6`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/50b4374725a1d09ae0d62abd6ab230b9323972a6) 同一提交發布，main以expected_sha及非強制方式更新。[Check and deploy site](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47000904735)及[Store checks](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47000904676)均成功，沒有重跑或修改部署設定。
+
+正式站下列六檔皆HTTP 200，逐位元組與已測試本機產物一致；JSON可解析、286筆ID唯一。遠端提交樹的data/backgrounds.json亦確認為相同blob，並非只驗證網址存在。
+
+| 公開檔案 | Bytes | Git blob |
+| --- | --- | --- |
+| [data/backgrounds.json](https://wujackypokemongo.github.io/WuJackyPokemonGo/data/backgrounds.json) | 1500347 | `47bdf01162068428657039e33f90a3dd7a0b90e1` |
+| [bg/BG-0025.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0025.html) | 3031 | `092a09c83eb219566dd8c0c13c6bcfe0e3ba0c67` |
+| [bg/BG-0026.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0026.html) | 3064 | `c1b63adec5af2c8dd9a27e457add3f8db3fb628a` |
+| [bg/BG-0035.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0035.html) | 3027 | `bfc179c3a071bbb422c9fb359d12e0e50a23c1e6` |
+| [bg/BG-0036.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0036.html) | 3050 | `fe1574d28fb3042a7d0f9297b5aa46b1a52093ff` |
+| [bg/BG-0037.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0037.html) | 3087 | `2a291f7ed19dba3e58dc76eb4139c2b729574def` |
+
+本批5筆補述已上線並驗收。下一批可明確接續2025 City Safari BG-0027～0030、BG-0064～0068、BG-0080及濟州／長崎BG-0069～0070；此為接續候選範圍，不代表僅剩這12筆。未修改資料的相符核對以逐筆紀錄為準，不能只用checked_on篩選推算剩餘數量。第05項整體仍未結案，未發送整體完成通知。
