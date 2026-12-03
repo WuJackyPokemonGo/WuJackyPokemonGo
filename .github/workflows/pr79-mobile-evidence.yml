@@ -1,0 +1,64 @@
+name: PR79 mobile map evidence
+on:
+  push:
+    branches: ["qa/pr79-mobile-evidence"]
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Open the PR map at 390 CSS pixels and verify three markers
+        shell: bash
+        run: |
+          python -m venv /tmp/pr79-env
+          /tmp/pr79-env/bin/pip -q install playwright==1.55.0
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/pr79-http.log 2>&1 &
+          /tmp/pr79-env/bin/python - <<'PY'
+          import base64, json, os, shutil
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"), args=["--no-sandbox"])
+              for key, bg, label, lat, lon in [
+                  ("nuremberg","BG-0206","紐倫堡",49.45,11.08),
+                  ("jp-pref-hokkaido","BG-0092","北海道",43.06,141.35),
+                  ("kitanakagusuku","BG-0152","北中城村",26.31,127.8),
+              ]:
+                  page = browser.new_page(viewport={"width":390,"height":844}, device_scale_factor=1,is_mobile=True,has_touch=True)
+                  page.goto("http://127.0.0.1:8765/map.html?lang=zh",wait_until="domcontentloaded")
+                  expect(page.locator('[data-key="'+key+'"]')).to_be_attached(timeout=45000)
+                  page.locator("#bgSearch").fill(bg)
+                  marker=page.locator("g.map-marker").filter(has=page.locator("circle"))
+                  expect(marker).to_have_count(1)
+                  assert label in marker.get_attribute("aria-label")
+                  import re
+                  def position():
+                      match=re.search(r"translate\(([-.\d]+)[ ,]+([-.\d]+)\)",marker.get_attribute("transform"))
+                      return list(map(float,match.groups()))
+                  x,y=position()
+                  assert abs(x-(lon+180)*820/360)<0.01 and abs(y-(84-lat)*390/142)<0.01
+                  marker.tap()
+                  panel=page.locator("#mapSpotlight")
+                  expect(panel.locator(".map-entry-info")).to_contain_text(bg)
+                  expect(panel.locator("h3")).to_contain_text(label)
+                  page.locator('[data-key="'+key+'"]').tap()
+                  expect(marker).to_have_attribute("aria-pressed","true")
+                  details=panel.locator("details[open] summary")
+                  if details.count(): details.first.tap()
+                  expect(panel.locator(".map-entry-info")).to_contain_text(bg)
+                  page.evaluate("window.scrollTo(0,document.querySelector('#worldMap').getBoundingClientRect().top+scrollY-65)")
+                  page.wait_for_timeout(700)
+                  assert page.evaluate("window.innerWidth")==390
+                  buf=page.screenshot(type="png",animations="disabled")
+                  raw=base64.b64encode(buf).decode()
+                  print("VERIFY",bg,key,x,y,flush=True)
+                  for i in range(0,len(raw),3000): print("PNGDATA_"+bg+"_"+str(i)+" "+raw[i:i+3000],flush=True)
+                  page.close()
+              browser.close()
+          PY
