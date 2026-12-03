@@ -7,10 +7,13 @@ test('December calendar preserves unknown hours and keeps the New Year event acr
  assert.equal(r.activity.schedule.end_date,'2027-01-04');
  assert.equal(activityState(r,Date.parse('2027-01-04T12:00Z')).status,'time_unknown');
  assert.equal(activityState(r,Date.parse('2027-01-04T16:00Z')).status,'ended');
- for(const id of ['winter-holiday-2026','new-years-2027']){
-  const e=get(id);assert.equal(e.activity.schedule.date_only,true);assert.equal(e.image_source,null);
-  assert.equal(e.activity.remote_background.basis,'pending');assert.deepEqual(e.background_ids,[]);
-  assert.match(activityTimeLines(e).taiwan,/待當地時刻確認/);
+ assert.match(activityTimeLines(r).taiwan,/待當地時刻確認/);
+ const winter=get('winter-holiday-2026');
+ assert.equal(winter.activity.schedule.start,'2026-12-22T10:00');
+ assert.equal(winter.activity.schedule.end,'2026-12-28T20:00');
+ assert.equal(winter.activity.schedule.rolling_local,true);
+ for(const e of [winter,r]){
+  assert.equal(e.image_source,null);assert.equal(e.activity.remote_background.basis,'pending');assert.deepEqual(e.background_ids,[]);
  }
 });
 test('IANA conversions preserve Mexico, half-hour India and date-specific daylight saving',()=>{
