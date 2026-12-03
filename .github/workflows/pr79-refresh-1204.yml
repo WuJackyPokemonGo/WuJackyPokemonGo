@@ -1,0 +1,42 @@
+name: Validate PR79 main merge
+on:
+  push:
+    branches: [qa/pr79-refresh-1204]
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2652bbe3d835140de63ef75d02c3598864a9581b
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Merge main, regenerate assets and test
+        shell: bash
+        run: |
+          git config user.name "codex"
+          git config user.email "codex@users.noreply.github.com"
+          git merge --no-commit --no-ff 583f4486b8d41bfe3e464111dbeeb24fc41d3c59 || test -f .git/MERGE_HEAD
+          for f in $(git diff --name-only --diff-filter=U); do
+            case "$f" in
+              assets/backgrounds.bundle.js|assets/landing.bundle.js|assets/storefront.bundle.js|backgrounds.html|index.html|map.html|shop.html)
+                git checkout --theirs -- "$f" && git add "$f";;
+              PROGRESS.md)
+                git show :2:PROGRESS.md > /tmp/ours
+                git checkout --theirs -- PROGRESS.md
+                python -c 'from pathlib import Path; p=Path("PROGRESS.md"); section=Path("/tmp/ours").read_text().split("\n## ",1)[0].rstrip(); assert section.startswith("## 2026-12-03 世界地圖地點勘誤"); p.write_text(section+"\n\n"+p.read_text())'
+                git add PROGRESS.md;;
+              *) echo "Unexpected conflict: $f"; exit 1;;
+            esac
+          done
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm test
+          git add -u
+          git diff --cached --check
+          git commit -m "Merge main into PR 79 and regenerate storefront assets"
+          git push origin HEAD:refs/heads/qa/pr79-tested-merge-1204
