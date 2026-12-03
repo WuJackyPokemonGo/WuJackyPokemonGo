@@ -112,6 +112,8 @@ export function formatDuration(ms,locale='zh'){
  if(d>0)return zh?`${d} 天 ${h} 小時`:`${d}d ${h}h`;if(h>0)return zh?`${h} 小時 ${min} 分`:`${h}h ${min}m`;return zh?`${min} 分鐘`:`${min} min`;
 }
 // Tabs: in-progress (incl. unresolved start), upcoming, history.
+// Where an event can be played: 'global' (from anywhere), 'regional' (a named place) or 'unknown' (region not announced yet).
+export function eventScope(event){const r=String(event?.region_zh??'').trim();if(/全球/.test(r))return 'global';if(!r||/待/.test(r))return 'unknown';return 'regional'}
 export function eventGroup(event,now=Date.now()){const s=activityState(event,now).status;return s==='ended'?'ended':s==='upcoming'?'upcoming':'live'}
 // Short date for collapsed rows. Never invents an hour for date-only events.
 export function eventDateLabel(event,locale='zh'){

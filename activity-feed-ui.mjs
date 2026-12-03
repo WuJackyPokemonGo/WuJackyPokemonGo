@@ -1,5 +1,5 @@
 import {getLocale,tr,trf} from './storefront-locale.mjs';
-import {zonedInstant,activityState,sortActivityEvents,activityTimeLines,activityWindows,activityEarlyAccess,formatZoned,buildActivityFeed,eventPokemon,eventBackgroundState,visitorZone,eventTimeKind,visitorTimeLine,eventCountdown,formatDuration,eventGroup,eventDateLabel} from './activity-feed-service.mjs';
+import {zonedInstant,activityState,sortActivityEvents,activityTimeLines,activityWindows,activityEarlyAccess,formatZoned,buildActivityFeed,eventPokemon,eventBackgroundState,visitorZone,eventTimeKind,visitorTimeLine,eventCountdown,formatDuration,eventGroup,eventDateLabel,eventScope} from './activity-feed-service.mjs';
 
 // One renderer for the home page and the background atlas. Rows are always rendered for
 // every event (cheap, keeps deep links and counts stable); panel bodies are built lazily.
@@ -18,15 +18,18 @@ const bgStateName=s=>({released:tr('背景已推出','Background released'),upco
 const evidenceName=s=>({confirmed:tr('官方確認','Officially confirmed'),inferred:tr('依現行規則推定','Inferred from current rules'),pending:tr('待確認','Unconfirmed')})[s]||tr('待確認','Unconfirmed');
 const domId=id=>'ev-'+String(id).replace(/[^a-z0-9_-]/gi,'-');
 
+// Second filter row: where the event is played and whether it has a background. One at a time; tap again to clear.
+const SCOPES=['global','regional','background'];
+function scopeMatch(scope,li){return !scope||(scope==='background'?li.dataset.bg!=='none':li.dataset.scope===scope)}
 function stateFor(variant){
  if(!states.has(variant)){
   let saved={};try{saved=JSON.parse(storage('sessionStorage')?.getItem('wj_activity_ui_'+variant)||'{}')||{}}catch{}
   let open=false;try{open=storage('localStorage')?.getItem(OPEN_KEY)==='1'}catch{}
-  states.set(variant,{tab:['all','live','upcoming'].includes(saved.tab)?saved.tab:'all',expanded:new Set(Array.isArray(saved.expanded)?saved.expanded.slice(0,6):[]),historyOpen:!!saved.historyOpen,feedOpen:open,signature:'',items:new Map(),countdowns:[]});
+  states.set(variant,{tab:['all','live','upcoming'].includes(saved.tab)?saved.tab:'all',scope:SCOPES.includes(saved.scope)?saved.scope:'',expanded:new Set(Array.isArray(saved.expanded)?saved.expanded.slice(0,6):[]),historyOpen:!!saved.historyOpen,feedOpen:open,signature:'',items:new Map(),countdowns:[]});
  }
  return states.get(variant);
 }
-function persist(variant){const s=stateFor(variant);try{storage('sessionStorage')?.setItem('wj_activity_ui_'+variant,JSON.stringify({tab:s.tab,expanded:[...s.expanded],historyOpen:s.historyOpen}))}catch{}}
+function persist(variant){const s=stateFor(variant);try{storage('sessionStorage')?.setItem('wj_activity_ui_'+variant,JSON.stringify({tab:s.tab,scope:s.scope,expanded:[...s.expanded],historyOpen:s.historyOpen}))}catch{}}
 function model(data){if(data?.events&&data?.backgrounds)return data;if(!data||typeof data!=='object')return {as_of:null,events:[],backgrounds:{}};if(!feedCache.has(data))feedCache.set(data,buildActivityFeed(data));return feedCache.get(data)}
 
 function badge(text,cls){return el('span',text,'ev-badge '+cls)}
@@ -130,7 +133,7 @@ function productInfo(event,opts){
 
 function row(event,ctx){
  const {now,state}=ctx,s=activityState(event,now),bg=eventBackgroundState(event,ctx.feed),id=domId(event.event_id);
- const li=el('li',null,'ev-item '+s.status);li.dataset.eventId=event.event_id;li.id='event-'+event.event_id;li.dataset.group=eventGroup(event,now);
+ const li=el('li',null,'ev-item '+s.status);li.dataset.eventId=event.event_id;li.id='event-'+event.event_id;li.dataset.group=eventGroup(event,now);li.dataset.scope=eventScope(event);li.dataset.bg=bg;
  const heading=el('h3',null,'ev-heading'),button=el('button',null,'ev-toggle');button.type='button';button.id=id+'-btn';button.setAttribute('aria-controls',id+'-panel');
  const text=el('span',null,'ev-text'),badges=el('span',null,'ev-badges');
  badges.append(badge(statusName(s.status),'status '+s.status));if(event.activity.schedule.date_only)badges.append(badge(tr('時間待公布','Hours TBA'),'pending'));if(event.activity.schedule.basis==='pending')badges.append(badge(tr('時間有歧異','Time conflict'),'pending'));badges.append(badge(bgStateName(bg),'bg '+bg));
@@ -165,7 +168,7 @@ export function openActivityEvent(host,variant,eventId){
  const group=item.li.dataset.group;
  if(group==='ended'){state.historyOpen=true;if(state.historyNode)state.historyNode.open=true}
  else if(state.tab!=='all'&&state.tab!==group){state.tab='all';state.applyTab?.()}
- if(item.li.hidden){state.tab='all';state.showAll=true;state.applyTab?.()}
+ if(item.li.hidden){state.tab='all';state.scope='';state.showAll=true;state.applyTab?.()}
  if(!state.expanded.has(eventId))toggle(variant,eventId,true,{scroll:false});
  persist(variant);
  const go=()=>{item.li.scrollIntoView?.({block:'start',behavior:'auto'});item.button.focus?.({preventScroll:true})};
@@ -200,7 +203,7 @@ export function renderActivityFeed(host,data,opts={}){
   const peekList=el('ul',null,'ev-peek-list');for(const e of [...live,...soon].slice(0,3)){const li=el('li'),b=el('button',null,'ev-peek-item');b.type='button';b.append(badge(statusName(activityState(e,now).status),'status '+activityState(e,now).status),el('span',eventTitle(e),'ev-peek-name'),el('span',eventDateLabel(e,lang()).slice(5,10),'ev-peek-date'));b.onclick=()=>openActivityEvent(host,variant,e.event_id);li.append(b);peekList.append(li)}
   peek.append(peekList);host.append(peek);
   state.setFeedOpen=open=>{state.feedOpen=open;try{storage('localStorage')?.setItem(OPEN_KEY,open?'1':'0')}catch{}body.hidden=!open;peek.hidden=open;toggleBtn.textContent=open?tr('收起 ▴','Collapse ▴'):tr('展開 ▾','Expand ▾');toggleBtn.setAttribute('aria-expanded',String(open));host.classList?.toggle('is-open',open)};
-  toggleBtn.onclick=()=>state.setFeedOpen(!state.feedOpen);
+  toggleBtn.onclick=()=>{const open=!state.feedOpen;state.setFeedOpen(open);if(open)opts.onOpen?.()};
  }else state.setFeedOpen=null;
  host.append(body);
  body.append(el('p',tr('點活動圖片或名稱即可在此展開。活動狀態不等於背景已發放或商品有庫存；未確認資訊保留標示。','Select an event image or title to expand it here. Event status is not proof of background release or stock; unconfirmed details stay marked.'),'ev-intro'));
@@ -209,7 +212,10 @@ export function renderActivityFeed(host,data,opts={}){
  // The landing page hides the tabs, so it always lists every live and upcoming event.
  if(variant==='home'&&globalThis.document?.body?.classList?.contains('landing-page'))state.tab='all';
  const tabButtons=[];for(const [value,label,count] of [['all',tr('全部','All'),live.length+soon.length],['live',tr('進行中','In progress'),live.length],['upcoming',tr('即將開始','Starting soon'),soon.length]]){const b=el('button',label+' '+count,'ev-tab');b.type='button';b.dataset.tab=value;b.onclick=()=>{state.tab=value;state.showAll=false;persist(variant);applyTab()};tabButtons.push(b);tabs.append(b)}
- body.append(tabs);
+ const scopes=el('div',null,'ev-tabs ev-scopes');scopes.setAttribute('role','group');scopes.setAttribute('aria-label',tr('地區與背景','Region and background'));
+ const scopeButtons=[];for(const [value,label] of [['global',tr('全球','Global')],['regional',tr('限定地區','Regional')],['background',tr('有背景','Has background')]]){const b=el('button',null,'ev-tab ev-scope');b.type='button';b.dataset.scope=value;b.dataset.label=label;b.onclick=()=>{state.scope=state.scope===value?'':value;state.showAll=false;persist(variant);applyTab()};scopeButtons.push(b);scopes.append(b)}
+ const filters=el('div',null,'ev-filters');filters.append(tabs,scopes);
+ body.append(filters);
  // Home: one featured event shows its official artwork in full; every other event is a compact row
  // (name, date, place, status) so several can be scanned at once. Phones stack the list under it.
  const featured=variant==='home'?[...live,...soon].find(e=>e.image)||null:null;
@@ -220,7 +226,7 @@ export function renderActivityFeed(host,data,opts={}){
   const fl=el('ul',null,'ev-list ev-featured-list');fl.append(row(featured,ctx));
   fig.append(el('p',tr('主打活動','Featured event'),'ev-featured-label'),pic,fl);
   for(const e of [...live,...soon])if(e!==featured)list.append(row(e,ctx));
-  side=el('div',null,'ev-home-list');side.append(tabs,list);layout.append(fig,side);body.append(layout);
+  side=el('div',null,'ev-home-list');side.append(filters,list);layout.append(fig,side);body.append(layout);
  }else{for(const e of [...live,...soon])list.append(row(e,ctx));body.append(list)}
  const others=[...live,...soon].filter(e=>e!==featured);
  const empty=el('p',tr('這個分類目前沒有活動。','No events in this category right now.'),'ev-empty');body.append(empty);
@@ -228,8 +234,10 @@ export function renderActivityFeed(host,data,opts={}){
  if(side)side.append(empty,moreWrap);
  function applyTab(){
   for(const b of tabButtons)b.setAttribute('aria-pressed',String(b.dataset.tab===state.tab));
-  let shown=0;for(const e of others){const item=state.items.get(e.event_id),match=state.tab==='all'||item.li.dataset.group===state.tab;const visible=match&&(state.showAll||shown<limit||state.expanded.has(e.event_id));item.li.hidden=!visible;if(visible)shown++}
-  const matching=others.filter(e=>state.tab==='all'||eventGroup(e,now)===state.tab).length;
+  const inTab=e=>state.tab==='all'||state.items.get(e.event_id).li.dataset.group===state.tab;
+  for(const b of scopeButtons){const n=others.filter(e=>inTab(e)&&scopeMatch(b.dataset.scope,state.items.get(e.event_id).li)).length+(featured&&(state.tab==='all'||eventGroup(featured,now)===state.tab)&&scopeMatch(b.dataset.scope,{dataset:{scope:eventScope(featured),bg:eventBackgroundState(featured,feed)}})?1:0);b.textContent=b.dataset.label+' '+n;b.setAttribute('aria-pressed',String(b.dataset.scope===state.scope))}
+  let shown=0;for(const e of others){const item=state.items.get(e.event_id),match=inTab(e)&&scopeMatch(state.scope,item.li);const visible=match&&(state.showAll||shown<limit||state.expanded.has(e.event_id));item.li.hidden=!visible;if(visible)shown++}
+  const matching=others.filter(e=>inTab(e)&&scopeMatch(state.scope,state.items.get(e.event_id).li)).length;
   empty.hidden=matching>0;moreWrap.replaceChildren();
   if(Number.isFinite(limit)&&matching>shown){if(opts.moreHref){const a=el('a',trf('查看全部活動（{n}）→','See all events ({n}) →',{n:matching}),'ev-more-link');a.href=opts.moreHref();moreWrap.append(a)}else{const b=el('button',trf('顯示其餘 {n} 個活動','Show {n} more',{n:matching-shown}),'ev-more-link');b.type='button';b.onclick=()=>{state.showAll=true;applyTab()};moreWrap.append(b)}}
   // The first visible event doubles as the visual spotlight on wide screens.

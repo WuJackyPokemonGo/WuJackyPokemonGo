@@ -103,7 +103,7 @@ function activityCard(group){
 
 function renderAnnouncementPreviews(){
  const feed=$('announcedBackgrounds');
- renderActivityFeed(feed,data,{variant:'atlas',onBackground:id=>{const row=data.records.find(r=>r.background_id===id);if(row)openDetail(row)},
+ renderActivityFeed(feed,data,{variant:'atlas',onOpen:()=>track('activity_feed_open'),onBackground:id=>{const row=data.records.find(r=>r.background_id===id);if(row)openDetail(row)},
   products:()=>({state:stockState==='ready'?'ready':stockState==='error'?'error':'loading',list:products}),productName,
   productStatus:p=>(p.price==null?tr('私訊詢價','Ask for price'):'NT$ '+p.price.toLocaleString('zh-TW'))+' · '+stockLabel(p,getLocale()).text,
   productHref:id=>'shop.html?product='+encodeURIComponent(id)+'&lang='+getLocale()+'&from=bg'});
@@ -324,7 +324,7 @@ async function load(){
   buildOptions();applyUrlState();if(view==='map')ensureMap().then(()=>{if(view==='map')render()});render();$('loadStatus').hidden=true;
   const id=new URL(location.href).searchParams.get('background');
   const target=data.records.find(r=>r.background_id===(data.redirects?.[id]||id));
-  track('background_page_view');track.source('atlas');if(target)openDetail(target);
+  track('background_page_view');if(MAP_PAGE)track('map_page_view');track.source('atlas');if(target)openDetail(target);
   const params=new URL(location.href).searchParams,eventId=params.get('event')||decodeURIComponent(location.hash.match(/^#event-(.+)$/)?.[1]??'');
   if(eventId&&!target)openActivityEvent($('announcedBackgrounds'),'atlas',eventId);
   else if((location.hash==='#announcedBackgrounds'||['history','live'].includes(params.get('events')))&&!target)requestAnimationFrame(()=>$('announcedBackgrounds').scrollIntoView({block:'start'}));
