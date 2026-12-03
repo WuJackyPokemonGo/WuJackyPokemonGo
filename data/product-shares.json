@@ -36,6 +36,12 @@
     "image": "assets/products/opt/047c270c-c4d4-4020-990e-1548b851363a-3ab9f99f-db81-418f-bcdf-29bca8257615.webp"
   },
   {
+    "id": "053cfefd-62f4-4fa6-bd39-45ed5e85029f",
+    "name": "皮卡丘-ESA世界太空週（比利時）",
+    "name_en": "Pikachu - ESA World Space Week (Belgium)",
+    "image": "assets/products/opt/053cfefd-62f4-4fa6-bd39-45ed5e85029f-ccaff30d-9005-4aac-9340-365f5df65b38.webp"
+  },
+  {
     "id": "06de1c1b-e248-4daa-98e6-d09b193a49d2",
     "name": "豆豆鴿（極巨化）*公-紫黑",
     "name_en": "Dynamax Pidove (Male) - Dark Skies",
@@ -270,6 +276,12 @@
     "image": "assets/products/opt/3438a3e4-0250-435c-9679-d4575fa98ab2-e9260671-31b7-4e27-bab2-c16e3b6f7c6d.webp"
   },
   {
+    "id": "344dc32d-4d47-482a-bde9-fd9191289ac1",
+    "name": "皮卡丘-ESA世界太空週（法國）",
+    "name_en": "Pikachu - ESA World Space Week (France)",
+    "image": "assets/products/opt/344dc32d-4d47-482a-bde9-fd9191289ac1-7ebaabdc-b978-4192-af35-838eda92287f.webp"
+  },
+  {
     "id": "363df33c-f836-4bf9-8cfe-f7ddb527ad31",
     "name": "皮卡丘-2026印度色彩節限定背景（2款）",
     "name_en": "Pikachu - Festival of Colors 2026 India Background (2 Costumes)",
@@ -297,7 +309,7 @@
     "id": "3bc431d6-77f1-4861-bd8e-15afdcbd4823",
     "name": "皮卡丘-2026平昌冬季慶典限定背景",
     "name_en": "Shiny Snowflake Beanie Pikachu - Pyeongchang Winter Festival 2026",
-    "image": ""
+    "image": "assets/products/opt/3bc431d6-77f1-4861-bd8e-15afdcbd4823-9d7b5550-806b-4523-babe-b0dd4be085c8.webp"
   },
   {
     "id": "3d44fa8f-5de2-4728-a0af-cd04431ff8d4",
@@ -336,6 +348,18 @@
     "image": "assets/products/opt/42e5428a-2743-439a-922f-9c743a2b2ae5-589a965c-78ac-4bf2-ba89-bbaaa6534483.webp"
   },
   {
+    "id": "42e78276-98a9-4c9f-a44d-281f732e8002",
+    "name": "皮卡丘-ESA世界太空週（英國）",
+    "name_en": "Pikachu - ESA World Space Week (United Kingdom)",
+    "image": "assets/products/opt/42e78276-98a9-4c9f-a44d-281f732e8002-bc0edf11-f28f-4277-8904-e781af7a2a88.webp"
+  },
+  {
+    "id": "4387a005-255f-471c-a329-662270525831",
+    "name": "單首龍（極巨化）*公-紫黑（大師球）",
+    "name_en": "Dynamax Deino (Male) - Dark Skies (Master Ball)",
+    "image": "assets/products/opt/4387a005-255f-471c-a329-662270525831-f552ee46-26d1-487e-a67d-aac0c0f3eb7f.webp"
+  },
+  {
     "id": "47578a86-4418-4b11-9053-7998bf899bf0",
     "name": "洛托姆",
     "name_en": "Rotom",
@@ -367,8 +391,8 @@
   },
   {
     "id": "4bc4658d-3532-482a-a11b-20eebe4c2e55",
-    "name": "皮卡丘-ESA世界太空週（太空裝・六國背景）",
-    "name_en": "Pikachu - ESA Astronaut 6 Location Backgrounds",
+    "name": "皮卡丘-ESA世界太空週（太空裝・6國套組）",
+    "name_en": "Pikachu - ESA World Space Week Astronaut (6 Location Background Set)",
     "image": "assets/products/opt/4bc4658d-3532-482a-a11b-20eebe4c2e55-7a0f223a-48af-4bcc-b18a-eed8441a79b1.webp"
   },
   {
@@ -404,7 +428,7 @@
   {
     "id": "500e3e31-5d82-4a96-8b1b-343729e98661",
     "name": "皮卡丘（國王）-2026世界錦標賽舊金山背景",
-    "name_en": "Pikachu-2026 World Championships San Francisco Background",
+    "name_en": "Pikachu - 2026 World Championships San Francisco Background",
     "image": "assets/products/opt/500e3e31-5d82-4a96-8b1b-343729e98661-365aa506-2257-41cf-ba9b-38fdbf1f89f9.webp"
   },
   {
@@ -463,8 +487,8 @@
   },
   {
     "id": "58d2177b-dd90-45d8-b94b-350db3c435b4",
-    "name": "皮卡丘-維羅博士助手（三隊長背景）",
-    "name_en": "Pikachu - Professor Willow's Assistant (3 Team Leader Backgrounds)",
+    "name": "皮卡丘-維羅博士助手（三隊長背景・3款套組）",
+    "name_en": "Pikachu - Professor Willow's Assistant (3 Team Leader Background Set)",
     "image": "assets/products/opt/58d2177b-dd90-45d8-b94b-350db3c435b4-86096e54-cb6a-4f15-a743-f75d029b7d96.webp"
   },
   {
@@ -510,6 +534,12 @@
     "image": "assets/products/opt/5c5ee2c3-282f-4849-995f-548f8f763be3-f9993c7b-842f-47f4-a514-90e791b2a59c.webp"
   },
   {
+    "id": "5cc5b910-ec8b-47ee-b7ab-ebc465f1a2df",
+    "name": "皮卡丘-維羅博士助手（黃隊史帕克背景）",
+    "name_en": "Pikachu - Professor Willow's Assistant (Team Instinct Spark Background)",
+    "image": ""
+  },
+  {
     "id": "5d8fe434-34de-4c2b-b459-1a8fd0c8cc1c",
     "name": "酋雷姆-曠野地帶2026全球（大師球）",
     "name_en": "Kyurem - GO Wild Area 2026 Global (Master Ball)",
@@ -536,7 +566,7 @@
   {
     "id": "5fb9c4f8-eec8-416c-ba77-20c425f6849f",
     "name": "大針蜂-2026世界錦標賽舊金山背景",
-    "name_en": "Beedrill-2026 World Championships San Francisco Background",
+    "name_en": "Beedrill - 2026 World Championships San Francisco Background",
     "image": "assets/products/opt/5fb9c4f8-eec8-416c-ba77-20c425f6849f-694c0a7c-e66f-446e-96ef-80ecc399a58e.webp"
   },
   {
@@ -680,8 +710,14 @@
   {
     "id": "70c64ddc-ff2d-41ab-8be9-dabca68b38c6",
     "name": "組合包-1",
-    "name_en": "組合包-1",
+    "name_en": "Bundle 1",
     "image": "assets/products/opt/70c64ddc-ff2d-41ab-8be9-dabca68b38c6-e3300d6e-ec14-4ddb-9ebc-2d7ee704ac6b.webp"
+  },
+  {
+    "id": "733014ed-4ee4-49e6-a05a-a84b29945e9c",
+    "name": "皮卡丘-ESA世界太空週（荷蘭）",
+    "name_en": "Pikachu - ESA World Space Week (Netherlands)",
+    "image": "assets/products/opt/733014ed-4ee4-49e6-a05a-a84b29945e9c-850243ba-5676-4c3a-ac93-b3aff0cd3b3a.webp"
   },
   {
     "id": "73b2ec0a-1ab6-4d26-b0b2-850a1f754ed9",
@@ -754,6 +790,12 @@
     "name": "破破袋（極巨化）-紫黑",
     "name_en": "Dynamax Trubbish - Dark Skies",
     "image": "assets/products/opt/821a1e15-8b04-4cc0-abb1-4c7115155e78-46143a07-bb7f-41a9-8892-ea61f3f7f041.webp"
+  },
+  {
+    "id": "848ba67a-7836-45bd-a0c0-e64bd4b4266a",
+    "name": "皮卡丘-ESA世界太空週（西班牙）",
+    "name_en": "Pikachu - ESA World Space Week (Spain)",
+    "image": "assets/products/opt/848ba67a-7836-45bd-a0c0-e64bd4b4266a-db0a566e-fab6-4be2-a93b-8c20c38dcc08.webp"
   },
   {
     "id": "86cafd21-4a99-495e-9658-03c7619ebe20",
@@ -836,7 +878,7 @@
   {
     "id": "99f671c2-9989-4b50-b92d-b27fc8033d0a",
     "name": "超音蝠-萬聖節禮帽",
-    "name_en": "Zubat -  Halloween Top Hat",
+    "name_en": "Zubat - Halloween Top Hat",
     "image": "assets/products/opt/99f671c2-9989-4b50-b92d-b27fc8033d0a-91ff1d19-57b1-4aa7-94ef-599dfdb9db74.webp"
   },
   {
@@ -922,6 +964,18 @@
     "name": "伊布-歡樂時光（8種進化型態）2025-7月",
     "name_en": "Eevee - Delightful Days (8 Evolutions)",
     "image": "assets/products/opt/aa9b4b17-51c6-42f4-b1c3-4bd1098f88b9-68d01227-76ac-4b5d-990b-95597df64a87.webp"
+  },
+  {
+    "id": "ab4dd213-d21f-4cf4-95ce-54afa6a3e9b2",
+    "name": "皮卡丘-ESA世界太空週（德國）",
+    "name_en": "Pikachu - ESA World Space Week (Germany)",
+    "image": "assets/products/opt/ab4dd213-d21f-4cf4-95ce-54afa6a3e9b2-05300d17-f2c3-4fb0-82bd-980ab61addd0.webp"
+  },
+  {
+    "id": "aca2f380-8a01-4457-be51-97a911eeb31b",
+    "name": "皮卡丘-維羅博士助手（紅隊坎德拉背景）",
+    "name_en": "Pikachu - Professor Willow's Assistant (Team Valor Candela Background)",
+    "image": ""
   },
   {
     "id": "acde8a79-ba7e-471c-a66b-515450152fb4",
@@ -1014,6 +1068,12 @@
     "image": "assets/products/opt/bf278d4a-2ff4-464c-b5e3-9d069a567d75-39337834-6b57-4ff2-9b88-7870c9301320.webp"
   },
   {
+    "id": "bfe1a1c6-4148-4d8c-bcbf-dbbb780fd4a5",
+    "name": "皮卡丘-維羅博士助手（藍隊布蘭雪背景）",
+    "name_en": "Pikachu - Professor Willow's Assistant (Team Mystic Blanche Background)",
+    "image": ""
+  },
+  {
     "id": "c096821f-2b23-4d4c-a456-d1fbf51d6721",
     "name": "腕力（極巨化）-紫黑",
     "name_en": "Dynamax Machop - Dark Skies",
@@ -1053,7 +1113,7 @@
     "id": "c8209417-2f52-49bd-8ff4-351972076a84",
     "name": "四季鹿（冬季）-2026平昌冬季慶典限定背景",
     "name_en": "Shiny Winter Deerling - Pyeongchang Winter Festival 2026",
-    "image": ""
+    "image": "assets/products/opt/c8209417-2f52-49bd-8ff4-351972076a84-f5f77050-1335-4644-b8e7-a44d06bb3fe8.webp"
   },
   {
     "id": "cac40f65-8bba-441b-b0d6-b039207c83ad",
@@ -1102,6 +1162,12 @@
     "name": "獨角犀牛（極巨化）*公-紫黑",
     "name_en": "Dynamax Rhyhorn (Male) - Dark Skies",
     "image": "assets/products/opt/d061fdfa-61c6-46fa-be7c-2df46d6eda03-17727cbb-01b5-4d70-be15-4c06a3bfc4ac.webp"
+  },
+  {
+    "id": "d0890484-b683-404e-9742-dd4a55f8ad88",
+    "name": "皮卡丘-ESA世界太空週（無背景）",
+    "name_en": "Pikachu - ESA World Space Week (No Background)",
+    "image": "assets/products/opt/d0890484-b683-404e-9742-dd4a55f8ad88-cc461c54-5f4b-4e2a-9b2f-4c457c203b4b.webp"
   },
   {
     "id": "d131d983-5a56-4590-89b0-167335cde607",
@@ -1312,6 +1378,12 @@
     "name": "皮卡丘-公路之旅巴黎",
     "name_en": "Pikachu (Summer Style) - Road Trip 2025 Paris",
     "image": "assets/products/opt/f94f7b8e-f9d5-4266-ba41-e54807787d8c-9eb1031b-38d1-4fc3-9a23-23966c1ad762.webp"
+  },
+  {
+    "id": "f9cce251-1825-4ed7-aa31-55063752af19",
+    "name": "火紅不倒翁（極巨化）*母-紫黑（狩獵球）",
+    "name_en": "Dynamax Darumaka (Female) - Dark Skies (Safari Ball)",
+    "image": "assets/products/opt/f9cce251-1825-4ed7-aa31-55063752af19-9e146fcf-1be7-4a93-b9fd-7181f6ed9f89.webp"
   },
   {
     "id": "fbe0e896-ec22-43ee-a58c-23d5aa64f90b",
