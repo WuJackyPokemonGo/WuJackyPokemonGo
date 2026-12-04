@@ -8,6 +8,7 @@ import {initAnalytics} from './analytics.mjs';
 import {loadCatalogWithFallback,imageURL,imageFallbackURL,tagsFor,RECENT_STOCK_TAG,searchMatch,inquiryText,stockLabel,sortByFirstPublication} from './storefront-service.mjs';
 import {initHomeRefresh} from './home-refresh.mjs';
 import './region-carousel.mjs';
+import {sortStorefrontBySeries} from './product-sort-groups.mjs';
 import {readWatchlist,writeWatchlist,isWatched,toggleWatch,removeWatch,watchRow} from './watchlist.mjs';
 const $=id=>document.getElementById(id),money=v=>v==null?t('私訊詢價'):'NT$ '+v.toLocaleString('zh-TW');
 const translateStatic=bindStaticTranslations();translateStatic();initContactLinks();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
@@ -64,7 +65,7 @@ positionShopRegions();
 
 function renderProducts(){
  renderActiveFilters();const list=products.filter(p=>searchMatch(p,$('search').value)&&[...selected].every(t=>tagsFor(p).includes(t)));
- const sort=$('sort').value;if(sort==='newest')sortByFirstPublication(list);if(sort==='manual'){const rank=p=>(p.status==='sold_out'?2:0)+((p.images??[]).length?0:1);list.sort((a,b)=>(a.hot_rank??Number.MAX_SAFE_INTEGER)-(b.hot_rank??Number.MAX_SAFE_INTEGER)||rank(a)-rank(b))}if(sort.startsWith('price'))list.sort((a,b)=>a.price==null?b.price==null?0:1:b.price==null?-1:sort==='price-low'?a.price-b.price:b.price-a.price);if(sort==='name')list.sort((a,b)=>productName(a).localeCompare(productName(b),localeTag()));
+ const sort=$('sort').value;if(sort==='newest')sortByFirstPublication(list);if(sort==='manual')sortStorefrontBySeries(list);if(sort.startsWith('price'))list.sort((a,b)=>a.price==null?b.price==null?0:1:b.price==null?-1:sort==='price-low'?a.price-b.price:b.price-a.price);if(sort==='name')list.sort((a,b)=>productName(a).localeCompare(productName(b),localeTag()));
  $('count').textContent=tr('{n} 件商品',list.length===1?'{n} product':'{n} products').replace('{n}',list.length);const box=$('products');box.replaceChildren();
  if(!list.length){const empty=el('div',null,'empty');empty.append(el('h2',products.length?t('沒有符合的商品'):t('商品陸續整理中')),el('p',products.length?t('試試其他名稱或分類。'):t('新商品會陸續上架，歡迎稍後回來查看。')));if(products.length&&$('search').value.trim()&&!/\s/.test($('search').value.trim()))empty.append(el('p',t('也可以把關鍵字用空格分開搜尋，例如「櫻花 四季鹿」。'),'muted'));const link=applyContactLink(el('a','','line-link'),t('透過官方 LINE 詢問'));empty.append(link);box.append(empty);positionShopRegions();return}
  for(const p of list){

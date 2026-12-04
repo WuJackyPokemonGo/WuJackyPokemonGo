@@ -1,3 +1,11 @@
+## 2026-12-04 同系列排在一起＋後台商品排序（正式資料已排；程式在分支 feature/series-sort-20261204，未合併）
+- Jacky：「全部 run 一下把相同的排一起，做一個簡略的讓我調整順序」；XXL／XXS 不用放推薦前面。
+- 規則 product-sort-groups.mjs：名稱含活動關鍵字（紫黑、曠野地帶2026全球、曠野週2026、遠古復甦、寶可夢之夜倫敦／洛杉磯、亡靈節、萬聖節、十週年全球調查、地平線、Mega背景、ESA、維羅博士、公路之旅、印度、舊金山、水墨、平昌、汝矣島、台北花伴、時裝週、ANA、PokéXciting、組合包、集章、月光）歸同系列，否則以寶可夢名歸組。自動排列：有推薦（hot_rank）的系列先、照最好名次；其餘系列新上架在前；組內套組先，再圖鑑號、名稱。
+- 正式已寫入（migration product_sort_by_series_20261204）：242 件上架商品 manual_sort_order 改 10、20…2420；舊值全 0，曠野地帶全球 22 件原為 1000（含 5 件未上架、不動）；audit_logs 一筆 product_sort_regrouped 記舊值與新順序。現行前台仍先排 hot_rank 37 件、再把無圖／售罄往後，所以畫面上同系列仍會被拆開，要等下列程式合併。
+- 分支程式：①前台「推薦排序」改用 sortStorefrontBySeries：整個系列連在一起，系列依「有圖可買→只有無圖→全部售罄」再照後台順序；系列內同樣分層。hot_rank 不再影響前台順序（推薦名次已反映在自動排列的系列先後）。②後台商品管理加「商品排序」：系列卡片可整組 ▲▼、組內 ▲▼、「依系列自動排列」、「儲存順序」。③新 RPC admin_set_product_sort_order（supabase/review/product-sort-order.sql，管理員限定、清單不可重複／不可含不存在商品、間隔 10、寫 audit_logs）——尚未套用正式。
+- 測試：tests/product-sort-groups.test.mjs 5 項（含 PGlite 驗 RPC 權限）；npm test 595/595；npm run build、check-site 通過。後台排序視窗的瀏覽器實測被執行環境擋下未做，待 Jacky 驗收。
+- 待 Jacky 同意：套用 product-sort-order.sql 到正式、合併分支；之後後台實測 390px／桌機。
+
 ## 2026-12-03 世界地圖地點勘誤
 
 - PR #79 共修正 49 筆。ESA 核對延伸出的首批 3 筆為 BG-0206 紐倫堡（ESA）、BG-0083 雅加達（無車日）、BG-0145 東京（Pokémon GO Lab）。其餘為日本人孔蓋 43 筆（改按都道府縣歸屬）、沖繩寶可夢中心 1 筆（北中城村）、坦帕灣光芒隊 2 筆（2025 坦帕、2026 聖彼得堡）。

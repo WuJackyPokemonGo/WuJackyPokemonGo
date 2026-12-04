@@ -12,6 +12,7 @@ import {initDataToolsUI} from './data-tools-ui.mjs';
 import {initFinanceUI} from './finance-ui.mjs';
 import {initCustomersUI} from './customers-ui.mjs';
 import {initCheckoutAdminUI} from './checkout-admin-ui.mjs';
+import {initSortOrderUI} from './sort-order-ui.mjs';
 const $=id=>document.getElementById(id);
 const rememberKey='wj_admin_remember';
 let rememberDevice=true;
@@ -26,6 +27,7 @@ const financeUI=initFinanceUI({client,run,notify,operations:operationsUI,getProd
 const checkoutUI=initCheckoutAdminUI({client,run,notify,openOrder:(id,options)=>operationsUI.openOrder(id,options)});
 const customersUI=initCustomersUI({client,run,notify,loadOrders:()=>operationsUI.loadOrderRows(),showView:name=>operationsUI.showView(name)});
 const backgroundsUI=initBackgroundAdminUI({client,journal,run,notify,getProducts:()=>products,showView:name=>operationsUI.showView(name)});
+const sortUI=initSortOrderUI({client,run,notify});
 const dataTools=initDataToolsUI({client,journal,run,notify,getProducts:()=>products,getCategories:()=>categories,refresh:()=>operationsUI.refresh()});
 let products=[],categories=[],editing=null,stockProduct=null,imageProduct=null,locked=false,page=0,generation=0,preview=[],previewTag='',cart=new Map();
 const statusNames={draft:'草稿',published:'上架',archived:'封存'};
