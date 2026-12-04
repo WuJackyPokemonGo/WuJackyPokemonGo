@@ -5385,7 +5385,7 @@
     {
       "name_en": "City Safari Bangkok",
       "type": "location",
-      "dates_source": "September 13th-14th 2025",
+      "dates_source": "September 27th - 28th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs25_bangkok.webp?v=20260816",
       "pokemon": [
         {
@@ -5393,7 +5393,17 @@
           "name_en": "Explorer Hat Eevee",
           "name_zh": "伊布（探險帽）",
           "variant_id": "eevee-may-2023",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "取得本城市GO集章獎勵的探險帽伊布；依同期集章規則／任務名錄，逐章領取、每日最多8次。背景資格依社群任務及背景名錄，未把紙本集章、開場特殊調查或未確認的舊限時調查當作額外保證背景途徑。",
+          "method_en": "Explorer-hat Eevee from this city’s in-game GO Stamp Rally: one encounter per stamp, up to eight daily per contemporary rally rules/task catalogs. Background eligibility uses community task/background catalogs; paper stamps, introductory Special Research and unconfirmed older Timed Research are not added as guaranteed background routes.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-rally-guides-and-community-task-catalog",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-city-safari-bangkok-2025/",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Bangkok",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-bangkok",
+            "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -5404,8 +5414,8 @@
       "official_sources": [],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票參與當地城市狩獵，透過伊布探險隊調查或當屆集章活動遇見探險帽伊布；八種進化款由該伊布進化取得。",
-      "method_en": "Ticketed City Safari research or the event’s stamp rally awards explorer-hat Eevee. Its eight Evolutions are obtained by evolving that Eevee.",
+      "method_zh": "2025曼谷城市狩獵：持票日於當地10:00–18:00親自到指定補給站參加遊戲內GO集章，每章一次探險帽伊布遭遇、每日最多8章；本城市背景依任務／背景名錄交叉核對，八種進化由帶背景伊布進化取得。",
+      "method_en": "At this 2025 City Safari, attend in person on an active ticketed day, 10 a.m.–6 p.m. local time, and collect in-game GO Stamp Rally stamps at designated PokéStops: one explorer-hat Eevee encounter per stamp, up to eight daily. The city background is cross-checked in task/background catalogs; eight Evolutions inherit it from that Eevee.",
       "series": "City Safari",
       "series_zh": "城市狩獵",
       "year": "2025",
@@ -5413,7 +5423,10 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-bangkok",
-        "https://www.dittobase.com/pokemon-go/backgrounds"
+        "https://www.dittobase.com/pokemon-go/backgrounds",
+        "https://leekduck.com/events/pokemon-go-city-safari-bangkok-2025/",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Bangkok",
+        "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
       ],
       "evolved_pokemon": [
         {
@@ -5473,7 +5486,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-04",
       "start_date": "2025-09-27",
       "end_date": "2025-09-28",
       "region_en": "Thailand",
@@ -5481,12 +5494,17 @@
       "reference_ids": [
         "cs25_bangkok"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "活動為2025/9/27–28；舊dates_source列9/13–14，與既有正規化日期、同期指南及名錄不符，已修正文字。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
+      "date_note_en": "The event ran September 27–28, 2025; the old dates_source said September 13–14, conflicting with the existing normalized dates, contemporary guide and catalogs; corrected. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
+      "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。本款集章／逐獎勵背景依同期指南與社群名錄，非原官方逐隻背景保證，未逐隻重驗實拍。",
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. This city’s rally/background rewards use contemporary guides and community catalogs, not an itemized official background guarantee or new individual capture-image verification."
     },
     {
       "name_en": "City Safari Amsterdam",
       "type": "location",
-      "dates_source": "September 13th-14th 2025",
+      "dates_source": "September 27th - 28th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs25_amsterdam.webp?v=20260816",
       "pokemon": [
         {
@@ -5494,7 +5512,17 @@
           "name_en": "Explorer Hat Eevee",
           "name_zh": "伊布（探險帽）",
           "variant_id": "eevee-may-2023",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "取得本城市GO集章獎勵的探險帽伊布；依同期集章規則／任務名錄，逐章領取、每日最多8次。背景資格依社群任務及背景名錄，未把紙本集章、開場特殊調查或未確認的舊限時調查當作額外保證背景途徑。",
+          "method_en": "Explorer-hat Eevee from this city’s in-game GO Stamp Rally: one encounter per stamp, up to eight daily per contemporary rally rules/task catalogs. Background eligibility uses community task/background catalogs; paper stamps, introductory Special Research and unconfirmed older Timed Research are not added as guaranteed background routes.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-rally-guides-and-community-task-catalog",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-city-safari-amsterdam-2025/",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Amsterdam",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-amsterdam",
+            "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -5507,8 +5535,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票參與當地城市狩獵，透過伊布探險隊調查或當屆集章活動遇見探險帽伊布；八種進化款由該伊布進化取得。",
-      "method_en": "Ticketed City Safari research or the event’s stamp rally awards explorer-hat Eevee. Its eight Evolutions are obtained by evolving that Eevee.",
+      "method_zh": "2025阿姆斯特丹城市狩獵：持票日於當地10:00–18:00親自到指定補給站參加遊戲內GO集章，每章一次探險帽伊布遭遇、每日最多8章；本城市背景依任務／背景名錄交叉核對，八種進化由帶背景伊布進化取得。",
+      "method_en": "At this 2025 City Safari, attend in person on an active ticketed day, 10 a.m.–6 p.m. local time, and collect in-game GO Stamp Rally stamps at designated PokéStops: one explorer-hat Eevee encounter per stamp, up to eight daily. The city background is cross-checked in task/background catalogs; eight Evolutions inherit it from that Eevee.",
       "series": "City Safari",
       "series_zh": "城市狩獵",
       "year": "2025",
@@ -5516,7 +5544,10 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-amsterdam",
-        "https://www.dittobase.com/pokemon-go/backgrounds"
+        "https://www.dittobase.com/pokemon-go/backgrounds",
+        "https://leekduck.com/events/pokemon-go-city-safari-amsterdam-2025/",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Amsterdam",
+        "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
       ],
       "evolved_pokemon": [
         {
@@ -5576,7 +5607,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-04",
       "start_date": "2025-09-27",
       "end_date": "2025-09-28",
       "region_en": "Netherlands",
@@ -5584,12 +5615,17 @@
       "reference_ids": [
         "cs25_amsterdam"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "活動為2025/9/27–28；舊dates_source列9/13–14，與既有正規化日期、同期指南及名錄不符，已修正文字。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
+      "date_note_en": "The event ran September 27–28, 2025; the old dates_source said September 13–14, conflicting with the existing normalized dates, contemporary guide and catalogs; corrected. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
+      "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。本款集章／逐獎勵背景依同期指南與社群名錄，非原官方逐隻背景保證，未逐隻重驗實拍。原官方valencia-amsterdam-details的3枚章為紙本卡片攤位活動，未寫探險帽伊布背景，不能代替遊戲內8章獎勵證據。",
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. This city’s rally/background rewards use contemporary guides and community catalogs, not an itemized official background guarantee or new individual capture-image verification. The official Valencia/Amsterdam details post describes three physical-card stamps at booths, without promising background Eevee; it does not establish the eight in-game rewards."
     },
     {
       "name_en": "City Safari Valencia",
       "type": "location",
-      "dates_source": "September 13th-14th 2025",
+      "dates_source": "September 27th - 28th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs25_valencia.webp?v=20260816",
       "pokemon": [
         {
@@ -5597,7 +5633,17 @@
           "name_en": "Explorer Hat Eevee",
           "name_zh": "伊布（探險帽）",
           "variant_id": "eevee-may-2023",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "取得本城市GO集章獎勵的探險帽伊布；依同期集章規則／任務名錄，逐章領取、每日最多8次。背景資格依社群任務及背景名錄，未把紙本集章、開場特殊調查或未確認的舊限時調查當作額外保證背景途徑。",
+          "method_en": "Explorer-hat Eevee from this city’s in-game GO Stamp Rally: one encounter per stamp, up to eight daily per contemporary rally rules/task catalogs. Background eligibility uses community task/background catalogs; paper stamps, introductory Special Research and unconfirmed older Timed Research are not added as guaranteed background routes.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-rally-guides-and-community-task-catalog",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-city-safari-valencia-2025/",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Valencia",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-valencia",
+            "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -5610,8 +5656,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票參與當地城市狩獵，透過伊布探險隊調查或當屆集章活動遇見探險帽伊布；八種進化款由該伊布進化取得。",
-      "method_en": "Ticketed City Safari research or the event’s stamp rally awards explorer-hat Eevee. Its eight Evolutions are obtained by evolving that Eevee.",
+      "method_zh": "2025瓦倫西亞城市狩獵：持票日於當地10:00–18:00親自到指定補給站參加遊戲內GO集章，每章一次探險帽伊布遭遇、每日最多8章；本城市背景依任務／背景名錄交叉核對，八種進化由帶背景伊布進化取得。",
+      "method_en": "At this 2025 City Safari, attend in person on an active ticketed day, 10 a.m.–6 p.m. local time, and collect in-game GO Stamp Rally stamps at designated PokéStops: one explorer-hat Eevee encounter per stamp, up to eight daily. The city background is cross-checked in task/background catalogs; eight Evolutions inherit it from that Eevee.",
       "series": "City Safari",
       "series_zh": "城市狩獵",
       "year": "2025",
@@ -5619,7 +5665,10 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-valencia",
-        "https://www.dittobase.com/pokemon-go/backgrounds"
+        "https://www.dittobase.com/pokemon-go/backgrounds",
+        "https://leekduck.com/events/pokemon-go-city-safari-valencia-2025/",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Valencia",
+        "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
       ],
       "evolved_pokemon": [
         {
@@ -5679,7 +5728,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-04",
       "start_date": "2025-09-27",
       "end_date": "2025-09-28",
       "region_en": "Spain",
@@ -5687,12 +5736,17 @@
       "reference_ids": [
         "cs25_valencia"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "活動為2025/9/27–28；舊dates_source列9/13–14，與既有正規化日期、同期指南及名錄不符，已修正文字。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
+      "date_note_en": "The event ran September 27–28, 2025; the old dates_source said September 13–14, conflicting with the existing normalized dates, contemporary guide and catalogs; corrected. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
+      "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。本款集章／逐獎勵背景依同期指南與社群名錄，非原官方逐隻背景保證，未逐隻重驗實拍。原官方valencia-amsterdam-details的3枚章為紙本卡片攤位活動，未寫探險帽伊布背景，不能代替遊戲內8章獎勵證據。",
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. This city’s rally/background rewards use contemporary guides and community catalogs, not an itemized official background guarantee or new individual capture-image verification. The official Valencia/Amsterdam details post describes three physical-card stamps at booths, without promising background Eevee; it does not establish the eight in-game rewards."
     },
     {
       "name_en": "City Safari Cancun",
       "type": "location",
-      "dates_source": "September 13th-14th 2025",
+      "dates_source": "September 27th - 28th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs25_cancun.webp?v=20260816",
       "pokemon": [
         {
@@ -5700,7 +5754,17 @@
           "name_en": "Explorer Hat Eevee",
           "name_zh": "伊布（探險帽）",
           "variant_id": "eevee-may-2023",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "取得本城市GO集章獎勵的探險帽伊布；依同期集章規則／任務名錄，逐章領取、每日最多8次。背景資格依社群任務及背景名錄，未把紙本集章、開場特殊調查或未確認的舊限時調查當作額外保證背景途徑。",
+          "method_en": "Explorer-hat Eevee from this city’s in-game GO Stamp Rally: one encounter per stamp, up to eight daily per contemporary rally rules/task catalogs. Background eligibility uses community task/background catalogs; paper stamps, introductory Special Research and unconfirmed older Timed Research are not added as guaranteed background routes.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-rally-guides-and-community-task-catalog",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-city-safari-cancun-2025/",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Canc%C3%BAn",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-cancun",
+            "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -5711,8 +5775,8 @@
       "official_sources": [],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票參與當地城市狩獵，透過伊布探險隊調查或當屆集章活動遇見探險帽伊布；八種進化款由該伊布進化取得。",
-      "method_en": "Ticketed City Safari research or the event’s stamp rally awards explorer-hat Eevee. Its eight Evolutions are obtained by evolving that Eevee.",
+      "method_zh": "2025坎昆城市狩獵：持票日於當地10:00–18:00親自到指定補給站參加遊戲內GO集章，每章一次探險帽伊布遭遇、每日最多8章；本城市背景依任務／背景名錄交叉核對，八種進化由帶背景伊布進化取得。",
+      "method_en": "At this 2025 City Safari, attend in person on an active ticketed day, 10 a.m.–6 p.m. local time, and collect in-game GO Stamp Rally stamps at designated PokéStops: one explorer-hat Eevee encounter per stamp, up to eight daily. The city background is cross-checked in task/background catalogs; eight Evolutions inherit it from that Eevee.",
       "series": "City Safari",
       "series_zh": "城市狩獵",
       "year": "2025",
@@ -5720,7 +5784,10 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-cancun",
-        "https://www.dittobase.com/pokemon-go/backgrounds"
+        "https://www.dittobase.com/pokemon-go/backgrounds",
+        "https://leekduck.com/events/pokemon-go-city-safari-cancun-2025/",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Canc%C3%BAn",
+        "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
       ],
       "evolved_pokemon": [
         {
@@ -5780,7 +5847,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-04",
       "start_date": "2025-09-27",
       "end_date": "2025-09-28",
       "region_en": "Mexico",
@@ -5788,12 +5855,17 @@
       "reference_ids": [
         "cs25_cancun"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "活動為2025/9/27–28；舊dates_source列9/13–14，與既有正規化日期、同期指南及名錄不符，已修正文字。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
+      "date_note_en": "The event ran September 27–28, 2025; the old dates_source said September 13–14, conflicting with the existing normalized dates, contemporary guide and catalogs; corrected. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
+      "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。本款集章／逐獎勵背景依同期指南與社群名錄，非原官方逐隻背景保證，未逐隻重驗實拍。",
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. This city’s rally/background rewards use contemporary guides and community catalogs, not an itemized official background guarantee or new individual capture-image verification."
     },
     {
       "name_en": "City Safari Vancouver",
       "type": "location",
-      "dates_source": "September 13th-14th 2025",
+      "dates_source": "September 27th - 28th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs25_vancouver.webp?v=20260816",
       "pokemon": [
         {
@@ -5801,7 +5873,18 @@
           "name_en": "Explorer Hat Eevee",
           "name_zh": "伊布（探險帽）",
           "variant_id": "eevee-may-2023",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "取得本城市GO集章獎勵的探險帽伊布；依同期集章規則／任務名錄，逐章領取、每日最多8次。背景資格依社群任務及背景名錄，未把紙本集章、開場特殊調查或未確認的舊限時調查當作額外保證背景途徑。",
+          "method_en": "Explorer-hat Eevee from this city’s in-game GO Stamp Rally: one encounter per stamp, up to eight daily per contemporary rally rules/task catalogs. Background eligibility uses community task/background catalogs; paper stamps, introductory Special Research and unconfirmed older Timed Research are not added as guaranteed background routes.",
+          "method_status": "reviewed",
+          "method_evidence": "official-rally-details-and-community-task-catalog",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-city-safari-vancouver-2025/",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Vancouver",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-vancouver",
+            "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml",
+            "https://pokemongo.com/news/city-safari-vancouver-know-before-you-go"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -5814,8 +5897,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票到場參加城市狩獵 GO 集章，每日最多集 8 枚章，每枚章可遇見探險帽伊布 1 次。集章取代歷屆的伊布探險隊限時調查。八種進化款由帶背景的伊布進化取得。",
-      "method_en": "Attend City Safari in person with a ticket and collect up to eight GO Stamp Rally stamps per day. Each stamp awards one encounter with explorer-hat Eevee. The rally replaced the Eevee Explorers Timed Research used at previous events. Its eight Evolutions are obtained by evolving an Eevee with the background.",
+      "method_zh": "2025溫哥華城市狩獵：持票日於當地10:00–18:00親自到指定補給站參加遊戲內GO集章，每章一次探險帽伊布遭遇、每日最多8章；本城市背景依任務／背景名錄交叉核對，八種進化由帶背景伊布進化取得。",
+      "method_en": "At this 2025 City Safari, attend in person on an active ticketed day, 10 a.m.–6 p.m. local time, and collect in-game GO Stamp Rally stamps at designated PokéStops: one explorer-hat Eevee encounter per stamp, up to eight daily. The city background is cross-checked in task/background catalogs; eight Evolutions inherit it from that Eevee.",
       "series": "City Safari",
       "series_zh": "城市狩獵",
       "year": "2025",
@@ -5823,7 +5906,10 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-vancouver",
-        "https://www.dittobase.com/pokemon-go/backgrounds"
+        "https://www.dittobase.com/pokemon-go/backgrounds",
+        "https://leekduck.com/events/pokemon-go-city-safari-vancouver-2025/",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Vancouver",
+        "https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml"
       ],
       "evolved_pokemon": [
         {
@@ -5883,7 +5969,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-04",
       "start_date": "2025-09-27",
       "end_date": "2025-09-28",
       "region_en": "Canada",
@@ -5891,7 +5977,12 @@
       "reference_ids": [
         "cs25_vancouver"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "活動為2025/9/27–28；舊dates_source列9/13–14，與既有正規化日期、同期指南及名錄不符，已修正文字。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
+      "date_note_en": "The event ran September 27–28, 2025; the old dates_source said September 13–14, conflicting with the existing normalized dates, contemporary guide and catalogs; corrected. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
+      "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。原官方確認日期、時段、持票到場與集章取代限時調查；背景逐獎勵仍依社群名錄，未逐隻重驗實拍。",
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. Official evidence establishes dates, hours, ticketed attendance and replacement of Timed Research; per-reward background eligibility still uses community catalogs, without new individual capture-image verification."
     },
     {
       "name_en": "Pokemon GO at Jeju Island",
@@ -6721,7 +6812,7 @@
     {
       "name_en": "City Safari Miami",
       "type": "location",
-      "dates_source": "December 14th 2025",
+      "dates_source": "December 13th - 14th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/cs25_miami.webp?v=20260816",
       "pokemon": [
         {
@@ -6729,7 +6820,17 @@
           "name_en": "Explorer Hat Eevee",
           "name_zh": "伊布（探險帽）",
           "variant_id": "eevee-may-2023",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "取得本城市GO集章獎勵的探險帽伊布；依同期集章規則／任務名錄，逐章領取、每日最多8次。背景資格依社群任務及背景名錄，未把紙本集章、開場特殊調查或未確認的舊限時調查當作額外保證背景途徑。",
+          "method_en": "Explorer-hat Eevee from this city’s in-game GO Stamp Rally: one encounter per stamp, up to eight daily per contemporary rally rules/task catalogs. Background eligibility uses community task/background catalogs; paper stamps, introductory Special Research and unconfirmed older Timed Research are not added as guaranteed background routes.",
+          "method_status": "reviewed",
+          "method_evidence": "official-rally-details-and-community-task-catalog",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-city-safari-miami-2025/",
+            "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Miami",
+            "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-miami",
+            "https://pokemongo.com/news/city-safari-miami-know-before-you-go"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -6742,8 +6843,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "持票到場參加城市狩獵 GO 集章，每日最多集 8 枚章，每枚章可遇見探險帽伊布 1 次。集章取代歷屆的伊布探險隊限時調查。八種進化款由帶背景的伊布進化取得。",
-      "method_en": "Attend City Safari in person with a ticket and collect up to eight GO Stamp Rally stamps per day. Each stamp awards one encounter with explorer-hat Eevee. The rally replaced the Eevee Explorers Timed Research used at previous events. Its eight Evolutions are obtained by evolving an Eevee with the background.",
+      "method_zh": "2025邁阿密城市狩獵：持票日於當地10:00–18:00親自到指定補給站參加遊戲內GO集章，每章一次探險帽伊布遭遇、每日最多8章；本城市背景依任務／背景名錄交叉核對，八種進化由帶背景伊布進化取得。",
+      "method_en": "At this 2025 City Safari, attend in person on an active ticketed day, 10 a.m.–6 p.m. local time, and collect in-game GO Stamp Rally stamps at designated PokéStops: one explorer-hat Eevee encounter per stamp, up to eight daily. The city background is cross-checked in task/background catalogs; eight Evolutions inherit it from that Eevee.",
       "series": "City Safari",
       "series_zh": "城市狩獵",
       "year": "2025",
@@ -6751,7 +6852,9 @@
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-miami",
-        "https://www.dittobase.com/pokemon-go/backgrounds"
+        "https://www.dittobase.com/pokemon-go/backgrounds",
+        "https://leekduck.com/events/pokemon-go-city-safari-miami-2025/",
+        "https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Miami"
       ],
       "evolved_pokemon": [
         {
@@ -6811,7 +6914,7 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-04",
       "start_date": "2025-12-13",
       "end_date": "2025-12-14",
       "region_en": "United States",
@@ -6819,7 +6922,12 @@
       "reference_ids": [
         "cs25_miami"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "活動為2025/12/13–14；舊dates_source只列12/14，依原官方補齊兩日。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
+      "date_note_en": "The event ran December 13–14, 2025; the old dates_source only listed December 14, corrected using the official announcement. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
+      "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。原官方確認日期、時段、持票到場與集章取代限時調查；背景逐獎勵仍依社群名錄，未逐隻重驗實拍。",
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. Official evidence establishes dates, hours, ticketed attendance and replacement of Timed Research; per-reward background eligibility still uses community catalogs, without new individual capture-image verification."
     },
     {
       "name_en": "City Safari Buenos Aires",

@@ -569,3 +569,39 @@ GO Tour原城市頁已失效或轉成新版活動；未套用2026卡洛斯頁的
 | [bg/BG-0037.html](https://wujackypokemongo.github.io/WuJackyPokemonGo/bg/BG-0037.html) | 3087 | `2a291f7ed19dba3e58dc76eb4139c2b729574def` |
 
 本批5筆補述已上線並驗收。下一批可明確接續2025 City Safari BG-0027～0030、BG-0064～0068、BG-0080及濟州／長崎BG-0069～0070；此為接續候選範圍，不代表僅剩這12筆。未修改資料的相符核對以逐筆紀錄為準，不能只用checked_on篩選推算剩餘數量。第05項整體仍未結案，未發送整體完成通知。
+
+## 2026-12-04：2025城市狩獵（讀核10筆、修正6筆）
+
+起始main `dbf0dc133aa0289a1617f9d0d2989ab6d1501eb2`、JSON blob `f102120001c6715b7e5febd165ec5e4417da66e1`；先讀最新JSON、歷年審核、本檔與PROGRESS。正式站JSON同blob、1503409 bytes、285筆；backgrounds.html HTTP 200（blob `223d876e0239ab1c5500d15079ac84182a1a9ee6`）。筆數與前次286不同屬起始main既有狀態，本輪沒有新增、刪除或重編背景；保留已合併世界地圖修正及每日更新。第06～09項專項不重做。
+
+### 六筆修正與逐筆證據
+
+| ID | 日期／物種核對 | 本輪修正與證據 |
+| --- | --- | --- |
+| BG-0064 曼谷 | 2025/9/27–28；探險帽伊布1直接＋8進化。 | dates_source仍寫9/13–14，與既有start/end不一，改為9/27–28。泛用「調查或集章」改為本屆遊戲內GO集章，當地10:00–18:00、持票日、逐章遭遇、每日最多8章。[同期指南](https://leekduck.com/events/pokemon-go-city-safari-bangkok-2025/)、[本屆集章名錄](https://www.serebii.net/pokemongo/stamprally/citysafari2025.shtml)、[背景名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-bangkok)及[社群任務表](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Bangkok)互核；不新增原官方逐款保證。此為2025城市狩獵，不是第08項2026 PokéXciting。 |
+| BG-0065 阿姆斯特丹 | 同期、同1＋8結構。 | 同上修正dates_source與途徑。[同期指南](https://leekduck.com/events/pokemon-go-city-safari-amsterdam-2025/)、[本款背景名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-amsterdam)、[社群任務表](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Amsterdam)。既有[官方攤位公告](https://pokemongo.com/news/valencia-amsterdam-details)列的是紙本卡片3枚章，不等於遊戲內8章，也沒有保證背景伊布，已明記界線。 |
+| BG-0066 瓦倫西亞 | 同期、同1＋8。 | 同上修正。[同期指南](https://leekduck.com/events/pokemon-go-city-safari-valencia-2025/)、[本款名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-valencia)、[社群任務表](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Valencia)。紙本3章與遊戲內8章分開；不把攤位PvP、問答或其他道具獎勵當作額外背景途徑。 |
+| BG-0067 坎昆 | 同期、同1＋8。 | 同上修正。[同期指南](https://leekduck.com/events/pokemon-go-city-safari-cancun-2025/)、[本款名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-cancun)、[社群任務表](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Canc%C3%BAn)。指南同時提實體冒險地圖蓋章與遊戲內GO集章，本輪只把後者記入伊布取得方法。 |
+| BG-0068 溫哥華 | 官方9/27–28、10:00–18:00，必須持票親自到場。 | dates_source舊9/13–14改9/27–28；既有集章方法補逐隻來源層級。[原官方](https://pokemongo.com/news/city-safari-vancouver-know-before-you-go)明確集章取代舊限時調查、每章探險帽伊布；[本款名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-vancouver)及[社群任務表](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Vancouver)支持背景。每日上限依[同期指南](https://leekduck.com/events/pokemon-go-city-safari-vancouver-2025/)；不冒稱官方原文逐隻明列背景保證。 |
+| BG-0080 邁阿密 | 官方2025/12/13–14、10:00–18:00，必須持票親自到場。 | dates_source舊只列12/14改兩日；既有集章方法補逐隻證據。[原官方](https://pokemongo.com/en/news/city-safari-miami-know-before-you-go)明列集章取代舊限時調查、每章探險帽伊布；[同期指南](https://leekduck.com/events/pokemon-go-city-safari-miami-2025/)列每日最多8章，[本款名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-city-safari-2025-miami)與[任務表](https://pokemongo.fandom.com/wiki/Pok%C3%A9mon_GO_City_Safari%3A_Miami)列背景。攤位09:00–17:00不是遊戲10:00–18:00。 |
+
+### 四筆既有核對保留
+
+| ID | 本輪重讀結果 | 來源／處理 |
+| --- | --- | --- |
+| BG-0027 新加坡 | 2025/3/29–30、1直接＋8進化；伊布探險隊限時調查，與9月遊戲集章分開。 | [同期指南](https://pokemongohub.net/post/news/pokemon-go-city-safari-2025-singapore/)仍列7項任務＋最終獎勵共8次及獨立特殊調查；現行文字相符，無新證據修正，資料不動。指南個別價格、地名及進化糖果文字互相不一，不採那些欄位補猜。 |
+| BG-0028 孟買 | 同3/29–30及1＋8結構，已有調查分別描述。 | [Niantic署名原始新聞稿](https://www.newsvoir.com/release/pokemon-go-to-host-india-apos-s-first-city-safari-in-mumbai-30572.html)確認日期、10:00–18:00 IST、持票／加購與調查，沒有因此將全表背景來源升為官方保證；保留既有11/12任務核對，資料不動。 |
+| BG-0029 米蘭 | 同3/29–30及1＋8結構。 | [同期指南](https://pokemongohub.net/post/event/pokemon-go-city-safari-2025-milan-italy/)確認日期、時段及伊布探險隊；與既有紀錄相符，資料不動。 |
+| BG-0030 聖地牙哥 | 同3/29–30及1＋8結構。 | [同期當地報導](https://www.supergeek.cl/noticias/site/artic/20241218/pags-amp/20241218155348.html)確認日期、開場特殊調查帽伊布／城市背景及額外日再做伊布探險隊；本輪未取得新增實拍或不同日期證據，保留既有11/12任務核對，資料不動。 |
+
+### 可追查的限制
+
+四個9月指南的新版GO集章段落與舊Eevee Explorers Timed Research段同時存在；後者明確標註尚未確認、依往屆推測，不能當成同屆另一份確定任務，也不能把其「第二日再8次」推成獨立額外背景保證。遊戲集章與實體地圖／紙卡集章分開；開場特殊調查雖有帽伊布，不僅憑同物種認定必帶背景。
+
+Serebii背景總表仍可見9/13–14與邁阿密單日等殘留文字，但同站集章子頁與活動紀錄、Dittobase及原官方／同期指南可確認本批日期。本輪只改dates_source文字，start_date/end_date本來正確，全部保留。Fandom部分完整頁打不開，背景任務對照含搜尋索引可讀內容；它屬社群名錄佐證，未稱完整頁或原始領獎畫面已目視核驗。本輪沒有補造截圖，六城逐隻背景發放仍以所列名錄證據層級呈現。非官方網站不加進official_sources。
+
+### 修改範圍與驗證
+
+285筆唯一ID不變；6筆修正、4筆相符只寫審核。全部物種／變體、8種進化、商品關聯、正規化起迄日、官方來源欄、驗證分類、活動預告及頂層統計保留，其餘279筆背景逐欄不變。沒有修改商品、價格、庫存、地圖、程式或排程；舊金山、2026 Tour與使用者結案例外不重啟。
+
+第05項尚未整體完成；本批不等於所有年度／所有遊戲實證已核完。下一批接續BG-0069濟州、BG-0070長崎的非第07～09項涵蓋部分，及尚未逐欄複核的2026活動；已定位來源衝突依各筆原註保留。本輪發布與正式站驗收結果另補下方收據，不發整體結案通知。
