@@ -61,7 +61,7 @@ function renderCart(){
  $('total').textContent=tr('商品合計 ','Total ')+money(total);
  const warn=$('cartWarning')||Object.assign(n('p',null,'flag'),{id:'cartWarning'});if(!warn.isConnected)$('submit').before(warn);
  renderP8591Preview();
- warn.textContent=problems.length?tr('以下商品不能自助下單，請移除或私訊詢價：','These items cannot be ordered here; remove them or ask us: ')+problems.join(locale==='zh'?'、':', '):'';warn.hidden=!problems.length;
+ warn.textContent=problems.length?tr('以下商品不能自助結帳，請移除或用 LINE 詢問：','These items cannot be ordered here; remove them or ask us: ')+problems.join(locale==='zh'?'、':', '):'';warn.hidden=!problems.length;
 }
 const cartReady=()=>cart.length>0&&cart.every(i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok')&&cart.reduce((a,i)=>a+i.qty,0)<=(config?.max_units||20);
 function sync(){
