@@ -60,30 +60,13 @@ export function groupProducts(products){
  return list.sort((a,b)=>a.rank-b.rank||b.newest-a.newest||a.key.localeCompare(b.key,'zh-Hant'));
 }
 export function autoOrder(products){return groupProducts(products).flatMap(group=>group.items)}
-// Groups in the order the products currently stand (manual edits keep their place).
-export function groupsInOrder(products){
- const groups=[],byKey=new Map();
- for(const product of products){const key=seriesKey(product.name_zh);let group=byKey.get(key);if(!group){group={key,items:[]};byKey.set(key,group);groups.push(group)}group.items.push(product)}
- return groups;
-}
-export function moveItem(list,index,step){
- const target=index+step;if(index<0||index>=list.length||target<0||target>=list.length)return list;
- const copy=[...list];[copy[index],copy[target]]=[copy[target],copy[index]];return copy;
-}
-export const flatten=groups=>groups.flatMap(group=>group.items);
 export const SORT_STEP=10;
 export function sortPayload(products){
  const ids=products.map(p=>p.id);if(new Set(ids).size!==ids.length)throw Error('排序清單有重複商品，請重新載入。');
  return ids;
 }
-// Storefront "推薦排序": keeps each series together. The list arrives in the admin order (manual_sort_order).
-// Series with something buyable and pictured come first, then series whose stock has no picture yet, then
-// fully sold-out series; inside a series the same tiers apply, then the admin order.
-export function storefrontTier(product){return product.status==='sold_out'?2:(product.images??[]).length?0:1}
-export function sortStorefrontBySeries(list){
- const index=new Map(list.map((p,i)=>[p,i])),groups=new Map();
- for(const p of list){const key=seriesKey(p.name);let g=groups.get(key);if(!g){g={items:[],tier:3,first:index.get(p)};groups.set(key,g)}g.items.push(p);g.tier=Math.min(g.tier,storefrontTier(p))}
- const ordered=[...groups.values()].sort((a,b)=>a.tier-b.tier||a.first-b.first);
- const out=ordered.flatMap(g=>g.items.sort((a,b)=>storefrontTier(a)-storefrontTier(b)||index.get(a)-index.get(b)));
+// Storefront "推薦排序" (Jacky, 2026-12-04): exactly the admin order (manual_sort_order), sold-out products last.
+export function sortStorefrontManual(list){
+ const out=[...list.filter(p=>p.status!=='sold_out'),...list.filter(p=>p.status==='sold_out')];
  list.splice(0,list.length,...out);return list;
 }

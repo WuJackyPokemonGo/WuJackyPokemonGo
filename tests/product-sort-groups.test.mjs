@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
-import {seriesKey,autoOrder,groupsInOrder,moveItem,flatten,sortPayload,sortStorefrontBySeries} from '../product-sort-groups.mjs';
+import {seriesKey,autoOrder,sortPayload,sortStorefrontManual} from '../product-sort-groups.mjs';
+import {reviewChanges,moveTo} from '../sort-order-ui.mjs';
 
 test('series keys put the same event together, else the same Pokémon',()=>{
  assert.equal(seriesKey('超夢-十週年紀念全球調查（XXL）'),seriesKey('超夢-十週年紀念全球調查（隨機球種）'));
@@ -17,18 +18,18 @@ test('automatic order: featured series first by best rank, sets first inside, th
  assert.deepEqual(autoOrder(list).map(p=>p.sku),['e','c','a','d','b']);
 });
 
-test('admin moves: whole series or one item, never duplicates; save list rejects duplicates',()=>{
- let groups=groupsInOrder([P('a','超夢-十週年紀念全球調查（XXL）'),P('b','皮卡丘-ESA世界太空週（英國）'),P('c','超夢-十週年紀念全球調查（XXS）')]);
- assert.deepEqual(groups.map(g=>g.items.map(p=>p.sku)),[['a','c'],['b']]);
- groups=moveItem(groups,1,-1);assert.deepEqual(flatten(groups).map(p=>p.sku),['b','a','c']);
- groups=groups.map((g,i)=>i===1?{...g,items:moveItem(g.items,1,-1)}:g);assert.deepEqual(flatten(groups).map(p=>p.sku),['b','c','a']);
- assert.equal(moveItem(groups,0,-1),groups);
- assert.deepEqual(sortPayload(flatten(groups)),['b','c','a']);assert.throws(()=>sortPayload([P('a','x'),P('a','x')]),/重複/);
+test('admin drag helpers: move one product, review lists only real position changes, save rejects duplicates',()=>{
+ const list=[P('a','甲'),P('b','乙'),P('c','丙'),P('d','丁')];
+ const moved=moveTo(list,3,0);assert.deepEqual(moved.map(p=>p.sku),['d','a','b','c']);assert.equal(moveTo(list,0,9),list);
+ assert.deepEqual(reviewChanges(list,moved).map(c=>[c.product.sku,c.from,c.to]),[['d',4,1],['a',1,2],['b',2,3],['c',3,4]]);
+ assert.deepEqual(reviewChanges(list,moveTo(list,1,2)).map(c=>[c.product.sku,c.from,c.to]),[['c',3,2],['b',2,3]]);
+ assert.deepEqual(reviewChanges(list,list),[]);
+ assert.deepEqual(sortPayload(moved),['d','a','b','c']);assert.throws(()=>sortPayload([P('a','x'),P('a','x')]),/重複/);
 });
 
-test('storefront 推薦排序 keeps a series together; sold-out and picture-less series and items go later',()=>{
- const list=[P('xxl','超夢-十週年紀念全球調查（XXL）'),P('ok','皮卡丘-公路之旅倫敦'),P('rand','超夢-十週年紀念全球調查（隨機球種）',{status:'sold_out',hot_rank:1}),P('noimg','皮卡丘-公路之旅科隆',{images:[]}),P('gone','卡比獸-牛仔帽',{status:'sold_out'}),P('xxs','超夢-十週年紀念全球調查（XXS）')];
- assert.deepEqual(sortStorefrontBySeries(list).map(p=>p.sku),['xxl','xxs','rand','ok','noimg','gone']);
+test('storefront 推薦排序 follows the admin order exactly; sold-out products stay at the bottom',()=>{
+ const list=[P('xxl','超夢-十週年紀念全球調查（XXL）'),P('gone1','超夢-十週年紀念全球調查（隨機球種）',{status:'sold_out',hot_rank:1}),P('noimg','皮卡丘-公路之旅科隆',{images:[]}),P('ok','皮卡丘-公路之旅倫敦'),P('gone2','卡比獸-牛仔帽',{status:'sold_out'}),P('ask','伊布（極巨化）*公-紫黑',{status:'inquiry_only'})];
+ assert.deepEqual(sortStorefrontManual(list).map(p=>p.sku),['xxl','noimg','ok','ask','gone1','gone2']);
 });
 
 test('admin_set_product_sort_order SQL: admin only, exact list, step 10, one audit row',async()=>{
