@@ -5,6 +5,7 @@ import {allLocalPokemonNames} from './pokemon-names.mjs';
 import {OPTIMIZED_THUMBNAILS} from './thumbnail-manifest.mjs';
 import {tr,t,productName,supportedLocales} from './storefront-locale.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
+import {matchingSnapshot} from './snapshot-version.mjs';
 export const PUBLIC_STORAGE=SUPABASE_URL+'/storage/v1/object/public/storefront-thumbnails/';
 export function publicStockFields(supply,quantity,threshold=3){
  const known=Number.isInteger(quantity)&&quantity>=0&&quantity<=2147483647;
@@ -63,6 +64,9 @@ export function inquiryText(products,cart,note='',locale='zh'){
 export const CATALOG_SNAPSHOT_URL='data/catalog-snapshot.json';
 const validCatalogRows=rows=>Array.isArray(rows)&&rows.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.aliases)&&Array.isArray(p.tags)&&Array.isArray(p.images));
 export async function loadCatalogWithFallback(fetcher=fetch){
+ // Snapshot first when it is provably current (same fingerprint as Supabase now): normal mode, no backup banner.
+ const current=await matchingSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
+ if(current&&validCatalogRows(current.products)&&current.products.length)return {products:current.products,snapshotAt:null,source:'snapshot'};
  try{return {products:await loadPublicCatalog(fetcher),snapshotAt:null}}
  catch(error){
   let data=null;try{const r=await fetcher(CATALOG_SNAPSHOT_URL,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(r.ok)data=await r.json()}catch{}

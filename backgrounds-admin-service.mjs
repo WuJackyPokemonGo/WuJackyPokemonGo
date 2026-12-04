@@ -1,5 +1,6 @@
 import {safeBackgroundImage,safeSource} from './backgrounds-service.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
+import {matchingSnapshot} from './snapshot-version.mjs';
 
 const checked=({data,error})=>{if(error)throw error;return data};
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -38,6 +39,8 @@ export async function loadBackgroundOverrides(fetcher=fetch){
 // published with the site by scripts/snapshot-catalog.mjs; with no copy, show the base catalog.
 export const OVERRIDES_SNAPSHOT_URL='data/background-overrides-snapshot.json';
 export async function loadPublicBackgroundOverrides(fetcher=fetch){
+ const current=await matchingSnapshot(OVERRIDES_SNAPSHOT_URL,'overrides',fetcher);
+ if(current&&current.overrides&&typeof current.overrides==='object'&&!Array.isArray(current.overrides))return current.overrides;
  try{return await loadBackgroundOverrides(fetcher)}
  catch{
   try{const r=await fetcher(OVERRIDES_SNAPSHOT_URL,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(r.ok){const data=await r.json();if(data&&typeof data.overrides==='object'&&!Array.isArray(data.overrides))return data.overrides}}catch{}

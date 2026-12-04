@@ -74,3 +74,46 @@ test('backup mode shows a banner right under the header with the paused-ordering
 });
 
 test('backup notice uses the 24-hour clock in every language',async()=>{const {catalogBackupNotice}=await import('../catalog-backup-notice.mjs');for(const lang of ['zh','en','ja','th'])assert.doesNotMatch(catalogBackupNotice('2026-11-28T11:25:20Z',lang),/上午|下午|\bAM\b|\bPM\b/,lang)});
+
+test('egress saver: a snapshot whose fingerprint matches Supabase is used without downloading the catalog',async()=>{
+ const {loadCatalogWithFallback,CATALOG_SNAPSHOT_URL}=await import('../storefront-service.mjs');
+ const {loadPublicBackgroundOverrides,OVERRIDES_SNAPSHOT_URL}=await import('../backgrounds-admin-service.mjs');
+ const V={catalog:'a'.repeat(32),overrides:'b'.repeat(32)},p={id:'p1',name:'A',aliases:[],tags:[],images:[]};
+ const make=(snapVersion,ovVersion,live=V)=>{const calls=[];const f=async url=>{url=String(url);calls.push(url);
+  if(url.endsWith('storefront_snapshot_version'))return live?json(live):json({},404);
+  if(url===CATALOG_SNAPSHOT_URL)return json({generated_at:'2026-12-04T00:00:00Z',source_version:snapVersion,products:[{...p,name:'snap'}]});
+  if(url===OVERRIDES_SNAPSHOT_URL)return json({generated_at:'2026-12-04T00:00:00Z',source_version:ovVersion,overrides:{'BG-1':{background_id:'BG-1',from:'snap'}}});
+  if(url.endsWith('storefront_catalog'))return json([{...p,name:'live'}]);
+  if(url.endsWith('background_catalog_overrides'))return json([{background_id:'BG-1',from:'live'}]);
+  throw Error(url)};return {f,calls}};
+ let m=make(V.catalog,V.overrides);
+ let r=await loadCatalogWithFallback(m.f);assert.equal(r.products[0].name,'snap');assert.equal(r.snapshotAt,null,'current snapshot: no backup banner');
+ assert.equal((await loadPublicBackgroundOverrides(m.f))['BG-1'].from,'snap');
+ assert.equal(m.calls.filter(u=>u.endsWith('storefront_snapshot_version')).length,1,'one fingerprint call per page');
+ assert.ok(!m.calls.some(u=>u.endsWith('storefront_catalog')||u.endsWith('background_catalog_overrides')));
+ m=make('c'.repeat(32),'d'.repeat(32));
+ r=await loadCatalogWithFallback(m.f);assert.equal(r.products[0].name,'live','snapshot behind: live data');
+ assert.equal((await loadPublicBackgroundOverrides(m.f))['BG-1'].from,'live');
+ m=make(V.catalog,V.overrides,null);
+ assert.equal((await loadCatalogWithFallback(m.f)).products[0].name,'live','fingerprint unavailable: live data');
+ m=make(undefined,undefined);
+ assert.equal((await loadCatalogWithFallback(m.f)).products[0].name,'live','old snapshot without a fingerprint: live data');
+});
+test('snapshot stores the Supabase fingerprint and rewrites when only the fingerprint changes',async()=>{
+ const {nextSnapshot}=await import('../scripts/catalog-snapshot-core.mjs');
+ const p=[{id:'p1',name:'A',aliases:[],tags:[],images:[]}],t0=new Date('2026-12-04T00:00:00Z'),soon=new Date(t0.getTime()+60000);
+ const first=nextSnapshot(null,p,t0,'a'.repeat(32));assert.equal(first.source_version,'a'.repeat(32));
+ assert.equal(nextSnapshot(first,p,soon,'a'.repeat(32)),null);
+ assert.equal(nextSnapshot(first,p,soon,'e'.repeat(32)).source_version,'e'.repeat(32));
+ assert.ok(!('source_version' in nextSnapshot(first,p,soon,null)),'fingerprint moved mid-read: none stored, pages read live');
+});
+test('checkout keeps reading live prices and stock, never the snapshot',()=>{
+ const src=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
+ assert.match(src,/loadPublicCatalog\(\)/);assert.doesNotMatch(src,/loadCatalogWithFallback|matchingSnapshot/);
+});
+test('fingerprint is shared briefly, then asked again (atlas refreshes stock every minute)',async()=>{
+ const {liveSnapshotVersion}=await import('../snapshot-version.mjs');let n=0;
+ const f=async()=>{n++;return json({catalog:'a'.repeat(32),overrides:'b'.repeat(32)})};
+ await liveSnapshotVersion(f,1000);await liveSnapshotVersion(f,5000);assert.equal(n,1);
+ await liveSnapshotVersion(f,61000);assert.equal(n,2);
+});
