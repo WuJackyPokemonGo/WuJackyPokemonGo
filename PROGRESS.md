@@ -4,10 +4,10 @@
 - Turnstile「Wu Jacky 自助下單 正式站」主機名：wujacky.com、www.wujacky.com、wujackypokemongo.github.io。
 - Supabase secrets（Jacky 在後台手動改）：CHECKOUT_ALLOWED_ORIGINS、CHECKOUT_TURNSTILE_HOSTNAME 各加入 wujacky.com、www.wujacky.com。
 - 事故：wujacky.com 結帳預檢一直 403。暫時紀錄（v9，已移除）查出正式值存成 `https//wujacky.com`（少冒號），手機重貼仍失敗。處理：分支 claude/origins-invisible-chars 讓允許清單容錯（去隱形字元、全形逗號、補回少掉的冒號或斜線；瀏覽器送來的 Origin 仍原樣比對），self-checkout v12 已部署正式並驗證：三個 https 來源 200，http 與外部網址 403。Jacky 手機實測 wujacky.com 自助結帳到 Turnstile 打勾通過（未送單）。
+- Supabase Auth URL Configuration（Jacky 12/4 改）：Site URL https://wujacky.com/、Redirect URLs 加 https://wujacky.com/**，舊網址保留。
 - 分支 claude/domain-wujacky：分享頁（bg/、p/）、canonical、hreflang、og、sitemap、README、背景日報 runbook 的網址改為 https://wujacky.com/。
 - 待辦：
   - 有電腦時重填 CHECKOUT_ALLOWED_ORIGINS（現在靠容錯通過）；正式送第一張單前驗證 CHECKOUT_TURNSTILE_HOSTNAME 沒打錯。
-  - Supabase Auth → URL Configuration：Site URL 改 https://wujacky.com/、Redirect URLs 加 https://wujacky.com/**（會員信件連結目前仍指舊網址，靠 301 轉址）。
   - Google Search Console（若有用）新增 wujacky.com。
 
 ## 2026-12-04 同系列排在一起＋後台商品排序（正式資料已排；程式在分支 feature/series-sort-20261204，未合併）
