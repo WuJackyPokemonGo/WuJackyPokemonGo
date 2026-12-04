@@ -3,7 +3,8 @@
 - WJ-0027 改「超夢-十週年紀念全球調查（XXL）」／英文 (XXL)，搜尋別名移除 XXS、XXS Mewtwo、超小超夢；3000 元（不再詢價）；庫存 2→1（manual_adjustment＋audit_logs）；low_stock_threshold 3，前台顯示「庫存偏低」。
 - 圖片換成 Jacky 提供的雙畫面截圖（800×800 WebP 57 KB），新檔 47b4b11b…/68b4c152-c538-440d-8c0c-d22a944d2d3e-thumb.webp 已傳 product-images 與 storefront-thumbnails；舊圖檔留在 storage 未刪。分類「XXL/XXS 特殊尺寸」不變。
 - 驗證：以 anon 呼叫 storefront_catalog，0025／0026 為 sold_out；0027 名稱、3000、low_stock、庫存 1、新圖正確；公開圖片網址 200。
-- 待 Jacky：XXS 製圖完成後另建新商品；前台手機實看。
+- XXS 新增 WJ-0277「超夢-十週年紀念全球調查（XXS）」（migration mewtwo_10th_xxs_new_20261204）：2000 元、庫存 1（manual_adjustment＋audit_logs）、low_stock_threshold 3 顯示「庫存偏低」；別名、分類複製自 0027（XXL 換 XXS）；圖為 Jacky 影片第 90 幀去白邊（800×800 WebP 54 KB），兩個 bucket 皆已上傳。anon 查 storefront_catalog：low_stock、庫存 1、2000、新圖正確；公開圖片網址 200。
+- 待 Jacky：前台手機實看 0025／0026／0027／0277。
 
 ## 2026-12-03 世界地圖地點勘誤
 
