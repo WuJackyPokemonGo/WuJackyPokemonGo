@@ -4,7 +4,7 @@
 
 ## 1. 原始指令
 
-檢查 Pokémon GO 最新官方活動公告及既有公告修訂，並更新我的 Wu Jacky Pokémon GO 網站背景圖鑑（https://wujackypokemongo.github.io/WuJackyPokemonGo/backgrounds.html；GitHub 儲存庫 wujackypokemongo/WuJackyPokemonGo）。先讀取現有網站、最新程式與實際使用的資料來源，避免重複研究、重複建立或覆蓋既有修正。核對新增或變更的背景、適用寶可夢、服裝與形態、活動日期、地區及取得方式，以官方來源優先；不確定資訊不得猜測。將已確認且有差異的資料寫入現有背景圖鑑並依既有發布流程更新網站；已公告但未開始的活動標示即將推出，有疑問的項目保留既有內容並列待確認。同步整理及更新背景圖鑑現有的活動預告區，作為「活動快訊／活動推出區」，依時間顯示即將推出、進行中、已結束；已結束活動移到歷史區或收合，保留背景圖鑑紀錄。若尚無此區，優先改造現有活動預告內容，避免建立重複區塊。每項活動呈現活動名稱、當地起訖日期時間及時區、海外活動另附台灣時間、地區、適用寶可夢與服裝／形態、背景類型、取得條件、遠距參與及遠距取得背景是否適用、官方來源與最後查核日期。區分官方確認、依現行規則推定及待確認，不把未公布背景圖案或遠距資格當成已確認；新公告、時間修訂、開始與結束都要同步更新。中英文顯示跟隨既有語言切換，手機版用精簡活動卡片或可展開詳情呈現，避免長篇文字堆疊。沿用既有分類、排序與中英文格式；僅保留遠古復甦六款合併，其他活動維持獨立。背景圖鑑收錄不等於實際持有存貨：不要新增可購買商品、庫存或售價，不要把待確認項目直接結案。完成後驗證資料及網站顯示，使用繁體中文回報新增、修正、活動狀態變更、待確認、來源連結與更新是否成功；沒有變更則簡短回報無更新。若寫入或發布權限不足，明確回報未更新及具體阻礙，不要宣稱已寫入網站。
+檢查 Pokémon GO 最新官方活動公告及既有公告修訂，並更新我的 Wu Jacky Pokémon GO 網站背景圖鑑（https://wujacky.com/backgrounds.html；GitHub 儲存庫 wujackypokemongo/WuJackyPokemonGo）。先讀取現有網站、最新程式與實際使用的資料來源，避免重複研究、重複建立或覆蓋既有修正。核對新增或變更的背景、適用寶可夢、服裝與形態、活動日期、地區及取得方式，以官方來源優先；不確定資訊不得猜測。將已確認且有差異的資料寫入現有背景圖鑑並依既有發布流程更新網站；已公告但未開始的活動標示即將推出，有疑問的項目保留既有內容並列待確認。同步整理及更新背景圖鑑現有的活動預告區，作為「活動快訊／活動推出區」，依時間顯示即將推出、進行中、已結束；已結束活動移到歷史區或收合，保留背景圖鑑紀錄。若尚無此區，優先改造現有活動預告內容，避免建立重複區塊。每項活動呈現活動名稱、當地起訖日期時間及時區、海外活動另附台灣時間、地區、適用寶可夢與服裝／形態、背景類型、取得條件、遠距參與及遠距取得背景是否適用、官方來源與最後查核日期。區分官方確認、依現行規則推定及待確認，不把未公布背景圖案或遠距資格當成已確認；新公告、時間修訂、開始與結束都要同步更新。中英文顯示跟隨既有語言切換，手機版用精簡活動卡片或可展開詳情呈現，避免長篇文字堆疊。沿用既有分類、排序與中英文格式；僅保留遠古復甦六款合併，其他活動維持獨立。背景圖鑑收錄不等於實際持有存貨：不要新增可購買商品、庫存或售價，不要把待確認項目直接結案。完成後驗證資料及網站顯示，使用繁體中文回報新增、修正、活動狀態變更、待確認、來源連結與更新是否成功；沒有變更則簡短回報無更新。若寫入或發布權限不足，明確回報未更新及具體阻礙，不要宣稱已寫入網站。
 每日也比對 PokéXperience（https://pokexperience.com/backgrounds/）的新背景與圖樣，尤其寶可夢人孔蓋系列，並用官方或可靠玩家紀錄交叉核對。若確認是新背景且符合收錄條件，依既有流程同步圖鑑。若只有可核實且可辨識的先行圖樣、遊戲開放尚未證實，依群馬 BG-0285 的既有規則列為「即將推出」，註明來源和待確認，日期留空。每日同時查證群馬人孔蓋背景 BG-0285。只有找到可核實的玩家實際取得證據（如遊戲內截圖、影片或其他可靠的實際入手證據），且查明正確的推出日期後，才將既有 BG-0285 改為「已推出」並填入日期。公告、預定日期、貼文發布日和首次發現日都不能代替這些證據。證據或推出日期不足時，維持「即將推出」、日期留空，後續繼續查證；不另發群馬通知。更新後驗證正式站，並在當日例行回報附上日期與來源一次，後續日常更新停止查證此專項。若證據與日期已確認但無法寫入，回報具體阻礙及來源。略過 Claude 已有排程涵蓋的專項檢查。
 
 ## 2. 每日流程
@@ -23,7 +23,7 @@
 | 入口或紀錄 | 實際用途 |
 | --- | --- |
 | https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/tree/main ｜ https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/commits/main/ ｜ https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions | 取得目前版本、變更者已做的修正及部署結果。讀 docs/AUTOMATIONS.md、docs/BACKGROUND-DAILY-2026-12-01.md、docs/BACKGROUND-AUDIT-REMAINING-2026-11-12.md，留意同檔後段的後續收據。 |
-| https://wujackypokemongo.github.io/WuJackyPokemonGo/backgrounds.html?lang=zh ｜ https://wujackypokemongo.github.io/WuJackyPokemonGo/backgrounds.html?lang=en | 驗公開顯示。相同站址下的 data/backgrounds.json、data/activity-feed.json 是正式資料；受影響時另查 data/background-locations.json、bg/BG-xxxx.html。 |
+| https://wujacky.com/backgrounds.html?lang=zh ｜ https://wujacky.com/backgrounds.html?lang=en | 驗公開顯示。相同站址下的 data/backgrounds.json、data/activity-feed.json 是正式資料；受影響時另查 data/background-locations.json、bg/BG-xxxx.html。 |
 | https://pokemongo.com/news?hl=en ｜ https://pokemongo.com/zh-Hant/news | 每日查新公告，再回到活動專頁、玩法和 FAQ 核對修訂。台灣用語以繁中版核對；日本、韓國、墨西哥等地區活動另讀當地原文。有落差就保留雙方出處和受影響欄位。未收到新標題仍可能有正文修訂。 |
 | https://pokemongo.com/news/pikachus-indonesia-journey-2026 ｜ https://pokemongo.com/news/pokemon-champions-celebration-event-2026 ｜ https://pokemongo.com/news/2026_ana_blue ｜ https://pokemongo.com/news/clone-special-raid-day-2026 | 近期逐欄範例。依序核對現場限定物種、背景團戰與通行證領獎期限、指定機場與獎勵、主對戰與固定遠距額度時窗。 |
 | https://pokemongo.com/ja/news/pokelid_full ｜ https://pokemongo.com/en/news/event-apac-stamp-rally-2026 ｜ https://th.portal-pokemon.com/30th/topics/20261026_01/?lang=en | 人孔蓋通則、亞太集章與當地主辦資訊。地點設置、展場開幕、遊戲集章開放、實際拿到背景，分別找依據。合作方如球隊或場館只用來確認它明載的條件。 |
@@ -32,7 +32,7 @@
 | https://bulbapedia.bulbagarden.net/wiki/Background_(GO) ｜ https://pokemongo.fandom.com/ ｜ https://pogokit.com/backgrounds/ ｜ https://pogomate.com/ | 補歷史異名、素材與任務線索。交易產生器 https://pogotrades.com/blog/pokemon-go-trade-list-generator 及 https://pogopit.com/updates 曾供交叉檢視，既有稽核未取得完整匯出。 |
 | https://x.com/ ｜ https://www.reddit.com/r/TheSilphRoad/ ｜ https://www.youtube.com/ ｜ https://note.com/ | 找原作者、原圖、影片、遊戲內捕獲日期及取得途徑。回查同一篇的前後畫面和作者補充。eBay、交易貼、轉貼、搜尋摘要只提供追查線索；可追溯的同一個體畫面只證明看得見的部分。 |
 
-各場活動使用的網址會換。完整的已登錄來源可從 https://wujackypokemongo.github.io/WuJackyPokemonGo/data/backgrounds.json 取得，除頂層 sources 外，還有逐卡、逐物種、逐活動連結。以下在 repo 根目錄執行；前兩行分別列來源總表和各 URL 所屬的欄位，第三行找只寫在歷年筆記內的網址。歷次搜尋中所有臨時開過的網址不確定。
+各場活動使用的網址會換。完整的已登錄來源可從 https://wujacky.com/data/backgrounds.json 取得，除頂層 sources 外，還有逐卡、逐物種、逐活動連結。以下在 repo 根目錄執行；前兩行分別列來源總表和各 URL 所屬的欄位，第三行找只寫在歷年筆記內的網址。歷次搜尋中所有臨時開過的網址不確定。
 
     jq -r '.sources[]' data/backgrounds.json
     jq -r 'paths(strings) as $p | getpath($p) as $v | select($v | startswith("https://")) | [($p|map(tostring)|join(".")),$v] | @tsv' data/backgrounds.json
@@ -95,7 +95,7 @@
        release_sha=$(git rev-parse HEAD)
        check_dir=$(mktemp -d)
        git show "${release_sha}:data/backgrounds.json" > "$check_dir/expected.json"
-       curl -fsSL "https://wujackypokemongo.github.io/WuJackyPokemonGo/data/backgrounds.json?verify=$release_sha" -o "$check_dir/live.json"
+       curl -fsSL "https://wujacky.com/data/backgrounds.json?verify=$release_sha" -o "$check_dir/live.json"
        cmp "$check_dir/expected.json" "$check_dir/live.json"
        jq -e '.records | type == "array"' "$check_dir/live.json"
 
