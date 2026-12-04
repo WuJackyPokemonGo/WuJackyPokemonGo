@@ -35,3 +35,8 @@ test('allowed origins survive invisible characters, quotes and full-width commas
  assert.equal(ok('https://wujacky.com\u200b.evil.com'),false);assert.equal(ok('http://wujacky.com'),false);assert.equal(ok('https://evil.example'),false);
  assert.equal(hostnameMatcher('wujacky.com\u200b, www.wujacky.com')('wujacky.com'),true);
 });
+test('an allowed origin missing its colon or one slash is still read as that https address',()=>{
+ const ok=originMatcher('https://wujackypokemongo.github.io,https//wujacky.com,https:/www.wujacky.com');
+ for(const o of ['https://wujacky.com','https://www.wujacky.com','https://wujackypokemongo.github.io'])assert.equal(ok(o),true,o);
+ for(const o of ['http://wujacky.com','https//wujacky.com','https://evil.example','https://wujacky.com.evil.com'])assert.equal(ok(o),false,o);
+});
