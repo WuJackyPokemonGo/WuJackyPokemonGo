@@ -93,7 +93,10 @@ test('switching to R2 in the middle of a job copies the earlier part again befor
 test('R2 retention removes daily manifests older than 29 days and unreferenced media, never the source images',async()=>{
  const r2=fakeR2(),c=fakeSupabase({objects:1});c.job.done=true;const s=r2.store();
  await s.upload('daily/2026-10-01/manifest.json',new Blob(['old']));await s.upload('daily/2026-11-30/manifest.json',new Blob(['new']));await s.upload('media/'+'0'.repeat(64),new Blob(['orphan']));
+ const listed=()=>r2.objects.size;
  await runMaintenance({client:c,token:'t',clock:CLOCK,backupStore:s});
+ assert.equal(listed(),3,'outside the daily slot, with no backup just completed, the bucket is not listed or swept');
+ await runMaintenance({client:c,token:'t',clock:()=>Date.parse('2026-12-01T20:05:00Z'),backupStore:s});
  assert.deepEqual([...r2.objects.keys()].sort(),['daily/2026-11-30/manifest.json']);assert.equal(c.source.size,1);
 });
 test('R2 secrets: none keeps Supabase; half-set fails only the backup, visibly',async()=>{
