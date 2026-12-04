@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
-import {seriesKey,autoOrder,sortPayload,sortStorefrontManual} from '../product-sort-groups.mjs';
+import {seriesKey,autoOrder,sortPayload,sortStorefrontManual,newProductSortOrder} from '../product-sort-groups.mjs';
 import {reviewChanges,moveTo} from '../sort-order-ui.mjs';
 
 test('series keys put the same event together, else the same Pokémon',()=>{
@@ -51,4 +51,14 @@ test('admin_set_product_sort_order SQL: admin only, exact list, step 10, one aud
  assert.deepEqual((await q('select name_zh from public.products where id=any($1::uuid[]) order by manual_sort_order',[ids])).map(x=>x.name_zh),['丙','甲','乙']);
  assert.deepEqual((await q('select manual_sort_order m from public.products where id=any($1::uuid[]) order by 1',[ids])).map(x=>x.m),[10,20,30]);
  assert.equal((await q("select count(*)::int n from public.audit_logs where action='product_sort_saved'"))[0].n,1);
+});
+
+test('new products need no order number: placed just above the first product, never negative; form has no visible field',async()=>{
+ assert.equal(newProductSortOrder([{manual_sort_order:10},{manual_sort_order:2420}]),9);
+ assert.equal(newProductSortOrder([{manual_sort_order:0},{manual_sort_order:30}]),0);
+ assert.equal(newProductSortOrder([]),0);
+ for(const f of ['admin.html','cloud-admin.html']){const h=await readFile(new URL('../'+f,import.meta.url),'utf8');
+  assert.match(h,/<input name="manual_sort_order" type="hidden" value="">/);assert.doesNotMatch(h,/<label>顯示順序（小的在前）<input name="manual_sort_order"/)}
+ const admin=await readFile(new URL('../cloud-admin.mjs',import.meta.url),'utf8');
+ assert.match(admin,/values\.manual_sort_order=String\(editing\?editing\.manual_sort_order\?\?0:newProductSortOrder\(products\)\)/,'editing keeps its order; new products get one automatically');
 });

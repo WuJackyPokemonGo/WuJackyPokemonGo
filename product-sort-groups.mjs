@@ -70,3 +70,9 @@ export function sortStorefrontManual(list){
  const out=[...list.filter(p=>p.status!=='sold_out'),...list.filter(p=>p.status==='sold_out')];
  list.splice(0,list.length,...out);return list;
 }
+// New products need no order number (Jacky, 2026-12-04): they start just above the current first product
+// (the sort tool saves in steps of 10, so about nine new products fit before ties), then get moved in 商品排序.
+export function newProductSortOrder(products){
+ const values=(products??[]).map(p=>p.manual_sort_order).filter(Number.isInteger);
+ return values.length?Math.max(0,Math.min(...values)-1):0;
+}

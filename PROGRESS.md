@@ -3,7 +3,8 @@
 - 規則 product-sort-groups.mjs：名稱含活動關鍵字（紫黑、曠野地帶2026全球、曠野週2026、遠古復甦、寶可夢之夜倫敦／洛杉磯、亡靈節、萬聖節、十週年全球調查、地平線、Mega背景、ESA、維羅博士、公路之旅、印度、舊金山、水墨、平昌、汝矣島、台北花伴、時裝週、ANA、PokéXciting、組合包、集章、月光）歸同系列，否則以寶可夢名歸組。自動排列：有推薦（hot_rank）的系列先、照最好名次；其餘系列新上架在前；組內套組先，再圖鑑號、名稱。
 - 正式已寫入（migration product_sort_by_series_20261204）：242 件上架商品 manual_sort_order 改 10、20…2420；舊值全 0，曠野地帶全球 22 件原為 1000（含 5 件未上架、不動）；audit_logs 一筆 product_sort_regrouped 記舊值與新順序。現行前台仍先排 hot_rank 37 件、再把無圖／售罄往後，所以畫面上同系列仍會被拆開，要等下列程式合併。
 - 分支程式（依 Jacky 12/04 第二版想法改）：①前台「推薦排序」改用 sortStorefrontManual：完全照後台順序，售罄排最後；hot_rank、無圖不再影響前台順序。②後台商品管理加「商品排序」：畫面跟正式站一樣是商品格子（手機 2 欄、桌機 4～5 欄，正式站縮圖），按住卡片左上「≡」拖曳換位置（滑鼠、手指都可；點 ≡ 後方向鍵也可）；上架中、售罄分兩區，售罄固定在下面；「依系列自動排列」「還原」；按「審核」列出「第 X → 第 Y」位置變動，再「確認儲存」。③新 RPC admin_set_product_sort_order（supabase/review/product-sort-order.sql，管理員限定、清單不可重複／不可含不存在商品、間隔 10、寫 audit_logs）——尚未套用正式。
-- 測試：tests/product-sort-groups.test.mjs 5 項（含 PGlite 驗 RPC 權限）；npm test 595/595；npm run build、check-site 通過。後台排序視窗的瀏覽器實測被執行環境擋下未做，待 Jacky 驗收。
+- 上傳免填順序（Jacky 12/04）：商品表單拿掉「顯示順序」欄（改隱藏欄）；編輯照舊保留原順序；新增商品自動放在目前第 1 件之前（最小值 −1，不小於 0），之後到「商品排序」拖。排序工具儲存為間隔 10，兩次儲存之間約可放 9 件新商品不重複，超過會同為 0（同值時順序不固定）。CSV 匯入仍可帶順序欄。
+- 測試：tests/product-sort-groups.test.mjs 6 項（含 PGlite 驗 RPC 權限）；npm test 596/596；npm run build、check-site 通過。後台排序視窗的瀏覽器實測被執行環境擋下未做，待 Jacky 驗收。
 - 待 Jacky 同意：套用 product-sort-order.sql 到正式、合併分支；之後後台實測 390px／桌機。
 
 ## 2026-12-03 世界地圖地點勘誤
