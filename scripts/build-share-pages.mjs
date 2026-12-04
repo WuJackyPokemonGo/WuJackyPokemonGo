@@ -2,7 +2,7 @@
 // Threads, Discord, Reddit or LINE preview that background's own picture and name.
 // Each page forwards visitors to the atlas detail, keeping ?lang and ?src.
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync} from 'node:fs';
-const SITE='https://wujackypokemongo.github.io/WuJackyPokemonGo/';
+const SITE='https://wujacky.com/';
 const root=new URL('../',import.meta.url),outDir=new URL('bg/',root);
 const data=JSON.parse(readFileSync(new URL('data/backgrounds.json',root),'utf8'));
 // 分享預覽專用橫式圖（scripts/build-og-images.py 產生）；沒有時退回原始背景圖

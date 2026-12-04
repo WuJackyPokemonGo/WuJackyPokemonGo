@@ -24,7 +24,7 @@ test('visitor source comes from ?src first, then the referring site, never same-
  assert.equal(visitSource('https://x.io/?src=IG'),'instagram');assert.equal(visitSource('https://x.io/?src=twitter'),'x');
  assert.equal(visitSource('https://x.io/?src=weird'),'other');assert.equal(visitSource('https://x.io/?src='),null);
  assert.equal(visitSource('https://x.io/','https://www.reddit.com/r/pokemongo/'),'reddit');
- assert.equal(visitSource('https://x.io/','https://wujackypokemongo.github.io/WuJackyPokemonGo/'),null);
+ assert.equal(visitSource('https://x.io/','https://wujacky.com/'),null);
  assert.equal(visitSource('https://x.io/','https://google.com/'),null);
 });
 test('source report groups by site and splits atlas and storefront arrivals',async()=>{

@@ -1,7 +1,7 @@
 import {mkdirSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
-const SITE='https://wujackypokemongo.github.io/WuJackyPokemonGo/';
+const SITE='https://wujacky.com/';
 const outDir=new URL('../p/',import.meta.url);
 const manifest=new URL('../data/product-shares.json',import.meta.url);
 // 分享預覽專用橫式圖（scripts/build-og-images.py 產生）；沒有時退回商品原圖
