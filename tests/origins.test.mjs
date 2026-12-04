@@ -27,3 +27,16 @@ test('self-checkout: a preview address passes the preflight with its own origin 
  assert.equal(r.status,200);assert.ok(seen.includes('create'));
  const bad=await handler(new Request('https://x/functions/v1/self-checkout',{method:'OPTIONS',headers:{origin:'https://evil.pages.dev'}}));assert.equal(bad.status,403);
 });
+test('allowed origins survive invisible characters, quotes and full-width commas pasted from a phone',()=>{
+ const ok=originMatcher('https://wujackypokemongo.github.io,https://wujacky.com\u200b,\u00a0https://www.wujacky.com\ufeff');
+ for(const o of ['https://wujacky.com','https://www.wujacky.com','https://wujackypokemongo.github.io'])assert.equal(ok(o),true,o);
+ const ok2=originMatcher('`https://wujackypokemongo.github.io\uff0chttps://wujacky.com\u3001\u201chttps://www.wujacky.com\u201d`');
+ for(const o of ['https://wujacky.com','https://www.wujacky.com','https://wujackypokemongo.github.io'])assert.equal(ok2(o),true,o);
+ assert.equal(ok('https://wujacky.com\u200b.evil.com'),false);assert.equal(ok('http://wujacky.com'),false);assert.equal(ok('https://evil.example'),false);
+ assert.equal(hostnameMatcher('wujacky.com\u200b, www.wujacky.com')('wujacky.com'),true);
+});
+test('an allowed origin missing its colon or one slash is still read as that https address',()=>{
+ const ok=originMatcher('https://wujackypokemongo.github.io,https//wujacky.com,https:/www.wujacky.com');
+ for(const o of ['https://wujacky.com','https://www.wujacky.com','https://wujackypokemongo.github.io'])assert.equal(ok(o),true,o);
+ for(const o of ['http://wujacky.com','https//wujacky.com','https://evil.example','https://wujacky.com.evil.com'])assert.equal(ok(o),false,o);
+});
