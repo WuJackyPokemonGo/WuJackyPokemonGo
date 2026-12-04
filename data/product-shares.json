@@ -139,8 +139,8 @@
   },
   {
     "id": "1f391354-af61-4a6a-9737-ec1ad22164e7",
-    "name": "洛奇亞（極巨化）-紫黑",
-    "name_en": "Dynamax Lugia - Dark Skies",
+    "name": "洛奇亞（極巨化）",
+    "name_en": "Dynamax Lugia",
     "image": "assets/products/opt/1f391354-af61-4a6a-9737-ec1ad22164e7-81ced510-c46f-4403-80f1-37333ca05d3b.webp"
   },
   {
@@ -373,9 +373,9 @@
   },
   {
     "id": "47b4b11b-9e7b-42f6-aacb-0c4d1ac29a89",
-    "name": "超夢-十週年紀念全球調查（XXL/XXS）",
-    "name_en": "Mewtwo - 10th Anniversary Global Research (XXL/XXS)",
-    "image": "assets/products/opt/47b4b11b-9e7b-42f6-aacb-0c4d1ac29a89-bf450260-7f2c-4b5f-b24b-c0712e93ff7b.webp"
+    "name": "超夢-十週年紀念全球調查（XXL）",
+    "name_en": "Mewtwo - 10th Anniversary Global Research (XXL)",
+    "image": "assets/products/opt/47b4b11b-9e7b-42f6-aacb-0c4d1ac29a89-68b4c152-c538-440d-8c0c-d22a944d2d3e.webp"
   },
   {
     "id": "4a1e0064-53f5-4dbe-a632-39d7eb245afa",
@@ -436,6 +436,12 @@
     "name": "皮卡丘（國王）-2026世界錦標賽舊金山背景",
     "name_en": "Pikachu - 2026 World Championships San Francisco Background",
     "image": "assets/products/opt/500e3e31-5d82-4a96-8b1b-343729e98661-365aa506-2257-41cf-ba9b-38fdbf1f89f9.webp"
+  },
+  {
+    "id": "505ea876-1df1-4f46-858c-909c2a4092d9",
+    "name": "超夢-十週年紀念全球調查（XXS）",
+    "name_en": "Mewtwo - 10th Anniversary Global Research (XXS)",
+    "image": "assets/products/opt/505ea876-1df1-4f46-858c-909c2a4092d9-7d42238a-9668-4bf0-8dd6-a72627d4c328.webp"
   },
   {
     "id": "50c46624-f8ef-4f28-9b79-897121f27e2c",
