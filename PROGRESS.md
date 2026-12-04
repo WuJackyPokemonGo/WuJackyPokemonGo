@@ -1,3 +1,10 @@
+## 2026-12-04 超夢十週年：100 元兩件售罄、XXL 單獨上架（正式已寫入）
+- Jacky 指示，migration mewtwo_10th_soldout_xxl_20261204：WJ-0025（隨機球種）、WJ-0026（大師球種）supply_status 改 sold_out（庫存帳 10、1 未動）。
+- WJ-0027 改「超夢-十週年紀念全球調查（XXL）」／英文 (XXL)，搜尋別名移除 XXS、XXS Mewtwo、超小超夢；3000 元（不再詢價）；庫存 2→1（manual_adjustment＋audit_logs）；low_stock_threshold 3，前台顯示「庫存偏低」。
+- 圖片換成 Jacky 提供的雙畫面截圖（800×800 WebP 57 KB），新檔 47b4b11b…/68b4c152-c538-440d-8c0c-d22a944d2d3e-thumb.webp 已傳 product-images 與 storefront-thumbnails；舊圖檔留在 storage 未刪。分類「XXL/XXS 特殊尺寸」不變。
+- 驗證：以 anon 呼叫 storefront_catalog，0025／0026 為 sold_out；0027 名稱、3000、low_stock、庫存 1、新圖正確；公開圖片網址 200。
+- 待 Jacky：XXS 製圖完成後另建新商品；前台手機實看。
+
 ## 2026-12-03 世界地圖地點勘誤
 
 - PR #79 共修正 49 筆。ESA 核對延伸出的首批 3 筆為 BG-0206 紐倫堡（ESA）、BG-0083 雅加達（無車日）、BG-0145 東京（Pokémon GO Lab）。其餘為日本人孔蓋 43 筆（改按都道府縣歸屬）、沖繩寶可夢中心 1 筆（北中城村）、坦帕灣光芒隊 2 筆（2025 坦帕、2026 聖彼得堡）。
