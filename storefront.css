@@ -134,3 +134,10 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .watchitem .watch-actions .btn{min-height:44px;padding:8px 10px;white-space:normal}
 .watch-removed{background:#f3f4f6;color:#4b5563;border-radius:6px;padding:4px 7px;font-size:11px}
 @media(max-width:600px){.watch-toggle{top:6px;right:6px}}
+/* Cart: self-checkout first when every item can be checked out (2026-12-04). */
+.checkout-box{margin-top:14px}
+.checkout-cta{display:flex;justify-content:center;align-items:center;text-decoration:none;font-size:16px;min-height:52px}
+#cartDialog .checkout-cta.disabled{background:#d5dce5;color:#5d6d82;box-shadow:none;pointer-events:none}
+.checkout-hint{margin:8px 0 0;font-size:13px}
+.line-head{margin:22px 0 0;padding-top:14px;border-top:1px solid #e3e8ef;font-weight:700;font-size:14px;color:#213952}
+.cart-flag{display:block;margin-top:4px;color:#9a5b00;font-size:12px;font-weight:600}
