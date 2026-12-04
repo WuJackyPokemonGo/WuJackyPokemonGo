@@ -116,3 +116,6 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
   reportMember(id,report,files){return callReport({id,report},null,files)}
  };
 }
+
+// Cardless deposit may name a second bank; shown only when all four fields are valid.
+export function secondCardless(p){return !!(String(p?.bank_name_2||'').trim()&&/^[0-9]{3}$/.test(p?.bank_code_2||'')&&/^[0-9]{5,20}$/.test(p?.bank_account_2||'')&&String(p?.account_name_2||'').trim())}

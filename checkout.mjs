@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,secondCardless} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
@@ -99,6 +99,11 @@ function renderPayInfo(o){
   box.append(n('p',tr(o.payment_method==='bank'?'收款銀行':'可用銀行',o.payment_method==='bank'?'Bank':'Bank')+'：'+(p.bank_name||'')));
   box.append(copyRow(tr('銀行代碼','Bank code'),p.bank_code||''),copyRow(tr('收款帳號','Account'),p.bank_account||''));
   if(String(p.account_name||'').trim())box.append(n('p',tr('戶名','Account holder')+'：'+p.account_name));
+  // Cardless deposit can list a second bank, so the buyer picks whichever ATM is nearby.
+  if(o.payment_method==='cardless'&&secondCardless(p)){
+   box.append(n('p',tr('或存入第二家（任選一家即可）','Or deposit to the second bank (either one is fine)'),'instructions'),n('p',tr('可用銀行','Bank')+'：'+p.bank_name_2));
+   box.append(copyRow(tr('銀行代碼','Bank code'),p.bank_code_2),copyRow(tr('收款帳號','Account'),p.bank_account_2),n('p',tr('戶名','Account holder')+'：'+p.account_name_2));
+  }
  }else if(o.payment_method==='linepay'){
   box.append(n('p',tr(...linepayNotice(p)),'instructions'),copyRow(tr('代收人 LINE ID','Collector LINE ID'),p.linepay_id||''));
  }
