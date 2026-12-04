@@ -1,3 +1,15 @@
+## 2026-12-04 下午：網域 wujacky.com 上線
+- 網域：Cloudflare 購買（Apple Pay），註冊到 2029/12/4（3 年），**自動續約關閉**（12/4 13:16 確認信為準），到期前要手動續約。電子發票 HP08251534。
+- DNS（Cloudflare，全部 DNS only 灰雲）：A ×4 185.199.108–111.153、AAAA ×4 2606:50c0:8000–8003::153、CNAME www → wujackypokemongo.github.io。GitHub Pages 自訂網域 wujacky.com、Enforce HTTPS 已勾；www 與舊網址都 301 到 https://wujacky.com/。
+- Turnstile「Wu Jacky 自助下單 正式站」主機名：wujacky.com、www.wujacky.com、wujackypokemongo.github.io。
+- Supabase secrets（Jacky 在後台手動改）：CHECKOUT_ALLOWED_ORIGINS、CHECKOUT_TURNSTILE_HOSTNAME 各加入 wujacky.com、www.wujacky.com。
+- 事故：wujacky.com 結帳預檢一直 403。暫時紀錄（v9，已移除）查出正式值存成 `https//wujacky.com`（少冒號），手機重貼仍失敗。處理：分支 claude/origins-invisible-chars 讓允許清單容錯（去隱形字元、全形逗號、補回少掉的冒號或斜線；瀏覽器送來的 Origin 仍原樣比對），self-checkout v12 已部署正式並驗證：三個 https 來源 200，http 與外部網址 403。Jacky 手機實測 wujacky.com 自助結帳到 Turnstile 打勾通過（未送單）。
+- Supabase Auth URL Configuration（Jacky 12/4 改）：Site URL https://wujacky.com/、Redirect URLs 加 https://wujacky.com/**，舊網址保留。
+- 分支 claude/domain-wujacky：分享頁（bg/、p/）、canonical、hreflang、og、sitemap、README、背景日報 runbook 的網址改為 https://wujacky.com/。
+- 待辦：
+  - 有電腦時重填 CHECKOUT_ALLOWED_ORIGINS（現在靠容錯通過）；正式送第一張單前驗證 CHECKOUT_TURNSTILE_HOSTNAME 沒打錯。
+  - Google Search Console（若有用）新增 wujacky.com。
+
 ## 2026-12-04 同系列排在一起＋後台商品排序（正式資料已排；程式在分支 feature/series-sort-20261204，未合併）
 - Jacky：「全部 run 一下把相同的排一起，做一個簡略的讓我調整順序」；XXL／XXS 不用放推薦前面。
 - 規則 product-sort-groups.mjs：名稱含活動關鍵字（紫黑、曠野地帶2026全球、曠野週2026、遠古復甦、寶可夢之夜倫敦／洛杉磯、亡靈節、萬聖節、十週年全球調查、地平線、Mega背景、ESA、維羅博士、公路之旅、印度、舊金山、水墨、平昌、汝矣島、台北花伴、時裝週、ANA、PokéXciting、組合包、集章、月光）歸同系列，否則以寶可夢名歸組。自動排列：有推薦（hot_rank）的系列先、照最好名次；其餘系列新上架在前；組內套組先，再圖鑑號、名稱。

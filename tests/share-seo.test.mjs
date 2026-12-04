@@ -7,14 +7,14 @@ test('public pages carry share cards, canonical and nine hreflang alternates',()
  for(const [page,img] of [['index.html','assets/og/store.jpg'],['backgrounds.html','assets/og/backgrounds.jpg']]){
   const html=read(page).toString();
   for(const prop of ['og:title','og:description','og:image','og:url','twitter:card'])assert.ok(html.includes(prop),page+' '+prop);
-  assert.ok(html.includes(`assets/og/${img.split('/').pop()}`));assert.match(html,/<link rel="canonical" href="https:\/\/wujackypokemongo\.github\.io\/WuJackyPokemonGo\//);
+  assert.ok(html.includes(`assets/og/${img.split('/').pop()}`));assert.match(html,/<link rel="canonical" href="https:\/\/wujacky\.com\//);
   for(const code of ['zh','en','ja','ko','vi','th','id','es','pt'])assert.ok(html.includes(`?lang=${code}"`),page+' '+code);
   assert.ok(html.includes('hreflang="x-default"'));
   assert.deepEqual(jpegSize(read(img)),[1200,630],img);
  }
 });
 test('sitemap lists all four public pages in nine languages and admin stays out of search',()=>{
- const xml=read('sitemap.xml').toString();assert.equal((xml.match(/<url>/g)||[]).length,36);for(const page of ['shop.html','backgrounds.html','map.html'])assert.ok(xml.includes('/WuJackyPokemonGo/'+page+'?lang=ja'),page);assert.ok(!xml.includes('admin'));
+ const xml=read('sitemap.xml').toString();assert.equal((xml.match(/<url>/g)||[]).length,36);for(const page of ['shop.html','backgrounds.html','map.html'])assert.ok(xml.includes('https://wujacky.com/'+page+'?lang=ja'),page);assert.ok(!xml.includes('admin'));
  for(const p of ['admin.html','cloud-admin.html'])assert.match(read(p).toString(),/<meta name="robots" content="noindex,nofollow">/);
 });
 test('Google Search Console verification file stays published',async()=>{

@@ -1,7 +1,7 @@
 # Wu Jacky Pokémon GO 正式賣場
 
-正式網址：https://wujackypokemongo.github.io/WuJackyPokemonGo/
-管理入口：https://wujackypokemongo.github.io/WuJackyPokemonGo/admin.html
+正式網址：https://wujacky.com/
+管理入口：https://wujacky.com/admin.html
 
 2026-10-22 使用者明確授權直接修改及發佈正式站。本次以前的 main 已備份為 backup/pre-live-20261022（1e708193a53e151ad10c91395ae44eff3a036d6f）。不再將舊 README 的「不可改正式站」視為目前限制。
 
