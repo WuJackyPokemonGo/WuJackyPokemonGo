@@ -102,8 +102,6 @@ function renderPayInfo(o){
  }else if(o.payment_method==='linepay'){
   box.append(n('p',tr(...linepayNotice(p)),'instructions'),copyRow(tr('代收人 LINE ID','Collector LINE ID'),p.linepay_id||''));
  }
- box.append(n('p',tr('預計交貨時間：1–2 天（實際依供應狀況；急單請先詢問官方 LINE）','Estimated delivery: 1–2 days (depends on supply; for urgent orders, ask on official LINE first)'),'delivery'));
- box.append(n('strong',tr('請在期限內付款並回報，交貨由 Wu Jacky 人工處理。','Pay and report before the deadline. Wu Jacky handles delivery manually.')));
 }
 function renderContact(o){const dl=$('contactList');dl.replaceChildren();const c=o.contact||{};for(const [k,zh,en] of [['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['email','Email','Email'],['fb_name','FB 名稱','Facebook name']]){if(k==='fb_name'&&!c[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',c[k]||''))}}
 function renderReportFields(o){
