@@ -34,8 +34,10 @@ export function initSortOrderUI({client,run,notify,document:doc=document}){
   handle.addEventListener('pointerdown',event=>startDrag(event,item,key));
   handle.addEventListener('keydown',event=>{const step={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[event.key];if(!step)return;event.preventDefault();const list=sections[key],i=list.findIndex(x=>x.id===p.id);const next=moveTo(list,i,i+step);if(next===list)return;sections[key]=next;setDirty();render();$('sortGrid-'+key).querySelector(`[data-id="${p.id}"] .sort-handle`)?.focus()});
   const pic=el('div',null,'sort-pic');const url=p.image?imageURL(p.image):'';if(url){const img=el('img');img.src=url;img.alt='';img.loading='lazy';img.decoding='async';pic.append(img)}else pic.append(el('span','無圖','muted'));
-  const tag=STATUS[p.status]??'';
-  item.append(handle,pic,el('span',`${index+1}・${p.sku??''}`,'sort-sku'),el('span',p.name_zh,'sort-name'),tag?el('span',tag,'sort-tag'):'');
+  const tag=STATUS[p.status]??'',jumps=el('div',null,'sort-jumps'),last=sections[key].length-1;
+  const jump=(label,title,to,disabled)=>{const b=el('button',label,'alt sort-jump');b.type='button';b.title=title;b.setAttribute('aria-label',`${p.name_zh}：${title}`);b.disabled=disabled;b.onclick=()=>{sections[key]=moveTo(sections[key],index,to);setDirty();render();$('sortGrid-'+key).querySelector(`[data-id="${p.id}"]`)?.scrollIntoView({block:'center'})};return b};
+  jumps.append(jump('⤒ 最前','移到最前',0,index===0),jump('最後 ⤓','移到最後',last,index===last));
+  item.append(handle,pic,el('span',`${index+1}・${p.sku??''}`,'sort-sku'),el('span',p.name_zh,'sort-name'),tag?el('span',tag,'sort-tag'):'',jumps);
   return item;
  }
  function render(){

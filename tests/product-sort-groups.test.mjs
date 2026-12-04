@@ -20,6 +20,7 @@ test('automatic order: featured series first by best rank, sets first inside, th
 
 test('admin drag helpers: move one product, review lists only real position changes, save rejects duplicates',()=>{
  const list=[P('a','甲'),P('b','乙'),P('c','丙'),P('d','丁')];
+ assert.deepEqual(moveTo(list,2,0).map(p=>p.sku),['c','a','b','d'],'移到最前');assert.deepEqual(moveTo(list,0,3).map(p=>p.sku),['b','c','d','a'],'移到最後');
  const moved=moveTo(list,3,0);assert.deepEqual(moved.map(p=>p.sku),['d','a','b','c']);assert.equal(moveTo(list,0,9),list);
  assert.deepEqual(reviewChanges(list,moved).map(c=>[c.product.sku,c.from,c.to]),[['d',4,1],['a',1,2],['b',2,3],['c',3,4]]);
  assert.deepEqual(reviewChanges(list,moveTo(list,1,2)).map(c=>[c.product.sku,c.from,c.to]),[['c',3,2],['b',2,3]]);
