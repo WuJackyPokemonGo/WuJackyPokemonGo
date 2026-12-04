@@ -1,3 +1,18 @@
+## 2026-12-03～04 Claude：新品上架、背景連結、排程與修正（正式站資料已變更）
+- 新品（皆直接寫入正式站）：WJ-0266 火紅不倒翁（極巨化）*母-紫黑（狩獵球）700 售罄、WJ-0267 單首龍（極巨化）*公-紫黑（大師球）600 售罄、WJ-0268 皮卡丘-ESA世界太空週（無背景）100（庫存暫填 2，待 Jacky 實數）、WJ-0269 洛奇亞（極巨化）200 售罄、WJ-0270～0275 遠古復甦六巨人單隻＋WJ-0276 六隻套組（私訊詢價、inquiry_only）。
+- WJ-0269 原誤標「紫黑」（GPT 核對抓到）：捕獲 2025/11/29 為極巨洛奇亞對戰週末，查無特殊背景；12/04 改名「洛奇亞（極巨化）」，移除紫黑別名與「背景」分類（migration lugia_not_dark_skies_20261204）。教訓：上架前先查背景圖鑑，不憑底色判斷。
+- 遠古復甦套組與單隻共用同一批寶可夢：私訊詢價不扣庫存，賣出套組要手動把 6 隻單隻改售罄，反之亦然。
+- 價格／庫存：WJ-0082 平昌皮卡丘 300→200、WJ-0082／0083 庫存 20→5、hot_rank 0082=1、0083=2；ESA 單國 WJ-0257～0262 80→100；WJ-0010 六國套組 450→500。
+- 補圖：平昌 2 件、ESA 7 件、紫黑新品 2 件、WJ-0060 萬聖節耿鬼（維持售罄）、洛奇亞、遠古復甦 7 件。WJ-0258 加別名紐倫堡／Nuremberg／Nürnberg。
+- 背景連結（PR #82，GPT 撰寫、Claude 逐條核對後 12/04 套用正式站 migration background_product_links_20261204）：遠古復甦 12 條、ESA 6 條、紫黑 2 條。套用前備份於 private.backup_bg_overrides_20261204（確認無誤後可刪）。手機驗收 BG-0274／BG-0206／BG-0235 背卡皆可點到商品。
+- 排程（PR #80）：pg_cron wu-jacky-product-shares（22 2,6,10,14 * * *）與 wu-jacky-product-shares-new-images（37 * * * *，最近 1 小時有新圖才觸發）。注意：若同步流程失敗，新圖不會在下一小時重試，要手動重跑或等下次完整同步。
+- PR #81：8591「開賣」改為只讀一次時鐘，store_until 與 hold_until 完全相同（原本差幾微秒，造成 CI 隨機失敗、擋住 12/03 14:37 的縮圖同步）。正式站 private.admin_checkout 已套用補丁（migration checkout_8591_single_clock_20261204），ACL 不變。
+- PR #78：活動快訊「全球／限定地區／有背景」篩選、map_page_view 與 activity_feed_open 統計、wujacky.com 網域預備（PRODUCTION_HOSTS）。網域買好後第二階段：Supabase CHECKOUT_ALLOWED_ORIGINS／TURNSTILE_HOSTNAME、Turnstile 網域、LINE Worker、CNAME、canonical／sitemap／分享網址。
+- PR #76（Cursor 隱藏自助下單入口）已關閉：自助下單 12/03 已開放，與現況衝突；320px 分頁 main 已正常。
+- 私訊詢價商品不能自助下單：前台 itemState=inquiry 擋下、後端 private.self_checkout 亦拒絕，已確認。
+- LINE 額度：客服小幫手用 Composio LINE_SEND_PUSH_MESSAGE（每則扣額度）。方案：Worker 轉發最後一則 replyToken（皮皮工程師）、Grok 先 LINE_REPLY_TO_MESSAGE（reply_token，1 分鐘內），失敗再 push（retry_key 用 webhookEventId 產生 UUID v5）；記錄 reply／push 一週後評估。付費方案由 Jacky 自行安排。
+- 本環境（雲端容器）讀正式站 RPC 會 401／403，前台退回快照屬正常；真實客人 200（edge logs 已確認）。
+
 ## 2026-12-03 世界地圖地點勘誤
 
 - PR #79 共修正 49 筆。ESA 核對延伸出的首批 3 筆為 BG-0206 紐倫堡（ESA）、BG-0083 雅加達（無車日）、BG-0145 東京（Pokémon GO Lab）。其餘為日本人孔蓋 43 筆（改按都道府縣歸屬）、沖繩寶可夢中心 1 筆（北中城村）、坦帕灣光芒隊 2 筆（2025 坦帕、2026 聖彼得堡）。
