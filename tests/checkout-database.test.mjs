@@ -44,10 +44,12 @@ test('checkout SQL: lifecycle, inventory, capabilities, immutable prices, and ad
    await assert.rejects(api('report',{id:r.request_id,report:{amount:80,last_five:'01234',paid_at:new Date(Date.now()-60000).toISOString()}}),/expired/)}finally{await db.exec('rollback')}
   await api('cancel',{id:r.request_id})});
  await t.test('expiry auto-cancels the unpaid hold; a late payment on it cannot reserve or ship stock',async()=>{const exp=payload(id(),'expired@example.com');await api('create',exp);await query("update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()-interval '1 minute')::text)) where key=$1",['checkout_order:'+exp.request_id]);const looked=await api('lookup',{id:exp.request_id});assert.equal(looked.status,'cancelled');assert.equal(looked.auto_cancelled,true);await assert.rejects(api('report',{id:exp.request_id,report:{amount:80,last_five:'01234',paid_at:new Date().toISOString()}}),/expired or closed/);await api('create',payload(id(),'new@example.com'));await query('update orders set received_amount_twd=80 where id=$1',[exp.request_id]);assert.equal((await query('select private.checkout_held($1)::int qty',[pid]))[0].qty,1,'late payment on a cancelled order holds nothing');const late=(await query('select * from orders where id=$1',[exp.request_id]))[0];await assert.rejects(admin('ready',{id:late.id,version:late.updated_at,costs:{}}),/payment/,'cancelled order cannot go to delivery')});
- await t.test('unknown costs stay unknown until owner supplies them; closed checkout still allows lookup',async()=>{
+ await t.test('unknown costs stay unknown and are optional; closed checkout still allows lookup',async()=>{
   const active=(await query("select o.* from orders o join app_settings s on s.key='checkout_order:'||o.id::text where o.customer_contact_private like '%Email: new@example.com%'"))[0];
   await query('update order_items set unit_cost_snapshot_twd=null where order_id=$1',[active.id]);await query('update orders set received_amount_twd=80 where id=$1',[active.id]);
-  await assert.rejects(admin('ready',{id:active.id,version:active.updated_at,costs:{}}),/costs/);
+  // Costs are optional now, but an invalid cost the owner types is still rejected.
+  const item=(await query('select id from order_items where order_id=$1 limit 1',[active.id]))[0];
+  await assert.rejects(admin('ready',{id:active.id,version:active.updated_at,costs:{[item.id]:-1}}),/costs/);
   await query("update app_settings set value=jsonb_set(value,'{enabled}','false') where key='self_checkout'");
   assert.equal((await api('lookup',{id:active.id})).id,active.id);await assert.rejects(api('create',payload(id(),'closed@example.com')),/closed/);
   await query("update app_settings set value=jsonb_set(value,'{enabled}','true') where key='self_checkout'");
@@ -308,7 +310,7 @@ test('checkout v2 batch 4: owner list filters by state and finds orders by WJ co
  const path=reported.id+'/'+crypto.randomUUID()+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);
  await api('report',{id:reported.id,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString(),proofs:[path]}});
  await query(`update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()-interval '1 minute')::text)) where key=$1`,['checkout_order:'+late.id]);
- const all=await admin('list');assert.deepEqual(all.counts,{awaiting_store:0,store_open:0,awaiting:1,reported:1,auto_cancelled:1,all:3});
+ const all=await admin('list');assert.deepEqual(all.counts,{awaiting_store:0,store_open:0,awaiting:1,reported:1,auto_cancelled:1,to_deliver:0,completed:0,closed:0,all:3});
  assert.deepEqual((await admin('list',{state:'reported'})).orders.map(o=>o.code),[reported.code]);
  assert.equal((await admin('list',{state:'reported'})).orders[0].report.proofs[0],path);
  assert.deepEqual((await admin('list',{q:waiting.code.toLowerCase()})).orders.map(o=>o.id),[waiting.id],'WJ code search ignores case');
