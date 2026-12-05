@@ -136,3 +136,18 @@ export function orderSteps(o){if(!o)return null;
  const second=is8591?!!o.p8591?.store_until||paid:!!o.payment_reported||o.received>0||paid;
  const done=[true,second,paid,delivered];const cur=done.indexOf(false);
  return {stopped,steps:labels.map((l,i)=>({zh:l[0],en:l[1],state:done[i]?'done':!stopped&&i===cur?'current':'todo'}))}}
+
+// Owner-facing status for a self-checkout order, as [label, tone]; tone picks the pill color.
+// What the owner can do next: 'pay' (confirm payment / cancel), 'deliver' (complete), or null.
+export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
+ const open=['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
+ if(s.auto_cancelled)return {label:'逾時取消',tone:'gray',next:null};
+ if(s.status==='completed')return {label:'已完成',tone:'green',next:null};
+ if(s.status==='cancelled')return {label:'已取消',tone:'gray',next:null};
+ if(['refund_pending','refunded'].includes(s.status))return {label:s.status==='refunded'?'已退款':'退款處理中',tone:'red',next:null};
+ if(s.status==='arrived_for_check')return {label:'已付款・待交付',tone:'blue',next:'deliver'};
+ if(open&&s.payment_method==='p8591')return {label:s.p8591?.store_until?'已開賣場・待付款':'待開 8591 賣場',tone:'yellow',next:'pay'};
+ if(open&&s.payment_reported)return {label:'付款待確認',tone:'orange',next:'pay'};
+ if(open)return {label:'待付款',tone:'yellow',next:'pay'};
+ if(['awaiting_payment','paid_awaiting_purchase'].includes(s.status)&&s.received===s.total)return {label:'已收款・待確認交付',tone:'blue',next:'pay'};
+ return {label:'處理中',tone:'gray',next:null}}
