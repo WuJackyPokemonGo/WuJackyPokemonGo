@@ -93,7 +93,7 @@ function renderPayInfo(o){
  if(o.expired||o.auto_cancelled||['cancelled','completed','refunded','refund_pending'].includes(o.status)||o.received>=o.total){box.append(n('p',tr('目前請勿再付款；如有疑問請聯絡官方 LINE。','Please do not pay again. Contact official LINE if you have questions.')));return}
  const p=o.payment||{},due=o.total-(o.received||0);
  // 8591: no account details and no report here; the buyer pays on the private 8591 listing.
- if(o.payment_method==='p8591'){const amounts=n('div',null,'p8591-amounts');amounts.append(...amountLines(o.p8591));box.append(n('p',tr(...(o.p8591?.store_until?p8591Status(o)||P8591_PLACED:P8591_PLACED)),'p8591-placed'),amounts,n('p',tr('預計交貨時間：1–2 天（實際依供應狀況；急單請先詢問官方 LINE）','Estimated delivery: 1–2 days (depends on supply; for urgent orders, ask on official LINE first)'),'delivery'));return}
+ if(o.payment_method==='p8591'){const amounts=n('div',null,'p8591-amounts');amounts.append(...amountLines(o.p8591));box.append(n('p',tr(...(o.p8591?.store_until?p8591Status(o)||P8591_PLACED:P8591_PLACED)),'p8591-placed'),amounts);return}
  box.append(copyRow(tr('應付金額','Amount to pay'),money(due),String(due)));
  if(o.payment_method==='bank'||o.payment_method==='cardless'){
   box.append(n('p',tr(o.payment_method==='bank'?'收款銀行':'可用銀行',o.payment_method==='bank'?'Bank':'Bank')+'：'+(p.bank_name||'')));
