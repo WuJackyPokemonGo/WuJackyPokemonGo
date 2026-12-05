@@ -58,5 +58,7 @@ test('production patch carries the same admin_checkout body as self-checkout.sql
  const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
  const canon=await read('supabase/review/self-checkout.sql'),patch=await read('supabase/review/checkout-one-click.sql');
  const body=(s,head)=>{const a=s.indexOf(head);return s.slice(a+head.length,s.indexOf('end $$;',a))};
- assert.equal(body(patch,'create or replace function private.admin_checkout(p_action text,p_payload jsonb)'),body(canon,'create function private.admin_checkout(p_action text,p_payload jsonb)'));
+ // Later patches on top of this one (checkout-payment-checks.sql adds 'checks') are stripped before comparing.
+ const later=s=>s.replaceAll(",'checks',private.checkout_payment_checks(ord.id)",'').replaceAll(",'checks',private.checkout_payment_checks(t.id)",'');
+ assert.equal(body(patch,'create or replace function private.admin_checkout(p_action text,p_payload jsonb)'),later(body(canon,'create function private.admin_checkout(p_action text,p_payload jsonb)')));
 });
