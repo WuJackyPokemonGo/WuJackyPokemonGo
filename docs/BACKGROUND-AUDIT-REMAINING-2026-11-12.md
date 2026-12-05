@@ -613,3 +613,39 @@ Serebii背景總表仍可見9/13–14與邁阿密單日等殘留文字，但同�
 截至本輪查詢，該提交沒有出現在GitHub Actions runs；deploy-pages.yml仍active，on.push main及workflow_dispatch均存在，未修改設定。正式站七檔比對尚未相符，不能宣稱上線。GitHub連接器未提供workflow_dispatch操作；瀏覽器部署頁為未登入狀態，CLI亦未登入，本輪未要求登入、未改憑證、未繞過既有部署檢查。未確定未觸發原因，不把它說成CI測試失敗或GitHub故障。
 
 下輪必須先確認此提交或後續包含它的部署是否成功，重讀正式站JSON及BG-0064～0068、BG-0080六份分享頁，逐位元組比對並補驗收收據；若另有日常更新，先以最新main重讀合併，不覆寫。此批本機核對／修正已完成，發布驗收仍未完成；第05項繼續未結案，不發完成通知，也不停止尚可繼續研究的追查。
+
+## 2026-12-05：補驗上批正式站，核對濟州／長崎分段取得條件
+
+起始main `ac61230fda84f11fb2c847d34acdc8f36d66f39d`，data/backgrounds.json blob `984a79c6df84111513707bd3ab016e39d2e8ba31`，285筆。先讀最新JSON、本檔、歷年審核與PROGRESS；正式站已改至https://wujacky.com/，保留網域、地圖、商品關聯及其他維護者更新。
+
+### 12/4六筆修正的正式站驗收補記
+
+12/4本批當時缺部署的狀態已解除。起始main的[Check and deploy site](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47451112577)及[Store checks](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47451112731)均成功。下列檔案皆HTTP 200，與最新已發布main逐位元組相同；六城日期文字及集章途徑已保留，不把後續網域改版造成的分享頁bytes變動當作資料回退。
+
+| 公開檔案（wujacky.com） | Bytes | Git blob |
+| --- | --- | --- |
+| data/backgrounds.json | 1527430 | `984a79c6df84111513707bd3ab016e39d2e8ba31` |
+| backgrounds.html | 16305 | `a5f7b5500d2e1ddcda905a7989ac5b06c40cc0d5` |
+| bg/BG-0064.html | 2942 | `e18e6619aff3f2cc3890d3e866e6879e4e663ba0` |
+| bg/BG-0065.html | 2987 | `bccc0ba222b3bef08bcf36c4c400ef8fcbdbad22` |
+| bg/BG-0066.html | 2971 | `77cd59cda4dd40405dbdc2ad25557d31c6348466` |
+| bg/BG-0067.html | 2939 | `b2bdff94dacbb7f8a5ea9ace22ea5fd61329c40c` |
+| bg/BG-0068.html | 2961 | `dbe72491f0500ba83011d80504ebc6f221ce765f` |
+| bg/BG-0080.html | 2949 | `3c952d046adae9458659ada5e9aa8a58c981f13a` |
+
+### 本輪兩筆修正
+
+| ID | 核對／修正 | 證據及限制 |
+| --- | --- | --- |
+| BG-0069 濟州 | 集章2025/10/2 07:00–10/26 22:00 KST；累計1／3／5／8章各給本背景藍色橘紋襯衫皮卡丘。補精確時段、集章獎勵領取截止及逐隻來源；year_verified依原官方改true。原10/2–26日期與單一物種保留。 | [韓文原官方](https://pokemongo.com/ko/news/ko-jeju-stamp-rally-event)逐項列背景獎勵；一般活動加碼10:00–20:00、免費限時調查11/9 20:00截止分開，不能拿後者延長集章。野生與免費調查雖也有同款皮卡丘，公告未列其背景，不補成確定途徑。[Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-2025-jeju-island)列10/1起，與原官方不同，不採用。 |
+| BG-0070 長崎 | 補電龍個別開始日11/10、全民集滿8章、曾參加持票集章者也能參加；另補惡／妖精限時調查12款逐隻門檻、持票或加購當日20:00 JST領獎截止。 | [電龍原官方](https://pokemongo.com/news/stamp-rally-nagasaki)明列8章及附地點背景，未列結束日或每日重複領獎，不補猜。12款限時調查依[同期完整任務指南](https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/)，屬社群任務紀錄，未稱本輪原始畫面逐隻驗收。[Dittobase](https://www.dittobase.com/pokemon-go/backgrounds/lc-gowildarea-2025-nagasaki)交叉物種；既有20直接／6衍生欄含三首惡龍、西獅海壬兩款同時有直接與進化途徑，24個不同變體，不是新增26款。 |
+
+長崎任務門檻：惡主題旋轉2／4／6／8／10個對應補給站，依序黑魯加、阿勃梭魯、瑪狃拉、堵攔熊、魔幻假面喵，最終三首惡龍；妖精主題同門檻依序布魯皇、大嘴娃、沙奈朵、阿羅拉九尾、布莉姆溫，最終西獅海壬。這是兩份限時調查的補給站計數，不是GO集章門檻；所列背景與當日20:00截止來自同期指南，沒有套到全部野生、薰香、田野或特殊調查。
+
+長崎持票集章、團戰／極巨、暗影救援等其他既有內容未在本輪重新逐隻認證；不把長崎任務推論到第07項全球曠野特殊調查，亦未重做第08、09項專項。原活動玩法頁本輪無法開啟，未把現行2026頁當2025證據；[2025原官方追加公告](https://pokemongo.com/news/get-ready-for-gowildarea-2025)只補助確認長崎主票集章存在，未因此提升全部背景保證。上述限制保留。
+
+### 範圍與驗證
+
+僅2筆資料及其2份分享頁；合計14個直接物種條目補方法（濟州1、長崎12款調查＋電龍1）。285個唯一ID、全部物種／變體、商品關聯、既有主紀錄起迄日、活動預告、頂層統計與其餘283筆逐欄不變；電龍個別start_date=2025-11-10是本輪新補欄。未改商品、庫存、價格、程式、網域或排程。npm ci、606/606測試、npm run build與git diff --check通過；本批正式站驗收另補收據。
+
+第05項仍未整體結案，尚需接續2026未逐欄複核部分及既有已定位證據界線；不以本輪兩筆或上批六筆已上線宣告全部完成，不發整體結案通知。

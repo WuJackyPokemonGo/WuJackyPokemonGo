@@ -5995,7 +5995,14 @@
           "name_en": "Blue Shirt Pikachu",
           "name_zh": "皮卡丘（Blue Shirt Pikachu）",
           "variant_id": "pikachu-jeju",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "集章累計1／3／5／8枚的本背景獎勵，韓國時間10/26 22:00前領取。官方未把一般野生或免費限時調查的同款皮卡丘列為背景獎勵。",
+          "method_en": "Background reward at 1/3/5/8 stamps, claimable before October 26 at 22:00 KST. The official post does not promise this background for wild or free Timed Research Pikachu.",
+          "method_status": "reviewed",
+          "method_evidence": "official-itemized-stamp-rewards",
+          "method_sources": [
+            "https://pokemongo.com/ko/news/ko-jeju-stamp-rally-event"
+          ]
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -6008,18 +6015,18 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "濟州現場集章累計 1、3、5、8 枚時，獎勵帶濟州背景的藍色橘紋襯衫皮卡丘。",
-      "method_en": "Jeju rally rewards background blue-shirt Pikachu at 1, 3, 5 and 8 stamps.",
+      "method_zh": "濟州指定補給站GO集章：2025/10/2 07:00至10/26 22:00（韓國時間），累計1、3、5、8枚各獎勵一隻帶本地點背景的藍色橘紋襯衫皮卡丘；集章獎勵須活動結束前領取。",
+      "method_en": "Jeju GO Stamp Rally: October 2, 2025, 07:00–October 26, 22:00 KST. Each 1/3/5/8-stamp milestone awards a blue citrus-shirt Pikachu with this background; claim rally rewards before the event ends.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2025",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-2025-jeju-island"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-05",
       "region_en": "South Korea",
       "region_zh": "韓國",
       "verification_scope": "background-and-eligibility",
@@ -6028,7 +6035,12 @@
       "reference_ids": [
         "jeju_stamp_25"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "原官方集章時段10/2 07:00–10/26 22:00 KST；地圖活動加碼另為10/2 10:00–10/26 20:00，免費限時調查則11/9 20:00截止，三者不混用。Dittobase列10/1起，未採用。",
+      "date_note_en": "Official rally window: October 2, 07:00–October 26, 22:00 KST. General bonuses instead run 10:00–20:00, and free Timed Research expires November 9 at 20:00; these are separate windows. Dittobase’s October 1 start is not adopted.",
+      "verification_note_zh": "2026-12-05依韓文原公告補精確集章時段／領獎截止，1、3、5、8章背景皮卡丘可由官方逐項確認。僅保留既有1款；不將野生／其他任務同物種推成帶背景，也不延長集章到免費調查期限。",
+      "verification_note_en": "December 5, 2026: the original Korean announcement explicitly establishes the rally window, reward deadline and background Pikachu milestones. Retain the existing single variant; do not extend the rally to the free research deadline or infer background eligibility for other encounter routes."
     },
     {
       "name_en": "GO Wild Area Nagasaki",
@@ -6062,56 +6074,112 @@
           "name_en": "Houndoom",
           "name_zh": "黑魯加",
           "variant_id": "houndoom",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "惡主題限時調查：旋轉2個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Dark Timed Research: 2 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 359,
           "name_en": "Absol",
           "name_zh": "阿勃梭魯",
           "variant_id": "absol",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "惡主題限時調查：旋轉4個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Dark Timed Research: 4 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 461,
           "name_en": "Weavile",
           "name_zh": "瑪狃拉",
           "variant_id": "weavile",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "惡主題限時調查：旋轉6個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Dark Timed Research: 6 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 862,
           "name_en": "Obstagoon",
           "name_zh": "堵攔熊",
           "variant_id": "obstagoon",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "惡主題限時調查：旋轉8個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Dark Timed Research: 8 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 908,
           "name_en": "Meowscarada",
           "name_zh": "魔幻假面喵",
           "variant_id": "meowscarada",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "惡主題限時調查：旋轉10個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Dark Timed Research: 10 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 210,
           "name_en": "Granbull",
           "name_zh": "布魯皇",
           "variant_id": "granbull",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "妖精主題限時調查：旋轉2個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Fairy Timed Research: 2 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 303,
           "name_en": "Mawile",
           "name_zh": "大嘴娃",
           "variant_id": "mawile",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "妖精主題限時調查：旋轉4個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Fairy Timed Research: 4 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 282,
           "name_en": "Gardevoir",
           "name_zh": "沙奈朵",
           "variant_id": "gardevoir",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "妖精主題限時調查：旋轉6個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Fairy Timed Research: 6 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 38,
@@ -6119,19 +6187,27 @@
           "name_zh": "九尾（阿羅拉的樣子）",
           "variant_id": "ninetales-alola",
           "acquisition": "encounter",
-          "method_zh": "妖精主題限時調查：旋轉8個妖精主題補給站，遭遇阿羅拉九尾並附長崎背景。",
-          "method_en": "Fairy-themed Timed Research: spin eight Fairy-type themed PokéStops for Alolan Ninetales with the Nagasaki background.",
+          "method_zh": "妖精主題限時調查：旋轉8個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Fairy Timed Research: 8 themed PokéStops.",
           "method_status": "reviewed",
           "method_sources": [
             "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
-          ]
+          ],
+          "method_evidence": "contemporary-task-guide"
         },
         {
           "dex": 858,
           "name_en": "Hatterene",
           "name_zh": "布莉姆溫",
           "variant_id": "hatterene",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_zh": "妖精主題限時調查：旋轉10個對應主題補給站的遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Fairy Timed Research: 10 themed PokéStops.",
+          "method_status": "reviewed",
+          "method_evidence": "contemporary-task-guide",
+          "method_sources": [
+            "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
+          ]
         },
         {
           "dex": 488,
@@ -6166,7 +6242,15 @@
           "name_en": "Ampharos",
           "name_zh": "電龍",
           "variant_id": "ampharos",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "start_date": "2025-11-10",
+          "method_zh": "11/10起全民長崎GO集章：集滿8枚指定章，獎勵附本背景電龍；先前持票集章參加者也可參加。原官方未列結束日或每日重複領取規則。",
+          "method_en": "From November 10: complete the separate public eight-stamp Nagasaki rally for background Ampharos, including previous ticketed-rally participants. No end date or daily reward reset is specified.",
+          "method_status": "reviewed",
+          "method_evidence": "official-itemized-stamp-reward",
+          "method_sources": [
+            "https://pokemongo.com/news/stamp-rally-nagasaki"
+          ]
         },
         {
           "dex": 635,
@@ -6174,12 +6258,13 @@
           "name_zh": "三首惡龍",
           "variant_id": "hydreigon",
           "acquisition": "encounter",
-          "method_zh": "惡／妖精主題限時調查的最終遭遇獎勵，附長崎地標背景；亦可由對應寶可夢進化取得。",
-          "method_en": "Final encounter reward from Dark-/Fairy-themed Timed Research, with the Nagasaki Location Background; also obtainable by evolution.",
+          "method_zh": "惡主題限時調查：整份調查最終遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Dark Timed Research: completion encounter.",
           "method_status": "reviewed",
           "method_sources": [
             "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
-          ]
+          ],
+          "method_evidence": "contemporary-task-guide"
         },
         {
           "dex": 730,
@@ -6187,12 +6272,13 @@
           "name_zh": "西獅海壬",
           "variant_id": "primarina",
           "acquisition": "encounter",
-          "method_zh": "惡／妖精主題限時調查的最終遭遇獎勵，附長崎地標背景；亦可由對應寶可夢進化取得。",
-          "method_en": "Final encounter reward from Dark-/Fairy-themed Timed Research, with the Nagasaki Location Background; also obtainable by evolution.",
+          "method_zh": "妖精主題限時調查：整份調查最終遭遇獎勵。同期指南列本背景；持票／加購當日20:00 JST前領取。",
+          "method_en": "Fairy Timed Research: completion encounter.",
           "method_status": "reviewed",
           "method_sources": [
             "https://leekduck.com/events/pokemon-go-wild-area-2025-nagasaki-japan/"
-          ]
+          ],
+          "method_evidence": "contemporary-task-guide"
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -6208,8 +6294,8 @@
       "related_product_ids": [
         "4d95d470-6669-4c77-a85d-1190cae442e5"
       ],
-      "method_zh": "11/7–9持票者：團體戰／極巨對戰機率取得暗影克雷色利亞、暗影達克萊伊、披風穿著熊、超極巨長毛巨魔背景。集章獎勵球球海獅、單首龍、搗蛋小妖與披風穿著熊；惡／妖精主題限時調查遭遇均附背景，特殊調查超極巨長毛巨魔亦附背景。11/10起另開放全民集章取得電龍。",
-      "method_en": "Nov 7–9 ticket holders: chance from raids/Max Battles for Shadow Cresselia, Shadow Darkrai, caped Bewear and Gigantamax Grimmsnarl. Stamps award background Popplio, Deino, Impidimp and caped Bewear; Dark/Fairy Timed Research encounters and Special Research Gigantamax Grimmsnarl carry it. Public Ampharos rally starts Nov 10.",
+      "method_zh": "11/7–9持票者：團體戰／極巨對戰機率取得暗影克雷色利亞、暗影達克萊伊、披風穿著熊、超極巨長毛巨魔背景。集章獎勵球球海獅、單首龍、搗蛋小妖與披風穿著熊；惡／妖精主題限時調查遭遇均附背景，依同期指南須於持票或加購當日20:00 JST前領取，特殊調查超極巨長毛巨魔亦附背景。11/10起全民另集滿8枚指定章，獲得附本背景電龍；參加過持票集章者亦可參加。",
+      "method_en": "Nov 7–9 ticket holders: chance from raids/Max Battles for Shadow Cresselia, Shadow Darkrai, caped Bewear and Gigantamax Grimmsnarl. Stamps award background Popplio, Deino, Impidimp and caped Bewear; Dark/Fairy Timed Research encounters carry it (claim by 20:00 JST on the active ticket/add-on day, per the contemporary guide), as does Special Research Gigantamax Grimmsnarl. A separate public eight-stamp background Ampharos rally starts Nov 10, also open to past ticketed-rally participants.",
       "series": "GO Wild Area",
       "series_zh": "曠野地帶",
       "year": "2025",
@@ -6263,18 +6349,20 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-05",
       "region_en": "Japan",
       "region_zh": "日本",
       "method_status": "reviewed",
       "start_date": "2025-11-07",
-      "date_note_zh": "持票活動11/7–9；11/10起的公開電龍集章是另一段發放。",
-      "date_note_en": "Ticketed November 7–9 and public Ampharos rally from November 10 are separate releases.",
+      "date_note_zh": "持票活動11/7–9；惡／妖精限時調查依同期指南於有效票券／加購當日20:00 JST截止。11/10起公開電龍8章是另一段發放，原官方未列結束日，不把11/9套到電龍。",
+      "date_note_en": "Ticketed event: November 7–9; the contemporary guide gives a 20:00 JST same-day deadline for Dark/Fairy Timed Research on active ticket/add-on days. The separate public eight-stamp Ampharos release starts November 10 with no announced end date.",
       "reference_ids": [
         "gwa25_nagasaki"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "evidence_reviewed_on": "2026-10-24"
+      "evidence_reviewed_on": "2026-10-24",
+      "verification_note_zh": "2026-12-05：補公開電龍的原官方8章門檻／個別開始日，及12款惡／妖精限時調查的逐隻門檻與20:00領獎截止（同期指南層級，非本輪逐隻原始畫面）。其餘既有長崎物種／特殊調查判定保留，不把野生、薰香、田野或其他同物種當作新增背景途徑；不重做第07項全球曠野調查專項。",
+      "verification_note_en": "December 5, 2026: added the official public Ampharos threshold/start and itemized twelve Dark/Fairy research encounters using the contemporary guide, without new per-species capture-image verification. Other existing Nagasaki routes remain unchanged; no new background route is inferred from ordinary wild, Incense or Field Research encounters. The separate global research inquiry is not reopened."
     },
     {
       "name_en": "Taipei Children's Amusement Park",
