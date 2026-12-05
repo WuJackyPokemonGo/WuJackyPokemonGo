@@ -1,4 +1,16 @@
-## 2026-12-05 報表加「分類銷售」（PR 待開；資料庫函式待 Jacky 同意才套用正式）
+## 2026-12-05 商品短連結＋語言短網址（PR #101 已合併；不動資料庫）
+- Jacky 想縮短對外網址。前提：PR #100（依手機語言自動選 9 種語言）已合併。
+- 商品：「複製商品連結」改成 https://wujacky.com/p/前8碼（原本 71 字的 p/完整ID.html?lang=xx）。短碼＝商品 ID 前 8 碼，正式 273 件不重複；建置時重複會直接報錯。長網址頁面全部保留，舊連結不壞。分享連結不帶語言，由收到的人手機語言決定。預覽 og:url 改為短網址。
+- 語言：wujacky.com/zh、/en、/ja、/ko、/vi、/th、/id、/es、/pt → 首頁對應語言（保留 src 等參數）。scripts/build-lang-pages.mjs，併入 npm run build。
+- 測試：npm test 625/625；check-site 通過；Playwright 本機：日文手機開商品短頁→日文商品頁、繁中→中文、/ja/→日文首頁、/ko/?src=threads→韓文且保留 src。
+- 待驗收（合併部署後）：LINE 傳 wujacky.com/p/短碼 給自己，看能否點、預覽圖、語言；GitHub Pages 無副檔名網址實測正式站 p/完整ID 已 200（同機制）。
+
+## 2026-12-05 第一次進站依手機語言自動選 9 種語言（PR #100 已合併；不動資料庫）
+- Jacky 問網址不加 ?lang= 會怎樣。原本（第 17 項的決定）只自動判斷中文／英文，日文手機第一次打開會看到英文。
+- 改為：依手機語言清單順序，第一個網站有支援的語言就用它（zh/en/ja/ko/vi/th/id/es/pt；印尼舊代碼 in 也認得）；都不支援才用英文。網址 ?lang= 與使用者自己選過的語言仍優先。
+- 好處：對外只要貼一條 https://wujacky.com/ 就好。
+- 測試：tests/localization.test.mjs 更新；npm test 625/625；check-site 通過；Playwright 模擬手機語言開 shop.html：ja-JP→日文、ko-KR→韓文、zh-TW→中文、fr-FR→英文、ja-JP 加 ?lang=en→英文。
+## 2026-12-05 報表加「分類銷售」（PR #99 已合併；正式資料庫已套用 migration category_sales_20261205）
 - 參考別家後台的「依分類銷售」。報表明細最上方多一張表：分類、訂單數、件數、佔商品收入、金額。
 - 計算：期間內已完成交付（fulfilled_at，台北日期）訂單的品項；一件商品可在多個分類（正式有 256 件），所以各分類都算、加總會超過 100%（畫面有註明）；沒分類或已刪商品歸「未分類」；未填售價品項以 0 計並提示筆數。
 - 資料庫（supabase/review/category-sales.sql）：新增唯讀 private.category_sales，admin_business_query 加 'category_report'（DO 區塊 replace，已加過就跳過）。canonical 同步在 supabase/production/reporting.sql。
