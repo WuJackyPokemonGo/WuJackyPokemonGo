@@ -1,3 +1,11 @@
+## 2026-12-05 報表加「分類銷售」（PR 待開；資料庫函式待 Jacky 同意才套用正式）
+- 參考別家後台的「依分類銷售」。報表明細最上方多一張表：分類、訂單數、件數、佔商品收入、金額。
+- 計算：期間內已完成交付（fulfilled_at，台北日期）訂單的品項；一件商品可在多個分類（正式有 256 件），所以各分類都算、加總會超過 100%（畫面有註明）；沒分類或已刪商品歸「未分類」；未填售價品項以 0 計並提示筆數。
+- 資料庫（supabase/review/category-sales.sql）：新增唯讀 private.category_sales，admin_business_query 加 'category_report'（DO 區塊 replace，已加過就跳過）。canonical 同步在 supabase/production/reporting.sql。
+- 前端在函式未套用前會自動略過這張表，不會壞掉，可先合併前端。
+- 正式資料庫試跑（begin…rollback，已確認未留下）：可正常回傳；目前正式「已完成交付」訂單為 0 筆，所以表會是空的，要等之後訂單按「完成交付」才有數字。
+- 測試：tests/category-sales.test.mjs（PGlite：多分類重複計、未分類、期間邊界含台北跨日、未交付不算、非管理員拒絕、patch 與 canonical 一致）；npm test 627/627；check-site 通過；build 後 admin.html＝cloud-admin.html。
+
 ## 2026-12-05 後台今日總覽＋報表以銷售額為主（PR #98；不動資料庫）
 - Jacky 參考別家後台：一打開就看到今天要處理什麼。
 - 新分頁「今日總覽」（登入後預設開這頁）：付款待確認、已付款待交付、待開 8591 賣場、待付款、今日已完成銷售額、今日實際收款、低庫存；待處理訂單依急迫排序（付款待確認→待交付→待開賣場），可直接開啟；營運手順 4 行。
