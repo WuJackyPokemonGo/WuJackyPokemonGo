@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
@@ -28,7 +28,7 @@ function methodCard(value,label,group,available){const l=n('label',null,'method'
 function renderMethods(){
  const tw=$('twMethods'),other=$('otherMethods');tw.replaceChildren();other.replaceChildren();
  const open=config?.payment_methods||[];
- for(const [v,zh,en] of TAIWAN_METHODS)tw.append(methodCard(v,tr(zh,en),'',open.includes(v)));
+ for(const c of taiwanMethodCards(config))tw.append(methodCard(c.value,tr(c.zh,c.en),'',c.available));
  for(const [v,zh,en,gzh,gen] of OTHER_METHODS)other.append(methodCard(v,tr(zh,en),tr(gzh,gen),true));
  const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;if(overseas)$('otherDetails').open=true;
  // No notice while choosing a method: 8591 and LINE Pay details appear on the order page after it is placed.
@@ -98,7 +98,7 @@ function renderPayInfo(o){
  // 8591: no account details and no report here; the buyer pays on the private 8591 listing.
  if(o.payment_method==='p8591'){const amounts=n('div',null,'p8591-amounts');amounts.append(...amountLines(o.p8591));box.append(n('p',tr(...(o.p8591?.store_until?p8591Status(o)||P8591_PLACED:P8591_PLACED)),'p8591-placed'),amounts);return}
  box.append(copyRow(tr('應付金額','Amount to pay'),money(due),String(due)));
- if(o.payment_method==='bank'||o.payment_method==='cardless'){
+ if(['bank','cardless','cardless2'].includes(o.payment_method)){
   box.append(n('p',tr(o.payment_method==='bank'?'收款銀行':'可用銀行',o.payment_method==='bank'?'Bank':'Bank')+'：'+(p.bank_name||'')));
   box.append(copyRow(tr('銀行代碼','Bank code'),p.bank_code||''),copyRow(tr('收款帳號','Account'),p.bank_account||''));
   if(String(p.account_name||'').trim())box.append(n('p',tr('戶名','Account holder')+'：'+p.account_name));

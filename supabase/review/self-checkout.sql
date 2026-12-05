@@ -8,6 +8,8 @@ insert into public.app_settings(key,value) values('self_checkout',jsonb_build_ob
  'payment_methods',jsonb_build_object(
   'bank',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
   'cardless',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
+  -- A second cardless-deposit bank, shown as its own button so the owner knows which account to check.
+  'cardless2',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
   -- 8591: no account details; the owner opens a private listing on 8591 for each order.
   -- 8591 fee (paid by the buyer): fee_percent of the listing price, at least min_fee NT$.
   'p8591',jsonb_build_object('enabled',false,'fee_percent',6,'min_fee',6),
@@ -66,6 +68,7 @@ create function private.checkout_methods(p_cfg jsonb) returns text[] language sq
  select array_remove(array[
   case when length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,bank,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,bank,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,account_name}','')))<=100 then 'bank' end,
   case when length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,cardless,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,cardless,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,account_name}',''))) between 1 and 100 then 'cardless' end,
+  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless2,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,cardless2,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,cardless2,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless2,account_name}',''))) between 1 and 100 then 'cardless2' end,
   case when coalesce(p_cfg#>>'{payment_methods,p8591,enabled}','')='true' then 'p8591' end,
   case when coalesce(p_cfg#>>'{payment_methods,linepay,linepay_id}','')~'^[A-Za-z0-9._-]{1,50}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,linepay_name}',''))) between 1 and 50 then 'linepay' end
  ],null);
@@ -341,6 +344,7 @@ begin
    'hold_minutes',(cfg->>'hold_minutes')::int,'report_hold_hours',(cfg->>'report_hold_hours')::int,'max_units',(cfg->>'max_units')::int,
    'allow_guest_checkout',coalesce((cfg->>'allow_guest_checkout')::boolean,false),'allow_buyer_cancel_unpaid',coalesce((cfg->>'allow_buyer_cancel_unpaid')::boolean,false),
    'payment_methods',to_jsonb(private.checkout_methods(cfg)),
+   'cardless_banks',(select jsonb_object_agg(m,btrim(cfg#>>array['payment_methods',m,'bank_name'])) from unnest(private.checkout_methods(cfg)) m where m in('cardless','cardless2')),
    'p8591',case when 'p8591'=any(private.checkout_methods(cfg)) then jsonb_build_object('fee_percent',coalesce((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric,6),'min_fee',coalesce((cfg#>>'{payment_methods,p8591,min_fee}')::bigint,6)) end,
    'linepay',case when 'linepay'=any(private.checkout_methods(cfg)) then jsonb_build_object('linepay_id',cfg#>>'{payment_methods,linepay,linepay_id}','linepay_name',btrim(cfg#>>'{payment_methods,linepay,linepay_name}')) end);
  end if;

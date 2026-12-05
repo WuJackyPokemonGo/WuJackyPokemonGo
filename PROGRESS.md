@@ -1,3 +1,11 @@
+## 2026-12-05 無卡存款第二家銀行（分支 claude/cardless-second-bank，未合併；資料庫未套用）
+- Jacky：無卡存款要國泰、中信分開兩顆按鈕（對帳時知道錢進哪個帳戶）。正式目前 cardless＝中國信託。
+- 新付款方式 cardless2：規則同 cardless（銀行名、3 碼代碼、5–20 碼帳號、戶名必填）；未填完整時客人看不到第二顆按鈕。兩家都開時按鈕顯示「無卡存款（中國信託）」「無卡存款（國泰世華）」。
+- 資料庫（supabase/review/checkout-cardless2.sql，正式待同意才套用）：checkout_methods 加 cardless2；config 多回 cardless_banks（只有銀行名，不含帳號）。
+- 後台設定多一組「無卡存款（第二家銀行）」欄位；Discord 通知標籤 store-maintenance worker 加「無卡存款（第二家）」（Edge Function 需重新部署才生效，未部署）。
+- 測試：tests/cardless-second-bank.test.mjs（按鈕顯示、後台檢查、PGlite 驗 SQL 與 patch 一致、公開設定不含帳號）；npm test 通過；本機截圖確認兩顆按鈕。
+- 套用後 Jacky 要在後台「自助下單設定」填國泰的代碼 013、帳號、戶名並儲存。
+
 ## 2026-12-04 下午：網域 wujacky.com 上線
 - 網域：Cloudflare 購買（Apple Pay），註冊到 2029/12/4（3 年），**自動續約關閉**（12/4 13:16 確認信為準），到期前要手動續約。電子發票 HP08251534。
 - DNS（Cloudflare，全部 DNS only 灰雲）：A ×4 185.199.108–111.153、AAAA ×4 2606:50c0:8000–8003::153、CNAME www → wujackypokemongo.github.io。GitHub Pages 自訂網域 wujacky.com、Enforce HTTPS 已勾；www 與舊網址都 301 到 https://wujacky.com/。
