@@ -649,3 +649,17 @@ Serebii背景總表仍可見9/13–14與邁阿密單日等殘留文字，但同�
 僅2筆資料及其2份分享頁；合計14個直接物種條目補方法（濟州1、長崎12款調查＋電龍1）。285個唯一ID、全部物種／變體、商品關聯、既有主紀錄起迄日、活動預告、頂層統計與其餘283筆逐欄不變；電龍個別start_date=2025-11-10是本輪新補欄。未改商品、庫存、價格、程式、網域或排程。npm ci、606/606測試、npm run build與git diff --check通過；本批正式站驗收另補收據。
 
 第05項仍未整體結案，尚需接續2026未逐欄複核部分及既有已定位證據界線；不以本輪兩筆或上批六筆已上線宣告全部完成，不發整體結案通知。
+
+### 2026-12-05 本批發布及正式站驗收完成
+
+資料、兩份分享頁及審核紀錄以 [`715fb4badb5e08733a05383e2c958373c768674e`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/715fb4badb5e08733a05383e2c958373c768674e) 同一提交發布，main採expected_sha及非強制更新；遠端資料blob與本機一致。[Check and deploy site](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47453027189)及[Store checks](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47453027808)均成功。本輪部署自動啟動，未重跑、未手動觸發工作流程，也未修改部署設定。
+
+正式站以下三檔皆HTTP 200，逐位元組與通過測試的本機產物一致：
+
+| 公開檔案 | Bytes | Git blob |
+| --- | --- | --- |
+| [data/backgrounds.json](https://wujacky.com/data/backgrounds.json) | 1535600 | `67cdb5bfc07644626f56d23c60650b0cb99dc9f1` |
+| [bg/BG-0069.html](https://wujacky.com/bg/BG-0069.html) | 2882 | `ce6187a48f22d796485b5c60321539b7e58b4ff0` |
+| [bg/BG-0070.html](https://wujacky.com/bg/BG-0070.html) | 3242 | `6ebd2b89c0434e19c41253d3140e034c6bb03b01` |
+
+本批兩筆修正已上線並驗收；12/4六城發布缺口亦已於本輪先行補驗。這不是第05項整體結案；既有未逐欄核對的2026範圍與已註明的來源限制保留，不發送整體完成通知。新正式站網址以上方wujacky.com為準。
