@@ -21,7 +21,7 @@
 </fieldset><div id="captcha"></div><button id="submit" disabled data-zh="確認下單，查看付款資訊" data-en="Place order & view payment details">確認下單，查看付款資訊</button></form>
 <div id="contactSummary" hidden><dl id="contactList" class="contact-list"></dl><p class="small" data-zh="聯絡資料填錯請馬上聯絡官方 LINE。" data-en="If your contact details are wrong, contact official LINE right away.">聯絡資料填錯請馬上聯絡官方 LINE。</p></div>
 </section></div>
-<section id="result" class="card" hidden><div class="section-head"><span class="step">03</span><h2 data-zh="訂單與付款資訊" data-en="Order & payment">訂單與付款資訊</h2></div>
+<section id="result" class="card" hidden><div class="section-head"><span class="step">03</span><h2 data-zh="訂單與付款資訊" data-en="Order & payment">訂單與付款資訊</h2></div><div id="orderDone" class="order-done" hidden role="status"><div class="done-check" aria-hidden="true">✓</div><h3 id="orderDoneTitle"></h3><p id="orderDoneText"></p><p id="orderDoneCode" class="done-code"></p></div><ol id="orderSteps" class="order-steps" aria-label="訂單狀態"></ol><p id="orderStopped" class="order-stopped" hidden></p>
 <a id="lineLink" class="line-button" data-zh="聯絡官方 LINE" data-en="Contact official LINE">聯絡官方 LINE</a>
 <div id="orderSummary"></div>
 <div id="codeBox" hidden><label><span data-zh="專屬查詢碼" data-en="Private lookup code">專屬查詢碼</span><textarea id="privateCode" readonly rows="3"></textarea></label><p class="small warn" data-zh="這串碼就是你的訂單鑰匙，請截圖或複製保存，不要給別人；Wu Jacky 不會跟你要。" data-en="This code is the key to your order. Screenshot or copy it and keep it private. Wu Jacky will never ask you for it.">這串碼就是你的訂單鑰匙，請截圖或複製保存，不要給別人；Wu Jacky 不會跟你要。</p><button id="copyCode" class="secondary" type="button" data-zh="複製查詢碼" data-en="Copy lookup code">複製查詢碼</button></div>

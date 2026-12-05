@@ -123,3 +123,16 @@ export function p8591BriefLine(subtotal,feePercent=6,minFee=6){if(!Number.isSafe
 // Live check beside the 8591 member number: ✅ for 6-7 digits, a hint otherwise, nothing while empty.
 export function p8591MemberHint(member){const v=String(member??'').trim();if(!v)return null;if(!/^[0-9]+$/.test(v))return {ok:false,text:['只能填數字','Digits only']};
  const n=v.length;return n>=6&&n<=7?{ok:true,text:['✅','✅']}:{ok:false,text:[`目前 ${n} 位數，一般是 6–7 位數`,`${n} digits now; usually 6–7`]}}
+
+// Order progress for the buyer, eBay style: each step is done, current or still to come.
+// Bank, cardless and LINE Pay: placed → payment reported → payment confirmed → delivered.
+// 8591: placed → listing opened → paid on 8591 → delivered.
+const CONFIRMED=['arrived_for_check','completed','paid_awaiting_purchase','ordered_from_supplier'];
+export function orderSteps(o){if(!o)return null;
+ const stopped=!!(o.auto_cancelled||o.expired&&!(o.received>0)||['cancelled','refunded','refund_pending'].includes(o.status));
+ const paid=(o.received>0&&o.received>=o.total)||CONFIRMED.includes(o.status),delivered=o.status==='completed';
+ const is8591=o.payment_method==='p8591';
+ const labels=is8591?[['訂單成立','Placed'],['已開賣場','Listing opened'],['已付款','Paid'],['已交貨','Delivered']]:[['訂單成立','Placed'],['已回報付款','Payment reported'],['已確認收款','Payment confirmed'],['已交貨','Delivered']];
+ const second=is8591?!!o.p8591?.store_until||paid:!!o.payment_reported||o.received>0||paid;
+ const done=[true,second,paid,delivered];const cur=done.indexOf(false);
+ return {stopped,steps:labels.map((l,i)=>({zh:l[0],en:l[1],state:done[i]?'done':!stopped&&i===cur?'current':'todo'}))}}
