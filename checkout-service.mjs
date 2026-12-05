@@ -116,3 +116,10 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
   reportMember(id,report,files){return callReport({id,report},null,files)}
  };
 }
+
+// Short 8591 line shown while choosing the method: what the shop receives and the fee rule in plain words.
+export function p8591BriefLine(subtotal,feePercent=6,minFee=6){if(!Number.isSafeInteger(subtotal)||subtotal<1)return null;const pct=`${Number(feePercent)}%`,min=nt(minFee);
+ return [`實收 ${nt(subtotal)}（8591 手續費約 ${pct}，百元內 ${min}，由買家負擔）`,`Shop receives ${nt(subtotal)} (8591 fee about ${pct}, ${min} for amounts up to NT$ 100, paid by the buyer)`]}
+// Live check beside the 8591 member number: ✅ for 6-7 digits, a hint otherwise, nothing while empty.
+export function p8591MemberHint(member){const v=String(member??'').trim();if(!v)return null;if(!/^[0-9]+$/.test(v))return {ok:false,text:['只能填數字','Digits only']};
+ const n=v.length;return n>=6&&n<=7?{ok:true,text:['✅','✅']}:{ok:false,text:[`目前 ${n} 位數，一般是 6–7 位數`,`${n} digits now; usually 6–7`]}}
