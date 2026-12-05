@@ -1,3 +1,11 @@
+## 2026-12-05 官方 LINE 改 @WuJacky、海外加 Instagram @jacky_wu1204（PR #103 已合併；不動資料庫）
+- 網站原本只有 LINE，歐美／巴西／印尼客人多半沒 LINE。Jacky 提供 IG @jacky_wu1204（QR code 截圖）。
+- Jacky 12/05：FB 是個人帳號不放；所有語言看到的一樣（不偏心）；買了官方 LINE 進階 ID @wujacky，宣傳統一寫 @WuJacky，新連結 https://lin.ee/ZN3AanG（實測轉到同一個官方帳號，基本 ID @128wpoft 仍有效）。
+- 全站 LINE 連結改 https://lin.ee/ZN3AanG；會員頁、結帳頁「@128wpoft」改「@WuJacky」；首頁 LINE 按鈕改「官方 LINE 🌟建議🌟 ↗」（9 語翻譯）。資料庫查過沒有寫死舊 ID。
+- 首頁、商品目錄、背景圖鑑、世界地圖的頁尾加「Instagram @jacky_wu1204 ↗」（不放首頁大按鈕，避免跟 LINE 搶）。連結 https://www.instagram.com/jacky_wu1204/ ，新分頁開啟。
+- 測試：npm test 629/629；check-site；Playwright 390px 日文手機：首頁三顆按鈕不溢出、頁尾正常、背景圖鑑頁尾有連結、無錯誤。
+- 舊待辦對照（12/05）：自助下單資料、條款、Turnstile、朋友後台截圖、LINE ID、馬拉松／熊寶寶／倫敦顫弦蠑螈上架、11/16 曠野結案排程均已完成；CRM 仍未匯入（0 筆，待 Threads ZIP）；分支 feature/order-reservations-sheet-sync（9afb429）建議作廢，待 Jacky 確認。
+
 ## 2026-12-05 可疑付款提醒（PR #102 已合併；正式資料庫已套用 migration checkout_payment_checks_20261205）
 - 來源：Jacky 朋友的店說付款明細要人工審核，防客人拿舊明細填新的單。另外 3 點不改：狀態只往前（我們已是）、無限庫存（Jacky 商品一件一件，不做）、毛利（成本不齊時本來就不顯示利潤）。
 - 後台訂單詳情在付款資料上方顯示紅框「⚠ 可疑付款提醒」（只提醒、不擋單、不改資料）；訂單列表該筆多一個「⚠ 付款待核對」標籤。檢查：
