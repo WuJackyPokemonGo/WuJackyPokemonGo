@@ -141,3 +141,18 @@ export function orderSteps(o){if(!o)return null;
 // banks are open each button names its bank so the buyer (and the owner, when checking) know which account.
 export function taiwanMethodCards(config){const open=config?.payment_methods||[],banks=config?.cardless_banks||{},both=open.includes('cardless')&&open.includes('cardless2');
  return TAIWAN_METHODS.filter(([v])=>v!=='cardless2'||open.includes(v)).map(([v,zh,en])=>{const bank=both&&(v==='cardless'||v==='cardless2')?banks[v]:'';return {value:v,zh:bank?`${zh}（${bank}）`:zh,en:bank?`${en} (${bank})`:en,available:open.includes(v)}})}
+
+// Owner-facing status for a self-checkout order, as [label, tone]; tone picks the pill color.
+// What the owner can do next: 'pay' (confirm payment / cancel), 'deliver' (complete), or null.
+export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
+ const open=['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
+ if(s.auto_cancelled)return {label:'逾時取消',tone:'gray',next:null};
+ if(s.status==='completed')return {label:'已完成',tone:'green',next:null};
+ if(s.status==='cancelled')return {label:'已取消',tone:'gray',next:null};
+ if(['refund_pending','refunded'].includes(s.status))return {label:s.status==='refunded'?'已退款':'退款處理中',tone:'red',next:null};
+ if(s.status==='arrived_for_check')return {label:'已付款・待交付',tone:'blue',next:'deliver'};
+ if(open&&s.payment_method==='p8591')return {label:s.p8591?.store_until?'已開賣場・待付款':'待開 8591 賣場',tone:'yellow',next:'pay'};
+ if(open&&s.payment_reported)return {label:'付款待確認',tone:'orange',next:'pay'};
+ if(open)return {label:'待付款',tone:'yellow',next:'pay'};
+ if(['awaiting_payment','paid_awaiting_purchase'].includes(s.status)&&s.received===s.total)return {label:'已收款・待確認交付',tone:'blue',next:'pay'};
+ return {label:'處理中',tone:'gray',next:null}}
