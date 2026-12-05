@@ -1,6 +1,8 @@
-## 2026-12-05 海外聯絡：加 Instagram @jacky_wu1204（PR 待合併；不動資料庫）
+## 2026-12-05 官方 LINE 改 @WuJacky、海外加 Instagram @jacky_wu1204（PR #103 已合併；不動資料庫）
 - 網站原本只有 LINE，歐美／巴西／印尼客人多半沒 LINE。Jacky 提供 IG @jacky_wu1204（QR code 截圖）。
-- 首頁主按鈕列加「Instagram ↗」（IG 漸層色，手機寬度排第二列）；首頁、商品目錄、背景圖鑑、世界地圖的頁尾加「Instagram @jacky_wu1204 ↗」。連結 https://www.instagram.com/jacky_wu1204/ ，新分頁開啟。
+- Jacky 12/05：FB 是個人帳號不放；所有語言看到的一樣（不偏心）；買了官方 LINE 進階 ID @wujacky，宣傳統一寫 @WuJacky，新連結 https://lin.ee/ZN3AanG（實測轉到同一個官方帳號，基本 ID @128wpoft 仍有效）。
+- 全站 LINE 連結改 https://lin.ee/ZN3AanG；會員頁、結帳頁「@128wpoft」改「@WuJacky」；首頁 LINE 按鈕改「官方 LINE 🌟建議🌟 ↗」（9 語翻譯）。資料庫查過沒有寫死舊 ID。
+- 首頁、商品目錄、背景圖鑑、世界地圖的頁尾加「Instagram @jacky_wu1204 ↗」（不放首頁大按鈕，避免跟 LINE 搶）。連結 https://www.instagram.com/jacky_wu1204/ ，新分頁開啟。
 - 測試：npm test 629/629；check-site；Playwright 390px 日文手機：首頁三顆按鈕不溢出、頁尾正常、背景圖鑑頁尾有連結、無錯誤。
 - 舊待辦對照（12/05）：自助下單資料、條款、Turnstile、朋友後台截圖、LINE ID、馬拉松／熊寶寶／倫敦顫弦蠑螈上架、11/16 曠野結案排程均已完成；CRM 仍未匯入（0 筆，待 Threads ZIP）；分支 feature/order-reservations-sheet-sync（9afb429）建議作廢，待 Jacky 確認。
 

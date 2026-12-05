@@ -456,7 +456,7 @@ body.landing-page .landing-header .site-nav a[aria-current=page]{background:#ffd
 .hero-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:180px;padding:12px 26px;border-radius:999px;font-weight:900;font-size:17px;text-decoration:none;box-shadow:0 10px 30px #0006;transition:transform .15s}
 .hero-btn:hover{transform:translateY(-2px)}
 .hero-btn.primary{background:#ffdf70;color:#3d2c08}
-.hero-btn.line{background:#06a95b;color:#fff}.hero-btn.ig{background:linear-gradient(135deg,#f58529,#dd2a7b 50%,#8134af);color:#fff}
+.hero-btn.line{background:#06a95b;color:#fff}
 .hero-links{display:flex;gap:10px;margin:2px 0 0;font-size:15px}
 .hero-links a{color:#fff;font-weight:700;text-underline-offset:4px}
 .hero-links span{color:#ffffff80}
