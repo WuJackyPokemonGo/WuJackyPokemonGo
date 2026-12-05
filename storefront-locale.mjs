@@ -10,9 +10,9 @@ const pageLocale = value => bilingualPage && additionalLocales.includes(value) ?
 export function resolveLocale(saved,languages=[],fallback='zh-Hant',requested=null){
  if(supportedLocales.includes(requested))return requested;
  if(supportedLocales.includes(saved))return saved;
- const preferred=languages.find(value=>typeof value==='string'&&value.trim())||fallback;
- const language=preferred.trim().toLowerCase().split('-')[0];
- return language==='zh'?'zh':'en';
+ // First visit: follow the phone's language list in order; the first one the site speaks wins (Indonesian may report the old code "in").
+ for(const value of [...languages,fallback]){if(typeof value!=='string'||!value.trim())continue;const code=value.trim().toLowerCase().split(/[-_]/)[0],language=code==='in'?'id':code;if(supportedLocales.includes(language))return language}
+ return 'en';
 }
 let savedLocale=null;try{savedLocale=localStorage.getItem('wj_store_locale')}catch{}
 let requestedLocale=null;try{requestedLocale=new URL(location.href).searchParams.get('lang')}catch{}
