@@ -4,6 +4,7 @@ import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {createMemberService} from './member-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
+let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
 let members=null,profile=null,proofs=[];
@@ -123,6 +124,8 @@ function renderOrder(o){
  renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
  $('paymentForm').hidden=o.payment_method==='p8591'||o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
+ // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
+ if(!$('paymentForm').hidden&&!paidTimeEdited)fillTime();
  $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid;sync();
 }
 // Screenshots: decoded and re-encoded as JPEG with the long edge at most 2000px, so uploads stay
@@ -144,7 +147,7 @@ $('proofInput').onchange=async e=>{const files=[...e.target.files];e.target.valu
 function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f.paid_date.value=`${p.year}-${p.month}-${p.day}`;f.paid_hour.value=p.hour;f.paid_minute.value=p.minute}
 for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
 for(let m=0;m<60;m++)$('paymentForm').paid_minute.append(new Option(String(m).padStart(2,'0')));
-fillTime();$('paidNow').onclick=fillTime;
+fillTime();$('paidNow').onclick=fillTime;for(const k of ['paid_date','paid_hour','paid_minute'])$('paymentForm')[k].addEventListener('change',()=>{paidTimeEdited=true});
 async function run(fn){if(busy)return;busy=true;sync();try{await fn()}catch(e){tellError(e)}finally{busy=false;sync()}}
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate();sync()};
 applyContactLink($('lineLink'));applyContactLink($('otherLine'));

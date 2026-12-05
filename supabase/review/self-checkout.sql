@@ -498,6 +498,27 @@ create function public.self_checkout(p_action text,p_payload jsonb,p_secret text
 revoke all on function public.self_checkout(text,jsonb,text) from public,anon,authenticated;
 grant execute on function public.self_checkout(text,jsonb,text) to service_role;
 
+-- Suspicious payment report checks for the owner. Warnings only: nothing is blocked or changed.
+-- paid_before_order: the reported payment time is over 10 minutes before the order existed (an old receipt reused; 10 minutes allows for phone clocks).
+-- same_image: a screenshot file identical (storage eTag) to one on another order. same_details: last five, amount and time (±2 min) match another order.
+create function private.checkout_payment_checks(p_id uuid) returns jsonb language sql stable security definer set search_path='' as $$
+ with rep as(select o.public_code,o.created_at,o.public_subtotal_twd total,s.value->'payment_report' r,(s.value->>'reported_at')::timestamptz reported_at,
+   (s.value#>>'{payment_report,amount}')::int amount,(s.value#>>'{payment_report,paid_at}')::timestamptz paid_at,nullif(s.value#>>'{payment_report,last_five}','') last_five
+  from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text where o.id=p_id and s.value ? 'payment_report'),
+ others as(select o.public_code code,s.value->'payment_report' r from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text where o.id<>p_id and s.value ? 'payment_report'),
+ tags as(select distinct so.metadata->>'eTag' tag from rep cross join jsonb_array_elements_text(rep.r->'proofs') x join storage.objects so on so.bucket_id='payment-proofs' and so.name=x.value where so.metadata->>'eTag' is not null)
+ select coalesce(jsonb_agg(c order by n),'[]'::jsonb) from(
+  select 1 n,jsonb_build_object('code','paid_before_order','message','付款時間早於下單時間，可能是舊明細') c from rep where paid_at<date_trunc('minute',created_at)-interval '10 minutes'
+  union all select 2,jsonb_build_object('code','paid_after_report','message','付款時間晚於回報時間，請核對') from rep where paid_at>reported_at+interval '5 minutes'
+  union all select 3,jsonb_build_object('code','amount_mismatch','message',format('回報金額 NT$%s 與訂單總額 NT$%s 不同',amount,total)) from rep where amount is distinct from total
+  union all select 4,jsonb_build_object('code','same_image','message','同一張截圖也用在其他訂單','orders',jsonb_agg(distinct o.code)) from others o
+   where exists(select 1 from jsonb_array_elements_text(o.r->'proofs') x join storage.objects so on so.bucket_id='payment-proofs' and so.name=x.value where so.metadata->>'eTag' in(select tag from tags)) having count(*)>0
+  union all select 5,jsonb_build_object('code','same_details','message','末五碼、金額、付款時間和其他訂單相同','orders',jsonb_agg(distinct o.code)) from rep join others o
+   on rep.last_five is not null and o.r->>'last_five'=rep.last_five and (o.r->>'amount')::int=rep.amount and abs(extract(epoch from (o.r->>'paid_at')::timestamptz-rep.paid_at))<=120 having count(*)>0
+ ) z;
+$$;
+revoke all on function private.checkout_payment_checks(uuid) from public,anon,authenticated;
+
 create function private.admin_checkout(p_action text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare cfg jsonb;s public.app_settings;ord public.orders;i record;cost numeric;
 begin
@@ -539,7 +560,7 @@ begin
   select jsonb_build_object(
    'counts',jsonb_build_object('awaiting_store',count(*) filter(where state='awaiting_store'),'store_open',count(*) filter(where state='store_open'),'awaiting',count(*) filter(where state='awaiting'),'reported',count(*) filter(where state='reported'),'auto_cancelled',count(*) filter(where state='auto_cancelled'),
     'to_deliver',count(*) filter(where state='to_deliver'),'completed',count(*) filter(where state='completed'),'closed',count(*) filter(where state='closed'),'all',count(*)),
-   'orders',coalesce((select jsonb_agg(t.snap||jsonb_build_object('state',t.state,'report',t.meta->'payment_report','user_id',t.meta->>'user_id') order by t.created_at desc)
+   'orders',coalesce((select jsonb_agg(t.snap||jsonb_build_object('state',t.state,'report',t.meta->'payment_report','user_id',t.meta->>'user_id','checks',private.checkout_payment_checks(t.id)) order by t.created_at desc)
     from (select * from tagged x where (coalesce(p_payload->>'state','all')='all' or x.state=p_payload->>'state')
      and (coalesce(p_payload->>'q','')='' or upper(x.snap->>'code')=upper(btrim(p_payload->>'q')) or x.snap#>>'{contact,line_name}' ilike '%'||btrim(p_payload->>'q')||'%'
       or x.snap#>>'{contact,line_id}' ilike '%'||btrim(p_payload->>'q')||'%' or x.snap#>>'{contact,email}' ilike '%'||btrim(p_payload->>'q')||'%'
@@ -550,7 +571,7 @@ begin
  select * into ord from public.orders where id=(p_payload->>'id')::uuid for update;
  select * into s from public.app_settings where key='checkout_order:'||ord.id::text;
  if ord.id is null or s.key is null then raise no_data_found;end if;
- if p_action='detail' then return jsonb_build_object('snapshot',private.checkout_snapshot(ord.id),'report',s.value->'payment_report','reported_at',s.value->>'reported_at','user_id',s.value->>'user_id');end if;
+ if p_action='detail' then return jsonb_build_object('snapshot',private.checkout_snapshot(ord.id),'report',s.value->'payment_report','reported_at',s.value->>'reported_at','user_id',s.value->>'user_id','checks',private.checkout_payment_checks(ord.id));end if;
  if p_action='open_store' then
   if s.value->>'payment_method' is distinct from 'p8591' then raise check_violation using message='Not an 8591 order';end if;
   if s.value#>>'{p8591,opened_at}' is not null then return private.checkout_snapshot(ord.id);end if;
