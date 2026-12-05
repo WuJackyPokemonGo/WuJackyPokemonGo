@@ -36,3 +36,5 @@ input[type=checkbox].field-invalid{outline:2px solid #d92d20;outline-offset:2px}
 .report-status.error{color:#b42318}
 .report-status.busy{color:#475467}
 #report[aria-busy="true"]{opacity:.75}
+.p8591-check{display:block;margin-top:4px;font-size:14px;min-height:1.2em}.p8591-check.ok{color:#2e7d32;font-size:18px}.p8591-check.warn{color:#b45309}
+#p8591Amounts p{font-weight:600;font-size:15px}

@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
@@ -31,13 +31,16 @@ function renderMethods(){
  for(const [v,zh,en] of TAIWAN_METHODS)tw.append(methodCard(v,tr(zh,en),'',open.includes(v)));
  for(const [v,zh,en,gzh,gen] of OTHER_METHODS)other.append(methodCard(v,tr(zh,en),tr(gzh,gen),true));
  const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;if(overseas)$('otherDetails').open=true;
- const note=method==='linepay'&&config?.linepay?tr(...linepayNotice(config.linepay)):method==='p8591'?tr(...P8591_PLACED):'';$('methodNote').textContent=note;$('methodNote').hidden=!note;
+ // No notice while choosing a method: 8591 and LINE Pay details appear on the order page after it is placed.
+ $('methodNote').textContent='';$('methodNote').hidden=true;
  $('p8591Field').hidden=method!=='p8591';$('orderForm').p8591_member.required=method==='p8591';renderP8591Preview();
 }
 // 8591: show subtotal, fee and amount to pay before ordering (the server fixes the same numbers).
 const amountLines=a=>{const [zh,en]=p8591AmountLines(a);return (locale==='zh'?zh:en).map(t=>n('p',t))};
 function cartSubtotal(){return cart.reduce((sum,i)=>{const p=products.find(p=>p.id===i.id);return itemState(p,i.qty)==='ok'?sum+p.price*i.qty:sum},0)}
-function renderP8591Preview(){const box=$('p8591Amounts');const a=method==='p8591'&&!current?p8591Amounts(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!a;box.replaceChildren(...(a?amountLines(a):[]))}
+function renderP8591Preview(){const box=$('p8591Amounts');const line=method==='p8591'&&!current?p8591BriefLine(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!line;box.replaceChildren(...(line?[n('p',tr(...line))]:[]));renderP8591Check()}
+function renderP8591Check(){const out=$('p8591Check');if(!out)return;const h=method==='p8591'?p8591MemberHint($('orderForm').p8591_member.value):null;out.textContent=h?tr(...h.text):'';out.className='p8591-check'+(h?(h.ok?' ok':' warn'):'')}
+$('orderForm').p8591_member.addEventListener('input',renderP8591Check);
 function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
 function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
 function renderCart(){
