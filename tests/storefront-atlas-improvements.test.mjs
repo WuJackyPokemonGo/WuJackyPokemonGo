@@ -41,6 +41,7 @@ test('product shares render an escaped static preview and preserve a direct-link
  assert.ok(crafted.includes('content="&quot;title&quot;・'));
  assert.ok(crafted.includes('assets/og/store.jpg'));
  const base='https://example.test/shop/index.html?src=threads';
- assert.equal(productShareLink(base,indiaId,'ja'),'https://example.test/shop/p/'+indiaId+'.html?lang=ja');
+ assert.equal(productShareLink(base,indiaId,'ja'),'https://example.test/shop/p/'+indiaId.slice(0,8));
+ assert.equal(readFileSync(new URL('../p/'+indiaId.slice(0,8)+'.html',import.meta.url),'utf8'),html,'short page matches the long page');
  assert.equal(productShareLink(base,'new-id','ja'),'https://example.test/shop/index.html?product=new-id&lang=ja');
 });
