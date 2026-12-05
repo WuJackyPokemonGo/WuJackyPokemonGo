@@ -41,7 +41,7 @@ export function activityTimeLines(event,locale='zh'){
  const start=zonedInstant(s.start,zone),end=zonedInstant(s.end,zone),candidates=[start,...(s.alternative_starts??[]).map(x=>zonedInstant(x.local,zone))];
  const local=candidates.map(x=>formatZoned(x,zone)).join(zh?' 或 ':' or ')+' → '+formatZoned(end,zone)+` · ${zone} (${zoneOffset(start,zone)})`;
  if(s.rolling_local)return {local:(zh?'各地當地時間：':'Each region’s local time: ')+s.start.replace('T',' ')+' → '+s.end.replace('T',' '),taiwan:(zh?'台灣場：':'Taiwan schedule: ')+formatZoned(start,'Asia/Taipei')+' → '+formatZoned(end,'Asia/Taipei')+' · UTC+08:00'+(zh?'；海外依各地當地時間開始，沒有單一台灣換算時刻。':'; overseas regions start in their own local time, not at one shared Taiwan instant.')};
- return {local:(s.reference_local?(zh?'墨西哥城時區示例（各地依當地時間）：':'Mexico City timezone example (each region follows local time): '):'')+local,taiwan:(s.reference_local?(zh?'台灣換算（墨西哥城示例）：':'Taiwan conversion (Mexico City example): '):(zh?'台灣：':'Taiwan: '))+candidates.map(x=>formatZoned(x,'Asia/Taipei')).join(zh?' 或 ':' or ')+' → '+formatZoned(end,'Asia/Taipei')+' · UTC+08:00'};
+ return {local:(s.reference_local?(zh?`${s.reference_city_zh||'墨西哥城'}時區示例（各地依當地時間）：`:`${s.reference_city_en||'Mexico City'} timezone example (each region follows local time): `):'')+local,taiwan:(s.reference_local?(zh?`台灣換算（${s.reference_city_zh||'墨西哥城'}示例）：`:`Taiwan conversion (${s.reference_city_en||'Mexico City'} example): `):(zh?'台灣：':'Taiwan: '))+candidates.map(x=>formatZoned(x,'Asia/Taipei')).join(zh?' 或 ':' or ')+' → '+formatZoned(end,'Asia/Taipei')+' · UTC+08:00'};
 }
 export function activityWindows(event){
  const s=event.activity.schedule,w=event.activity.battle_window??s.daily;if(!w||s.date_only||s.rolling_local||!s.end)return [];
