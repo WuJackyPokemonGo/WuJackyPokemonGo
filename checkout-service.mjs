@@ -1,7 +1,7 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 export const CHECKOUT_ENDPOINT=SUPABASE_URL+'/functions/v1/self-checkout';
 // Taiwan methods can be used for self checkout once the owner fills in their details.
-export const TAIWAN_METHODS=[['bank','轉帳／匯款','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['p8591','8591 專屬賣場','8591 private listing'],['linepay','LINE Pay（朋友代收）','LINE Pay (via a friend)']];
+export const TAIWAN_METHODS=[['bank','轉帳／匯款','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['cardless2','無卡存款','Cardless deposit'],['p8591','8591 專屬賣場','8591 private listing'],['linepay','LINE Pay（朋友代收）','LINE Pay (via a friend)']];
 // Listed so buyers know they exist, but they always go to a person on official LINE.
 export const OTHER_METHODS=[['paypal','PayPal','PayPal','海外','Overseas'],['usdt','USDT','USDT','海外','Overseas'],['ebay','eBay','eBay','海外','Overseas'],['wise','Wise','Wise','海外','Overseas'],['crypto','加密貨幣','Crypto','海外','Overseas'],['binance','Binance','Binance','海外','Overseas'],
  ['alipay_hk','Alipay（香港）','Alipay (HK)','香港','Hong Kong'],['payme','PayMe','PayMe','香港','Hong Kong'],['fps','轉數快（FPS）','FPS','香港','Hong Kong'],
@@ -136,3 +136,23 @@ export function orderSteps(o){if(!o)return null;
  const second=is8591?!!o.p8591?.store_until||paid:!!o.payment_reported||o.received>0||paid;
  const done=[true,second,paid,delivered];const cur=done.indexOf(false);
  return {stopped,steps:labels.map((l,i)=>({zh:l[0],en:l[1],state:done[i]?'done':!stopped&&i===cur?'current':'todo'}))}}
+
+// Buyer-facing Taiwan methods: the second cardless bank only appears once configured, and when both cardless
+// banks are open each button names its bank so the buyer (and the owner, when checking) know which account.
+export function taiwanMethodCards(config){const open=config?.payment_methods||[],banks=config?.cardless_banks||{},both=open.includes('cardless')&&open.includes('cardless2');
+ return TAIWAN_METHODS.filter(([v])=>v!=='cardless2'||open.includes(v)).map(([v,zh,en])=>{const bank=both&&(v==='cardless'||v==='cardless2')?banks[v]:'';return {value:v,zh:bank?`${zh}（${bank}）`:zh,en:bank?`${en} (${bank})`:en,available:open.includes(v)}})}
+
+// Owner-facing status for a self-checkout order, as [label, tone]; tone picks the pill color.
+// What the owner can do next: 'pay' (confirm payment / cancel), 'deliver' (complete), or null.
+export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
+ const open=['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
+ if(s.auto_cancelled)return {label:'逾時取消',tone:'gray',next:null};
+ if(s.status==='completed')return {label:'已完成',tone:'green',next:null};
+ if(s.status==='cancelled')return {label:'已取消',tone:'gray',next:null};
+ if(['refund_pending','refunded'].includes(s.status))return {label:s.status==='refunded'?'已退款':'退款處理中',tone:'red',next:null};
+ if(s.status==='arrived_for_check')return {label:'已付款・待交付',tone:'blue',next:'deliver'};
+ if(open&&s.payment_method==='p8591')return {label:s.p8591?.store_until?'已開賣場・待付款':'待開 8591 賣場',tone:'yellow',next:'pay'};
+ if(open&&s.payment_reported)return {label:'付款待確認',tone:'orange',next:'pay'};
+ if(open)return {label:'待付款',tone:'yellow',next:'pay'};
+ if(['awaiting_payment','paid_awaiting_purchase'].includes(s.status)&&s.received===s.total)return {label:'已收款・待確認交付',tone:'blue',next:'pay'};
+ return {label:'處理中',tone:'gray',next:null}}

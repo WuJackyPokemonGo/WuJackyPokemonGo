@@ -1,9 +1,25 @@
-## 2026-12-05 後台今日總覽＋報表以銷售額為主（分支 claude/admin-today，未合併；不動資料庫）
+## 2026-12-05 後台今日總覽＋報表以銷售額為主（PR #98；不動資料庫）
 - Jacky 參考別家後台：一打開就看到今天要處理什麼。
 - 新分頁「今日總覽」（登入後預設開這頁）：付款待確認、已付款待交付、待開 8591 賣場、待付款、今日已完成銷售額、今日實際收款、低庫存；待處理訂單依急迫排序（付款待確認→待交付→待開賣場），可直接開啟；營運手順 4 行。
 - 報表：上方只放銷售額、已完成訂單數、實際收款、尚待收款；成本與利潤收進可展開區塊，成本未填時不顯示利潤（避免誤導）。
 - 未做：依分類的銷售統計（需新增資料庫查詢），之後再評估。
 - 測試：tests/admin-today.test.mjs；npm test 615/615；check-site 通過；本機假資料截圖 390px。
+
+## 2026-12-05 無卡存款第二家銀行（PR #97 已合併；正式資料庫已套用 migration checkout_cardless2_20261205，國泰帳號待 Jacky 在後台填）
+- Jacky：無卡存款要國泰、中信分開兩顆按鈕（對帳時知道錢進哪個帳戶）。正式目前 cardless＝中國信託。
+- 新付款方式 cardless2：規則同 cardless（銀行名、3 碼代碼、5–20 碼帳號、戶名必填）；未填完整時客人看不到第二顆按鈕。兩家都開時按鈕顯示「無卡存款（中國信託）」「無卡存款（國泰世華）」。
+- 資料庫（supabase/review/checkout-cardless2.sql，正式待同意才套用）：checkout_methods 加 cardless2；config 多回 cardless_banks（只有銀行名，不含帳號）。
+- 後台設定多一組「無卡存款（第二家銀行）」欄位；Discord 通知標籤 store-maintenance worker 加「無卡存款（第二家）」（Edge Function 需重新部署才生效，未部署）。
+- 測試：tests/cardless-second-bank.test.mjs（按鈕顯示、後台檢查、PGlite 驗 SQL 與 patch 一致、公開設定不含帳號）；npm test 通過；本機截圖確認兩顆按鈕。
+- 套用後 Jacky 要在後台「自助下單設定」填國泰的代碼 013、帳號、戶名並儲存。
+
+## 2026-12-05 後台訂單一鍵流程（PR #96 已合併；正式資料庫已套用 migration checkout_one_click_20261205）
+- Jacky：參考別家後台，訂單改按鈕切狀態；成本全部拿掉（查證：正式 inventory_valuations 140 筆成本全空、purchase_batches 0 筆、9 筆訂單成本全空）。
+- 發現的阻礙：自助訂單成本是空的，而「待審核→待付款」與「完成交付」都要求成本 → 原本後台無法把自助單推到收款／交付。
+- 資料庫（supabase/review/checkout-one-click.sql，Jacky 12/05 同意後套用，正式以 rollback 交易實測收款→完成→庫存 5→4 後還原；self-checkout.sql 同步）：admin_checkout 新增 confirm_payment（一鍵記全額收款→待交付）、complete（扣庫存完成）、cancel（必填原因、釋出庫存）；ready 的成本改選填；清單新增 to_deliver／completed／closed；complete_order_before_checkout 不再要求成本（未知成本維持 null，報表利潤顯示未知，不捏造 0）。
+- 後台：自助訂單詳情加狀態色標、商品縮圖與總額、付款截圖點開放大、大按鈕「✅ 確認收款／✖ 取消訂單／📦 完成交付」（皆先確認）；部分收款、退款等收進「進階」。
+- 測試：tests/checkout-one-click.test.mjs（PGlite：一鍵收款只記一次、重按無副作用、無成本可完成且扣庫存一次、取消需原因並釋出、已付款不可直接取消、patch 與 self-checkout.sql 內容一致）、tests/owner-status.test.mjs；npm test 616/616。
+- 未做：手動建立的訂單（非自助）仍要求成本；無限庫存待 Jacky 決定。
 
 ## 2026-12-04 下午：網域 wujacky.com 上線
 - 網域：Cloudflare 購買（Apple Pay），註冊到 2029/12/4（3 年），**自動續約關閉**（12/4 13:16 確認信為準），到期前要手動續約。電子發票 HP08251534。

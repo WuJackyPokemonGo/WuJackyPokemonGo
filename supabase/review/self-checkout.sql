@@ -8,6 +8,8 @@ insert into public.app_settings(key,value) values('self_checkout',jsonb_build_ob
  'payment_methods',jsonb_build_object(
   'bank',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
   'cardless',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
+  -- A second cardless-deposit bank, shown as its own button so the owner knows which account to check.
+  'cardless2',jsonb_build_object('bank_name','','bank_code','','bank_account','','account_name',''),
   -- 8591: no account details; the owner opens a private listing on 8591 for each order.
   -- 8591 fee (paid by the buyer): fee_percent of the listing price, at least min_fee NT$.
   'p8591',jsonb_build_object('enabled',false,'fee_percent',6,'min_fee',6),
@@ -66,6 +68,7 @@ create function private.checkout_methods(p_cfg jsonb) returns text[] language sq
  select array_remove(array[
   case when length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,bank,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,bank,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,bank,account_name}','')))<=100 then 'bank' end,
   case when length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,cardless,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,cardless,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless,account_name}',''))) between 1 and 100 then 'cardless' end,
+  case when length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless2,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,cardless2,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,cardless2,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless2,account_name}',''))) between 1 and 100 then 'cardless2' end,
   case when coalesce(p_cfg#>>'{payment_methods,p8591,enabled}','')='true' then 'p8591' end,
   case when coalesce(p_cfg#>>'{payment_methods,linepay,linepay_id}','')~'^[A-Za-z0-9._-]{1,50}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,linepay_name}',''))) between 1 and 50 then 'linepay' end
  ],null);
@@ -341,6 +344,7 @@ begin
    'hold_minutes',(cfg->>'hold_minutes')::int,'report_hold_hours',(cfg->>'report_hold_hours')::int,'max_units',(cfg->>'max_units')::int,
    'allow_guest_checkout',coalesce((cfg->>'allow_guest_checkout')::boolean,false),'allow_buyer_cancel_unpaid',coalesce((cfg->>'allow_buyer_cancel_unpaid')::boolean,false),
    'payment_methods',to_jsonb(private.checkout_methods(cfg)),
+   'cardless_banks',(select jsonb_object_agg(m,btrim(cfg#>>array['payment_methods',m,'bank_name'])) from unnest(private.checkout_methods(cfg)) m where m in('cardless','cardless2')),
    'p8591',case when 'p8591'=any(private.checkout_methods(cfg)) then jsonb_build_object('fee_percent',coalesce((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric,6),'min_fee',coalesce((cfg#>>'{payment_methods,p8591,min_fee}')::bigint,6)) end,
    'linepay',case when 'linepay'=any(private.checkout_methods(cfg)) then jsonb_build_object('linepay_id',cfg#>>'{payment_methods,linepay,linepay_id}','linepay_name',btrim(cfg#>>'{payment_methods,linepay,linepay_name}')) end);
  end if;
@@ -529,9 +533,12 @@ begin
     when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta->>'payment_method'='p8591' and meta#>>'{p8591,opened_at}' is null then 'awaiting_store'
     when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta->>'payment_method'='p8591' then 'store_open'
     when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta ? 'payment_report' then 'reported'
-    when status in('pending_review','awaiting_payment') and received_amount_twd=0 then 'awaiting' else 'other' end state from rows)
+    when status in('pending_review','awaiting_payment') and received_amount_twd=0 then 'awaiting'
+    when status='arrived_for_check' then 'to_deliver' when status='completed' then 'completed'
+    when status in('cancelled','refunded','refund_pending') then 'closed' else 'other' end state from rows)
   select jsonb_build_object(
-   'counts',jsonb_build_object('awaiting_store',count(*) filter(where state='awaiting_store'),'store_open',count(*) filter(where state='store_open'),'awaiting',count(*) filter(where state='awaiting'),'reported',count(*) filter(where state='reported'),'auto_cancelled',count(*) filter(where state='auto_cancelled'),'all',count(*)),
+   'counts',jsonb_build_object('awaiting_store',count(*) filter(where state='awaiting_store'),'store_open',count(*) filter(where state='store_open'),'awaiting',count(*) filter(where state='awaiting'),'reported',count(*) filter(where state='reported'),'auto_cancelled',count(*) filter(where state='auto_cancelled'),
+    'to_deliver',count(*) filter(where state='to_deliver'),'completed',count(*) filter(where state='completed'),'closed',count(*) filter(where state='closed'),'all',count(*)),
    'orders',coalesce((select jsonb_agg(t.snap||jsonb_build_object('state',t.state,'report',t.meta->'payment_report','user_id',t.meta->>'user_id') order by t.created_at desc)
     from (select * from tagged x where (coalesce(p_payload->>'state','all')='all' or x.state=p_payload->>'state')
      and (coalesce(p_payload->>'q','')='' or upper(x.snap->>'code')=upper(btrim(p_payload->>'q')) or x.snap#>>'{contact,line_name}' ilike '%'||btrim(p_payload->>'q')||'%'
@@ -554,14 +561,47 @@ begin
   insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_8591_store_opened','Owner opened the 8591 listing; 24-hour hold started');
   return private.checkout_snapshot(ord.id);
  end if;
+ -- One-click owner actions. Costs are optional: the shop does not track them, and an unknown cost stays null
+ -- (reports then show the profit as unknown instead of inventing it).
+ if p_action in('confirm_payment','complete','cancel') then
+  if p_action='confirm_payment' and ord.status='arrived_for_check' or p_action='complete' and ord.status='completed' or p_action='cancel' and ord.status='cancelled' then return private.checkout_snapshot(ord.id);end if;
+  if ord.updated_at is distinct from (p_payload->>'version')::timestamptz then raise sqlstate 'PT409' using message='Order changed';end if;
+ end if;
+ if p_action='confirm_payment' then
+  -- Records the full order total as received now, then marks the order ready for delivery.
+  if coalesce((s.value->>'auto_cancelled')::boolean,false) or ord.status not in('pending_review','awaiting_payment','paid_awaiting_purchase') or ord.refund_amount_twd<>0 then raise check_violation using message='Order is closed';end if;
+  if ord.received_amount_twd=0 then
+   if ord.status='pending_review' then update public.orders set status='awaiting_payment',updated_at=clock_timestamp() where id=ord.id;end if;
+   insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason)
+   values(ord.id,'receipt',ord.public_subtotal_twd,clock_timestamp(),left(concat_ws(' ','自助下單',ord.public_code,s.value->>'payment_method',nullif(s.value#>>'{payment_report,last_five}','')),500),'後台一鍵確認收款（訂單全額）');
+   perform private.sync_order_money(ord.id);
+   select * into ord from public.orders where id=ord.id;
+  end if;
+  if ord.received_amount_twd<>ord.public_subtotal_twd then raise check_violation using message='Received amount differs from the order total';end if;
+  update public.orders set status='arrived_for_check',updated_at=clock_timestamp() where id=ord.id;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_payment_confirmed','Owner confirmed the full payment; ready for delivery');
+  return private.checkout_snapshot(ord.id);
+ end if;
+ if p_action='complete' then
+  perform private.admin_complete_order_and_deduct_stock(ord.id,gen_random_uuid());
+  return private.checkout_snapshot(ord.id);
+ end if;
+ if p_action='cancel' then
+  if ord.status not in('pending_review','awaiting_payment') or ord.received_amount_twd<>0 then raise check_violation using message='Paid orders need the refund workflow';end if;
+  if length(btrim(coalesce(p_payload->>'reason',''))) not between 2 and 500 then raise check_violation using message='A cancellation reason is required';end if;
+  update public.orders set status='cancelled',cancelled_at=clock_timestamp(),cancellation_reason=btrim(p_payload->>'reason'),updated_at=clock_timestamp() where id=ord.id;
+  update public.app_settings set value=value||'{"active":false}'::jsonb,updated_at=now() where key=s.key;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_cancelled_by_owner',btrim(p_payload->>'reason'));
+  return private.checkout_snapshot(ord.id);
+ end if;
  if p_action<>'ready' then raise invalid_parameter_value;end if;
  if ord.status='arrived_for_check' then return private.checkout_snapshot(ord.id);end if;
  if ord.updated_at is distinct from (p_payload->>'version')::timestamptz then raise sqlstate 'PT409' using message='Order changed';end if;
  if ord.status in('cancelled','completed','refunded','refund_pending') or ord.received_amount_twd<>ord.public_subtotal_twd or ord.refund_amount_twd<>0 then raise check_violation using message='Confirm full actual payment first';end if;
- -- Unknown costs must be explicitly supplied by the owner; never invented as zero.
+ -- Costs are optional; an unknown cost stays null and is never invented as zero.
  for i in select * from public.order_items where order_id=ord.id order by product_id loop
   cost:=coalesce((p_payload->'costs'->>i.id::text)::numeric,i.unit_cost_snapshot_twd);
-  if cost is null or cost<0 or cost>9999999999.99 or cost<>round(cost,2) then raise check_violation using message='Confirm all actual unit costs';end if;
+  if cost<0 or cost>9999999999.99 or cost<>round(cost,2) then raise check_violation using message='Confirm all actual unit costs';end if;
   update public.order_items set unit_cost_snapshot_twd=cost where id=i.id;
  end loop;
  update public.orders set status='arrived_for_check',updated_at=clock_timestamp() where id=ord.id;
@@ -576,6 +616,16 @@ grant execute on function public.admin_checkout(text,jsonb) to authenticated;
 
 -- Wrap the existing fulfillment implementation without replacing its ledger logic.
 alter function private.admin_complete_order_and_deduct_stock(uuid,uuid) rename to complete_order_before_checkout;
+-- The shop does not track costs: delivery no longer requires a cost snapshot (unknown costs stay null).
+do $patch$
+declare def text;fixed text;
+begin
+ select pg_get_functiondef('private.complete_order_before_checkout(uuid,uuid)'::regprocedure) into def;
+ fixed:=regexp_replace(def,'\s+or i\.unit_cost_snapshot_twd is null','');
+ if fixed=def then raise exception 'cost check not found in complete_order_before_checkout';end if;
+ fixed:=replace(fixed,'unconfirmed price, missing cost snapshot, or unavailable product','unconfirmed price or unavailable product');
+ execute fixed;
+end $patch$;
 create function private.admin_complete_order_and_deduct_stock(p_order_id uuid,p_idempotency_key uuid)
 returns table(completed_order_id uuid,resulting_status public.order_status,movements_created integer)
 language plpgsql security definer set search_path='' as $$
