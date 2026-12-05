@@ -24,10 +24,30 @@ begin
 end $$;
 revoke all on function private.business_report(date,date) from public,anon,authenticated;
 
+create or replace function private.category_sales(p_from date,p_to date) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare lo timestamptz;hi timestamptz;cats jsonb;totals jsonb;
+begin
+ if not private.is_store_admin() then raise insufficient_privilege;end if;
+ if p_from is null or p_to is null or p_to<p_from or p_to-p_from>366 then raise invalid_parameter_value using message='Choose a report period of at most 367 days';end if;
+ lo:=p_from::timestamp at time zone 'Asia/Taipei';hi:=(p_to+1)::timestamp at time zone 'Asia/Taipei';
+ with it as(select i.order_id,i.product_id,i.quantity,i.quantity::numeric*coalesce(i.sale_unit_price_twd,0) sales,i.sale_unit_price_twd is null unpriced from public.order_items i join public.orders o on o.id=i.order_id where o.fulfilled_at>=lo and o.fulfilled_at<hi),
+ t as(select c.id,c.name,c.sort_order,it.order_id,it.quantity,it.sales from it join public.category_assignments a on a.product_id=it.product_id join public.product_categories c on c.id=a.category_id
+  union all
+  select null,'未分類',2147483647,it.order_id,it.quantity,it.sales from it where not exists(select 1 from public.category_assignments a join public.product_categories c on c.id=a.category_id where a.product_id=it.product_id)),
+ g as(select t.id,t.name,min(t.sort_order) sort_order,count(distinct t.order_id) orders,sum(t.quantity) quantity,sum(t.sales) sales from t group by t.id,t.name)
+ select (select jsonb_build_object('orders',count(distinct order_id),'quantity',coalesce(sum(quantity),0),'sales_twd',coalesce(sum(sales),0)::text,'unpriced_rows',count(*) filter(where unpriced)) from it),
+  (select coalesce(jsonb_agg(jsonb_build_object('category_id',g.id,'name',g.name,'orders',g.orders,'quantity',g.quantity,'sales_twd',g.sales::text) order by g.sales desc,g.sort_order,g.name),'[]') from g)
+ into totals,cats;
+ return jsonb_build_object('from',p_from,'to',p_to,'timezone','Asia/Taipei','totals',totals,'categories',cats);
+end $$;
+revoke all on function private.category_sales(date,date) from public,anon,authenticated;
+
+
 create or replace function private.admin_business_query(p_action text,p_payload jsonb default '{}') returns jsonb language plpgsql security definer set search_path='' as $$
 declare config jsonb;old_value jsonb;ver timestamptz;channel text;rule jsonb;begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege using message='Administrator required';end if;
  if p_action='report' then return private.business_report((p_payload->>'from')::date,(p_payload->>'to')::date);
+ elsif p_action='category_report' then return private.category_sales((p_payload->>'from')::date,(p_payload->>'to')::date);
  elsif p_action='fee_quote' then return private.fee_quote(p_payload->>'channel',(p_payload->>'subtotal')::integer);
  elsif p_action='settings' then return jsonb_build_object('fee_rules',(select value from public.app_settings where key='fee_rules'),'fee_rules_updated_at',(select updated_at from public.app_settings where key='fee_rules'),'jobs',(select value from public.app_settings where key='jobs'));
  elsif p_action='save_fee_rule' then
