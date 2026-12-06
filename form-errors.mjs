@@ -41,7 +41,7 @@ export function checkFields(kind,values={},{method='',captcha=true,p8591Pattern=
  if(kind==='signup'){email();
   const pw=String(values.password??'');if(!pw)add('password','required');else if(pw.length<MIN_PASSWORD)add('password','password_short');
   if(pw&&String(values.password_confirm??'')!==pw)add('password_confirm','password_mismatch');
-  if(t('line_id').length>100)add('line_id','too_long');required('line_name');if(t('fb_name').length>100)add('fb_name','too_long')}
+  required('line_name');if(t('line_id').length>100)add('line_id','too_long');if(t('fb_name').length>100)add('fb_name','too_long')}
  else if(kind==='signin'){email();if(!String(values.password??''))add('password','required')}
  else if(kind==='change'){const pw=String(values.password??'');if(!pw)add('password','required');else if(pw.length<MIN_PASSWORD)add('password','password_short');
   if(pw&&String(values.password_confirm??'')!==pw)add('password_confirm','password_mismatch')}
