@@ -45,7 +45,7 @@ export function checkFields(kind,values={},{method='',captcha=true,p8591Pattern=
  else if(kind==='signin'){email();if(!String(values.password??''))add('password','required')}
  else if(kind==='change'){const pw=String(values.password??'');if(!pw)add('password','required');else if(pw.length<MIN_PASSWORD)add('password','password_short');
   if(pw&&String(values.password_confirm??'')!==pw)add('password_confirm','password_mismatch')}
- else if(kind==='order'){if(t('line_id').length>100)add('line_id','too_long');required('line_name');email();if(t('fb_name').length>100)add('fb_name','too_long');if(t('note').length>2000)add('note','too_long');
+ else if(kind==='order'){required('line_name');if(t('line_id').length>100)add('line_id','too_long');email();if(t('fb_name').length>100)add('fb_name','too_long');if(t('note').length>2000)add('note','too_long');
   if(method==='p8591'&&!p8591Pattern.test(t('p8591_member')))add('p8591_member','p8591_member');
   if(!values.accepted_terms)add('accepted_terms','terms')}
  if(!captcha)add('captcha','captcha');
