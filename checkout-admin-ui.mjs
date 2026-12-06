@@ -1,13 +1,14 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
-import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings} from './checkout-service.mjs';
+import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName} from './checkout-service.mjs';
+const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
 const area=(label,name,value,max=2000)=>{const l=el('label',label),t=document.createElement('textarea');t.name=name;t.value=value??'';t.maxLength=max;t.rows=4;l.append(t);return l};
 const METHODS=[['bank','轉帳／匯款',[['銀行名稱','bank_name'],['銀行代碼（3 碼）','bank_code'],['收款帳號','bank_account'],['戶名（選填，留空就不顯示給客人）','account_name']]],
  ['cardless','無卡存款',[['可用銀行','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名','account_name']]],
  ['cardless2','無卡存款（第二家銀行，選填；客人會看到兩顆按鈕）',[['可用銀行','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名','account_name']]],
- ['p8591','8591 專屬賣場',[['開放 8591（客人填會員編號；你 12 小時內開專屬賣場，開立後保留 24 小時）','enabled','checkbox'],['8591 手續費比例（%，由買家負擔；只影響之後的新訂單）','fee_percent','number'],['8591 最低手續費（NT$，預設 6）','min_fee','number']]],
+ ['p8591','8591（台灣區／香港區）',[['開放 8591（客人填會員編號；你 12 小時內開專屬賣場，開立後保留 24 小時）','enabled','checkbox'],['8591 手續費比例（%，由買家負擔；只影響之後的新訂單）','fee_percent','number'],['8591 最低手續費（NT$，預設 6）','min_fee','number']]],
  ['linepay','LINE Pay（朋友代收）',[['代收人 LINE ID（英數字、. _ -）','linepay_id'],['代收人名稱','linepay_name']]]];
 const METHOD_NAME={...Object.fromEntries(METHODS.map(m=>[m[0],m[1]])),cardless2:'無卡存款（第二家）'};
 const STATES=[['reported','付款待確認'],['to_deliver','已付款・待交付'],['awaiting_store','待開賣場'],['awaiting','待付款'],['store_open','已開賣場'],['completed','已完成'],['closed','已取消／退款'],['auto_cancelled','逾時自動取消'],['all','全部自助訂單']];
@@ -58,13 +59,13 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  }
  load.onclick=()=>run(loadList);search.onchange=()=>run(async()=>{query=search.value.trim();await loadList()});
  function storeState(o){
-  if(o.state==='awaiting_store')return '待開賣場'+(o.p8591?.due_at&&new Date(o.p8591.due_at)<Date.now()?'（已超過 12 小時，請盡快開立）':`（請於 ${taipeiShort(o.p8591.due_at)} 前開立）`);
-  if(o.state==='store_open')return `已開賣場（保留至 ${taipeiShort(o.p8591.store_until)}）`;
+  if(o.state==='awaiting_store')return `待開 8591 ${regionName(o)}賣場`+(o.p8591?.due_at&&new Date(o.p8591.due_at)<Date.now()?'（已超過 12 小時，請盡快開立）':`（請於 ${taipeiShort(o.p8591.due_at)} 前開立）`);
+  if(o.state==='store_open')return `已開 8591 ${regionName(o)}賣場（保留至 ${taipeiShort(o.p8591.store_until)}）`;
   return STATE_NAME[o.state]&&o.state!=='all'?STATE_NAME[o.state]:o.status;
  }
  // LINE message for the buyer after the 8591 listing is opened; the owner copies and sends it.
- function showLineMessage(code,until,amounts){const d=el('dialog',null,'temp-password line-message');d.append(el('h3','已開專屬賣場：傳 LINE 給客人'),el('p',`8591 開立金額：NT$ ${amounts.payable}（商品小計 NT$ ${amounts.subtotal}＋8591 手續費 NT$ ${amounts.fee}）`,'line-amount'));
-  const msg=p8591LineMessage(code,until,amounts);for(const [label,text] of [['中文',msg[0]],['English',msg[1]]]){const t=el('p',text,'line-text');const b=el('button',`複製${label}訊息`);b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent='已複製 ✓'}catch{b.textContent='請長按文字手動複製'}};d.append(el('h4',label),t,b)}
+ function showLineMessage(code,until,amounts,region='tw'){const d=el('dialog',null,'temp-password line-message');d.append(el('h3',`已開 8591 ${P8591_REGION_NAME[region==='hk'?'hk':'tw'][0]}專屬賣場：傳 LINE 給客人`),el('p',`8591 開立金額：NT$ ${amounts.payable}（商品小計 NT$ ${amounts.subtotal}＋8591 手續費 NT$ ${amounts.fee}）`,'line-amount'));
+  const msg=p8591LineMessage(code,until,amounts,region);for(const [label,text] of [['中文',msg[0]],['English',msg[1]]]){const t=el('p',text,'line-text');const b=el('button',`複製${label}訊息`);b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent='已複製 ✓'}catch{b.textContent='請長按文字手動複製'}};d.append(el('h4',label),t,b)}
   const close=el('button','關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.append(close);document.body.append(d);d.showModal()}
  // ---------- members ----------
  const members=el('section',null,'card members-panel');members.append(el('h3','網站會員'),el('p','只顯示會員資料，不會顯示密碼。忘記密碼的客人可在這裡重設臨時密碼，再用 LINE 轉交。停權的會員不能登入、下單，舊訂單保留；管理員不能被停權。','muted'));
@@ -127,15 +128,15 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    const st=ownerStatus(s),head=el('div',null,'checkout-head');head.append(el('h3',`買家自助下單 ${s.code||''}`),el('span',st.label,'status-pill big tone-'+st.tone));body.append(head);
    await renderItems(order,body,version);if(version!==epoch)return;
    const dl=el('dl',null,'checkout-detail');const add=(k,v)=>{if(v){dl.append(el('dt',k),el('dd',v))}};
-   add('LINE ID',c.line_id);add('LINE 名稱',c.line_name);add('Email',c.email);add('FB 名稱',c.fb_name);add('付款方式',METHOD_NAME[s.payment_method]||s.payment_method);if(s.p8591){add('8591 會員編號','No. '+s.p8591.member+(p8591DigitsUnusual(s.p8591.member)?`（${s.p8591.member.length} 位數）`:''));if(s.p8591.payable!=null){add('商品小計',`NT$ ${s.p8591.subtotal}`);add(`8591 手續費（${s.p8591.fee_percent}%，最低 ${s.p8591.min_fee??6} 元，買家負擔）`,`NT$ ${s.p8591.fee}`);add('8591 應付金額',`NT$ ${s.p8591.payable}`)}add('8591 賣場',s.p8591.store_until?`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`:`待開賣場，請於 ${taipei(s.p8591.due_at)} 前開立`)}add('會員',data.user_id?'是（已登入下單）':'否（訪客）');
+   add('LINE ID',c.line_id);add('LINE 名稱',c.line_name);add('Email',c.email);add('FB 名稱',c.fb_name);add('付款方式',s.payment_method==='p8591'?orderMethodName('p8591',p8591Region(s))[0]:METHOD_NAME[s.payment_method]||s.payment_method);if(s.p8591){add('8591 會員編號','No. '+s.p8591.member+(p8591DigitsUnusual(s.p8591.member)?`（${s.p8591.member.length} 位數）`:''));if(s.p8591.payable!=null){add('商品小計',`NT$ ${s.p8591.subtotal}`);add(`8591 手續費（${s.p8591.fee_percent}%，最低 ${s.p8591.min_fee??6} 元，買家負擔）`,`NT$ ${s.p8591.fee}`);add('8591 應付金額',`NT$ ${s.p8591.payable}`)}add('8591 賣場',s.p8591.store_until?`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`:`待開賣場，請於 ${taipei(s.p8591.due_at)} 前開立`)}add('會員',data.user_id?'是（已登入下單）':'否（訪客）');
    add('同意條款',s.terms?`版本 ${s.terms}，${taipei(s.terms_accepted_at)}`:'');
    if(r){add('回報金額',`NT$ ${r.amount}`);add('回報付款時間',taipei(r.paid_at));add('帳號末五碼',r.last_five);add('8591 訂單編號',r.order_ref);add('回報時間',taipei(data.reported_at))}
    body.append(dl);
    const warns=paymentWarnings(data.checks);if(warns.length){const box=el('div',null,'payment-warnings');box.append(el('strong','⚠ 可疑付款提醒（只是提醒，請核對銀行入帳再按確認收款）'));const ul=el('ul');for(const w of warns)ul.append(el('li',w));box.append(ul);dl.before(box)}
    if(s.p8591&&p8591DigitsUnusual(s.p8591.member))dl.before(el('p',`編號位數異常，請核對：No. ${s.p8591.member} 是 ${s.p8591.member.length} 位數，一般 8591 會員編號是 6–7 位數（客人已按「確認無誤，送出」）。`,'digits-warning'));
    const open8591=s.p8591&&!s.auto_cancelled&&['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
-   if(open8591&&!s.p8591.store_until){const b=el('button','已開專屬賣場');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場，金額 NT$ ${s.p8591.payable}？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id,{fresh:true});notify('已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。');showLineMessage(opened.code,opened.p8591.store_until,opened.p8591)})};body.append(b)}
-   else if(open8591){const b=el('button','再次複製 LINE 訊息','alt');b.type='button';b.onclick=()=>showLineMessage(s.code,s.p8591.store_until,s.p8591);body.append(b)}
+   if(open8591&&!s.p8591.store_until){const b=el('button','已開專屬賣場');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 ${regionName(s)}為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場，金額 NT$ ${s.p8591.payable}？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id,{fresh:true});notify('已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。');showLineMessage(opened.code,opened.p8591.store_until,opened.p8591,p8591Region(opened))})};body.append(b)}
+   else if(open8591){const b=el('button','再次複製 LINE 訊息','alt');b.type='button';b.onclick=()=>showLineMessage(s.code,s.p8591.store_until,s.p8591,p8591Region(s));body.append(b)}
    if(r?.proofs?.length){const box=el('div',null,'proof-thumbs');body.append(el('h4','付款截圖（連結 5 分鐘內有效）'),box);
     for(const path of r.proofs){const {data:signed,error}=await client.storage.from('payment-proofs').createSignedUrl(path,300);if(version!==epoch)return;if(error||!signed?.signedUrl){box.append(el('p','截圖讀取失敗','muted'));continue}
      const a=document.createElement('a');a.href=signed.signedUrl;a.target='_blank';a.rel='noopener noreferrer';a.onclick=e=>{e.preventDefault();showProof(signed.signedUrl)};const img=document.createElement('img');img.src=signed.signedUrl;img.alt='付款截圖（點一下放大）';a.append(img);box.append(a)}}

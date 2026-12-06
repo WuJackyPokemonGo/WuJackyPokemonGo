@@ -15,6 +15,8 @@
 dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#0006}.email-value{font-size:18px;font-weight:750;overflow-wrap:anywhere}.dialog-actions{display:flex;gap:10px;flex-wrap:wrap}.dialog-actions button{flex:1 1 140px}
 #result .actions button{flex:1 1 160px}
 .other-details{margin-top:12px;border:1px solid #d9ddcf;border-radius:10px;background:#fff}.other-details summary{min-height:48px;display:flex;align-items:center;padding:10px 14px;font-weight:650;cursor:pointer}.other-details .method-grid{padding:0 12px 12px}
+/* 其他幣種整組收起（Jacky 12/06）：台灣客人只看到新台幣，海外客人點開再選幣別。 */
+.other-currencies{margin-top:14px}.other-currencies>summary{min-height:44px;display:flex;align-items:center;gap:6px;font-weight:700;color:#576c3e;cursor:pointer;list-style:none}.other-currencies>summary::-webkit-details-marker{display:none}.other-currencies>summary::after{content:"▾";transition:transform .15s}.other-currencies[open]>summary::after{transform:rotate(180deg)}
 /* Members */
 .account-card{max-width:720px}.tabs{display:flex;gap:8px;margin-bottom:20px}.tabs button{flex:1 1 0}
 .order-row{display:grid;gap:4px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:44px}.order-row:last-child{border-bottom:0}.order-row strong{font-size:17px;letter-spacing:.5px}.order-status{font-weight:650;color:#5f5a2e}.order-row small{color:var(--muted)}

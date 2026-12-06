@@ -339,7 +339,14 @@ test('8591 and LINE Pay: member number, no 60-minute cancel, 24 hours after the 
  const meta=async oid=>(await query('select value v from app_settings where key=$1',['checkout_order:'+oid]))[0].v;
  await t.test('8591 member number: digits only (the "No." prefix is fixed on the page)',async()=>{
   for(const bad of [undefined,'','No.123','12a','１２３',' 123','-1','1.5','1'.repeat(13)])await assert.rejects(api('create',order({p8591_member:bad})),e=>e.code==='PT423',String(bad));
-  const o=await api('create',order({p8591_member:'0012'}));assert.equal(o.p8591.member,'0012');
+  const o=await api('create',order({p8591_member:'0012'}));assert.equal(o.p8591.member,'0012');assert.equal(o.p8591.region,'tw','no region sent = Taiwan');
+ });
+ await t.test('8591 region: tw / hk stored on the order and in the notification; anything else refused',async()=>{
+  for(const bad of ['jp','HK','x'])await assert.rejects(api('create',order({p8591_region:bad})),e=>e.code==='PT423',bad);
+  const hk=await api('create',order({p8591_region:'hk'}));assert.equal(hk.p8591.region,'hk');assert.equal((await meta(hk.id)).p8591.region,'hk');
+  assert.equal((await api('create',order({p8591_region:'tw'}))).p8591.region,'tw');
+  await query("select private.checkout_notify('checkout_placed',$1)",[hk.id]);
+  assert.equal((await query("select payload->>'p8591_region' r from private.notification_outbox where dedupe_key=$1",['checkout_placed:'+hk.id]))[0].r,'hk');
  });
  await t.test('8591 order: no bank details, no deadline, and never cancelled by the 60-minute rule (even after 13 hours)',async()=>{
   const o=await api('create',order());assert.equal(o.hold_until,null);assert.equal(o.p8591.opened_at,null);assert.equal(o.payment.bank_account,undefined);

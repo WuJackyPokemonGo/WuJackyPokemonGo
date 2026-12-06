@@ -65,5 +65,20 @@ test('payment methods grouped by currency; eBay, USDT and crypto removed',async(
  assert.deepEqual(OTHER_METHODS.map(m=>m[0]),['alipay_hk','payme','fps','alipay_cn','wechat','tng','paypal','wise','binance']);
  for(const gone of ['ebay','usdt','crypto'])assert.ok(!OTHER_METHODS.some(m=>m[0]===gone),gone);
  assert.deepEqual(TAIWAN_METHODS.map(m=>m[0]),['bank','cardless','cardless2','p8591','linepay']);
- for(const page of [src('checkout.html'),src('checkout-review.html')]){assert.match(page,/>🇹🇼 新台幣（TWD）</);assert.match(page,/<div id="currencyGroups"><\/div>/);assert.doesNotMatch(page,/otherDetails|otherMethods/)}
+ for(const page of [src('checkout.html'),src('checkout-review.html')]){assert.match(page,/>🇹🇼 新台幣（TWD）</);assert.match(page,/<details id="otherCurrencies" class="other-currencies"><summary[^>]*>其他幣種（港幣／人民幣／令吉／美元）<\/summary><div id="currencyGroups"><\/div><\/details>/);assert.doesNotMatch(page,/需先聯繫，點開選擇/);assert.doesNotMatch(page,/otherDetails|otherMethods/)}
+});
+
+test('8591 台灣區／香港區：港幣組多一個 8591 香港區，送出時仍是 p8591＋區別',async()=>{
+ const {P8591_HK,is8591Choice,orderMethodName,p8591Region,TAIWAN_METHODS}=await import('../checkout-service.mjs');
+ assert.deepEqual(P8591_HK,['p8591_hk','8591 香港區','8591 (Hong Kong)']);
+ assert.deepEqual(TAIWAN_METHODS.find(m=>m[0]==='p8591').slice(1),['8591 台灣區','8591 (Taiwan)']);
+ assert.ok(is8591Choice('p8591')&&is8591Choice('p8591_hk')&&!is8591Choice('payme'));
+ assert.equal(p8591Region({p8591:{}}),'tw','old orders = Taiwan');assert.equal(p8591Region({p8591:{region:'hk'}}),'hk');
+ assert.deepEqual(orderMethodName('p8591','hk'),['8591 香港區','8591 (Hong Kong)']);assert.deepEqual(orderMethodName('p8591'),['8591 台灣區','8591 (Taiwan)']);assert.deepEqual(orderMethodName('payme'),['PayMe','PayMe']);
+ const cm=src('checkout.mjs');
+ assert.match(cm,/key==='hkd'&&open\.includes\('p8591'\)\?\[\.\.\.base,P8591_HK\]:base/,'HK listing only when 8591 is enabled');
+ assert.match(cm,/\$\('methodNote'\)\.after\(field,amounts\);tw\.replaceChildren\(\);groups\.replaceChildren\(\);/,'field moved back before the groups are cleared');
+ assert.match(cm,/includes\(method==='p8591_hk'\?'p8591':method\)/,'HK listing can be submitted');
+ assert.doesNotMatch(cm,/(?<![\w.])method==='p8591'/,'every 8591 check covers both regions');
+ const {checkFields}=await import('../form-errors.mjs');assert.ok(checkFields('order',{p8591_member:'x'},{method:'p8591_hk'}).some(e=>e.name==='p8591_member'));
 });
