@@ -52,3 +52,7 @@ input[type=checkbox].field-invalid{outline:2px solid #d92d20;outline-offset:2px}
 .order-steps .step-current .dot{border-color:#2e7d32;box-shadow:0 0 0 4px #dcefd9}.order-steps .step-current{color:#1f3b24;font-weight:750}
 .order-steps.stopped .dot{background:#eee;border-color:#ccc}.order-steps.stopped li::before{background:#ddd!important}.order-steps.stopped li{color:#999}
 .order-stopped{margin:-6px 0 12px;text-align:center;color:#b42318;font-weight:700}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{width:100%;padding-right:48px;box-sizing:border-box}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;padding:0;margin:0;border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;opacity:.45;box-shadow:none}
+.pw-eye.on{opacity:1}
