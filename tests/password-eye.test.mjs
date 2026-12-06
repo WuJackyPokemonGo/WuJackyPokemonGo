@@ -37,3 +37,12 @@ test('members check out with their saved details and edit them on the account pa
  assert.deepEqual(checkFields('profile',{line_name:'',line_id:'x'.repeat(101)}),[{name:'line_name',code:'required'},{name:'line_id',code:'too_long'}]);
  assert.deepEqual(checkFields('profile',{line_name:'阿明',line_id:'',fb_name:''}),[]);
 });
+
+test('order confirmation shows contact, notes, payment, total and items before submitting',()=>{
+ const co=src('checkout.html'),rv=src('checkout-review.html'),cm=src('checkout.mjs');
+ for(const page of [co,rv]){assert.match(page,/<dialog id="emailConfirm" class="order-confirm"[^>]*><h3 id="confirmTitle"[^>]*>請確認訂單<\/h3><div id="confirmBody"/);assert.match(page,/id="emailOk" type="button"[^>]*>確認無誤，送出</);assert.doesNotMatch(page,/emailConfirmValue/)}
+ assert.match(cm,/const CONFIRM_OPEN_MAX=5;/);
+ assert.match(cm,/det\.open=lines\.length<=CONFIRM_OPEN_MAX/);
+ for(const label of ["'聯絡資訊'","'💳 '+tr('付款方式'","'💰 '+tr('總金額'","tr('備註'","'email-row'"])assert.ok(cm.includes(label),label);
+ assert.match(cm,/function confirmEmail\(payload\)\{confirmSummary\(payload\);/);
+});

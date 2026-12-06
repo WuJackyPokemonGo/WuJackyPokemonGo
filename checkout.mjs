@@ -162,7 +162,26 @@ $('orderForm').onsubmit=e=>{e.preventDefault();if(busy)return;
  const warning=payload.payment_method==='p8591'&&p8591DigitsWarning(payload.p8591_member);
  if(warning){const d=$('digitsConfirm');$('digitsText').textContent=tr(...warning);d.showModal();$('digitsOk').onclick=()=>{d.close();confirmEmail(payload)};$('digitsBack').onclick=()=>{d.close();$('orderForm').p8591_member.focus()};return}
  confirmEmail(payload)};
-function confirmEmail(payload){$('emailConfirmValue').textContent=payload.email;const d=$('emailConfirm');d.showModal();$('emailOk').onclick=()=>{d.close();submitOrder(payload)};$('emailBack').onclick=()=>{d.close();$('orderForm').email.focus()}}
+// 送出前的最後確認（Jacky 12/06）：聯絡資訊（Email 放大）、備註、付款方式、總金額、訂單明細；明細 5 件以內預設展開。
+const CONFIRM_OPEN_MAX=5;
+function confirmSummary(payload){
+ const body=$('confirmBody');body.replaceChildren();
+ const row=(label,value,cls)=>{if(value==null||value==='')return;const d=n('div',null,'confirm-row'+(cls?' '+cls:''));d.append(n('span',label,'confirm-label'),n('span',value,'confirm-value'));body.append(d)};
+ const lines=cart.map(i=>({p:products.find(p=>p.id===i.id),qty:i.qty})).filter(x=>itemState(x.p,x.qty)==='ok');
+ const units=lines.reduce((s,x)=>s+x.qty,0),subtotal=cartSubtotal();
+ const p8591=payload.payment_method==='p8591'&&p8591Amounts(subtotal,config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6);
+ body.append(n('p',tr('聯絡資訊','Contact'),'confirm-heading'));
+ row(tr('LINE 名稱','LINE name'),payload.line_name);row('LINE ID',payload.line_id);row(tr('FB 名稱','Facebook'),payload.fb_name);
+ row('Email',payload.email,'email-row');
+ row(tr('備註','Notes'),payload.note);
+ row('💳 '+tr('付款方式','Payment'),methodName(payload.payment_method)+(p8591?` · No.${payload.p8591_member}`:''));
+ row('💰 '+tr('總金額','Total'),p8591?`${money(p8591.payable)}（${tr('含 8591 手續費','incl. 8591 fee')} ${money(p8591.fee)}）`:money(subtotal),'total-row');
+ const det=n('details',null,'confirm-items');det.open=lines.length<=CONFIRM_OPEN_MAX;
+ det.append(n('summary',tr(`訂單明細（共 ${units} 件）`,`Order details (${units} item${units===1?'':'s'})`)));
+ const ul=n('ul');for(const {p,qty} of lines){const li=n('li');li.append(n('span',locale==='zh'?p.name:(p.name_en||p.name)),n('span',money(p.price)+' × '+qty,'confirm-price'));ul.append(li)}
+ det.append(ul);body.append(det);
+}
+function confirmEmail(payload){confirmSummary(payload);const d=$('emailConfirm');d.showModal();$('emailOk').onclick=()=>{d.close();submitOrder(payload)};$('emailBack').onclick=()=>{d.close();$('orderForm').email.focus()}}
 function submitOrder(payload){run(async()=>{try{const result=await service.create(payload,captchaToken);code=profile?'':service.lastCode;justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null)})};
 $('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
