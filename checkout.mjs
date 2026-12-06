@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
@@ -28,21 +28,27 @@ function translate(){
 function renderTerms(){const box=$('terms');box.replaceChildren();if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);for(const line of lines)box.append(n('li',line.replace(/^\d+\.\s*/,'')));$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
 function methodCard(value,label,group,available){const l=n('label',null,'method'+(available?'':' off'));const i=document.createElement('input');i.type='radio';i.name='payment_method';i.value=value;i.disabled=!available;i.checked=method===value;i.onchange=()=>{method=value;renderMethods();sync()};l.append(i,n('span',label));if(group)l.append(n('small',group));if(!available)l.append(n('small',tr('暫不開放','Not available')));return l}
 function renderMethods(){
- const tw=$('twMethods'),groups=$('currencyGroups');tw.replaceChildren();groups.replaceChildren();
+ const tw=$('twMethods'),groups=$('currencyGroups'),field=$('p8591Field'),amounts=$('p8591Amounts');
+ // 先把 8591 會員編號欄搬回新台幣組下方，免得清掉港幣組時連欄位（和已填的編號）一起被移除。
+ $('methodNote').after(field,amounts);tw.replaceChildren();groups.replaceChildren();
  const open=config?.payment_methods||[];
  for(const c of taiwanMethodCards(config))tw.append(methodCard(c.value,tr(c.zh,c.en),'',c.available));
  // 其他幣別各自一個收合區塊，預設收起；選到的那組保持展開。
- for(const [key,gzh,gen,list] of CURRENCY_GROUPS){const d=n('details',null,'other-details currency-group');d.dataset.currency=key;d.open=list.some(m=>m[0]===method);d.append(n('summary',tr(gzh,gen)));const grid=n('div',null,'method-grid');for(const [v,zh,en] of list)grid.append(methodCard(v,tr(zh,en),'',true));d.append(grid);groups.append(d)}
+ // 8591 香港區放在港幣組，跟台灣區一樣要後台有開 8591 才出現；不屬於「需先聯繫」的方式。
+ for(const [key,gzh,gen,base] of CURRENCY_GROUPS){const list=key==='hkd'&&open.includes('p8591')?[...base,P8591_HK]:base;const d=n('details',null,'other-details currency-group');d.dataset.currency=key;d.open=list.some(m=>m[0]===method);d.append(n('summary',tr(gzh,gen)));const grid=n('div',null,'method-grid');for(const [v,zh,en] of list)grid.append(methodCard(v,tr(zh,en),'',true));d.append(grid);groups.append(d)}
  const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;
  // No notice while choosing a method: 8591 and LINE Pay details appear on the order page after it is placed.
  $('methodNote').textContent='';$('methodNote').hidden=true;
- $('p8591Field').hidden=method!=='p8591';$('orderForm').p8591_member.required=method==='p8591';renderP8591Preview();
+ // 會員編號欄跟著選到的區移動：台灣區在新台幣組下方，香港區在港幣組裡。
+ const hk=method==='p8591_hk';if(hk)groups.querySelector('[data-currency="hkd"]')?.append(field,amounts);
+ {const s=field.querySelector('span'),[zh,en]=hk?['8591 香港區會員編號（必填）','8591 Hong Kong member number (required)']:['8591 台灣區會員編號（必填）','8591 Taiwan member number (required)'];s.dataset.zh=zh;s.dataset.en=en;s.textContent=tr(zh,en)}
+ field.hidden=!is8591Choice(method);$('orderForm').p8591_member.required=is8591Choice(method);renderP8591Preview();
 }
 // 8591: show subtotal, fee and amount to pay before ordering (the server fixes the same numbers).
 const amountLines=a=>{const [zh,en]=p8591AmountLines(a);return (locale==='zh'?zh:en).map(t=>n('p',t))};
 function cartSubtotal(){return cart.reduce((sum,i)=>{const p=products.find(p=>p.id===i.id);return itemState(p,i.qty)==='ok'?sum+p.price*i.qty:sum},0)}
-function renderP8591Preview(){const box=$('p8591Amounts');const line=method==='p8591'&&!current?p8591BriefLine(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!line;box.replaceChildren(...(line?[n('p',tr(...line))]:[]));renderP8591Check()}
-function renderP8591Check(){const out=$('p8591Check');if(!out)return;const h=method==='p8591'?p8591MemberHint($('orderForm').p8591_member.value):null;out.textContent=h?tr(...h.text):'';out.className='p8591-check'+(h?(h.ok?' ok':' warn'):'')}
+function renderP8591Preview(){const box=$('p8591Amounts');const line=is8591Choice(method)&&!current?p8591BriefLine(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!line;box.replaceChildren(...(line?[n('p',tr(...line))]:[]));renderP8591Check()}
+function renderP8591Check(){const out=$('p8591Check');if(!out)return;const h=is8591Choice(method)?p8591MemberHint($('orderForm').p8591_member.value):null;out.textContent=h?tr(...h.text):'';out.className='p8591-check'+(h?(h.ok?' ok':' warn'):'')}
 $('orderForm').p8591_member.addEventListener('input',renderP8591Check);
 function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
 function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
@@ -72,7 +78,7 @@ function renderCart(){
 const cartReady=()=>cart.length>0&&cart.every(i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok')&&cart.reduce((a,i)=>a+i.qty,0)<=(config?.max_units||20);
 function sync(){
  document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
- const taiwan=(config?.payment_methods||[]).includes(method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
+ const taiwan=(config?.payment_methods||[]).includes(method==='p8591_hk'?'p8591':method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
  // 沒勾條款也可以按送出：按下去會在條款旁顯示紅字並捲過去，而不是讓按鈕沒反應
  $('submit').disabled=busy||!canOrder||(!preview&&!captchaToken)||!cartReady()||!taiwan||!!current;
  $('buyerFields').disabled=busy||!!service?.pending;
@@ -89,9 +95,9 @@ function statusText(o){
  return tr(...(statuses[o.status]||[o.status,o.status]));
 }
 function holdLeft(o){if(!o||!o.hold_until||o.expired||o.payment_reported||o.received>0||!['pending_review','awaiting_payment'].includes(o.status))return '';const m=Math.ceil((new Date(o.hold_until)-Date.now())/60000);if(m<=0)return '';if(m>120){const h=Math.floor(m/60);return tr(`（剩約 ${h} 小時）`,` (about ${h} h left)`)}return tr(`（剩約 ${m} 分鐘）`,` (${m} min left)`)}
-function renderSummary(){const o=current;if(!o)return;const lines=[tr('訂單編號：','Order: ')+o.code+' · '+statusText(o),tr('金額：','Amount: ')+money(o.total),tr('付款方式：','Payment: ')+methodName(o.payment_method),tr('成立時間：','Placed: ')+fmt(o.created_at)];if(o.p8591?.member)lines.splice(3,0,tr('8591 會員編號：','8591 member number: ')+'No. '+o.p8591.member);if(o.p8591?.payable!=null)lines.splice(2,0,tr('8591 應付金額：','Amount to pay on 8591: ')+money(o.p8591.payable));if(o.hold_until&&['pending_review','awaiting_payment'].includes(o.status)&&!o.auto_cancelled)lines.push(tr('保留期限：','Held until: ')+fmt(o.hold_until)+holdLeft(o));$('orderSummary').textContent=lines.join('\n')}
+function renderSummary(){const o=current;if(!o)return;const lines=[tr('訂單編號：','Order: ')+o.code+' · '+statusText(o),tr('金額：','Amount: ')+money(o.total),tr('付款方式：','Payment: ')+methodName(o.payment_method,p8591Region(o)),tr('成立時間：','Placed: ')+fmt(o.created_at)];if(o.p8591?.member)lines.splice(3,0,tr('8591 會員編號：','8591 member number: ')+'No. '+o.p8591.member);if(o.p8591?.payable!=null)lines.splice(2,0,tr('8591 應付金額：','Amount to pay on 8591: ')+money(o.p8591.payable));if(o.hold_until&&['pending_review','awaiting_payment'].includes(o.status)&&!o.auto_cancelled)lines.push(tr('保留期限：','Held until: ')+fmt(o.hold_until)+holdLeft(o));$('orderSummary').textContent=lines.join('\n')}
 setInterval(renderSummary,30000);
-const methodName=v=>{const m=TAIWAN_METHODS.find(m=>m[0]===v);return m?tr(m[1],m[2]):v||''};
+const methodName=(v,r)=>tr(...orderMethodName(v,r));
 async function copyText(text,button){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}const label=button.textContent;button.textContent=ok?tr('已複製 ✓','Copied ✓'):tr('請長按複製','Long-press to copy');setTimeout(()=>button.textContent=label,2000)}
 function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row');row.append(n('span',label+'：'+value));if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
 function renderPayInfo(o){
@@ -176,7 +182,7 @@ function confirmSummary(payload){
  row(tr('LINE 名稱','LINE name'),payload.line_name);row('LINE ID',payload.line_id);row(tr('FB 名稱','Facebook'),payload.fb_name);
  row('Email',payload.email,'email-row');
  row(tr('備註','Notes'),payload.note);
- row('💳 '+tr('付款方式','Payment'),methodName(payload.payment_method)+(p8591?` · No.${payload.p8591_member}`:''));
+ row('💳 '+tr('付款方式','Payment'),methodName(payload.payment_method,payload.p8591_region)+(p8591?` · No.${payload.p8591_member}`:''));
  row('💰 '+tr('總金額','Total'),p8591?`${money(p8591.payable)}（${tr('含 8591 手續費','incl. 8591 fee')} ${money(p8591.fee)}）`:money(subtotal),'total-row');
  const det=n('details',null,'confirm-items');det.open=lines.length<=CONFIRM_OPEN_MAX;
  det.append(n('summary',tr(`訂單明細（共 ${units} 件）`,`Order details (${units} item${units===1?'':'s'})`)));

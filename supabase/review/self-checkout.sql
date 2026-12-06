@@ -223,7 +223,7 @@ begin
  select coalesce(sum(quantity),0) into units from public.order_items where order_id=p_order;
  insert into private.notification_outbox(dedupe_key,payload) values(p_type||':'||p_order::text,jsonb_build_object('type',p_type,'code',o.public_code,
   'amount',case when p_type='checkout_payment_report' then (m#>>'{payment_report,amount}')::int else o.public_subtotal_twd end,
-  'total',o.public_subtotal_twd,'method',m->>'payment_method','units',units,'line_name',m#>>'{contact,line_name}','p8591_member',m#>>'{p8591,member}',
+  'total',o.public_subtotal_twd,'method',m->>'payment_method','units',units,'line_name',m#>>'{contact,line_name}','p8591_member',m#>>'{p8591,member}','p8591_region',coalesce(m#>>'{p8591,region}','tw'),
   'p8591_subtotal',(m#>>'{p8591,subtotal}')::bigint,'p8591_fee',(m#>>'{p8591,fee}')::bigint,'p8591_payable',(m#>>'{p8591,payable}')::bigint,'p8591_min_fee',(m#>>'{p8591,min_fee}')::bigint,'p8591_fee_percent',(m#>>'{p8591,fee_percent}')::numeric,
   'at',to_char(now() at time zone 'Asia/Taipei','YYYY/MM/DD HH24:MI'))) on conflict(dedupe_key) do nothing;
 end $$;
@@ -412,6 +412,7 @@ begin
   -- Only Taiwan methods with complete details can be used; overseas methods are contact-only.
   if not coalesce(p_payload->>'payment_method','')=any(private.checkout_methods(cfg)) then raise sqlstate 'PT422' using message='Payment method not available for self checkout';end if;
   if p_payload->>'payment_method'='p8591' and coalesce(p_payload->>'p8591_member','')!~'^[0-9]{1,12}$' then raise sqlstate 'PT423' using message='8591 member number must be digits';end if;
+  if p_payload->>'payment_method'='p8591' and coalesce(nullif(p_payload->>'p8591_region',''),'tw') not in('tw','hk') then raise sqlstate 'PT423' using message='8591 region must be tw or hk';end if;
   if jsonb_typeof(p_payload->'items') is distinct from 'array' then raise check_violation using message='Invalid items';end if;
   if jsonb_array_length(p_payload->'items') not between 1 and 20 then raise check_violation using message='Invalid items';end if;
   -- Same-contact limit is serialized, in addition to edge-side CAPTCHA and IP rate limits.
@@ -466,7 +467,7 @@ begin
    'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint','user_id',member,
    'report_hold_hours',(cfg->>'report_hold_hours')::int,
    -- The fee rate and amounts are fixed on the order; later setting changes do not touch it.
-   'p8591',case when p_payload->>'payment_method'='p8591' then jsonb_build_object('member',p_payload->>'p8591_member','opened_at',null,'store_until',null)
+   'p8591',case when p_payload->>'payment_method'='p8591' then jsonb_build_object('member',p_payload->>'p8591_member','region',coalesce(nullif(p_payload->>'p8591_region',''),'tw'),'opened_at',null,'store_until',null)
     ||private.checkout_8591_amounts(subtotal,coalesce((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric,6),coalesce((cfg#>>'{payment_methods,p8591,min_fee}')::bigint,6)) end));
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',request_uuid::text,'checkout_created','Buyer placed a self checkout order');
   delete from private.notification_outbox where dedupe_key like 'new_order:'||request_uuid::text||':%' and delivered_at is null;

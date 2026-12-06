@@ -1,7 +1,7 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 export const CHECKOUT_ENDPOINT=SUPABASE_URL+'/functions/v1/self-checkout';
 // Taiwan methods can be used for self checkout once the owner fills in their details.
-export const TAIWAN_METHODS=[['bank','轉帳／匯款','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['cardless2','無卡存款','Cardless deposit'],['p8591','8591 專屬賣場','8591 private listing'],['linepay','LINE Pay（朋友代收）','LINE Pay (via a friend)']];
+export const TAIWAN_METHODS=[['bank','轉帳／匯款','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['cardless2','無卡存款','Cardless deposit'],['p8591','8591 台灣區','8591 (Taiwan)'],['linepay','LINE Pay（朋友代收）','LINE Pay (via a friend)']];
 // Listed so buyers know they exist, but they always go to a person on official LINE.
 // 海外付款依幣種分組（Jacky 12/06）：都要先聯繫，不能自助下單；eBay、USDT、加密貨幣已不收。
 export const CURRENCY_GROUPS=[
@@ -10,6 +10,14 @@ export const CURRENCY_GROUPS=[
  ['myr','🇲🇾 令吉（MYR）','🇲🇾 Malaysian ringgit (MYR)',[['tng','TNG','Touch ’n Go']]],
  ['usd','🇺🇸 美元（USD）','🇺🇸 US dollar (USD)',[['paypal','PayPal','PayPal'],['wise','Wise','Wise'],['binance','Binance','Binance']]]];
 export const OTHER_METHODS=CURRENCY_GROUPS.flatMap(([,,,methods])=>methods);
+// 8591 分台灣區、香港區（Jacky 12/06）：兩區會員編號可能同號，訂單一律記區別；流程、手續費相同。
+// 畫面上香港區是港幣組裡的一個按鈕（p8591_hk），送到伺服器時仍是 payment_method 'p8591'＋p8591_region 'hk'。舊訂單沒有區別＝台灣區。
+export const P8591_HK=['p8591_hk','8591 香港區','8591 (Hong Kong)'];
+export const is8591Choice=v=>v==='p8591'||v==='p8591_hk';
+export const p8591Region=o=>o?.p8591?.region==='hk'?'hk':'tw';
+export const P8591_REGION_NAME={tw:['台灣區','Taiwan'],hk:['香港區','Hong Kong']};
+export function orderMethodName(method,region='tw'){if(method==='p8591'||method==='p8591_hk'){const hk=method==='p8591_hk'||region==='hk';return hk?['8591 香港區','8591 (Hong Kong)']:['8591 台灣區','8591 (Taiwan)']}
+ const m=TAIWAN_METHODS.find(m=>m[0]===method)||OTHER_METHODS.find(m=>m[0]===method);return m?[m[1],m[2]]:[method||'',method||'']}
 // Error texts per language; never glued together as "中文 / English".
 export const CHECKOUT_ERRORS={
  closed:['目前暫停自助下單，請先透過官方 LINE 洽購。','Self-service checkout is paused. Please contact us on official LINE.'],
@@ -74,8 +82,8 @@ export function p8591DigitsWarning(member){const n=String(member??'').length;if(
  return [`這個編號是 ${n} 位數，一般 8591 會員編號是 6–7 位數，請確認是否正確`,`This number has ${n} digits. 8591 member numbers usually have 6–7 digits. Please double-check it.`]}
 export const p8591DigitsUnusual=member=>!!member&&p8591DigitsWarning(member)!==null;
 // LINE message the owner copies and sends after opening the 8591 listing.
-export function p8591LineMessage(code,until,a){const t=taipeiShort(until);
- return [`您好，您的訂單 ${code} 已在 8591 開立專屬賣場，應付金額 ${nt(a.payable)}（商品小計 ${nt(a.subtotal)}＋8591 手續費 ${nt(a.fee)}），請於 ${t} 前完成購買，謝謝！`,`Hello, your order ${code} now has a private listing on 8591. Amount to pay: ${nt(a.payable)} (product subtotal ${nt(a.subtotal)} + 8591 fee ${nt(a.fee)}). Please complete your purchase before ${t} (Taiwan time). Thank you!`]}
+export function p8591LineMessage(code,until,a,region='tw'){const t=taipeiShort(until),[rz,re]=P8591_REGION_NAME[region==='hk'?'hk':'tw'];
+ return [`您好，您的訂單 ${code} 已在 8591 ${rz}開立專屬賣場，應付金額 ${nt(a.payable)}（商品小計 ${nt(a.subtotal)}＋8591 手續費 ${nt(a.fee)}），請於 ${t} 前完成購買，謝謝！`,`Hello, your order ${code} now has a private listing on 8591 (${re}). Amount to pay: ${nt(a.payable)} (product subtotal ${nt(a.subtotal)} + 8591 fee ${nt(a.fee)}). Please complete your purchase before ${t} (Taiwan time). Thank you!`]}
 export class CheckoutError extends Error{constructor(code,status){super((CHECKOUT_ERRORS[code]||CHECKOUT_ERRORS.unknown)[0]);this.code=code;this.status=status}}
 export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function newLookupSecret(random=crypto){return [...random.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')}
@@ -86,13 +94,14 @@ export function checkoutPayload(values,cart,products,config,requestId){
  const line_id=t('line_id'),line_name=t('line_name'),email=t('email'),fb_name=t('fb_name'),note=t('note');
  if(!line_name||!email||line_id.length>100||line_name.length>100||fb_name.length>100||note.length>2000)throw new CheckoutError('contact');
  if(email.length>254||!EMAIL_PATTERN.test(email))throw new CheckoutError('email');
+ const hk=values.payment_method==='p8591_hk';if(hk)values={...values,payment_method:'p8591'};
  if(!(config.payment_methods||[]).includes(values.payment_method))throw new CheckoutError('method');
  const p8591_member=values.payment_method==='p8591'?String(values.p8591_member??'').trim():'';
  if(values.payment_method==='p8591'&&!P8591_MEMBER_PATTERN.test(p8591_member))throw new CheckoutError('p8591_member');
  if(!values.accepted_terms)throw new CheckoutError('terms');
  if(!Array.isArray(cart)||!cart.length||cart.length>20||new Set(cart.map(i=>i.id)).size!==cart.length)throw new CheckoutError('cart');
  const items=cart.map(i=>{const p=products.find(p=>p.id===i.id);if(!Number.isInteger(i.qty)||i.qty<1||i.qty>99||itemState(p,i.qty)!=='ok'||!Number.isSafeInteger(p.price)||p.price<=0)throw new CheckoutError('items');return {id:p.id,qty:i.qty,expected_price:p.price}});
- return {request_id:requestId,line_id,line_name,email,fb_name,note,payment_method:values.payment_method,accepted_terms:true,terms_version:config.terms_version,items,...(p8591_member?{p8591_member}:{})};
+ return {request_id:requestId,line_id,line_name,email,fb_name,note,payment_method:values.payment_method,accepted_terms:true,terms_version:config.terms_version,items,...(p8591_member?{p8591_member,p8591_region:hk?'hk':'tw'}:{})};
 }
 export function createCheckoutService({session,local,fetcher=fetch,random=crypto,token=async()=>null}={}){
  const key='wj_checkout_pending_v1',codeKey='wj_checkout_code_v1';let pending=null;
@@ -155,7 +164,7 @@ export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
  if(s.status==='cancelled')return {label:'已取消',tone:'gray',next:null};
  if(['refund_pending','refunded'].includes(s.status))return {label:s.status==='refunded'?'已退款':'退款處理中',tone:'red',next:null};
  if(s.status==='arrived_for_check')return {label:'已付款・待交付',tone:'blue',next:'deliver'};
- if(open&&s.payment_method==='p8591')return {label:s.p8591?.store_until?'已開賣場・待付款':'待開 8591 賣場',tone:'yellow',next:'pay'};
+ if(open&&s.payment_method==='p8591')return {label:s.p8591?.store_until?`已開 8591 ${P8591_REGION_NAME[p8591Region(s)][0]}賣場・待付款`:`待開 8591 ${P8591_REGION_NAME[p8591Region(s)][0]}賣場`,tone:'yellow',next:'pay'};
  if(open&&s.payment_reported)return {label:'付款待確認',tone:'orange',next:'pay'};
  if(open)return {label:'待付款',tone:'yellow',next:'pay'};
  if(['awaiting_payment','paid_awaiting_purchase'].includes(s.status)&&s.received===s.total)return {label:'已收款・待確認交付',tone:'blue',next:'pay'};
