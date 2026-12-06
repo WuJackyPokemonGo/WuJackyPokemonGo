@@ -1,3 +1,8 @@
+## 2026-12-07 手機驗收結果與決定
+- Jacky 手機驗收通過：#111～#113（會員編輯資料、結帳聯絡資料鎖定、條款收合、送出前確認視窗）、#114／#115（幣種分組、其他幣種收起、8591 香港區：結帳頁、後台狀態與金額、Discord 通知「8591 香港區」）、#118／#119（後台成本拿掉、版本號更新後手機不再看到舊畫面）。
+- 測試單 WJ-1206-6D5Q、WJ-1207-ZD42：Jacky 取消。
+- Email 驗證：先不開（Jacky 12/07）。原因：Supabase 內建寄信只寄給組織成員，開了客人全收不到驗證信；現有防護＝Turnstile、每人最多 2 張未付款、1 小時未付自動取消。出現假帳號或常打錯 Email 時，再接寄信服務（如 Resend，需 Cloudflare DNS）後開啟。
+
 ## 2026-12-07 後台程式版本號自動更新（PR 待合併；不動資料庫）
 - 起因：#118 部署後 Jacky 手機仍看到「庫存成本」按鈕。正式站檔案已是新版，是後台網頁一直用固定版本號 ?v=20261116-override-fields，手機沿用快取。
 - 修正：scripts/stamp-asset-versions.mjs 加入 assets/cloud-admin.bundle.js（cloud-admin.html、admin.html），改用內容雜湊；每次 build 自動更新，CI 的 asset-versions 測試會檢查有沒有漏改。
