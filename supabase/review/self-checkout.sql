@@ -363,6 +363,8 @@ begin
   if not found then raise sqlstate 'PT403' using message='Member account not found';end if;
   if account.must_change_password and p_action not in('config','throttle') then raise sqlstate 'PT428' using message='Change your temporary password first';end if;
   if account.suspended_at is not null and p_action not in('config','throttle') then raise sqlstate 'PT403' using message='Account suspended';end if;
+  -- 伺服器端鎖定（member-contact-lock.sql，Jacky 12/06）：會員下單的聯絡資料一律用會員帳號，不採用網頁送來的。
+  if p_action='create' then p_payload:=p_payload||jsonb_build_object('line_id',coalesce(account.line_id,''),'line_name',account.line_name,'email',account.email,'fb_name',coalesce(account.fb_name,''));end if;
  end if;
  if p_action='my_orders' then
   if member is null then raise sqlstate 'PT401' using message='Sign in to see your orders';end if;
