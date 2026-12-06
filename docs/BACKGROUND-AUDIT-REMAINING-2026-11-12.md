@@ -762,3 +762,18 @@ BG-0125的[明星賽原官方](https://pokemongo.com/news/allstar)明確說東�
 此批13筆未改全部直接／進化變體、商品關聯、主紀錄起迄日或其他資料。前面4筆修正保留，本輪合計17筆有新修正，34筆人孔蓋只作共同規則／名錄對照；核對深度不同，不能宣告51筆個別原始畫面都已完成。第05項仍未整體結案，接續BG-0124台北花伴野餐及2026其他未逐欄核對部分；既有明列限制保留，不重啟第06～09項專項或使用者結案例外。第二批測試／發布收據於下方補記。
 
 日本球場接續批：npm run build、629/629測試、git diff --check通過；僅BG-0125分享頁因再發放方法補述而改動。資料預期blob `e7f08332e48289e10e03f8ef4f9acc1aa5ac57c4`；正式站驗收另補收據。
+
+### 2026-12-06 日本球場接續批發布驗收完成
+
+日本球場13筆日期／來源修正、東京巨蛋再發放補述、分享頁與本審核紀錄，以 [`fa0edfd3a0b813744949920910470812a4823ec2`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/fa0edfd3a0b813744949920910470812a4823ec2) 發布，main使用expected_sha及非強制更新。[Store checks](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47586873601)與[Check and deploy site](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47586873618)均成功。正式站下列6檔HTTP 200，逐位元組與本機已測試產物一致，包含再次確認第一批四份分享頁未回退：
+
+| 公開檔案 | Bytes | Git blob |
+| --- | --- | --- |
+| [data/backgrounds.json](https://wujacky.com/data/backgrounds.json) | 1552051 | `e7f08332e48289e10e03f8ef4f9acc1aa5ac57c4` |
+| [bg/BG-0083.html](https://wujacky.com/bg/BG-0083.html) | 2845 | `d43d18e160539dcc2dfe87fef03b0d7a9f12c187` |
+| [bg/BG-0084.html](https://wujacky.com/bg/BG-0084.html) | 2911 | `b873be80b83710734b983010e875bf20ae53b2a1` |
+| [bg/BG-0120.html](https://wujacky.com/bg/BG-0120.html) | 2839 | `9ab58be003785b8832640a7f878db00440c3ff73` |
+| [bg/BG-0121.html](https://wujacky.com/bg/BG-0121.html) | 2806 | `70a2dc9ae9ea5f8a32fd8f84369e9f8d804632a2` |
+| [bg/BG-0125.html](https://wujacky.com/bg/BG-0125.html) | 2913 | `44dec37e282cfc1876dbb3b63d60854c72a891be` |
+
+本輪兩批合計17筆新修正已發布並驗收；另34款人孔蓋共通政策及個別名錄對照完成所述範圍，沒有重寫資料。第05項整體仍未完成，未發結案通知；下一批接續台北花伴野餐BG-0124與2026其他未逐欄核對部分，並保留各筆原始畫面／資格限制。不要再把本輪已核對的球場主日期當成下一批未做，也不能將本輪來源層級提升為每場遊戲實證已齊。
