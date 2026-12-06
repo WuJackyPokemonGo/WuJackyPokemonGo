@@ -22,10 +22,11 @@ function translate(){relabelEyes();document.documentElement.lang=locale==='zh'?'
 function render(){
  const s=members.session,forced=!!profile?.must_change_password;
  $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('ordersCard').hidden=!s||forced;
- const dl=$('profileList');dl.replaceChildren();
+ const dl=$('profileList');dl.replaceChildren();dl.hidden=editing;$('profileForm').hidden=!editing;$('editProfile').hidden=!profile;$('profileActions').hidden=editing;
  if(profile)for(const [k,zh,en] of [['email','Email','Email'],['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!profile[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',profile[k]))}
  let cart=[];try{cart=JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')||'[]')}catch{}
- $('goCheckout').hidden=!(Array.isArray(cart)&&cart.length);
+ // 購物車空的時候給「去逛商品」，不然註冊完只剩「登出」會卡住（Jacky 12/06）。
+ const hasCart=Array.isArray(cart)&&cart.length>0;$('goCheckout').hidden=!hasCart;$('goShop').hidden=hasCart;
  const box=$('orders');box.replaceChildren();
  if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
  for(const o of orders){const a=n('a',null,'order-row');a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o.payment_method)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)}
@@ -41,12 +42,17 @@ const jump=signUp=>{tab(signUp);$(signUp?'tabSignUp':'tabSignIn').scrollIntoView
 $('toSignUp').onclick=()=>jump(true);$('toSignIn').onclick=()=>jump(false);
 const resetCaptcha=()=>{if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}};
 // 欄位不符合規則：在欄位下方顯示紅字、框變紅，捲到第一個錯誤欄位，不送出
-const invalid=(form,kind)=>{const errors=checkFields(kind,Object.fromEntries(new FormData(form)),{captcha:kind==='change'||!!captchaToken});if(errors.length)tell('');return showFieldErrors(form,errors,tr)};
-for(const id of ['signInForm','signUpForm','changeForm'])watchFieldErrors($(id));
+const invalid=(form,kind)=>{const errors=checkFields(kind,Object.fromEntries(new FormData(form)),{captcha:kind==='change'||kind==='profile'||!!captchaToken});if(errors.length)tell('');return showFieldErrors(form,errors,tr)};
+for(const id of ['signInForm','signUpForm','changeForm','profileForm'])watchFieldErrors($(id));
+// 編輯資料（Jacky 12/06）：結帳頁的聯絡資料鎖定成會員資料，要改就在這裡改 LINE 名稱、LINE ID、FB 名稱；Email 是登入帳號不能改。
+let editing=false;
+function editMode(on){editing=on;const f=$('profileForm');if(on&&profile)for(const k of ['line_name','line_id','fb_name'])f[k].value=profile[k]||'';render();if(on)f.line_name.focus()}
+$('editProfile').onclick=()=>editMode(true);$('cancelProfile').onclick=()=>{tell('');editMode(false)};
+$('profileForm').onsubmit=e=>{e.preventDefault();const f=$('profileForm');if(invalid(f,'profile'))return;run(async()=>{const saved=await members.updateProfile(Object.fromEntries(new FormData(f)));if(saved)profile={...profile,...saved};tell('資料已更新。','Your details are updated.');editMode(false)})};
 $('signInForm').onsubmit=e=>{e.preventDefault();if(invalid($('signInForm'),'signin'))return;run(async()=>{const f=$('signInForm');try{await members.signIn(f.email.value,f.password.value,captchaToken)}finally{resetCaptcha()}f.password.value='';tell('已登入。','Signed in.');await refresh();after()})};
 $('signUpForm').onsubmit=e=>{e.preventDefault();if(invalid($('signUpForm'),'signup'))return;run(async()=>{const f=$('signUpForm');try{await members.signUp(Object.fromEntries(new FormData(f)),captchaToken)}finally{resetCaptcha()}f.password.value='';f.password_confirm.value='';tell('註冊完成，已登入。','Signed up and signed in.');await refresh();after()})};
 $('changeForm').onsubmit=e=>{e.preventDefault();if(invalid($('changeForm'),'change'))return;run(async()=>{const f=$('changeForm');await members.changePassword(f.password.value,f.password_confirm.value);f.password.value='';f.password_confirm.value='';tell('新密碼已設定。','Your new password is set.');await refresh();after()})};
-$('signOut').onclick=()=>run(async()=>{await members.signOut();profile=null;orders=[];tell('已登出。','Signed out.');render()});
+$('signOut').onclick=()=>run(async()=>{await members.signOut();editing=false;profile=null;orders=[];tell('已登出。','Signed out.');render()});
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate()};
 applyContactLink($('lineLink'));
 async function boot(){translate();

@@ -16,3 +16,24 @@ test('會員頁登入下方有「還沒有會員？免費註冊 →」，註冊�
  assert.match(html,/已經有會員？<\/span><button id="toSignIn" type="button"[^>]*>登入 →/);
  assert.match(acc,/\$\('toSignUp'\)\.onclick=\(\)=>jump\(true\);\$\('toSignIn'\)\.onclick=\(\)=>jump\(false\)/);
 });
+
+test('signed-in page offers a way back to the shop when the cart is empty',()=>{
+ const html=src('account.html'),acc=src('account.mjs');
+ assert.match(html,/<a id="goShop" class="button" href="shop\.html" hidden data-zh="去逛商品 →" data-en="Browse products →">/);
+ assert.match(acc,/\$\('goCheckout'\)\.hidden=!hasCart;\$\('goShop'\)\.hidden=hasCart;/);
+});
+
+test('members check out with their saved details and edit them on the account page',async()=>{
+ const html=src('account.html'),acc=src('account.mjs'),co=src('checkout.html'),rv=src('checkout-review.html'),cm=src('checkout.mjs');
+ for(const page of [co,rv]){assert.doesNotMatch(page,/update_profile|同時更新會員資料/);assert.match(page,/<p id="profileLockNote" class="small" hidden>.*<a href="account\.html"[^>]*>到會員頁修改 →<\/a>/)}
+ assert.match(cm,/f\[k\]\.readOnly=true;f\[k\]\.classList\.add\('locked'\)\}\$\('profileLockNote'\)\.hidden=false;/);
+ assert.doesNotMatch(cm,/updateProfile/);
+ assert.match(html,/<button id="editProfile" type="button" class="secondary"[^>]*>編輯資料<\/button>/);
+ assert.match(html,/<form id="profileForm" novalidate hidden>/);
+ assert.doesNotMatch(html.match(/<form id="profileForm"[\s\S]*?<\/form>/)[0],/name="email"/);
+ assert.match(acc,/captcha:kind==='change'\|\|kind==='profile'\|\|/);
+ assert.match(acc,/members\.updateProfile\(Object\.fromEntries\(new FormData\(f\)\)\)/);
+ const {checkFields}=await import('../form-errors.mjs');
+ assert.deepEqual(checkFields('profile',{line_name:'',line_id:'x'.repeat(101)}),[{name:'line_name',code:'required'},{name:'line_id',code:'too_long'}]);
+ assert.deepEqual(checkFields('profile',{line_name:'阿明',line_id:'',fb_name:''}),[]);
+});

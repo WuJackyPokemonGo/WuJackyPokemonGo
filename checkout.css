@@ -57,3 +57,4 @@ input[type=checkbox].field-invalid{outline:2px solid #d92d20;outline-offset:2px}
 .pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;padding:0;margin:0;border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;box-shadow:none}
 .switch-form{margin:14px 0 0;text-align:center;font-size:14px;color:var(--muted)}
 .link-button{display:inline;width:auto;min-height:0;padding:4px 2px;margin-left:4px;border:0;background:none;color:#576c3e;font:700 14px system-ui;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+input.locked{background:#f1f1ea;color:#555b4f;border-style:dashed;cursor:default}
