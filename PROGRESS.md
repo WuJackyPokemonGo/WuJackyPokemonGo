@@ -1,4 +1,12 @@
-## 2026-12-06 會員頁密碼欄加 👀 顯示密碼（PR 待合併；不動資料庫）
+## 2026-12-06 LINE ID 改選填（PR #106 已合併；正式資料庫已套用 migration line_id_optional_20261206）
+- Jacky 12/06：官方 LINE 後台看不到客人的 LINE ID，ID 只是同名客人移交時備用；很多人沒設 LINE ID 會卡在註冊。真的遇到同名再想辦法。主線是宣傳上線前優化。
+- 註冊、結帳、結帳預覽頁「LINE ID（必填）」改「LINE ID（選填）」；LINE 名稱、Email 仍必填。空白存 null；訂單私人聯絡欄寫「LINE ID: （未填）」；會員頁、訂單頁、後台會員名單沒填就不顯示。
+- 資料庫：customer_accounts.line_id 拿掉 not null；create_customer_account 與 self_checkout 不再要求 LINE ID（supabase/review/line-id-optional.sql，canonical 同步 self-checkout.sql）。
+- 順序：先套正式資料庫（舊前台照樣會送 LINE ID，相容），再合併前台；反過來客人留空會被伺服器擋。
+- 測試：npm test 全過（新增 tests/line-id-optional.test.mjs：修補檔套在舊版後與 canonical 相同、重跑不改）；正式資料庫 begin…rollback 試套用成功（not null 拿掉、兩個函式都換到新寫法），已還原。
+
+## 2026-12-05 頁尾加 Facebook（PR 待合併；不動資料庫）
+## 2026-12-06 會員頁密碼欄加 👀 顯示密碼、「還沒有會員？免費註冊 →」（PR #105 已合併；不動資料庫）
 - Jacky 實測時發現：手機打密碼看不到打了什麼。會員頁（account.html）登入、註冊、改密碼共 5 個密碼欄右邊加 👀，按一下顯示（圖示變 🙈）、再按一下藏起來（變回 👀；Jacky 選 A，參考主流「圖示跟狀態換」做法）；送出表單時一律藏回去。
 - 新檔 password-eye.mjs；樣式在 checkout.css（.pw-wrap／.pw-eye）；按鈕有中英文 aria-label（顯示密碼／隱藏密碼）跟著語言切換。
 - 後台登入與備份密碼欄沒加（Jacky 只講會員那邊）。

@@ -663,3 +663,117 @@ Serebii背景總表仍可見9/13–14與邁阿密單日等殘留文字，但同�
 | [bg/BG-0070.html](https://wujacky.com/bg/BG-0070.html) | 3242 | `6ebd2b89c0434e19c41253d3140e034c6bb03b01` |
 
 本批兩筆修正已上線並驗收；12/4六城發布缺口亦已於本輪先行補驗。這不是第05項整體結案；既有未逐欄核對的2026範圍與已註明的來源限制保留，不發送整體完成通知。新正式站網址以上方wujacky.com為準。
+
+## 2026-12-06：2026年1–2月四場活動與34款人孔蓋共同規則
+
+起始main `0567a3d99cb77b9467fdbda090425867b5c7b472`，JSON blob `67cdb5bfc07644626f56d23c60650b0cb99dc9f1`。先讀最新JSON、本檔、歷年審核與PROGRESS；正式站https://wujacky.com/data/backgrounds.json為相同blob、1535600 bytes、HTTP 200、285筆；backgrounds.html HTTP 200（16572 bytes、blob `62cda92cd9696a7052a7303da196afe517591cde`）。前批濟州／長崎修正仍在正式站，本輪不重寫。保留網域、頁尾社群連結與其他維護者更新。
+
+### 四筆原公告逐欄覆核及修正
+
+| ID | 日期、物種及途徑判定 | 本輪修正及原始證據 |
+| --- | --- | --- |
+| BG-0083 雅加達無車日 | 2026/1/11–2/15六個週日06:00–09:45 WIB；紅色派對帽皮卡丘1直接，無進化款。 | 修正dates_source舊「January 10th - February 211st」誤植，補週日時段及逐隻來源。[原官方](https://pokemongo.com/news/indonesia-carfreeday-jakarta-2026)限時／田野調查均列背景機率；限時調查可領取範圍1/11 06:00–2/15 09:45、須2/20前完成領獎，但未列2/20精確時刻，不補23:59。御三家等誘餌名單不是背景名單。[名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-car-free-day-2026-indonesia)亦列該帽皮卡丘及1/11首發；主紀錄起迄日保留。 |
+| BG-0084 平昌 | 1/19 10:00–1/25 20:00 KST；雪花毛帽皮卡丘野生／一星團戰、冬季四季鹿一星團戰為機率背景；無料限時調查明列兩款背景；冬季萌芽鹿進化。 | 補精確2/1 20:00領獎截止、兩隻各自途徑、主活動與調查截止分開。[韓文原官方](https://pokemongo.com/news/ko-winter-festival-2026)明列團戰禁遠距、兩款調查背景，沒有冬季四季鹿野生背景敘述；不推論其他野生物種。[名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pyeongchang-winter-festival)為2直接＋1進化相符；商品連結、物種與正規化日期不變。 |
+| BG-0120 科隆 | 2/3 10:00–2/8 20:00當地限時調查、另2/7 12:00–16:00五章集章；兩者獎勵同款科隆背景纏紅鶴。 | 補調查起迄時刻、逐隻來源，保留集章整份只能完成一次。[德文原官方](https://pokemongo.com/news/go-stamp-rally-cologne)兩路線明列本背景；五處Ottoplatz、Rheinboulevard、Roncalliplatz、Mariensäule、MediaPark順序自由，不把攤位物品碼當背景。[名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-2026-cologne)單一纏紅鶴及2/3–8相符。 |
+| BG-0121 里約 | 2/3 10:00–2/8 20:00當地免費分支限時調查；另2/7 10:00–18:00 Shopping Metropolitano Barra五章集章；兩路線均本地背景纏紅鶴。 | 補限時調查截止與商場集章時段。[葡文原官方](https://pokemongo.com/news/carnaval-2026-in-rio)明列兩路線，未套科隆12:00–16:00或整份只可一次規則。[名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-stamp-rally-2026-rio-de-janeiro)單一物種及2/3–8相符。與6月巴西其他活動背景分開。 |
+
+四筆保留原本verification與全部物種／變體；官方明列「機率」的雅加達及平昌野生／團戰不改成每次保證。公開方法均補原公告來源，沒有新增社群保證、遠距資格或實拍聲稱。
+
+### 34款人孔蓋：共同規則與個別名錄覆核，資料相符不重寫
+
+重新讀[全國擴大原官方](https://pokemongo.com/ja/news/pokelid_full)：1/28 25%、1/29 50%、1/30原定全員、2/13公告實際確認全員，站內已分開記錄開始分批與確認全員，不把原定1/30當成每位玩家實際開通。共同資格為等級5、同一都道府縣親自集2枚章，獎勵該縣背景皮卡丘；朋友贈章不計，收到後仍可親自補訪。個別新設人孔蓋可能較晚開放。
+
+本輪逐頁讀取下列34個Dittobase條目，全部HTTP 200，頁名對應縣名、名錄均為2個總變體／1直接／1衍生，與站內普通皮卡丘＋雷丘結構一致。這是名錄／共通政策交叉核對，**不是34款各自最早捕獲日期或逐張原始遊戲畫面的核驗**。名錄部分活動欄用1/1、德島1/20或不列日期，未因此覆寫原官方分批日；站內start_date表示全國功能開放批次，不能讀為該縣每個人孔蓋都在同日新設。
+
+| ID | 條目 | 本輪名錄／處理 |
+| --- | --- | --- |
+| BG-0085 | 寶可夢人孔蓋－愛知 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-aichi)，1直接＋1衍生相符，資料不改。 |
+| BG-0086 | 寶可夢人孔蓋－秋田 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-akita)，1直接＋1衍生相符，資料不改。 |
+| BG-0087 | 寶可夢人孔蓋－青森 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-aomori)，1直接＋1衍生相符，資料不改。 |
+| BG-0088 | 寶可夢人孔蓋－千葉 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-chiba)，1直接＋1衍生相符，資料不改。 |
+| BG-0089 | 寶可夢人孔蓋－福井 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-fukui)，1直接＋1衍生相符，資料不改。 |
+| BG-0090 | 寶可夢人孔蓋－福島 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-fukushima)，1直接＋1衍生相符，資料不改。 |
+| BG-0091 | 寶可夢人孔蓋－岐阜 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-gifu)，1直接＋1衍生相符，資料不改。 |
+| BG-0092 | 寶可夢人孔蓋－北海道 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-hokkaido)，1直接＋1衍生相符，資料不改。 |
+| BG-0093 | 寶可夢人孔蓋－兵庫 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-hyogo)，1直接＋1衍生相符，資料不改。 |
+| BG-0094 | 寶可夢人孔蓋－茨城 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-ibaraki)，1直接＋1衍生相符，資料不改。 |
+| BG-0095 | 寶可夢人孔蓋－石川 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-ishikawa)，1直接＋1衍生相符，資料不改。 |
+| BG-0096 | 寶可夢人孔蓋－岩手 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-iwate)，1直接＋1衍生相符，資料不改。 |
+| BG-0097 | 寶可夢人孔蓋－神奈川 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-kanagawa)，1直接＋1衍生相符，資料不改。 |
+| BG-0098 | 寶可夢人孔蓋－京都 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-kyoto)，1直接＋1衍生相符，資料不改。 |
+| BG-0099 | 寶可夢人孔蓋－三重 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-mie)，1直接＋1衍生相符，資料不改。 |
+| BG-0100 | 寶可夢人孔蓋－宮城 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-miyagi)，1直接＋1衍生相符，資料不改。 |
+| BG-0101 | 寶可夢人孔蓋－奈良 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-nara)，1直接＋1衍生相符，資料不改。 |
+| BG-0102 | 寶可夢人孔蓋－新潟 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-niigata)，1直接＋1衍生相符，資料不改。 |
+| BG-0103 | 寶可夢人孔蓋－大阪 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-osaka)，1直接＋1衍生相符，資料不改。 |
+| BG-0104 | 寶可夢人孔蓋－埼玉 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-saitama)，1直接＋1衍生相符，資料不改。 |
+| BG-0105 | 寶可夢人孔蓋－滋賀 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-shiga)，1直接＋1衍生相符，資料不改。 |
+| BG-0106 | 寶可夢人孔蓋－靜岡 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-shizuoka)，1直接＋1衍生相符，資料不改。 |
+| BG-0107 | 寶可夢人孔蓋－栃木 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-tochigi)，1直接＋1衍生相符，資料不改。 |
+| BG-0108 | 寶可夢人孔蓋－東京 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-tokyo)，1直接＋1衍生相符，資料不改。 |
+| BG-0109 | 寶可夢人孔蓋－富山 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-toyama)，1直接＋1衍生相符，資料不改。 |
+| BG-0110 | 寶可夢人孔蓋－和歌山 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-wakayama)，1直接＋1衍生相符，資料不改。 |
+| BG-0111 | 寶可夢人孔蓋－愛媛 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-ehime)，1直接＋1衍生相符，資料不改。 |
+| BG-0112 | 寶可夢人孔蓋－香川 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-kagawa)，1直接＋1衍生相符，資料不改。 |
+| BG-0113 | 寶可夢人孔蓋－高知 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-kochi)，1直接＋1衍生相符，資料不改。 |
+| BG-0114 | 寶可夢人孔蓋－岡山 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-okayama)，1直接＋1衍生相符，資料不改。 |
+| BG-0115 | 寶可夢人孔蓋－島根 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-shimane)，1直接＋1衍生相符，資料不改。 |
+| BG-0116 | 寶可夢人孔蓋－德島 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-tokushima)，1直接＋1衍生相符，資料不改。 |
+| BG-0117 | 寶可夢人孔蓋－鳥取 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-tottori)，1直接＋1衍生相符，資料不改。 |
+| BG-0118 | 寶可夢人孔蓋－山口 | [個別名錄](https://www.dittobase.com/pokemon-go/backgrounds/lc-pokelid-yamaguchi)，1直接＋1衍生相符，資料不改。 |
+
+34筆已存在的共同規則及圖鑑物種結構保持，未重做12/2例行修正或12/3地圖歸屬修正。山梨、廣島、熊本、大分未證實新增背景及使用者已保留的其他候選不因全國政策而擅自新增；群馬BG-0285另有玩家測試來源，不套入本34筆。
+
+### 範圍與驗證
+
+本輪4筆資料修正、34筆僅核對共同規則／名錄並寫紀錄。285個唯一ID、全部物種／變體、主紀錄start_date/end_date、商品關聯、頂層統計及活動預告不變，其餘281筆逐欄保留。建置只同步四份分享頁，未改商品、庫存、價格、地圖、程式或排程。測試、發布與正式站收據另補。
+
+第05項尚未整體結案；本輪38筆有不同核對深度，不宣稱34款各自原始捕獲畫面或所有年度均已驗證。下一批具體可接續BG-0124台北花伴野餐及BG-0125～0135、0142～0143日本球場，並持續處理2026其餘範圍；第06～09項與使用者結案例外不重啟，不發整體完成通知。
+
+本輪npm ci、629/629測試、npm run build與git diff --check通過。資料預期blob `dd3210b3df130d02a5f492c788d5e237dfa89e1e`；4份分享頁由現行建置腳本產生。發布及正式站收據以後續驗收為準。
+### 2026-12-06 第一批四筆發布收據
+
+四筆活動修正、四份分享頁與上述審核紀錄以 [`fa89bd606fec4b6f6f71664037098a255f4163c6`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/fa89bd606fec4b6f6f71664037098a255f4163c6) 發布。[Store checks](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47586573912)及[Check and deploy site](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47586573917)均成功。正式站JSON與四份分享頁HTTP 200，逐位元組與已測試產物一致；JSON blob `dd3210b3df130d02a5f492c788d5e237dfa89e1e`。下方日本球場為接續第二批，不能拿第一批部署結果代替第二批驗收。
+
+## 2026-12-06 接續：日本職棒13筆日期欄位及東京巨蛋再發放漏列
+
+在等待第一批部署時，原公告查到東京巨蛋7月再發放尚未寫回BG-0125，因此本輪繼續處理。以下與第一批同屬第05項，13筆只核對官方賽日、團戰物種、來源界線及再發放，並不宣稱每場捕獲畫面／門票／遠距資格已核。
+
+[12球團原官方](https://pokemongo.com/news/nippon_pro_baseball)明列棒球襯衫皮卡丘的活動團戰有背景機率；限時調查雖同款，未列背景保證。各球場長期補給站設置期間也不等於背景團戰日期。12球團正規化起迄日均正確，原dates_source多寫Spring 2026（連8月球團也如此）或Summer 2026，改成下面確切日期；年份由原公告確認後標year_verified，物種與日期值不變。
+
+| ID | 球團／球場 | 原官方2026賽日 | 本輪處理 |
+| --- | --- | --- | --- |
+| BG-0125 | 讀賣巨人／東京巨蛋 | 4/3–5；另7/28–29再發放 | 改日期文字、補下述官方重用圖樣／分段時刻，不延長4月主活動至7月。 |
+| BG-0126 | 阪神／甲子園 | 4/17 | 日期及棒球襯衫皮卡丘相符，補確切日期文字與來源界線。 |
+| BG-0127 | 東北樂天 | 4/10–12 | 同上。 |
+| BG-0128 | 廣島 | 4/21–23 | 同上。 |
+| BG-0129 | 福岡軟銀 | 5/1–3 | 同上。 |
+| BG-0130 | 埼玉西武／Belluna | 5/4–6 | 同上。 |
+| BG-0131 | 歐力士／京瓷 | 5/8–10 | 同上。 |
+| BG-0132 | 橫濱DeNA | 5/23–24 | 同上。 |
+| BG-0133 | 千葉羅德／ZOZO | 5/15–17 | 同上。 |
+| BG-0134 | 北海道日本火腿 | 8/11–13 | 移除誤導季節文字Spring，改確切賽日；其餘同上。 |
+| BG-0135 | 中日 | 8/21–23 | 同上。 |
+| BG-0142 | 東京養樂多 | 7/20–22 | 改泛稱Summer為確切賽日；其餘同上。 |
+| BG-0143 | 明星賽／富山市民球場 | 7/28–29背景團戰 | [明星賽原官方](https://pokemongo.com/news/allstar)的7/29是富山比賽日，背景團戰則兩日10:00–20:00 JST，保留既有兩日，不誤改單日，補說明。 |
+
+BG-0125的[明星賽原官方](https://pokemongo.com/news/allstar)明確說東京巨蛋背景與4月活動相同，不新增背景編號。7/28團戰10:00–15:30、18:30–20:00；7/29 10:00–20:00 JST；另富山兩日10:00–20:00。新增return_note及取得說明並加入原官方來源，保留4月主紀錄日期；不把單一東京巨蛋比賽日誤作兩日遊戲團戰，也不把明星賽限時調查同款皮卡丘寫成背景保證。
+
+此批13筆未改全部直接／進化變體、商品關聯、主紀錄起迄日或其他資料。前面4筆修正保留，本輪合計17筆有新修正，34筆人孔蓋只作共同規則／名錄對照；核對深度不同，不能宣告51筆個別原始畫面都已完成。第05項仍未整體結案，接續BG-0124台北花伴野餐及2026其他未逐欄核對部分；既有明列限制保留，不重啟第06～09項專項或使用者結案例外。第二批測試／發布收據於下方補記。
+
+日本球場接續批：npm run build、629/629測試、git diff --check通過；僅BG-0125分享頁因再發放方法補述而改動。資料預期blob `e7f08332e48289e10e03f8ef4f9acc1aa5ac57c4`；正式站驗收另補收據。
+
+### 2026-12-06 日本球場接續批發布驗收完成
+
+日本球場13筆日期／來源修正、東京巨蛋再發放補述、分享頁與本審核紀錄，以 [`fa0edfd3a0b813744949920910470812a4823ec2`](https://github.com/wujackypokemongo/WuJackyPokemonGo/commit/fa0edfd3a0b813744949920910470812a4823ec2) 發布，main使用expected_sha及非強制更新。[Store checks](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47586873601)與[Check and deploy site](https://github.com/WuJackyPokemonGo/WuJackyPokemonGo/actions/runs/47586873618)均成功。正式站下列6檔HTTP 200，逐位元組與本機已測試產物一致，包含再次確認第一批四份分享頁未回退：
+
+| 公開檔案 | Bytes | Git blob |
+| --- | --- | --- |
+| [data/backgrounds.json](https://wujacky.com/data/backgrounds.json) | 1552051 | `e7f08332e48289e10e03f8ef4f9acc1aa5ac57c4` |
+| [bg/BG-0083.html](https://wujacky.com/bg/BG-0083.html) | 2845 | `d43d18e160539dcc2dfe87fef03b0d7a9f12c187` |
+| [bg/BG-0084.html](https://wujacky.com/bg/BG-0084.html) | 2911 | `b873be80b83710734b983010e875bf20ae53b2a1` |
+| [bg/BG-0120.html](https://wujacky.com/bg/BG-0120.html) | 2839 | `9ab58be003785b8832640a7f878db00440c3ff73` |
+| [bg/BG-0121.html](https://wujacky.com/bg/BG-0121.html) | 2806 | `70a2dc9ae9ea5f8a32fd8f84369e9f8d804632a2` |
+| [bg/BG-0125.html](https://wujacky.com/bg/BG-0125.html) | 2913 | `44dec37e282cfc1876dbb3b63d60854c72a891be` |
+
+本輪兩批合計17筆新修正已發布並驗收；另34款人孔蓋共通政策及個別名錄對照完成所述範圍，沒有重寫資料。第05項整體仍未完成，未發結案通知；下一批接續台北花伴野餐BG-0124與2026其他未逐欄核對部分，並保留各筆原始畫面／資格限制。不要再把本輪已核對的球場主日期當成下一批未做，也不能將本輪來源層級提升為每場遊戲實證已齊。
