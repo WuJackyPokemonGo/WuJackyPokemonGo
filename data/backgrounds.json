@@ -9807,7 +9807,7 @@
     {
       "name_en": "Yomiuri Giants",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "April 3–5 2026; July 28–29 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_yomiuri_giants.webp?v=20260816",
       "pokemon": [
         {
@@ -9824,22 +9824,23 @@
       "name_zh": "活動背景－Yomiuri Giants",
       "release_state": "released",
       "official_sources": [
-        "https://pokemongo.com/news/nippon_pro_baseball"
+        "https://pokemongo.com/news/nippon_pro_baseball",
+        "https://pokemongo.com/news/allstar"
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "指定主場賽日團體戰，棒球襯衫皮卡丘有機會附球場背景。限時調查有皮卡丘獎勵，但未承諾背景。",
-      "method_en": "Baseball-shirt Pikachu from designated match-day raids may have the stadium background. Research does not promise it.",
+      "method_zh": "指定主場賽日團體戰，棒球襯衫皮卡丘有機會附球場背景。限時調查有皮卡丘獎勵，但未承諾背景。 7/28–29東京巨蛋明星賽團戰再發放同圖樣；7/28為10:00–15:30、18:30–20:00，7/29為10:00–20:00（JST）。",
+      "method_en": "Baseball-shirt Pikachu from designated match-day raids may have the stadium background. Research does not promise it. The same artwork returns in Tokyo Dome All-Star raids on July 28, 10:00–15:30 and 18:30–20:00, and July 29, 10:00–20:00 JST.",
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-npb-yomiuri-giants-2026"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -9848,12 +9849,16 @@
       "reference_ids": [
         "2026_NPB_yomiuri_giants"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified.",
+      "return_note_zh": "原官方確認2026/7/28–29東京巨蛋背景重用4月圖樣：7/28 10:00–15:30及18:30–20:00；7/29 10:00–20:00 JST。不另建背景，也不把4月至7月當連續發放。",
+      "return_note_en": "Official reuse of April artwork at Tokyo Dome on July 28–29, 2026: July 28, 10:00–15:30 and 18:30–20:00; July 29, 10:00–20:00 JST. This is a separate release, not continuous April–July availability."
     },
     {
       "name_en": "Koshien Hanshin Tigers",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "April 17 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_koshien_hanshin_tigers.webp?v=20260816",
       "pokemon": [
         {
@@ -9879,13 +9884,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-npb-hanshin-tigers-2026"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -9894,12 +9899,14 @@
       "reference_ids": [
         "2026_NPB_koshien_hanshin_tigers"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Rakuten Eagles",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "April 10–12 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_rakuten_eagles.webp?v=20260816",
       "pokemon": [
         {
@@ -9925,13 +9932,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-npb-rakuten-eagles-2026"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -9940,12 +9947,14 @@
       "reference_ids": [
         "2026_NPB_rakuten_eagles"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Hiroshima Carp",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "April 21–23 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_hiroshima.webp?v=20260816",
       "pokemon": [
         {
@@ -9971,13 +9980,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-npb-hiroshima-carp-2026"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -9986,12 +9995,14 @@
       "reference_ids": [
         "2026_NPB_hiroshima"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Softbank Hawks",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "May 1–3 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_softbank_hawks.webp?v=20260816",
       "pokemon": [
         {
@@ -10017,13 +10028,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-nbp-softbank-hawks"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -10032,12 +10043,14 @@
       "reference_ids": [
         "2026_NPB_softbank_hawks"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Belluna",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "May 4–6 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_belluna.webp?v=20260816",
       "pokemon": [
         {
@@ -10063,13 +10076,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-nbp-saitama-seibu-lions"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -10078,12 +10091,14 @@
       "reference_ids": [
         "2026_NPB_belluna"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Kyocera",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "May 8–10 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_kyocera.webp?v=20260816",
       "pokemon": [
         {
@@ -10109,13 +10124,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-nbp-orix-buffaloes"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -10124,12 +10139,14 @@
       "reference_ids": [
         "2026_NPB_kyocera"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Yokohama Baystars",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "May 23–24 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_yokohama.webp?v=20260816",
       "pokemon": [
         {
@@ -10155,13 +10172,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-nbp-yokohama-dena-baystars"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -10170,12 +10187,14 @@
       "reference_ids": [
         "2026_NPB_yokohama"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Zozo Marine",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "May 15–17 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_chiba.webp?v=20260816",
       "pokemon": [
         {
@@ -10201,13 +10220,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-nbp-chiba-lotte-marines"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -10216,12 +10235,14 @@
       "reference_ids": [
         "2026_NPB_chiba"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Hokkaido Fighters",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "August 11–13 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_hokkaido.webp?v=20260816",
       "pokemon": [
         {
@@ -10247,13 +10268,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-nbp-hokkaido-nippon-ham-fighters"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -10263,12 +10284,14 @@
         "2026_NPB_hokkaido",
         "2026_NPB_hokkaido_fighters"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Chunichi Dragons",
       "type": "location",
-      "dates_source": "Spring 2026",
+      "dates_source": "August 21–23 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_chunichi.webp?v=20260816",
       "pokemon": [
         {
@@ -10294,13 +10317,13 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-nbp-chunichi-dragons"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -10310,7 +10333,9 @@
         "2026_NPB_chunichi",
         "2026_NPB_chunichi_dragons"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "GO Fest 2026 Tokyo",
@@ -11161,7 +11186,7 @@
     {
       "name_en": "Tokyo Swallows",
       "type": "location",
-      "dates_source": "Summer 2026",
+      "dates_source": "July 20–22 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_tokyo.webp?v=20260816",
       "pokemon": [
         {
@@ -11185,12 +11210,12 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-2026-npb-tokyoswallows"
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -11200,12 +11225,14 @@
         "2026_NPB_tokyo",
         "2026_NPB_tokyo_swallows"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified."
     },
     {
       "name_en": "Toyama All Stars",
       "type": "location",
-      "dates_source": "Summer 2026",
+      "dates_source": "July 28–29 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_NPB_toyama.webp?v=20260816",
       "pokemon": [
         {
@@ -11229,12 +11256,12 @@
       "series": "NPB",
       "series_zh": "日本職棒",
       "year": "2026",
-      "year_verified": false,
+      "year_verified": true,
       "catalog_sources": [
         "https://www.serebii.net/pokemongo/backgrounds.shtml",
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-2026-npb-toyamaallstars"
       ],
-      "checked_on": "2026-10-24",
+      "checked_on": "2026-12-06",
       "region_en": "Japan",
       "region_zh": "日本",
       "verification_scope": "background-and-eligibility",
@@ -11244,7 +11271,11 @@
         "2026_NPB_toyama",
         "2026_NPB_toyama_allstars"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "verification_note_zh": "2026-12-06以原官方逐球團賽日核對正規化起迄日與棒球襯衫皮卡丘，將泛用季節日期文字改為確切賽日。團戰機率背景；官方限時調查只列同款皮卡丘，未承諾背景，保留原界線。本輪未逐場重驗捕獲實拍、票券或遠距資格。",
+      "verification_note_en": "December 6, 2026: checked normalized dates and baseball-shirt Pikachu against each team’s official event schedule and replaced generic season text with exact dates. Raid backgrounds are a chance; research lists Pikachu without a background promise. Individual capture images, stadium-ticket and remote eligibility are not newly verified.",
+      "date_note_zh": "富山市民球場背景團戰兩日均為7/28–29 10:00–20:00 JST，與7/29單一比賽日分開；東京巨蛋7/28–29重用BG-0125圖樣。",
+      "date_note_en": "Toyama background raids run July 28 and 29, 10:00–20:00 JST, separately from its July 29 game date. Tokyo Dome reuses BG-0125 on the same two days."
     },
     {
       "name_en": "Pokemon Center Fukuoka",
