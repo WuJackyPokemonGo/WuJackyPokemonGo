@@ -21,7 +21,7 @@ export class MemberError extends Error{constructor(code){super((MEMBER_ERRORS[co
 const EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function validateSignup(v){
  const t=k=>String(v[k]??'').trim();
- if(!t('email')||!String(v.password||'')||!t('line_id')||!t('line_name'))throw new MemberError('required');
+ if(!t('email')||!String(v.password||'')||!t('line_name'))throw new MemberError('required');
  if(!EMAIL.test(t('email')))throw new MemberError('email');
  if(String(v.password).length<MIN_PASSWORD)throw new MemberError('weak_password');
  if(v.password!==v.password_confirm)throw new MemberError('password_mismatch');
@@ -51,7 +51,7 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
   // Always filter by the signed-in user: a store admin's RLS can read every member row, and
   // rows[0] would then be someone else's details (seen 2026-12-04 when an admin signed in on the shop).
   async profile(){const id=session?.user?.id;if(!id)return null;const rows=await rest('customer_accounts?select=user_id,line_id,line_name,email,fb_name,must_change_password&user_id=eq.'+encodeURIComponent(id));return rows.find(r=>r.user_id===id)||null},
-  async updateProfile(p){const id=session?.user?.id;const rows=await rest('customer_accounts?user_id=eq.'+encodeURIComponent(id),'PATCH',{line_id:String(p.line_id).trim(),line_name:String(p.line_name).trim(),fb_name:String(p.fb_name||'').trim()||null});return rows[0]},
+  async updateProfile(p){const id=session?.user?.id;const rows=await rest('customer_accounts?user_id=eq.'+encodeURIComponent(id),'PATCH',{line_id:String(p.line_id??'').trim()||null,line_name:String(p.line_name).trim(),fb_name:String(p.fb_name||'').trim()||null});return rows[0]},
   async changePassword(password,confirm){if(String(password).length<MIN_PASSWORD)throw new MemberError('weak_password');if(password!==confirm)throw new MemberError('password_mismatch');
    const tk=await token();let r;try{r=await fetcher(MEMBERS_ENDPOINT,{method:'POST',headers:headers(tk),body:JSON.stringify({action:'change_password',password})})}catch{throw new MemberError('unknown')}
    if(!r.ok){const e=(await r.json().catch(()=>({}))).error;throw new MemberError(e==='weak_password'?'weak_password':e==='session_expired'?'session_expired':'unknown')}return true}

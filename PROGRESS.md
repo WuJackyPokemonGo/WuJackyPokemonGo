@@ -1,3 +1,10 @@
+## 2026-12-06 LINE ID 改選填（PR 待合併；正式資料庫待套用 migration line_id_optional_20261206）
+- Jacky 12/06：官方 LINE 後台看不到客人的 LINE ID，ID 只是同名客人移交時備用；很多人沒設 LINE ID 會卡在註冊。真的遇到同名再想辦法。主線是宣傳上線前優化。
+- 註冊、結帳、結帳預覽頁「LINE ID（必填）」改「LINE ID（選填）」；LINE 名稱、Email 仍必填。空白存 null；訂單私人聯絡欄寫「LINE ID: （未填）」；會員頁、訂單頁、後台會員名單沒填就不顯示。
+- 資料庫：customer_accounts.line_id 拿掉 not null；create_customer_account 與 self_checkout 不再要求 LINE ID（supabase/review/line-id-optional.sql，canonical 同步 self-checkout.sql）。
+- 順序：先套正式資料庫（舊前台照樣會送 LINE ID，相容），再合併前台；反過來客人留空會被伺服器擋。
+- 測試：npm test 全過（新增 tests/line-id-optional.test.mjs：修補檔套在舊版後與 canonical 相同、重跑不改）；正式資料庫 begin…rollback 試套用成功（not null 拿掉、兩個函式都換到新寫法），已還原。
+
 ## 2026-12-05 頁尾加 Facebook（PR 待合併；不動資料庫）
 - Jacky：FB 也是做生意用的，一起放。首頁、商品目錄、背景圖鑑、世界地圖頁尾在 Instagram 旁加「Facebook ↗」，連結 https://www.facebook.com/share/19uhjiGR8j/ （Jacky 提供的分享連結，去掉追蹤參數 mibextid）。
 

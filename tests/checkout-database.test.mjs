@@ -84,8 +84,10 @@ test('checkout v2 batch 1: contact fields, payment methods, public code, auto-ca
   assert.deepEqual((await query("select private.checkout_methods(jsonb_build_object('payment_methods',jsonb_build_object('bank',jsonb_build_object('bank_name','銀行','bank_code','013','bank_account','123456789012','account_name','')))) m"))[0].m,['bank'],'bank holder name is optional');
   assert.deepEqual((await query("select private.checkout_methods(jsonb_build_object('payment_methods',jsonb_build_object('bank',jsonb_build_object('bank_name','銀行','bank_code','013','bank_account','123456789012','account_name',repeat('名',101))))) m"))[0].m,[],'an over-long holder name still closes it');assert.equal(c.linepay,null,'incomplete LINE Pay is not offered');assert.doesNotMatch(JSON.stringify(c),/0000012345|測試戶名/);
  });
- await t.test('LINE ID, LINE name and a valid email are required; FB name is optional',async()=>{
-  for(const bad of [{line_id:''},{line_name:' '},{email:''},{email:'not-an-email'},{fb_name:'x'.repeat(101)}])await assert.rejects(api('create',order(bad)),/buyer details/);
+ await t.test('LINE name and a valid email are required; LINE ID and FB name are optional',async()=>{
+  const noId=await api('create',order({line_id:''}));assert.equal(noId.contact.line_id,null);
+  assert.match((await query('select customer_contact_private c from orders where id=$1',[noId.id]))[0].c,/^LINE ID: （未填）｜LINE 名稱: 買家｜/);
+  for(const bad of [{line_id:'x'.repeat(101)},{line_name:' '},{email:''},{email:'not-an-email'},{fb_name:'x'.repeat(101)}])await assert.rejects(api('create',order(bad)),/buyer details/);
   const o=await api('create',order({fb_name:'FB 名稱'}));assert.equal(o.contact.fb_name,'FB 名稱');assert.equal(o.contact.line_name,'買家');
   const row=(await query('select customer_contact_private c from orders where id=$1',[o.id]))[0].c;assert.match(row,/LINE ID: .*｜LINE 名稱: 買家｜Email: .*｜FB: FB 名稱/);
  });
@@ -178,7 +180,8 @@ test('checkout v2 batch 2: members sign up, order without a guest switch, see on
  });
  await t.test('signup creates the member row; missing LINE fields abort the signup; non-member users are left alone',async()=>{
   const row=(await query('select * from customer_accounts where user_id=$1',[A]))[0];assert.equal(row.line_name,'會員A');assert.equal(row.email,'a@example.com');assert.equal(row.must_change_password,false);
-  await assert.rejects(signup('c@example.com',{wj_member:'true',line_id:'',line_name:'C'}),/required/);
+  await assert.rejects(signup('c@example.com',{wj_member:'true',line_id:'c',line_name:''}),/required/);
+  const D=await signup('d@example.com',{wj_member:'true',line_id:' ',line_name:'D'});assert.equal((await query('select line_id from customer_accounts where user_id=$1',[D]))[0].line_id,null,'LINE ID is optional and blank is stored as null');
   const adminUser=await signup('owner@example.com',{});assert.equal((await query('select count(*)::int n from customer_accounts where user_id=$1',[adminUser]))[0].n,0);
  });
  await t.test('no password ever lands in member data',async()=>{await signup('p@example.com',{wj_member:'true',line_id:'p',line_name:'P',password:'should-not-be-copied'});const row=(await query("select to_jsonb(a) j from customer_accounts a where email='p@example.com'"))[0].j;assert.doesNotMatch(JSON.stringify(row),/should-not-be-copied/)});
