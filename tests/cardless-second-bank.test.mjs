@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
+import {withoutOverseas} from './overseas-revert.mjs';import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 import {taiwanMethodCards} from '../checkout-service.mjs';import {launchChecklist} from '../checkout-admin-ui.mjs';
 test('buyer buttons: second cardless bank hidden until configured; both buttons name their bank',()=>{
  const one=taiwanMethodCards({payment_methods:['bank','cardless'],cardless_banks:{cardless:'中國信託'}});
@@ -24,7 +24,7 @@ test('SQL: cardless2 is a self-service method once complete, snapshots its own a
  assert.ok(!JSON.stringify(conf).includes('123456789012'),'account numbers are not in the public config');
 });
 test('production patch carries the same checkout_methods body as self-checkout.sql',async()=>{
- const canon=await readFile(new URL('../supabase/review/self-checkout.sql',import.meta.url),'utf8'),patch=await readFile(new URL('../supabase/review/checkout-cardless2.sql',import.meta.url),'utf8');
+ const canon=withoutOverseas(await readFile(new URL('../supabase/review/self-checkout.sql',import.meta.url),'utf8'),await readFile(new URL('../supabase/review/overseas-orders.sql',import.meta.url),'utf8')),patch=await readFile(new URL('../supabase/review/checkout-cardless2.sql',import.meta.url),'utf8');
  const body=(s,h)=>{const a=s.indexOf(h);return s.slice(a+h.length,s.indexOf('$$;',a))};
  assert.equal(body(patch,'create or replace function private.checkout_methods(p_cfg jsonb)'),body(canon,'create function private.checkout_methods(p_cfg jsonb)'));
 });

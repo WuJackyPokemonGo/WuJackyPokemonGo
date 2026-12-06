@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
+import {withoutOverseas} from './overseas-revert.mjs';import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 // The test-project stand-in for the admin order detail (supabase/review/staging-admin-orders.sql), run in
 // the same order as on wujacky-staging: Supabase stand-ins, staging-base, self-checkout, staging-extra.
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
@@ -56,7 +56,7 @@ test('one-click owner actions: confirm payment, complete without costs, cancel w
 });
 test('production patch carries the same admin_checkout body as self-checkout.sql',async()=>{
  const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
- const canon=await read('supabase/review/self-checkout.sql'),patch=await read('supabase/review/checkout-one-click.sql');
+ const canon=withoutOverseas(await read('supabase/review/self-checkout.sql'),await read('supabase/review/overseas-orders.sql')),patch=await read('supabase/review/checkout-one-click.sql');
  const body=(s,head)=>{const a=s.indexOf(head);return s.slice(a+head.length,s.indexOf('end $$;',a))};
  // Later patches on top of this one (checkout-payment-checks.sql adds 'checks') are stripped before comparing.
  const later=s=>s.replaceAll(",'checks',private.checkout_payment_checks(ord.id)",'').replaceAll(",'checks',private.checkout_payment_checks(t.id)",'');

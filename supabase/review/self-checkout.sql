@@ -63,6 +63,15 @@ begin
 end $$;
 revoke all on function private.checkout_8591_amounts(bigint,numeric,bigint) from public,anon,authenticated;
 
+-- 海外幣種（Jacky 12/07）：後台開啟 payment_methods.overseas.enabled 後可直接送單，流程比照 8591（見 supabase/review/overseas-orders.sql）。
+create function private.checkout_overseas_methods() returns text[] language sql immutable set search_path='' as $$
+ select array['alipay_hk','payme','fps','alipay_cn','wechat','tng','paypal','wise','binance']::text[];
+$$;
+revoke all on function private.checkout_overseas_methods() from public,anon,authenticated;
+create function private.checkout_is_overseas(p_method text) returns boolean language sql immutable set search_path='' as $$
+ select coalesce(p_method=any(private.checkout_overseas_methods()),false);
+$$;
+revoke all on function private.checkout_is_overseas(text) from public,anon,authenticated;
 -- Which Taiwan payment methods have complete details. Others are listed but never self-service.
 create function private.checkout_methods(p_cfg jsonb) returns text[] language sql immutable set search_path='' as $$
  select array_remove(array[
@@ -71,7 +80,7 @@ create function private.checkout_methods(p_cfg jsonb) returns text[] language sq
   case when length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless2,bank_name}',''))) between 1 and 100 and coalesce(p_cfg#>>'{payment_methods,cardless2,bank_code}','')~'^[0-9]{3}$' and coalesce(p_cfg#>>'{payment_methods,cardless2,bank_account}','')~'^[0-9]{5,20}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,cardless2,account_name}',''))) between 1 and 100 then 'cardless2' end,
   case when coalesce(p_cfg#>>'{payment_methods,p8591,enabled}','')='true' then 'p8591' end,
   case when coalesce(p_cfg#>>'{payment_methods,linepay,linepay_id}','')~'^[A-Za-z0-9._-]{1,50}$' and length(btrim(coalesce(p_cfg#>>'{payment_methods,linepay,linepay_name}',''))) between 1 and 50 then 'linepay' end
- ],null);
+ ],null)||case when coalesce(p_cfg#>>'{payment_methods,overseas,enabled}','')='true' then private.checkout_overseas_methods() else '{}'::text[] end;
 $$;
 revoke all on function private.checkout_methods(jsonb) from public,anon,authenticated;
 create index if not exists checkout_metadata_prefix on public.app_settings(key text_pattern_ops);
@@ -256,6 +265,14 @@ begin
   insert into private.notification_outbox(dedupe_key,payload) values('checkout_8591_waiting:'||r.id::text||':'||(r.hours/12)::text,
    jsonb_build_object('type','checkout_8591_waiting','code',r.public_code,'line_name',r.line_name,'hours',r.hours)) on conflict(dedupe_key) do nothing;
   if found then n:=n+1;end if;
+ end loop;
+ for r in select o.id,o.public_code,s.value#>>'{contact,line_name}' line_name,s.value->>'payment_method' method,floor(extract(epoch from now()-o.created_at)/3600)::int hours
+  from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
+  where private.checkout_is_overseas(s.value->>'payment_method') and s.value#>>'{overseas,contacted_at}' is null and coalesce((s.value->>'active')::boolean,false)
+  and o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and o.created_at<=now()-interval '12 hours' loop
+  insert into private.notification_outbox(dedupe_key,payload) values('checkout_contact_waiting:'||r.id::text||':'||(r.hours/12)::text,
+   jsonb_build_object('type','checkout_contact_waiting','code',r.public_code,'line_name',r.line_name,'method',r.method,'hours',r.hours)) on conflict(dedupe_key) do nothing;
+  if found then n:=n+1;end if;
  end loop;return n;
 end $$;
 revoke all on function private.checkout_8591_reminders() from public,anon,authenticated;
@@ -290,6 +307,7 @@ language sql stable security definer set search_path='' as $$
  'auto_cancelled',coalesce((s.value->>'auto_cancelled')::boolean,false),
  'payment_reported',s.value ? 'payment_report','reported_at',s.value->>'reported_at',
  'payment_method',s.value->>'payment_method','payment',s.value->'payment',
+ 'overseas',case when private.checkout_is_overseas(s.value->>'payment_method') then coalesce(s.value->'overseas','{}'::jsonb)||jsonb_build_object('due_at',o.created_at+interval '12 hours') end,
  'contact',s.value->'contact','terms',s.value->'terms','terms_accepted_at',s.value->>'terms_accepted_at',
  'items',(select jsonb_agg(jsonb_build_object('name',i.product_name_snapshot,'quantity',i.quantity,'unit_price',i.sale_unit_price_twd) order by i.id) from public.order_items i where i.order_id=o.id))
  from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text where o.id=p_id;
@@ -325,7 +343,7 @@ declare i record;stock integer;
 begin
  if not exists(select 1 from public.app_settings where key='checkout_order:'||old.id::text) then return new;end if;
  if (new.public_subtotal_twd,new.private_adjustments_twd,new.customer_alias,new.customer_contact_private,new.customer_note,new.channel)
- is distinct from (old.public_subtotal_twd,old.private_adjustments_twd,old.customer_alias,old.customer_contact_private,old.customer_note,old.channel) then
+ is distinct from (old.public_subtotal_twd,case when coalesce(current_setting('wj.checkout_settle',true),'')='on' and new.private_adjustments_twd between -old.public_subtotal_twd and 0 then new.private_adjustments_twd else old.private_adjustments_twd end,old.customer_alias,old.customer_contact_private,old.customer_note,old.channel) then
   raise check_violation using message='Checkout buyer and price snapshots are immutable';end if;
  -- Late/partial payments must reacquire stock atomically; never silently overbook.
  if new.received_amount_twd>old.received_amount_twd and new.status not in('completed','cancelled','refunded') then
@@ -460,13 +478,14 @@ begin
   bank:=cfg#>array['payment_methods',p_payload->>'payment_method'];
   -- 8591: the owner opens a private listing within 12 hours; until then the stock stays held and
   -- the order is never auto-cancelled. Opening it starts a 24-hour hold (admin_checkout open_store).
-  until_at:=case when p_payload->>'payment_method'='p8591' then 'infinity'::timestamptz else now()+make_interval(mins=>(cfg->>'hold_minutes')::int) end;
+  until_at:=case when p_payload->>'payment_method'='p8591' or private.checkout_is_overseas(p_payload->>'payment_method') then 'infinity'::timestamptz else now()+make_interval(mins=>(cfg->>'hold_minutes')::int) end;
   insert into public.app_settings(key,value) values('checkout_order:'||request_uuid::text,jsonb_build_object('active',true,'secret_hash',hashed,'payload_hash',fingerprint,'hold_until',until_at,
    'payment_method',p_payload->>'payment_method','payment',bank,
    'contact',jsonb_build_object('line_id',nullif(btrim(coalesce(p_payload->>'line_id','')),''),'line_name',btrim(p_payload->>'line_name'),'email',btrim(p_payload->>'email'),'fb_name',nullif(btrim(coalesce(p_payload->>'fb_name','')),'')),
    'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint','user_id',member,
    'report_hold_hours',(cfg->>'report_hold_hours')::int,
    -- The fee rate and amounts are fixed on the order; later setting changes do not touch it.
+   'overseas',case when private.checkout_is_overseas(p_payload->>'payment_method') then jsonb_build_object('contacted_at',null,'contact_until',null) end,
    'p8591',case when p_payload->>'payment_method'='p8591' then jsonb_build_object('member',p_payload->>'p8591_member','region',coalesce(nullif(p_payload->>'p8591_region',''),'tw'),'opened_at',null,'store_until',null)
     ||private.checkout_8591_amounts(subtotal,coalesce((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric,6),coalesce((cfg#>>'{payment_methods,p8591,min_fee}')::bigint,6)) end));
   insert into public.audit_logs(entity_type,entity_id,action,reason) values('order',request_uuid::text,'checkout_created','Buyer placed a self checkout order');
@@ -486,6 +505,7 @@ begin
    return private.checkout_snapshot(oid);
   end if;
   if meta->>'payment_method'='p8591' then raise sqlstate 'PT434' using message='8591 orders are paid on 8591; no report needed';end if;
+  if private.checkout_is_overseas(meta->>'payment_method') then raise sqlstate 'PT434' using message='Overseas orders are confirmed by the seller; no report needed';end if;
   if ord.status not in('pending_review','awaiting_payment') or (meta->>'hold_until')::timestamptz<=clock_timestamp() then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
   -- Renewal must not race a new order that started after this hold expired: take the same
   -- inventory row locks as create (UUID order), then re-check expiry with the wall clock
@@ -555,7 +575,7 @@ $$;
 revoke all on function private.checkout_payment_checks(uuid) from public,anon,authenticated;
 
 create function private.admin_checkout(p_action text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare cfg jsonb;s public.app_settings;ord public.orders;i record;cost numeric;
+declare cfg jsonb;s public.app_settings;ord public.orders;i record;cost numeric;got bigint;gap bigint;kind text;expr text;
 begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
  if p_action in('settings','save_settings') then
@@ -586,6 +606,8 @@ begin
    select o.id,o.created_at,o.status,o.received_amount_twd,coalesce(o.cancellation_reason,'') reason,st.value meta,private.checkout_snapshot(o.id) snap
    from public.orders o join public.app_settings st on st.key='checkout_order:'||o.id::text),
   tagged as(select *,case when coalesce((meta->>'auto_cancelled')::boolean,false) then 'auto_cancelled'
+    when status in('pending_review','awaiting_payment') and received_amount_twd=0 and private.checkout_is_overseas(meta->>'payment_method') and meta#>>'{overseas,contacted_at}' is null then 'awaiting_contact'
+    when status in('pending_review','awaiting_payment') and received_amount_twd=0 and private.checkout_is_overseas(meta->>'payment_method') then 'contacted'
     when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta->>'payment_method'='p8591' and meta#>>'{p8591,opened_at}' is null then 'awaiting_store'
     when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta->>'payment_method'='p8591' then 'store_open'
     when status in('pending_review','awaiting_payment') and received_amount_twd=0 and meta ? 'payment_report' then 'reported'
@@ -593,9 +615,9 @@ begin
     when status='arrived_for_check' then 'to_deliver' when status='completed' then 'completed'
     when status in('cancelled','refunded','refund_pending') then 'closed' else 'other' end state from rows)
   select jsonb_build_object(
-   'counts',jsonb_build_object('awaiting_store',count(*) filter(where state='awaiting_store'),'store_open',count(*) filter(where state='store_open'),'awaiting',count(*) filter(where state='awaiting'),'reported',count(*) filter(where state='reported'),'auto_cancelled',count(*) filter(where state='auto_cancelled'),
+   'counts',jsonb_build_object('awaiting_contact',count(*) filter(where state='awaiting_contact'),'contacted',count(*) filter(where state='contacted'),'awaiting_store',count(*) filter(where state='awaiting_store'),'store_open',count(*) filter(where state='store_open'),'awaiting',count(*) filter(where state='awaiting'),'reported',count(*) filter(where state='reported'),'auto_cancelled',count(*) filter(where state='auto_cancelled'),
     'to_deliver',count(*) filter(where state='to_deliver'),'completed',count(*) filter(where state='completed'),'closed',count(*) filter(where state='closed'),'all',count(*)),
-   'orders',coalesce((select jsonb_agg(t.snap||jsonb_build_object('state',t.state,'report',t.meta->'payment_report','user_id',t.meta->>'user_id','checks',private.checkout_payment_checks(t.id)) order by t.created_at desc)
+   'orders',coalesce((select jsonb_agg(t.snap||jsonb_build_object('state',t.state,'report',t.meta->'payment_report','user_id',t.meta->>'user_id','checks',private.checkout_payment_checks(t.id),'settlement',t.meta->'settlement') order by t.created_at desc)
     from (select * from tagged x where (coalesce(p_payload->>'state','all')='all' or x.state=p_payload->>'state')
      and (coalesce(p_payload->>'q','')='' or upper(x.snap->>'code')=upper(btrim(p_payload->>'q')) or x.snap#>>'{contact,line_name}' ilike '%'||btrim(p_payload->>'q')||'%'
       or x.snap#>>'{contact,line_id}' ilike '%'||btrim(p_payload->>'q')||'%' or x.snap#>>'{contact,email}' ilike '%'||btrim(p_payload->>'q')||'%'
@@ -606,7 +628,17 @@ begin
  select * into ord from public.orders where id=(p_payload->>'id')::uuid for update;
  select * into s from public.app_settings where key='checkout_order:'||ord.id::text;
  if ord.id is null or s.key is null then raise no_data_found;end if;
- if p_action='detail' then return jsonb_build_object('snapshot',private.checkout_snapshot(ord.id),'report',s.value->'payment_report','reported_at',s.value->>'reported_at','user_id',s.value->>'user_id','checks',private.checkout_payment_checks(ord.id));end if;
+ if p_action='detail' then return jsonb_build_object('snapshot',private.checkout_snapshot(ord.id),'report',s.value->'payment_report','reported_at',s.value->>'reported_at','user_id',s.value->>'user_id','checks',private.checkout_payment_checks(ord.id),'settlement',s.value->'settlement');end if;
+ -- 海外單：Jacky 聯繫客人報價後按「已聯繫」，開始保留 24 小時（同一個時間點）。
+ if p_action='contacted' then
+  if not private.checkout_is_overseas(s.value->>'payment_method') then raise check_violation using message='Not an overseas order';end if;
+  if s.value#>>'{overseas,contacted_at}' is not null then return private.checkout_snapshot(ord.id);end if;
+  if ord.status not in('pending_review','awaiting_payment') or not coalesce((s.value->>'active')::boolean,false) then raise check_violation using message='Order is closed';end if;
+  update public.app_settings set value=value||jsonb_build_object('overseas',jsonb_build_object('contacted_at',c.t,'contact_until',c.t+interval '24 hours'),'hold_until',c.t+interval '24 hours'),updated_at=now()
+   from (select clock_timestamp() t) c where key=s.key;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_overseas_contacted','Owner contacted the overseas buyer; 24-hour hold started');
+  return private.checkout_snapshot(ord.id);
+ end if;
  if p_action='open_store' then
   if s.value->>'payment_method' is distinct from 'p8591' then raise check_violation using message='Not an 8591 order';end if;
   if s.value#>>'{p8591,opened_at}' is not null then return private.checkout_snapshot(ord.id);end if;
@@ -628,12 +660,25 @@ begin
   if coalesce((s.value->>'auto_cancelled')::boolean,false) or ord.status not in('pending_review','awaiting_payment','paid_awaiting_purchase') or ord.refund_amount_twd<>0 then raise check_violation using message='Order is closed';end if;
   if ord.received_amount_twd=0 then
    if ord.status='pending_review' then update public.orders set status='awaiting_payment',updated_at=clock_timestamp() where id=ord.id;end if;
+   -- 實收金額：預設＝訂單總額。少收的差額記手續費（fee_twd，收款照記總額）或折讓（private_adjustments_twd，收款記實收），不留尚待收款。
+   got:=coalesce(nullif(p_payload->>'received','')::bigint,ord.public_subtotal_twd);gap:=ord.public_subtotal_twd-got;
+   kind:=case when gap>0 then coalesce(nullif(p_payload->>'diff_kind',''),'fee') end;expr:=nullif(btrim(coalesce(p_payload->>'expr','')),'');
+   if got<1 or gap<0 or kind not in('fee','discount') or expr!~'^[0-9+ -]{1,40}$' then raise check_violation using message='Received amount must be between 1 and the order total';end if;
+   if kind='fee' then update public.orders set fee_twd=fee_twd+gap,updated_at=clock_timestamp() where id=ord.id;end if;
+   if kind='discount' then
+    perform set_config('wj.checkout_settle','on',true);
+    update public.orders set private_adjustments_twd=private_adjustments_twd-gap,updated_at=clock_timestamp() where id=ord.id;
+    perform set_config('wj.checkout_settle','',true);
+   end if;
    insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason)
-   values(ord.id,'receipt',ord.public_subtotal_twd,clock_timestamp(),left(concat_ws(' ','自助下單',ord.public_code,s.value->>'payment_method',nullif(s.value#>>'{payment_report,last_five}','')),500),'後台一鍵確認收款（訂單全額）');
+   values(ord.id,'receipt',case when kind='discount' then got else ord.public_subtotal_twd end,clock_timestamp(),left(concat_ws(' ','自助下單',ord.public_code,s.value->>'payment_method',nullif(s.value#>>'{payment_report,last_five}',''),
+    case when gap>0 then format('實收 %s%s（%s %s）',coalesce(expr||'=',''),got,case kind when 'fee' then '手續費' else '折讓' end,gap) end),500),
+    case when gap>0 then format('後台確認收款：實收 NT$%s，%s NT$%s',got,case kind when 'fee' then '手續費' else '折讓' end,gap) else '後台一鍵確認收款（訂單全額）' end);
+   update public.app_settings set value=value||jsonb_build_object('settlement',jsonb_build_object('received',got,'gap',gap,'kind',kind,'expr',expr,'at',clock_timestamp())),updated_at=now() where key=s.key;
    perform private.sync_order_money(ord.id);
    select * into ord from public.orders where id=ord.id;
   end if;
-  if ord.received_amount_twd<>ord.public_subtotal_twd then raise check_violation using message='Received amount differs from the order total';end if;
+  if ord.received_amount_twd<>ord.public_subtotal_twd+ord.private_adjustments_twd then raise check_violation using message='Received amount differs from the order total';end if;
   update public.orders set status='arrived_for_check',updated_at=clock_timestamp() where id=ord.id;
   insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_payment_confirmed','Owner confirmed the full payment; ready for delivery');
   return private.checkout_snapshot(ord.id);
@@ -653,7 +698,7 @@ begin
  if p_action<>'ready' then raise invalid_parameter_value;end if;
  if ord.status='arrived_for_check' then return private.checkout_snapshot(ord.id);end if;
  if ord.updated_at is distinct from (p_payload->>'version')::timestamptz then raise sqlstate 'PT409' using message='Order changed';end if;
- if ord.status in('cancelled','completed','refunded','refund_pending') or ord.received_amount_twd<>ord.public_subtotal_twd or ord.refund_amount_twd<>0 then raise check_violation using message='Confirm full actual payment first';end if;
+ if ord.status in('cancelled','completed','refunded','refund_pending') or ord.received_amount_twd<>ord.public_subtotal_twd+ord.private_adjustments_twd or ord.refund_amount_twd<>0 then raise check_violation using message='Confirm full actual payment first';end if;
  -- Costs are optional; an unknown cost stays null and is never invented as zero.
  for i in select * from public.order_items where order_id=ord.id order by product_id loop
   cost:=coalesce((p_payload->'costs'->>i.id::text)::numeric,i.unit_cost_snapshot_twd);
@@ -690,7 +735,7 @@ begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
  select * into ord from public.orders where id=p_order_id for update;
  if exists(select 1 from public.app_settings where key='checkout_order:'||p_order_id::text) then
-  if ord.received_amount_twd<>ord.public_subtotal_twd or ord.refund_amount_twd<>0 then raise check_violation using message='Confirm full actual payment first';end if;
+  if ord.received_amount_twd<>ord.public_subtotal_twd+ord.private_adjustments_twd or ord.refund_amount_twd<>0 then raise check_violation using message='Confirm full actual payment first';end if;
   perform 1 from public.inventory_balances where product_id in(select product_id from public.order_items where order_id=p_order_id) order by product_id for update;
   update public.app_settings set value=jsonb_set(value,'{active}','false'),updated_at=now() where key='checkout_order:'||p_order_id::text;
  end if;

@@ -1,3 +1,13 @@
+## 2026-12-07 PR3：海外幣種直接送單＋確認收款可填實收金額（PR 待合併；migration overseas_orders_20261207 尚未套用；store-maintenance 要重新部署第 15 版）
+- Jacky 定案：港幣（Alipay 香港／PayMe／FPS）、人民幣（支付寶／微信）、令吉（TNG）、美元（PayPal／Wise／Binance）比照 8591：送單後保留庫存、不自動取消；Jacky 12 小時內用 LINE 聯繫報價，後台按「📞 已聯繫」後保留 24 小時，逾時未付款自動取消。客人不用回報付款。後台設定新增「海外付款」開關（預設關＝照舊請先聯繫）。
+- 客人訂單頁文字：「已收到訂單！Wu Jacky 會在 12 小時內透過 LINE 聯繫你，告知〔幣種〕的應付金額與付款方式。聯繫後保留 24 小時，逾時未付款會自動取消。頁面金額為新台幣參考價，實際以 Wu Jacky 報價為準。」想改用 FB 的客人自己說（不加選項、不加提示）。
+- 確認收款（所有付款方式）改成視窗：實收金額預設＝總額，可打 345 或 350-5；−／＋ 短按 1 元、長按連續；差額選「手續費（預設）／折讓」。差額 5 元以上跳確認、列表顯示「實收 345｜手續費 5」；不到 5 元照實記帳不吵。手續費→orders.fee_twd（收款記總額）；折讓→private_adjustments_twd（收款記實收）；都不留尚待收款。算式寫進收款備註；詳情顯示「實收金額」「手續費／折讓（確認收款時記錄）」。
+- 「收款參考」「收款交易參考」改名「收款備註」。
+- 資料庫（supabase/review/overseas-orders.sql；canonical self-checkout.sql 同步）：checkout_methods、self_checkout、checkout_8591_reminders、checkout_snapshot、checkout_order_guard、admin_checkout、admin_complete_order_and_deduct_stock。正式站 dry-run（丟例外回滾）錨點全對上，已確認回滾。
+- 通知（supabase/production/store-maintenance 第 15 版）：海外付款方式名稱（例「港幣 PayMe」）、新單提醒按「已聯繫」、新提醒「海外單待聯繫」。
+- 測試：npm test 全過（新增 tests/overseas-orders.test.mjs、tests/overseas-ui.test.mjs）。Playwright 手機寬度：預覽頁選 PayMe 可直接送出、訂單頁文字／步驟正確、不顯示回報表單；後台假資料：已聯繫、確認收款視窗（350-5、−／＋、長按、折讓）送出參數正確。
+- 待做：條款第 5、14 條改寫（先給 Jacky 看）；後台美化另開 PR。
+
 ## 2026-12-07 手機驗收結果與決定
 - Jacky 手機驗收通過：#111～#113（會員編輯資料、結帳聯絡資料鎖定、條款收合、送出前確認視窗）、#114／#115（幣種分組、其他幣種收起、8591 香港區：結帳頁、後台狀態與金額、Discord 通知「8591 香港區」）、#118／#119（後台成本拿掉、版本號更新後手機不再看到舊畫面）。
 - 測試單 WJ-1206-6D5Q、WJ-1207-ZD42：Jacky 取消。

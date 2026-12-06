@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
@@ -36,7 +36,8 @@ function renderMethods(){
  // 其他幣別各自一個收合區塊，預設收起；選到的那組保持展開。
  // 8591 香港區放在港幣組，跟台灣區一樣要後台有開 8591 才出現；不屬於「需先聯繫」的方式。
  for(const [key,gzh,gen,base] of CURRENCY_GROUPS){const list=key==='hkd'&&open.includes('p8591')?[...base,P8591_HK]:base;const d=n('details',null,'other-details currency-group');d.dataset.currency=key;d.open=list.some(m=>m[0]===method);if(d.open)$('otherCurrencies').open=true;d.append(n('summary',tr(gzh,gen)));const grid=n('div',null,'method-grid');for(const [v,zh,en] of list)grid.append(methodCard(v,tr(zh,en),'',true));d.append(grid);groups.append(d)}
- const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;
+ // 海外方式：後台開了就能直接送單（Jacky 12/07）；沒開才顯示「請先聯繫」。
+ $('otherNotice').hidden=!(isOverseas(method)&&!open.includes(method));
  // No notice while choosing a method: 8591 and LINE Pay details appear on the order page after it is placed.
  $('methodNote').textContent='';$('methodNote').hidden=true;
  // 會員編號欄跟著選到的區移動：台灣區在新台幣組下方，香港區在港幣組裡。
@@ -90,6 +91,7 @@ function statusText(o){
  if(o.auto_cancelled)return tr('逾時未付款，已自動取消','Not paid in time; cancelled automatically');
  if(o.expired)return tr('付款期限已過，請先聯絡官方 LINE','Payment deadline passed; contact official LINE');
  const p8=p8591Status(o);if(p8)return tr(...p8);
+ const ov=overseasStatus(o);if(ov)return tr(...ov);
  if(o.payment_reported&&o.received===0&&['pending_review','awaiting_payment'].includes(o.status))return tr(`已回報付款・待人工核對（${o.report_hold_hours||24} 小時內）`,`Payment reported · verified within ${o.report_hold_hours||24} hours`);
  if(['pending_review','awaiting_payment'].includes(o.status)&&o.received===0)return tr(`待付款（保留至 ${hhmm(o.hold_until)}）`,`Awaiting payment (held until ${hhmm(o.hold_until)})`);
  return tr(...(statuses[o.status]||[o.status,o.status]));
@@ -106,6 +108,9 @@ function renderPayInfo(o){
  const p=o.payment||{},due=o.total-(o.received||0);
  // 8591: no account details and no report here; the buyer pays on the private 8591 listing.
  if(o.payment_method==='p8591'){const amounts=n('div',null,'p8591-amounts');amounts.append(...amountLines(o.p8591));box.append(n('p',tr(...(o.p8591?.store_until?p8591Status(o)||P8591_PLACED:P8591_PLACED)),'p8591-placed'),amounts);return}
+ // 海外單：沒有帳號資訊、不用回報；Wu Jacky 透過 LINE 報價（新台幣金額僅供參考）。
+ if(isOverseas(o.payment_method)){const t=o.overseas?.contacted_at&&o.hold_until?taipeiShort(o.hold_until):'';
+  box.append(n('p',t?tr(`Wu Jacky 已透過 LINE 聯繫你，請依報價付款。保留至 ${t}，逾時未付款會自動取消。`,`Wu Jacky has contacted you on LINE. Please pay the quoted amount by ${t}; unpaid orders are cancelled automatically.`):tr(...overseasPlaced(o.payment_method)),'p8591-placed'),n('p',tr(...OVERSEAS_REFERENCE),'instructions'));return}
  box.append(copyRow(tr('應付金額','Amount to pay'),money(due),String(due)));
  if(['bank','cardless','cardless2'].includes(o.payment_method)){
   box.append(n('p',tr(o.payment_method==='bank'?'收款銀行':'可用銀行',o.payment_method==='bank'?'Bank':'Bank')+'：'+(p.bank_name||'')));
@@ -122,7 +127,7 @@ function renderReportFields(o){
 }
 // Big ✅ right after the buyer places an order or sends a payment report in this visit.
 let justDone='';
-function renderDone(){const box=$('orderDone');if(!box)return;const msg=justDone==='placed'?(current?.payment_method==='p8591'?['訂單已成立！','Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場。','Order placed!','Wu Jacky will open your 8591 listing within 12 hours.']:['訂單已成立！','請依下方資訊在期限內付款，付款後回報。','Order placed!','Please pay with the details below before the deadline, then report it.']):justDone==='reported'?['已收到付款回報！','Wu Jacky 核對收款後就會安排交貨。','Payment report received!','Wu Jacky will arrange delivery after checking the payment.']:null;
+function renderDone(){const box=$('orderDone');if(!box)return;const msg=justDone==='placed'?(isOverseas(current?.payment_method)?['訂單已成立！','Wu Jacky 會在 12 小時內透過 LINE 聯繫你報價。','Order placed!','Wu Jacky will contact you on LINE with a quote within 12 hours.']:current?.payment_method==='p8591'?['訂單已成立！','Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場。','Order placed!','Wu Jacky will open your 8591 listing within 12 hours.']:['訂單已成立！','請依下方資訊在期限內付款，付款後回報。','Order placed!','Please pay with the details below before the deadline, then report it.']):justDone==='reported'?['已收到付款回報！','Wu Jacky 核對收款後就會安排交貨。','Payment report received!','Wu Jacky will arrange delivery after checking the payment.']:null;
  box.hidden=!msg;if(!msg)return;$('orderDoneTitle').textContent=tr(msg[0],msg[2]);$('orderDoneText').textContent=tr(msg[1],msg[3]);$('orderDoneCode').textContent=current?.code?tr('訂單編號：','Order: ')+current.code:''}
 function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderSteps(o);ol.replaceChildren();if(!r)return;ol.classList.toggle('stopped',r.stopped);
  for(const st of r.steps){const li=n('li',null,'step-'+st.state);li.append(n('span',st.state==='done'?'✓':'','dot'),n('span',tr(st.zh,st.en),'label'));ol.append(li)}
@@ -131,7 +136,7 @@ function renderOrder(o){
  current=o;$('result').hidden=false;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
  renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
- $('paymentForm').hidden=o.payment_method==='p8591'||o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
+ $('paymentForm').hidden=o.payment_method==='p8591'||isOverseas(o.payment_method)||o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
  if(!$('paymentForm').hidden&&!paidTimeEdited)fillTime();
  $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid;sync();
@@ -183,14 +188,14 @@ function confirmSummary(payload){
  row('Email',payload.email,'email-row');
  row(tr('備註','Notes'),payload.note);
  row('💳 '+tr('付款方式','Payment'),methodName(payload.payment_method,payload.p8591_region)+(p8591?` · No.${payload.p8591_member}`:''));
- row('💰 '+tr('總金額','Total'),p8591?`${money(p8591.payable)}（${tr('含 8591 手續費','incl. 8591 fee')} ${money(p8591.fee)}）`:money(subtotal),'total-row');
+ row('💰 '+tr('總金額','Total'),p8591?`${money(p8591.payable)}（${tr('含 8591 手續費','incl. 8591 fee')} ${money(p8591.fee)}）`:isOverseas(payload.payment_method)?`${money(subtotal)}（${tr('新台幣參考價，實際以報價為準','NT$ reference; the quote is final')}）`:money(subtotal),'total-row');
  const det=n('details',null,'confirm-items');det.open=lines.length<=CONFIRM_OPEN_MAX;
  det.append(n('summary',tr(`訂單明細（共 ${units} 件）`,`Order details (${units} item${units===1?'':'s'})`)));
  const ul=n('ul');for(const {p,qty} of lines){const li=n('li');li.append(n('span',locale==='zh'?p.name:(p.name_en||p.name)),n('span',money(p.price)+' × '+qty,'confirm-price'));ul.append(li)}
  det.append(ul);body.append(det);
 }
 function confirmEmail(payload){confirmSummary(payload);const d=$('emailConfirm');d.showModal();$('emailOk').onclick=()=>{d.close();submitOrder(payload)};$('emailBack').onclick=()=>{d.close();$('orderForm').email.focus()}}
-function submitOrder(payload){run(async()=>{try{const result=await service.create(payload,captchaToken);code=profile?'':service.lastCode;justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
+function submitOrder(payload){run(async()=>{try{const result=await service.create(payload,captchaToken);code=profile?'':service.lastCode;justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null)})};
 $('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
 // 付款回報：所有原因都顯示在「送出付款回報」按鈕下方（紅字），欄位本身也標紅；送出中顯示「送出中…」並防止重複按。
