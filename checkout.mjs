@@ -107,7 +107,7 @@ function renderPayInfo(o){
   box.append(n('p',tr(...linepayNotice(p)),'instructions'),copyRow(tr('代收人 LINE ID','Collector LINE ID'),p.linepay_id||''));
  }
 }
-function renderContact(o){const dl=$('contactList');dl.replaceChildren();const c=o.contact||{};for(const [k,zh,en] of [['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['email','Email','Email'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!c[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',c[k]||''))}}
+function renderContact(o){const dl=$('contactList');dl.replaceChildren();const c=o.contact||{};for(const [k,zh,en] of [['line_name','LINE 名稱','LINE name'],['line_id','LINE ID','LINE ID'],['email','Email','Email'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!c[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',c[k]||''))}}
 function renderReportFields(o){
  const bank=o.payment_method==='bank';$('lastFiveLabel').textContent=bank?tr('付款帳號末五碼（必填）','Last 5 digits of your account (required)'):tr('付款帳號末五碼（選填）','Last 5 digits (optional)');
  $('paymentForm').last_five.required=bank;
