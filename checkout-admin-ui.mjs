@@ -68,12 +68,15 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
   const close=el('button','關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.append(close);document.body.append(d);d.showModal()}
  // ---------- members ----------
  const members=el('section',null,'card members-panel');members.append(el('h3','網站會員'),el('p','只顯示會員資料，不會顯示密碼。忘記密碼的客人可在這裡重設臨時密碼，再用 LINE 轉交。停權的會員不能登入、下單，舊訂單保留；管理員不能被停權。','muted'));
- const msearch=document.createElement('input');msearch.type='search';msearch.placeholder='Email、LINE ID 或 LINE 名稱';msearch.setAttribute('aria-label','搜尋會員');const mload=el('button','讀取會員');mload.type='button';const mlist=el('div');members.append(mload,msearch,mlist);
- document.getElementById('customersWorkspace')?.append(members);
+ const msearch=document.createElement('input');msearch.type='search';msearch.placeholder='Email、LINE ID 或 LINE 名稱';msearch.setAttribute('aria-label','搜尋會員');const mload=el('button','重新整理會員','alt');mload.type='button';const mlist=el('div');members.append(mload,msearch,mlist);
+ // 網站會員放在「客人名單」最上面（Jacky 12/06：自助結帳後最常用）。
+ const customersWs=document.getElementById('customersWorkspace');customersWs?.prepend(members);
+ // 點進「客人名單」就自動讀取（Jacky 12/06）：管理員在上，會員照註冊時間新的在上（伺服器已排好）。
+ if(customersWs)new MutationObserver(()=>{if(!customersWs.hidden)run(loadMembers)}).observe(customersWs,{attributes:true,attributeFilter:['hidden']});
  async function loadMembers(){const version=epoch;let rows,admins=[];try{rows=await rpc('admin_members','list',{q:msearch.value.trim()});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
   mlist.replaceChildren();
   if(admins.length){const box=el('div',null,'checkout-row admin-accounts');box.append(el('strong',`管理員（${admins.length}）`));for(const a of admins)box.append(el('span',`${a.email||'（無 Email）'}・建立 ${taipei(a.created_at)}`));box.append(el('small','管理員只能登入後台，不能自助下單，也不能被停權。','muted'));mlist.append(box)}
-  if(!rows.length)mlist.append(el('p','沒有符合的會員。','muted'));
+  mlist.append(el('strong',`會員（${rows.length}）・新註冊的在上面`,'members-heading'));if(!rows.length)mlist.append(el('p','沒有符合的會員。','muted'));
   for(const m of rows){const row=el('div',null,'checkout-row');row.append(el('strong',m.line_name+(m.line_id?'（'+m.line_id+'）':'')),el('span',m.email+(m.fb_name?'・FB '+m.fb_name:'')),el('small',`註冊 ${taipei(m.created_at)}・訂單 ${m.orders} 筆`+(m.must_change_password?'・待客人改密碼':'')+(m.is_admin?'・管理員':'')));
    if(m.suspended_at)row.append(el('span',`⛔ 已停權（${taipei(m.suspended_at)}）`+(m.suspended_reason?`：${m.suspended_reason}`:''),'status-pill tone-red'));
    const view=el('button','查看訂單','alt');view.type='button';const reset=el('button','重設臨時密碼','alt');reset.type='button';const box=el('div');
