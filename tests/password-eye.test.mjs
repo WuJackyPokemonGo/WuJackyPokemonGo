@@ -10,3 +10,9 @@ test('會員頁密碼欄有 👀：可切換顯示、有中英文說明、送出
  assert.match(acc,/function translate\(\)\{relabelEyes\(\);/);
  assert.match(css,/\.pw-eye\{/);
 });
+test('會員頁登入下方有「還沒有會員？免費註冊 →」，註冊下方有「已經有會員？登入 →」，點了切換分頁',()=>{
+ const html=src('account.html'),acc=src('account.mjs');
+ assert.match(html,/還沒有會員？<\/span><button id="toSignUp" type="button"[^>]*data-en="Sign up free →">免費註冊 →/);
+ assert.match(html,/已經有會員？<\/span><button id="toSignIn" type="button"[^>]*>登入 →/);
+ assert.match(acc,/\$\('toSignUp'\)\.onclick=\(\)=>jump\(true\);\$\('toSignIn'\)\.onclick=\(\)=>jump\(false\)/);
+});

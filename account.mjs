@@ -36,6 +36,9 @@ async function run(fn){if(busy)return;busy=true;document.querySelectorAll('butto
 function after(){if(next==='checkout'&&!profile?.must_change_password)location.href='checkout.html'}
 function tab(signUp){$('signInForm').hidden=signUp;$('signUpForm').hidden=!signUp;$('tabSignIn').setAttribute('aria-selected',String(!signUp));$('tabSignUp').setAttribute('aria-selected',String(signUp));$('tabSignIn').className=signUp?'secondary':'';$('tabSignUp').className=signUp?'':'secondary'}
 $('tabSignIn').onclick=()=>tab(false);$('tabSignUp').onclick=()=>tab(true);
+// 表單下方的「還沒有會員？免費註冊 →」／「已經有會員？登入 →」：切換分頁並捲回表單頂端。
+const jump=signUp=>{tab(signUp);$(signUp?'tabSignUp':'tabSignIn').scrollIntoView({block:'nearest'})};
+$('toSignUp').onclick=()=>jump(true);$('toSignIn').onclick=()=>jump(false);
 const resetCaptcha=()=>{if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}};
 // 欄位不符合規則：在欄位下方顯示紅字、框變紅，捲到第一個錯誤欄位，不送出
 const invalid=(form,kind)=>{const errors=checkFields(kind,Object.fromEntries(new FormData(form)),{captcha:kind==='change'||!!captchaToken});if(errors.length)tell('');return showFieldErrors(form,errors,tr)};
