@@ -6,7 +6,7 @@ test('8591 brief line states what the shop receives and the fee rule',()=>{
 });
 test('8591 member hint: empty shows nothing, 6-7 digits ✅, otherwise a hint',()=>{
  assert.equal(p8591MemberHint(''),null);
- assert.deepEqual(p8591MemberHint('123456'),{ok:true,text:['✅','✅']});assert.equal(p8591MemberHint('1234567').ok,true);
+ assert.deepEqual(p8591MemberHint('123456'),{ok:true,text:['✅ 格式正確','✅ Looks right']});assert.equal(p8591MemberHint('1234567').ok,true);
  assert.equal(p8591MemberHint('12345').ok,false);assert.match(p8591MemberHint('12345').text[0],/5 位數/);
  assert.equal(p8591MemberHint('12345678').ok,false);assert.equal(p8591MemberHint('12a').text[0],'只能填數字');
 });
