@@ -1,3 +1,9 @@
+## 2026-12-06 正式站通知文字跟上網站（store-maintenance 第 14 版；Jacky 同意「晚點直接部署」）
+- 發現：repo 的 supabase/functions/store-maintenance 含 R2 備份（已取消、不部署），正式站第 13 版是「R2 之前的備份程式＋每日一次清理」，兩邊本來就不同。
+- 正式站實際部署的版本存到 supabase/production/store-maintenance/（以後部署以這份為準）；用 git 歷史重建第 13 版並逐項比對正式站內容後，只改通知文字：「台幣轉帳」→「轉帳／匯款」、加「無卡存款（第二家）」、8591 顯示台灣區／香港區。備份程式未動。
+- #114、#115 已上線（12/06 晚）：migration p8591_region_20261206 已套用；網站部署成功。正式站斷 Supabase 實測：商品頁 237 張圖全部正常（196 張來自 GitHub）。
+- 測試：npm test 647 全過（新增 tests/store-maintenance-production.test.mjs）。
+
 ## 2026-12-06 8591 分台灣區／香港區（PR 待合併；要套 migration p8591_region_20261206，尚未套用；store-maintenance 要重新部署）
 - Jacky：「8591」改名「8591 台灣區」；港幣組加「8591 香港區」，流程同台灣區（12 小時內開賣場、保留 24 小時、手續費約 6%）。兩區會員編號可能同號，怕開錯區。
 - 做法：付款方式仍是 'p8591'，訂單多存 p8591.region（'tw'／'hk'）；畫面上香港區是 'p8591_hk'，送出時轉成 p8591＋p8591_region 'hk'。舊訂單沒有區別＝台灣區。
