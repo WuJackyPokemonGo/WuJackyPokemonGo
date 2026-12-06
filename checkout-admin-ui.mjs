@@ -69,7 +69,8 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  // ---------- members ----------
  const members=el('section',null,'card members-panel');members.append(el('h3','網站會員'),el('p','只顯示會員資料，不會顯示密碼。忘記密碼的客人可在這裡重設臨時密碼，再用 LINE 轉交。停權的會員不能登入、下單，舊訂單保留；管理員不能被停權。','muted'));
  const msearch=document.createElement('input');msearch.type='search';msearch.placeholder='Email、LINE ID 或 LINE 名稱';msearch.setAttribute('aria-label','搜尋會員');const mload=el('button','讀取會員');mload.type='button';const mlist=el('div');members.append(mload,msearch,mlist);
- document.getElementById('customersWorkspace')?.append(members);
+ // 網站會員放在「客人名單」最上面（Jacky 12/06：自助結帳後最常用）。
+ document.getElementById('customersWorkspace')?.prepend(members);
  async function loadMembers(){const version=epoch;let rows,admins=[];try{rows=await rpc('admin_members','list',{q:msearch.value.trim()});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
   mlist.replaceChildren();
   if(admins.length){const box=el('div',null,'checkout-row admin-accounts');box.append(el('strong',`管理員（${admins.length}）`));for(const a of admins)box.append(el('span',`${a.email||'（無 Email）'}・建立 ${taipei(a.created_at)}`));box.append(el('small','管理員只能登入後台，不能自助下單，也不能被停權。','muted'));mlist.append(box)}
