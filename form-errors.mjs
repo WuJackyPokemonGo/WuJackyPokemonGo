@@ -33,7 +33,7 @@ export function checkReport(values={},{method='',total=null,createdAt=null,proof
  if(!proofs)add('proof','proof_required');
  return {errors,mismatch:!errors.some(e=>e.name==='amount')&&total!=null&&Number(amount)!==Number(total)};
 }
-// values：表單內容；kind：'signup'｜'signin'｜'change'｜'order'。回傳 [{name, code}]，依畫面由上到下的順序。
+// values：表單內容；kind：'signup'｜'signin'｜'change'｜'order'｜'profile'。回傳 [{name, code}]，依畫面由上到下的順序。
 export function checkFields(kind,values={},{method='',captcha=true,p8591Pattern=/^\d{1,12}$/}={}){
  const t=k=>String(values[k]??'').trim(),out=[],add=(name,code)=>{if(!out.some(e=>e.name===name))out.push({name,code})};
  const email=()=>{if(!t('email'))add('email','required');else if(t('email').length>254||!EMAIL.test(t('email')))add('email','email')};
@@ -42,6 +42,7 @@ export function checkFields(kind,values={},{method='',captcha=true,p8591Pattern=
   const pw=String(values.password??'');if(!pw)add('password','required');else if(pw.length<MIN_PASSWORD)add('password','password_short');
   if(pw&&String(values.password_confirm??'')!==pw)add('password_confirm','password_mismatch');
   required('line_name');if(t('line_id').length>100)add('line_id','too_long');if(t('fb_name').length>100)add('fb_name','too_long')}
+ else if(kind==='profile'){required('line_name');if(t('line_id').length>100)add('line_id','too_long');if(t('fb_name').length>100)add('fb_name','too_long')}
  else if(kind==='signin'){email();if(!String(values.password??''))add('password','required')}
  else if(kind==='change'){const pw=String(values.password??'');if(!pw)add('password','required');else if(pw.length<MIN_PASSWORD)add('password','password_short');
   if(pw&&String(values.password_confirm??'')!==pw)add('password_confirm','password_mismatch')}
