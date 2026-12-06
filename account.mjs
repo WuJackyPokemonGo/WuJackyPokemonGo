@@ -25,7 +25,8 @@ function render(){
  const dl=$('profileList');dl.replaceChildren();
  if(profile)for(const [k,zh,en] of [['email','Email','Email'],['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!profile[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',profile[k]))}
  let cart=[];try{cart=JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')||'[]')}catch{}
- $('goCheckout').hidden=!(Array.isArray(cart)&&cart.length);
+ // 購物車空的時候給「去逛商品」，不然註冊完只剩「登出」會卡住（Jacky 12/06）。
+ const hasCart=Array.isArray(cart)&&cart.length>0;$('goCheckout').hidden=!hasCart;$('goShop').hidden=hasCart;
  const box=$('orders');box.replaceChildren();
  if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
  for(const o of orders){const a=n('a',null,'order-row');a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o.payment_method)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)}

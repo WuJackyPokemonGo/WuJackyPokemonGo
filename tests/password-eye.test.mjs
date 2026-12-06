@@ -16,3 +16,9 @@ test('會員頁登入下方有「還沒有會員？免費註冊 →」，註冊�
  assert.match(html,/已經有會員？<\/span><button id="toSignIn" type="button"[^>]*>登入 →/);
  assert.match(acc,/\$\('toSignUp'\)\.onclick=\(\)=>jump\(true\);\$\('toSignIn'\)\.onclick=\(\)=>jump\(false\)/);
 });
+
+test('signed-in page offers a way back to the shop when the cart is empty',()=>{
+ const html=src('account.html'),acc=src('account.mjs');
+ assert.match(html,/<a id="goShop" class="button" href="shop\.html" hidden data-zh="去逛商品 →" data-en="Browse products →">/);
+ assert.match(acc,/\$\('goCheckout'\)\.hidden=!hasCart;\$\('goShop'\)\.hidden=hasCart;/);
+});
