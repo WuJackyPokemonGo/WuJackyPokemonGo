@@ -1,3 +1,9 @@
+## 2026-12-07 後台程式版本號自動更新（PR 待合併；不動資料庫）
+- 起因：#118 部署後 Jacky 手機仍看到「庫存成本」按鈕。正式站檔案已是新版，是後台網頁一直用固定版本號 ?v=20261116-override-fields，手機沿用快取。
+- 修正：scripts/stamp-asset-versions.mjs 加入 assets/cloud-admin.bundle.js（cloud-admin.html、admin.html），改用內容雜湊；每次 build 自動更新，CI 的 asset-versions 測試會檢查有沒有漏改。
+- 測試：npm test 647 全過；Playwright 手機寬度開後台頁，載入 cloud-admin.bundle.js?v=h59e0263d1c，無錯誤。
+- 未做：客人端結帳頁、會員頁（checkout.mjs、account.mjs、checkout.css）也沒有版本號，靠 GitHub Pages 10 分鐘快取過期；要改需另外處理（模組 import 也要跟著換）。
+
 ## 2026-12-07 後台成本全部拿掉（Jacky 選 A；migration no_cost_manual_orders_20261207 已套用）
 - 起因：12/05 Jacky 說「成本全部拿掉」，#96 只拿掉自助單的成本必填，畫面上還有「每件成本 待確認」。
 - 後台：訂單詳情拿掉「每件成本」「其他成本」；手動新增訂單不再顯示成本欄（隱藏欄位保留原值）；商品列表拿掉「庫存成本」按鈕；報表「成本與利潤」區塊改「更多金額」，只留退款、收退款淨額、手續費、營運費用；警示拿掉成本未確認；Excel 總覽拿掉銷貨成本、其他成本、估算淨利。

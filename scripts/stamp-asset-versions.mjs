@@ -5,6 +5,8 @@ import {readFileSync,writeFileSync} from 'node:fs';import {createHash} from 'nod
 export const VERSIONED_ASSETS={
  'assets/backgrounds.bundle.js':['backgrounds.html','map.html'],
  'assets/landing.bundle.js':['index.html'],
+ // 後台（12/07）：原本固定 ?v=20261116-override-fields，部署後手機可能拿到舊版；改成內容雜湊。
+ 'assets/cloud-admin.bundle.js':['cloud-admin.html','admin.html'],
  'site-refresh.css':['index.html','shop.html','backgrounds.html','map.html'],
  'storefront.css':['index.html','shop.html'],
  'shop-regions.css':['shop.html'],
