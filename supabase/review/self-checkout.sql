@@ -87,6 +87,9 @@ create table if not exists public.customer_accounts(
  fb_name text check(fb_name is null or length(fb_name)<=100),
  -- Set by the owner's temporary-password reset; only the server can clear it.
  must_change_password boolean not null default false,
+ -- 停權（member-suspend.sql）：Edge Function 記錄並封鎖登入；self_checkout 也會擋。
+ suspended_at timestamptz,
+ suspended_reason text check(suspended_reason is null or length(suspended_reason)<=200),
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now());
 alter table public.customer_accounts enable row level security;
@@ -126,10 +129,16 @@ begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
  if p_action='list' then
   select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'line_id',a.line_id,'line_name',a.line_name,'email',a.email,'fb_name',a.fb_name,
-   'must_change_password',a.must_change_password,'created_at',a.created_at,
+   'must_change_password',a.must_change_password,'suspended_at',a.suspended_at,'suspended_reason',a.suspended_reason,
+   'is_admin',exists(select 1 from public.admin_profiles p where p.user_id=a.user_id),'created_at',a.created_at,
    'orders',(select count(*) from public.app_settings s where s.key like 'checkout_order:%' and s.value->>'user_id'=a.user_id::text)) order by a.created_at desc),'[]')
   into r from public.customer_accounts a
   where coalesce(p_payload->>'q','')='' or a.email ilike '%'||(p_payload->>'q')||'%' or a.line_id ilike '%'||(p_payload->>'q')||'%' or a.line_name ilike '%'||(p_payload->>'q')||'%';
+  return r;
+ end if;
+ if p_action='admins' then
+  select coalesce(jsonb_agg(jsonb_build_object('user_id',p.user_id,'email',x.email,'created_at',x.created_at) order by x.created_at),'[]')
+  into r from public.admin_profiles p left join auth.users x on x.id=p.user_id;
   return r;
  end if;
  uid:=(p_payload->>'user_id')::uuid;
@@ -169,6 +178,28 @@ grant execute on function private.member_password_mark(text,uuid,uuid) to servic
 create function public.member_password_mark(p_action text,p_actor uuid,p_user uuid) returns jsonb language sql security invoker set search_path='' as $$select private.member_password_mark(p_action,p_actor,p_user);$$;
 revoke all on function public.member_password_mark(text,uuid,uuid) from public,anon,authenticated;
 grant execute on function public.member_password_mark(text,uuid,uuid) to service_role;
+
+-- Called only by the members Edge Function (service role): suspend / unsuspend a member (never an admin).
+create or replace function private.member_suspend_mark(p_action text,p_actor uuid,p_user uuid,p_reason text) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if p_actor is null or not exists(select 1 from public.admin_profiles where user_id=p_actor) then raise insufficient_privilege;end if;
+ if exists(select 1 from public.admin_profiles where user_id=p_user) then raise insufficient_privilege using message='Store admins cannot be suspended';end if;
+ if p_action='suspend' then
+  update public.customer_accounts set suspended_at=now(),suspended_reason=nullif(left(btrim(coalesce(p_reason,'')),200),'') where user_id=p_user;
+  if not found then raise no_data_found;end if;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(p_actor,'customer_account',p_user::text,'member_suspended',nullif(left(btrim(coalesce(p_reason,'')),200),''));
+ elsif p_action='unsuspend' then
+  update public.customer_accounts set suspended_at=null,suspended_reason=null where user_id=p_user;
+  if not found then raise no_data_found;end if;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(p_actor,'customer_account',p_user::text,'member_unsuspended','Suspension lifted by owner');
+ else raise invalid_parameter_value;end if;
+ return jsonb_build_object('ok',true);
+end $$;
+revoke all on function private.member_suspend_mark(text,uuid,uuid,text) from public,anon,authenticated;
+grant execute on function private.member_suspend_mark(text,uuid,uuid,text) to service_role;
+create or replace function public.member_suspend_mark(p_action text,p_actor uuid,p_user uuid,p_reason text) returns jsonb language sql security invoker set search_path='' as $$select private.member_suspend_mark(p_action,p_actor,p_user,p_reason);$$;
+revoke all on function public.member_suspend_mark(text,uuid,uuid,text) from public,anon,authenticated;
+grant execute on function public.member_suspend_mark(text,uuid,uuid,text) to service_role;
 
 -- ===================== Payment proofs and notifications (batch 3) =====================
 -- Private bucket: only the checkout Edge Function (service role) uploads; only store admins read,
@@ -331,6 +362,7 @@ begin
   select * into account from public.customer_accounts where user_id=member;
   if not found then raise sqlstate 'PT403' using message='Member account not found';end if;
   if account.must_change_password and p_action not in('config','throttle') then raise sqlstate 'PT428' using message='Change your temporary password first';end if;
+  if account.suspended_at is not null and p_action not in('config','throttle') then raise sqlstate 'PT403' using message='Account suspended';end if;
  end if;
  if p_action='my_orders' then
   if member is null then raise sqlstate 'PT401' using message='Sign in to see your orders';end if;

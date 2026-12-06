@@ -46,6 +46,11 @@ test('members function: only a verified admin gets a temporary password; it is r
   const temp=(await ok.json()).temporary_password;assert.equal(calls.at(-1)[2],temp);assert.deepEqual(calls.at(-2),['rpc','reset',ADMIN,MEMBER],'flag set before the password');
   assert.equal((await send('member.tok.en',{action:'change_password',password:'short'})).status,400);
   assert.equal((await send('member.tok.en',{action:'change_password',password:'a-new-long-password'})).status,200);assert.deepEqual(calls.at(-1),['rpc','changed',MEMBER,MEMBER]);
+  // 停權：非管理員被擋、不封鎖；管理員停權＝先記錄再封鎖，解除＝ban_duration none
+  calls.length=0;client.auth.admin.updateUserById=async(id,attrs)=>{calls.push(['ban',id,attrs.ban_duration]);return {error:null}};
+  assert.equal((await send('member.tok.en',{action:'suspend',user_id:MEMBER})).status,403);assert.equal(calls.filter(c=>c[0]==='ban').length,0);
+  calls.length=0;assert.equal((await send('admin.tok.en',{action:'suspend',user_id:MEMBER,reason:'舊明細'})).status,200);assert.deepEqual(calls,[['rpc','suspend',ADMIN,MEMBER],['ban',MEMBER,'876000h']]);
+  calls.length=0;assert.equal((await send('admin.tok.en',{action:'unsuspend',user_id:MEMBER})).status,200);assert.deepEqual(calls,[['rpc','unsuspend',ADMIN,MEMBER],['ban',MEMBER,'none']]);
   assert.equal(logs.join('\n').includes(temp),false);assert.equal(logs.join('\n').includes('a-new-long-password'),false);
  }finally{Object.assign(console,orig)}
 });

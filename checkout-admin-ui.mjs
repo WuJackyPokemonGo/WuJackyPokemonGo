@@ -67,16 +67,22 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
   const msg=p8591LineMessage(code,until,amounts);for(const [label,text] of [['中文',msg[0]],['English',msg[1]]]){const t=el('p',text,'line-text');const b=el('button',`複製${label}訊息`);b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent='已複製 ✓'}catch{b.textContent='請長按文字手動複製'}};d.append(el('h4',label),t,b)}
   const close=el('button','關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.append(close);document.body.append(d);d.showModal()}
  // ---------- members ----------
- const members=el('section',null,'card members-panel');members.append(el('h3','網站會員'),el('p','只顯示會員資料，不會顯示密碼。忘記密碼的客人可在這裡重設臨時密碼，再用 LINE 轉交。','muted'));
+ const members=el('section',null,'card members-panel');members.append(el('h3','網站會員'),el('p','只顯示會員資料，不會顯示密碼。忘記密碼的客人可在這裡重設臨時密碼，再用 LINE 轉交。停權的會員不能登入、下單，舊訂單保留；管理員不能被停權。','muted'));
  const msearch=document.createElement('input');msearch.type='search';msearch.placeholder='Email、LINE ID 或 LINE 名稱';msearch.setAttribute('aria-label','搜尋會員');const mload=el('button','讀取會員');mload.type='button';const mlist=el('div');members.append(mload,msearch,mlist);
  document.getElementById('customersWorkspace')?.append(members);
- async function loadMembers(){const version=epoch;let rows;try{rows=await rpc('admin_members','list',{q:msearch.value.trim()})}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
-  mlist.replaceChildren();if(!rows.length)mlist.append(el('p','沒有符合的會員。','muted'));
-  for(const m of rows){const row=el('div',null,'checkout-row');row.append(el('strong',m.line_name+(m.line_id?'（'+m.line_id+'）':'')),el('span',m.email+(m.fb_name?'・FB '+m.fb_name:'')),el('small',`註冊 ${taipei(m.created_at)}・訂單 ${m.orders} 筆`+(m.must_change_password?'・待客人改密碼':'')));
+ async function loadMembers(){const version=epoch;let rows,admins=[];try{rows=await rpc('admin_members','list',{q:msearch.value.trim()});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
+  mlist.replaceChildren();
+  if(admins.length){const box=el('div',null,'checkout-row admin-accounts');box.append(el('strong',`管理員（${admins.length}）`));for(const a of admins)box.append(el('span',`${a.email||'（無 Email）'}・建立 ${taipei(a.created_at)}`));box.append(el('small','管理員只能登入後台，不能自助下單，也不能被停權。','muted'));mlist.append(box)}
+  if(!rows.length)mlist.append(el('p','沒有符合的會員。','muted'));
+  for(const m of rows){const row=el('div',null,'checkout-row');row.append(el('strong',m.line_name+(m.line_id?'（'+m.line_id+'）':'')),el('span',m.email+(m.fb_name?'・FB '+m.fb_name:'')),el('small',`註冊 ${taipei(m.created_at)}・訂單 ${m.orders} 筆`+(m.must_change_password?'・待客人改密碼':'')+(m.is_admin?'・管理員':'')));
+   if(m.suspended_at)row.append(el('span',`⛔ 已停權（${taipei(m.suspended_at)}）`+(m.suspended_reason?`：${m.suspended_reason}`:''),'status-pill tone-red'));
    const view=el('button','查看訂單','alt');view.type='button';const reset=el('button','重設臨時密碼','alt');reset.type='button';const box=el('div');
    view.onclick=()=>run(async()=>{const orders=await rpc('admin_members','orders',{user_id:m.user_id});box.replaceChildren();if(!orders.length)box.append(el('p','沒有訂單。','muted'));for(const o of orders){const b=el('button',`${o.code}・NT$ ${o.total}・${taipei(o.created_at)}`,'alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));box.append(b)}});
    reset.onclick=()=>{if(!confirm(`確定要重設 ${m.email} 的密碼？客人下次登入要用臨時密碼，並必須改成新密碼。`))return;run(async()=>{const {data,error}=await client.functions.invoke('members',{body:{action:'reset_password',user_id:m.user_id}});if(error||!data?.temporary_password)throw error||Error('重設失敗，請稍後再試。');showTemporary(m,data.temporary_password);await loadMembers()})};
-   row.append(view,reset,box);mlist.append(row)}
+   const sus=el('button',m.suspended_at?'解除停權':'停權','alt');sus.type='button';sus.hidden=!!m.is_admin;
+   sus.onclick=()=>{let reason='';if(m.suspended_at){if(!confirm(`確定要解除 ${m.email} 的停權？客人可以重新登入、下單。`))return}else{reason=prompt(`停權 ${m.email}：客人將不能登入、下單，舊訂單保留。\n原因（選填，只有後台看得到）：`,'');if(reason===null)return}
+    run(async()=>{const {data,error}=await client.functions.invoke('members',{body:{action:m.suspended_at?'unsuspend':'suspend',user_id:m.user_id,reason}});if(error||!data?.ok)throw error||Error('操作失敗，請稍後再試。');notify?.(m.suspended_at?'已解除停權。':'已停權。');await loadMembers()})};
+   row.append(view,reset,sus,box);mlist.append(row)}
  }
  // Shown once; not kept anywhere. Closing the dialog clears it from the page.
  function showTemporary(m,password){const d=el('dialog',null,'temp-password');const code=el('code',password);const copy=el('button','複製');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(password);copy.textContent='已複製 ✓'}catch{copy.textContent='請手動選取複製'}};
