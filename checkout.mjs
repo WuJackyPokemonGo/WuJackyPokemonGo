@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,itemState,P8591_PLACED,linepayNotice,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
@@ -28,11 +28,12 @@ function translate(){
 function renderTerms(){const box=$('terms');box.replaceChildren();if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);for(const line of lines)box.append(n('li',line.replace(/^\d+\.\s*/,'')));$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
 function methodCard(value,label,group,available){const l=n('label',null,'method'+(available?'':' off'));const i=document.createElement('input');i.type='radio';i.name='payment_method';i.value=value;i.disabled=!available;i.checked=method===value;i.onchange=()=>{method=value;renderMethods();sync()};l.append(i,n('span',label));if(group)l.append(n('small',group));if(!available)l.append(n('small',tr('暫不開放','Not available')));return l}
 function renderMethods(){
- const tw=$('twMethods'),other=$('otherMethods');tw.replaceChildren();other.replaceChildren();
+ const tw=$('twMethods'),groups=$('currencyGroups');tw.replaceChildren();groups.replaceChildren();
  const open=config?.payment_methods||[];
  for(const c of taiwanMethodCards(config))tw.append(methodCard(c.value,tr(c.zh,c.en),'',c.available));
- for(const [v,zh,en,gzh,gen] of OTHER_METHODS)other.append(methodCard(v,tr(zh,en),tr(gzh,gen),true));
- const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;if(overseas)$('otherDetails').open=true;
+ // 其他幣別各自一個收合區塊，預設收起；選到的那組保持展開。
+ for(const [key,gzh,gen,list] of CURRENCY_GROUPS){const d=n('details',null,'other-details currency-group');d.dataset.currency=key;d.open=list.some(m=>m[0]===method);d.append(n('summary',tr(gzh,gen)));const grid=n('div',null,'method-grid');for(const [v,zh,en] of list)grid.append(methodCard(v,tr(zh,en),'',true));d.append(grid);groups.append(d)}
+ const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;
  // No notice while choosing a method: 8591 and LINE Pay details appear on the order page after it is placed.
  $('methodNote').textContent='';$('methodNote').hidden=true;
  $('p8591Field').hidden=method!=='p8591';$('orderForm').p8591_member.required=method==='p8591';renderP8591Preview();

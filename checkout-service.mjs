@@ -3,9 +3,13 @@ export const CHECKOUT_ENDPOINT=SUPABASE_URL+'/functions/v1/self-checkout';
 // Taiwan methods can be used for self checkout once the owner fills in their details.
 export const TAIWAN_METHODS=[['bank','轉帳／匯款','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['cardless2','無卡存款','Cardless deposit'],['p8591','8591 專屬賣場','8591 private listing'],['linepay','LINE Pay（朋友代收）','LINE Pay (via a friend)']];
 // Listed so buyers know they exist, but they always go to a person on official LINE.
-export const OTHER_METHODS=[['paypal','PayPal','PayPal','海外','Overseas'],['usdt','USDT','USDT','海外','Overseas'],['ebay','eBay','eBay','海外','Overseas'],['wise','Wise','Wise','海外','Overseas'],['crypto','加密貨幣','Crypto','海外','Overseas'],['binance','Binance','Binance','海外','Overseas'],
- ['alipay_hk','Alipay（香港）','Alipay (HK)','香港','Hong Kong'],['payme','PayMe','PayMe','香港','Hong Kong'],['fps','轉數快（FPS）','FPS','香港','Hong Kong'],
- ['tng','TNG','Touch ’n Go','馬來西亞','Malaysia'],['alipay_cn','支付寶','Alipay (China)','中國','China'],['wechat','微信支付','WeChat Pay','中國','China']];
+// 海外付款依幣種分組（Jacky 12/06）：都要先聯繫，不能自助下單；eBay、USDT、加密貨幣已不收。
+export const CURRENCY_GROUPS=[
+ ['hkd','🇭🇰 港幣（HKD）','🇭🇰 Hong Kong dollar (HKD)',[['alipay_hk','Alipay（香港）','Alipay (HK)'],['payme','PayMe','PayMe'],['fps','轉數快（FPS）','FPS']]],
+ ['cny','🇨🇳 人民幣（CNY）','🇨🇳 Chinese yuan (CNY)',[['alipay_cn','支付寶','Alipay (China)'],['wechat','微信支付','WeChat Pay']]],
+ ['myr','🇲🇾 令吉（MYR）','🇲🇾 Malaysian ringgit (MYR)',[['tng','TNG','Touch ’n Go']]],
+ ['usd','🇺🇸 美元（USD）','🇺🇸 US dollar (USD)',[['paypal','PayPal','PayPal'],['wise','Wise','Wise'],['binance','Binance','Binance']]]];
+export const OTHER_METHODS=CURRENCY_GROUPS.flatMap(([,,,methods])=>methods);
 // Error texts per language; never glued together as "中文 / English".
 export const CHECKOUT_ERRORS={
  closed:['目前暫停自助下單，請先透過官方 LINE 洽購。','Self-service checkout is paused. Please contact us on official LINE.'],

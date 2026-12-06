@@ -58,3 +58,12 @@ test('terms: three key points shown, full terms folded, agreement box highlighte
  }
  assert.match(cm,/\$\('termsSummary'\)\.textContent=tr\(`查看完整條款（共 \$\{lines\.length\} 條）`/);
 });
+
+test('payment methods grouped by currency; eBay, USDT and crypto removed',async()=>{
+ const {CURRENCY_GROUPS,OTHER_METHODS,TAIWAN_METHODS}=await import('../checkout-service.mjs');
+ assert.deepEqual(CURRENCY_GROUPS.map(g=>[g[0],g[3].map(m=>m[0])]),[['hkd',['alipay_hk','payme','fps']],['cny',['alipay_cn','wechat']],['myr',['tng']],['usd',['paypal','wise','binance']]]);
+ assert.deepEqual(OTHER_METHODS.map(m=>m[0]),['alipay_hk','payme','fps','alipay_cn','wechat','tng','paypal','wise','binance']);
+ for(const gone of ['ebay','usdt','crypto'])assert.ok(!OTHER_METHODS.some(m=>m[0]===gone),gone);
+ assert.deepEqual(TAIWAN_METHODS.map(m=>m[0]),['bank','cardless','cardless2','p8591','linepay']);
+ for(const page of [src('checkout.html'),src('checkout-review.html')]){assert.match(page,/>🇹🇼 新台幣（TWD）</);assert.match(page,/<div id="currencyGroups"><\/div>/);assert.doesNotMatch(page,/otherDetails|otherMethods/)}
+});
