@@ -81,7 +81,7 @@ create index if not exists checkout_metadata_prefix on public.app_settings(key t
 -- Supabase Auth keeps the password hash; nothing here ever stores or returns a password.
 create table if not exists public.customer_accounts(
  user_id uuid primary key references auth.users(id) on delete cascade,
- line_id text not null check(length(btrim(line_id)) between 1 and 100),
+ line_id text check(length(btrim(line_id)) between 1 and 100),
  line_name text not null check(length(btrim(line_name)) between 1 and 100),
  email text not null check(length(email) between 6 and 254),
  fb_name text check(fb_name is null or length(fb_name)<=100),
@@ -108,11 +108,11 @@ create function private.create_customer_account() returns trigger language plpgs
 declare m jsonb:=coalesce(new.raw_user_meta_data,'{}');
 begin
  if coalesce(m->>'wj_member','')<>'true' then return new;end if;
- if length(btrim(coalesce(m->>'line_id',''))) not between 1 and 100 or length(btrim(coalesce(m->>'line_name',''))) not between 1 and 100
+ if length(btrim(coalesce(m->>'line_id','')))>100 or length(btrim(coalesce(m->>'line_name',''))) not between 1 and 100
   or length(btrim(coalesce(m->>'fb_name','')))>100 or coalesce(new.email,'')='' then
-  raise check_violation using message='LINE ID, LINE name and email are required';end if;
+  raise check_violation using message='LINE name and email are required';end if;
  insert into public.customer_accounts(user_id,line_id,line_name,email,fb_name)
- values(new.id,btrim(m->>'line_id'),btrim(m->>'line_name'),lower(btrim(new.email)),nullif(btrim(coalesce(m->>'fb_name','')),''));
+ values(new.id,nullif(btrim(coalesce(m->>'line_id','')),''),btrim(m->>'line_name'),lower(btrim(new.email)),nullif(btrim(coalesce(m->>'fb_name','')),''));
  return new;
 end $$;
 revoke all on function private.create_customer_account() from public,anon,authenticated;
@@ -369,7 +369,7 @@ begin
   if member is null and not coalesce((cfg->>'allow_guest_checkout')::boolean,false) then raise sqlstate 'PT401' using message='Sign in to place an order';end if;
   perform private.checkout_expire_due();
   if p_payload->>'terms_version' is distinct from cfg->>'terms_version' or p_payload->'accepted_terms' is distinct from 'true'::jsonb then raise sqlstate 'PT412' using message='Review the current terms';end if;
-  if length(btrim(coalesce(p_payload->>'line_id',''))) not between 1 and 100
+  if length(btrim(coalesce(p_payload->>'line_id','')))>100
    or length(btrim(coalesce(p_payload->>'line_name',''))) not between 1 and 100
    or length(btrim(coalesce(p_payload->>'email',''))) not between 6 and 254
    or btrim(coalesce(p_payload->>'email',''))!~'^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
@@ -409,7 +409,7 @@ begin
    begin
     insert into public.orders(id,channel,status,customer_alias,customer_contact_private,customer_note,public_subtotal_twd,public_code)
     values(request_uuid,'website','pending_review',btrim(p_payload->>'line_name'),
-     'LINE ID: '||btrim(p_payload->>'line_id')||'｜LINE 名稱: '||btrim(p_payload->>'line_name')||'｜Email: '||btrim(p_payload->>'email')||coalesce('｜FB: '||nullif(btrim(p_payload->>'fb_name'),''),''),
+     'LINE ID: '||coalesce(nullif(btrim(p_payload->>'line_id'),''),'（未填）')||'｜LINE 名稱: '||btrim(p_payload->>'line_name')||'｜Email: '||btrim(p_payload->>'email')||coalesce('｜FB: '||nullif(btrim(p_payload->>'fb_name'),''),''),
      coalesce(p_payload->>'note',''),subtotal,private.checkout_new_code()) returning * into ord;
     exit;
    exception when unique_violation then
@@ -428,7 +428,7 @@ begin
   until_at:=case when p_payload->>'payment_method'='p8591' then 'infinity'::timestamptz else now()+make_interval(mins=>(cfg->>'hold_minutes')::int) end;
   insert into public.app_settings(key,value) values('checkout_order:'||request_uuid::text,jsonb_build_object('active',true,'secret_hash',hashed,'payload_hash',fingerprint,'hold_until',until_at,
    'payment_method',p_payload->>'payment_method','payment',bank,
-   'contact',jsonb_build_object('line_id',btrim(p_payload->>'line_id'),'line_name',btrim(p_payload->>'line_name'),'email',btrim(p_payload->>'email'),'fb_name',nullif(btrim(coalesce(p_payload->>'fb_name','')),'')),
+   'contact',jsonb_build_object('line_id',nullif(btrim(coalesce(p_payload->>'line_id','')),''),'line_name',btrim(p_payload->>'line_name'),'email',btrim(p_payload->>'email'),'fb_name',nullif(btrim(coalesce(p_payload->>'fb_name','')),'')),
    'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint','user_id',member,
    'report_hold_hours',(cfg->>'report_hold_hours')::int,
    -- The fee rate and amounts are fixed on the order; later setting changes do not touch it.

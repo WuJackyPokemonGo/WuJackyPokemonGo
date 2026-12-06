@@ -80,7 +80,7 @@ export function itemState(p,qty){if(!p)return 'missing';if(p.price==null)return 
 export function checkoutPayload(values,cart,products,config,requestId){
  const t=k=>String(values[k]??'').trim();
  const line_id=t('line_id'),line_name=t('line_name'),email=t('email'),fb_name=t('fb_name'),note=t('note');
- if(!line_id||!line_name||!email||line_id.length>100||line_name.length>100||fb_name.length>100||note.length>2000)throw new CheckoutError('contact');
+ if(!line_name||!email||line_id.length>100||line_name.length>100||fb_name.length>100||note.length>2000)throw new CheckoutError('contact');
  if(email.length>254||!EMAIL_PATTERN.test(email))throw new CheckoutError('email');
  if(!(config.payment_methods||[]).includes(values.payment_method))throw new CheckoutError('method');
  const p8591_member=values.payment_method==='p8591'?String(values.p8591_member??'').trim():'';

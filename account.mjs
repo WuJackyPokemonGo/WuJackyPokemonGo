@@ -21,7 +21,7 @@ function render(){
  const s=members.session,forced=!!profile?.must_change_password;
  $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('ordersCard').hidden=!s||forced;
  const dl=$('profileList');dl.replaceChildren();
- if(profile)for(const [k,zh,en] of [['email','Email','Email'],['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['fb_name','FB 名稱','Facebook name']]){if(k==='fb_name'&&!profile[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',profile[k]))}
+ if(profile)for(const [k,zh,en] of [['email','Email','Email'],['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!profile[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',profile[k]))}
  let cart=[];try{cart=JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')||'[]')}catch{}
  $('goCheckout').hidden=!(Array.isArray(cart)&&cart.length);
  const box=$('orders');box.replaceChildren();

@@ -14,11 +14,11 @@ test('passwords: at least 8 characters everywhere, with the clear message 密碼
  const html=await readFile(new URL('../account.html',import.meta.url),'utf8');assert.ok(!html.includes('10 字元')&&!html.includes('minlength="10"'));assert.match(html,/密碼（至少 8 個字元）/);
 });
 test('field rules: sign-up, sign-in, change password and order list every problem field in screen order',()=>{
- assert.deepEqual(codes(checkFields('signup',{email:'bad',password:'short',password_confirm:'x',line_id:'',line_name:''})),['email:email','password:password_short','password_confirm:password_mismatch','line_id:required','line_name:required']);
+ assert.deepEqual(codes(checkFields('signup',{email:'bad',password:'short',password_confirm:'x',line_id:'',line_name:''})),['email:email','password:password_short','password_confirm:password_mismatch','line_name:required']);
  assert.deepEqual(codes(checkFields('signup',{email:'a@test.invalid',password:'12345678',password_confirm:'12345678',line_id:'x',line_name:'y'})),[]);
  assert.deepEqual(codes(checkFields('signin',{email:'',password:''},{captcha:false})),['email:required','password:required','captcha:captcha']);
  assert.deepEqual(codes(checkFields('change',{password:'1234567',password_confirm:'1234567'})),['password:password_short']);
- assert.deepEqual(codes(checkFields('order',{line_id:'',line_name:'n',email:'x@',accepted_terms:false},{method:'p8591'})),['line_id:required','email:email','p8591_member:p8591_member','accepted_terms:terms']);
+ assert.deepEqual(codes(checkFields('order',{line_id:'',line_name:'n',email:'x@',accepted_terms:false},{method:'p8591'})),['email:email','p8591_member:p8591_member','accepted_terms:terms']);
  assert.deepEqual(codes(checkFields('order',{line_id:'a',line_name:'b',email:'c@test.invalid',accepted_terms:true},{method:'bank'})),[]);
  for(const [zh,en] of Object.values(MESSAGES))assert.ok(zh&&en,'every message has Chinese and English');
 });
