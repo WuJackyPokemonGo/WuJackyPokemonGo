@@ -12,10 +12,11 @@ test('today queue: payment to confirm first, then delivery, then 8591 listings; 
  assert.deepEqual(q.map(o=>[o.code,o.label]),[['D','付款待確認'],['C','已付款・待交付'],['B','待開 8591 賣場']]);assert.equal(q[0].method,'無卡存款（第二家）');assert.equal(q[0].name,'小明');
 });
 test('Taipei date crosses midnight eight hours before UTC',()=>{assert.equal(taipeiDate(new Date('2026-12-05T16:30:00Z')),'2026-12-06');assert.equal(taipeiDate(new Date('2026-12-05T15:59:00Z')),'2026-12-05')});
-test('report: sales first; profit hidden while costs are unknown',()=>{
- const v=reportView({summary:{sales_twd:'15300',receipts_twd:'500',outstanding_twd:'150',unknown_cost_rows:9,estimated_profit_twd:null},channels:[{orders:3},{orders:2}]});
- assert.deepEqual(v.main.map(m=>m.value),['NT$ 15,300','5 筆','NT$ 500','NT$ 150']);assert.match(v.costNote,/不計算利潤/);assert.ok(!v.more.some(([,k])=>k==='estimated_profit_twd'));
- const known=reportView({summary:{unknown_cost_rows:0,estimated_profit_twd:'100'}});assert.ok(known.more.some(([,k])=>k==='estimated_profit_twd'));
+test('report: sales first; no cost or profit figures (the shop does not track costs)',()=>{
+ const v=reportView({summary:{sales_twd:'15300',receipts_twd:'500',outstanding_twd:'150',unknown_cost_rows:0,estimated_profit_twd:'100'},channels:[{orders:3},{orders:2}]});
+ assert.deepEqual(v.main.map(m=>m.value),['NT$ 15,300','5 筆','NT$ 500','NT$ 150']);assert.equal(v.moreTitle,'更多金額');
+ assert.deepEqual(v.more.map(([,k])=>k),['sales_refunds_twd','cash_refunds_twd','net_receipts_twd','fees_twd','expenses_twd']);
+ assert.doesNotMatch(JSON.stringify(v),/成本|利潤|淨利/);
 });
 test('admin opens on 今日總覽',async()=>{const html=await readFile(new URL('../cloud-admin.html',import.meta.url),'utf8'),js=await readFile(new URL('../cloud-admin.mjs',import.meta.url),'utf8');
  assert.ok(html.indexOf('id="tabToday"')<html.indexOf('id="tabCatalog"'));assert.match(js,/showView\('today'\);await todayUI\.load\(\)/)});

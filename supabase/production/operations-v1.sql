@@ -90,7 +90,7 @@ begin
    or (ord.status='refund_pending' and target='refunded')) then raise check_violation using message='Invalid order status transition'; end if;
   old_data:=to_jsonb(ord);
   if target in ('awaiting_payment','paid_awaiting_purchase') then
-   if not exists(select 1 from public.order_items where order_id=oid) or exists(select 1 from public.order_items where order_id=oid and (sale_unit_price_twd is null or unit_cost_snapshot_twd is null or is_inquiry_price)) then raise check_violation using message='Confirm all selling prices and cost snapshots first'; end if;
+   if not exists(select 1 from public.order_items where order_id=oid) or exists(select 1 from public.order_items where order_id=oid and (sale_unit_price_twd is null or is_inquiry_price)) then raise check_violation using message='Confirm all selling prices first'; end if;
   end if;
   if target='paid_awaiting_purchase' then
    received:=(p_payload->>'received_amount_twd')::integer;
