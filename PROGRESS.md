@@ -4,6 +4,12 @@
 - 正式站實測（12/06）：#110、#111 已合併；測試單 WJ-1206-6D5Q（NT$100、LINE ID 留空存成「（未填）」、回報 NT$99 後台紅框正常）先保留，新視窗上線後再決定取消或 ✅📦 後補庫存。
 - 回報金額不同「第一次擋、第二次放行」是設計（手續費、合併付款），後台紅框把關；Jacky 未要求改。
 - 測試：npm test 639 全過；npm run build 通過；Playwright 手機寬度預覽模式：視窗內容正確、按「確認無誤，送出」可下單。
+## 2026-12-06 會員下單聯絡資料「伺服器端鎖定」（PR #113 已合併；migration member_contact_lock_20261206 已套用）
+- Jacky：怕有人亂填找不到人。結帳頁的唯讀（#111）只鎖畫面，伺服器原本照網頁送來的資料存訂單，繞過畫面就能改。
+- 改法：self_checkout 會員 create 時，line_id／line_name／email／fb_name 一律用 customer_accounts，網頁送來的不採用；備註照舊。舊訂單不動、不用改前端。
+- 檔案：supabase/review/member-contact-lock.sql（DO＋pg_get_functiondef＋replace，錨點＝停權那行，已套用就跳過）；canonical self-checkout.sql 同步。
+- 測試：npm test 640 全過（新增 tests/member-contact-lock.test.mjs：修補檔與 canonical 一致、重跑不改；亂填的名字／Email 被換成會員資料、備註保留）。正式站 begin…rollback 試跑成功，確認已回滾（函式未改）。
+- 仍未解決：註冊本身可亂填（Email 目前註冊即自動通過、沒有驗證信）。Jacky 未決定是否做 Email 驗證（需先接寄信服務）。
 
 ## 2026-12-06 會員結帳鎖定聯絡資料＋會員頁「編輯資料」（PR 待合併；不動資料庫；包含 #110）
 - Jacky：結帳時鎖定成會員資料，「同時更新會員資料」勾選框拿掉；照 Claude 建議改成客人自己到會員頁改，不增加 LINE 工作量。
