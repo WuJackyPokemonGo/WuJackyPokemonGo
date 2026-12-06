@@ -21,8 +21,9 @@ with zipfile.ZipFile(p) as z:
  w=E.fromstring(z.read('xl/workbook.xml')); assert len(w.find('m:sheets',ns))==19
  overview=E.fromstring(z.read('xl/worksheets/sheet1.xml'))
  cells={c.attrib['r']:c for c in overview.findall('.//m:c',ns)}
- assert cells['B9'].find('m:f',ns).text=='B2-B3-B4+B5-B6-B7-B8'
- assert cells['B9'].find('m:v',ns).text=='289'
+ assert cells['B8'].find('m:f',ns).text=='B6-B7'
+ assert cells['B8'].find('m:v',ns).text=='500'
+ assert not any('成本' in (t.text or '') or '淨利' in (t.text or '') for t in overview.iter('{%s}t'%ns['m']))
  product=E.fromstring(z.read('xl/worksheets/sheet4.xml'))
  cells={c.attrib['r']:c for c in product.findall('.//m:c',ns)}
  assert cells['A2'].find('.//m:t',ns).text=='9007199254740993'
