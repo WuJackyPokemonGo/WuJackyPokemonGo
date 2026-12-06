@@ -24,7 +24,8 @@ function translate(){
  renderTerms();renderMethods();renderCart();if(current)renderOrder(current);
  $('message').textContent=lastMessage?tr(...lastMessage):'';
 }
-function renderTerms(){const box=$('terms');box.replaceChildren();if(!config)return;for(const line of String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean))box.append(n('li',line.replace(/^\d+\.\s*/,'')))}
+// 條款（Jacky 12/06）：上方固定露出 3 條重點，完整條款收在「查看完整條款（共 N 條）」裡。
+function renderTerms(){const box=$('terms');box.replaceChildren();if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);for(const line of lines)box.append(n('li',line.replace(/^\d+\.\s*/,'')));$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
 function methodCard(value,label,group,available){const l=n('label',null,'method'+(available?'':' off'));const i=document.createElement('input');i.type='radio';i.name='payment_method';i.value=value;i.disabled=!available;i.checked=method===value;i.onchange=()=>{method=value;renderMethods();sync()};l.append(i,n('span',label));if(group)l.append(n('small',group));if(!available)l.append(n('small',tr('暫不開放','Not available')));return l}
 function renderMethods(){
  const tw=$('twMethods'),other=$('otherMethods');tw.replaceChildren();other.replaceChildren();

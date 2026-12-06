@@ -46,3 +46,15 @@ test('order confirmation shows contact, notes, payment, total and items before s
  for(const label of ["'聯絡資訊'","'💳 '+tr('付款方式'","'💰 '+tr('總金額'","tr('備註'","'email-row'"])assert.ok(cm.includes(label),label);
  assert.match(cm,/function confirmEmail\(payload\)\{confirmSummary\(payload\);/);
 });
+
+test('terms: three key points shown, full terms folded, agreement box highlighted',()=>{
+ const cm=src('checkout.mjs');
+ for(const page of [src('checkout.html'),src('checkout-review.html')]){
+  assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：每件 = 1 個俱樂部（Mini PTC）帳號/);
+  assert.match(page,/>保證什麼：一定是商品名稱寫的寶可夢；名稱有色違（Shiny）／百（Hundo）／特殊尺寸（XXL／XXS）等才保證/);
+  assert.match(page,/>付款前須知：下單後需於 1 小時內付款，逾時自動取消/);
+  assert.match(page,/<details class="terms-fold"><summary id="termsSummary">查看完整條款<\/summary><ol id="terms" class="terms"><\/ol><\/details>/);
+  assert.match(page,/<label class="check terms-accept"><input name="accepted_terms"/);
+ }
+ assert.match(cm,/\$\('termsSummary'\)\.textContent=tr\(`查看完整條款（共 \$\{lines\.length\} 條）`/);
+});
