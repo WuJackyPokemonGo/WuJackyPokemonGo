@@ -35,7 +35,7 @@ function renderMethods(){
  for(const c of taiwanMethodCards(config))tw.append(methodCard(c.value,tr(c.zh,c.en),'',c.available));
  // 其他幣別各自一個收合區塊，預設收起；選到的那組保持展開。
  // 8591 香港區放在港幣組，跟台灣區一樣要後台有開 8591 才出現；不屬於「需先聯繫」的方式。
- for(const [key,gzh,gen,base] of CURRENCY_GROUPS){const list=key==='hkd'&&open.includes('p8591')?[...base,P8591_HK]:base;const d=n('details',null,'other-details currency-group');d.dataset.currency=key;d.open=list.some(m=>m[0]===method);d.append(n('summary',tr(gzh,gen)));const grid=n('div',null,'method-grid');for(const [v,zh,en] of list)grid.append(methodCard(v,tr(zh,en),'',true));d.append(grid);groups.append(d)}
+ for(const [key,gzh,gen,base] of CURRENCY_GROUPS){const list=key==='hkd'&&open.includes('p8591')?[...base,P8591_HK]:base;const d=n('details',null,'other-details currency-group');d.dataset.currency=key;d.open=list.some(m=>m[0]===method);if(d.open)$('otherCurrencies').open=true;d.append(n('summary',tr(gzh,gen)));const grid=n('div',null,'method-grid');for(const [v,zh,en] of list)grid.append(methodCard(v,tr(zh,en),'',true));d.append(grid);groups.append(d)}
  const overseas=OTHER_METHODS.some(m=>m[0]===method);$('otherNotice').hidden=!overseas;
  // No notice while choosing a method: 8591 and LINE Pay details appear on the order page after it is placed.
  $('methodNote').textContent='';$('methodNote').hidden=true;
