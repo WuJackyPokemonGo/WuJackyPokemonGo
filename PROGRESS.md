@@ -1,4 +1,12 @@
-## 2026-12-06 註冊頁與結帳頁 LINE 名稱移到 LINE ID 前面（PR #107 待合併；不動資料庫）
+## 2026-12-06 會員停權＋後台名單列出管理員（PR 待合併；正式資料庫、members Edge Function 待套用）
+- Jacky：後台要看到全部帳號（含管理員），之後客人有狀況可以停權。選 A：名單加管理員＋停權／解除停權。
+- 後台「客人名單 → 網站會員」：上方列管理員（Email、建立時間；不能下單、不能被停權）；每位會員多「停權／解除停權」按鈕，停權可填原因（只有後台看得到），列表顯示「⛔ 已停權（時間）：原因」。
+- 停權＝members Edge Function 先呼叫 member_suspend_mark（只有管理員能做、管理員不能被停權、寫 audit_logs），再用 Supabase Auth 封鎖登入（ban 876000h；解除＝none）。self_checkout 也擋停權會員（PT403，客人看到「找不到會員資料，請聯絡官方 LINE」）；登入時被封鎖顯示「這個帳號已停權，如有疑問請聯絡官方 LINE」。舊訂單不動。
+- 順手修：註冊錯誤訊息「請填寫 Email、密碼、LINE ID 與 LINE 名稱」改成「請填寫 Email、密碼與 LINE 名稱」（LINE ID 已選填）。
+- 上線順序：1. 資料庫 migration member_suspend_20261206（supabase/review/member-suspend.sql）→ 2. 部署 members Edge Function → 3. 合併 PR。
+- 測試：npm test 全過（新增 tests/member-suspend.test.mjs：修補檔與 canonical 一致、權限、停權擋下單、解除恢復、名單含管理員、登入被封鎖的訊息；checkout.test.mjs 加 Edge Function 停權流程）。正式資料庫 begin…rollback 試套用成功（2 位管理員、2 位會員都未停權），已還原。未驗證：Supabase 封鎖登入的實際錯誤字樣（程式比對 banned）、後台畫面沒截圖。
+
+## 2026-12-06 註冊頁與結帳頁 LINE 名稱移到 LINE ID 前面（PR #107 已合併；不動資料庫）
 - Jacky：必填的 LINE 名稱放前面、選填的 LINE ID 放後面。會員註冊頁、結帳頁、結帳預覽頁一起改（Jacky 選一致），訂單頁聯絡資料顯示順序也跟著；錯誤提示順序跟著畫面。
 - 忘記密碼流程（已存在）：客人找官方 LINE → 後台「客人名單」→「網站會員」按「重設臨時密碼」→ 臨時密碼只顯示一次，用 LINE 轉交 → 客人登入後被要求先改新密碼才能下單。members Edge Function 已部署（v7）。正式站尚未實際跑過一次重設。
 

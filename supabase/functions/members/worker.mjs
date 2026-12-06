@@ -30,6 +30,16 @@ export function createMembersHandler({client,origins,random=crypto}){
     if(set.error)return json({error:'password_update_failed'},502,origin);
     return json({temporary_password:temporary},200,origin);
    }
+   // 停權／解除停權（Jacky 12/06）：資料庫先記錄（只有管理員能做、管理員不能被停權），再用 Auth 封鎖或解除登入。
+   if(body.action==='suspend'||body.action==='unsuspend'){
+    const user=String(body.user_id||'');if(!/^[0-9a-f-]{36}$/i.test(user))return json({error:'invalid_request'},400,origin);
+    const reason=String(body.reason||'').trim().slice(0,200);
+    const mark=await client.rpc('member_suspend_mark',{p_action:body.action,p_actor:caller,p_user:user,p_reason:reason||null});
+    if(mark.error)return json({error:mark.error.code==='42501'?'forbidden':'not_found'},mark.error.code==='42501'?403:404,origin);
+    const ban=await client.auth.admin.updateUserById(user,{ban_duration:body.action==='suspend'?'876000h':'none'});
+    if(ban.error)return json({error:'ban_update_failed'},502,origin);
+    return json({ok:true},200,origin);
+   }
    // Minimum 8 characters (Jacky, 12/02), same as the account page.
    if(body.action==='change_password'){
     const password=String(body.password||'');if(password.length<8||password.length>72)return json({error:'weak_password'},400,origin);

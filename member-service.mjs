@@ -10,7 +10,8 @@ export const MEMBER_ERRORS={
  user_exists:['這個 Email 已經註冊過，請直接登入。','This email is already registered. Please sign in.'],
  weak_password:[`密碼至少 ${MIN_PASSWORD} 個字元。`,`Passwords need at least ${MIN_PASSWORD} characters.`],
  password_mismatch:['兩次輸入的密碼不一樣。','The two passwords do not match.'],
- required:['請填寫 Email、密碼、LINE ID 與 LINE 名稱。','Please enter your email, password, LINE ID and LINE name.'],
+ required:['請填寫 Email、密碼與 LINE 名稱。','Please enter your email, password and LINE name.'],
+ suspended:['這個帳號已停權，如有疑問請聯絡官方 LINE。','This account is suspended. Please contact official LINE if you have questions.'],
  email:['Email 格式不正確。','The email address is not valid.'],
  captcha:['請先完成驗證。','Please complete the verification first.'],
  session_expired:['登入已過期，請重新登入。','Your session has expired. Please sign in again.'],
@@ -34,7 +35,7 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
  const headers=(token)=>({apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
  async function auth(path,body,method='POST',token){let r;try{r=await fetcher(SUPABASE_URL+'/auth/v1/'+path,{method,headers:headers(token),body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)})}catch{throw new MemberError('unknown')}
   const data=await r.json().catch(()=>({}));
-  if(!r.ok){const m=JSON.stringify(data);throw new MemberError(r.status===429?'rate_limited':/already|exists|registered/i.test(m)?'user_exists':/invalid.*(credential|grant|login)/i.test(m)?'invalid_credentials':/password/i.test(m)?'weak_password':/captcha/i.test(m)?'captcha':'unknown')}
+  if(!r.ok){const m=JSON.stringify(data);throw new MemberError(r.status===429?'rate_limited':/banned/i.test(m)?'suspended':/already|exists|registered/i.test(m)?'user_exists':/invalid.*(credential|grant|login)/i.test(m)?'invalid_credentials':/password/i.test(m)?'weak_password':/captcha/i.test(m)?'captcha':'unknown')}
   return data}
  const keep=d=>{if(!d.access_token)throw new MemberError('unknown');save({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:now()+((d.expires_in||3600)-60)*1000,user:{id:d.user?.id,email:d.user?.email}});return session};
  async function token(){if(!session)return null;if(now()<session.expires_at)return session.access_token;try{keep(await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token}));return session.access_token}catch{save(null);throw new MemberError('session_expired')}}
