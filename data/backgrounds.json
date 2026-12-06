@@ -7189,7 +7189,7 @@
     {
       "name_en": "Car Free Day",
       "type": "location",
-      "dates_source": "January 10th - February 211st",
+      "dates_source": "January 11th - February 15th 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/2026_carfreeday.webp?v=20260816",
       "pokemon": [
         {
@@ -7197,7 +7197,14 @@
           "name_en": "Red Party Hat Pikachu",
           "name_zh": "皮卡丘（Red Party Hat Pikachu）",
           "variant_id": "pikachu-jan-2020",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_status": "reviewed",
+          "method_evidence": "official-itemized-acquisition",
+          "method_sources": [
+            "https://pokemongo.com/news/indonesia-carfreeday-jakarta-2026"
+          ],
+          "method_zh": "原官方明列限時調查及活動田野調查有機會遭遇附雅加達背景的紅色派對帽皮卡丘；不是野生／誘餌模組一般出現寶可夢均有背景。",
+          "method_en": "Chance from Timed or event Field Research; ordinary wild/Lure encounters are not stated background routes."
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -7210,8 +7217,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "雅加達週日無車日的限時及田野調查，有機會遇見帶地標背景的紅色派對帽皮卡丘。限時調查須於 2/20 前領取獎勵。",
-      "method_en": "Jakarta Car Free Day Timed and Field Research may award red-party-hat Pikachu with the Location Background. Claim the Timed Research rewards before February 20.",
+      "method_zh": "雅加達無車日：2026/1/11–2/15每週日06:00–09:45 WIB，限時／指定田野調查有機會獲紅色派對帽皮卡丘及雅加達背景；限時調查須於2/20前完成領獎，官方未列該日截止時刻。",
+      "method_en": "Jakarta Car Free Day: Sundays January 11–February 15, 2026, 06:00–09:45 WIB. Timed/Field Research offers a chance at red-party-hat Pikachu with the Jakarta background. Claim Timed Research before February 20; no exact cutoff hour is stated.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2026",
@@ -7221,7 +7228,7 @@
         "https://www.dittobase.com/pokemon-go/backgrounds/lc-car-free-day-2026-indonesia"
       ],
       "evolved_pokemon": [],
-      "checked_on": "2026-10-23",
+      "checked_on": "2026-12-06",
       "region_en": "Indonesia",
       "region_zh": "印尼",
       "start_date": "2026-01-11",
@@ -7229,12 +7236,17 @@
       "reference_ids": [
         "2026_carfreeday"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "主活動1/11–2/15的六個週日，當地06:00–09:45；限時調查公告領取範圍1/11 06:00–2/15 09:45、2/20前領獎。舊dates_source「January 10th - February 211st」誤植已改；不延長主活動到2/20。",
+      "date_note_en": "Six Sunday sessions, 06:00–09:45 local time. Timed Research availability is stated as January 11, 06:00–February 15, 09:45, with rewards due before February 20. Corrected the old malformed source-date text; the reward deadline does not extend the main event.",
+      "verification_note_zh": "2026-12-06以原官方補星期／時段並修正日期文字，保留正確主紀錄日期及1款物種；限時與田野是機率背景，御三家等誘餌出現名單不當背景名單。",
+      "verification_note_en": "December 6, 2026: the official announcement clarifies Sunday hours and corrects malformed date text; the existing normalized dates and one-species list remain. Research backgrounds are a chance; featured Lure Pokémon are not added as background-eligible."
     },
     {
       "name_en": "Pyeongchang Winter Festival",
       "type": "location",
-      "dates_source": "January 19th - January 25th",
+      "dates_source": "January 19th - January 25th 2026",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/pyeongchang_winter_2026.webp?v=20260816",
       "pokemon": [
         {
@@ -7242,14 +7254,28 @@
           "name_en": "Beanie Pikachu",
           "name_zh": "皮卡丘（Beanie Pikachu）",
           "variant_id": "pikachu-winter-2018",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_status": "reviewed",
+          "method_evidence": "official-itemized-acquisition",
+          "method_sources": [
+            "https://pokemongo.com/news/ko-winter-festival-2026"
+          ],
+          "method_zh": "野生雪花毛帽皮卡丘、現場一星團戰有背景機率；免費限時調查亦明列本款附背景獎勵，韓國時間2/1 20:00前完成領獎；團戰不可遠距。",
+          "method_en": "Wild and local one-star raid chance; also an explicit background Timed Research reward, due February 1, 20:00 KST. Raids exclude remote passes."
         },
         {
           "dex": 585,
           "name_en": "Deerling Winter",
           "name_zh": "四季鹿",
           "variant_id": "deerling-winter",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_status": "reviewed",
+          "method_evidence": "official-itemized-acquisition",
+          "method_sources": [
+            "https://pokemongo.com/news/ko-winter-festival-2026"
+          ],
+          "method_zh": "現場一星冬季四季鹿團戰有背景機率；免費限時調查亦明列本款附背景獎勵，韓國時間2/1 20:00前完成領獎；團戰不可遠距。",
+          "method_en": "Local one-star raid chance; also an explicit background Timed Research reward, due February 1, 20:00 KST. Raids exclude remote passes."
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -7266,8 +7292,8 @@
         "3bc431d6-77f1-4861-bd8e-15afdcbd4823",
         "c8209417-2f52-49bd-8ff4-351972076a84"
       ],
-      "method_zh": "平昌野外雪花毛帽皮卡丘、一星皮卡丘／冬季四季鹿團體戰有機會附背景；現場免費限時調查獎勵背景款，2/1 前領獎。團體戰不可遠距。",
-      "method_en": "Chance from wild beanie Pikachu and local raids. On-site research awards background Pikachu/Deerling, claimable by February 1; raids exclude remote passes.",
+      "method_zh": "平昌鱒魚慶典區2026/1/19 10:00–1/25 20:00 KST：野生雪花毛帽皮卡丘及現場一星皮卡丘／冬季四季鹿團戰有背景機率；免費限時調查明列兩款背景獎勵，須2/1 20:00 KST前完成領獎。團戰禁遠距。",
+      "method_en": "Pyeongchang, January 19 at 10:00–January 25 at 20:00 KST: chance from wild beanie Pikachu and local one-star Pikachu/Winter Deerling raids. Free Timed Research explicitly awards both background variants; complete and claim by February 1 at 20:00 KST. Remote Raid Passes are prohibited.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2026",
@@ -7287,15 +7313,18 @@
       ],
       "start_date": "2026-01-19",
       "end_date": "2026-01-25",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-06逐隻核對原官方：皮卡丘野生／一星團戰、冬季四季鹿一星團戰為機率背景，免費限時調查明列兩款背景；補精確截止，不新增冬季四季鹿野生背景或皮卡丘進化款。",
+      "verification_note_en": "December 6, 2026: checked the itemized official wild, one-star raid and research routes, added the exact deadline, and retained the two direct variants plus evolved Winter Sawsbuck. No wild Winter Deerling route or evolved Pikachu variant is added.",
+      "checked_on": "2026-12-06",
       "region_en": "South Korea",
       "region_zh": "韓國",
       "reference_ids": [
         "pyeongchang_winter_2026"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "主活動韓國時間1/19 10:00–1/25 20:00，免費限時調查另於2/1 20:00截止；後者不是延長野外／團戰背景發放。",
+      "date_note_en": "Main event: January 19, 10:00–January 25, 20:00 KST. Research expires separately on February 1 at 20:00; it does not extend wild/raid background availability."
     },
     {
       "name_en": "Pokelid Aichi",
@@ -9249,7 +9278,14 @@
           "name_en": "Flamigo",
           "name_zh": "纏紅鶴",
           "variant_id": "flamigo",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_status": "reviewed",
+          "method_evidence": "official-itemized-acquisition",
+          "method_sources": [
+            "https://pokemongo.com/news/go-stamp-rally-cologne"
+          ],
+          "method_zh": "科隆地區限時調查2026/2/3 10:00–2/8 20:00，完成獎勵本背景纏紅鶴；另2/7 12:00–16:00完成5枚GO集章亦獎勵同背景，整份集章僅可完成一次。",
+          "method_en": "Cologne regional Timed Research or the separate five-stamp rally; both routes explicitly award this background."
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -9262,8 +9298,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "2/3–8 科隆地區限時調查獎勵背景纏紅鶴；2/7 12:00–16:00 五枚 GO 集章亦獎勵同背景款，整個集章僅可完成一次。",
-      "method_en": "Cologne regional research February 3–8; five-stamp rally February 7, 12:00–16:00, completable once, awards the same background.",
+      "method_zh": "科隆地區限時調查2026/2/3 10:00–2/8 20:00，完成獎勵本背景纏紅鶴；另2/7 12:00–16:00完成5枚GO集章亦獎勵同背景，整份集章僅可完成一次。",
+      "method_en": "Cologne Timed Research, February 3, 10:00–February 8, 20:00; a separate five-stamp rally on February 7, 12:00–16:00, also awards this background Flamigo and can be completed once overall.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2026",
@@ -9275,15 +9311,18 @@
       "evolved_pokemon": [],
       "start_date": "2026-02-03",
       "end_date": "2026-02-08",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-06依本城市原公告區分地區限時調查與單日5章集章，兩路線均明列本地背景纏紅鶴；未套用另一城市時間、未新增其他物種或全球活動背景。",
+      "verification_note_en": "December 6, 2026: the city’s own official post itemizes research and the single-day five-stamp route for local-background Flamigo. The other city’s hours are not reused; no other species or global-event background is added.",
+      "checked_on": "2026-12-06",
       "region_en": "Germany",
       "region_zh": "德國",
       "reference_ids": [
         "26_carnival_cologne"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "科隆當地時間（CET，UTC+1），限時調查2/3 10:00–2/8 20:00；集章僅2/7 12:00–16:00，不能每天重做。",
+      "date_note_en": "Cologne local time (CET, UTC+1): research February 3, 10:00–February 8, 20:00; rally only February 7, 12:00–16:00, once overall."
     },
     {
       "name_en": "Carnival Flamigo Rio",
@@ -9296,7 +9335,14 @@
           "name_en": "Flamigo",
           "name_zh": "纏紅鶴",
           "variant_id": "flamigo",
-          "acquisition": "encounter"
+          "acquisition": "encounter",
+          "method_status": "reviewed",
+          "method_evidence": "official-itemized-acquisition",
+          "method_sources": [
+            "https://pokemongo.com/news/carnaval-2026-in-rio"
+          ],
+          "method_zh": "里約都會區免費分支限時調查2026/2/3 10:00–2/8 20:00，截止前完成領取本背景纏紅鶴；另2/7 10:00–18:00於Shopping Metropolitano Barra完成5枚GO集章亦獎勵同背景。",
+          "method_en": "Rio regional Timed Research or the separate five-stamp rally; both routes explicitly award this background."
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -9309,8 +9355,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "里約地區免費限時調查獎勵；2/7 在 Shopping Metropolitano Barra 完成五枚 GO 集章亦可取得帶背景纏紅鶴。",
-      "method_en": "Rio regional Timed Research, or all five stamps at the February 7 mall rally, awards background Flamigo.",
+      "method_zh": "里約都會區免費分支限時調查2026/2/3 10:00–2/8 20:00，截止前完成領取本背景纏紅鶴；另2/7 10:00–18:00於Shopping Metropolitano Barra完成5枚GO集章亦獎勵同背景。",
+      "method_en": "Free branching Timed Research in metropolitan Rio, February 3, 10:00–February 8, 20:00; claim by the end. A separate five-stamp rally at Shopping Metropolitano Barra on February 7, 10:00–18:00, also awards this background Flamigo.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2026",
@@ -9322,15 +9368,18 @@
       "evolved_pokemon": [],
       "start_date": "2026-02-03",
       "end_date": "2026-02-08",
-      "verification_note_zh": "背景及活動日期已比對兩份名錄；取得條件與個別形態以條目來源及官方活動規定為準。",
-      "verification_note_en": "Background and event dates agree across two catalogs. See the linked sources and official event rules for acquisition and form details.",
-      "checked_on": "2026-10-24",
+      "verification_note_zh": "2026-12-06依本城市原公告區分地區限時調查與單日5章集章，兩路線均明列本地背景纏紅鶴；未套用另一城市時間、未新增其他物種或全球活動背景。",
+      "verification_note_en": "December 6, 2026: the city’s own official post itemizes research and the single-day five-stamp route for local-background Flamigo. The other city’s hours are not reused; no other species or global-event background is added.",
+      "checked_on": "2026-12-06",
       "region_en": "Brazil",
       "region_zh": "巴西",
       "reference_ids": [
         "26_carnival_rio"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "method_status": "reviewed",
+      "date_note_zh": "里約當地時間（UTC−3），限時調查2/3 10:00–2/8 20:00；商場集章僅2/7 10:00–18:00。",
+      "date_note_en": "Rio local time (UTC−3): research February 3, 10:00–February 8, 20:00; mall rally only February 7, 10:00–18:00."
     },
     {
       "name_en": "GO Tour 2026 Tainan",
