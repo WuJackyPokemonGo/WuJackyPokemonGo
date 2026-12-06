@@ -1,5 +1,5 @@
 ## 2026-12-06 會員頁密碼欄加 👀 顯示密碼（PR 待合併；不動資料庫）
-- Jacky 實測時發現：手機打密碼看不到打了什麼。會員頁（account.html）登入、註冊、改密碼共 5 個密碼欄右邊加 👀，按一下顯示、再按一下藏起來；送出表單時一律藏回去。
+- Jacky 實測時發現：手機打密碼看不到打了什麼。會員頁（account.html）登入、註冊、改密碼共 5 個密碼欄右邊加 👀，按一下顯示（圖示變 🙈）、再按一下藏起來（變回 👀；Jacky 選 A，參考主流「圖示跟狀態換」做法）；送出表單時一律藏回去。
 - 新檔 password-eye.mjs；樣式在 checkout.css（.pw-wrap／.pw-eye）；按鈕有中英文 aria-label（顯示密碼／隱藏密碼）跟著語言切換。
 - 後台登入與備份密碼欄沒加（Jacky 只講會員那邊）。
 - 測試：npm run build 通過、npm test 630/630；Playwright 手機尺寸實測：5 個 👀、切換 password↔text、送出後變回 password、無 JS 錯誤。待 Jacky 手機驗收。
