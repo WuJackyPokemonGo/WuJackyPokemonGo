@@ -1,5 +1,5 @@
 import {createMemberService,MEMBER_ERRORS} from './member-service.mjs';
-import {createCheckoutService,CHECKOUT_ERRORS,orderMethodName,p8591Region,p8591Status,p8591AmountLines} from './checkout-service.mjs';
+import {createCheckoutService,CHECKOUT_ERRORS,orderMethodName,p8591Region,p8591Status,p8591AmountLines,overseasStatus} from './checkout-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
@@ -15,7 +15,7 @@ function tell(zh,en=zh){lastMessage=zh?[zh,en]:null;$('message').textContent=zh?
 function tellError(e){const pair=MEMBER_ERRORS[e?.code]||CHECKOUT_ERRORS[e?.code]||MEMBER_ERRORS.unknown;tell(...pair)}
 function parts(iso){return Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]))}
 const fmt=iso=>{const p=parts(iso);return locale==='zh'?`${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (Taiwan time, UTC+8)`};
-const statusOf=o=>p8591Status(o)?tr(...p8591Status(o)):o.auto_cancelled?tr('逾時未付款，已自動取消','Not paid in time; cancelled automatically'):o.payment_reported&&o.received===0&&['pending_review','awaiting_payment'].includes(o.status)?tr('已回報付款・待人工核對','Payment reported · awaiting verification'):['pending_review','awaiting_payment'].includes(o.status)?tr('待付款','Awaiting payment'):({arrived_for_check:tr('已核款・待人工交付','Payment verified · awaiting delivery'),completed:tr('已完成交付','Delivered'),cancelled:tr('已取消','Cancelled'),refund_pending:tr('退款處理中','Refund in progress'),refunded:tr('已退款','Refunded')}[o.status]||o.status);
+const statusOf=o=>p8591Status(o)?tr(...p8591Status(o)):overseasStatus(o)?tr(...overseasStatus(o)):o.auto_cancelled?tr('逾時未付款，已自動取消','Not paid in time; cancelled automatically'):o.payment_reported&&o.received===0&&['pending_review','awaiting_payment'].includes(o.status)?tr('已回報付款・待人工核對','Payment reported · awaiting verification'):['pending_review','awaiting_payment'].includes(o.status)?tr('待付款','Awaiting payment'):({arrived_for_check:tr('已核款・待人工交付','Payment verified · awaiting delivery'),completed:tr('已完成交付','Delivered'),cancelled:tr('已取消','Cancelled'),refund_pending:tr('退款處理中','Refund in progress'),refunded:tr('已退款','Refunded')}[o.status]||o.status);
 const methodName=o=>tr(...orderMethodName(o.payment_method,p8591Region(o)));
 const relabelEyes=addPasswordToggles(document,shown=>shown?tr('隱藏密碼','Hide password'):tr('顯示密碼','Show password'));
 function translate(){relabelEyes();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}

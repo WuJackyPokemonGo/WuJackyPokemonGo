@@ -1,3 +1,4 @@
+// 12/07 第 15 版：加海外付款方式名稱、海外單待聯繫提醒。
 // 正式站實際部署的 store-maintenance（Supabase Edge Function）。repo 的 supabase/functions/store-maintenance 另含 R2 備份（已取消、不部署），
 // 所以正式站以這份為準：12/04 第 13 版＝R2 之前的備份程式＋每日一次清理，12/06 第 14 版只改通知文字。部署時上傳這個資料夾的 index.ts 與 worker.mjs。
 const SOURCE_BUCKETS=['product-images','storefront-thumbnails'];
@@ -12,8 +13,11 @@ export function discordText(payload){
  if(payload.type==='daily'){const a=payload.analytics??{},e=a.events??{},t=payload.tasks??{};return `Wu Jacky 每日摘要｜${clean(payload.day)}（台灣時間）\n瀏覽 ${Number(e.page_view??0)} 次｜匿名工作階段 ${Number(a.sessions??0)}\n商品瀏覽 ${Number(e.product_view??0)} 次｜搜尋無結果 ${Number(e.search_empty??0)} 次\n加入清單 ${Number(e.cart_add??0)} 次｜移除 ${Number(e.cart_remove??0)} 次｜複製詢價 ${Number(e.inquiry_copy??0)} 次\n待處理訂單 ${Number(t.pending_orders??0)} 筆｜低庫存商品 ${Number(t.low_stock??0)} 件\n複製詢價不代表已傳送訊息或成立訂單。`}
  // Self-checkout notices: public order code only; no email, lookup code, account numbers or screenshots.
  // 12/06：通知文字跟上網站（轉帳／匯款、無卡存款第二家、8591 台灣區／香港區）。p8591_region 'hk'＝香港區，沒帶＝台灣區。
- const method=(v,r)=>v==='p8591'?(r==='hk'?'8591 香港區':'8591 台灣區'):({bank:'轉帳／匯款',cardless:'無卡存款',cardless2:'無卡存款（第二家）',linepay:'LINE Pay（朋友代收）'})[v]||clean(v);
- if(payload.type==='checkout_order')return `Wu Jacky 新自助訂單 ${clean(payload.code)}\n金額 NT$ ${Number(payload.amount??0)}｜${method(payload.method,payload.p8591_region)}｜${Number(payload.units??0)} 件｜${clean(payload.line_name)}${/^[0-9]{1,12}$/.test(String(payload.p8591_member??''))?`\n8591 會員編號 No. ${payload.p8591_member}（請於 12 小時內開專屬賣場）`:''}${[payload.p8591_payable,payload.p8591_subtotal,payload.p8591_fee].every(Number.isSafeInteger)?`\n商品小計 NT$ ${Number(payload.p8591_subtotal)}｜8591 手續費 NT$ ${Number(payload.p8591_fee)}｜8591 應付金額 NT$ ${Number(payload.p8591_payable)}（開賣場請用此金額）`:''}\n${clean(payload.at)}（台灣時間）\n請到後台查看。`;
+ // 12/07：海外幣種直接送單。
+ const OVERSEAS={alipay_hk:'港幣 Alipay（香港）',payme:'港幣 PayMe',fps:'港幣 轉數快（FPS）',alipay_cn:'人民幣 支付寶',wechat:'人民幣 微信支付',tng:'令吉 TNG',paypal:'美元 PayPal',wise:'美元 Wise',binance:'美元 Binance'};
+ const method=(v,r)=>v==='p8591'?(r==='hk'?'8591 香港區':'8591 台灣區'):({bank:'轉帳／匯款',cardless:'無卡存款',cardless2:'無卡存款（第二家）',linepay:'LINE Pay（朋友代收）',...OVERSEAS})[v]||clean(v);
+ if(payload.type==='checkout_order')return `Wu Jacky 新自助訂單 ${clean(payload.code)}\n金額 NT$ ${Number(payload.amount??0)}｜${method(payload.method,payload.p8591_region)}｜${Number(payload.units??0)} 件｜${clean(payload.line_name)}${/^[0-9]{1,12}$/.test(String(payload.p8591_member??''))?`\n8591 會員編號 No. ${payload.p8591_member}（請於 12 小時內開專屬賣場）`:''}${payload.method in OVERSEAS?'\n海外單：請於 12 小時內聯繫客人報價，聯繫後到後台按「已聯繫」（之後保留 24 小時）。':''}${[payload.p8591_payable,payload.p8591_subtotal,payload.p8591_fee].every(Number.isSafeInteger)?`\n商品小計 NT$ ${Number(payload.p8591_subtotal)}｜8591 手續費 NT$ ${Number(payload.p8591_fee)}｜8591 應付金額 NT$ ${Number(payload.p8591_payable)}（開賣場請用此金額）`:''}\n${clean(payload.at)}（台灣時間）\n請到後台查看。`;
+ if(payload.type==='checkout_contact_waiting')return `Wu Jacky 海外單待聯繫提醒 ${clean(payload.code)}\n${clean(payload.line_name)}｜${method(payload.method)}｜已等候 ${Number(payload.hours??0)} 小時\n請聯繫客人報價，並到後台按「已聯繫」（未聯繫不會自動取消）。`;
  if(payload.type==='checkout_8591_waiting')return `Wu Jacky 8591 待開賣場提醒 ${clean(payload.code)}\n${clean(payload.line_name)}｜已等候 ${Number(payload.hours??0)} 小時\n請到後台開立專屬賣場（未開不會自動取消）。`;
  if(payload.type==='checkout_payment_report')return `Wu Jacky 付款回報 ${clean(payload.code)}\n回報金額 NT$ ${Number(payload.amount??0)}（訂單 NT$ ${Number(payload.total??0)}）｜${method(payload.method,payload.p8591_region)}｜${Number(payload.units??0)} 件｜${clean(payload.line_name)}\n${clean(payload.at)}（台灣時間）\n請到後台核對截圖與入帳。`;
  if(payload.type==='new_order')return `Wu Jacky：新增待處理訂單 #${clean(payload.order_number)}，請到管理後台確認。`;

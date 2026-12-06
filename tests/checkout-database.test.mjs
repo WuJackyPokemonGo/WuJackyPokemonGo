@@ -313,7 +313,7 @@ test('checkout v2 batch 4: owner list filters by state and finds orders by WJ co
  const path=reported.id+'/'+crypto.randomUUID()+'.jpg';await query("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);
  await api('report',{id:reported.id,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString(),proofs:[path]}});
  await query(`update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()-interval '1 minute')::text)) where key=$1`,['checkout_order:'+late.id]);
- const all=await admin('list');assert.deepEqual(all.counts,{awaiting_store:0,store_open:0,awaiting:1,reported:1,auto_cancelled:1,to_deliver:0,completed:0,closed:0,all:3});
+ const all=await admin('list');assert.deepEqual(all.counts,{awaiting_contact:0,contacted:0,awaiting_store:0,store_open:0,awaiting:1,reported:1,auto_cancelled:1,to_deliver:0,completed:0,closed:0,all:3});
  assert.deepEqual((await admin('list',{state:'reported'})).orders.map(o=>o.code),[reported.code]);
  assert.equal((await admin('list',{state:'reported'})).orders[0].report.proofs[0],path);
  assert.deepEqual((await admin('list',{q:waiting.code.toLowerCase()})).orders.map(o=>o.id),[waiting.id],'WJ code search ignores case');

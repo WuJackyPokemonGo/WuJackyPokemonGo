@@ -10,6 +10,21 @@ export const CURRENCY_GROUPS=[
  ['myr','🇲🇾 令吉（MYR）','🇲🇾 Malaysian ringgit (MYR)',[['tng','TNG','Touch ’n Go']]],
  ['usd','🇺🇸 美元（USD）','🇺🇸 US dollar (USD)',[['paypal','PayPal','PayPal'],['wise','Wise','Wise'],['binance','Binance','Binance']]]];
 export const OTHER_METHODS=CURRENCY_GROUPS.flatMap(([,,,methods])=>methods);
+// 海外幣種直接送單（Jacky 12/07）：後台開啟後這些方式也會出現在 config.payment_methods，可以直接送出；沒開就照舊「請先聯繫」。
+// 流程比照 8591：保留庫存，Wu Jacky 12 小時內透過 LINE 聯繫報價，按「已聯繫」後保留 24 小時；客人不用回報付款。
+export const isOverseas=v=>OTHER_METHODS.some(m=>m[0]===v);
+const CURRENCY_NAME={hkd:['港幣','HKD'],cny:['人民幣','CNY'],myr:['令吉','MYR'],usd:['美元','USD']};
+export function overseasCurrency(v){const g=CURRENCY_GROUPS.find(([,,,list])=>list.some(m=>m[0]===v));return g?CURRENCY_NAME[g[0]]:['外幣','foreign currency']}
+export function overseasPlaced(v){const [zh,en]=overseasCurrency(v);
+ return [`已收到訂單！Wu Jacky 會在 12 小時內透過 LINE 聯繫你，告知${zh}的應付金額與付款方式。聯繫後保留 24 小時，逾時未付款會自動取消。`,
+  `Order received! Wu Jacky will contact you on LINE within 12 hours with the amount to pay in ${en} and how to pay. After that the order is held for 24 hours; unpaid orders are cancelled automatically.`]}
+export const OVERSEAS_REFERENCE=['頁面金額為新台幣參考價，實際以 Wu Jacky 報價為準。','Prices on this page are NT$ references; the amount Wu Jacky quotes is final.'];
+// Status of an unpaid overseas order, or null when another status applies.
+export function overseasStatus(o){
+ if(!isOverseas(o?.payment_method)||!o.overseas||o.auto_cancelled||o.received>0||!['pending_review','awaiting_payment'].includes(o.status))return null;
+ if(o.overseas.contacted_at&&o.hold_until){const t=taipeiShort(o.hold_until);return [`已聯繫・請依報價付款（保留至 ${t}）`,`Contacted · pay the quoted amount (held until ${t})`]}
+ return ['待 Wu Jacky 聯繫報價（12 小時內，透過 LINE）','Waiting for Wu Jacky to contact you on LINE (within 12 hours)'];
+}
 // 8591 分台灣區、香港區（Jacky 12/06）：兩區會員編號可能同號，訂單一律記區別；流程、手續費相同。
 // 畫面上香港區是港幣組裡的一個按鈕（p8591_hk），送到伺服器時仍是 payment_method 'p8591'＋p8591_region 'hk'。舊訂單沒有區別＝台灣區。
 export const P8591_HK=['p8591_hk','8591 香港區','8591 (Hong Kong)'];
@@ -144,9 +159,9 @@ const CONFIRMED=['arrived_for_check','completed','paid_awaiting_purchase','order
 export function orderSteps(o){if(!o)return null;
  const stopped=!!(o.auto_cancelled||o.expired&&!(o.received>0)||['cancelled','refunded','refund_pending'].includes(o.status));
  const paid=(o.received>0&&o.received>=o.total)||CONFIRMED.includes(o.status),delivered=o.status==='completed';
- const is8591=o.payment_method==='p8591';
- const labels=is8591?[['訂單成立','Placed'],['已開賣場','Listing opened'],['已付款','Paid'],['已交貨','Delivered']]:[['訂單成立','Placed'],['已回報付款','Payment reported'],['已確認收款','Payment confirmed'],['已交貨','Delivered']];
- const second=is8591?!!o.p8591?.store_until||paid:!!o.payment_reported||o.received>0||paid;
+ const is8591=o.payment_method==='p8591',overseas=isOverseas(o.payment_method);
+ const labels=overseas?[['訂單成立','Placed'],['已聯繫報價','Contacted'],['已確認收款','Payment confirmed'],['已交貨','Delivered']]:is8591?[['訂單成立','Placed'],['已開賣場','Listing opened'],['已付款','Paid'],['已交貨','Delivered']]:[['訂單成立','Placed'],['已回報付款','Payment reported'],['已確認收款','Payment confirmed'],['已交貨','Delivered']];
+ const second=overseas?!!o.overseas?.contacted_at||paid:is8591?!!o.p8591?.store_until||paid:!!o.payment_reported||o.received>0||paid;
  const done=[true,second,paid,delivered];const cur=done.indexOf(false);
  return {stopped,steps:labels.map((l,i)=>({zh:l[0],en:l[1],state:done[i]?'done':!stopped&&i===cur?'current':'todo'}))}}
 
@@ -157,6 +172,14 @@ export function taiwanMethodCards(config){const open=config?.payment_methods||[]
 
 // Owner-facing status for a self-checkout order, as [label, tone]; tone picks the pill color.
 // What the owner can do next: 'pay' (confirm payment / cancel), 'deliver' (complete), or null.
+// 確認收款的實收金額（Jacky 12/07）：可直接打 345，也可打 350-5、350-3-2（只收加減）。回傳 {value,expr}；expr 只在有算式時給。
+export function parseReceived(text){const t=String(text??'').replace(/[＋]/g,'+').replace(/[－−]/g,'-').replace(/\s+/g,'');
+ if(!/^[0-9]{1,7}([+-][0-9]{1,7}){0,9}$/.test(t))return null;const nums=t.match(/[+-]?[0-9]+/g).map(Number),value=nums.reduce((a,b)=>a+b,0);
+ return {value,expr:/[+-]/.test(t)?t:null}}
+// 實收少於總額時，差額怎麼記、要不要提醒：5 元以上跳確認並在列表顯示標籤；不到 5 元照實記帳但不吵（Jacky 12/07）。
+export const SETTLE_NOTICE_MIN=5;
+export const SETTLE_KIND={fee:'手續費',discount:'折讓'};
+export function settlementPill(st){if(!st||!(st.gap>=SETTLE_NOTICE_MIN))return '';return `實收 ${st.received}｜${SETTLE_KIND[st.kind]||'差額'} ${st.gap}`}
 export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
  const open=['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
  if(s.auto_cancelled)return {label:'逾時取消',tone:'gray',next:null};
@@ -165,6 +188,7 @@ export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
  if(['refund_pending','refunded'].includes(s.status))return {label:s.status==='refunded'?'已退款':'退款處理中',tone:'red',next:null};
  if(s.status==='arrived_for_check')return {label:'已付款・待交付',tone:'blue',next:'deliver'};
  if(open&&s.payment_method==='p8591')return {label:s.p8591?.store_until?`已開 8591 ${P8591_REGION_NAME[p8591Region(s)][0]}賣場・待付款`:`待開 8591 ${P8591_REGION_NAME[p8591Region(s)][0]}賣場`,tone:'yellow',next:'pay'};
+ if(open&&isOverseas(s.payment_method))return {label:s.overseas?.contacted_at?`已聯繫・待付款（${overseasCurrency(s.payment_method)[0]}）`:`待聯繫報價（${overseasCurrency(s.payment_method)[0]}）`,tone:'yellow',next:'pay'};
  if(open&&s.payment_reported)return {label:'付款待確認',tone:'orange',next:'pay'};
  if(open)return {label:'待付款',tone:'yellow',next:'pay'};
  if(['awaiting_payment','paid_awaiting_purchase'].includes(s.status)&&s.received===s.total)return {label:'已收款・待確認交付',tone:'blue',next:'pay'};
