@@ -1,8 +1,9 @@
 // 今日總覽: the admin's landing page. What needs doing now and today's money, readable on a phone.
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+import {isOverseas,orderMethodName} from './checkout-service.mjs';
 const money=v=>'NT$ '+Number(v||0).toLocaleString('en-US');
 const METHOD={bank:'轉帳／匯款',cardless:'無卡存款',cardless2:'無卡存款（第二家）',p8591:'8591',linepay:'LINE Pay'};
-export const TODAY_STEPS=['付款待確認：看付款截圖、對帳戶入帳，再按「✅ 確認收款」。','待交付：把商品交給客人後，按「📦 完成交付」，庫存會自動扣。','8591：客人下單後 12 小時內開專屬賣場，再把 LINE 訊息傳給客人。','每天看一次低庫存，該補貨的補貨。'];
+export const TODAY_STEPS=['付款待確認：看付款截圖、對帳戶入帳，再按「✅ 確認收款」。','待交付：把商品交給客人後，按「📦 完成交付」，庫存會自動扣。','8591：客人下單後 12 小時內開專屬賣場，再把 LINE 訊息傳給客人。','海外單（港幣／人民幣／令吉／美元）：12 小時內用 LINE 報價，按「📞 已聯繫」後保留 24 小時。','每天看一次低庫存，該補貨的補貨。'];
 export function taipeiDate(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
 // Cards in priority order; attention marks the ones that need the owner now.
 export function todayCards(report,list){const t=report?.tasks||{},s=report?.summary||{},c=list?.counts||{};
@@ -10,16 +11,18 @@ export function todayCards(report,list){const t=report?.tasks||{},s=report?.summ
   {key:'reported',label:'付款待確認',value:c.reported??0,attention:(c.reported??0)>0},
   {key:'to_deliver',label:'已付款・待交付',value:c.to_deliver??t.arrived_for_check??0,attention:(c.to_deliver??t.arrived_for_check??0)>0},
   {key:'awaiting_store',label:'待開 8591 賣場',value:c.awaiting_store??0,attention:(c.awaiting_store??0)>0},
-  {key:'awaiting',label:'待付款（客人還沒付）',value:(c.awaiting??0)+(c.store_open??0),attention:false},
+  {key:'awaiting_contact',label:'海外單待聯繫報價',value:c.awaiting_contact??0,attention:(c.awaiting_contact??0)>0},
+  {key:'awaiting',label:'待付款（客人還沒付）',value:(c.awaiting??0)+(c.store_open??0)+(c.contacted??0),attention:false},
   {key:'sales',label:'今日已完成銷售額',value:money(s.sales_twd),attention:false},
   {key:'receipts',label:'今日實際收款',value:money(s.receipts_twd),attention:false},
   {key:'low_stock',label:'低庫存商品',value:t.low_stock??0,attention:false}];
 }
 // Orders the owner should act on, most urgent first.
-const RANK={reported:0,to_deliver:1,awaiting_store:2};
-const STATE_LABEL={reported:'付款待確認',to_deliver:'已付款・待交付',awaiting_store:'待開 8591 賣場'};
+// Jacky 12/07：平常只看總覽，所以所有還沒結束的單都列出來（已完成、已取消、逾時取消不列）。
+const RANK={reported:0,to_deliver:1,awaiting_store:2,awaiting_contact:3,contacted:4,store_open:5,awaiting:6,other:7};
+const STATE_LABEL={reported:'付款待確認',to_deliver:'已付款・待交付',awaiting_store:'待開 8591 賣場',awaiting_contact:'待聯繫報價',contacted:'已聯繫・待客人付款',store_open:'已開賣場・待客人付款',awaiting:'待客人付款',other:'其他（請開啟查看）'};
 export function todayQueue(list){return (list?.orders||[]).map(o=>({...o,queue:o.state==='other'&&o.status==='arrived_for_check'?'to_deliver':o.state})).filter(o=>o.queue in RANK)
- .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:STATE_LABEL[o.queue],queue:o.queue}))}
+ .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:STATE_LABEL[o.queue],queue:o.queue}))}
 export function initTodayUI({client,run,openOrder}){
  const box=document.getElementById('todayWorkspace');if(!box)return {load:async()=>{},clear(){}};
  const cards=el('div',null,'metrics today-cards'),queue=el('div'),date=el('p',null,'muted'),refresh=el('button','↻ 重新整理','alt');refresh.type='button';
