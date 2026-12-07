@@ -36,5 +36,6 @@ test('客人端頁面載入有版本號的打包檔',async()=>{
  const {readFile}=await import('node:fs/promises');const r=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
  for(const f of ['checkout.html','checkout-review.html'])assert.match(await r(f),/src="assets\/checkout\.bundle\.js\?v=h[0-9a-f]{10}"/,f);
  assert.match(await r('account.html'),/src="assets\/account\.bundle\.js\?v=h[0-9a-f]{10}"/);
- for(const f of ['index.html','shop.html','backgrounds.html','map.html'])assert.match(await r(f),/href="account\.html"/,f);
+ for(const f of ['index.html','shop.html'])assert.match(await r(f),/href="account\.html"/,f);
+ for(const f of ['backgrounds.html','map.html'])assert.doesNotMatch(await r(f),/href="account\.html"/,f+'：查資料頁不放會員（Jacky 12/07）');
 });
