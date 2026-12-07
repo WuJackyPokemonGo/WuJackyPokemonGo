@@ -638,3 +638,9 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 @media(max-width:600px){.toprow>.header-member{position:absolute;top:0;right:0}.toprow .brand{padding-right:96px}}
 @media(max-width:360px){.header-actions .contact-actions{gap:5px!important}.header-actions .contact-actions>.header-cart{padding-inline:7px;min-width:0}.header-actions .contact-actions>.line-link{padding-inline:9px!important;font-size:12px!important}}
 @media(min-width:601px){.toprow>.header-member{align-self:flex-end;min-height:52px}}
+/* 會員按鈕配色：商品目錄（黃底）用深咖啡；首頁（深藍底）用品牌黃，跟「逛商品」同色 */
+.toprow>.header-member{justify-content:center;background:#4b370f;color:#fff7dc;border-color:#4b370f}
+.toprow>.header-member svg{stroke:#fff7dc}
+body.landing-page .toprow>.header-member{background:#f6d77a;color:#3d2c08;border-color:#f6d77a}
+body.landing-page .toprow>.header-member svg{stroke:#3d2c08}
+@media(max-width:600px){.toprow>.header-member{min-height:44px;box-sizing:border-box}}
