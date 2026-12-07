@@ -69,4 +69,4 @@ input.locked{background:#f1f1ea;color:#555b4f;border-style:dashed;cursor:default
 .linepay .lp-step-title{display:flex;align-items:center;gap:8px;margin:0 0 6px}.linepay .lp-num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#06c755;color:#fff;font-weight:800;font-size:.9rem;flex:none}
 .linepay .copy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0}.linepay .copy-row span{min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:1.05rem}
 .linepay .lp-sub{margin:2px 0 0;color:var(--muted)}.linepay .lp-shots{margin:4px 0 0;padding-left:22px}.linepay .lp-shots li{margin:2px 0}
-.linepay .lp-warn{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#fff1e8;border:1px solid #f2b38f;color:#8a3a12;font-weight:700;line-height:1.5}
+.linepay .lp-warn{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#fff;border-left:4px solid #06c755;color:var(--ink);font-size:.95rem;line-height:1.55}

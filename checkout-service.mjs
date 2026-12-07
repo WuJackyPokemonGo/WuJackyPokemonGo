@@ -88,9 +88,9 @@ export const REPORT_NEEDS={
 export const P8591_MEMBER_PATTERN=/^[0-9]{1,12}$/;
 // LINE Pay 說明（Jacky 12/07 指定順序與字樣）：LINE ID、應付金額、名稱，再提醒要上傳哪兩張截圖。
 export const LINEPAY_TEXT={
- add:['加 LINE 好友','Add on LINE'],pay:['直接轉帳','Send the transfer'],proof:['上傳 2 張付款截圖','Upload 2 screenshots'],
+ add:['加 LINE 好友','Add on LINE'],pay:['在聊天室用 LINE Pay 轉帳','Pay with LINE Pay in the chat'],proof:['上傳 2 張付款截圖','Upload 2 screenshots'],
  shots:[['轉帳聊天室截圖','The chat showing the transfer'],['您的 LINE 個人檔案主頁截圖（核對用）','Your LINE profile page (for verification)']],
- warn:['⚠️ 重點：此帳號僅供收款，不回覆客服問題；如有任何問題，請聯繫官方 LINE。','⚠️ Important: this account only receives payments and does not answer questions. For anything else, please contact our official LINE.']};
+ warn:['📌 這個 LINE 只負責收款，不回覆訊息；訂單或其他問題，請找官方 LINE 🙏','📌 This LINE account only receives payments and does not reply to messages. For orders or anything else, please contact our official LINE 🙏']};
 export function linepayNotice(lp){const name=lp?.linepay_name||'';return [`名稱：${name}`,`Name: ${name}`]}
 // MM/DD HH:mm in Taiwan time, 24-hour clock.
 export function taipeiShort(iso){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.month}/${p.day} ${p.hour}:${p.minute}`}
