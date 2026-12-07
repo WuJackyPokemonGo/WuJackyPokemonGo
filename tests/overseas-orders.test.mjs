@@ -8,9 +8,10 @@ async function build(selfCheckout,extra=[]){
  const db=new PGlite();await db.exec(fx.slice(a,b));await db.exec(await read('supabase/review/staging-base.sql'));await db.exec(selfCheckout);
  for(const f of extra)await db.exec(await read(f));return db}
 const defs=async db=>{const out=[];for(const f of FUNCS)out.push((await db.query(`select pg_get_functiondef('${f}'::regprocedure) d`)).rows[0].d);return out};
+const beforeHolderOptional=s=>s.replace(/(\{payment_methods,(cardless2?),account_name\}',''\)\)\))<=100 then/g,'$1 between 1 and 100 then');// 12/08 戶名改選填之前的版本
 test('海外送單：修補檔套在上一版後與 canonical 相同，重跑不改',async()=>{
  let old;try{old=execFileSync('git',['show','5db35b1:supabase/review/self-checkout.sql'],{encoding:'utf8',cwd:new URL('..',import.meta.url).pathname})}catch{return}// shallow clone without that commit
- const now=await read('supabase/review/self-checkout.sql'),patch=await read('supabase/review/overseas-orders.sql');
+ const now=beforeHolderOptional(await read('supabase/review/self-checkout.sql')),patch=await read('supabase/review/overseas-orders.sql');
  const oldDb=await build(old);await oldDb.exec(patch);const newDb=await build(now),want=await defs(newDb);
  assert.deepEqual(await defs(oldDb),want);await newDb.exec(patch);assert.deepEqual(await defs(newDb),want);await oldDb.exec(patch);assert.deepEqual(await defs(oldDb),want);
 });
