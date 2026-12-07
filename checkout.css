@@ -43,6 +43,7 @@ input[type=checkbox].field-invalid{outline:2px solid #d92d20;outline-offset:2px}
 .order-done{text-align:center;padding:18px 12px 14px;margin:4px 0 14px;border-radius:14px;background:#eef6ec}
 .order-done .done-check{width:64px;height:64px;margin:0 auto 8px;border-radius:50%;background:#2e7d32;color:#fff;font-size:38px;font-weight:800;line-height:64px;animation:done-pop .35s ease-out}
 .order-done h3{margin:4px 0;font-size:21px}.order-done p{margin:4px 0}.order-done .done-code{font-weight:700;letter-spacing:.5px}
+.order-done .done-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}.order-done .done-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #d9cba9;background:#fffdf6;color:#3d2c08;font-weight:700;text-decoration:none}.order-done .done-links a[hidden]{display:none}
 @keyframes done-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.order-done .done-check{animation:none}}
 .order-steps{display:flex;list-style:none;margin:6px 0 14px;padding:0;counter-reset:none}
