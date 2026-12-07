@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_PROOF_HINT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort} from './checkout-service.mjs';
 import {loadPublicCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
@@ -106,7 +106,7 @@ const methodName=(v,r)=>tr(...orderMethodName(v,r));
 async function copyText(text,button){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}const label=button.textContent;button.textContent=ok?tr('已複製 ✓','Copied ✓'):tr('請長按複製','Long-press to copy');setTimeout(()=>button.textContent=label,2000)}
 function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row');row.append(n('span',label+'：'+value));if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
 function renderPayInfo(o){
- const box=$('payInfo');box.replaceChildren();
+ const box=$('payInfo');box.replaceChildren();box.classList.remove('linepay');
  if(o.expired||o.auto_cancelled||['cancelled','completed','refunded','refund_pending'].includes(o.status)||o.received>=o.total){box.append(n('p',tr('目前請勿再付款；如有疑問請聯絡官方 LINE。','Please do not pay again. Contact official LINE if you have questions.')));return}
  const p=o.payment||{},due=o.total-(o.received||0);
  // 8591: no account details and no report here; the buyer pays on the private 8591 listing.
@@ -116,7 +116,10 @@ function renderPayInfo(o){
   box.append(n('p',t?tr(`Wu Jacky 已透過 LINE 聯繫你，請依報價付款。保留至 ${t}，逾時未付款會自動取消。`,`Wu Jacky has contacted you on LINE. Please pay the quoted amount by ${t}; unpaid orders are cancelled automatically.`):tr(...overseasPlaced(o.payment_method)),'p8591-placed'),n('p',tr(...OVERSEAS_REFERENCE),'instructions'));return}
  const amountRow=()=>copyRow(tr('應付金額','Amount to pay'),money(due),String(due));
  if(o.payment_method==='linepay'){
-  box.append(copyRow('LINE ID',p.linepay_id||''),amountRow(),n('p',tr(...linepayNotice(p))),n('p',tr(...LINEPAY_PROOF_HINT),'instructions'));return}
+  // ① 加好友 ② 轉帳 ③ 上傳 2 張截圖，最後提醒代收帳號不做客服（Jacky 12/07）。
+  const T=LINEPAY_TEXT,step=(num,title,...kids)=>{const d=n('div',null,'lp-step'),h=n('p',null,'lp-step-title');h.append(n('span',num,'lp-num'),n('strong',tr(...title)));d.append(h,...kids);return d};
+  const shots=n('ul',null,'lp-shots');for(const s of T.shots)shots.append(n('li',tr(...s)));
+  box.classList.add('linepay');box.append(step('1',T.add,copyRow('LINE ID',p.linepay_id||''),n('p',tr(...linepayNotice(p)),'lp-sub')),step('2',T.pay,amountRow()),step('3',T.proof,shots),n('p',tr(...T.warn),'lp-warn'));return}
  box.append(amountRow());
  if(['bank','cardless','cardless2'].includes(o.payment_method)){
   box.append(n('p',tr(o.payment_method==='bank'?'收款銀行':'可用銀行',o.payment_method==='bank'?'Bank':'Bank')+'：'+(p.bank_name||'')));

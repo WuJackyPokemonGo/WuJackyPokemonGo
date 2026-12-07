@@ -65,3 +65,8 @@ input.locked{background:#f1f1ea;color:#555b4f;border-style:dashed;cursor:default
 .terms-key{margin:6px 0 10px;padding-left:20px;font-size:14px}.terms-key li{margin:6px 0}.terms-fold{margin:0 0 14px;font-size:14px}.terms-fold summary{cursor:pointer;font-weight:700;color:#576c3e;padding:6px 0}.terms-accept{background:#fff3c4;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;font-weight:750;font-size:16px}.terms-accept input{width:22px;min-height:22px;accent-color:#293b2d}.terms-accept:has(input:checked){background:#e9f4e3;border-color:#5b8a3c}
 
 .hold-timer{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#fff6dc;border:1px solid #f0c75e;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}.hold-timer.urgent{background:#ffe4dc;border-color:#e8795a;color:#9a2d10}
+.linepay .lp-step{padding:12px 0;border-bottom:1px dashed #e2dcc4}.linepay .lp-step:first-child{padding-top:0}
+.linepay .lp-step-title{display:flex;align-items:center;gap:8px;margin:0 0 6px}.linepay .lp-num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#06c755;color:#fff;font-weight:800;font-size:.9rem;flex:none}
+.linepay .copy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0}.linepay .copy-row span{min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:1.05rem}
+.linepay .lp-sub{margin:2px 0 0;color:var(--muted)}.linepay .lp-shots{margin:4px 0 0;padding-left:22px}.linepay .lp-shots li{margin:2px 0}
+.linepay .lp-warn{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#fff1e8;border:1px solid #f2b38f;color:#8a3a12;font-weight:700;line-height:1.5}
