@@ -11,6 +11,12 @@ test('today queue: payment to confirm first, then delivery, then 8591 listings; 
  const q=todayQueue({orders:[{id:'1',code:'A',state:'awaiting',created_at:'1'},{id:'2',code:'B',state:'awaiting_store',created_at:'1',payment_method:'p8591'},{id:'3',code:'C',state:'other',status:'arrived_for_check',created_at:'2'},{id:'4',code:'D',state:'reported',created_at:'3',payment_method:'cardless2',contact:{line_name:'小明'}}]});
  assert.deepEqual(q.map(o=>[o.code,o.label]),[['D','付款待確認'],['C','已付款・待交付'],['B','待開 8591 賣場']]);assert.equal(q[0].method,'無卡存款（第二家）');assert.equal(q[0].name,'小明');
 });
+test('今日總覽顯示海外單待聯繫（Jacky 12/07：PayMe 單在今日總覽看不到）',()=>{
+ const cards=todayCards(null,{counts:{awaiting_contact:1,contacted:2,awaiting:1}});const by=Object.fromEntries(cards.map(c=>[c.key,c]));
+ assert.equal(by.awaiting_contact.value,1);assert.ok(by.awaiting_contact.attention);assert.equal(by.awaiting.value,3,'contacted counts as waiting for payment');
+ const q=todayQueue({orders:[{id:'9',code:'P',state:'awaiting_contact',payment_method:'payme',created_at:'1'},{id:'8',code:'R',state:'reported',payment_method:'bank',created_at:'2'}]});
+ assert.deepEqual(q.map(o=>[o.code,o.label,o.method]),[['R','付款待確認','轉帳／匯款'],['P','待聯繫報價','港幣 PayMe']]);
+});
 test('Taipei date crosses midnight eight hours before UTC',()=>{assert.equal(taipeiDate(new Date('2026-12-05T16:30:00Z')),'2026-12-06');assert.equal(taipeiDate(new Date('2026-12-05T15:59:00Z')),'2026-12-05')});
 test('report: sales first; no cost or profit figures (the shop does not track costs)',()=>{
  const v=reportView({summary:{sales_twd:'15300',receipts_twd:'500',outstanding_twd:'150',unknown_cost_rows:0,estimated_profit_twd:'100'},channels:[{orders:3},{orders:2}]});
