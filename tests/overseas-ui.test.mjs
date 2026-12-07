@@ -24,3 +24,17 @@ test('海外方式：後台有開才能送出',()=>{
  assert.throws(()=>checkoutPayload(values,cart,products,{payment_methods:['bank']},'r'),e=>e.code==='method');
  assert.equal(checkoutPayload(values,cart,products,{payment_methods:['bank','payme']},'r').payment_method,'payme');
 });
+test('海外方式名稱帶幣種、LINE 報價訊息',async()=>{
+ const {orderMethodName,overseasLineMessage}=await import('../checkout-service.mjs');
+ assert.deepEqual(orderMethodName('payme'),['港幣 PayMe','PayMe (HKD)']);assert.deepEqual(orderMethodName('tng'),['令吉 TNG','Touch ’n Go (MYR)']);
+ assert.equal(orderMethodName('bank')[0],'轉帳／匯款');
+ const [zh,en]=overseasLineMessage('WJ-9','wechat','2026-12-08T13:00:00Z','120');
+ assert.match(zh,/訂單 WJ-9/);assert.match(zh,/應付金額：CNY 120/);assert.match(zh,/付款方式：微信支付/);assert.match(zh,/12\/08 21:00（台灣時間）前付款/);
+ assert.match(en,/Amount to pay: CNY 120/);assert.match(overseasLineMessage('WJ-9','paypal','2026-12-08T13:00:00Z','')[0],/USD ＿＿/);
+});
+test('客人端頁面載入有版本號的打包檔',async()=>{
+ const {readFile}=await import('node:fs/promises');const r=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
+ for(const f of ['checkout.html','checkout-review.html'])assert.match(await r(f),/src="assets\/checkout\.bundle\.js\?v=h[0-9a-f]{10}"/,f);
+ assert.match(await r('account.html'),/src="assets\/account\.bundle\.js\?v=h[0-9a-f]{10}"/);
+ for(const f of ['index.html','shop.html','backgrounds.html','map.html'])assert.match(await r(f),/href="account\.html"/,f);
+});

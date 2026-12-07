@@ -7,6 +7,10 @@ export const VERSIONED_ASSETS={
  'assets/landing.bundle.js':['index.html'],
  // 後台（12/07）：原本固定 ?v=20261116-override-fields，部署後手機可能拿到舊版；改成內容雜湊。
  'assets/cloud-admin.bundle.js':['cloud-admin.html','admin.html'],
+ // 客人端結帳頁、會員頁（12/07）：原本直接載入 checkout.mjs／account.mjs，靠 10 分鐘快取過期；改成打包檔＋內容雜湊。
+ 'assets/checkout.bundle.js':['checkout.html','checkout-review.html'],
+ 'assets/account.bundle.js':['account.html'],
+ 'checkout.css':['checkout.html','checkout-review.html','account.html'],
  'site-refresh.css':['index.html','shop.html','backgrounds.html','map.html'],
  'storefront.css':['index.html','shop.html'],
  'shop-regions.css':['shop.html'],

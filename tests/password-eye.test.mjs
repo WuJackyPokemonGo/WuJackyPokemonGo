@@ -74,7 +74,7 @@ test('8591 台灣區／香港區：港幣組多一個 8591 香港區，送出時
  assert.deepEqual(TAIWAN_METHODS.find(m=>m[0]==='p8591').slice(1),['8591 台灣區','8591 (Taiwan)']);
  assert.ok(is8591Choice('p8591')&&is8591Choice('p8591_hk')&&!is8591Choice('payme'));
  assert.equal(p8591Region({p8591:{}}),'tw','old orders = Taiwan');assert.equal(p8591Region({p8591:{region:'hk'}}),'hk');
- assert.deepEqual(orderMethodName('p8591','hk'),['8591 香港區','8591 (Hong Kong)']);assert.deepEqual(orderMethodName('p8591'),['8591 台灣區','8591 (Taiwan)']);assert.deepEqual(orderMethodName('payme'),['PayMe','PayMe']);
+ assert.deepEqual(orderMethodName('p8591','hk'),['8591 香港區','8591 (Hong Kong)']);assert.deepEqual(orderMethodName('p8591'),['8591 台灣區','8591 (Taiwan)']);assert.deepEqual(orderMethodName('payme'),['港幣 PayMe','PayMe (HKD)']);
  const cm=src('checkout.mjs');
  assert.match(cm,/key==='hkd'&&open\.includes\('p8591'\)\?\[\.\.\.base,P8591_HK\]:base/,'HK listing only when 8591 is enabled');
  assert.match(cm,/\$\('methodNote'\)\.after\(field,amounts\);tw\.replaceChildren\(\);groups\.replaceChildren\(\);/,'field moved back before the groups are cleared');
