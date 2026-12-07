@@ -190,8 +190,12 @@ export function orderSteps(o){if(!o)return null;
 
 // Buyer-facing Taiwan methods: the second cardless bank only appears once configured, and when both cardless
 // banks are open each button names its bank so the buyer (and the owner, when checking) know which account.
+// 客人按鈕上的銀行簡稱（Jacky 12/08：無卡存款（中信）／無卡存款（國泰））；沒列到的就用全名。
+export const BANK_SHORT={'中國信託':'中信','中國信託商業銀行':'中信','國泰世華':'國泰','國泰世華銀行':'國泰','台北富邦':'富邦','玉山銀行':'玉山','台新銀行':'台新','永豐銀行':'永豐','第一銀行':'一銀','合作金庫':'合庫','華南銀行':'華南','彰化銀行':'彰銀','兆豐銀行':'兆豐','中華郵政':'郵局'};
+export const bankShort=name=>{const n=String(name||'').trim();return BANK_SHORT[n]||n};
+const BANK_EN={'中信':'CTBC','國泰':'Cathay United','富邦':'Taipei Fubon','玉山':'E.SUN','台新':'Taishin','永豐':'SinoPac','一銀':'First Bank','合庫':'Taiwan Cooperative','華南':'Hua Nan','彰銀':'Chang Hwa','兆豐':'Mega','郵局':'Chunghwa Post'};
 export function taiwanMethodCards(config){const open=config?.payment_methods||[],banks=config?.cardless_banks||{},both=open.includes('cardless')&&open.includes('cardless2');
- return TAIWAN_METHODS.filter(([v])=>v!=='cardless2'||open.includes(v)).map(([v,zh,en])=>{const bank=both&&(v==='cardless'||v==='cardless2')?banks[v]:'';return {value:v,zh:bank?`${zh}（${bank}）`:zh,en:bank?`${en} (${bank})`:en,available:open.includes(v)}})}
+ return TAIWAN_METHODS.filter(([v])=>v!=='cardless2'||open.includes(v)).map(([v,zh,en])=>{const bank=both&&(v==='cardless'||v==='cardless2')?bankShort(banks[v]):'';return {value:v,zh:bank?`${zh}（${bank}）`:zh,en:bank?`${en} (${BANK_EN[bank]||bank})`:en,available:open.includes(v)}})}
 
 // Owner-facing status for a self-checkout order, as [label, tone]; tone picks the pill color.
 // What the owner can do next: 'pay' (confirm payment / cancel), 'deliver' (complete), or null.

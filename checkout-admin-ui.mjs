@@ -6,10 +6,10 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.te
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
 const area=(label,name,value,max=2000)=>{const l=el('label',label),t=document.createElement('textarea');t.name=name;t.value=value??'';t.maxLength=max;t.rows=4;l.append(t);return l};
 const METHODS=[['bank','轉帳／匯款',[['銀行名稱','bank_name'],['銀行代碼（3 碼）','bank_code'],['收款帳號','bank_account'],['戶名（選填，留空就不顯示給客人）','account_name']]],
- ['cardless','無卡存款',[['可用銀行','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名','account_name']]],
- ['cardless2','無卡存款（第二家銀行，選填；客人會看到兩顆按鈕）',[['可用銀行','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名','account_name']]],
+ ['cardless','無卡存款（第一家銀行）',[['銀行名稱（客人按鈕會顯示簡稱，例如 中國信託→中信）','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名（選填，留空就不顯示給客人）','account_name']]],
+ ['cardless2','無卡存款（第二家銀行，選填；填好後客人會看到兩顆按鈕）',[['銀行名稱（例如 國泰世華→國泰）','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名（選填，留空就不顯示給客人）','account_name']]],
  ['p8591','8591（台灣區／香港區）',[['開放 8591（客人填會員編號；你 12 小時內開專屬賣場，開立後保留 24 小時）','enabled','checkbox'],['8591 手續費比例（%，由買家負擔；只影響之後的新訂單）','fee_percent','number'],['8591 最低手續費（NT$，預設 6）','min_fee','number']]],
- ['linepay','LINE Pay（朋友代收）',[['代收人 LINE ID（英數字、. _ -）','linepay_id'],['代收人名稱','linepay_name']]],
+ ['linepay','LINE Pay',[['收款 LINE ID（英數字、. _ -）','linepay_id'],['收款人名稱（客人會看到「名稱：…」）','linepay_name']]],
  ['overseas','海外付款（港幣／人民幣／令吉／美元）',[['開放海外付款直接送單（送單後保留庫存；你 12 小時內用 LINE 聯繫報價並按「已聯繫」，之後保留 24 小時，逾時自動取消；沒開＝客人要先聯繫）','enabled','checkbox']]]];
 const METHOD_NAME={...Object.fromEntries(METHODS.map(m=>[m[0],m[1]])),cardless2:'無卡存款（第二家）',...Object.fromEntries(OTHER_METHODS.map(([v,zh])=>[v,`${overseasCurrency(v)[0]} ${zh}`]))};
 // 已收款的自助單要能退款：退款必須先改成「退款處理中」，所以付款後保留這顆按鈕（放在進階裡）。
@@ -22,7 +22,7 @@ export function taipei(iso){if(!iso)return '';const p=Object.fromEntries(new Int
 // Which settings still block opening checkout, for the owner's checklist.
 export function launchChecklist(c){
  const m=c.payment_methods||{},ok=(...v)=>v.every(x=>String(x??'').trim()),code=v=>/^[0-9]{3}$/.test(v||''),acct=v=>/^[0-9]{5,20}$/.test(v||'');
- const methods={bank:ok(m.bank?.bank_name)&&code(m.bank?.bank_code)&&acct(m.bank?.bank_account),cardless:ok(m.cardless?.bank_name,m.cardless?.account_name)&&code(m.cardless?.bank_code)&&acct(m.cardless?.bank_account),cardless2:ok(m.cardless2?.bank_name,m.cardless2?.account_name)&&code(m.cardless2?.bank_code)&&acct(m.cardless2?.bank_account),p8591:m.p8591?.enabled===true&&Number.isFinite(m.p8591?.fee_percent)&&m.p8591.fee_percent>=0&&m.p8591.fee_percent<30&&Number.isInteger(m.p8591?.min_fee)&&m.p8591.min_fee>=0&&m.p8591.min_fee<=1000,linepay:/^[A-Za-z0-9._-]{1,50}$/.test(m.linepay?.linepay_id||'')&&String(m.linepay?.linepay_name??'').trim().length>=1&&String(m.linepay?.linepay_name??'').trim().length<=50,overseas:m.overseas?.enabled===true};
+ const methods={bank:ok(m.bank?.bank_name)&&code(m.bank?.bank_code)&&acct(m.bank?.bank_account),cardless:ok(m.cardless?.bank_name)&&code(m.cardless?.bank_code)&&acct(m.cardless?.bank_account),cardless2:ok(m.cardless2?.bank_name)&&code(m.cardless2?.bank_code)&&acct(m.cardless2?.bank_account),p8591:m.p8591?.enabled===true&&Number.isFinite(m.p8591?.fee_percent)&&m.p8591.fee_percent>=0&&m.p8591.fee_percent<30&&Number.isInteger(m.p8591?.min_fee)&&m.p8591.min_fee>=0&&m.p8591.min_fee<=1000,linepay:/^[A-Za-z0-9._-]{1,50}$/.test(m.linepay?.linepay_id||'')&&String(m.linepay?.linepay_name??'').trim().length>=1&&String(m.linepay?.linepay_name??'').trim().length<=50,overseas:m.overseas?.enabled===true};
  const items=[[Object.values(methods).some(Boolean),'至少一種付款方式資料完整（'+METHODS.map(([k,n])=>n+(methods[k]?' ✓':' ✗')).join('、')+'）'],[String(c.turnstile_site_key||'').length>=10,'Turnstile 公開 Site Key'],[ok(c.terms_version,c.terms_zh,c.terms_en),'條款中英文與版本']];
  return {methods,items,ready:items.every(i=>i[0])};
 }
