@@ -4,7 +4,7 @@ import {backgroundsForProduct,loadBackgroundRecords} from './product-backgrounds
 import {productShareLink} from './product-link.mjs';
 import {tr,trf,t,getLocale,localeTag,setLocale,productName,productDescription,bindStaticTranslations,initLanguageHint} from './storefront-locale.mjs';
 import {catalogBackupNotice} from './catalog-backup-notice.mjs';
-import {applyContactLink,initContactLinks} from './contact.mjs';
+import {applyContactLink,initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
 import {loadCatalogWithFallback,imageURL,imageFallbackURL,tagsFor,RECENT_STOCK_TAG,searchMatch,inquiryText,stockLabel,sortByFirstPublication} from './storefront-service.mjs';
 import {initHomeRefresh} from './home-refresh.mjs';
@@ -12,7 +12,7 @@ import './region-carousel.mjs';
 import {sortStorefrontManual} from './product-sort-groups.mjs';
 import {readWatchlist,writeWatchlist,isWatched,toggleWatch,removeWatch,watchRow} from './watchlist.mjs';
 const $=id=>document.getElementById(id),money=v=>v==null?t('私訊詢價'):'NT$ '+v.toLocaleString('zh-TW');
-const translateStatic=bindStaticTranslations();translateStatic();initContactLinks();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
+const translateStatic=bindStaticTranslations();translateStatic();initContactLinks();syncMemberWidth();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
 const statusLabels={available:'可供貨',low_stock:'庫存偏低',sold_out:'已售罄',inquiry_only:'供貨待確認',coming_soon:'即將推出'};
 let products=[],selected=new Set(),active=null,quantity=1,cart=[],watch=[];
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}

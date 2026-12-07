@@ -632,3 +632,11 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 /* 頁尾社群連結：手機兩行（LINE·Facebook／Instagram），寬螢幕一行 */
 .footer-links span{display:block}
 @media (min-width:640px){.footer-links span{display:inline}.footer-links span+span::before{content:' · '}}
+/* 會員入口移到品牌名稱同一列右上（Jacky 12/07），讓語言選單有空間 */
+.toprow{position:relative}
+.toprow>.header-member{order:3;flex:none;min-height:44px}
+@media(max-width:600px){.toprow>.header-member{position:absolute;top:0;right:0}.toprow .brand{padding-right:96px}}
+@media(max-width:360px){.header-actions .contact-actions{gap:5px!important}.header-actions .contact-actions>.header-cart{padding-inline:7px;min-width:0}.header-actions .contact-actions>.line-link{padding-inline:9px!important;font-size:12px!important}}
+@media(min-width:601px){.toprow>.header-member{align-self:flex-end;min-height:52px}}
+@media(max-width:600px){.toprow>.header-member{min-height:44px;box-sizing:border-box}}
+.toprow>.header-member{justify-content:center;gap:6px}
