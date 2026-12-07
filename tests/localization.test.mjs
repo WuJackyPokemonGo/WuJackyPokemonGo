@@ -13,7 +13,7 @@ test('English landing cards, shop banner title and header prompt do not stay in 
   ['色違、極巨化、限定背景，挑好加入購物車','Browse Shiny and Dynamax Pokémon and limited backgrounds, then add your picks to your cart.'],
   ['逛商品 →','Browse products →'],
   ['背景圖鑑','Backgrounds'],
-  ['歷年地點與特殊背景，9 種語言可查','Explore past Location and Special Backgrounds in nine languages.'],
+  ['歷年地點與特殊背景，9種語言可查','Explore past Location and Special Backgrounds in nine languages.'],
   ['查背景 →','Explore backgrounds →'],
   ['世界地圖','World map'],
   ['按城市找活動與限定背景','Find events and limited backgrounds by city.'],

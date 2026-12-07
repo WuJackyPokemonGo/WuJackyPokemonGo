@@ -43,7 +43,7 @@ export const labels={
 '看地圖 →':'Open the map →',
 '查背景 →':'Explore backgrounds →',
 '色違、極巨化、限定背景，挑好加入購物車':'Browse Shiny and Dynamax Pokémon and limited backgrounds, then add your picks to your cart.',
-'歷年地點與特殊背景，9 種語言可查':'Explore past Location and Special Backgrounds in nine languages.',
+'歷年地點與特殊背景，9種語言可查':'Explore past Location and Special Backgrounds in nine languages.',
 '按城市找活動與限定背景':'Find events and limited backgrounds by city.',
 'Wu Jacky Pokémon GO 開場動畫':'Wu Jacky Pokémon GO intro animation',
 '往下看更多':'Scroll to explore',
@@ -64,7 +64,7 @@ export const labels={
 '挑選商品，加入購物車後透過 LINE 確認。':'Choose your favorites, add them to your cart, then confirm on LINE.',
 
 '背景收藏圖鑑 ↗':'Background collection ↗',
-'官方 LINE ↗':'Official LINE ↗','官方 LINE 🌟建議🌟 ↗':'Official LINE 🌟Recommended🌟 ↗','尋找你的下一隻收藏。':'Find your next collectible.',
+'官方 LINE ↗':'Official LINE ↗','尋找你的下一隻收藏。':'Find your next collectible.',
 '瀏覽商品、把想要的放進購物車，再透過 LINE 與我確認供貨和交付方式。':'Browse the collection, add what you want to your cart, then contact me on LINE to confirm availability and delivery.',
 '商品供應、最終價格與交付時間，以私訊確認為準。':'Availability, final prices and delivery times are confirmed by private message.',
 '搜尋寶可夢、英文名稱、圖鑑編號或分類':'Search Chinese or English names, Pokédex numbers or categories',
