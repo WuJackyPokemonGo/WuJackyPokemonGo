@@ -120,8 +120,8 @@ test('8591 member number: digits only; sent only with 8591; LINE Pay and 8591 te
  assert.throws(()=>checkoutPayload({...v,payment_method:'p8591_hk',p8591_member:'1'},cart,[p],{...cfg,payment_methods:['bank']},id),e=>e.code==='method','HK listing needs 8591 enabled');
  assert.match(P8591_PLACED[0],/^已收到訂單！Wu Jacky 會在 12 小時內於 8591 開立您的專屬賣場，開立後保留 24 小時，請於期限內在 8591 完成購買。$/);assert.match(P8591_PLACED[1],/12 hours/);
  const [zh,en]=linepayNotice({linepay_id:'pkft4567',linepay_name:'威'});
- assert.equal(zh,'LINE Pay 由朋友代收。請先加 LINE ID：pkft4567（名稱：威），加好友後直接轉帳，並提供轉帳截圖與您的 LINE 名稱即可。');assert.match(en,/pkft4567 \(name: 威\)/);
- assert.match(linepayNotice({linepay_id:'other.id',linepay_name:'小明'})[0],/other\.id（名稱：小明）/,'text follows the settings');
+ assert.equal(zh,'名稱：威');assert.equal(en,'Name: 威');
+ assert.equal(linepayNotice({linepay_id:'other.id',linepay_name:'小明'})[0],'名稱：小明','text follows the settings');
  const until='2026-12-02T13:30:00Z';
  assert.deepEqual(p8591LineMessage('WJ-1201-AB2C',until,{subtotal:350,fee:22,payable:372}),['您好，您的訂單 WJ-1201-AB2C 已在 8591 台灣區開立專屬賣場，應付金額 NT$ 372（商品小計 NT$ 350＋8591 手續費 NT$ 22），請於 12/02 21:30 前完成購買，謝謝！','Hello, your order WJ-1201-AB2C now has a private listing on 8591 (Taiwan). Amount to pay: NT$ 372 (product subtotal NT$ 350 + 8591 fee NT$ 22). Please complete your purchase before 12/02 21:30 (Taiwan time). Thank you!']);
  assert.match(p8591LineMessage('WJ-1',until,{subtotal:350,fee:22,payable:372},'hk')[0],/已在 8591 香港區開立/);
