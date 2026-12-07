@@ -6,7 +6,8 @@ const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 test('four separate pages share one navigation: 首頁、商品目錄、背景圖鑑、世界地圖',()=>{
  for(const [file,current] of [['index.html','index.html'],['shop.html','shop.html'],['backgrounds.html','backgrounds.html'],['map.html','map.html']]){
   const html=read(file),nav=html.match(/<nav class="[^"]*site-nav[^"]*"[^>]*>(.*?)<\/nav>/)[1];
-  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['index.html','shop.html','backgrounds.html','map.html'],file);
+  // 背景圖鑑、地圖的導覽列最後多一個「會員」（12/07）；商品頁、首頁的會員入口在購物車旁。
+  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]).filter(h=>h!=='account.html'),['index.html','shop.html','backgrounds.html','map.html'],file);
   assert.match(nav,new RegExp(`href="${current.replace('.','\\.')}" aria-current="page"`),file);
  }
 });

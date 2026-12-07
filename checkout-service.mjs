@@ -18,6 +18,13 @@ export function overseasCurrency(v){const g=CURRENCY_GROUPS.find(([,,,list])=>li
 export function overseasPlaced(v){const [zh,en]=overseasCurrency(v);
  return [`已收到訂單！Wu Jacky 會在 12 小時內透過 LINE 聯繫你，告知${zh}的應付金額與付款方式。聯繫後保留 24 小時，逾時未付款會自動取消。`,
   `Order received! Wu Jacky will contact you on LINE within 12 hours with the amount to pay in ${en} and how to pay. After that the order is held for 24 hours; unpaid orders are cancelled automatically.`]}
+// 按「已聯繫」後給客人的 LINE 報價訊息（中英），金額由 Jacky 填；沒填先留「＿＿」。until 為保留期限（ISO）。
+const CURRENCY_CODE={hkd:'HKD',cny:'CNY',myr:'MYR',usd:'USD'};
+export function overseasLineMessage(code,method,until,amount=''){
+ const g=CURRENCY_GROUPS.find(([,,,list])=>list.some(m=>m[0]===method)),cur=g?CURRENCY_CODE[g[0]]:'',m=OTHER_METHODS.find(m=>m[0]===method)||[method,method,method];
+ const a=String(amount??'').trim()||'＿＿',t=taipeiShort(until);
+ return [`您好！訂單 ${code} 報價如下：\n應付金額：${cur} ${a}\n付款方式：${m[1]}\n請於 ${t}（台灣時間）前付款，付款後傳截圖給我，逾時訂單會自動取消。謝謝！`,
+  `Hi! Here is the quote for order ${code}:\nAmount to pay: ${cur} ${a}\nPayment method: ${m[2]}\nPlease pay by ${t} (Taiwan time) and send me a screenshot. Unpaid orders are cancelled automatically after that. Thank you!`]}
 export const OVERSEAS_REFERENCE=['頁面金額為新台幣參考價，實際以 Wu Jacky 報價為準。','Prices on this page are NT$ references; the amount Wu Jacky quotes is final.'];
 // Status of an unpaid overseas order, or null when another status applies.
 export function overseasStatus(o){
@@ -32,7 +39,9 @@ export const is8591Choice=v=>v==='p8591'||v==='p8591_hk';
 export const p8591Region=o=>o?.p8591?.region==='hk'?'hk':'tw';
 export const P8591_REGION_NAME={tw:['台灣區','Taiwan'],hk:['香港區','Hong Kong']};
 export function orderMethodName(method,region='tw'){if(method==='p8591'||method==='p8591_hk'){const hk=method==='p8591_hk'||region==='hk';return hk?['8591 香港區','8591 (Hong Kong)']:['8591 台灣區','8591 (Taiwan)']}
- const m=TAIWAN_METHODS.find(m=>m[0]===method)||OTHER_METHODS.find(m=>m[0]===method);return m?[m[1],m[2]]:[method||'',method||'']}
+ const m=TAIWAN_METHODS.find(m=>m[0]===method)||OTHER_METHODS.find(m=>m[0]===method);if(!m)return [method||'',method||''];
+ // 海外方式帶幣種（12/07），跟後台、Discord 一致：港幣 PayMe／PayMe (HKD)。
+ if(OTHER_METHODS.includes(m)){const [zh,en]=overseasCurrency(method);return [`${zh} ${m[1]}`,`${m[2]} (${en})`]}return [m[1],m[2]]}
 // Error texts per language; never glued together as "中文 / English".
 export const CHECKOUT_ERRORS={
  closed:['目前暫停自助下單，請先透過官方 LINE 洽購。','Self-service checkout is paused. Please contact us on official LINE.'],
