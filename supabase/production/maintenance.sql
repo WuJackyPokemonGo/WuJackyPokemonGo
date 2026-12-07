@@ -24,7 +24,7 @@ declare d date:=(now()at time zone'Asia/Taipei')::date;hour_value int:=extract(h
  end if;
  if coalesce((config->>'discord_enabled')::boolean,false)and hour_value>=coalesce((config->>'report_hour')::int,9)then
   report:=private.analytics_report(d-1,d-1);
-  insert into private.notification_outbox(dedupe_key,payload)values('daily:'||(d-1)::text,jsonb_build_object('type','daily','day',d-1,'analytics',report,'tasks',jsonb_build_object('pending_orders',(select count(*)from public.orders where status in('pending_review','paid_awaiting_purchase','arrived_for_check','refund_pending')),'low_stock',(select count(*)from public.products p join public.inventory_balances b on b.product_id=p.id where p.publication_status<>'archived'and b.quantity_on_hand<=p.low_stock_threshold))))on conflict(dedupe_key)do nothing;
+  insert into private.notification_outbox(dedupe_key,payload)values('daily:'||(d-1)::text,jsonb_build_object('type','daily','day',d-1,'analytics',report,'tasks',jsonb_build_object('pending_orders',(select count(*)from public.orders where status in('pending_review','paid_awaiting_purchase','arrived_for_check','refund_pending')),'low_stock',(select count(*)from public.products p join public.inventory_balances b on b.product_id=p.id where p.publication_status<>'archived'and b.quantity_on_hand<=p.low_stock_threshold and b.quantity_on_hand>0 and p.supply_status in('available','low_stock')))))on conflict(dedupe_key)do nothing;
  end if;
  delete from private.analytics_event_keys where created_at<now()-interval'30 days';delete from private.analytics_visitors where day<d-29;delete from private.analytics_counts where day<d-29;delete from private.analytics_limits where expires_at<now();
 end $$;
