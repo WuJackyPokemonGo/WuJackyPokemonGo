@@ -1,3 +1,10 @@
+## 2026-12-07 首頁小修（PR 待合併；不動資料庫）
+- Jacky：首頁 LINE 按鈕拿掉「🌟建議🌟」→「官方 LINE ↗」（9 語言一起改；翻譯表刪掉舊字串）。
+- 入口卡片說明改成在逗號處換行（word-break:keep-all），不再出現「購／物車」「背／景」被拆開；「9 種語言」改「9種語言」避免 9 單獨留在上一行。
+- 首頁、商品目錄頁尾的匿名統計列改靠左排在一起（原本被拉散到整行兩端）。
+- 頁尾「聯絡 Wu Jacky」改「LINE @WuJacky ↗」（看得出是 LINE，跟 IG／FB 寫法一致，9 語言同字）；頁尾連結不在中間斷行（↗ 不會單獨掉到下一行）。Jacky 定：手機兩行「LINE @WuJacky · Facebook」／「Instagram」，寬螢幕（≥640px）一行。
+- 測試：npm test 666 全過；Playwright 390px 中文、日文首頁卡片與頁尾截圖確認，無 JS 錯誤。
+
 ## 2026-12-07 低庫存只算真的快賣完的＋語言短網址分享預覽（PR #123 已合併；migration low_stock_count_20261207 已套用，Jacky 同意）
 - 低庫存（方案 A；套用後查證兩個函式都已改、目前 37 件）：每日摘要與報表／今日總覽的「低庫存」原本＝庫存 ≤ 門檻就算，含庫存 0 的詢問品 11 件、已售罄 6 件，共 54 件。改為另外要求供貨狀態＝可供貨／庫存偏低且庫存 > 0 → 37 件。單件商品降到門檻的即時提醒不改。
   - 修補檔 supabase/review/low-stock-count.sql（DO＋replace，已套用就跳過）；canonical supabase/production/reporting.sql、maintenance.sql 同步。
