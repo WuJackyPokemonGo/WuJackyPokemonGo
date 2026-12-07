@@ -87,6 +87,10 @@ export const REPORT_NEEDS={
  linepay:{lastFive:false,proof:['請上傳 2 張：轉帳聊天室截圖、您的 LINE 個人檔案主頁截圖（核對用）。','Upload 2 screenshots: the chat showing the transfer, and your LINE profile page (for verification).']}};
 export const P8591_MEMBER_PATTERN=/^[0-9]{1,12}$/;
 // LINE Pay 說明（Jacky 12/07 指定順序與字樣）：LINE ID、應付金額、名稱，再提醒要上傳哪兩張截圖。
+// 轉帳／無卡存款的步驟文字：銀行名稱＋代碼放在同一行第一步，客人一眼看到要轉哪家。
+export const BANK_TEXT={
+ bank:{where:b=>[`轉帳到${b||'以下'}帳戶`,`Transfer to this ${b||'bank'} account`],amount:['轉帳金額','Amount to transfer'],report:['付款後在下方回報','Then report below'],proof:[['上傳轉帳完成畫面截圖','A screenshot of the completed transfer'],['填寫您的付款帳號末五碼','The last 5 digits of your account']]},
+ cardless:{where:b=>[`到${b||'指定銀行'} ATM 選「無卡存款」`,`At a ${b||'listed bank'} ATM, choose "Cardless deposit"`],amount:['存入金額','Amount to deposit'],report:['付款後在下方回報','Then report below'],proof:[['上傳存款收據或 ATM 交易明細照片','A photo of the deposit receipt or ATM slip']]}};
 export const LINEPAY_TEXT={
  add:['加 LINE 好友','Add on LINE'],pay:['在聊天室用 LINE Pay 轉帳','Pay with LINE Pay in the chat'],proof:['上傳 2 張付款截圖','Upload 2 screenshots'],
  shots:[['轉帳聊天室截圖','The chat showing the transfer'],['您的 LINE 個人檔案主頁截圖（核對用）','Your LINE profile page (for verification)']],
