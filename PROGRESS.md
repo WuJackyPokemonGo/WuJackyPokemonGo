@@ -2,9 +2,9 @@
 - 承載評估（查正式 pg_stat_statements、edge_logs；無法從開發環境做真實壓測：代理注入的金鑰被拒）：
   - 每位訪客開頁＝1 次 storefront_snapshot_version（約 100 bytes）＋從 GitHub 讀商品備份；圖片 192 張由 GitHub 提供。流量（5 GB／月）不是問題。
   - 瓶頸：storefront_snapshot_version 每次重算整個目錄（正式平均 153 ms、最高 772 ms）。大量同時開頁會先吃滿免費版資料庫 CPU；逾時後頁面改讀完整目錄（更重），可能連鎖變慢。
-  - 修正（PR 待合併、migration 待 Jacky 同意）：supabase/review/snapshot-version-cache.sql，結果存 20 秒、過期只讓一個連線重算。正式 dry-run（回滾）：答案與原本相同，56 ms → 0.8 ms。
+  - 修正（PR #126 已合併；migration snapshot_version_cache_20261207 已套用，Jacky 同意）：supabase/review/snapshot-version-cache.sql，結果存 20 秒、過期只讓一個連線重算。正式 dry-run（回滾）：答案與原本相同，56 ms → 0.8 ms。
   - Supabase 掛掉時：商品目錄／圖鑑仍可看（GitHub 備份），登入、下單不能用。
-- 上市前必做：①套用指紋快取 ②Jacky 測 3 張單（銀行轉帳、PayMe 全流程、8591 台灣區）③Jacky 手機看首頁／頁首／頁尾 ④宣布文案（Claude 擬）。
+- 上市前必做：①✅ 套用指紋快取（anon 角色實測可呼叫）②Jacky 測 3 張單（銀行轉帳、PayMe 全流程、8591 台灣區）③Jacky 手機看首頁／頁首／頁尾 ④宣布文案（Claude 擬）。
 - 上市後 1–2 天：補圖 14 件（在賣）；盯 Discord 新單、其他 10 種付款方式由客人實際使用；每日摘要低庫存≈37、/en 預覽；宣布後查 Supabase 負載（Claude）。
 - 不急（可拖一週以上）：後台美化、CRM Threads 匯入、國泰無卡存款資料、CHECKOUT_ALLOWED_ORIGINS 重填、有貨沒建庫存 18 件、其他無圖 32 件（詢問品）、舊 PR #83／舊分支、ChatGPT 存取權提醒、越南文語言選單擠、320px 窄機、停權實測、Email 驗證／寄信服務。
 
