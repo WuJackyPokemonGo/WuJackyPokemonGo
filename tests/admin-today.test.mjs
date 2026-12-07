@@ -7,15 +7,20 @@ test('today cards: counts, money and which ones need attention',()=>{
  assert.equal(by.awaiting.value,4);assert.equal(by.sales.value,'NT$ 9,150');assert.equal(by.low_stock.value,18);assert.ok(!by.awaiting_store.attention);
  assert.equal(todayCards(null,null).find(c=>c.key==='sales').value,'NT$ 0','renders with nothing loaded');
 });
-test('today queue: payment to confirm first, then delivery, then 8591 listings; others left out',()=>{
+test('today queue: payment to confirm first, then delivery, then 8591 listings, then orders waiting for the buyer',()=>{
  const q=todayQueue({orders:[{id:'1',code:'A',state:'awaiting',created_at:'1'},{id:'2',code:'B',state:'awaiting_store',created_at:'1',payment_method:'p8591'},{id:'3',code:'C',state:'other',status:'arrived_for_check',created_at:'2'},{id:'4',code:'D',state:'reported',created_at:'3',payment_method:'cardless2',contact:{line_name:'小明'}}]});
- assert.deepEqual(q.map(o=>[o.code,o.label]),[['D','付款待確認'],['C','已付款・待交付'],['B','待開 8591 賣場']]);assert.equal(q[0].method,'無卡存款（第二家）');assert.equal(q[0].name,'小明');
+ assert.deepEqual(q.map(o=>[o.code,o.label]),[['D','付款待確認'],['C','已付款・待交付'],['B','待開 8591 賣場'],['A','待客人付款']]);assert.equal(q[0].method,'無卡存款（第二家）');assert.equal(q[0].name,'小明');
 });
 test('今日總覽顯示海外單待聯繫（Jacky 12/07：PayMe 單在今日總覽看不到）',()=>{
  const cards=todayCards(null,{counts:{awaiting_contact:1,contacted:2,awaiting:1}});const by=Object.fromEntries(cards.map(c=>[c.key,c]));
  assert.equal(by.awaiting_contact.value,1);assert.ok(by.awaiting_contact.attention);assert.equal(by.awaiting.value,3,'contacted counts as waiting for payment');
  const q=todayQueue({orders:[{id:'9',code:'P',state:'awaiting_contact',payment_method:'payme',created_at:'1'},{id:'8',code:'R',state:'reported',payment_method:'bank',created_at:'2'}]});
  assert.deepEqual(q.map(o=>[o.code,o.label,o.method]),[['R','付款待確認','轉帳／匯款'],['P','待聯繫報價','港幣 PayMe']]);
+});
+test('總覽列出所有還沒結束的單（Jacky 12/07），已完成／取消不列',()=>{
+ const st=['awaiting','store_open','contacted','completed','closed','auto_cancelled','reported'];
+ const q=todayQueue({orders:st.map((s,i)=>({id:String(i),code:s,state:s,payment_method:'bank',created_at:String(i)}))});
+ assert.deepEqual(q.map(o=>o.code),['reported','contacted','store_open','awaiting']);assert.equal(q[3].label,'待客人付款');
 });
 test('Taipei date crosses midnight eight hours before UTC',()=>{assert.equal(taipeiDate(new Date('2026-12-05T16:30:00Z')),'2026-12-06');assert.equal(taipeiDate(new Date('2026-12-05T15:59:00Z')),'2026-12-05')});
 test('report: sales first; no cost or profit figures (the shop does not track costs)',()=>{

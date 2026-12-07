@@ -18,8 +18,9 @@ export function todayCards(report,list){const t=report?.tasks||{},s=report?.summ
   {key:'low_stock',label:'低庫存商品',value:t.low_stock??0,attention:false}];
 }
 // Orders the owner should act on, most urgent first.
-const RANK={reported:0,to_deliver:1,awaiting_store:2,awaiting_contact:3};
-const STATE_LABEL={reported:'付款待確認',to_deliver:'已付款・待交付',awaiting_store:'待開 8591 賣場',awaiting_contact:'待聯繫報價'};
+// Jacky 12/07：平常只看總覽，所以所有還沒結束的單都列出來（已完成、已取消、逾時取消不列）。
+const RANK={reported:0,to_deliver:1,awaiting_store:2,awaiting_contact:3,contacted:4,store_open:5,awaiting:6,other:7};
+const STATE_LABEL={reported:'付款待確認',to_deliver:'已付款・待交付',awaiting_store:'待開 8591 賣場',awaiting_contact:'待聯繫報價',contacted:'已聯繫・待客人付款',store_open:'已開賣場・待客人付款',awaiting:'待客人付款',other:'其他（請開啟查看）'};
 export function todayQueue(list){return (list?.orders||[]).map(o=>({...o,queue:o.state==='other'&&o.status==='arrived_for_check'?'to_deliver':o.state})).filter(o=>o.queue in RANK)
  .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:STATE_LABEL[o.queue],queue:o.queue}))}
 export function initTodayUI({client,run,openOrder}){
