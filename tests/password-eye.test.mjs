@@ -52,7 +52,7 @@ test('terms: three key points shown, full terms folded, agreement box highlighte
  for(const page of [src('checkout.html'),src('checkout-review.html')]){
   assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：每件 = 1 個俱樂部（Mini PTC）帳號/);
   assert.match(page,/>保證什麼：一定是商品名稱寫的寶可夢；名稱有色違（Shiny）／百（Hundo）／特殊尺寸（XXL／XXS）等才保證/);
-  assert.match(page,/>付款前須知：下單後需於 1 小時內付款，逾時自動取消/);
+  assert.match(page,/>付款前須知：台灣付款方式需於下單後 1 小時內付款，逾時自動取消（8591、海外付款依本店聯繫時間）/);
   assert.match(page,/<details class="terms-fold"><summary id="termsSummary">查看完整條款<\/summary><ol id="terms" class="terms"><\/ol><\/details>/);
   assert.match(page,/<label class="check terms-accept"><input name="accepted_terms"/);
  }
