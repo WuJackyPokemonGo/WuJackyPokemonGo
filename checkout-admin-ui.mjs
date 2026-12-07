@@ -12,6 +12,9 @@ const METHODS=[['bank','轉帳／匯款',[['銀行名稱','bank_name'],['銀行�
  ['linepay','LINE Pay（朋友代收）',[['代收人 LINE ID（英數字、. _ -）','linepay_id'],['代收人名稱','linepay_name']]],
  ['overseas','海外付款（港幣／人民幣／令吉／美元）',[['開放海外付款直接送單（送單後保留庫存；你 12 小時內用 LINE 聯繫報價並按「已聯繫」，之後保留 24 小時，逾時自動取消；沒開＝客人要先聯繫）','enabled','checkbox']]]];
 const METHOD_NAME={...Object.fromEntries(METHODS.map(m=>[m[0],m[1]])),cardless2:'無卡存款（第二家）',...Object.fromEntries(OTHER_METHODS.map(([v,zh])=>[v,`${overseasCurrency(v)[0]} ${zh}`]))};
+// 已收款的自助單要能退款：退款必須先改成「退款處理中」，所以付款後保留這顆按鈕（放在進階裡）。
+export const REFUND_LABEL='退款（改為退款處理中）';
+export const refundable=o=>!!o&&!['pending_review','awaiting_payment','cancelled','refunded'].includes(o.status);
 const STATES=[['reported','付款待確認'],['to_deliver','已付款・待交付'],['awaiting_store','待開賣場'],['awaiting_contact','待聯繫報價'],['contacted','已聯繫・待付款'],['awaiting','待付款'],['store_open','已開賣場'],['completed','已完成'],['closed','已取消／退款'],['auto_cancelled','逾時自動取消'],['all','全部自助訂單']];
 const STATE_NAME=Object.fromEntries(STATES);
 export function taipei(iso){if(!iso)return '';const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`}
@@ -160,7 +163,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  return {
   clear(){epoch++;settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch;let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
-   for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','變更處理狀態','完成交付並扣庫存'].includes(b.textContent))b.remove();
+   for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=REFUND_LABEL;
    const extra=[...actions.querySelectorAll(':scope > button')];if(extra.length){const more=el('details',null,'advanced-tools');more.append(el('summary','進階：部分收款、退款、退回入庫'),...extra);actions.append(more)}
    const s=data.snapshot,c=s.contact||{},r=data.report;
    const st=ownerStatus(s),head=el('div',null,'checkout-head');head.append(el('h3',`買家自助下單 ${s.code||''}`),el('span',st.label,'status-pill big tone-'+st.tone));body.append(head);
