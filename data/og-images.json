@@ -1279,21 +1279,6 @@
   "source": "https://pokexperience.com/pokemon-variants/backgrounds/10yr_coin_bg.webp?v=20260816",
   "file": "assets/og/bg/BG-0256.jpg"
  },
- "bg/BG-0257": {
-  "sig": "338fce4bb7b81d8e",
-  "source": "https://pokexperience.com/pokemon-variants/backgrounds/roadoflegends.jpg?v=20260816",
-  "file": "assets/og/bg/BG-0257.jpg"
- },
- "bg/BG-0258": {
-  "sig": "16d3c81dd3442c72",
-  "source": "https://www.serebii.net/pokemongo/locationcard/th/mewtwo.jpg",
-  "file": "assets/og/bg/BG-0258.jpg"
- },
- "bg/BG-0259": {
-  "sig": "d9fc28330180fb95",
-  "source": "https://pokexperience.com/pokemon-variants/backgrounds/megamewtwo.webp?v=20260816",
-  "file": "assets/og/bg/BG-0259.jpg"
- },
  "bg/BG-0260": {
   "sig": "925b3a8b09a89a9a",
   "source": "https://pokexperience.com/pokemon-variants/backgrounds/10th_anniversary.webp?v=20260816",
@@ -1574,6 +1559,11 @@
   "source": "assets/products/npb-2026-0128-pikachu.jpeg",
   "file": "assets/og/p/26044972-949a-46c4-9d85-d7349c945b52.jpg"
  },
+ "p/289625b4-3969-4480-86e2-fb1c0f95ac6f": {
+  "sig": "ffcf5a8120f60268",
+  "source": "assets/products/opt/289625b4-3969-4480-86e2-fb1c0f95ac6f-039accea-e998-4a1a-996e-3e88a647984b.webp",
+  "file": "assets/og/p/289625b4-3969-4480-86e2-fb1c0f95ac6f.jpg"
+ },
  "p/29157011-fdeb-4717-90d4-af001c970835": {
   "sig": "fb2399373058884d",
   "source": "assets/products/opt/29157011-fdeb-4717-90d4-af001c970835-7aef5520-3d69-47b9-b83d-9361287890e3.webp",
@@ -1659,6 +1649,11 @@
   "source": "assets/products/opt/371df289-9bc3-4b5d-8855-6308b60e3c6a-ea5ddd45-1928-440e-a3e1-38899b03176b.webp",
   "file": "assets/og/p/371df289-9bc3-4b5d-8855-6308b60e3c6a.jpg"
  },
+ "p/391353e1-55bd-4801-aedd-c6867a06eae0": {
+  "sig": "844cd71cf7b24dad",
+  "source": "assets/products/champion-non-master-litten.jpeg",
+  "file": "assets/og/p/391353e1-55bd-4801-aedd-c6867a06eae0.jpg"
+ },
  "p/3aaf23ee-7f75-4baa-a8c8-128b117b01df": {
   "sig": "851fe684c540c017",
   "source": "assets/products/opt/3aaf23ee-7f75-4baa-a8c8-128b117b01df-31273432-8f2a-44bb-9d0d-4241a24e2132.webp",
@@ -1693,6 +1688,11 @@
   "sig": "37e0eae14d69c09b",
   "source": "assets/products/npb-2026-0125-pikachu.jpeg",
   "file": "assets/og/p/403d214e-b0e2-45b2-8ff8-85137d37b2a0.jpg"
+ },
+ "p/40b13ed8-2fb1-4851-bfc5-600f0be0a46d": {
+  "sig": "1a56d69405b55bd0",
+  "source": "assets/products/champion-non-master-raichu.jpeg",
+  "file": "assets/og/p/40b13ed8-2fb1-4851-bfc5-600f0be0a46d.jpg"
  },
  "p/42e5428a-2743-439a-922f-9c743a2b2ae5": {
   "sig": "c7555d5562872847",
@@ -1758,6 +1758,11 @@
   "sig": "7a5625959b575d82",
   "source": "assets/products/npb-2026-0127-pikachu.jpeg",
   "file": "assets/og/p/4e95fa08-ae8d-4bfd-bd24-a50f3979a58b.jpg"
+ },
+ "p/4f183266-03a6-469c-91d9-2f4c65544b1d": {
+  "sig": "c5d6e453f5cd3a76",
+  "source": "assets/products/champion-non-master-rillaboom.jpeg",
+  "file": "assets/og/p/4f183266-03a6-469c-91d9-2f4c65544b1d.jpg"
  },
  "p/4ff7af91-6ddf-4f9d-9132-7d8482d174db": {
   "sig": "0f9ce2e0442d53b0",
@@ -2014,6 +2019,11 @@
   "source": "assets/products/npb-2026-0134-pikachu.jpeg",
   "file": "assets/og/p/746aeca9-b7f4-4ec2-9765-dc15118e23d4.jpg"
  },
+ "p/759d5854-32d0-437e-ad9d-61ffd434f2a5": {
+  "sig": "cafabbd374a41ade",
+  "source": "assets/products/champion-non-master-frigibax.jpeg",
+  "file": "assets/og/p/759d5854-32d0-437e-ad9d-61ffd434f2a5.jpg"
+ },
  "p/768b982d-272e-4b88-ad5f-aa2d0b4c4a21": {
   "sig": "679f67b6f6851484",
   "source": "assets/products/night-out-london-background.webp",
@@ -2118,6 +2128,11 @@
   "sig": "4849712402716521",
   "source": "assets/products/opt/967ba0dd-1dbc-495f-ab89-1fd71857ae93-8cdc175e-d525-4c13-85f1-d9fbae08d2ba.webp",
   "file": "assets/og/p/967ba0dd-1dbc-495f-ab89-1fd71857ae93.jpg"
+ },
+ "p/974ca0c0-f9a5-4c77-bdfd-cdc0e0819423": {
+  "sig": "e276dad7fac210f6",
+  "source": "assets/products/opt/974ca0c0-f9a5-4c77-bdfd-cdc0e0819423-d8ec6bd4-bbe1-4c90-a3e8-bee12bd34380.webp",
+  "file": "assets/og/p/974ca0c0-f9a5-4c77-bdfd-cdc0e0819423.jpg"
  },
  "p/9968c818-d367-4767-9353-64ab79043ae1": {
   "sig": "c58db021f85dee14",
@@ -2268,6 +2283,11 @@
   "sig": "1f7a00bcd3aa9a9b",
   "source": "assets/products/opt/bd0137df-5398-4465-96dc-b50704ba6a19-f15aebcd-590f-4d3c-bedd-6ca0d68e1cfc.webp",
   "file": "assets/og/p/bd0137df-5398-4465-96dc-b50704ba6a19.jpg"
+ },
+ "p/bdf5dc7a-9158-4f0b-bec9-25c5b1d9a56c": {
+  "sig": "b039d6696db6fc7b",
+  "source": "assets/products/champion-non-master-bagon.jpeg",
+  "file": "assets/og/p/bdf5dc7a-9158-4f0b-bec9-25c5b1d9a56c.jpg"
  },
  "p/bf278d4a-2ff4-464c-b5e3-9d069a567d75": {
   "sig": "60bfa42d0bb82c47",

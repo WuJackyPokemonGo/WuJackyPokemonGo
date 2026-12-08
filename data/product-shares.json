@@ -264,6 +264,12 @@
     "image": ""
   },
   {
+    "id": "289625b4-3969-4480-86e2-fb1c0f95ac6f",
+    "name": "冠軍色背六種各一（大師球）",
+    "name_en": "Champion Background Set - Six Species (Master Balls)",
+    "image": "assets/products/opt/289625b4-3969-4480-86e2-fb1c0f95ac6f-039accea-e998-4a1a-996e-3e88a647984b.webp"
+  },
+  {
     "id": "29157011-fdeb-4717-90d4-af001c970835",
     "name": "四季鹿（春季）-2025汝矣島櫻花節限定背景",
     "name_en": "Spring Deerling - Yeouido Cherry Blossom Festival 2025 Background",
@@ -414,6 +420,12 @@
     "image": ""
   },
   {
+    "id": "391353e1-55bd-4801-aedd-c6867a06eae0",
+    "name": "火斑喵-冠軍色背",
+    "name_en": "Litten - Champion Background",
+    "image": "assets/products/champion-non-master-litten.jpeg"
+  },
+  {
     "id": "3aaf23ee-7f75-4baa-a8c8-128b117b01df",
     "name": "索財靈-2026 十週年紀念限定背景",
     "name_en": "Gimmighoul - Pokémon GO 10th Anniversary Special Background",
@@ -466,6 +478,12 @@
     "name": "皮卡丘-日本職棒讀賣巨人",
     "name_en": "Pikachu - NPB Yomiuri Giants",
     "image": "assets/products/npb-2026-0125-pikachu.jpeg"
+  },
+  {
+    "id": "40b13ed8-2fb1-4851-bfc5-600f0be0a46d",
+    "name": "雷丘-冠軍色背",
+    "name_en": "Raichu - Champion Background",
+    "image": "assets/products/champion-non-master-raichu.jpeg"
   },
   {
     "id": "421efebe-5e94-4dbd-81a9-8d14ae7a5711",
@@ -568,6 +586,12 @@
     "name": "皮卡丘-日本職棒東北樂天金鷲",
     "name_en": "Pikachu - NPB Tohoku Rakuten Golden Eagles",
     "image": "assets/products/npb-2026-0127-pikachu.jpeg"
+  },
+  {
+    "id": "4f183266-03a6-469c-91d9-2f4c65544b1d",
+    "name": "轟擂金剛猩-冠軍色背",
+    "name_en": "Rillaboom - Champion Background",
+    "image": "assets/products/champion-non-master-rillaboom.jpeg"
   },
   {
     "id": "4f307f9f-1475-4b4f-a34d-881c25d2db6c",
@@ -990,6 +1014,12 @@
     "image": "assets/products/npb-2026-0134-pikachu.jpeg"
   },
   {
+    "id": "759d5854-32d0-437e-ad9d-61ffd434f2a5",
+    "name": "涼脊龍-冠軍色背",
+    "name_en": "Frigibax - Champion Background",
+    "image": "assets/products/champion-non-master-frigibax.jpeg"
+  },
+  {
     "id": "768b982d-272e-4b88-ad5f-aa2d0b4c4a21",
     "name": "顫弦蠑螈（高調）-寶可夢之夜倫敦",
     "name_en": "Toxtricity (Amped Form) - Pokémon Night Out London 2026",
@@ -1156,6 +1186,12 @@
     "name": "皮卡丘-公路之旅倫敦",
     "name_en": "Pikachu (Summer Style) - Road Trip 2025 London",
     "image": "assets/products/opt/967ba0dd-1dbc-495f-ab89-1fd71857ae93-8cdc175e-d525-4c13-85f1-d9fbae08d2ba.webp"
+  },
+  {
+    "id": "974ca0c0-f9a5-4c77-bdfd-cdc0e0819423",
+    "name": "冠軍色背六種各一（隨機球）",
+    "name_en": "Champion Background Set - Six Species (Random Ball Types)",
+    "image": "assets/products/opt/974ca0c0-f9a5-4c77-bdfd-cdc0e0819423-d8ec6bd4-bbe1-4c90-a3e8-bee12bd34380.webp"
   },
   {
     "id": "99495222-a40c-46f0-ae50-aff5bd713ff4",
@@ -1396,6 +1432,12 @@
     "name": "雷吉鐸拉戈（極巨化）-曠野週2026",
     "name_en": "Shiny Dynamax Regidrago - Into the Wild 2026",
     "image": "assets/products/opt/bd0137df-5398-4465-96dc-b50704ba6a19-f15aebcd-590f-4d3c-bedd-6ca0d68e1cfc.webp"
+  },
+  {
+    "id": "bdf5dc7a-9158-4f0b-bec9-25c5b1d9a56c",
+    "name": "寶貝龍-冠軍色背",
+    "name_en": "Bagon - Champion Background",
+    "image": "assets/products/champion-non-master-bagon.jpeg"
   },
   {
     "id": "bea70071-bd24-453a-bb5d-7eb464ef96b4",
