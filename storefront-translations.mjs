@@ -9,6 +9,7 @@ const rows = {
  "世界地圖": ["世界地図","세계 지도","Bản đồ thế giới","แผนที่โลก","Peta dunia","Mapa mundial","Mapa-múndi"],
  "會員": ["マイページ","회원","Tài khoản","สมาชิก","Akun","Cuenta","Conta"],
  "會員登入": ["ログイン","로그인","Đăng nhập","เข้าสู่ระบบ","Masuk","Iniciar sesión","Entrar"],
+ "會員登入／我的訂單": ["ログイン／注文履歴","로그인／내 주문","Đăng nhập / Đơn hàng của tôi","เข้าสู่ระบบ / คำสั่งซื้อของฉัน","Masuk / Pesanan saya","Iniciar sesión / Mis pedidos","Entrar / Meus pedidos"],
  "主要導覽": ["メインナビゲーション","주 메뉴","Điều hướng chính","เมนูหลัก","Navigasi utama","Navegación principal","Navegação principal"],
  "色違與限定背景，": ["色違いと限定背景が、","색이 다른 포켓몬과 한정 배경,","Pokémon Shiny và phông nền giới hạn,","โปเกมอนสีแตกต่างและพื้นหลังจำกัด","Pokémon Shiny dan latar terbatas,","Pokémon variocolor y fondos limitados,","Pokémon brilhantes e fundos limitados,"],
  "一次找齊": ["ここで見つかる","한곳에서 만나보세요","tất cả ở một nơi","ครบในที่เดียว","semua di satu tempat","todo en un solo lugar","tudo em um só lugar"],
