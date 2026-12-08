@@ -21,7 +21,7 @@ export function stockLabel(p,locale='zh'){
  const known=Number.isInteger(p.stock_quantity)&&p.stock_quantity>0&&p.stock_quantity<=2147483647;
  // Available items whose quantity is not public are in stock; only the count is withheld.
  if(!known)return {text:p.status==='low_stock'?tr('庫存偏低','Low stock',locale):tr('數量請洽詢','Ask for quantity',locale),tone:p.status==='low_stock'?'low':'normal'};
- const low=p.is_low_stock||p.status==='low_stock';
+ const low=p.is_low_stock||p.status==='low_stock'||p.stock_quantity<=2; // 1–2 left shows orange (Jacky 12/08)
  const count=p.stock_quantity.toLocaleString(locale==='zh'?'zh-TW':locale);
  const template=low?tr('剩餘 {n} 帳','{n} left',locale):tr('庫存：{n} 帳','In stock: {n}',locale);
  return {text:template.replace('{n}',count),tone:low?'low':'normal'};
