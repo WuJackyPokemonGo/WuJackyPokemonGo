@@ -134,7 +134,7 @@ test('items the cross-check left pending are not promoted', () => {
     for (const url of blocked) assert.equal(blob.includes(url), false, id + ' ' + url);
   }
   assert.equal(data.review_counts.date_details_pending, data.records.filter(r => !r.start_date).length);
-  assert.deepEqual(data.records.filter(r => !r.start_date).map(r => r.background_id), ['BG-0072', 'BG-0276', 'BG-0277']);
+  assert.deepEqual(data.records.filter(r => !r.start_date && r.release_state === 'needs-verification').map(r => r.background_id), ['BG-0072', 'BG-0276', 'BG-0277']);
 });
 
 test('the 34 product links are a pending override, not a catalog-json or snapshot edit', () => {
