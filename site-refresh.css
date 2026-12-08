@@ -648,12 +648,14 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 .hero-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0;margin:16px 0 0}
 .hero-steps li{background:#ffffff1f;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
 .hero-steps-note{color:#ffd96a;text-align:center;margin:8px 0 0;font-size:13px;font-weight:600}
-.self-order-notice{display:flex;flex-direction:column;gap:3px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#e9f8ee;border:2px solid #34a853;color:#14532d;line-height:1.5}
+.self-order-notice{display:flex;flex-direction:column;gap:3px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff8e6;border:0;border-left:6px solid #d9a521;color:#4b370f;line-height:1.5}
 .self-order-notice[hidden]{display:none}
 .self-order-notice strong{font-size:16px}.self-order-notice span{font-size:14px}
-.btn.buy-now,body.home-page .card-actions .buy-now{background:#ffd96a;border:1px solid #e8b923;color:#3b2a0a;font-weight:800}
+/* C+A 配色（Jacky 12/08）：金色立體＝主要動作；白底咖啡框＝加入購物車；米色金邊提示框 */
+.btn.buy-now,body.home-page .card-actions .buy-now{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}
+body.home-page .card-actions .buy-now~.card-add{background:#fff;border:2px solid #4b370f;color:#4b370f}
 .cartbar-actions{display:flex;gap:8px;flex-shrink:0}
-.cartbar .cartbar-checkout,body.home-page .cartbar .cartbar-checkout{background:#ffd96a;border-color:#ffd96a;color:#3b2a0a;font-weight:800}
+.cartbar .cartbar-checkout,body.home-page .cartbar .cartbar-checkout{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}
 .cartbar-checkout[hidden]{display:none}
 #buyNow{margin-top:10px}#buyNow[hidden]{display:none}
-body #detailDialog #buyNow.btn{background:#ffd96a;border:1px solid #e8b923;color:#3b2a0a;font-weight:800}
+body #detailDialog #buyNow.btn{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}

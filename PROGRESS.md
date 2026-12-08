@@ -1066,3 +1066,4 @@ Six original Regi records remain unchanged; one expandable activity card, two-co
 - 底部購物車條：「查看購物車」＋「前往結帳 →」兩顆。
 - 9 種語言都有翻譯；客人文字不用「自助下單」（既有測試規定），首頁按鈕用「立即線上下單」。
 - 待做：購物車裡舊的「複製購物清單，貼到官方 LINE 與我確認」說明是否收起，待 Jacky 決定。
+- 12/08 配色改 C+A（Jacky 選）：立即購買／前往結帳＝金色立體；加入購物車（有立即購買時）＝白底咖啡框；提示框＝米色金邊。
