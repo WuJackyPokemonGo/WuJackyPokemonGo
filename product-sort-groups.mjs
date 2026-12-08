@@ -65,9 +65,14 @@ export function sortPayload(products){
  const ids=products.map(p=>p.id);if(new Set(ids).size!==ids.length)throw Error('排序清單有重複商品，請重新載入。');
  return ids;
 }
-// Storefront "推薦排序" (Jacky, 2026-12-04): exactly the admin order (manual_sort_order), sold-out products last.
+// Champion Background products keep their place after selling out (Jacky, 2026-12-08); others drop to the end.
+export const KEEP_PLACE_WHEN_SOLD_OUT=/冠軍色背/;
+export const keepsPlaceWhenSoldOut=p=>KEEP_PLACE_WHEN_SOLD_OUT.test(p?.name_zh??p?.name??'');
+export const movesToEndWhenSoldOut=p=>p?.status==='sold_out'&&!keepsPlaceWhenSoldOut(p);
+// Storefront "推薦排序" (Jacky, 2026-12-04): exactly the admin order (manual_sort_order), sold-out products last
+// (except those that keep their place, see above).
 export function sortStorefrontManual(list){
- const out=[...list.filter(p=>p.status!=='sold_out'),...list.filter(p=>p.status==='sold_out')];
+ const out=[...list.filter(p=>!movesToEndWhenSoldOut(p)),...list.filter(movesToEndWhenSoldOut)];
  list.splice(0,list.length,...out);return list;
 }
 // New products need no order number (Jacky, 2026-12-04): they start just above the current first product

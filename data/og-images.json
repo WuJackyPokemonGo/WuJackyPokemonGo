@@ -1419,6 +1419,11 @@
   "source": "https://pokexperience.com/pokemon-variants/backgrounds/pokemon_champions.webp?v=20260816",
   "file": "assets/og/bg/BG-0288.jpg"
  },
+ "bg/BG-0290": {
+  "sig": "bb1fad74ee70a6de",
+  "source": "https://www.serebii.net/pokemongo/locationcard/th/philipsstadion.jpg",
+  "file": "assets/og/bg/BG-0290.jpg"
+ },
  "p/00287ad9-85f5-4647-832b-2ddaecfff3c5": {
   "sig": "d7dcb703d0cad5d2",
   "source": "assets/products/opt/00287ad9-85f5-4647-832b-2ddaecfff3c5-837a4b15-8242-4776-9583-c7a356888650.webp",
@@ -1483,6 +1488,11 @@
   "sig": "28ed2e6c3590fe4c",
   "source": "assets/products/opt/14a5b430-b37b-4a09-9cfc-880ae29de42a-44cfec1d-4d19-41b5-9f18-67e47ab171a3.webp",
   "file": "assets/og/p/14a5b430-b37b-4a09-9cfc-880ae29de42a.jpg"
+ },
+ "p/16194e2e-2193-4c14-bf5c-b39316391a76": {
+  "sig": "ddfab3cc98131471",
+  "source": "assets/products/champion-rillaboom-master-ball.jpeg",
+  "file": "assets/og/p/16194e2e-2193-4c14-bf5c-b39316391a76.jpg"
  },
  "p/16400d8f-bc1a-4783-97d0-77db224c8b28": {
   "sig": "a0a88dc4ddded1a1",
@@ -1604,6 +1614,11 @@
   "source": "assets/products/opt/344dc32d-4d47-482a-bde9-fd9191289ac1-7ebaabdc-b978-4192-af35-838eda92287f.webp",
   "file": "assets/og/p/344dc32d-4d47-482a-bde9-fd9191289ac1.jpg"
  },
+ "p/35864f35-03d0-4be9-bf72-b0fa86e0e598": {
+  "sig": "c2c91c6f795db4df",
+  "source": "assets/products/champion-bagon-master-ball.jpeg",
+  "file": "assets/og/p/35864f35-03d0-4be9-bf72-b0fa86e0e598.jpg"
+ },
  "p/363df33c-f836-4bf9-8cfe-f7ddb527ad31": {
   "sig": "62f66963c574b189",
   "source": "assets/products/opt/363df33c-f836-4bf9-8cfe-f7ddb527ad31-0b2c756a-127c-4cd6-95aa-fe0d726e3814.webp",
@@ -1719,10 +1734,20 @@
   "source": "assets/products/opt/50c46624-f8ef-4f28-9b79-897121f27e2c-3db4d57f-ddd5-45b7-a392-a08891f02b9f.webp",
   "file": "assets/og/p/50c46624-f8ef-4f28-9b79-897121f27e2c.jpg"
  },
+ "p/510e5552-a9ae-4b36-b9b4-23d1542a5ea8": {
+  "sig": "61e87689ad7766a1",
+  "source": "assets/products/nfl-cardinals-2026-pikachu.jpeg",
+  "file": "assets/og/p/510e5552-a9ae-4b36-b9b4-23d1542a5ea8.jpg"
+ },
  "p/5130ca87-874a-47c9-bfda-86bb448fbac5": {
   "sig": "70b87a9b1f4e2bfd",
   "source": "assets/products/opt/5130ca87-874a-47c9-bfda-86bb448fbac5-4864f9e2-0d00-43d4-bc02-b36cbacec43a.webp",
   "file": "assets/og/p/5130ca87-874a-47c9-bfda-86bb448fbac5.jpg"
+ },
+ "p/51ef6377-19dd-4d16-bbf0-d2d76baf7db2": {
+  "sig": "501206c9650fd1f9",
+  "source": "assets/products/champion-regidrago.jpeg",
+  "file": "assets/og/p/51ef6377-19dd-4d16-bbf0-d2d76baf7db2.jpg"
  },
  "p/52da3dd6-ceba-4850-ab16-73a86a1db690": {
   "sig": "e8307f7d7f9dcd9d",
@@ -2144,6 +2169,11 @@
   "source": "assets/products/opt/b5c4a38f-eb3f-4bf9-bd89-17be690d6f93-73df9291-21d3-47df-ae68-50ab276a2513.webp",
   "file": "assets/og/p/b5c4a38f-eb3f-4bf9-bd89-17be690d6f93.jpg"
  },
+ "p/b7a3296a-6582-405b-baf6-910a410d4ece": {
+  "sig": "821cd084d9c1c061",
+  "source": "assets/products/champion-regidrago-master-ball.jpeg",
+  "file": "assets/og/p/b7a3296a-6582-405b-baf6-910a410d4ece.jpg"
+ },
  "p/b7a46db8-da85-4b1b-8b40-94e36a0f7707": {
   "sig": "592f892b21b11972",
   "source": "assets/products/opt/b7a46db8-da85-4b1b-8b40-94e36a0f7707-dba2818e-3be0-44d7-9bdc-05fb38b91122.webp",
@@ -2173,6 +2203,11 @@
   "sig": "60bfa42d0bb82c47",
   "source": "assets/products/opt/bf278d4a-2ff4-464c-b5e3-9d069a567d75-39337834-6b57-4ff2-9b88-7870c9301320.webp",
   "file": "assets/og/p/bf278d4a-2ff4-464c-b5e3-9d069a567d75.jpg"
+ },
+ "p/c01e546e-e3ca-49f9-963b-45b31b00eff8": {
+  "sig": "768d24e16d1c437c",
+  "source": "assets/products/champion-garchomp.jpeg",
+  "file": "assets/og/p/c01e546e-e3ca-49f9-963b-45b31b00eff8.jpg"
  },
  "p/c096821f-2b23-4d4c-a456-d1fbf51d6721": {
   "sig": "b066a2add7258e51",
@@ -2243,6 +2278,11 @@
   "sig": "95c50ec6e7575cd2",
   "source": "assets/products/opt/d0890484-b683-404e-9742-dd4a55f8ad88-cc461c54-5f4b-4e2a-9b2f-4c457c203b4b.webp",
   "file": "assets/og/p/d0890484-b683-404e-9742-dd4a55f8ad88.jpg"
+ },
+ "p/d0a82928-32c5-4103-a108-a9138834517a": {
+  "sig": "6694ebcbf4edd76a",
+  "source": "assets/products/champion-litten-master-ball.jpeg",
+  "file": "assets/og/p/d0a82928-32c5-4103-a108-a9138834517a.jpg"
  },
  "p/d131d983-5a56-4590-89b0-167335cde607": {
   "sig": "acbcc6cf28c30fde",
@@ -2334,6 +2374,11 @@
   "source": "assets/products/opt/e5a86d6d-5477-44d7-bc37-47e1a2188f21-2503da06-7338-45c3-a928-a5b9d1a7287b.webp",
   "file": "assets/og/p/e5a86d6d-5477-44d7-bc37-47e1a2188f21.jpg"
  },
+ "p/e8fc3329-c886-487c-95ae-995862a914d0": {
+  "sig": "c77e79c2fc68e264",
+  "source": "assets/products/champion-raichu-master-ball.jpeg",
+  "file": "assets/og/p/e8fc3329-c886-487c-95ae-995862a914d0.jpg"
+ },
  "p/e90cb64b-ddee-4ace-8870-5767ad5901b2": {
   "sig": "7035f26601ce3704",
   "source": "assets/products/opt/e90cb64b-ddee-4ace-8870-5767ad5901b2-68018c98-282f-47be-8041-4c9b253d52d3.webp",
@@ -2358,6 +2403,11 @@
   "sig": "af77cc523c78a9ed",
   "source": "assets/products/opt/eddc93c8-6e62-4204-97c1-7df602e30251-2acb87a5-06aa-4a10-bc23-33f3efda7b82.webp",
   "file": "assets/og/p/eddc93c8-6e62-4204-97c1-7df602e30251.jpg"
+ },
+ "p/f0d0022a-6bb5-49bd-873f-d3dc19addba1": {
+  "sig": "4761c96bb1037f1e",
+  "source": "assets/products/champion-garchomp-master-ball.jpeg",
+  "file": "assets/og/p/f0d0022a-6bb5-49bd-873f-d3dc19addba1.jpg"
  },
  "p/f15e7b0e-f7d3-4e0c-8afb-71a1428d42df": {
   "sig": "56a075e79c774c8a",
@@ -2398,5 +2448,10 @@
   "sig": "eac10854e7597251",
   "source": "assets/products/opt/fbe0e896-ec22-43ee-a58c-23d5aa64f90b-889a5ce4-77b6-4571-95e4-f26e4972d106.webp",
   "file": "assets/og/p/fbe0e896-ec22-43ee-a58c-23d5aa64f90b.jpg"
+ },
+ "p/fdb303e1-8ce3-4c16-8985-f8f3c0e71896": {
+  "sig": "8ba3c500b97070d0",
+  "source": "assets/products/champion-frigibax-master-ball.jpeg",
+  "file": "assets/og/p/fdb303e1-8ce3-4c16-8985-f8f3c0e71896.jpg"
  }
 }

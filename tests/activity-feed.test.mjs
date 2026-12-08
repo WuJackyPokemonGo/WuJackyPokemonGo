@@ -1,13 +1,14 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {zonedInstant,formatZoned,zoneOffset,collectActivityEvents,activityState,sortActivityEvents,activityTimeLines,activityWindows,activityEarlyAccess} from '../activity-feed-service.mjs';
 const data=JSON.parse(readFileSync(new URL('../data/backgrounds.json',import.meta.url)));const events=collectActivityEvents(data),get=id=>events.find(r=>r.event_id===id);
-test('December calendar preserves unknown hours and keeps the New Year event across the year boundary',()=>{
+test('New Year follows confirmed local hours across the year boundary',()=>{
  const r=get('new-years-2027');
- assert.equal(r.activity.schedule.start_date,'2026-12-29');
- assert.equal(r.activity.schedule.end_date,'2027-01-04');
- assert.equal(activityState(r,Date.parse('2027-01-04T12:00Z')).status,'time_unknown');
- assert.equal(activityState(r,Date.parse('2027-01-04T16:00Z')).status,'ended');
- assert.match(activityTimeLines(r).taiwan,/待當地時刻確認/);
+ assert.equal(r.activity.schedule.start,'2026-12-29T10:00');
+ assert.equal(r.activity.schedule.end,'2027-01-04T20:00');
+ assert.equal(r.activity.schedule.rolling_local,true);
+ assert.equal(activityState(r,Date.parse('2027-01-04T11:59Z')).status,'in_progress');
+ assert.equal(activityState(r,Date.parse('2027-01-04T12:00Z')).status,'ended');
+ assert.match(activityTimeLines(r).taiwan,/2026\/12\/29 10:00.*2027\/01\/04 20:00/);
  const winter=get('winter-holiday-2026');
  assert.equal(winter.activity.schedule.start,'2026-12-22T10:00');
  assert.equal(winter.activity.schedule.end,'2026-12-28T20:00');
@@ -44,7 +45,7 @@ test('feed contains 48 unique events with complete evidence fields without mutat
  const statuses=events.map(r=>activityState(r,Date.parse('2026-10-31T00:00Z')).status);assert.equal(statuses.filter(s=>s==='in_progress').length,1);assert.equal(statuses.filter(s=>s==='upcoming').length,46);assert.equal(statuses.filter(s=>s==='ended').length,1);
  for(const r of events.filter(r=>r.activity.kind!=='event')){for(const f of ['conditions_zh','conditions_en','eligible_zh','eligible_en','checked_on','background_type','artwork_status'])assert.ok(r.activity[f],r.event_id+' '+f);assert.ok(r.activity.sources.length);for(const f of ['remote_participation','remote_background'])assert.ok(['confirmed','inferred','pending'].includes(r.activity[f].basis));}
  const sorted=sortActivityEvents(events,Date.parse('2026-10-31T00:00Z'));assert.equal(sorted[0].event_id,'dia-de-muertos-cubone-2026');assert.equal(sorted.at(-1).event_id,'night-out-los-angeles-2026');assert.equal(JSON.stringify(data),before);
- assert.equal(data.records.length,285);assert.equal(data.records.filter(r=>r.release_state==='needs-verification').length,3);
+ assert.equal(data.records.length,286);assert.equal(data.records.filter(r=>r.release_state==='needs-verification').length,3);
  for(const id of ['wild-area-sendai-2026','wild-area-mexico-city-2026'])assert.equal(get(id).activity.remote_background.basis,'confirmed');assert.equal(get('dia-de-muertos-mexico-city-2026').activity.remote_background.basis,'pending');
  const html=readFileSync(new URL('../backgrounds.html',import.meta.url),'utf8');assert.equal(html.match(/id="announcedBackgrounds"/g).length,1);
 });

@@ -44,7 +44,7 @@ test('every location background is either mapped to a reliable place or explicit
  const location=data.records.filter(r=>r.type==='location');
  for(const r of location)assert.ok(locations.assignments[r.background_id]||locations.unmapped[r.background_id],r.background_id);
  for(const [id,key] of Object.entries(locations.assignments)){const p=locations.places[key];assert.ok(p,id);assert.ok(p.lat>=-90&&p.lat<=90&&p.lon>=-180&&p.lon<=180,key);assert.ok(['city','site','prefecture'].includes(p.precision));assert.ok(location.some(r=>r.background_id===id),'only location records are mapped: '+id)}
- for(const id of ['BG-0189','BG-0195','BG-0287','BG-0276','BG-0277'])assert.ok(locations.unmapped[id],'multi-airport jets and unconfirmed assets stay off the map');
+ for(const id of ['BG-0189','BG-0195','BG-0287','BG-0276','BG-0277','BG-0290'])assert.ok(locations.unmapped[id],'multi-airport jets and unconfirmed assets stay off the map');
 });
 test('each ESA museum, Jakarta Car Free Day and GO Lab appear under the correct city',()=>{
  const expected = {
