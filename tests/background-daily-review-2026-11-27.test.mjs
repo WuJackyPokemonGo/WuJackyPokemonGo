@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {collectActivityEvents,activityState} from '../activity-feed-service.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../data/backgrounds.json',import.meta.url)));
-test('new catalog artwork does not release the two upcoming official backgrounds or promote evolution to a direct encounter',()=>{
- for(const id of ['BG-0287','BG-0288']){
-  const r=data.records.find(r=>r.background_id===id);
-  assert.equal(r.release_state,'upcoming');assert.equal(r.artwork_status,'catalogued-preview');
+test('catalog preview artwork stays a preview and does not promote evolution to a direct encounter',()=>{
+ const ana=data.records.find(r=>r.background_id==='BG-0287');
+ const champions=data.records.find(r=>r.background_id==='BG-0288');
+ assert.equal(ana.release_state,'upcoming');assert.equal(champions.release_state,'released');
+ for(const r of [ana,champions]){
+  assert.equal(r.artwork_status,'catalogued-preview');
   assert.match(r.image_source,/pokexperience\.com/);assert.match(r.activity.uncertainty_en,/not evidence of an actual player acquisition/);
   assert.equal(r.activity.remote_background.basis,'pending');assert.deepEqual(r.related_product_ids,[]);
  }
