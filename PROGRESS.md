@@ -1053,3 +1053,7 @@ Six original Regi records remain unchanged; one expandable activity card, two-co
 - 08:16 的提交（7118d03）放出被截斷的 assets/storefront.bundle.js，語法錯誤導致商品無法載入；08:19 修復提交補回內容，但版本號（依內容計算）跟壞檔相同，手機與快取繼續用壞檔。
 - 已加 scripts/storefront-cache-epoch.mjs（需要強制換版本時加 1），並新增 tests/bundles-parse.test.mjs 檢查三個打包檔語法完整。
 - 提醒：上傳打包檔後請跑 `npm test`；若線上曾放過壞檔而內容雜湊不變，請把快取版本數字加 1。
+
+## 2026-12-08 搜尋別名上限 30 → 100
+- 套組商品別名超過 30 個存不進去；只有前端檢查（DB 無限制），改成最多 100 個、每個最多 100 字。
+- 測試：tests/catalog-service.test.mjs 新增 100 個可存、101 個擋下。
