@@ -640,3 +640,20 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 @media(min-width:601px){.toprow>.header-member{align-self:flex-end;min-height:52px}}
 @media(max-width:600px){.toprow>.header-member{min-height:44px;box-sizing:border-box}}
 .toprow>.header-member{justify-content:center;gap:6px}
+
+/* 自助下單更明顯（Jacky 12/08：客人說看不出可以自己下單） */
+.hero-ctas-order .hero-btn{flex:1 1 100%;max-width:420px}
+.hero-ctas-order .hero-btn.primary{font-size:19px}
+.hero-ctas-order .hero-btn.line{background:#fff;color:#058a4a;border:2px solid #06a95b;box-shadow:0 6px 18px #0004}
+.hero-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0;margin:16px 0 0}
+.hero-steps li{background:#ffffff1f;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.hero-steps-note{color:#ffd96a;text-align:center;margin:8px 0 0;font-size:13px;font-weight:600}
+.self-order-notice{display:flex;flex-direction:column;gap:3px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#e9f8ee;border:2px solid #34a853;color:#14532d;line-height:1.5}
+.self-order-notice[hidden]{display:none}
+.self-order-notice strong{font-size:16px}.self-order-notice span{font-size:14px}
+.btn.buy-now,body.home-page .card-actions .buy-now{background:#ffd96a;border:1px solid #e8b923;color:#3b2a0a;font-weight:800}
+.cartbar-actions{display:flex;gap:8px;flex-shrink:0}
+.cartbar .cartbar-checkout,body.home-page .cartbar .cartbar-checkout{background:#ffd96a;border-color:#ffd96a;color:#3b2a0a;font-weight:800}
+.cartbar-checkout[hidden]{display:none}
+#buyNow{margin-top:10px}#buyNow[hidden]{display:none}
+body #detailDialog #buyNow.btn{background:#ffd96a;border:1px solid #e8b923;color:#3b2a0a;font-weight:800}
