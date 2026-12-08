@@ -42,9 +42,21 @@
     "image": "assets/products/opt/053cfefd-62f4-4fa6-bd39-45ed5e85029f-ccaff30d-9005-4aac-9340-365f5df65b38.webp"
   },
   {
+    "id": "05a49071-7824-4116-a147-de529f55986e",
+    "name": "皮卡丘-秋田人孔蓋",
+    "name_en": "Pikachu - Akita Pokelids",
+    "image": ""
+  },
+  {
     "id": "06de1c1b-e248-4daa-98e6-d09b193a49d2",
     "name": "豆豆鴿（極巨化）*公-紫黑",
     "name_en": "Dynamax Pidove (Male) - Dark Skies",
+    "image": ""
+  },
+  {
+    "id": "073b2b64-0c2a-4d9e-8e08-dd8b5404a489",
+    "name": "皮卡丘-和歌山人孔蓋",
+    "name_en": "Pikachu - Wakayama Pokelids",
     "image": ""
   },
   {
@@ -72,10 +84,22 @@
     "image": "assets/products/opt/0a4245dc-df1a-4225-a416-2156ffe2e3b0-6e406d2c-3e2a-423f-a492-314470a7d806.webp"
   },
   {
+    "id": "0ac66826-4d5d-4891-ace0-876bcc0c218a",
+    "name": "皮卡丘-青森人孔蓋",
+    "name_en": "Pikachu - Aomori Pokelids",
+    "image": ""
+  },
+  {
     "id": "0d97e986-7dc8-416f-9137-27d0a16615f0",
     "name": "怪力（夾克）-曠野地帶2026全球（白球）",
     "name_en": "Machamp (Modern Jacket) - GO Wild Area 2026 Global (Premier Ball)",
     "image": "assets/products/opt/0d97e986-7dc8-416f-9137-27d0a16615f0-8358b213-9815-49d9-997a-14b7c9339012.webp"
+  },
+  {
+    "id": "0f0e8eb2-b494-40bc-9e50-cdd3534efb1d",
+    "name": "皮卡丘-岩手人孔蓋",
+    "name_en": "Pikachu - Iwate Pokelids",
+    "image": ""
   },
   {
     "id": "0f115387-5f73-4e7b-8667-1d9b8a2114d5",
@@ -138,6 +162,12 @@
     "image": ""
   },
   {
+    "id": "1ea513bc-5a2e-4840-b976-2bef103ab92e",
+    "name": "皮卡丘-島根人孔蓋",
+    "name_en": "Pikachu - Shimane Pokelids",
+    "image": ""
+  },
+  {
     "id": "1f391354-af61-4a6a-9737-ec1ad22164e7",
     "name": "洛奇亞（極巨化）",
     "name_en": "Dynamax Lugia",
@@ -168,6 +198,12 @@
     "image": "assets/products/opt/2276855e-1e6d-4704-94d6-cd38e55faafc-960c67a2-e449-4b81-9083-9644e20da788.webp"
   },
   {
+    "id": "238fccf3-3ad7-4e5e-aa3b-fa9d24eff378",
+    "name": "皮卡丘-沖繩人孔蓋",
+    "name_en": "Pikachu - Okinawa Pokelids",
+    "image": ""
+  },
+  {
     "id": "2395ac26-cdd8-47e0-8d67-4cf9a6e58d99",
     "name": "妙喵（極巨化）*公",
     "name_en": "Dynamax Espurr (Male)",
@@ -184,6 +220,12 @@
     "name": "嗡蝠-萬聖節髮箍",
     "name_en": "Shiny Noibat - Halloween Headband",
     "image": "assets/products/opt/24d44ee0-2a44-4f05-b5b6-ef5f7d800714-b3fdf356-003c-44da-bc4b-4c15dfb87924.webp"
+  },
+  {
+    "id": "24eae591-3557-4954-9175-8b85b11e2ebe",
+    "name": "皮卡丘-愛知人孔蓋",
+    "name_en": "Pikachu - Aichi Pokelids",
+    "image": ""
   },
   {
     "id": "274f38b5-68ac-4a84-90c2-c4769375215f",
@@ -288,6 +330,18 @@
     "image": "assets/products/opt/344dc32d-4d47-482a-bde9-fd9191289ac1-7ebaabdc-b978-4192-af35-838eda92287f.webp"
   },
   {
+    "id": "34e9d8be-0d59-40f2-936f-dbc376f2e0ba",
+    "name": "皮卡丘-宮城人孔蓋",
+    "name_en": "Pikachu - Miyagi Pokelids",
+    "image": ""
+  },
+  {
+    "id": "34f4e9d9-48c0-4b14-869a-17cd0cd1e8a8",
+    "name": "皮卡丘-鹿兒島人孔蓋",
+    "name_en": "Pikachu - Kagoshima Pokelids",
+    "image": ""
+  },
+  {
     "id": "363df33c-f836-4bf9-8cfe-f7ddb527ad31",
     "name": "皮卡丘-2026印度色彩節限定背景（2款）",
     "name_en": "Pikachu - Festival of Colors 2026 India Background (2 Costumes)",
@@ -304,6 +358,12 @@
     "name": "吼吼鯨（極巨化）-紫黑",
     "name_en": "Dynamax Wailmer - Dark Skies",
     "image": "assets/products/opt/371df289-9bc3-4b5d-8855-6308b60e3c6a-ea5ddd45-1928-440e-a3e1-38899b03176b.webp"
+  },
+  {
+    "id": "390f71f3-9e4c-4d81-9b03-d4f973b8dd36",
+    "name": "皮卡丘-佐賀人孔蓋",
+    "name_en": "Pikachu - Saga Pokelids",
+    "image": ""
   },
   {
     "id": "3aaf23ee-7f75-4baa-a8c8-128b117b01df",
@@ -330,6 +390,12 @@
     "image": "assets/products/opt/3d720cf9-f2a5-47e3-85f4-a233d528d572-bbdf2019-4fe4-4cf9-87ec-8b16c9d58df0.webp"
   },
   {
+    "id": "3d7ad421-5e4d-4eee-a561-f8585c97586c",
+    "name": "皮卡丘-兵庫人孔蓋",
+    "name_en": "Pikachu - Hyogo Pokelids",
+    "image": ""
+  },
+  {
     "id": "3db0ef94-c088-4a2c-b2ff-80c1f0d81390",
     "name": "狃拉（極巨化）*公-紫黑",
     "name_en": "Dynamax Sneasel (Male) - Dark Skies",
@@ -346,6 +412,12 @@
     "name": "藏瑪然特-曠野週2026（大師球）",
     "name_en": "Zamazenta - Into the Wild 2026 (Master Ball)",
     "image": "assets/products/opt/3e8b8855-536c-44d1-b105-af0ec83b7cfb-818fa92a-a916-4d03-907b-6066e8bc7534.webp"
+  },
+  {
+    "id": "421efebe-5e94-4dbd-81a9-8d14ae7a5711",
+    "name": "皮卡丘-奈良人孔蓋",
+    "name_en": "Pikachu - Nara Pokelids",
+    "image": ""
   },
   {
     "id": "42e5428a-2743-439a-922f-9c743a2b2ae5",
@@ -414,10 +486,34 @@
     "image": "assets/products/opt/4d0420a5-3f10-49df-ab65-efc61b1a46a3-8762db0a-6313-4daf-a50b-cc84e468003e.webp"
   },
   {
+    "id": "4d81377e-3946-4b3e-968b-d763721a3606",
+    "name": "皮卡丘-北海道人孔蓋",
+    "name_en": "Pikachu - Hokkaido Pokelids",
+    "image": ""
+  },
+  {
     "id": "4d95d470-6669-4c77-a85d-1190cae442e5",
     "name": "電龍-長崎色背",
     "name_en": "Ampharos - Nagasaki Background",
     "image": "assets/products/opt/4d95d470-6669-4c77-a85d-1190cae442e5-c38efae1-c0d0-4210-bbe2-5892d5dfb07a.webp"
+  },
+  {
+    "id": "4e3709e2-fac8-4d77-922e-e4c70a94b958",
+    "name": "皮卡丘-福岡人孔蓋",
+    "name_en": "Pikachu - Fukuoka Pokelids",
+    "image": ""
+  },
+  {
+    "id": "4f307f9f-1475-4b4f-a34d-881c25d2db6c",
+    "name": "皮卡丘-新潟人孔蓋",
+    "name_en": "Pikachu - Niigata Pokelids",
+    "image": ""
+  },
+  {
+    "id": "4f711466-b889-42d4-a766-f0abfc657146",
+    "name": "皮卡丘-愛媛人孔蓋",
+    "name_en": "Pikachu - Ehime Pokelids",
+    "image": ""
   },
   {
     "id": "4ff19150-96f5-4bcd-8c25-de832195ae1d",
@@ -438,6 +534,12 @@
     "image": "assets/products/opt/500e3e31-5d82-4a96-8b1b-343729e98661-365aa506-2257-41cf-ba9b-38fdbf1f89f9.webp"
   },
   {
+    "id": "5013c428-8c9c-4334-9050-7441b71c79d2",
+    "name": "皮卡丘-京都人孔蓋",
+    "name_en": "Pikachu - Kyoto Pokelids",
+    "image": ""
+  },
+  {
     "id": "505ea876-1df1-4f46-858c-909c2a4092d9",
     "name": "超夢-十週年紀念全球調查（XXS）",
     "name_en": "Mewtwo - 10th Anniversary Global Research (XXS)",
@@ -448,6 +550,12 @@
     "name": "泡沫栗鼠-時裝週",
     "name_en": "Minccino - Fashion Week",
     "image": "assets/products/opt/50c46624-f8ef-4f28-9b79-897121f27e2c-3db4d57f-ddd5-45b7-a392-a08891f02b9f.webp"
+  },
+  {
+    "id": "510e5552-a9ae-4b36-b9b4-23d1542a5ea8",
+    "name": "皮卡丘-NFL亞利桑那紅雀2026",
+    "name_en": "Pikachu - NFL Arizona Cardinals 2026",
+    "image": "assets/products/nfl-cardinals-2026-pikachu.jpeg"
   },
   {
     "id": "5130ca87-874a-47c9-bfda-86bb448fbac5",
@@ -540,6 +648,12 @@
     "image": "assets/products/opt/5b7f2c23-c860-48fe-8962-6bb044fbf634-d14e94f5-d59a-4583-b199-15391599ef02.webp"
   },
   {
+    "id": "5c5e0b84-fc88-4613-afb6-50f3ec723469",
+    "name": "皮卡丘-石川人孔蓋",
+    "name_en": "Pikachu - Ishikawa Pokelids",
+    "image": ""
+  },
+  {
     "id": "5c5ee2c3-282f-4849-995f-548f8f763be3",
     "name": "卡拉卡拉-亡靈節花冠",
     "name_en": "Shiny Cubone - Cempasúchil Crown",
@@ -549,6 +663,12 @@
     "id": "5cc5b910-ec8b-47ee-b7ab-ebc465f1a2df",
     "name": "皮卡丘-維羅博士助手（黃隊史帕克背景）",
     "name_en": "Pikachu - Professor Willow's Assistant (Team Instinct Spark Background)",
+    "image": ""
+  },
+  {
+    "id": "5cef9697-7631-4b1f-bde9-59c9fe71f9ef",
+    "name": "皮卡丘-三重人孔蓋",
+    "name_en": "Pikachu - Mie Pokelids",
     "image": ""
   },
   {
@@ -624,6 +744,18 @@
     "image": "assets/products/opt/63c004b2-337c-4c64-b975-d5384cfd3ce2-9988ae65-317b-4b67-80e2-41934c144181.webp"
   },
   {
+    "id": "63daeef2-ca55-4337-9863-ddeeb69d2154",
+    "name": "皮卡丘-滋賀人孔蓋",
+    "name_en": "Pikachu - Shiga Pokelids",
+    "image": ""
+  },
+  {
+    "id": "64cf7918-96de-4ea5-bfab-6e49bd1fce13",
+    "name": "皮卡丘-山口人孔蓋",
+    "name_en": "Pikachu - Yamaguchi Pokelids",
+    "image": ""
+  },
+  {
     "id": "64dee5b5-7609-489d-a9bf-71c7aa6c4fb6",
     "name": "飛腿郎（極巨化）-紫黑",
     "name_en": "Dynamax Hitmonlee - Dark Skies",
@@ -678,6 +810,12 @@
     "image": ""
   },
   {
+    "id": "689a4fea-981a-457f-bdc3-04b4a0417c69",
+    "name": "皮卡丘-東京人孔蓋",
+    "name_en": "Pikachu - Tokyo Pokelids",
+    "image": ""
+  },
+  {
     "id": "6af1a76b-251e-4749-8023-1eb30cb57b55",
     "name": "列陣兵（極巨化）-紫黑",
     "name_en": "Dynamax Falinks - Dark Skies",
@@ -726,10 +864,22 @@
     "image": "assets/products/opt/7048c795-a065-4c20-9817-31e09446d47b-cee666e4-4d37-4e4f-a138-ffaadb00f4b5.webp"
   },
   {
+    "id": "704e004e-902a-4e8a-ac7d-2238b76a6323",
+    "name": "皮卡丘-千葉人孔蓋",
+    "name_en": "Pikachu - Chiba Pokelids",
+    "image": ""
+  },
+  {
     "id": "70c64ddc-ff2d-41ab-8be9-dabca68b38c6",
     "name": "組合包-1",
     "name_en": "Bundle 1",
     "image": "assets/products/opt/70c64ddc-ff2d-41ab-8be9-dabca68b38c6-e3300d6e-ec14-4ddb-9ebc-2d7ee704ac6b.webp"
+  },
+  {
+    "id": "71cc5e7c-915e-4f90-9380-b9985ceb94d9",
+    "name": "皮卡丘-栃木人孔蓋",
+    "name_en": "Pikachu - Tochigi Pokelids",
+    "image": ""
   },
   {
     "id": "733014ed-4ee4-49e6-a05a-a84b29945e9c",
@@ -798,6 +948,12 @@
     "image": "assets/products/opt/7ea40ce0-6ccc-4253-8247-0d2117c11e58-847cb0b3-1a70-4694-9ec0-cb36a0da49d9.webp"
   },
   {
+    "id": "7eb27e14-3809-426a-a645-6cc5aa2d27b0",
+    "name": "皮卡丘-茨城人孔蓋",
+    "name_en": "Pikachu - Ibaraki Pokelids",
+    "image": ""
+  },
+  {
     "id": "7ff020b2-3d11-4f3f-bb76-d5311fe13495",
     "name": "帕路奇亞（極巨化）-曠野地帶2026全球",
     "name_en": "Dynamax Palkia - GO Wild Area 2026 Global",
@@ -814,6 +970,12 @@
     "name": "破破袋（極巨化）-紫黑",
     "name_en": "Dynamax Trubbish - Dark Skies",
     "image": "assets/products/opt/821a1e15-8b04-4cc0-abb1-4c7115155e78-46143a07-bb7f-41a9-8892-ea61f3f7f041.webp"
+  },
+  {
+    "id": "83dd3e28-4e47-49ed-b8f9-3e9a5773251f",
+    "name": "皮卡丘-宮崎人孔蓋",
+    "name_en": "Pikachu - Miyazaki Pokelids",
+    "image": ""
   },
   {
     "id": "848ba67a-7836-45bd-a0c0-e64bd4b4266a",
@@ -864,6 +1026,12 @@
     "image": "assets/products/opt/90d68c23-ead1-4708-a43e-96b504e2cfa5-a17d5510-760b-40de-83d7-126fcf291cee.webp"
   },
   {
+    "id": "9227dbce-abef-4239-a9c7-33495728cefe",
+    "name": "皮卡丘-鳥取人孔蓋",
+    "name_en": "Pikachu - Tottori Pokelids",
+    "image": ""
+  },
+  {
     "id": "941e95f0-ee0a-4b2a-b41a-6895c0faaa74",
     "name": "化石盔（極巨化）-紫黑",
     "name_en": "Dynamax Kabuto - Dark Skies",
@@ -892,6 +1060,12 @@
     "name": "皮卡丘-公路之旅倫敦",
     "name_en": "Pikachu (Summer Style) - Road Trip 2025 London",
     "image": "assets/products/opt/967ba0dd-1dbc-495f-ab89-1fd71857ae93-8cdc175e-d525-4c13-85f1-d9fbae08d2ba.webp"
+  },
+  {
+    "id": "99495222-a40c-46f0-ae50-aff5bd713ff4",
+    "name": "皮卡丘-神奈川人孔蓋",
+    "name_en": "Pikachu - Kanagawa Pokelids",
+    "image": ""
   },
   {
     "id": "9968c818-d367-4767-9353-64ab79043ae1",
@@ -930,6 +1104,12 @@
     "image": ""
   },
   {
+    "id": "9df658f7-f70b-4c42-bd92-692e80116915",
+    "name": "皮卡丘-岐阜人孔蓋",
+    "name_en": "Pikachu - Gifu Pokelids",
+    "image": ""
+  },
+  {
     "id": "a13bb166-e653-41f7-a074-0eaa4d8cfa1f",
     "name": "超夢-十週年紀念全球調查（大師球種）",
     "name_en": "Mewtwo - 10th Anniversary Global Research (Master Ball)",
@@ -952,6 +1132,12 @@
     "name": "烈空坐-水墨背景",
     "name_en": "Rayquaza - GO Fest 2026 Global Background",
     "image": "assets/products/opt/a2897287-4cb1-4c11-8bce-3d2f6d7dba1d-cb015292-a2a9-48fd-a144-5f8877e77f79.webp"
+  },
+  {
+    "id": "a2f2d19e-c04d-48e2-b102-a6e3af6abafb",
+    "name": "皮卡丘-山形人孔蓋",
+    "name_en": "Pikachu - Yamagata Pokelids",
+    "image": ""
   },
   {
     "id": "a354bfe9-d512-4a8f-ad04-3182567a1659",
@@ -1050,6 +1236,12 @@
     "image": "assets/products/opt/b01649e6-16e7-488a-bc7e-631f048a40c7-391881e7-e99e-47b2-beae-2422e9f8ab75.webp"
   },
   {
+    "id": "b0aeb405-d6ff-41a0-b7f0-5e67fd0366b9",
+    "name": "皮卡丘-福島人孔蓋",
+    "name_en": "Pikachu - Fukushima Pokelids",
+    "image": ""
+  },
+  {
     "id": "b1361e07-528d-4f5e-b302-d0e63190c7cc",
     "name": "拉魯拉絲（極巨化）*母-紫黑",
     "name_en": "Dynamax Ralts (Female) - Dark Skies",
@@ -1060,6 +1252,12 @@
     "name": "隨風球-萬聖節",
     "name_en": "Drifblim - Halloween Mischief Costume",
     "image": "assets/products/opt/b5c4a38f-eb3f-4bf9-bd89-17be690d6f93-73df9291-21d3-47df-ae68-50ab276a2513.webp"
+  },
+  {
+    "id": "b70bd79c-dc2e-4a37-aef6-f96e743d0f65",
+    "name": "皮卡丘-香川人孔蓋",
+    "name_en": "Pikachu - Kagawa Pokelids",
+    "image": ""
   },
   {
     "id": "b7a46db8-da85-4b1b-8b40-94e36a0f7707",
@@ -1152,6 +1350,12 @@
     "image": "assets/products/opt/c8209417-2f52-49bd-8ff4-351972076a84-f5f77050-1335-4644-b8e7-a44d06bb3fe8.webp"
   },
   {
+    "id": "c9e25d91-2883-4195-9178-19e917f7ba75",
+    "name": "皮卡丘-岡山人孔蓋",
+    "name_en": "Pikachu - Okayama Pokelids",
+    "image": ""
+  },
+  {
     "id": "cac40f65-8bba-441b-b0d6-b039207c83ad",
     "name": "拉魯拉絲-極巨化",
     "name_en": "Ralts - Dynamax",
@@ -1188,6 +1392,12 @@
     "image": ""
   },
   {
+    "id": "cfe6955b-d7b1-4f6f-9c3a-0c513e404eec",
+    "name": "皮卡丘-埼玉人孔蓋",
+    "name_en": "Pikachu - Saitama Pokelids",
+    "image": ""
+  },
+  {
     "id": "d0427fc1-7e13-4082-abcb-bb9e9263e23f",
     "name": "皮卡丘-韓國橘色韓服",
     "name_en": "Pikachu - Orange Hanbok Korea",
@@ -1206,6 +1416,12 @@
     "image": "assets/products/opt/d0890484-b683-404e-9742-dd4a55f8ad88-cc461c54-5f4b-4e2a-9b2f-4c457c203b4b.webp"
   },
   {
+    "id": "d0cb19da-af4b-44db-ac67-33f1f1f32734",
+    "name": "皮卡丘-高知人孔蓋",
+    "name_en": "Pikachu - Kochi Pokelids",
+    "image": ""
+  },
+  {
     "id": "d131d983-5a56-4590-89b0-167335cde607",
     "name": "皮卡丘、小火龍、傑尼龜、妙蛙種子-2025大阪萬博（4隻套組）",
     "name_en": "Pikachu / Charmander / Squirtle / Bulbasaur - EXPO 2025 Osaka",
@@ -1216,6 +1432,12 @@
     "name": "皮卡丘-寶可夢之夜倫敦",
     "name_en": "Shiny Pikachu - Pokémon Night Out London 2026",
     "image": "assets/products/night-out-london-pikachu.webp"
+  },
+  {
+    "id": "d1ebb360-2c1d-4923-9b21-b6cb87727b9e",
+    "name": "皮卡丘-福井人孔蓋",
+    "name_en": "Pikachu - Fukui Pokelids",
+    "image": ""
   },
   {
     "id": "d3e0a495-377f-4150-b379-5254a4f74f70",
@@ -1230,10 +1452,22 @@
     "image": "assets/products/opt/d55db673-0abb-4833-ab0c-7468729d73bc-e8a526cc-5158-4b15-90d9-7fa0ee606a89.webp"
   },
   {
+    "id": "d6a4a520-e261-493d-a256-de0a36c1709a",
+    "name": "皮卡丘-靜岡人孔蓋",
+    "name_en": "Pikachu - Shizuoka Pokelids",
+    "image": ""
+  },
+  {
     "id": "d747c2f1-1cc4-4663-b068-2fe00f35bf3c",
     "name": "鯉魚王（極巨化）*公-紫黑",
     "name_en": "Dynamax Magikarp (Male) - Dark Skies",
     "image": "assets/products/opt/d747c2f1-1cc4-4663-b068-2fe00f35bf3c-7cd5c3e3-a26f-460d-a1b3-c53daea8c47b.webp"
+  },
+  {
+    "id": "d75461dc-3a20-41e3-9182-588b866444ba",
+    "name": "皮卡丘-德島人孔蓋",
+    "name_en": "Pikachu - Tokushima Pokelids",
+    "image": ""
   },
   {
     "id": "d7a081ef-d6fd-41f2-81f0-40e2511cdce6",
@@ -1314,6 +1548,12 @@
     "image": ""
   },
   {
+    "id": "e1cafe6d-b0f4-4a53-8fb0-6ed6e7b1d726",
+    "name": "皮卡丘-長崎人孔蓋",
+    "name_en": "Pikachu - Nagasaki Pokelids",
+    "image": ""
+  },
+  {
     "id": "e1d1248a-ffa7-4ef4-aa99-e517eb5ffb2d",
     "name": "木棉球（極巨化）-紫黑",
     "name_en": "Dynamax Cottonee - Dark Skies",
@@ -1342,6 +1582,12 @@
     "name": "皮卡丘-野外紋樣襯衫",
     "name_en": "Pikachu - Batik Shirt",
     "image": "assets/products/opt/e5a86d6d-5477-44d7-bc37-47e1a2188f21-2503da06-7338-45c3-a928-a5b9d1a7287b.webp"
+  },
+  {
+    "id": "e838ca79-7a63-45c2-b3af-5a4de899bda8",
+    "name": "皮卡丘-大阪人孔蓋",
+    "name_en": "Pikachu - Osaka Pokelids",
+    "image": ""
   },
   {
     "id": "e90cb64b-ddee-4ace-8870-5767ad5901b2",
@@ -1383,6 +1629,12 @@
     "id": "ee5daa03-1811-43ec-b255-76ee96464e4a",
     "name": "稚山雀（極巨化）-紫黑",
     "name_en": "Dynamax Rookidee - Dark Skies",
+    "image": ""
+  },
+  {
+    "id": "efbfd301-45cf-46b3-a509-96594ceac783",
+    "name": "皮卡丘-富山人孔蓋",
+    "name_en": "Pikachu - Toyama Pokelids",
     "image": ""
   },
   {
