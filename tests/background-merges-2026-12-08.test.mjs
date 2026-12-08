@@ -45,5 +45,5 @@ test('floral picnic uses the official Chinese name and Champions is released wit
  for(const id of ['BG-0192','BG-0193','BG-0194']){
   const r=by(id);assert.equal(r.start_date,'2026-09-12',id);assert.equal(r.end_date,'2029-09-11',id);assert.equal(r.release_state,'released',id);
  }
- assert.equal(by('BG-0231').name_zh,'繽紛日子');
+ assert.equal(by('BG-0231').name_zh,'快樂每一天');
 });
