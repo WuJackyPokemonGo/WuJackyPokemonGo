@@ -48,3 +48,4 @@ test('shop offers a newest listings option while keeping recommended as default'
  assert.match(select,/<option value="manual">推薦排序<\/option><option value="newest">最新上架<\/option>/);
  assert.doesNotMatch(select,/selected/);
 });
+test('1–2 accounts left shows the orange 剩餘 badge (Jacky 12/08)',()=>{assert.deepEqual(stockLabel({status:'available',stock_quantity:2}),{text:'剩餘 2 帳',tone:'low'});assert.deepEqual(stockLabel({status:'available',stock_quantity:1}),{text:'剩餘 1 帳',tone:'low'});assert.equal(stockLabel({status:'available',stock_quantity:3}).tone,'normal')});

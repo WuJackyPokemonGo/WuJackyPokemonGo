@@ -51,14 +51,17 @@ function cartSubtotal(){return cart.reduce((sum,i)=>{const p=products.find(p=>p.
 function renderP8591Preview(){const box=$('p8591Amounts');const line=is8591Choice(method)&&!current?p8591BriefLine(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!line;box.replaceChildren(...(line?[n('p',tr(...line))]:[]));renderP8591Check()}
 function renderP8591Check(){const out=$('p8591Check');if(!out)return;const h=is8591Choice(method)?p8591MemberHint($('orderForm').p8591_member.value):null;out.textContent=h?tr(...h.text):'';out.className='p8591-check'+(h?(h.ok?' ok':' warn'):'')}
 $('orderForm').p8591_member.addEventListener('input',renderP8591Check);
+// Two-section cart (Jacky 12/08): only items that can be checked out are ordered; the rest stay in the cart for later.
+const isOk=i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok',okCart=()=>cart.filter(isOk);
 function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
 function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
 function renderCart(){
  const box=$('items');box.replaceChildren();let total=0;const problems=[];
- for(const item of cart){
+ const held=cart.filter(i=>!isOk(i));if(held.length&&!current){const b=n('p',tr('購物車還有 {n} 件需要先處理，這次不會一起結帳，會留在購物車。','{n} item(s) in your cart need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
+ for(const item of [...cart.filter(isOk),...held]){
   const p=products.find(p=>p.id===item.id),state=itemState(p,item.qty),name=p?(locale==='zh'?p.name:(p.name_en||p.name)):tr('已下架商品','Unlisted item');
   const row=n('div',null,'item'+(state==='ok'?'':' problem'));row.append(n('strong',name),n('small',(p?.sku?p.sku+' · ':'')+(p&&p.price!=null?money(p.price)+' × '+item.qty:'')));
-  if(state!=='ok'){row.append(n('p',itemLabel(state,p),'flag'));problems.push(name)}else total+=p.price*item.qty;
+  if(state!=='ok'){row.append(n('p',itemLabel(state,p)+tr('（這次不結帳）',' (not in this order)'),'flag'));problems.push(name)}else total+=p.price*item.qty;
   if(!current){
    const ctl=n('div',null,'qty-row'),minus=n('button','−'),qty=n('span',String(item.qty),'qty'),plus=n('button','＋'),remove=n('button',tr('移除此項','Remove'),'secondary remove');
    for(const b of [minus,plus,remove])b.type='button';
@@ -74,9 +77,9 @@ function renderCart(){
  $('total').textContent=tr('商品合計 ','Total ')+money(total);
  const warn=$('cartWarning')||Object.assign(n('p',null,'flag'),{id:'cartWarning'});if(!warn.isConnected)$('submit').before(warn);
  renderP8591Preview();
- warn.textContent=problems.length?tr('以下商品不能自助結帳，請移除或用 LINE 詢問：','These items cannot be ordered here; remove them or ask us: ')+problems.join(locale==='zh'?'、':', '):'';warn.hidden=!problems.length;
+ warn.textContent=problems.length&&!okCart().length?tr('購物車裡沒有可以直接結帳的商品，請回賣場處理或用 LINE 詢問。','Nothing in your cart can be checked out here; go back to the store or ask us on LINE.'):'';warn.hidden=!warn.textContent;
 }
-const cartReady=()=>cart.length>0&&cart.every(i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok')&&cart.reduce((a,i)=>a+i.qty,0)<=(config?.max_units||20);
+const cartReady=()=>okCart().length>0&&okCart().reduce((a,i)=>a+i.qty,0)<=(config?.max_units||20);
 function sync(){
  document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
  const taiwan=(config?.payment_methods||[]).includes(method==='p8591_hk'?'p8591':method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
@@ -179,7 +182,7 @@ $('copyCode').onclick=()=>copyText(code,$('copyCode'));
 watchFieldErrors($('orderForm'));
 $('orderForm').onsubmit=e=>{e.preventDefault();if(busy)return;
  if(!service.pending){const f=$('orderForm');const errors=checkFields('order',{...Object.fromEntries(new FormData(f)),accepted_terms:f.accepted_terms.checked},{method,captcha:preview||!!captchaToken,p8591Pattern:P8591_MEMBER_PATTERN});if(showFieldErrors(f,errors,tr)){tell('','');return}}
- let payload;try{payload=service.pending?.payload??checkoutPayload({...Object.fromEntries(new FormData($('orderForm'))),payment_method:method,accepted_terms:$('orderForm').accepted_terms.checked},cart,products,config,crypto.randomUUID())}catch(err){tellError(err);return}
+ let payload;try{payload=service.pending?.payload??checkoutPayload({...Object.fromEntries(new FormData($('orderForm'))),payment_method:method,accepted_terms:$('orderForm').accepted_terms.checked},okCart(),products,config,crypto.randomUUID())}catch(err){tellError(err);return}
  if(service.pending){submitOrder(payload);return}
  // An 8591 number outside the usual 6-7 digits needs the buyer's explicit confirmation first.
  const warning=payload.payment_method==='p8591'&&p8591DigitsWarning(payload.p8591_member);
@@ -205,7 +208,7 @@ function confirmSummary(payload){
  det.append(ul);body.append(det);
 }
 function confirmEmail(payload){confirmSummary(payload);const d=$('emailConfirm');d.showModal();$('emailOk').onclick=()=>{d.close();submitOrder(payload)};$('emailBack').onclick=()=>{d.close();$('orderForm').email.focus()}}
-function submitOrder(payload){run(async()=>{try{const result=await service.create(payload,captchaToken);if(!preview)try{localStorage.setItem(CART_KEY,'[]')}catch{}code=profile?'':service.lastCode;justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
+function submitOrder(payload){run(async()=>{try{const result=await service.create(payload,captchaToken);if(!preview){cart=cart.filter(i=>!payload.items.some(x=>x.id===i.id));try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}code=profile?'':service.lastCode;justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null)})};
 $('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
 // 付款回報：所有原因都顯示在「送出付款回報」按鈕下方（紅字），欄位本身也標紅；送出中顯示「送出中…」並防止重複按。

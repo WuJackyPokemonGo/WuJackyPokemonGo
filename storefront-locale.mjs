@@ -50,7 +50,7 @@ export const labels={
 '✅ 可直接線上下單':'✅ Order online directly',
 '按「立即購買」或「＋ 加入購物車」，線上付款，不用等回覆。':'Tap “Buy it now” or “＋ Add to cart” and pay online. No need to wait for a reply.',
 '挑選商品，加入購物車或立即購買，線上付款。':'Pick items, add to cart or buy now, and pay online.',
-'立即購買':'Buy it now',
+'立即購買':'Buy it now',"LINE 詢問補貨":"Ask about restock on LINE","LINE 詢問":"Ask on LINE","🔴 已售完":"🔴 Sold out","🔴 暫停供應":"🔴 Currently unavailable","⚪ 需要私訊確認價格或數量":"⚪ Price or quantity needs a quick check with us","這區不會一起結帳，處理好會自動移到上面。":"These are not included in checkout; once fixed they move up automatically.","處理好會自動移到「可以直接結帳」。":"Once fixed, items move to “Ready to check out”.",
 '前往結帳 →':'Checkout →',
 '看地圖 →':'Open the map →',
 '查背景 →':'Explore backgrounds →',

@@ -4,6 +4,20 @@ import {backgroundLabels} from './backgrounds-translations.mjs';
 export const additionalLocales = ['ja', 'ko', 'vi', 'th', 'id', 'es', 'pt'];
 
 const rows = {
+ "LINE 詢問補貨": ["LINE で再入荷を問い合わせ", "LINE로 재입고 문의", "Hỏi hàng về qua LINE", "สอบถามการเติมสินค้าทาง LINE", "Tanya restok via LINE", "Preguntar reposición por LINE", "Perguntar reposição pelo LINE"],
+ "LINE 詢問": ["LINE で問い合わせ", "LINE로 문의", "Hỏi qua LINE", "สอบถามทาง LINE", "Tanya via LINE", "Preguntar por LINE", "Perguntar pelo LINE"],
+ "🔴 已售完": ["🔴 売り切れ", "🔴 품절", "🔴 Hết hàng", "🔴 สินค้าหมด", "🔴 Habis", "🔴 Agotado", "🔴 Esgotado"],
+ "🔴 暫停供應": ["🔴 一時販売停止", "🔴 일시 공급 중단", "🔴 Tạm ngừng cung cấp", "🔴 หยุดจำหน่ายชั่วคราว", "🔴 Sementara tidak tersedia", "🔴 No disponible por ahora", "🔴 Indisponível no momento"],
+ "⚪ 需要私訊確認價格或數量": ["⚪ 価格または数量の確認が必要です", "⚪ 가격 또는 수량 확인이 필요해요", "⚪ Cần xác nhận giá hoặc số lượng", "⚪ ต้องยืนยันราคาหรือจำนวนก่อน", "⚪ Harga atau jumlah perlu dikonfirmasi", "⚪ Hay que confirmar precio o cantidad", "⚪ É preciso confirmar preço ou quantidade"],
+ "這區不會一起結帳，處理好會自動移到上面。": ["ここは今回の会計に含まれません。解決すると自動で上に移ります。", "이 영역은 이번 결제에 포함되지 않아요. 해결하면 위로 자동 이동해요.", "Phần này không được thanh toán lần này; xử lý xong sẽ tự chuyển lên trên.", "ส่วนนี้จะไม่รวมในการชำระเงินครั้งนี้ แก้ไขแล้วจะย้ายขึ้นด้านบนเอง", "Bagian ini tidak ikut checkout; setelah diperbaiki akan pindah ke atas.", "Esta parte no entra en el pago; al resolverlo sube automáticamente.", "Esta parte não entra no pagamento; resolvido, sobe automaticamente."],
+ "處理好會自動移到「可以直接結帳」。": ["解決すると「すぐ会計できる」に移ります。", "해결하면 ‘바로 결제 가능’으로 이동해요.", "Xử lý xong sẽ chuyển sang “Thanh toán ngay”.", "แก้ไขแล้วจะย้ายไปที่ “ชำระเงินได้ทันที”", "Setelah diperbaiki pindah ke “Siap checkout”.", "Al resolverlo pasa a “Listo para pagar”.", "Resolvido, vai para “Pronto para pagar”."],
+ "🛒 加入": ["🛒 追加", "🛒 담기", "🛒 Thêm", "🛒 เพิ่ม", "🛒 Tambah", "🛒 Añadir", "🛒 Adicionar"],
+ "只結上面 {n} 件；「需要先處理」的商品會留在購物車。": ["上の {n} 件だけ会計します。「要対応」の商品はカートに残ります。", "위의 {n}개만 결제해요. ‘먼저 처리 필요’ 상품은 장바구니에 남아요.", "Chỉ thanh toán {n} món ở trên; món cần xử lý vẫn nằm trong giỏ.", "ชำระเฉพาะ {n} รายการด้านบน รายการที่ต้องจัดการจะยังอยู่ในตะกร้า", "Hanya {n} item di atas yang dibayar; item lain tetap di keranjang.", "Solo se pagan los {n} de arriba; los pendientes quedan en el carrito.", "Só os {n} itens acima são pagos; os pendentes ficam no carrinho."],
+ "🟠 庫存只剩 {n} 帳，你選了 {m}": ["🟠 在庫は残り {n}、選択数は {m}", "🟠 재고 {n}개 남음, 선택 {m}개", "🟠 Chỉ còn {n}, bạn chọn {m}", "🟠 เหลือ {n} คุณเลือก {m}", "🟠 Sisa {n}, kamu pilih {m}", "🟠 Quedan {n}, elegiste {m}", "🟠 Restam {n}, você escolheu {m}"],
+ "改成 {n}": ["{n} に変更", "{n}개로 변경", "Đổi thành {n}", "เปลี่ยนเป็น {n}", "Ubah jadi {n}", "Cambiar a {n}", "Mudar para {n}"],
+ "✅ 可以直接結帳（{n} 件）": ["✅ すぐ会計できる（{n}）", "✅ 바로 결제 가능 ({n})", "✅ Thanh toán ngay ({n})", "✅ ชำระเงินได้ทันที ({n})", "✅ Siap checkout ({n})", "✅ Listo para pagar ({n})", "✅ Pronto para pagar ({n})"],
+ "⚠️ 需要先處理（{n} 件）": ["⚠️ 先に対応が必要（{n}）", "⚠️ 먼저 처리 필요 ({n})", "⚠️ Cần xử lý trước ({n})", "⚠️ ต้องจัดการก่อน ({n})", "⚠️ Perlu ditangani ({n})", "⚠️ Requiere atención ({n})", "⚠️ Precisa de atenção ({n})"],
+ "購物車 {n} 件・可結帳 {m} 件": ["カート {n}・会計可 {m}", "장바구니 {n} · 결제 가능 {m}", "Giỏ {n} · sẵn sàng {m}", "ตะกร้า {n} · พร้อมชำระ {m}", "Keranjang {n} · siap {m}", "Carrito {n} · listos {m}", "Carrinho {n} · prontos {m}"],
  "首頁": ["ホーム","홈","Trang chủ","หน้าแรก","Beranda","Inicio","Início"],
  "背景圖鑑": ["背景図鑑","배경 도감","Bộ sưu tập phông nền","สารานุกรมพื้นหลัง","Koleksi latar","Colección de fondos","Coleção de fundos"],
  "世界地圖": ["世界地図","세계 지도","Bản đồ thế giới","แผนที่โลก","Peta dunia","Mapa mundial","Mapa-múndi"],
