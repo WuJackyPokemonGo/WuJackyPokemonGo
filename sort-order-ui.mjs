@@ -1,10 +1,11 @@
 // 後台「商品排序」：畫面跟正式站一樣是商品格子（正式站縮圖），按住卡片左上「≡」拖曳換位置；
 // 上架中、售罄分兩區，售罄固定在下面。最後按「審核」列出位置變動，確認後才寫回 manual_sort_order。
 // 前台「推薦排序」照這個順序，售罄排最後（product-sort-groups.mjs）。
-import {autoOrder,sortPayload} from './product-sort-groups.mjs';
+import {autoOrder,sortPayload,movesToEndWhenSoldOut} from './product-sort-groups.mjs';
 import {imageURL} from './storefront-service.mjs';
 const STATUS={sold_out:'售罄',inquiry_only:'詢問',coming_soon:'即將推出',low_stock:'庫存偏低',available:''};
-export const isSold=p=>p.status==='sold_out';
+// 售罄區＝會排到最後的售罄商品；冠軍色背售罄後留在原位（上架中區）。
+export const isSold=p=>movesToEndWhenSoldOut(p);
 export function createSortService(client){
  const checked=({data,error})=>{if(error)throw error;return data};
  return {

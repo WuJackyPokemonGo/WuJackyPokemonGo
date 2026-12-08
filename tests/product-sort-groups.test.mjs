@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
-import {seriesKey,autoOrder,sortPayload,sortStorefrontManual,newProductSortOrder} from '../product-sort-groups.mjs';
-import {reviewChanges,moveTo} from '../sort-order-ui.mjs';
+import {seriesKey,autoOrder,sortPayload,sortStorefrontManual,newProductSortOrder,keepsPlaceWhenSoldOut} from '../product-sort-groups.mjs';
+import {reviewChanges,moveTo,isSold} from '../sort-order-ui.mjs';
 
 test('series keys put the same event together, else the same Pokémon',()=>{
  assert.equal(seriesKey('超夢-十週年紀念全球調查（XXL）'),seriesKey('超夢-十週年紀念全球調查（隨機球種）'));
@@ -62,4 +62,16 @@ test('new products need no order number: placed just above the first product, ne
   assert.match(h,/<input name="manual_sort_order" type="hidden" value="">/);assert.doesNotMatch(h,/<label>顯示順序（小的在前）<input name="manual_sort_order"/)}
  const admin=await readFile(new URL('../cloud-admin.mjs',import.meta.url),'utf8');
  assert.match(admin,/values\.manual_sort_order=String\(editing\?editing\.manual_sort_order\?\?0:newProductSortOrder\(products\)\)/,'editing keeps its order; new products get one automatically');
+});
+
+test('Champion Background products keep their place after selling out (storefront and admin sort tool)',()=>{
+ const list=[P('chomp','烈咬陸鯊-冠軍色背（大師球）',{status:'sold_out'}),P('rai','雷丘-冠軍色背（大師球）'),P('xxl','超夢-十週年紀念全球調查（XXL）'),P('gone','卡比獸-牛仔帽',{status:'sold_out'}),P('ok','皮卡丘-公路之旅倫敦')];
+ assert.deepEqual(sortStorefrontManual([...list]).map(p=>p.sku),['chomp','rai','xxl','ok','gone']);
+ assert.equal(keepsPlaceWhenSoldOut({name:'雷吉鐸拉戈-冠軍色背'}),true);assert.equal(keepsPlaceWhenSoldOut({name_zh:'卡比獸-牛仔帽'}),false);
+ assert.equal(isSold({name_zh:'烈咬陸鯊-冠軍色背',status:'sold_out'}),false);assert.equal(isSold({name_zh:'卡比獸-牛仔帽',status:'sold_out'}),true);
+});
+
+test('product dialog no longer shows the sold-out / coming-soon cart notice',async()=>{
+ const html=await readFile(new URL('../shop.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/已售罄商品可以加入購物車詢問補貨/);
 });
