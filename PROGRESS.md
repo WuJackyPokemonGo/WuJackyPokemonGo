@@ -1057,3 +1057,4 @@ Six original Regi records remain unchanged; one expandable activity card, two-co
 ## 2026-12-08 搜尋別名上限 30 → 100
 - 套組商品別名超過 30 個存不進去；只有前端檢查（DB 無限制），改成最多 100 個、每個最多 100 字。
 - 測試：tests/catalog-service.test.mjs 新增 100 個可存、101 個擋下。
+- 補：資料庫儲存函式 private.admin_save_catalog_product 也擋 30 個（訊息 Invalid aliases），新增 supabase/production/alias-limit-100.sql 改成 100；正式站試跑（回滾）成功，待 Jacky 同意後套用。
