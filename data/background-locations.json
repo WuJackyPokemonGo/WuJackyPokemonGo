@@ -1,5 +1,5 @@
 {
-  "updated_on": "2026-12-03",
+  "updated_on": "2026-12-08",
   "note_zh": "試作用地點對照：座標為城市、縣代表點或場館所在城鎮，不是活動場地精確位置。沒有可靠單一地點的紀錄（例如多機場的寶可夢彩繪機、待確認素材）不列入地圖，只在列表瀏覽。",
   "note_en": "Prototype place lookup. Coordinates mark a city, prefecture reference point or the venue's town, not an exact event venue. Entries without one reliable place (multi-airport jets, unconfirmed assets) stay list-only.",
   "places": {
@@ -217,6 +217,7 @@
     "BG-0195": "寶可夢彩繪機：多個機場，沒有單一地點。",
     "BG-0276": "球場素材：活動與地點待確認。",
     "BG-0277": "城市夜景素材：活動與地點待確認。",
-    "BG-0287": "寶可夢彩繪機：多個機場，沒有單一地點。"
+    "BG-0287": "寶可夢彩繪機：多個機場，沒有單一地點。",
+    "BG-0290": "飛利浦球場先行圖樣：尚未確認遊戲內活動地點。"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-05",
+  "as_of": "2026-12-08",
   "complete": false,
   "sources": [
     "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -370,7 +370,9 @@
     "https://note.com/chic_badger3860/n/n71cd150fae5e",
     "https://pokemongo.com/news/duolingo-2026",
     "https://pokemongo.com/zh-Hant/news/winter-holiday-2026",
-    "https://pokemongo.com/news/winter-holiday-2026"
+    "https://pokemongo.com/news/winter-holiday-2026",
+    "https://pokemongo.com/news/new-years-2027",
+    "https://www.nwtv.nl/324926/nieuwe-nederlandse-pokemon-go-samenwerking-lijkt-onderweg"
   ],
   "records": [
     {
@@ -31697,6 +31699,44 @@
           "https://pokemongo.com/news/pikachus-indonesia-journey-2026"
         ]
       }
+    },
+    {
+      "background_id": "BG-0290",
+      "name_zh": "飛利浦球場－恩荷芬",
+      "name_en": "Philips Stadion — Eindhoven",
+      "type": "location",
+      "series": "Other",
+      "series_zh": "其他活動",
+      "region_zh": "荷蘭",
+      "region_en": "Netherlands",
+      "year": "2026",
+      "year_verified": false,
+      "start_date": null,
+      "end_date": null,
+      "release_state": "upcoming",
+      "verification": "catalog-crosschecked",
+      "artwork_status": "catalogued-preview",
+      "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
+      "image_source": "https://www.serebii.net/pokemongo/locationcard/th/philipsstadion.jpg",
+      "official_sources": [],
+      "catalog_sources": [
+        "https://www.serebii.net/pokemongo/backgrounds.shtml",
+        "https://www.nwtv.nl/324926/nieuwe-nederlandse-pokemon-go-samenwerking-lijkt-onderweg"
+      ],
+      "reference_ids": [
+        "lc_psv_football2026"
+      ],
+      "checked_on": "2026-12-08",
+      "verification_note_zh": "Serebii 列出可辨識的球場先行圖樣；NWTV 報導同一個恩荷芬飛利浦球場素材及其檔名。實際遊戲開放待確認。",
+      "verification_note_en": "Serebii shows a recognizable stadium preview. NWTV reports the Eindhoven Philips Stadion asset and its filename. In-game availability is unconfirmed.",
+      "artwork_note_zh": "球場圖樣為名錄先行素材。",
+      "artwork_note_en": "The stadium artwork is a catalog preview.",
+      "method_status": "unconfirmed",
+      "method_zh": "活動名稱、日期、適用寶可夢、取得方式與遠距資格均待確認。",
+      "method_en": "The event, dates, eligible Pokémon, acquisition method and remote eligibility are unconfirmed.",
+      "pokemon": [],
+      "evolved_pokemon": [],
+      "related_product_ids": []
     }
   ],
   "additional_announced_events": [
@@ -32012,52 +32052,53 @@
     },
     {
       "event_id": "new-years-2027",
-      "name_zh": "2027新年活動（暫譯）",
+      "name_zh": "2027新年活動",
       "name_en": "New Year’s 2027",
       "type": "event",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2026",
-      "region_zh": "地區待詳細公告",
-      "region_en": "Regions await detailed announcement",
+      "region_zh": "全球",
+      "region_en": "Global",
       "start_date": "2026-12-29",
       "end_date": "2027-01-04",
       "release_state": "upcoming",
       "verification": "official-event-confirmed",
       "image_source": null,
-      "checked_on": "2026-11-25",
+      "checked_on": "2026-12-08",
       "official_sources": [
+        "https://pokemongo.com/news/new-years-2027",
         "https://pokemongo.com/news/monthly-content-update-dec2026"
       ],
       "activity": {
         "id": "new-years-2027",
         "kind": "event",
         "schedule": {
-          "date_only": true,
-          "rolling_local": true,
+          "start": "2026-12-29T10:00",
+          "end": "2027-01-04T20:00",
           "zone": "Asia/Taipei",
-          "basis": "confirmed",
-          "start_date": "2026-12-29",
-          "end_date": "2027-01-04"
+          "rolling_local": true,
+          "basis": "confirmed"
         },
-        "conditions_zh": "官方12月活動行事曆已確認日期，起訖時刻、時區、適用地區與取得條件待詳細公告；不以日期推定午夜開放。",
-        "conditions_en": "The official December calendar confirms the dates only. Start/end hours, time zones, regions and acquisition conditions await the detailed announcement; midnight is not assumed.",
-        "eligible_zh": "寶可夢、服裝與形態待公布；尚未確認有背景獎勵或圖樣。",
-        "eligible_en": "Pokémon, costumes and forms are unannounced; background rewards and artwork are not confirmed.",
+        "conditions_zh": "限時調查可選投擲曲球、旋轉補給站或用樹果捕捉，須於 1/4 當地 20:00 前完成及領獎。另有活動田野調查、一星團體戰及 2 公里蛋。官方未公告背景獎勵。",
+        "conditions_en": "Branching Timed Research offers curveballs, PokéStop spins or catching with Berries. Complete and claim rewards by 20:00 local time on January 4. Event Field Research, one-star raids and 2 km Eggs are also available. No background reward was announced.",
+        "eligible_zh": "一星團體戰：戴派對高帽的皮卡丘、戴蝴蝶結的胖丁、穿新年服裝的咕咕，均有機會遇到異色。凱西、長尾怪手與球球海獅的調查遭遇提高異色機率。官方未列背景資格。",
+        "eligible_en": "One-star raids feature Pikachu wearing a party top hat, Jigglypuff wearing a ribbon and Hoothoot wearing a New Year’s outfit, all potentially Shiny. Research offers boosted Shiny odds for Abra, Aipom and Popplio. No background eligibility was announced.",
         "background_type": "unannounced",
         "artwork_status": "unannounced",
         "remote_participation": {
-          "basis": "pending",
-          "text_zh": "遠距參與資格待公告。",
-          "text_en": "Remote participation eligibility is unannounced."
+          "basis": "inferred",
+          "text_zh": "活動包含一般一星團體戰。依一般團體戰規則推定可遠距參與，活動公告未另說明。",
+          "text_en": "Standard one-star raids are listed. Remote participation is inferred from general raid rules; the event announcement does not specify it."
         },
         "remote_background": {
           "basis": "pending",
           "text_zh": "是否有背景及遠距取得資格均待公告。",
           "text_en": "Background rewards and remote background eligibility are unannounced."
         },
-        "checked_on": "2026-11-25",
+        "checked_on": "2026-12-08",
         "sources": [
+          "https://pokemongo.com/news/new-years-2027",
           "https://pokemongo.com/news/monthly-content-update-dec2026"
         ]
       }
@@ -33815,11 +33856,11 @@
     "catalog-crosschecked": 55,
     "official-event-confirmed": 223,
     "catalogued-needs-event-check": 3,
-    "upcoming": 4
+    "upcoming": 5
   },
   "review_counts": {
-    "date_details_pending": 3,
-    "acquisition_method_pending": 3,
+    "date_details_pending": 4,
+    "acquisition_method_pending": 4,
     "backgrounds_pending": 3
   },
   "image_review": {
