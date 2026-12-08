@@ -93,7 +93,8 @@ let checkoutOpen=false;
 function renderCheckoutBox(ok,blocked){const show=checkoutOpen&&ok>0,link=$('checkoutLink');cartReady=show;$('barCheckout').hidden=!show;$('checkoutBox').hidden=!show;
  if(show){link.setAttribute('href','checkout.html');link.removeAttribute('aria-disabled');link.removeAttribute('tabindex')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.setAttribute('tabindex','-1')}
  link.classList.toggle('disabled',!show);$('checkoutHint').textContent=!show?'':blocked?trf('只結上面 {n} 件；「需要先處理」的商品會留在購物車。','Checks out the {n} item(s) above; items that need attention stay in your cart.',{n:ok}):t('需登入會員，付款方式在下一步選擇。');
- $('lineBox').open=!checkoutOpen||(!ok&&cart.length>0)}
+ const lineMode=!checkoutOpen||(!ok&&cart.length>0);if(lineMode!==lastLineMode){$('lineBox').open=lineMode;lastLineMode=lineMode}}
+let lastLineMode=null; // only auto-open/close when the situation changes, so a box the buyer opened stays open while they edit quantities
 function cartFix(p,item,state){const box=el('div',null,'cart-fix'),line=()=>{const a=applyContactLink(el('a','','btn alt cart-fix-line'),p.status==='sold_out'||state==='unavailable'?t('LINE 詢問補貨'):t('LINE 詢問'));return a};
  if(state==='short'&&p.stock_quantity>0){box.append(el('p',trf('🟠 庫存只剩 {n} 帳，你選了 {m}','🟠 Only {n} left; you chose {m}',{n:p.stock_quantity,m:item.qty}),'cart-reason cart-reason-short'),button(trf('改成 {n}','Change to {n}',{n:p.stock_quantity}),()=>{item.qty=p.stock_quantity;renderCart()},'btn cart-fix-btn'))}
  else if(p.status==='sold_out'||state==='unavailable'||state==='short'){box.append(el('p',p.status==='sold_out'||p.stock_quantity===0?t('🔴 已售完'):t('🔴 暫停供應'),'cart-reason cart-reason-sold'),line())}
