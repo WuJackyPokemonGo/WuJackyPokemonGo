@@ -348,6 +348,12 @@
     "image": ""
   },
   {
+    "id": "35864f35-03d0-4be9-bf72-b0fa86e0e598",
+    "name": "寶貝龍-冠軍色背（大師球）",
+    "name_en": "Bagon - Champion Background (Master Ball)",
+    "image": "assets/products/champion-bagon-master-ball.jpeg"
+  },
+  {
     "id": "363df33c-f836-4bf9-8cfe-f7ddb527ad31",
     "name": "皮卡丘-2026印度色彩節限定背景（2款）",
     "name_en": "Pikachu - Festival of Colors 2026 India Background (2 Costumes)",
@@ -568,6 +574,12 @@
     "name": "皮卡丘-寶可夢之夜洛杉磯",
     "name_en": "Pikachu - Pokémon Night Out Los Angeles 2026",
     "image": "assets/products/opt/5130ca87-874a-47c9-bfda-86bb448fbac5-4864f9e2-0d00-43d4-bc02-b36cbacec43a.webp"
+  },
+  {
+    "id": "51ef6377-19dd-4d16-bbf0-d2d76baf7db2",
+    "name": "雷吉鐸拉戈-冠軍色背",
+    "name_en": "Regidrago - Champion Background",
+    "image": "assets/products/champion-regidrago.jpeg"
   },
   {
     "id": "52da3dd6-ceba-4850-ab16-73a86a1db690",
@@ -1266,6 +1278,12 @@
     "image": ""
   },
   {
+    "id": "b7a3296a-6582-405b-baf6-910a410d4ece",
+    "name": "雷吉鐸拉戈-冠軍色背（大師球）",
+    "name_en": "Regidrago - Champion Background (Master Ball)",
+    "image": "assets/products/champion-regidrago-master-ball.jpeg"
+  },
+  {
     "id": "b7a46db8-da85-4b1b-8b40-94e36a0f7707",
     "name": "腕力（極巨化）*公-紫黑（XXS）",
     "name_en": "Dynamax Machop (Male, XXS) - Dark Skies",
@@ -1312,6 +1330,12 @@
     "name": "皮卡丘-維羅博士助手（藍隊布蘭雪背景）",
     "name_en": "Pikachu - Professor Willow's Assistant (Team Mystic Blanche Background)",
     "image": ""
+  },
+  {
+    "id": "c01e546e-e3ca-49f9-963b-45b31b00eff8",
+    "name": "烈咬陸鯊-冠軍色背",
+    "name_en": "Garchomp - Champion Background",
+    "image": "assets/products/champion-garchomp.jpeg"
   },
   {
     "id": "c096821f-2b23-4d4c-a456-d1fbf51d6721",
@@ -1420,6 +1444,12 @@
     "name": "皮卡丘-ESA世界太空週（無背景）",
     "name_en": "Pikachu - ESA World Space Week (No Background)",
     "image": "assets/products/opt/d0890484-b683-404e-9742-dd4a55f8ad88-cc461c54-5f4b-4e2a-9b2f-4c457c203b4b.webp"
+  },
+  {
+    "id": "d0a82928-32c5-4103-a108-a9138834517a",
+    "name": "火斑喵-冠軍色背（大師球）",
+    "name_en": "Litten - Champion Background (Master Ball)",
+    "image": "assets/products/champion-litten-master-ball.jpeg"
   },
   {
     "id": "d0cb19da-af4b-44db-ac67-33f1f1f32734",
@@ -1596,6 +1626,12 @@
     "image": ""
   },
   {
+    "id": "e8fc3329-c886-487c-95ae-995862a914d0",
+    "name": "雷丘-冠軍色背（大師球）",
+    "name_en": "Raichu - Champion Background (Master Ball)",
+    "image": "assets/products/champion-raichu-master-ball.jpeg"
+  },
+  {
     "id": "e90cb64b-ddee-4ace-8870-5767ad5901b2",
     "name": "幾何雪花（極巨化）-紫黑",
     "name_en": "Dynamax Cryogonal - Dark Skies",
@@ -1702,6 +1738,12 @@
     "name": "帕路奇亞（極巨化）-2026曠野色背XXS",
     "name_en": "Shiny Dynamax Palkia XXS - GO Wild Area 2026 Background",
     "image": "assets/products/opt/fbe0e896-ec22-43ee-a58c-23d5aa64f90b-889a5ce4-77b6-4571-95e4-f26e4972d106.webp"
+  },
+  {
+    "id": "fdb303e1-8ce3-4c16-8985-f8f3c0e71896",
+    "name": "涼脊龍-冠軍色背（大師球）",
+    "name_en": "Frigibax - Champion Background (Master Ball)",
+    "image": "assets/products/champion-frigibax-master-ball.jpeg"
   },
   {
     "id": "ff1444e1-147c-436e-83ae-d7b1dc4ac5b5",
