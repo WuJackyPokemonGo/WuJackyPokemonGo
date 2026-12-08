@@ -29,3 +29,8 @@ test('newest sorting prioritizes stock dates returned by the catalog list query'
  assert.deepEqual(sortCatalogProducts(loaded,'newest').map(p=>p.id),['new','old']);
  assert.deepEqual(sortCatalogProducts(loaded,'name').map(p=>p.id),['old','new']);
 });
+test('aliases allow up to 100 entries (Jacky 2026-12-08: sets need many names)',()=>{
+ const many=Array.from({length:100},(_,i)=>'別名'+i).join(',');
+ assert.equal(catalogPayload({...valid,aliases:many}).aliases.length,100);
+ assert.throws(()=>catalogPayload({...valid,aliases:many+',再一個'}),/最多 100 個/);
+});

@@ -9,7 +9,7 @@ export function catalogPayload(values){
  const base=productPayload(values),numbers=parsePokedexNumbers('pokedex_numbers' in values?values.pokedex_numbers:values.pokedex_number);
  const integer=(name,def,min=0)=>{const raw=String(values[name]??'').trim();if(raw==='')return def;if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw))||Number(raw)<min||Number(raw)>2147483647)throw Error('圖鑑編號、排序與門檻請填有效整數。');return Number(raw)};
  const aliases=Array.isArray(values.aliases)?values.aliases:String(values.aliases??'').split(/[,，\n]/);
- const clean=[...new Set(aliases.map(x=>String(x).trim()).filter(Boolean))];if(clean.length>30||clean.some(x=>x.length>100))throw Error('搜尋別名最多 30 個，每個最多 100 字。');
+ const clean=[...new Set(aliases.map(x=>String(x).trim()).filter(Boolean))];if(clean.length>100||clean.some(x=>x.length>100))throw Error('搜尋別名最多 100 個，每個最多 100 字。');
  const first=String(values.first_stocked_at??'').trim();if(first&&!/^\d{4}-\d{2}-\d{2}$/.test(first))throw Error('請選擇有效的首次入庫日期。');
  if(first&&(!Number.isFinite(Date.parse(first))||new Date(first).toISOString().slice(0,10)!==first))throw Error('請選擇有效的首次入庫日期。');
  return {...base,is_live:values.is_live===true||values.is_live==='on',aliases:clean,pokedex_number:numbers[0]??null,pokedex_numbers:numbers,manual_sort_order:integer('manual_sort_order',0),low_stock_threshold:integer('low_stock_threshold',3),first_stocked_at:first?first+'T00:00:00+08:00':null};
