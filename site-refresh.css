@@ -686,3 +686,5 @@ body #detailDialog #buyNow.btn{background:linear-gradient(180deg,#ffe08a,#f2b632
 .card-actions.card-actions-duo,body.home-page .card-actions.card-actions-duo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px}
 .card-actions-duo .btn{padding-left:4px;padding-right:4px;white-space:nowrap}
 #cartDialog .checkout-cta:not(.disabled){background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12;font-size:18px}
+/* 卡片：立即購買下方補回「查看商品詳情」(Jacky 12/09) */
+.card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{grid-column:1/-1;background:none;border:0;box-shadow:none;padding:6px 0 0;font-size:14px;font-weight:700;color:#4b370f;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
