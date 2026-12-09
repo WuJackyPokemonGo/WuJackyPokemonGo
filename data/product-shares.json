@@ -18,6 +18,12 @@
     "image": "assets/products/opt/00afe0fb-7a38-4bb1-aa24-994245a1571a-1ee2d891-dc22-4bbb-9d3f-bd05e5a94078.webp"
   },
   {
+    "id": "01046e23-b28f-40b2-9333-7b5a5c6b660c",
+    "name": "快龍-寶可夢Pokopia",
+    "name_en": "Dragonite - Pokémon Pokopia",
+    "image": ""
+  },
+  {
     "id": "014fc933-5c12-418b-b463-d5e8d28ffac5",
     "name": "皮卡丘-維羅博士助手",
     "name_en": "Professor Willow's Assistant Pikachu",
@@ -46,6 +52,12 @@
     "name": "妙喵（極巨化）*母",
     "name_en": "Dynamax Espurr (Female)",
     "image": "assets/products/opt/047c270c-c4d4-4020-990e-1548b851363a-3ab9f99f-db81-418f-bcdf-29bca8257615.webp"
+  },
+  {
+    "id": "04a3c0e5-c75f-4433-a396-0d63e51f007a",
+    "name": "傑尼龜-東京GO集章（江東區）",
+    "name_en": "Squirtle - Tokyo GO Stamp Rally (Koto)",
+    "image": ""
   },
   {
     "id": "053cfefd-62f4-4fa6-bd39-45ed5e85029f",
@@ -126,6 +138,12 @@
     "image": ""
   },
   {
+    "id": "0f36b6d8-8e7c-4f90-8026-d457e1744023",
+    "name": "超夢-Mega色背",
+    "name_en": "Shiny Mewtwo - Mega Special Background",
+    "image": "assets/products/mega-mewtwo-special-background.jpeg"
+  },
+  {
     "id": "10f638a9-3211-4e17-806a-152e1a8afb45",
     "name": "皮卡丘-2026 寶可夢中心限定背景（18款套組）",
     "name_en": "Pikachu - Pokémon Center 2026 Location Background (18 Designs)",
@@ -141,6 +159,12 @@
     "id": "159817b4-5c97-4781-9c44-2bd2e3a4b026",
     "name": "皮卡丘（花帽）-2026台北花伴野餐",
     "name_en": "Shiny Pikachu (Flower Hat) - 2026 Taipei Floral Picnic",
+    "image": ""
+  },
+  {
+    "id": "15b03628-335c-4d05-a2fd-482c619dc8a4",
+    "name": "急凍鳥-寶可夢樂園關都",
+    "name_en": "Articuno - PokéPark KANTO",
     "image": ""
   },
   {
@@ -300,6 +324,12 @@
     "image": "assets/products/opt/2b90b82f-de6b-45e5-baab-4737e86d94cb-1aca49cc-3002-4449-8512-1c3e29466c86.webp"
   },
   {
+    "id": "2bb7bce8-fd72-48b0-bd2e-5cf5aca90bf5",
+    "name": "閃電鳥-寶可夢樂園關都",
+    "name_en": "Zapdos - PokéPark KANTO",
+    "image": ""
+  },
+  {
     "id": "2c3f2865-51d4-4595-95a8-e8d8491460c3",
     "name": "耿鬼-寶可夢之夜洛杉磯",
     "name_en": "Gengar - Pokémon Night Out Los Angeles 2026",
@@ -351,6 +381,12 @@
     "id": "3142e815-3aa3-4315-96c0-373b3393631a",
     "name": "滾滾蝙蝠（極巨化）-紫黑",
     "name_en": "Dynamax Woobat - Dark Skies",
+    "image": ""
+  },
+  {
+    "id": "31f59559-d221-40ae-afb1-e805d3a7dd8e",
+    "name": "拉普拉斯（圍巾）-台北兒童新樂園",
+    "name_en": "Scarf Lapras - Taipei Children's Amusement Park",
     "image": ""
   },
   {
@@ -864,6 +900,12 @@
     "image": "assets/products/opt/651a5056-6f60-40c4-8296-5c6e21ce8d05-6c9a24c9-a3d9-4131-8089-2fee1056737a.webp"
   },
   {
+    "id": "652cda8a-11bb-4dbe-9a6b-c5d1caabbf6d",
+    "name": "皮卡丘（紅色派對帽）-印尼無車日",
+    "name_en": "Red Party Hat Pikachu - Jakarta Car Free Day",
+    "image": ""
+  },
+  {
     "id": "653d4945-66d0-4be8-a645-baacf1032366",
     "name": "綠毛蟲（極巨化）-紫黑",
     "name_en": "Dynamax Caterpie - Dark Skies",
@@ -982,6 +1024,12 @@
     "name": "組合包-1",
     "name_en": "Bundle 1",
     "image": "assets/products/opt/70c64ddc-ff2d-41ab-8be9-dabca68b38c6-e3300d6e-ec14-4ddb-9ebc-2d7ee704ac6b.webp"
+  },
+  {
+    "id": "714d3517-6249-453d-8d0d-3b59bd172834",
+    "name": "瑪力露-東京GO集章（港區）",
+    "name_en": "Marill - Tokyo GO Stamp Rally (Minato)",
+    "image": ""
   },
   {
     "id": "71cc5e7c-915e-4f90-9380-b9985ceb94d9",
@@ -1122,6 +1170,12 @@
     "image": ""
   },
   {
+    "id": "8ce53897-368c-4145-9689-1bc7575c1556",
+    "name": "卡比獸-寶可夢Pokopia",
+    "name_en": "Snorlax - Pokémon Pokopia",
+    "image": ""
+  },
+  {
     "id": "8d40fdd1-1627-4b3a-a87f-85cc0a4b9c00",
     "name": "皮卡丘-2026 LEGO 樂高聯名",
     "name_en": "Pikachu - LEGO Pokémon 2026 Collaboration",
@@ -1144,6 +1198,12 @@
     "name": "熊寶寶-女巫帽",
     "name_en": "Shiny Witch Hat Teddiursa",
     "image": "assets/products/opt/8f902aa2-6e38-415b-9ca7-17dc26f15faa-e8c542e0-820d-4495-b493-c32478dfd6a0.webp"
+  },
+  {
+    "id": "90366eaf-4c2b-47c1-ac0e-92e0aab80894",
+    "name": "拉普拉斯-寶可夢Pokopia",
+    "name_en": "Lapras - Pokémon Pokopia",
+    "image": ""
   },
   {
     "id": "90d68c23-ead1-4708-a43e-96b504e2cfa5",
@@ -1228,6 +1288,12 @@
     "name": "皮皮-2025寶可夢天文台限定背景",
     "name_en": "Clefairy - Pokémon Astronomical Observatory 2025 Background",
     "image": "assets/products/opt/9b1dd25a-cb08-484e-86da-6727905cd7fa-866fa44f-9213-4312-afcb-7e6b424c71f9.webp"
+  },
+  {
+    "id": "9c0ed7b9-460a-4eb5-8ad9-6bfca6b1ee20",
+    "name": "拉普拉斯-東京GO集章（港區）",
+    "name_en": "Lapras - Tokyo GO Stamp Rally (Minato)",
+    "image": ""
   },
   {
     "id": "9cc0cb4b-7fb3-44b8-9f6f-9550d700d95e",
@@ -1386,6 +1452,12 @@
     "image": "assets/products/opt/b1361e07-528d-4f5e-b302-d0e63190c7cc-f4fc35b7-2c79-4fa9-a2cf-83acdb13a414.webp"
   },
   {
+    "id": "b52b721e-c8b8-4cbb-a44d-2eb19f822594",
+    "name": "小火龍-東京GO集章（品川區）",
+    "name_en": "Charmander - Tokyo GO Stamp Rally (Shinagawa)",
+    "image": ""
+  },
+  {
     "id": "b5c4a38f-eb3f-4bf9-bd89-17be690d6f93",
     "name": "隨風球-萬聖節",
     "name_en": "Drifblim - Halloween Mischief Costume",
@@ -1476,6 +1548,12 @@
     "image": "assets/products/opt/c0f2ee45-7303-4dd5-95c0-6979b5d9700f-07cfc048-8cd9-4020-a08b-9f1d66c5ff82.webp"
   },
   {
+    "id": "c16ccc5d-3810-4734-b640-abb271f492fe",
+    "name": "長翅鷗-東京GO集章（江東區）",
+    "name_en": "Wingull - Tokyo GO Stamp Rally (Koto)",
+    "image": ""
+  },
+  {
     "id": "c2f8374e-4319-47f9-8b09-7079c93f1c64",
     "name": "2024社群日限定背景（12隻套組）",
     "name_en": "Community Day 2024 Background (12 Pokémon Set)",
@@ -1504,6 +1582,12 @@
     "name": "四季鹿（冬季）-2026平昌冬季慶典限定背景",
     "name_en": "Shiny Winter Deerling - Pyeongchang Winter Festival 2026",
     "image": "assets/products/opt/c8209417-2f52-49bd-8ff4-351972076a84-f5f77050-1335-4644-b8e7-a44d06bb3fe8.webp"
+  },
+  {
+    "id": "c9bec747-e81b-442e-814a-1fd8079756bd",
+    "name": "呆呆獸-東京GO集章（品川區）",
+    "name_en": "Slowpoke - Tokyo GO Stamp Rally (Shinagawa)",
+    "image": ""
   },
   {
     "id": "c9e25d91-2883-4195-9178-19e917f7ba75",
@@ -1668,6 +1752,12 @@
     "image": "assets/products/opt/d923a658-fc9c-44c3-8091-dce6fe918954-3df538fe-b916-452a-9459-54139147e511.webp"
   },
   {
+    "id": "d99e9b10-ac77-4d92-8100-953c8a962dc2",
+    "name": "妙蛙種子-東京GO集章（港區）",
+    "name_en": "Bulbasaur - Tokyo GO Stamp Rally (Minato)",
+    "image": ""
+  },
+  {
     "id": "dbaa5a1c-19fb-4d40-86b8-5fbee8a9e937",
     "name": "2026東京GO蓋章活動（3款背景・7隻）",
     "name_en": "Tokyo GO Stamp Rally 2026 - 3 Special Backgrounds (7 Pokémon)",
@@ -1708,6 +1798,12 @@
     "name": "拉帝亞斯（極巨化）-曠野週2026",
     "name_en": "Shiny Dynamax Latias - Into the Wild 2026",
     "image": "assets/products/opt/dfd84f94-d272-4b1e-a545-cc0592fff8de-baac170a-7917-4bf9-935e-efdc85a56834.webp"
+  },
+  {
+    "id": "dffdcd96-8b0d-480b-85ab-d934ae0714c3",
+    "name": "火焰鳥-寶可夢樂園關都",
+    "name_en": "Moltres - PokéPark KANTO",
+    "image": ""
   },
   {
     "id": "e0c5463a-9bc3-4573-9af2-3a5e2e29c675",
