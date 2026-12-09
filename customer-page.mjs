@@ -37,23 +37,30 @@ export function summaryOf(entry){return entry?{count:entry.count,total:entry.tot
 
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 // 畫在 host 裡（客人名單的明細視窗）。kinds：要顯示的類別（預設全部）。
-export function renderCustomerPage(host,{entry=null,crm=null,kinds=null}={}){
+// 精簡版（Jacky 12/09）：上方只放數字、聯絡方式、備註；統計說明收進「數字怎麼算？」；沒有紀錄的類別不顯示按鈕。
+export function renderCustomerPage(host,{entry=null,crm=null,kinds=null,onEdit=null}={}){
  host.replaceChildren();const s=summaryOf(entry);
  const head=el('div',null,'customer-page-head');
- head.append(el('p',`${s.count} 次・${twd(s.total)}・最後購買 ${s.lastDate||'—'}${s.daysSince!=null?`（${s.daysSince} 天前）`:''}`,'customer-page-stats'));
+ head.append(el('p',`${s.count} 次・${twd(s.total)}・最後 ${s.lastDate||'—'}${s.daysSince!=null?`（${s.daysSince} 天前）`:''}`,'customer-page-stats'));
  const flags=[];if(entry?.doNotMarket)flags.push('勿發廣告');if(crm?.features?.channel)flags.push(crm.features.channel);if(crm?.features?.regular)flags.push('熟客');
- if(flags.length)head.append(el('p',flags.join('・'),'muted'));
- head.append(el('small','次數與金額和「客人名單」同一份統計：已收款以上的網站訂單、匯入的歷史購買、已接受的 Threads 成交（同一天同金額的歷史購買與 Threads 成交只算一次）。成交建議要按「接受」才計入。','muted'));
+ if(flags.length)head.append(el('p',flags.join('・'),'customer-page-flags'));
+ const contacts=(entry?.contacts??[]).map(x=>x.platform+' '+x.handle);if(contacts.length)head.append(el('p','聯絡：'+contacts.join('・'),'customer-page-line'));
+ const other=[...(entry?.otherAliases??[]),...(entry?.namesSeen??[])];if(other.length)head.append(el('p','也叫：'+other.join('、'),'customer-page-line muted'));
+ if(entry?.note)head.append(el('p','備註：'+entry.note,'customer-page-line'));
+ if(onEdit){const b=el('button','編輯客人資料','alt customer-page-edit');b.type='button';b.onclick=onEdit;head.append(b)}
+ const how=el('details',null,'customer-page-how');how.append(el('summary','數字怎麼算？'),el('small','和「客人名單」同一份統計：已收款以上的網站訂單、匯入的歷史購買、已接受的 Threads 成交（同一天同金額的歷史購買與 Threads 成交只算一次）。成交建議要按「接受」才計入。','muted'));head.append(how);
  host.append(head);
- const events=customerTimeline({entry,crm});const filter=el('div',null,'crm-chips');const active=new Set(kinds??Object.keys(KIND_LABELS));const list=el('ol',null,'customer-timeline');
+ const events=customerTimeline({entry,crm});const used=Object.keys(KIND_LABELS).filter(k=>events.some(e=>e.kind===k));
+ const filter=el('div',null,'crm-chips');const active=new Set(kinds??Object.keys(KIND_LABELS));const list=el('ol',null,'customer-timeline');const many=used.length>1;
  const draw=()=>{list.replaceChildren();const shown=events.filter(e=>active.has(e.kind));
   if(!shown.length)list.append(el('li','沒有紀錄。','muted'));
   for(const e of shown.slice(0,300)){const li=el('li',null,'timeline-item timeline-'+e.kind);li.dataset.kind=e.kind;
-   li.append(el('span',`${new Date(e.at).toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'})}｜${KIND_LABELS[e.kind]}`,'timeline-when'),el('strong',e.title));
+   const date=new Date(e.at).toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
+   li.append(el('span',many?`${date}・${KIND_LABELS[e.kind]}`:date,'timeline-when'),el('strong',e.title.replace(/^歷史購買：/,'')));
    if(e.detail)li.append(el('small',e.detail,'muted'));if(e.counted===false)li.append(el('small','未計入統計','timeline-uncounted'));list.append(li)}
   if(shown.length>300)list.append(el('li',`另有 ${shown.length-300} 筆較早的紀錄。`,'muted'))};
- for(const [k,l] of Object.entries(KIND_LABELS)){const n=events.filter(e=>e.kind===k).length;const b=el('button',`${l} ${n}`,'crm-chip'+(active.has(k)?' on':''));b.type='button';b.dataset.kind=k;b.setAttribute('aria-pressed',active.has(k));
+ for(const k of used){const l=KIND_LABELS[k],n=events.filter(e=>e.kind===k).length;const b=el('button',`${l} ${n}`,'crm-chip'+(active.has(k)?' on':''));b.type='button';b.dataset.kind=k;b.setAttribute('aria-pressed',active.has(k));
   b.onclick=()=>{active.has(k)?active.delete(k):active.add(k);b.classList.toggle('on',active.has(k));b.setAttribute('aria-pressed',active.has(k));draw()};filter.append(b)}
- host.append(el('h4','時間軸'),filter,list);draw();
+ host.append(el('h4',`紀錄（${events.length}）`));if(many)host.append(filter);host.append(list);draw();
  return {events};
 }
