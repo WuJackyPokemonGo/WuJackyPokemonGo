@@ -4,6 +4,7 @@ import {backgroundLabels} from './backgrounds-translations.mjs';
 export const additionalLocales = ['ja', 'ko', 'vi', 'th', 'id', 'es', 'pt'];
 
 const rows = {
+ "查看商品詳情 ›": ["商品の詳細を見る ›","상품 상세 보기 ›","Xem chi tiết ›","ดูรายละเอียด ›","Lihat detail ›","Ver detalles ›","Ver detalhes ›"],
  "LINE 詢問補貨": ["LINE で再入荷を問い合わせ", "LINE로 재입고 문의", "Hỏi hàng về qua LINE", "สอบถามการเติมสินค้าทาง LINE", "Tanya restok via LINE", "Preguntar reposición por LINE", "Perguntar reposição pelo LINE"],
  "LINE 詢問": ["LINE で問い合わせ", "LINE로 문의", "Hỏi qua LINE", "สอบถามทาง LINE", "Tanya via LINE", "Preguntar por LINE", "Perguntar pelo LINE"],
  "🔴 已售完": ["🔴 売り切れ", "🔴 품절", "🔴 Hết hàng", "🔴 สินค้าหมด", "🔴 Habis", "🔴 Agotado", "🔴 Esgotado"],

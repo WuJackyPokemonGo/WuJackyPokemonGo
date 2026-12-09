@@ -686,3 +686,14 @@ body #detailDialog #buyNow.btn{background:linear-gradient(180deg,#ffe08a,#f2b632
 .card-actions.card-actions-duo,body.home-page .card-actions.card-actions-duo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px}
 .card-actions-duo .btn{padding-left:4px;padding-right:4px;white-space:nowrap}
 #cartDialog .checkout-cta:not(.disabled){background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12;font-size:18px}
+/* 卡片：立即購買下方補回「查看商品詳情」(Jacky 12/09) */
+.card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{grid-column:1/-1;background:none;border:0;box-shadow:none;padding:6px 0 0;font-size:14px;font-weight:700;color:#4b370f;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+/* 手機卡片變矮（Jacky 12/09，參考緊湊卡片）：價格和庫存同一行、按鈕和連結縮小間距 */
+@media(max-width:600px){
+ body .card-purchase{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;padding-top:0;padding-bottom:0}
+ body .card-purchase .price{margin:0}
+ body .card-purchase .stock-badge{margin:0;padding:3px 7px}
+ body .card-actions{margin-top:8px}
+ body .card-actions .btn{min-height:40px;padding-top:8px;padding-bottom:8px}
+ .card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{min-height:24px;padding:2px 0 0;font-size:13px}
+}

@@ -18,7 +18,7 @@ test('商品目錄：自助結帳開放才顯示綠色提示；說明不再叫�
 test('立即購買：只給能自助結帳的商品；卡片圖片仍可開商品頁；底部條有「查看購物車」和「前往結帳」',()=>{
  const js=read('storefront.mjs'),html=read('shop.html');
  assert.match(js,/const canBuyNow=p=>checkoutOpen&&itemState\(p,1\)==='ok';/);
- assert.match(js,/if\(canBuyNow\(p\)\)\{add\.textContent=tr\('🛒 加入','🛒 Add'\);actions\.classList\.add\('card-actions-duo'\);actions\.append\(buyNowButton\(p\),add\)\}else actions\.append\(detail,add\);/);
+ assert.match(js,/if\(canBuyNow\(p\)\)\{add\.textContent=tr\('🛒 加入','🛒 Add'\);actions\.classList\.add\('card-actions-duo'\);detail\.className='card-detail-link';detail\.textContent=t\('查看商品詳情 ›'\);actions\.append\(buyNowButton\(p\),add,detail\)\}else actions\.append\(detail,add\);/);
  assert.match(js,/if\(cartReady\)\{location\.href='checkout\.html';return\}/);
  assert.match(html,/<button id="openCart" class="btn alt">查看購物車<\/button><button id="barCheckout" class="btn cartbar-checkout" hidden>前往結帳 →<\/button>/);
  assert.match(html,/<button id="buyNow" class="btn full buy-now" type="button" hidden>立即購買<\/button>/);
