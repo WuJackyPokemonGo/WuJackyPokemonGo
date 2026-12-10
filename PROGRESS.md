@@ -1,3 +1,9 @@
+## 2026-12-10 經營範圍：只經營站內用戶，不匯入 Threads
+- Jacky：目前只經營網站會員（站內用戶），不上傳 Threads ZIP；正式 CRM 維持 0 筆。
+- 因此「Threads CRM 客人分類修正」交接（feature/crm-features-phase1 的 11 項：遮蔽、交付／欠回覆／幣別／圖片付款／棄單誤判、source_key 等）擱置不做。其中同名歸戶、跨商品報價、合併衝突 12/01～12/03 已修並合進 main（#57）。
+- 客人名單、客人頁照舊以網站訂單、會員與手動資料為主。舊的「待上傳 ZIP」待辦已標作廢。
+- 另記：自助下單交接（PR #35、github.io、388 項測試那份）已過時，自助下單 12 月初已上線；唯一仍有效的未做項是 Email 通知（12/07 決定先不開，需先接寄信服務）。
+
 ## 2026-12-08 冠軍色背上架 9 件＋售罄留原位＋拿掉商品視窗提示（PR 待合併）
 - 正式站資料（Jacky 同意）：烈咬陸鯊、轟擂金剛猩移到排序 1、2；新增 WJ-0322 雷丘（大師球）200、WJ-0323 雷吉鐸拉戈 100、WJ-0324 涼脊龍（大師球）200、WJ-0325 火斑喵（大師球）200、WJ-0326 寶貝龍（大師球）200、WJ-0327 烈咬陸鯊（不標球）150、WJ-0328 雷吉鐸拉戈（大師球）150；皆異色、庫存 1、排序 3～9。照片放 assets/products/champion-*.jpeg（已直接推 main）。涼脊龍是否異色由截圖未能確認，依 Jacky「一樣」。
 - 早上兩件新增時 manual_sort_order 為 2850／2860（未走後台新增表單的「放最前」規則，原因未查）。
@@ -44,7 +50,7 @@
   - Supabase 掛掉時：商品目錄／圖鑑仍可看（GitHub 備份），登入、下單不能用。
 - 上市前必做：①✅ 套用指紋快取（anon 角色實測可呼叫）②Jacky 測 3 張單（銀行轉帳、PayMe 全流程、8591 台灣區）③Jacky 手機看首頁／頁首／頁尾 ④宣布文案（Claude 擬）。
 - 上市後 1–2 天：補圖 14 件（在賣）；盯 Discord 新單、其他 10 種付款方式由客人實際使用；每日摘要低庫存≈37、/en 預覽；宣布後查 Supabase 負載（Claude）。
-- 不急（可拖一週以上）：後台美化、CRM Threads 匯入、國泰無卡存款資料、CHECKOUT_ALLOWED_ORIGINS 重填、有貨沒建庫存 18 件、其他無圖 32 件（詢問品）、舊 PR #83／舊分支、ChatGPT 存取權提醒、越南文語言選單擠、320px 窄機、停權實測、Email 驗證／寄信服務。
+- 不急（可拖一週以上）：後台美化、國泰無卡存款資料、CHECKOUT_ALLOWED_ORIGINS 重填、有貨沒建庫存 18 件、其他無圖 32 件（詢問品）、舊 PR #83／舊分支、ChatGPT 存取權提醒、越南文語言選單擠、320px 窄機、停權實測、Email 驗證／寄信服務。
 
 ## 2026-12-07 頁首「會員」移到品牌名稱同一列右上（PR 待合併；不動資料庫）
 - Jacky：商品目錄頁首語言選單被擠成「繁體中」，建議會員移到官方 LINE 上面。
@@ -74,7 +80,7 @@
 4. 無圖 46 件：上架中仍可買 14 件優先補圖（曠野地帶 2026 全球 8、維羅博士 3、洛杉磯顫弦蠑螈 2、公路之旅科隆 1）；其餘 32 件為紫黑詢問品 27、花伴 2、曼谷 1（即將推出）、怪力、美錄坦。
 5. 後台美化：待 Jacky 說哪幾頁先。
 6. ✅ 語言短網址分享預覽：#123 已合併。待驗收：LINE／Threads 貼 https://wujacky.com/en/ 看預覽。
-7. CRM Threads 匯入：待 Jacky 在後台上傳 Threads ZIP（正式 CRM 0 筆）。
+7. ~~CRM Threads 匯入~~：12/10 Jacky 決定不匯入（目前只經營站內用戶），正式 CRM 維持 0 筆。
 - 其他仍開著：無卡存款第二家（國泰）代碼／帳號／戶名未填（客人看不到這顆按鈕）；CHECKOUT_ALLOWED_ORIGINS 有電腦時重填（目前靠容錯）；ChatGPT 存取權收回提醒（要到期日）；客服機器人觀察；目錄巡查 2-2「有貨但沒建庫存 18 件」未決；舊 PR #83（12/03～04 PROGRESS 記錄，已過時）與分支 feature/order-reservations-sheet-sync 建議關閉／作廢，待 Jacky 確認。
 
 ## 2026-12-07 客人端小修 4 項＋安全掃描（PR #122 已合併、已上線；不動資料庫）
@@ -218,7 +224,7 @@
 - 全站 LINE 連結改 https://lin.ee/ZN3AanG；會員頁、結帳頁「@128wpoft」改「@WuJacky」；首頁 LINE 按鈕改「官方 LINE 🌟建議🌟 ↗」（9 語翻譯）。資料庫查過沒有寫死舊 ID。
 - 首頁、商品目錄、背景圖鑑、世界地圖的頁尾加「Instagram @jacky_wu1204 ↗」（不放首頁大按鈕，避免跟 LINE 搶）。連結 https://www.instagram.com/jacky_wu1204/ ，新分頁開啟。
 - 測試：npm test 629/629；check-site；Playwright 390px 日文手機：首頁三顆按鈕不溢出、頁尾正常、背景圖鑑頁尾有連結、無錯誤。
-- 舊待辦對照（12/05）：自助下單資料、條款、Turnstile、朋友後台截圖、LINE ID、馬拉松／熊寶寶／倫敦顫弦蠑螈上架、11/16 曠野結案排程均已完成；CRM 仍未匯入（0 筆，待 Threads ZIP）；分支 feature/order-reservations-sheet-sync（9afb429）建議作廢，待 Jacky 確認。
+- 舊待辦對照（12/05）：自助下單資料、條款、Turnstile、朋友後台截圖、LINE ID、馬拉松／熊寶寶／倫敦顫弦蠑螈上架、11/16 曠野結案排程均已完成；CRM 仍未匯入（0 筆，待 Threads ZIP（12/10 Jacky 決定不匯入，作廢））；分支 feature/order-reservations-sheet-sync（9afb429）建議作廢，待 Jacky 確認。
 
 ## 2026-12-05 可疑付款提醒（PR #102 已合併；正式資料庫已套用 migration checkout_payment_checks_20261205）
 - 來源：Jacky 朋友的店說付款明細要人工審核，防客人拿舊明細填新的單。另外 3 點不改：狀態只往前（我們已是）、無限庫存（Jacky 商品一件一件，不做）、毛利（成本不齊時本來就不顯示利潤）。
@@ -321,13 +327,13 @@
 - 推薦排序（migration hot_rank_20261203）：清除舊 hot_rank（11 月中設的，含 4 件無圖詢問品排前），改 1–35：曠野週 2026 極巨化 4 隻 → 蒼響／藏瑪然特 → 曠野地帶2026全球 → 倫敦之夜 → 印度光之祭典 → 世錦賽舊金山 → 亡靈節 → 水墨烈空坐 → 十週年超夢 → 國民信託、寶可夢中心套組。舊值在 Claude scratchpad catalog.json。平昌 2 件補圖後建議排回第 1、2。
 - 每日用量報告：GitHub 排程 12/02、12/03 都沒跑；改由 pg_cron `wu-jacky-usage-report` 每天 08:47（台北）觸發 workflow（supabase/review/usage-report-dispatch.sql），workflow 拿掉 schedule 避免重複。12/03 手動跑一次：USAGE_AVG_IMAGE_KB=40 生效，本月圖片流量估 1.05 GB／5 GB（21%）。
 - 巡查待 Jacky：2-2 有貨但沒建庫存 18 件（數量或歸零）；2-3 曠野地帶2026全球系列是否異色（無「色違」分類）；2-4「最近新庫存」過期（10/23–11/02 的 10 件）；2-5 無圖 46 件（含 WJ-0250、WJ-0256）；2-6 WJ-0247「XS」是否為 XXS。
-- 其他待 Jacky：CRM 後台上傳 Threads ZIP；C8 內容待確認；「C 題回覆」內容在另一視窗，未記。
+- 其他待 Jacky：CRM 後台上傳 Threads ZIP（12/10 Jacky 決定不匯入，作廢）；C8 內容待確認；「C 題回覆」內容在另一視窗，未記。
 
 ## 2026-12-03 下午：管理登入連結移除、#28 關閉、#57 CRM 上線
 - PR #73 已合併：首頁、商品頁頁尾拿掉「管理登入」（admin.html 仍需管理員帳密；noindex）。
 - #28 LINE 規則回覆：關閉，分支保留（現行 Grok＋20 秒合併已在運作，避免兩套並存）。
 - #57 CRM：正式套用 migration crm_features_phase1（新增 crm_cases、crm_deals、crm_stock_waits、crm_settings、crm_customer_meta、crm_tasks 與 2 個匯入函式；只新增、不動既有資料）。驗證：6 表 RLS 開啟、各 1 條管理員 policy、anon 無 select；2 函式 security definer、anon 不能執行。客人名單「匯出目前名單」本來就只輸出平台名稱並遮蔽敏感字，不需再改。
-- 待 Jacky：後台上傳 Threads ZIP 匯入、接受成交建議、兩份 CSV 匯出抽查（見 docs/review/CRM-LAUNCH.md 第 5、6 步）。
+- 待 Jacky：後台上傳 Threads ZIP 匯入、接受成交建議、兩份 CSV 匯出抽查（見 docs/review/CRM-LAUNCH.md 第 5、6 步）（12/10 Jacky 決定不匯入，作廢）。
 
 ## LINE Channel access token 重發（2026-12-03，完成）
 - 舊 token 重新發行（LINE Developers，舊 token 延後 1 小時失效，約 14:10）。
@@ -945,7 +951,7 @@ BG-0191～BG-0194 的中英文活動名稱與皮卡丘名稱補上藍綠／粉�
 - 待使用者：登入後台在「客人名單」上傳同一份 ZIP 完成正式匯入。待 GPT：G1 分類規則審修、G2 寶可夢暱稱清單（目前只有約 30% 詢問能辨識商品）。
 - 2026-11-10 G2 暱稱清單（GPT 提供，92 行）存為 data/crm-nicknames.txt，匯入時自動載入：較長別名優先；第一欄含「＋」為組合稱呼，只在目錄中同時含所有成員的商品才連結，否則標「目錄無對應，待核對」；「藍狗」「黑白龍」保留原詞標待確認；原句的異色／背景／活動地點／球種／尺寸／等級／極巨化線索另存 cues。真實資料品項辨識 30%→42%，連到商品 30%→36%。重新匯入會刷新既有詢問的品項欄位（migration crm_threads_refresh_recognition），不重複新增。更新清單只要改這個檔案再重新匯入同一份 ZIP。
 - 2026-11-11 CRM 已納入「備份客人資料」與還原（批次、身分、詢問、標籤、待追蹤；只補缺少的、不重複）。
-- 2026-11-12 C4＋C5 已上線（使用者同意「部署」）：Threads CRM 區新增「營運摘要」（今天／本週／本月：新詢問依類型、新客人、想買客人與其中已成交數、成交金額（後台訂單／匯入歷史分開）、待追蹤與逾期、最常被問商品）與「問過沒買」（近7／30／90天問價／庫存／想買／付款方式，最後一次詢問後到今天無成交；疑似棄單排前；「建立待追蹤」「不用追」寫入crm_followups，source_key＝unconverted:客人:最後詢問日，之後再詢問會重新列出）。成交依據：訂單已收款以上，退款中／部分退款只算保留的實收款；customer_history_purchases；paid_suspected需有時間點，無時間只提示。別名或正規化後主名稱多人共用時不歸戶並提示修正。無資料庫結構變更。Codex三輪審查共11項問題全修，最後判定建議合併；測試335/335。正式資料庫CRM目前0筆，需使用者匯入Threads ZIP後才有內容。原分支feature/crm-insights-20261112。
+- 2026-11-12 C4＋C5 已上線（使用者同意「部署」）：Threads CRM 區新增「營運摘要」（今天／本週／本月：新詢問依類型、新客人、想買客人與其中已成交數、成交金額（後台訂單／匯入歷史分開）、待追蹤與逾期、最常被問商品）與「問過沒買」（近7／30／90天問價／庫存／想買／付款方式，最後一次詢問後到今天無成交；疑似棄單排前；「建立待追蹤」「不用追」寫入crm_followups，source_key＝unconverted:客人:最後詢問日，之後再詢問會重新列出）。成交依據：訂單已收款以上，退款中／部分退款只算保留的實收款；customer_history_purchases；paid_suspected需有時間點，無時間只提示。別名或正規化後主名稱多人共用時不歸戶並提示修正。無資料庫結構變更。Codex三輪審查共11項問題全修，最後判定建議合併；測試335/335。正式資料庫CRM目前0筆，需使用者匯入Threads ZIP後才有內容（12/10 Jacky 決定不匯入，作廢）。原分支feature/crm-insights-20261112。
 - 未完成：後台客人頁升級（C3）、匯出（C6）。
 - 2026-11-06 自主優化：①分享卡片：賣場與背景圖鑑加 Open Graph／Twitter 大圖卡（assets/og/，1200×630），LINE／FB／Discord 貼連結會顯示品牌預覽圖。②SEO：canonical、9 語言 hreflang、sitemap.xml（18 個網址）；後台維持 noindex。③效能：商品縮圖 69 張轉成 WebP 輕量版（assets/products/opt/，39.9MB→2.8MB），對照表 thumbnail-manifest.mjs 只替換完全相同的 Storage 路徑，新上傳圖片仍走原本雲端網址；上傳器縮圖目標改為 400KB。首頁首次載入 約7MB→約1.6MB（本地量測）。Google Search Console 已用 HTML 檔案驗證擁有權（google207adf49eab3425e.html，必須保留，測試會檢查）；2026-11-06 使用者已在 Sitemap 頁提交 sitemap.xml，狀態成功。
 - 第18項18週學習報告：保留，使用者安排2026/10/29（台灣時間）處理；今天不開工，也未另建立提醒排程。
