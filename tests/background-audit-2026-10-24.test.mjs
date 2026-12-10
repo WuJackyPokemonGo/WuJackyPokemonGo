@@ -4,11 +4,25 @@ import {readFileSync} from 'node:fs';
 import {backgroundMatch,filterBackgrounds} from '../backgrounds-service.mjs';
 const data=JSON.parse(readFileSync(new URL('../data/backgrounds.json',import.meta.url)));
 const rows=data.records,by=id=>rows.find(r=>r.background_id===id);
-test('cross-region rally availability is distinct from city launch dates and links the existing four-color product',()=>{
- for(const id of ['BG-0191','BG-0192','BG-0193','BG-0194']){
-  const r=by(id);assert.equal(r.start_date,'2026-09-12');assert.equal(r.end_date,'2029-09-11');assert.equal(r.release_state,'released');
+test('PokéXciting city celebration dates replace the shared cross-region start, while Malaysia and the end date stay',()=>{
+ const expected={
+  'BG-0191':{start_date:'2026-09-12',release_state:'released'},
+  'BG-0192':{start_date:'2026-10-10',release_state:'released'},
+  'BG-0193':{start_date:'2026-11-07',release_state:'released'},
+  'BG-0194':{start_date:'2027-01-23',release_state:'upcoming'},
+ };
+ for(const [id,exp] of Object.entries(expected)){
+  const r=by(id);
+  assert.equal(r.start_date,exp.start_date,id);assert.equal(r.end_date,'2029-09-11',id);assert.equal(r.release_state,exp.release_state,id);
   assert.ok(r.related_product_ids.includes('295ebfb5-bf6c-4be3-b126-a2e256b3a777'));
  }
+ assert.match(by('BG-0191').notes.join('\n'),/跨區公告/);
+ for(const id of ['BG-0192','BG-0193','BG-0194']){
+  const r=by(id);
+  assert.match(r.notes.join('\n'),/30 週年城市慶典/,id);
+  assert.match(r.dates_source,/30th anniversary city celebration/i,id);
+ }
+ assert.equal(by('BG-0195').name_en,'Pokemon Jet Green');assert.equal(by('BG-0195').start_date,'2026-09-18');assert.equal(by('BG-0195').release_state,'released');
 });
 test('NPB events use match days and Toyama is distinct from the reused Tokyo Dome design',()=>{
  assert.equal(by('BG-0142').start_date,'2026-07-20');assert.equal(by('BG-0143').start_date,'2026-07-28');assert.equal(by('BG-0143').end_date,'2026-07-29');
