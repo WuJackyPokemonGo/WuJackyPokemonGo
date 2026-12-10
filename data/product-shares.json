@@ -90,6 +90,12 @@
     "image": ""
   },
   {
+    "id": "07748954-fc45-47bc-91d4-3fbae8d49c3f",
+    "name": "電龍-長崎色背（XXS）",
+    "name_en": "Ampharos - Nagasaki Background (XXS)",
+    "image": "assets/products/opt/07748954-fc45-47bc-91d4-3fbae8d49c3f-db023b44-498d-4741-b2a0-395dfca78f75.webp"
+  },
+  {
     "id": "096e3806-06fa-466e-b502-676cc5eadab7",
     "name": "皮卡丘-公路之旅瓦倫西亞",
     "name_en": "Pikachu (Summer Style) - Road Trip 2025 Valencia",
@@ -204,6 +210,12 @@
     "image": "assets/products/opt/19b2e1ff-934f-4260-b4c9-4d977513fca9-ec809be7-8aba-4f3a-ac45-513f7d973561.webp"
   },
   {
+    "id": "1c29b269-f2e9-49ec-bd15-8dee9d7406f4",
+    "name": "拉普拉斯-仙台集章（XXS・公）",
+    "name_en": "Lapras - Sendai Stamp Rally (XXS, Male)",
+    "image": "assets/products/opt/1c29b269-f2e9-49ec-bd15-8dee9d7406f4-de0f2c2a-c9a0-4a35-a962-cfb3d40632e0.webp"
+  },
+  {
     "id": "1dab4142-b83b-4c9c-8ffa-76b891e6fd42",
     "name": "卡蒂狗（極巨化）-紫黑",
     "name_en": "Dynamax Growlithe - Dark Skies",
@@ -274,6 +286,12 @@
     "name": "皮卡丘-愛知人孔蓋",
     "name_en": "Pikachu - Aichi Pokelids",
     "image": ""
+  },
+  {
+    "id": "25e14dc4-5f54-4646-b046-233a5fdc0e3e",
+    "name": "耿鬼-寶可夢之夜倫敦（XXS・公・非異色）",
+    "name_en": "Gengar - Pokémon Night Out London 2026 (XXS, Male, Non-Shiny)",
+    "image": "assets/products/opt/25e14dc4-5f54-4646-b046-233a5fdc0e3e-c75cfe35-3b12-4d3e-93aa-fa39f365e2c0.webp"
   },
   {
     "id": "26044972-949a-46c4-9d85-d7349c945b52",
@@ -532,6 +550,12 @@
     "name": "雷丘-冠軍色背",
     "name_en": "Raichu - Champion Background",
     "image": "assets/products/champion-non-master-raichu.jpeg"
+  },
+  {
+    "id": "40ff1aa4-dd9a-452c-a881-517bb5f8af89",
+    "name": "夜巡靈-墨西哥亡靈節（XXL・公）",
+    "name_en": "Duskull - Mexico City Día de Muertos 2026 (XXL, Male)",
+    "image": "assets/products/opt/40ff1aa4-dd9a-452c-a881-517bb5f8af89-c6758f57-28c3-4ec9-883c-dbd0a3ea98e4.webp"
   },
   {
     "id": "421efebe-5e94-4dbd-81a9-8d14ae7a5711",
@@ -1224,6 +1248,12 @@
     "image": "assets/products/opt/8e16f88f-dac2-4827-837d-650941537915-23fc204a-80a7-42d4-bc50-1b815dbec1fb.webp"
   },
   {
+    "id": "8ee76c8a-0765-4fb9-8de4-48cf748e6cbd",
+    "name": "皮卡丘-萬聖節裝扮帽子與披肩（XXS・母）",
+    "name_en": "Pikachu - Halloween Hat and Capelet (XXS, Female)",
+    "image": "assets/products/opt/8ee76c8a-0765-4fb9-8de4-48cf748e6cbd-a67424e3-2c66-499c-9778-dfb9cb7594cb.webp"
+  },
+  {
     "id": "8f4957ea-86e4-421a-8538-29170d526769",
     "name": "拉帝亞斯-冠軍色背",
     "name_en": "Latias - Champion Background",
@@ -1696,6 +1726,12 @@
     "name": "火斑喵-冠軍色背（大師球）",
     "name_en": "Litten - Champion Background (Master Ball)",
     "image": "assets/products/champion-litten-master-ball.jpeg"
+  },
+  {
+    "id": "d0b48d70-6260-4a00-b6e1-1e7c9fd53c5c",
+    "name": "夜巡靈-墨西哥亡靈節（XXS・母）",
+    "name_en": "Duskull - Mexico City Día de Muertos 2026 (XXS, Female)",
+    "image": "assets/products/opt/d0b48d70-6260-4a00-b6e1-1e7c9fd53c5c-594f7054-ebf9-4406-826b-943550a74934.webp"
   },
   {
     "id": "d0cb19da-af4b-44db-ac67-33f1f1f32734",
