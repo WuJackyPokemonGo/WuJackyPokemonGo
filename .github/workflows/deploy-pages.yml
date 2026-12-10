@@ -35,7 +35,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -43,5 +43,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # 上傳成功後，deploy-pages 立刻列出這次執行的 artifact，偶爾會得到 0 筆（檔案其實已在）。
+      # 只重試部署、不重新上傳，避免同一次執行變成兩份同名 github-pages。
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying the Pages deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
