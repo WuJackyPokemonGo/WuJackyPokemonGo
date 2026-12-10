@@ -141,8 +141,13 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'line_id',a.line_id,'line_name',a.line_name,'email',a.email,'fb_name',a.fb_name,
    'must_change_password',a.must_change_password,'suspended_at',a.suspended_at,'suspended_reason',a.suspended_reason,
    'is_admin',exists(select 1 from public.admin_profiles p where p.user_id=a.user_id),'created_at',a.created_at,
-   'orders',(select count(*) from public.app_settings s where s.key like 'checkout_order:%' and s.value->>'user_id'=a.user_id::text)) order by a.created_at desc),'[]')
+   'orders',(select count(*) from public.app_settings s where s.key like 'checkout_order:%' and s.value->>'user_id'=a.user_id::text),
+   'paid_orders',coalesce(st.n,0),'paid_total',coalesce(st.total,0),'last_paid_at',st.last_at) order by a.created_at desc),'[]')
   into r from public.customer_accounts a
+  -- 會員消費統計（member-stats.sql，Jacky 12/10）：已收款以上才算，金額＝小計＋調整－退款（同客人名單）。
+  left join lateral (select count(*) n,sum(greatest(0,o.public_subtotal_twd+coalesce(o.private_adjustments_twd,0)-coalesce(o.refund_amount_twd,0))) total,max(o.created_at) last_at
+   from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
+   where s.value->>'user_id'=a.user_id::text and o.status in('paid_awaiting_purchase','ordered_from_supplier','arrived_for_check','completed')) st on true
   where coalesce(p_payload->>'q','')='' or a.email ilike '%'||(p_payload->>'q')||'%' or a.line_id ilike '%'||(p_payload->>'q')||'%' or a.line_name ilike '%'||(p_payload->>'q')||'%';
   return r;
  end if;

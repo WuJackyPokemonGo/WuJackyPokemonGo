@@ -1,3 +1,10 @@
+## 2026-12-10 客人名單改成會員名單（PR 待合併；正式資料庫待合併時套用 member-stats.sql）
+- Jacky：客人名單要簡化，手機上字被切掉；目前只經營站內會員。正式資料：會員 14 位、24 張單全是會員單，舊「依訂單名稱統計」12 個名稱是同一批人；歷史購買 0、客人資料 1、Threads CRM 0。
+- 改法：客人名單最上面只剩會員卡（一張兩行：名字＋成交金額；「n 次・最後 12/9（昨天）」或「未成交・n 張單」「還沒下單・註冊日」；停權／待改密碼小標籤），搜尋＋排序（最近成交／消費最多／新註冊），摘要「n 位會員・成交過 n 位・回購 n 位」。點卡片開會員頁：Email、LINE ID、FB、註冊、成交；訂單（點進訂單）；重設臨時密碼、停權。管理員縮成一行。舊版名單、匯入／匯出／備份、Threads CRM 收進「更多」（功能沒刪）。
+- 資料庫：supabase/review/member-stats.sql（canonical 同步）admin_members('list') 多回 paid_orders、paid_total、last_paid_at（已收款以上；金額＝小計＋調整－退款，同客人名單）。只改函式；正式庫丟例外試跑成功並確認已回滾。前端在舊函式下也能顯示（退回訂單數）。
+- 測試：npm test 699 全過（新增 tests/member-roster.test.mjs）；check-site 通過；admin.html＝cloud-admin.html；Playwright 假資料 390px／320px 截圖，名字太長會「…」不換行。
+- 待驗收：合併後 Jacky 手機看客人名單、點會員頁、重設密碼／停權按鈕仍可用。
+
 ## 2026-12-10 經營範圍：只經營站內用戶，不匯入 Threads
 - Jacky：目前只經營網站會員（站內用戶），不上傳 Threads ZIP；正式 CRM 維持 0 筆。
 - 因此「Threads CRM 客人分類修正」交接（feature/crm-features-phase1 的 11 項：遮蔽、交付／欠回覆／幣別／圖片付款／棄單誤判、source_key 等）擱置不做。其中同名歸戶、跨商品報價、合併衝突 12/01～12/03 已修並合進 main（#57）。

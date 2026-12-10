@@ -1,0 +1,20 @@
+// 會員名單（Jacky 12/10：只經營站內會員；手機上字要少、不被切掉）。
+// 純資料整理，不碰畫面：摘要、排序、卡片兩行字。admin_members('list') 舊版沒有 paid_* 欄位時退回只看訂單數。
+const DAY=86400000;
+const mmdd=iso=>{if(!iso)return '';const d=new Date(new Date(iso).getTime()+8*3600000);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
+export const twd=n=>'NT$'+Number(n??0).toLocaleString('en-US');
+export function memberSummary(rows=[]){const list=rows.filter(m=>!m.is_admin);
+ const bought=list.filter(m=>Number(m.paid_orders??0)>0).length,repeat=list.filter(m=>Number(m.paid_orders??0)>=2).length;
+ return `${list.length} 位會員・成交過 ${bought} 位・回購 ${repeat} 位`}
+export const SORTS={recent:'最近成交',total:'消費最多',joined:'新註冊'};
+export function sortMembers(rows=[],mode='recent'){const t=v=>v?Date.parse(v):0,list=[...rows];
+ const by={recent:(a,b)=>t(b.last_paid_at)-t(a.last_paid_at)||t(b.created_at)-t(a.created_at),
+  total:(a,b)=>Number(b.paid_total??0)-Number(a.paid_total??0)||t(b.last_paid_at)-t(a.last_paid_at),
+  joined:(a,b)=>t(b.created_at)-t(a.created_at)}[mode]??(()=>0);
+ return list.sort(by)}
+// 卡片：第一行名字＋金額，第二行一句話。字數刻意壓短，窄手機也一行放得下。
+export function memberCard(m,now=Date.now()){const paid=Number(m.paid_orders??0),orders=Number(m.orders??0);
+ const ago=m.last_paid_at?Math.max(0,Math.floor((now-Date.parse(m.last_paid_at))/DAY)):null;
+ const line=paid?`${paid} 次・最後 ${mmdd(m.last_paid_at)}${ago==null?'':ago===0?'（今天）':ago===1?'（昨天）':`（${ago} 天前）`}`:orders?`未成交・${orders} 張單`:`還沒下單・${mmdd(m.created_at)} 註冊`;
+ const tags=[m.suspended_at&&'停權',m.must_change_password&&'待改密碼',m.is_admin&&'管理員'].filter(Boolean);
+ return {name:m.line_name||m.email||'（未命名）',amount:paid?twd(m.paid_total):'',line,tags}}
