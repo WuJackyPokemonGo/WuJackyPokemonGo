@@ -67,7 +67,7 @@ test('new products need no order number: placed just above the first product, ne
 test('Champion Background products keep their place after selling out (storefront and admin sort tool)',()=>{
  const list=[P('chomp','烈咬陸鯊-冠軍色背（大師球）',{status:'sold_out'}),P('rai','雷丘-冠軍色背（大師球）'),P('xxl','超夢-十週年紀念全球調查（XXL）'),P('gone','卡比獸-牛仔帽',{status:'sold_out'}),P('ok','皮卡丘-公路之旅倫敦')];
  assert.deepEqual(sortStorefrontManual([...list]).map(p=>p.sku),['chomp','rai','xxl','ok','gone']);
- assert.equal(keepsPlaceWhenSoldOut({name:'雷吉鐸拉戈-冠軍色背'}),true);assert.equal(keepsPlaceWhenSoldOut({name_zh:'皮卡丘-野外紋樣襯衫（色背・大師球）'}),true);assert.equal(keepsPlaceWhenSoldOut({name_zh:'卡比獸-牛仔帽'}),false);
+ assert.equal(keepsPlaceWhenSoldOut({name:'雷吉鐸拉戈-冠軍色背'}),true);assert.equal(keepsPlaceWhenSoldOut({name_zh:'皮卡丘-野外紋樣襯衫（大師球）'}),true);assert.equal(keepsPlaceWhenSoldOut({name_zh:'卡比獸-牛仔帽'}),false);
  assert.equal(isSold({name_zh:'烈咬陸鯊-冠軍色背',status:'sold_out'}),false);assert.equal(isSold({name_zh:'卡比獸-牛仔帽',status:'sold_out'}),true);
 });
 
