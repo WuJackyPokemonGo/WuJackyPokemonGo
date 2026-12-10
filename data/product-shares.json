@@ -1,5 +1,11 @@
 [
   {
+    "id": "0010baf1-d73b-451e-a989-5aec6e55d2f1",
+    "name": "畢力吉翁-冠軍色背（大師球）",
+    "name_en": "Virizion - Champion Background (Master Ball)",
+    "image": "assets/products/opt/0010baf1-d73b-451e-a989-5aec6e55d2f1-2bbaf4ae-e1dd-41eb-8c89-c5ae26c3fe7d.webp"
+  },
+  {
     "id": "00287ad9-85f5-4647-832b-2ddaecfff3c5",
     "name": "小火龍-地平線（弗里德護目鏡）",
     "name_en": "Charmander - Pokémon Horizons (Friede's Goggles)",
@@ -246,6 +252,12 @@
     "image": "assets/products/opt/dark-skies-reference.webp"
   },
   {
+    "id": "20e177d9-719e-4bea-b7ed-98769b38cf3b",
+    "name": "拉帝亞斯-冠軍色背（大師球）",
+    "name_en": "Latias - Champion Background (Master Ball)",
+    "image": "assets/products/opt/20e177d9-719e-4bea-b7ed-98769b38cf3b-59094723-d6bb-4659-ad20-978737a6c02c.webp"
+  },
+  {
     "id": "2174def3-911b-4117-99ff-bd6b68ea0c13",
     "name": "小火龍-FC首爾2026",
     "name_en": "Charmander - FC Seoul 2026",
@@ -376,6 +388,12 @@
     "name": "壺壺（極巨化）-紫黑",
     "name_en": "Dynamax Shuckle - Dark Skies",
     "image": ""
+  },
+  {
+    "id": "2e512f74-7221-410b-85ae-8aac031e5bd7",
+    "name": "冠軍色背八種各一（大師球）",
+    "name_en": "Champion Background Set - Eight Species (Master Balls)",
+    "image": "assets/products/opt/2e512f74-7221-410b-85ae-8aac031e5bd7-ff1c0cf8-97e7-4ba2-9874-600e6c144883.webp"
   },
   {
     "id": "2f62036e-b115-4028-b15e-ec60dcd25562",
@@ -1206,6 +1224,12 @@
     "image": "assets/products/npb-2026-0130-pikachu.jpeg"
   },
   {
+    "id": "83088f28-a6a8-42d7-8313-40d88f14c3de",
+    "name": "雷吉艾勒奇-冠軍色背（大師球）",
+    "name_en": "Regieleki - Champion Background (Master Ball)",
+    "image": "assets/products/opt/83088f28-a6a8-42d7-8313-40d88f14c3de-e04b43db-14cb-423f-ad1d-5230f6370882.webp"
+  },
+  {
     "id": "83dd3e28-4e47-49ed-b8f9-3e9a5773251f",
     "name": "皮卡丘-宮崎人孔蓋",
     "name_en": "Pikachu - Miyazaki Pokelids",
@@ -1228,6 +1252,12 @@
     "name": "貪心栗鼠（極巨化）-紫黑",
     "name_en": "Dynamax Skwovet - Dark Skies",
     "image": ""
+  },
+  {
+    "id": "8870e855-d9d9-4b07-9277-3cc43439c047",
+    "name": "勾帕路翁-冠軍色背（大師球）",
+    "name_en": "Cobalion - Champion Background (Master Ball)",
+    "image": "assets/products/opt/8870e855-d9d9-4b07-9277-3cc43439c047-bbbe865b-b654-42d3-9505-b2e2e3e84f94.webp"
   },
   {
     "id": "8ce53897-368c-4145-9689-1bc7575c1556",
@@ -1326,6 +1356,12 @@
     "image": "assets/products/opt/974ca0c0-f9a5-4c77-bdfd-cdc0e0819423-d8ec6bd4-bbe1-4c90-a3e8-bee12bd34380.webp"
   },
   {
+    "id": "9761ae1e-f936-4952-ad5e-3f18406fa5cb",
+    "name": "席多藍恩-冠軍色背（大師球）",
+    "name_en": "Heatran - Champion Background (Master Ball)",
+    "image": "assets/products/opt/9761ae1e-f936-4952-ad5e-3f18406fa5cb-b88d2154-d3eb-498a-9cbd-a54a34ebca4e.webp"
+  },
+  {
     "id": "99495222-a40c-46f0-ae50-aff5bd713ff4",
     "name": "皮卡丘-神奈川人孔蓋",
     "name_en": "Pikachu - Kanagawa Pokelids",
@@ -1384,6 +1420,12 @@
     "name": "皮卡丘-岐阜人孔蓋",
     "name_en": "Pikachu - Gifu Pokelids",
     "image": ""
+  },
+  {
+    "id": "a0ab71c1-5409-4080-a4f5-d47497dc8a51",
+    "name": "代拉基翁-冠軍色背（大師球）",
+    "name_en": "Terrakion - Champion Background (Master Ball)",
+    "image": "assets/products/opt/a0ab71c1-5409-4080-a4f5-d47497dc8a51-329fe330-8d43-403a-9bf5-926ffecee3c2.webp"
   },
   {
     "id": "a13bb166-e653-41f7-a074-0eaa4d8cfa1f",
@@ -2032,6 +2074,12 @@
     "name": "席多藍恩-冠軍色背",
     "name_en": "Heatran - Champion Background",
     "image": "assets/products/opt/f5df00de-bf90-462f-961f-fe659f588c37-417ccbcf-9697-409d-8555-ee5a2e97fb6e.webp"
+  },
+  {
+    "id": "f7b2f104-514d-466c-8e5d-70b3c7ef1809",
+    "name": "拉帝歐斯-冠軍色背（大師球）",
+    "name_en": "Latios - Champion Background (Master Ball)",
+    "image": "assets/products/opt/f7b2f104-514d-466c-8e5d-70b3c7ef1809-9f86933e-08f0-409b-b895-212738f88f8e.webp"
   },
   {
     "id": "f7d872b4-177c-48f8-9703-4c0c0b520dae",
