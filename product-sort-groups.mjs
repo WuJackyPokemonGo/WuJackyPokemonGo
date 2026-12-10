@@ -65,8 +65,8 @@ export function sortPayload(products){
  const ids=products.map(p=>p.id);if(new Set(ids).size!==ids.length)throw Error('排序清單有重複商品，請重新載入。');
  return ids;
 }
-// Champion Background products keep their place after selling out (Jacky, 2026-12-08); others drop to the end.
-export const KEEP_PLACE_WHEN_SOLD_OUT=/冠軍色背/;
+// Champion Background products keep their place after selling out (Jacky, 2026-12-08); Batik Shirt Pikachu too (Jacky, 2026-12-10); others drop to the end.
+export const KEEP_PLACE_WHEN_SOLD_OUT=/冠軍色背|野外紋樣襯衫/;
 export const keepsPlaceWhenSoldOut=p=>KEEP_PLACE_WHEN_SOLD_OUT.test(p?.name_zh??p?.name??'');
 export const movesToEndWhenSoldOut=p=>p?.status==='sold_out'&&!keepsPlaceWhenSoldOut(p);
 // Storefront "推薦排序" (Jacky, 2026-12-04): exactly the admin order (manual_sort_order), sold-out products last
