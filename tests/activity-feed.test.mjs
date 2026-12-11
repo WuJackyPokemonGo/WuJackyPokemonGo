@@ -50,7 +50,7 @@ test('feed contains 48 unique events with complete evidence fields without mutat
  const html=readFileSync(new URL('../backgrounds.html',import.meta.url),'utf8');assert.equal(html.match(/id="announcedBackgrounds"/g).length,1);
 });
 
-test("Manila physical launch remains upcoming while its existing cross-region background stays released",()=>{const e=get("pokexciting-manila-launch-2027");assert.equal(e.release_state,"released");assert.equal(e.activity.schedule.start,"2027-01-23T10:00");assert.equal(activityState(e,Date.parse("2026-10-31T00:00Z")).status,"upcoming");assert.match(e.activity.conditions_en,/one month/);assert.match(activityTimeLines(e).taiwan,/2027\/01\/23 10:00/)});
+test("Manila city celebration background stays upcoming until 2027-01-23 while its launch schedule is unchanged",()=>{const e=get("pokexciting-manila-launch-2027");assert.equal(e.release_state,"upcoming");assert.equal(e.start_date,"2027-01-23");assert.equal(e.end_date,"2029-09-11");assert.equal(e.activity.schedule.start,"2027-01-23T10:00");assert.equal(activityState(e,Date.parse("2026-10-31T00:00Z")).status,"upcoming");assert.equal(activityState(e,Date.parse("2026-12-10T06:10:00Z")).status,"upcoming");assert.match(e.activity.conditions_en,/one month/);assert.match(activityTimeLines(e).taiwan,/2027\/01\/23 10:00/)});
 
 test('early research opening has its own exact boundary without releasing artwork or changing main-event dates',()=>{
  const r=get('festival-of-lights-2026');const before=JSON.stringify(r);

@@ -42,8 +42,9 @@ test('floral picnic uses the official Chinese name and Champions is released wit
  assert.equal(by('BG-0288').release_state,'released');
  assert.equal(by('BG-0288').start_date,'2026-12-08');assert.equal(by('BG-0288').end_date,'2026-12-14');
  assert.match(by('BG-0288').image_source,/pokemon_champions\.webp/);
- for(const id of ['BG-0192','BG-0193','BG-0194']){
-  const r=by(id);assert.equal(r.start_date,'2026-09-12',id);assert.equal(r.end_date,'2029-09-11',id);assert.equal(r.release_state,'released',id);
+ const city={'BG-0192':['2026-10-10','released'],'BG-0193':['2026-11-07','released'],'BG-0194':['2027-01-23','upcoming']};
+ for(const [id,[start,state]] of Object.entries(city)){
+  const r=by(id);assert.equal(r.start_date,start,id);assert.equal(r.end_date,'2029-09-11',id);assert.equal(r.release_state,state,id);
  }
  assert.equal(by('BG-0231').name_zh,'快樂每一天');
 });

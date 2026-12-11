@@ -15431,7 +15431,7 @@
     {
       "name_en": "PokeXciting Taiwan (Pink Afro)",
       "type": "location",
-      "dates_source": "September 12th - January 24th 2027",
+      "dates_source": "30th anniversary city celebration start: 2026-10-10 (Taiwan). End date remains 2029-09-11.",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/tpc30th_taiwan.webp?v=20260816",
       "pokemon": [
         {
@@ -15450,10 +15450,10 @@
         "https://pokemongo.com/en/news/event-apac-stamp-rally-2026"
       ],
       "notes": [
-        "跨區集章與各城市實體活動的五章集章為不同取得途徑；以跨區公告更新首次可得日。",
+        "2026-12-10：開始日改用官方亞太 30 週年城市慶典開始日（台灣 2026-10-10），不再用跨區集章的 2026-09-12。結束日仍為 2029-09-11，尚未調整。",
         "爆炸頭髮色：粉紅色；顏色指皮卡丘裝扮的髮色。"
       ],
-      "start_date": "2026-09-12",
+      "start_date": "2026-10-10",
       "related_product_ids": [
         "295ebfb5-bf6c-4be3-b126-a2e256b3a777"
       ],
@@ -15468,7 +15468,7 @@
       "region_zh": "台灣",
       "end_date": "2029-09-11",
       "notes_en": [
-        "Cross-region and city-launch rallies are separate acquisition routes. Dates reflect the cross-region announcement.",
+        "2026-12-10: The start date now follows the official APAC 30th anniversary city celebration (Taiwan, 2026-10-10) instead of the cross-region rally date 2026-09-12. The end date remains 2029-09-11 and is unchanged.",
         "Afro hair color: Pink. This refers to Pikachu’s costume hair color."
       ],
       "reference_ids": [
@@ -15479,7 +15479,7 @@
     {
       "name_en": "PokeXciting Singapore (Blue Afro)",
       "type": "location",
-      "dates_source": "September 12th - January 24th 2027",
+      "dates_source": "30th anniversary city celebration start: 2026-11-07 (Singapore). End date remains 2029-09-11.",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/tpc30th_singapore.webp?v=20260816",
       "pokemon": [
         {
@@ -15498,11 +15498,11 @@
         "https://pokemongo.com/en/news/event-apac-stamp-rally-2026"
       ],
       "notes": [
-        "跨區集章與各城市實體活動的五章集章為不同取得途徑；以跨區公告更新首次可得日。",
+        "2026-12-10：開始日改用官方亞太 30 週年城市慶典開始日（新加坡 2026-11-07），不再用跨區集章的 2026-09-12。結束日仍為 2029-09-11，尚未調整。",
         "爆炸頭髮色：深藍色；顏色指皮卡丘裝扮的髮色。",
         "2026-11-06：商品別名用「藍色／Blue」、背景圖鑑用「深藍色」，兩者指同一款新加坡皮卡丘；加入搜尋別名讓兩種寫法都找得到。官方未公布顏色名稱。"
       ],
-      "start_date": "2026-09-12",
+      "start_date": "2026-11-07",
       "related_product_ids": [
         "295ebfb5-bf6c-4be3-b126-a2e256b3a777"
       ],
@@ -15517,7 +15517,7 @@
       "region_zh": "新加坡",
       "end_date": "2029-09-11",
       "notes_en": [
-        "Cross-region and city-launch rallies are separate acquisition routes. Dates reflect the cross-region announcement.",
+        "2026-12-10: The start date now follows the official APAC 30th anniversary city celebration (Singapore, 2026-11-07) instead of the cross-region rally date 2026-09-12. The end date remains 2029-09-11 and is unchanged.",
         "Afro hair color: Blue. This refers to Pikachu’s costume hair color."
       ],
       "reference_ids": [
@@ -15570,7 +15570,7 @@
     {
       "name_en": "PokeXciting Philippines (Red Afro)",
       "type": "location",
-      "dates_source": "September 12th 2026 - January 24th 2027",
+      "dates_source": "30th anniversary city celebration start: 2027-01-23 (Philippines). End date remains 2029-09-11. The city celebration has not started.",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/tpc30th_philippines.webp?v=20260816",
       "pokemon": [
         {
@@ -15583,16 +15583,16 @@
       "verification": "official-event-confirmed",
       "background_id": "BG-0194",
       "name_zh": "PokéXciting 菲律賓（紅色爆炸頭）",
-      "release_state": "released",
+      "release_state": "upcoming",
       "official_sources": [
         "https://pokemongo.com/en/news/event-apac-30th-anniversary-2026",
         "https://pokemongo.com/en/news/event-apac-stamp-rally-2026"
       ],
       "notes": [
-        "跨區集章與各城市實體活動的五章集章為不同取得途徑；以跨區公告更新首次可得日。",
+        "2026-12-10：開始日改用官方亞太 30 週年城市慶典開始日（菲律賓 2027-01-23），不再用跨區集章的 2026-09-12；城市慶典尚未開始，故標為即將推出。結束日仍為 2029-09-11，尚未調整。",
         "爆炸頭髮色：紅色；顏色指皮卡丘裝扮的髮色。"
       ],
-      "start_date": "2026-09-12",
+      "start_date": "2027-01-23",
       "related_product_ids": [
         "295ebfb5-bf6c-4be3-b126-a2e256b3a777"
       ],
@@ -15607,7 +15607,7 @@
       "region_zh": "菲律賓",
       "end_date": "2029-09-11",
       "notes_en": [
-        "Cross-region and city-launch rallies are separate acquisition routes. Dates reflect the cross-region announcement.",
+        "2026-12-10: The start date now follows the official APAC 30th anniversary city celebration (Philippines, 2027-01-23) instead of the cross-region rally date 2026-09-12. The city celebration has not started, so this entry is upcoming. The end date remains 2029-09-11 and is unchanged.",
         "Afro hair color: Red. This refers to Pikachu’s costume hair color."
       ],
       "reference_ids": [
@@ -31064,7 +31064,7 @@
       "series_zh": "其他活動",
       "region_zh": "印尼・雅加達",
       "region_en": "Jakarta, Indonesia",
-      "release_state": "upcoming",
+      "release_state": "released",
       "verification": "official-event-confirmed",
       "verification_scope": "acquisition-confirmed-artwork-unconfirmed",
       "image_source": null,

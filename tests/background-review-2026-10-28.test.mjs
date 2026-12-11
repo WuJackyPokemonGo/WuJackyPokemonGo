@@ -28,8 +28,9 @@ test('current source additions all map to real records without rewriting histori
  }
  assert.equal(audit.sources.pokexperience.full_recheck,false);
  // 2026-12-08 merged BG-0257/0258/0259 out of the catalog the 10/28 receipt counted.
- const mergedAway=3;
- assert.equal(data.records.filter(r=>!['BG-0279','BG-0280','BG-0281','BG-0282','BG-0283','BG-0284','BG-0285','BG-0286','BG-0287','BG-0288','BG-0289','BG-0290'].includes(r.background_id)).length,audit.catalog_records-mergedAway);assert.equal(filterBackgrounds(data.records.filter(r=>!['BG-0212','BG-0213','BG-0214','BG-0280','BG-0283','BG-0284','BG-0285','BG-0286','BG-0287','BG-0288','BG-0289','BG-0290'].includes(r.background_id))).length,audit.released_records-mergedAway);
+ // 2026-12-10 BG-0194 left the released filter when its city celebration start moved it to upcoming.
+ const mergedAway=3,leftReleased=1;
+ assert.equal(data.records.filter(r=>!['BG-0279','BG-0280','BG-0281','BG-0282','BG-0283','BG-0284','BG-0285','BG-0286','BG-0287','BG-0288','BG-0289','BG-0290'].includes(r.background_id)).length,audit.catalog_records-mergedAway);assert.equal(filterBackgrounds(data.records.filter(r=>!['BG-0212','BG-0213','BG-0214','BG-0280','BG-0283','BG-0284','BG-0285','BG-0286','BG-0287','BG-0288','BG-0289','BG-0290'].includes(r.background_id))).length,audit.released_records-mergedAway-leftReleased);
 });
 
 // Owner-supplied Bangkok artwork is a preview; it must never imply release.
