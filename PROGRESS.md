@@ -1,8 +1,9 @@
-## 2026-12-11 客人名單：後台可編輯會員資料＋備註名（PR 待合併；正式資料庫待合併時套用 member-admin-edit.sql）
+## 2026-12-11 客人名單：後台可編輯會員資料＋備註名（Jacky 同意：正式庫已套用 migration member_admin_edit_20261211，PR 已合併）
 - Jacky：有些客人名字是表情符號、又沒加 LINE，怕認錯人；要能在後台編輯客人資料。選「兩個都要」：後台備註名／備註＋直接改客人資料。
 - 會員頁新增「編輯資料」：備註名（50 字）、備註（500 字）只有後台看得到（存 private.member_admin_notes，客人讀不到）；LINE 名稱、LINE ID、FB 會改到客人自己的會員資料（客人之後也能自己再改）。Email 是登入帳號，不在這裡改。舊訂單上的名字不變。
 - 名單卡片：有備註名時大字顯示備註名，旁邊灰字是客人原本名字；會員頁標題下「客人填的名字：…」。搜尋也找得到備註名、備註、FB 名稱。
-- 資料庫：supabase/review/member-admin-edit.sql（canonical self-checkout.sql 同步）。admin_members 加 'update'，只改有送的欄位，前後資料寫 audit_logs（member_admin_edit）。正式庫 begin＋丟例外試跑成功，已確認回滾（表、函式都沒變）。
+- 資料庫：supabase/review/member-admin-edit.sql（canonical self-checkout.sql 同步）。admin_members 加 'update'，只改有送的欄位，前後資料寫 audit_logs（member_admin_edit）。正式庫先 begin＋丟例外試跑、確認回滾，Jacky 同意後正式套用；讀回：管理員名單 18 筆都有 admin_nickname 欄位，authenticated 讀不到備註表。
+- 客人自己改（Jacky 12/11 要求確認）：會員中心 profileForm 本來就能改 LINE 名稱／LINE ID／FB；正式庫 authenticated 只能 UPDATE 這三欄、只能改自己（customer_accounts_own_update）。客人改不會動到後台備註名（測試涵蓋）。
 - 測試：npm test 707 全過（新增 tests/member-admin-edit.test.mjs：修補檔與 canonical 相同、可重跑、只有管理員能改、客人讀不到備註、只改有給的欄位、留紀錄、搜尋）；npm run build、check-site 通過。沒有用瀏覽器實際操作後台（需登入）。
 - 待驗收：合併＋套用 SQL 後，Jacky 手機開客人名單 → 點會員 → 編輯資料 → 存檔，看卡片顯示備註名＋原名。
 - 之後可做（未做）：訂單詳情也顯示會員備註名。

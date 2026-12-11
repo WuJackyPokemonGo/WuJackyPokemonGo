@@ -34,6 +34,10 @@ test('後台編輯會員：只有管理員能改、備註客人看不到、只�
  const logs=await q(`select action,before_data,after_data from audit_logs where entity_id=$1 and action='member_admin_edit'`,[M]);assert.equal(logs.length,2);assert.equal(logs[0].before_data.admin_nickname,null);
  const list=await call(ADMIN,'list',{q:'台中'});assert.equal(list.length,1);assert.equal(list[0].admin_nickname,'阿明（台中）');
  assert.equal((await call(ADMIN,'list',{q:'Ming'})).length,1,'FB 名稱也搜得到');
+ // 客人登入後也能自己改 LINE 名稱／LINE ID／FB（會員中心），不會動到後台備註名
+ await as(M,()=>q(`update customer_accounts set line_name='小明',line_id='ming',fb_name=null where user_id=$1`,[M]));
+ const mine=(await call(ADMIN,'list',{}))[0];assert.equal(mine.line_name,'小明');assert.equal(mine.line_id,'ming');assert.equal(mine.admin_nickname,'阿明（台中）');
+ await as(M,()=>q(`update customer_accounts set must_change_password=false where user_id=$1`,[M])).then(()=>assert.fail('member must not change other columns'),e=>assert.match(e.message,/permission|denied/i));
  // 客人自己讀不到後台備註
  await as(M,async()=>{await assert.rejects(q('select * from private.member_admin_notes'),/permission|denied/i);const own=(await q('select * from customer_accounts'))[0];assert.ok(!('admin_nickname' in own)&&!('nickname' in own))});
 });
