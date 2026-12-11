@@ -1,3 +1,13 @@
+## 2026-12-11 付款回報寬限 2 小時＋已回報保留到核對完＋逾時未付款限制（Jacky 同意直接合併；正式庫已套用 payment_grace_20261211）
+- 決策（Jacky 12/11，ChatGPT／Grok 評估後）：轉帳、無卡存款、LINE Pay 仍是下單後 1 小時內付清（以實際入帳為準）。期限後再給 60 分鐘可回報、庫存保留；下單後 2 小時沒回報才自動取消、釋出。已回報的訂單保留到 Jacky 核對（收款或取消），不再 24 小時後釋出。超過 2 小時才回報、確認是期限內付款的：款項有效，有貨照出，沒貨退款或換貨（人工，經 LINE）。
+- 依據：正式站 23 筆台灣付款訂單，有回報的 15 筆全在 10 分鐘內回報（最慢 9.4 分）；6 筆沒回報被取消。3 小時 Jacky 嫌長，定 2 小時。
+- 資料庫（supabase/review/payment-grace.sql；canonical self-checkout.sql 同步）：新增 private.checkout_report_until(meta)＝hold_until＋report_grace_minutes（下單時記在訂單上；8591／海外 0；舊訂單沒有欄位＝0 照舊）。checkout_held、checkout_expire_due、self_checkout（回報期限、未付款計數）、checkout_snapshot（新增 pay_closed、report_until；已回報不算 expired）、admin_checkout（設定驗證）。設定 report_grace_minutes=60、max_unpaid_per_buyer 2→1（只在第一次補上）。30 天內同會員／Email 2 筆逾時未付款被自動取消 → 不能再自助下單（PT429，訊息改成含「請透過官方 LINE 聯繫」）。
+- 前台：付款期限過、還能回報時，付款資訊改成橘框「付款期限已過，請勿再付款。若已在期限內付清，請於 HH:MM 前在下方回報…」，不再顯示帳號；回報表單照常。狀態「付款期限已過・已付清請於 HH:MM 前回報」。
+- 後台設定：「付款期限分鐘」「期限後仍可回報分鐘（0–1440）」；「回報後預計核對小時」改說明為只顯示給客人。
+- 測試：npm test 720 全過（新增 tests/payment-grace.test.mjs 10 項：修補檔＝canonical、可重跑、設定不覆蓋；61 分鐘不能付但能回報、最後一件不被別人買走、不自動取消；已回報 3 天仍保留；2 小時沒回報取消；逾時 2 次擋下單；8591 不受影響；舊訂單照舊）。舊測試改成「過期＝過了寬限」、每人 1 筆。正式庫 begin＋丟例外試跑成功並確認回滾；套用前只有 1 筆已回報待核對單（WJ-1211-4Z49），不受影響。沒有用瀏覽器實際看客人頁面的「期限已過」畫面。
+- 沒做：已自動取消的訂單仍無法在網站回報（超過 2 小時改走 LINE）；條款文字還沒換（等 Jacky 給人審完）。
+- 待驗收：用測試帳號下單 → 過 60 分鐘看到橘框、能回報；過 2 小時沒回報會取消。
+
 ## 2026-12-11 客人自己改資料要提醒（PR 待合併；正式資料庫待 Jacky 同意後套用 member-profile-changes.sql）
 - Jacky：備註不要讓客人看到（本來就看不到：private schema，authenticated 無權限）；客人自己改名後台要顯示，不然會以為還是原名；LINE ID、FB 修改也要提醒。選「標籤到按知道了」，改名太多再想別的辦法。
 - 客人在會員中心改 LINE 名稱／LINE ID／FB → 記到 private.member_profile_changes（trigger，只記客人本人改的、內容真的有變的；客人讀不到）。
