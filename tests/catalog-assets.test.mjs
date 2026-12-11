@@ -29,5 +29,6 @@ test('common alternative names find the same products (世博／萬博, 三藩�
  const {matchesSearchText}=await import('../search-text.mjs');
  assert.equal(matchesSearchText(['皮卡丘-2025大阪萬博'],'世博'),true);assert.equal(matchesSearchText(['Expo 2025 Osaka'],'萬博'),true);
  assert.equal(matchesSearchText(['寶可夢世界錦標賽 舊金山'],'三藩市'),true);assert.equal(matchesSearchText(['皮卡丘'],'世博'),false);
+ assert.equal(matchesSearchText(['Osaka Expo'],'萬博'),true);assert.equal(matchesSearchText(['Space Expo','ESA'],'萬博'),false);assert.equal(matchesSearchText(['Netherlands Space Expo'],'世博'),false);
  assert.equal(matchesSearchText(['四季鹿（春季）-汝矣島櫻花節'],'櫻花四季鹿'),true);
 });

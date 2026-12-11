@@ -16,4 +16,5 @@ function wordMatches(word,text){
  return false;
 }
 // Everyday alternatives people type for the same event or city.
-const SYNONYMS={'世博':['萬博','expo'],'萬博':['世博','expo'],'世界博覽會':['萬博','expo'],'三藩市':['舊金山','sanfrancisco'],'舊金山':['三藩市','sanfrancisco'],'洛杉機':['洛杉磯','losangeles'],'首爾':['seoul','서울'],'漢城':['首爾','seoul']};
+// 萬博／世博 point at the 2025 Osaka Expo names only, not any "Expo" (Space Expo is a different place).
+const SYNONYMS={'世博':['萬博','expo2025','osakaexpo'],'萬博':['世博','expo2025','osakaexpo'],'世界博覽會':['萬博','expo2025','osakaexpo'],'三藩市':['舊金山','sanfrancisco'],'舊金山':['三藩市','sanfrancisco'],'洛杉機':['洛杉磯','losangeles'],'首爾':['seoul','서울'],'漢城':['首爾','seoul']};
