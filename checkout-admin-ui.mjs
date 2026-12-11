@@ -1,7 +1,7 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
 import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
-import {memberSummary,sortMembers,memberCard,SORTS,twd} from './member-roster.mjs';
+import {memberSummary,sortMembers,memberCard,memberEditPayload,MEMBER_FIELDS,SORTS,twd} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
@@ -97,21 +97,35 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
   memberRows=rows;msummary.textContent=memberSummary(rows);madmins.textContent=admins.length?`管理員 ${admins.length} 位（只能登入後台）`:'';renderMembers()}
  function renderMembers(){mlist.replaceChildren();const rows=sortMembers(memberRows.filter(m=>!m.is_admin),msort.value);if(!rows.length){mlist.append(el('p','沒有符合的會員。','muted'));return}
   for(const m of rows){const c=memberCard(m),card=el('article',null,'member-card');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','開啟會員：'+c.name);
-   const head=el('div',null,'member-card-head'),name=el('strong',c.name,'member-card-name');head.append(name);for(const t of c.tags)head.append(el('span',t,'member-tag'+(t==='停權'?' is-red':'')));if(c.amount)head.append(el('span',c.amount,'member-card-amount'));
+   const head=el('div',null,'member-card-head'),name=el('strong',c.name,'member-card-name');if(c.original)name.append(el('span',c.original,'member-card-original'));head.append(name);for(const t of c.tags)head.append(el('span',t,'member-tag'+(t==='停權'?' is-red':'')));if(c.amount)head.append(el('span',c.amount,'member-card-amount'));
    card.append(head,el('p',c.line,'member-card-line'));card.onclick=()=>openMember(m);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMember(m)}};mlist.append(card)}}
  function openMember(m){const d=el('dialog',null,'member-page');const c=memberCard(m);const close=el('button','關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};
-  const bar=el('div',null,'bar');bar.append(el('h2',c.name),close);d.append(bar);
+  const bar=el('div',null,'bar');bar.append(el('h2',c.name),close);d.append(bar);if(c.original)d.append(el('p','客人填的名字：'+c.original,'muted member-original'));
   const info=el('dl',null,'member-info');const add=(k,v)=>{if(v){info.append(el('dt',k),el('dd',v))}};
-  add('Email',m.email);add('LINE ID',m.line_id);add('FB',m.fb_name);add('註冊',taipeiShort(m.created_at));add('成交',Number(m.paid_orders??0)?`${m.paid_orders} 次・${twd(m.paid_total)}`:'還沒有');
+  add('備註',m.admin_note);add('Email',m.email);add('LINE ID',m.line_id);add('FB',m.fb_name);add('註冊',taipeiShort(m.created_at));add('成交',Number(m.paid_orders??0)?`${m.paid_orders} 次・${twd(m.paid_total)}`:'還沒有');
   if(m.must_change_password)add('密碼','待客人改成新密碼');if(m.suspended_at)add('停權',(taipeiShort(m.suspended_at))+(m.suspended_reason?'・'+m.suspended_reason:''));d.append(info);
   const orders=el('div',null,'member-orders');orders.append(el('p','讀取訂單中…','muted'));d.append(el('h3','訂單'),orders);
-  const reset=el('button','重設臨時密碼','alt');reset.type='button';const sus=el('button',m.suspended_at?'解除停權':'停權','alt');sus.type='button';const acts=el('div',null,'actions member-actions');acts.append(reset,sus);d.append(acts);
+  const reset=el('button','重設臨時密碼','alt');reset.type='button';const sus=el('button',m.suspended_at?'解除停權':'停權','alt');sus.type='button';const edit=el('button','編輯資料');edit.type='button';edit.onclick=()=>editMember(m,d);const acts=el('div',null,'actions member-actions');acts.append(edit,reset,sus);d.append(acts);
   reset.onclick=()=>{if(!confirm(`確定要重設 ${m.email} 的密碼？客人下次登入要用臨時密碼，並必須改成新密碼。`))return;run(async()=>{const {data,error}=await client.functions.invoke('members',{body:{action:'reset_password',user_id:m.user_id}});if(error||!data?.temporary_password)throw error||Error('重設失敗，請稍後再試。');d.close();d.remove();showTemporary(m,data.temporary_password);await loadMembers()})};
   sus.onclick=()=>{let reason='';if(m.suspended_at){if(!confirm(`確定要解除 ${m.email} 的停權？客人可以重新登入、下單。`))return}else{reason=prompt(`停權 ${m.email}：客人將不能登入、下單，舊訂單保留。\n原因（選填，只有後台看得到）：`,'');if(reason===null)return}
    run(async()=>{const {data,error}=await client.functions.invoke('members',{body:{action:m.suspended_at?'unsuspend':'suspend',user_id:m.user_id,reason}});if(error||!data?.ok)throw error||Error('操作失敗，請稍後再試。');notify?.(m.suspended_at?'已解除停權。':'已停權。');d.close();d.remove();await loadMembers()})};
   document.body.append(d);d.showModal();
   run(async()=>{const list=await rpc('admin_members','orders',{user_id:m.user_id});orders.replaceChildren();if(!list.length){orders.append(el('p','沒有訂單。','muted'));return}
    for(const o of list){const b=el('button',null,'alt member-order');b.type='button';const st=ownerStatus(o);b.append(el('span',st.label,'status-pill tone-'+st.tone),el('span',`${o.code}・${twd(o.total)}`),el('small',taipeiShort(o.created_at)));b.onclick=()=>{d.close();d.remove();run(()=>openOrder(o.id))};orders.append(b)}})}
+ // 後台編輯會員（Jacky 12/11）：備註名／備註只有後台看得到；LINE 名稱／LINE ID／FB 會改到客人的會員資料（舊訂單不變）。
+ function editMember(m,page){const d=el('dialog',null,'member-page member-edit');const form=el('form');const inputs={};
+  form.append(el('h2','編輯 '+memberCard(m).name));
+  for(const [k,label,max] of MEMBER_FIELDS){const wrap=el('label',null,'member-edit-field');wrap.append(el('span',label));
+   const input=el(k==='admin_note'?'textarea':'input');input.name=k;input.value=m[k]??'';input.maxLength=max*2;if(k==='admin_note')input.rows=3;if(k==='line_name')input.required=true;
+   inputs[k]=input;wrap.append(input);form.append(wrap);
+   if(k==='admin_note')form.append(el('p','下面三欄是客人自己的會員資料，改了客人登入也會看到新的；舊訂單上的名字不會變。','muted member-edit-hint'))}
+  const save=el('button','儲存');save.type='submit';const cancel=el('button','取消','alt');cancel.type='button';cancel.onclick=()=>{d.close();d.remove()};
+  const acts=el('div',null,'actions member-actions');acts.append(save,cancel);form.append(acts);d.append(form);
+  form.onsubmit=e=>{e.preventDefault();let payload;try{payload=memberEditPayload(m,Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value])))}catch(err){alert(err.message);return}
+   if(!Object.keys(payload).length){d.close();d.remove();return}
+   run(async()=>{save.disabled=true;try{await rpc('admin_members','update',{user_id:m.user_id,...payload})}finally{save.disabled=false}
+    notify?.('已儲存會員資料。');d.close();d.remove();page.close();page.remove();await loadMembers();const fresh=memberRows.find(x=>x.user_id===m.user_id);if(fresh)openMember(fresh)})};
+  document.body.append(d);d.showModal();inputs.admin_nickname.focus()}
  // Shown once; not kept anywhere. Closing the dialog clears it from the page.
  function showTemporary(m,password){const d=el('dialog',null,'temp-password');const code=el('code',password);const copy=el('button','複製');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(password);copy.textContent='已複製 ✓'}catch{copy.textContent='請手動選取複製'}};
   const close=el('button','關閉（之後不會再顯示）','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};

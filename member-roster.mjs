@@ -17,4 +17,14 @@ export function memberCard(m,now=Date.now()){const paid=Number(m.paid_orders??0)
  const ago=m.last_paid_at?Math.max(0,Math.floor((now-Date.parse(m.last_paid_at))/DAY)):null;
  const line=paid?`${paid} 次・最後 ${mmdd(m.last_paid_at)}${ago==null?'':ago===0?'（今天）':ago===1?'（昨天）':`（${ago} 天前）`}`:orders?`未成交・${orders} 張單`:`還沒下單・${mmdd(m.created_at)} 註冊`;
  const tags=[m.suspended_at&&'停權',m.must_change_password&&'待改密碼',m.is_admin&&'管理員'].filter(Boolean);
- return {name:m.line_name||m.email||'（未命名）',amount:paid?twd(m.paid_total):'',line,tags}}
+ // 後台備註名（Jacky 12/11）優先；客人原本的名字放 original 小字顯示，避免認錯人。
+ const own=m.line_name||m.email||'（未命名）',nick=String(m.admin_nickname??'').trim();
+ return {name:nick||own,original:nick?own:'',amount:paid?twd(m.paid_total):'',line,tags}}
+// 後台編輯會員（Jacky 12/11）：只送改過的欄位；空白＝清掉（LINE 名稱除外）。長度跟資料庫限制一致。
+export const MEMBER_FIELDS=[['admin_nickname','備註名（只有你看得到）',50],['admin_note','備註（只有你看得到）',500],['line_name','LINE 名稱',100],['line_id','LINE ID',100],['fb_name','FB 名稱',100]];
+export function memberEditPayload(m,form){const out={};
+ for(const [k,label,max] of MEMBER_FIELDS){const v=String(form[k]??'').trim(),was=String(m[k]??'').trim();
+  if(k==='line_name'&&!v)throw new Error('LINE 名稱不能空白。');
+  if([...v].length>max)throw new Error(`${label.replace(/（.*）/,'')}最多 ${max} 個字。`);
+  if(v!==was)out[k]=v}
+ return out}

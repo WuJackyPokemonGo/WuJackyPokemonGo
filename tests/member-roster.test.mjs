@@ -3,7 +3,7 @@ import {memberSummary,sortMembers,memberCard} from '../member-roster.mjs';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
 const NOW=Date.parse('2026-12-10T04:00:00Z');
 test('會員卡：一行名字＋金額、一句話；沒成交、沒下單、停權各自顯示',()=>{
- assert.deepEqual(memberCard({line_name:'小明',orders:3,paid_orders:2,paid_total:1520,last_paid_at:'2026-12-09T02:00:00Z'},NOW),{name:'小明',amount:'NT$1,520',line:'2 次・最後 12/9（昨天）',tags:[]});
+ assert.deepEqual(memberCard({line_name:'小明',orders:3,paid_orders:2,paid_total:1520,last_paid_at:'2026-12-09T02:00:00Z'},NOW),{name:'小明',original:'',amount:'NT$1,520',line:'2 次・最後 12/9（昨天）',tags:[]});
  assert.equal(memberCard({line_name:'a',paid_orders:1,paid_total:1,last_paid_at:'2026-12-10T01:00:00Z'},NOW).line,'1 次・最後 12/10（今天）');
  assert.equal(memberCard({line_name:'b',orders:2,paid_orders:0},NOW).line,'未成交・2 張單');
  assert.equal(memberCard({line_name:'c',orders:0,created_at:'2026-11-26T05:00:00Z'},NOW).line,'還沒下單・11/26 註冊');
