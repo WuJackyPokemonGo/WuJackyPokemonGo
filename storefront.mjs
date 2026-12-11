@@ -147,7 +147,8 @@ $('language').onchange=()=>{setLocale($('language').value);syncCrossLinks();$('c
 load();
 document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]')){track('line_click');if(fromBackground())track('bg_line_click')}});
 
-initCheckoutEntry({onEnabled:()=>{checkoutOpen=true;$('selfOrderNotice').hidden=false;renderCart();if(products.length)renderProducts()}});
+const setCheckoutOpen=open=>{checkoutOpen=open;$('selfOrderNotice').hidden=!open;renderCart();if(products.length)renderProducts()};
+initCheckoutEntry({onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false)});
 // Keep the visitor's language when hopping to the background atlas.
 function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();

@@ -13,7 +13,8 @@ test('商品目錄：自助結帳開放才顯示綠色提示；說明不再叫�
  const html=read('shop.html');
  assert.match(html,/<div id="selfOrderNotice" class="self-order-notice" hidden>/);
  assert.doesNotMatch(html,/加入購物車後透過 LINE 確認/);
- assert.match(read('storefront.mjs'),/checkoutOpen=true;\$\('selfOrderNotice'\)\.hidden=false;/);
+ assert.match(read('storefront.mjs'),/const setCheckoutOpen=open=>\{checkoutOpen=open;\$\('selfOrderNotice'\)\.hidden=!open;/);
+ assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\)\}\)/);
 });
 test('立即購買：只給能自助結帳的商品；卡片圖片仍可開商品頁；底部條有「查看購物車」和「前往結帳」',()=>{
  const js=read('storefront.mjs'),html=read('shop.html');

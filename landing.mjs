@@ -6,6 +6,7 @@ import {initAnalytics} from './analytics.mjs';
 import {loadCatalogWithFallback,stockLabel} from './storefront-service.mjs';
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
+import {heroCountText} from './hero-counts.mjs';
 
 const $=id=>document.getElementById(id);
 const translateStatic=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'});translateStatic();initContactLinks();syncMemberWidth();const track=initAnalytics();
@@ -38,18 +39,18 @@ function syncCrossLinks(){
 syncCrossLinks();
 const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();initContactLinks();syncCrossLinks();renderCounters();window.dispatchEvent(new Event('wj-language-change'))}}
 
-const counts={products:null,live:null,backgrounds:null};
-// Show the badge once, with products and backgrounds together, so it never jumps from one number to two.
-let countersReady=false;
+// The badge starts from the numbers stamped into index.html at build time (scripts/stamp-hero-counts.mjs), so it is
+// right on first paint in every language; the live catalog and activity feed only refresh it if something changed.
+const stamped=k=>{const v=Number($('heroCounts')?.dataset[k]);return Number.isInteger(v)&&v>=0?v:null};
+const counts={products:stamped('products'),live:null,backgrounds:stamped('backgrounds')};
+// Without stamped numbers, show the badge once, with products and backgrounds together, so it never jumps from one number to two.
+let countersReady=counts.products!=null&&counts.backgrounds!=null;
 const showCounters=()=>{if(countersReady)return;countersReady=true;renderCounters()};
 setTimeout(showCounters,4000);
 function renderCounters(){
  const host=$('heroCounts');if(!host)return;
- const parts=[];
- // Rounded down to the nearest 50 (222 → 200+), so the headline stays true while stock moves.
- if(counts.products!=null){const n=counts.products>=50?Math.floor(counts.products/50)*50+'+':String(counts.products);parts.push(t('{n} 件商品').replace('{n}',n))}
- if(counts.backgrounds!=null)parts.push(t('{n} 筆背景紀錄').replace('{n}',counts.backgrounds));
- if(countersReady&&parts.length)host.textContent='⭐ '+parts.join(' · ');
+ const text=heroCountText(counts,t);
+ if(countersReady&&text&&host.textContent!==text)host.textContent=text;
  const live=$('heroLive');if(live&&counts.live!=null){live.hidden=!counts.live;live.querySelector('span').textContent=t('目前 {n} 個活動進行中').replace('{n}',counts.live)}
 }
 renderCounters();

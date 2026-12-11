@@ -33,3 +33,24 @@ test('cart: two sections (Jacky 12/08) — ready items check out now, the rest w
 test('customer wording says 自助結帳 (terms text is stored in Supabase and unchanged)',()=>{
  for(const f of ['shop.html','checkout.html','checkout-review.html','checkout.mjs','storefront.mjs','storefront-locale.mjs','storefront-translations.mjs'])assert.doesNotMatch(readFileSync(new URL('../'+f,import.meta.url),'utf8'),/自助下單/,f);
 });
+test('立即購買 shows in the first render for returning visitors and follows the live answer (Jacky 12/11)',async()=>{
+ const {rememberedCheckoutOpen,CHECKOUT_OPEN_KEY}=await import('../checkout-entry.mjs');
+ const mem=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),m}};
+ const T=1_800_000_000_000,open={call:async()=>({enabled:true})},closed={call:async()=>({enabled:false})},down={call:async()=>{throw Error('down')}};
+ // First visit: nothing remembered, so nothing shows until the live answer; then it is remembered.
+ let store=mem(),log=[];
+ assert.equal(await initCheckoutEntry({service:open,store,now:()=>T,onEnabled:()=>log.push('on'),onDisabled:()=>log.push('off')}),true);
+ assert.deepEqual(log,['on']);assert.equal(rememberedCheckoutOpen(store,T+1000),true);
+ // Next visit: buttons go on before the check (synchronously), the check confirms without a second redraw.
+ log=[];const p=initCheckoutEntry({service:open,store,delay:0,now:()=>T+60_000,onEnabled:()=>log.push('on'),onDisabled:()=>log.push('off')});
+ assert.deepEqual(log,['on']);assert.equal(await p,true);assert.deepEqual(log,['on']);
+ // Checkout closed since: buttons come off again and the memory is cleared.
+ log=[];assert.equal(await initCheckoutEntry({service:closed,store,delay:0,now:()=>T+120_000,onEnabled:()=>log.push('on'),onDisabled:()=>log.push('off')}),false);
+ assert.deepEqual(log,['on','off']);assert.equal(store.m.has(CHECKOUT_OPEN_KEY),false);
+ // Config unreachable: treated as closed, same as before.
+ store=mem();store.setItem(CHECKOUT_OPEN_KEY,JSON.stringify({open:true,at:T}));log=[];
+ assert.equal(await initCheckoutEntry({service:down,store,delay:0,now:()=>T+1000,onEnabled:()=>log.push('on'),onDisabled:()=>log.push('off')}),false);assert.deepEqual(log,['on','off']);
+ // A remembered answer older than a day, from the future, or malformed is ignored.
+ for(const v of [JSON.stringify({open:true,at:T-86_400_001}),JSON.stringify({open:true,at:T+5}),'{bad',JSON.stringify({open:'yes',at:T})]){store=mem();store.setItem(CHECKOUT_OPEN_KEY,v);assert.equal(rememberedCheckoutOpen(store,T),false,v)}
+ assert.equal(rememberedCheckoutOpen(null,T),false);
+});
