@@ -15,7 +15,7 @@ insert into public.app_settings(key,value) values('self_checkout',jsonb_build_ob
   'p8591',jsonb_build_object('enabled',false,'fee_percent',6,'min_fee',6),
   -- LINE Pay is collected by a friend. Editable in the admin; these are the owner's starting values.
   'linepay',jsonb_build_object('linepay_id','pkft4567','linepay_name','威')),
- 'hold_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',2,
+ 'hold_minutes',60,'report_grace_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',1,
  'allow_guest_checkout',false,'allow_buyer_cancel_unpaid',false,'discord_notify',false,
  'terms_version','2026-12-01',
  'terms_zh','1. 預計交貨時間：1–2 天，實際依供應狀況，急單請先詢問。
@@ -318,6 +318,13 @@ begin
 end $$;
 revoke all on function private.checkout_notify(text,uuid) from public,anon,authenticated;
 
+-- 回報寬限（payment-grace.sql，Jacky 12/11）：付款期限（hold_until）過後，沒回報的訂單再保留 report_grace_minutes 分鐘，
+-- 這段時間不能再付款、但已付清的仍可回報；已回報的訂單保留到 Jacky 核對完。分鐘數下單時記在訂單上，之後改設定不影響舊單。
+create or replace function private.checkout_report_until(p_meta jsonb) returns timestamptz language sql stable set search_path='' as $$
+ select (p_meta->>'hold_until')::timestamptz+make_interval(mins=>coalesce((p_meta->>'report_grace_minutes')::int,0));
+$$;
+revoke all on function private.checkout_report_until(jsonb) from public,anon,authenticated;
+
 create function private.checkout_held(p_product uuid,p_except uuid default null) returns bigint
 language sql stable security definer set search_path='' as $$
  select coalesce(sum(i.quantity),0) from public.order_items i
@@ -326,7 +333,8 @@ language sql stable security definer set search_path='' as $$
  where i.product_id=p_product and (p_except is null or o.id<>p_except)
  and coalesce((s.value->>'active')::boolean,false)
  and o.status not in('cancelled','completed','refunded')
- and (o.received_amount_twd>0 or (s.value->>'hold_until')::timestamptz>now());
+ -- 已回報付款的保留到 Jacky 核對完；沒回報的保留到付款期限＋回報寬限（payment-grace.sql）。
+ and (o.received_amount_twd>0 or s.value ? 'payment_report' or private.checkout_report_until(s.value)>now());
 $$;
 revoke all on function private.checkout_held(uuid,uuid) from public,anon,authenticated;
 
@@ -364,7 +372,7 @@ declare n integer:=0;r record;
 begin
  for r in select o.id from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
   where o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and not (s.value ? 'payment_report')
-  and coalesce((s.value->>'active')::boolean,false) and (s.value->>'hold_until')::timestamptz<=now()
+  and coalesce((s.value->>'active')::boolean,false) and private.checkout_report_until(s.value)<=now()
   order by o.id for update of o skip locked loop
   update public.orders set status='cancelled',cancelled_at=now(),cancellation_reason='逾時未付款自動取消',updated_at=clock_timestamp() where id=r.id;
   update public.app_settings set value=value||'{"active":false,"auto_cancelled":true}'::jsonb,updated_at=now() where key='checkout_order:'||r.id::text;
@@ -383,7 +391,10 @@ language sql stable security definer set search_path='' as $$
  'total',o.public_subtotal_twd,'received',o.received_amount_twd,'refunded',o.refund_amount_twd,
  'hold_until',nullif(s.value->>'hold_until','infinity'),'created_at',o.created_at,
  'p8591',case when s.value->>'payment_method'='p8591' then (s.value->'p8591')||jsonb_build_object('due_at',o.created_at+interval '12 hours') end,
- 'expired',o.received_amount_twd=0 and o.status not in('completed','cancelled','refunded') and (s.value->>'hold_until')::timestamptz<=now(),
+ 'expired',o.received_amount_twd=0 and o.status not in('completed','cancelled','refunded') and not (s.value ? 'payment_report') and private.checkout_report_until(s.value)<=now(),
+ -- 付款期限已過、還在回報寬限內（payment-grace.sql）：請勿再付款，已在期限內付清的仍可回報。
+ 'pay_closed',o.received_amount_twd=0 and o.status in('pending_review','awaiting_payment') and not (s.value ? 'payment_report') and (s.value->>'hold_until')::timestamptz<=now() and private.checkout_report_until(s.value)>now(),
+ 'report_until',case when coalesce((s.value->>'report_grace_minutes')::int,0)>0 then private.checkout_report_until(s.value) end,
  'auto_cancelled',coalesce((s.value->>'auto_cancelled')::boolean,false),
  'payment_reported',s.value ? 'payment_report','reported_at',s.value->>'reported_at',
  'payment_method',s.value->>'payment_method','payment',s.value->'payment',
@@ -473,7 +484,7 @@ begin
  if p_action='config' then
   select value into cfg from public.app_settings where key='self_checkout';
   return jsonb_build_object('enabled',coalesce((cfg->>'enabled')::boolean,false),'terms_version',cfg->>'terms_version','terms_zh',cfg->>'terms_zh','terms_en',cfg->>'terms_en','turnstile_site_key',cfg->>'turnstile_site_key',
-   'hold_minutes',(cfg->>'hold_minutes')::int,'report_hold_hours',(cfg->>'report_hold_hours')::int,'max_units',(cfg->>'max_units')::int,
+   'hold_minutes',(cfg->>'hold_minutes')::int,'report_grace_minutes',coalesce((cfg->>'report_grace_minutes')::int,0),'report_hold_hours',(cfg->>'report_hold_hours')::int,'max_units',(cfg->>'max_units')::int,
    'allow_guest_checkout',coalesce((cfg->>'allow_guest_checkout')::boolean,false),'allow_buyer_cancel_unpaid',coalesce((cfg->>'allow_buyer_cancel_unpaid')::boolean,false),
    'payment_methods',to_jsonb(private.checkout_methods(cfg)),
    'cardless_banks',(select jsonb_object_agg(m,btrim(cfg#>>array['payment_methods',m,'bank_name'])) from unnest(private.checkout_methods(cfg)) m where m in('cardless','cardless2')),
@@ -518,10 +529,15 @@ begin
   -- Unpaid orders a buyer may hold at once (same email, or same caller fingerprint from the edge).
   select count(*) into pending_count from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
    where o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and coalesce((s.value->>'active')::boolean,false)
-   and (s.value->>'hold_until')::timestamptz>now() and not (s.value ? 'payment_report')
+   and private.checkout_report_until(s.value)>now() and not (s.value ? 'payment_report')
    and (lower(s.value#>>'{contact,email}')=lower(btrim(p_payload->>'email')) or (p_payload->>'client_fingerprint' is not null and s.value->>'fingerprint'=p_payload->>'client_fingerprint')
     or (member is not null and s.value->>'user_id'=member::text));
   if pending_count>=coalesce((cfg->>'max_unpaid_per_buyer')::int,2) then raise sqlstate 'PT429' using message='Too many unpaid orders';end if;
+  -- 30 天內 2 筆逾時未付款被自動取消（payment-grace.sql，Jacky 12/11）：要先透過 LINE 聯繫，不能再自助下單。
+  if (select count(*) from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
+   where coalesce((s.value->>'auto_cancelled')::boolean,false) and o.created_at>now()-interval '30 days'
+   and (lower(s.value#>>'{contact,email}')=lower(btrim(p_payload->>'email')) or (member is not null and s.value->>'user_id'=member::text)))>=2
+   then raise sqlstate 'PT429' using message='Too many expired unpaid orders';end if;
   -- Compare product IDs as UUIDs, not raw text: upper/lower case spellings of one UUID are the same product.
   if exists(select 1 from jsonb_array_elements(p_payload->'items') x where jsonb_typeof(x) is distinct from 'object' or coalesce(x->>'id','')!~*'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') then raise check_violation using message='Invalid items';end if;
   if (select count(*) from jsonb_array_elements(p_payload->'items'))<>(select count(distinct (x->>'id')::uuid) from jsonb_array_elements(p_payload->'items') x) then raise check_violation using message='Duplicate product';end if;
@@ -564,6 +580,7 @@ begin
    'contact',jsonb_build_object('line_id',nullif(btrim(coalesce(p_payload->>'line_id','')),''),'line_name',btrim(p_payload->>'line_name'),'email',btrim(p_payload->>'email'),'fb_name',nullif(btrim(coalesce(p_payload->>'fb_name','')),'')),
    'terms',cfg->>'terms_version','terms_accepted_at',clock_timestamp(),'fingerprint',p_payload->>'client_fingerprint','user_id',member,
    'report_hold_hours',(cfg->>'report_hold_hours')::int,
+   'report_grace_minutes',case when p_payload->>'payment_method'='p8591' or private.checkout_is_overseas(p_payload->>'payment_method') then 0 else coalesce((cfg->>'report_grace_minutes')::int,0) end,
    -- The fee rate and amounts are fixed on the order; later setting changes do not touch it.
    'overseas',case when private.checkout_is_overseas(p_payload->>'payment_method') then jsonb_build_object('contacted_at',null,'contact_until',null) end,
    'p8591',case when p_payload->>'payment_method'='p8591' then jsonb_build_object('member',p_payload->>'p8591_member','region',coalesce(nullif(p_payload->>'p8591_region',''),'tw'),'opened_at',null,'store_until',null)
@@ -586,14 +603,14 @@ begin
   end if;
   if meta->>'payment_method'='p8591' then raise sqlstate 'PT434' using message='8591 orders are paid on 8591; no report needed';end if;
   if private.checkout_is_overseas(meta->>'payment_method') then raise sqlstate 'PT434' using message='Overseas orders are confirmed by the seller; no report needed';end if;
-  if ord.status not in('pending_review','awaiting_payment') or (meta->>'hold_until')::timestamptz<=clock_timestamp() then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
+  if ord.status not in('pending_review','awaiting_payment') or private.checkout_report_until(meta)<=clock_timestamp() then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
   -- Renewal must not race a new order that started after this hold expired: take the same
   -- inventory row locks as create (UUID order), then re-check expiry with the wall clock
   -- (now() is fixed at transaction start) and re-check that the stock is still free.
   for pid in select distinct i.product_id from public.order_items i where i.order_id=oid order by 1 loop
    perform 1 from public.inventory_balances where product_id=pid for update;
   end loop;
-  if (meta->>'hold_until')::timestamptz<=clock_timestamp() then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
+  if private.checkout_report_until(meta)<=clock_timestamp() then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
   for pid,qty in select i.product_id,sum(i.quantity)::integer from public.order_items i where i.order_id=oid group by i.product_id order by 1 loop
    select quantity_on_hand into stock from public.inventory_balances where product_id=pid;
    if stock is null or stock-private.checkout_held(pid,oid)<qty then raise check_violation using message='Order expired or closed; contact seller before payment';end if;
@@ -668,6 +685,7 @@ begin
    or length(coalesce(cfg->>'terms_version','')) not between 1 and 80 or length(coalesce(cfg->>'terms_zh','')) not between 1 and 4000 or length(coalesce(cfg->>'terms_en','')) not between 1 and 4000
    or jsonb_typeof(cfg->'payment_methods') is distinct from 'object'
    or coalesce((cfg->>'max_unpaid_per_buyer')::int,0) not between 1 and 20
+   or coalesce(cfg->>'report_grace_minutes','0')!~'^[0-9]{1,4}$' or ('0'||regexp_replace(coalesce(cfg->>'report_grace_minutes','0'),'[^0-9]','','g'))::numeric>1440
    or jsonb_typeof(cfg#>'{payment_methods,p8591,fee_percent}') is distinct from 'number'
    or (cfg#>>'{payment_methods,p8591,fee_percent}')::numeric<0 or (cfg#>>'{payment_methods,p8591,fee_percent}')::numeric>=30
    or (cfg#>>'{payment_methods,p8591,fee_percent}')::numeric*100<>trunc((cfg#>>'{payment_methods,p8591,fee_percent}')::numeric*100)

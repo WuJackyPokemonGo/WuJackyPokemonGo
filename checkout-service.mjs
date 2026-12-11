@@ -50,7 +50,7 @@ export const CHECKOUT_ERRORS={
  not_found:['找不到訂單，請核對完整查詢碼。','Order not found. Check the full lookup code.'],
  captcha_failed:['驗證失敗，請重新驗證。','Verification failed. Please verify again.'],
  captcha_required:['請先完成驗證。','Please complete the verification first.'],
- rate_limited:['你目前有太多未付款訂單或操作太頻繁，請先完成付款或稍後再試。','You have too many unpaid orders or are going too fast. Pay first or try again later.'],
+ rate_limited:['你目前有未付款訂單、近期多次逾時未付款，或操作太頻繁。請先完成付款、稍後再試，或透過官方 LINE 聯繫。','You have an unpaid order, several recent unpaid orders, or are going too fast. Pay first, try again later, or contact us on official LINE.'],
  conflict:['資料與上次送出的不同，請用原查詢碼確認訂單。','This differs from what you sent before. Check your original order with its lookup code.'],
  login_required:['請先登入或註冊會員再下單。','Please sign in or sign up before ordering.'],
  session_expired:['登入已過期，請重新登入。','Your session has expired. Please sign in again.'],

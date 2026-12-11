@@ -59,6 +59,8 @@ test('production patch carries the same admin_checkout body as self-checkout.sql
  const canon=withoutOverseas(await read('supabase/review/self-checkout.sql'),await read('supabase/review/overseas-orders.sql')),patch=await read('supabase/review/checkout-one-click.sql');
  const body=(s,head)=>{const a=s.indexOf(head);return s.slice(a+head.length,s.indexOf('end $$;',a))};
  // Later patches on top of this one (checkout-payment-checks.sql adds 'checks') are stripped before comparing.
- const later=s=>s.replaceAll(",'checks',private.checkout_payment_checks(ord.id)",'').replaceAll(",'checks',private.checkout_payment_checks(t.id)",'');
+ const later=s=>s.replaceAll(",'checks',private.checkout_payment_checks(ord.id)",'').replaceAll(",'checks',private.checkout_payment_checks(t.id)",'')
+  // payment-grace.sql adds the report_grace_minutes check.
+  .replace("\n   or coalesce(cfg->>'report_grace_minutes','0')!~'^[0-9]{1,4}$' or ('0'||regexp_replace(coalesce(cfg->>'report_grace_minutes','0'),'[^0-9]','','g'))::numeric>1440",'');
  assert.equal(body(patch,'create or replace function private.admin_checkout(p_action text,p_payload jsonb)'),later(body(canon,'create function private.admin_checkout(p_action text,p_payload jsonb)')));
 });
