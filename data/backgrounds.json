@@ -31064,7 +31064,7 @@
       "series_zh": "其他活動",
       "region_zh": "印尼・雅加達",
       "region_en": "Jakarta, Indonesia",
-      "release_state": "upcoming",
+      "release_state": "released",
       "verification": "official-event-confirmed",
       "verification_scope": "acquisition-confirmed-artwork-unconfirmed",
       "image_source": null,
@@ -33292,9 +33292,9 @@
   },
   "counts": {
     "catalog-crosschecked": 55,
-    "official-event-confirmed": 221,
+    "official-event-confirmed": 222,
     "catalogued-needs-event-check": 3,
-    "upcoming": 4
+    "upcoming": 3
   },
   "review_counts": {
     "date_details_pending": 4,

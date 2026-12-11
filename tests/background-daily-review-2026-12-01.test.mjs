@@ -5,7 +5,7 @@ import {activityWindows,activityState} from '../activity-feed-service.mjs';
 const d=JSON.parse(readFileSync(new URL('../data/backgrounds.json',import.meta.url)));
 test('Jakarta background has only the on-site costume and correct daily Taiwan windows',()=>{
  const r=d.records.find(r=>r.background_id==='BG-0289');
- assert.equal(r.release_state,'upcoming');assert.equal(r.image_source,null);assert.deepEqual(r.pokemon.map(p=>p.dex),[25]);assert.deepEqual(r.related_product_ids,[]);
+ assert.equal(r.release_state,'released');assert.equal(r.image_source,null);assert.deepEqual(r.pokemon.map(p=>p.dex),[25]);assert.deepEqual(r.related_product_ids,[]);
  assert.equal(r.activity.remote_participation.basis,'confirmed');assert.match(r.activity.remote_participation.text_en,/on-site/);
  const w=activityWindows(r);assert.equal(w.length,11);assert.equal(w[0].taiwan,'2026/12/10 11:00 → 2026/12/10 21:00');assert.equal(w.at(-1).taiwan,'2026/12/20 11:00 → 2026/12/20 21:00');
  assert.equal(activityState(r,Date.parse('2026-12-20T13:00Z')).status,'ended');
