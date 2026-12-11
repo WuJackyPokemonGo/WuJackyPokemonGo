@@ -114,6 +114,13 @@ drop policy if exists customer_accounts_own_update on public.customer_accounts;
 create policy customer_accounts_own_update on public.customer_accounts for update to authenticated using (user_id=auth.uid()) with check (user_id=auth.uid());
 create function private.customer_accounts_touch() returns trigger language plpgsql set search_path='' as $$begin new.updated_at:=now();return new;end$$;
 create trigger customer_accounts_touch before update on public.customer_accounts for each row execute function private.customer_accounts_touch();
+-- 後台備註名／備註（member-admin-edit.sql，Jacky 12/11）：客人看不到（private schema，只經 admin_members 讀寫）。
+create table if not exists private.member_admin_notes(
+ user_id uuid primary key references public.customer_accounts(user_id) on delete cascade,
+ nickname text check(nickname is null or length(btrim(nickname)) between 1 and 50),
+ note text check(note is null or length(note)<=500),
+ updated_at timestamptz not null default now());
+revoke all on table private.member_admin_notes from public,anon,authenticated;
 
 -- The store signup form marks its users with wj_member=true; other accounts (for example an
 -- admin created in the dashboard) are left alone. Missing member fields abort the signup.
@@ -141,6 +148,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('user_id',a.user_id,'line_id',a.line_id,'line_name',a.line_name,'email',a.email,'fb_name',a.fb_name,
    'must_change_password',a.must_change_password,'suspended_at',a.suspended_at,'suspended_reason',a.suspended_reason,
    'is_admin',exists(select 1 from public.admin_profiles p where p.user_id=a.user_id),'created_at',a.created_at,
+   'admin_nickname',n.nickname,'admin_note',n.note,
    'orders',(select count(*) from public.app_settings s where s.key like 'checkout_order:%' and s.value->>'user_id'=a.user_id::text),
    'paid_orders',coalesce(st.n,0),'paid_total',coalesce(st.total,0),'last_paid_at',st.last_at) order by a.created_at desc),'[]')
   into r from public.customer_accounts a
@@ -148,7 +156,10 @@ begin
   left join lateral (select count(*) n,sum(greatest(0,o.public_subtotal_twd+coalesce(o.private_adjustments_twd,0)-coalesce(o.refund_amount_twd,0))) total,max(o.created_at) last_at
    from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
    where s.value->>'user_id'=a.user_id::text and o.status in('paid_awaiting_purchase','ordered_from_supplier','arrived_for_check','completed')) st on true
-  where coalesce(p_payload->>'q','')='' or a.email ilike '%'||(p_payload->>'q')||'%' or a.line_id ilike '%'||(p_payload->>'q')||'%' or a.line_name ilike '%'||(p_payload->>'q')||'%';
+  -- 後台備註名／備註（member-admin-edit.sql，Jacky 12/11）：只有後台看得到，搜尋也找得到。
+  left join private.member_admin_notes n on n.user_id=a.user_id
+  where coalesce(p_payload->>'q','')='' or a.email ilike '%'||(p_payload->>'q')||'%' or a.line_id ilike '%'||(p_payload->>'q')||'%' or a.line_name ilike '%'||(p_payload->>'q')||'%'
+   or a.fb_name ilike '%'||(p_payload->>'q')||'%' or n.nickname ilike '%'||(p_payload->>'q')||'%' or n.note ilike '%'||(p_payload->>'q')||'%';
   return r;
  end if;
  if p_action='admins' then
@@ -160,6 +171,31 @@ begin
  if p_action='orders' then
   select coalesce(jsonb_agg(private.checkout_snapshot(o.id) order by o.created_at desc),'[]') into r
   from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text where s.value->>'user_id'=uid::text;
+  return r;
+ end if;
+ -- 後台編輯會員（member-admin-edit.sql，Jacky 12/11）：改客人的 LINE 名稱／LINE ID／FB，以及只有後台看得到的備註名／備註。
+ -- 只改 payload 有給的欄位；Email 是登入帳號，不在這裡改。前後資料寫進 audit_logs。舊訂單的聯絡資料不動。
+ if p_action='update' then
+  select jsonb_build_object('line_name',a.line_name,'line_id',a.line_id,'fb_name',a.fb_name,'admin_nickname',n.nickname,'admin_note',n.note) into r
+  from public.customer_accounts a left join private.member_admin_notes n on n.user_id=a.user_id where a.user_id=uid;
+  if r is null then raise no_data_found using message='Member not found';end if;
+  update public.customer_accounts set
+   line_name=case when p_payload ? 'line_name' then btrim(p_payload->>'line_name') else line_name end,
+   line_id=case when p_payload ? 'line_id' then nullif(btrim(coalesce(p_payload->>'line_id','')),'') else line_id end,
+   fb_name=case when p_payload ? 'fb_name' then nullif(btrim(coalesce(p_payload->>'fb_name','')),'') else fb_name end
+  where user_id=uid;
+  if p_payload ? 'admin_nickname' or p_payload ? 'admin_note' then
+   insert into private.member_admin_notes as m(user_id,nickname,note)
+   values(uid,nullif(btrim(coalesce(p_payload->>'admin_nickname','')),''),nullif(btrim(coalesce(p_payload->>'admin_note','')),''))
+   on conflict(user_id) do update set
+    nickname=case when p_payload ? 'admin_nickname' then excluded.nickname else m.nickname end,
+    note=case when p_payload ? 'admin_note' then excluded.note else m.note end,updated_at=now();
+  end if;
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason,before_data,after_data)
+  select auth.uid(),'customer_account',uid::text,'member_admin_edit','Owner edited member profile',r,
+   jsonb_build_object('line_name',a.line_name,'line_id',a.line_id,'fb_name',a.fb_name,'admin_nickname',n.nickname,'admin_note',n.note)
+  from public.customer_accounts a left join private.member_admin_notes n on n.user_id=a.user_id where a.user_id=uid
+  returning after_data into r;
   return r;
  end if;
  raise invalid_parameter_value using message='Unknown member action';
