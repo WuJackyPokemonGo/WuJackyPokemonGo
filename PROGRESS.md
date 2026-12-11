@@ -1,3 +1,11 @@
+## 2026-12-11 客人自己改資料要提醒（PR 待合併；正式資料庫待 Jacky 同意後套用 member-profile-changes.sql）
+- Jacky：備註不要讓客人看到（本來就看不到：private schema，authenticated 無權限）；客人自己改名後台要顯示，不然會以為還是原名；LINE ID、FB 修改也要提醒。選「標籤到按知道了」，改名太多再想別的辦法。
+- 客人在會員中心改 LINE 名稱／LINE ID／FB → 記到 private.member_profile_changes（trigger，只記客人本人改的、內容真的有變的；客人讀不到）。
+- 名單卡片：改名標橘色「改名」＋灰字「原：舊名」（有備註名時「新名（原：舊名）」）；只改 LINE ID／FB 標「改資料」。會員頁橘框列出「12/11 11:00 LINE 名稱：🐱🐱 → 小明」＋「知道了」按鈕；按了標籤消失（member_admin_notes.changes_seen_at），之後客人再改會再出現。會員頁最下「修改紀錄」永久列出客人改的＋你改的。
+- 資料庫：admin_members 'list' 多回 unseen_changes，新增 'history'、'seen'。正式庫 begin＋丟例外試跑（含模擬客人改 FB → 名單看到 1 筆 → 知道了 → 0 筆），已確認回滾（表、trigger、函式、客人資料都沒變）。
+- 測試：npm test 710 全過（新增 tests/member-profile-changes.test.mjs；修補檔版本測試共用 tests/member-sql-versions.mjs）；build、check-site 通過；Playwright 假資料 375px 截圖看過名單與會員頁。
+- 待驗收：套用＋合併後，用測試會員帳號在會員中心改名，後台名單出現「改名」，按「知道了」消失。
+
 ## 2026-12-11 客人名單：後台可編輯會員資料＋備註名（Jacky 同意：正式庫已套用 migration member_admin_edit_20261211，PR 已合併）
 - Jacky：有些客人名字是表情符號、又沒加 LINE，怕認錯人；要能在後台編輯客人資料。選「兩個都要」：後台備註名／備註＋直接改客人資料。
 - 會員頁新增「編輯資料」：備註名（50 字）、備註（500 字）只有後台看得到（存 private.member_admin_notes，客人讀不到）；LINE 名稱、LINE ID、FB 會改到客人自己的會員資料（客人之後也能自己再改）。Email 是登入帳號，不在這裡改。舊訂單上的名字不變。

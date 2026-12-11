@@ -1,20 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
-import {memberCard,memberEditPayload} from '../member-roster.mjs';
+import {memberCard,memberEditPayload} from '../member-roster.mjs';import {withoutEdit,withoutChanges} from './member-sql-versions.mjs';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
 async function build(sc){const fx=await read('tests/checkout-fixture.sql'),a=fx.indexOf('-- BEGIN SUPABASE STAND-INS'),b=fx.indexOf('\n',fx.indexOf('-- END SUPABASE STAND-INS'))+1;
  const db=new PGlite();await db.exec(fx.slice(a,b));await db.exec(await read('supabase/review/staging-base.sql'));await db.exec(sc);return db}
 const def=async db=>(await db.query(`select pg_get_functiondef('private.admin_members(text,jsonb)'::regprocedure) d`)).rows[0].d;
-// 把 canonical 退回「還沒有後台編輯」的版本，模擬正式站現況。
-function withoutEdit(now){let old=now;const drop=(a,b='')=>{assert.equal(old.split(a).length,2,a.slice(0,60));old=old.replace(a,b)};
- const t=now.indexOf('-- 後台備註名／備註（member-admin-edit.sql，Jacky 12/11）：客人看不到'),te=now.indexOf('\n',now.indexOf('revoke all on table private.member_admin_notes'))+1;old=old.slice(0,t)+old.slice(te);
- drop("   'admin_nickname',n.nickname,'admin_note',n.note,\n");
- drop("  -- 後台備註名／備註（member-admin-edit.sql，Jacky 12/11）：只有後台看得到，搜尋也找得到。\n  left join private.member_admin_notes n on n.user_id=a.user_id\n");
- drop("\n   or a.fb_name ilike '%'||(p_payload->>'q')||'%' or n.nickname ilike '%'||(p_payload->>'q')||'%' or n.note ilike '%'||(p_payload->>'q')||'%';",";");
- const u=old.indexOf(" -- 後台編輯會員（member-admin-edit.sql"),ue=old.indexOf(" raise invalid_parameter_value using message='Unknown member action';");old=old.slice(0,u)+old.slice(ue);
- return old}
 test('後台編輯會員：修補檔套在舊版後與 canonical 相同，重跑不改',async()=>{
  const now=await read('supabase/review/self-checkout.sql'),patch=await read('supabase/review/member-admin-edit.sql');
- const oldDb=await build(withoutEdit(now));await oldDb.exec(patch);const newDb=await build(now);const want=await def(newDb);
+ const oldDb=await build(withoutEdit(now));await oldDb.exec(patch);const newDb=await build(withoutChanges(now));const want=await def(newDb);
  assert.equal(await def(oldDb),want);await oldDb.exec(patch);assert.equal(await def(oldDb),want);await newDb.exec(patch);assert.equal(await def(newDb),want);
 });
 test('後台編輯會員：只有管理員能改、備註客人看不到、只改有給的欄位、留紀錄、搜尋找得到備註名',async()=>{

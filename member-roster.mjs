@@ -16,10 +16,15 @@ export function sortMembers(rows=[],mode='recent'){const t=v=>v?Date.parse(v):0,
 export function memberCard(m,now=Date.now()){const paid=Number(m.paid_orders??0),orders=Number(m.orders??0);
  const ago=m.last_paid_at?Math.max(0,Math.floor((now-Date.parse(m.last_paid_at))/DAY)):null;
  const line=paid?`${paid} 次・最後 ${mmdd(m.last_paid_at)}${ago==null?'':ago===0?'（今天）':ago===1?'（昨天）':`（${ago} 天前）`}`:orders?`未成交・${orders} 張單`:`還沒下單・${mmdd(m.created_at)} 註冊`;
- const tags=[m.suspended_at&&'停權',m.must_change_password&&'待改密碼',m.is_admin&&'管理員'].filter(Boolean);
+ // 客人自己改了資料、Jacky 還沒按「知道了」（Jacky 12/11）：改名標「改名」並顯示改之前的名字，其他欄位標「改資料」。
+ const changes=Array.isArray(m.unseen_changes)?m.unseen_changes:[],renamed=changes.find(c=>(c.before?.line_name??'')!==(c.after?.line_name??''));
+ const tags=[renamed?'改名':changes.length?'改資料':null,m.suspended_at&&'停權',m.must_change_password&&'待改密碼',m.is_admin&&'管理員'].filter(Boolean);
  // 後台備註名（Jacky 12/11）優先；客人原本的名字放 original 小字顯示，避免認錯人。
- const own=m.line_name||m.email||'（未命名）',nick=String(m.admin_nickname??'').trim();
- return {name:nick||own,original:nick?own:'',amount:paid?twd(m.paid_total):'',line,tags}}
+ const own=m.line_name||m.email||'（未命名）',nick=String(m.admin_nickname??'').trim(),was=renamed?`原：${renamed.before?.line_name||'（空白）'}`:'';
+ return {name:nick||own,original:nick?own+(was?`（${was}）`:''):was,amount:paid?twd(m.paid_total):'',line,tags}}
+const FIELD_LABELS={line_name:'LINE 名稱',line_id:'LINE ID',fb_name:'FB'};
+// 一筆修改紀錄 → 「LINE 名稱：舊 → 新」，只列有變的欄位。
+export function changeLines(c){const out=[];for(const [k,label] of Object.entries(FIELD_LABELS)){const a=c?.before?.[k]??'',b=c?.after?.[k]??'';if(a!==b)out.push(`${label}：${a||'（空白）'} → ${b||'（空白）'}`)}return out}
 // 後台編輯會員（Jacky 12/11）：只送改過的欄位；空白＝清掉（LINE 名稱除外）。長度跟資料庫限制一致。
 export const MEMBER_FIELDS=[['admin_nickname','備註名（只有你看得到）',50],['admin_note','備註（只有你看得到）',500],['line_name','LINE 名稱',100],['line_id','LINE ID',100],['fb_name','FB 名稱',100]];
 export function memberEditPayload(m,form){const out={};
