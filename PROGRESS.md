@@ -3,6 +3,13 @@
 - 改法：在今日總覽、客人名單開訂單時只開訂單視窗、留在原頁；關掉訂單視窗後今日總覽自動重新整理。其他頁照舊。
 - 測試：npm test 719 過、1 個失敗是 main 既有（overseas-orders 的「修補檔套在上一版」測試，#155 改了 canonical 後本機完整 git 歷史會失敗；CI 淺複製會跳過）。check-site 通過。
 - 待驗收：手機在今日總覽開訂單、確認收款或完成交付，關掉視窗後仍在今日總覽且數字更新。
+## 2026-12-12 訂單保留庫存也觸發商品快照更新（Supabase 流量；PR 待合併，正式庫待 Jacky 同意後套用 catalog-snapshot-orders.sql）
+- 起因：Jacky 問 12/10 Supabase 流量為何暴增。查 logs（只保留到 12/10 16:47 台灣時間起）：一天內 storefront_catalog（完整目錄，355 件約 315 KB 未壓縮、每次 4 個請求）被抓 920 次。12/10 21:01–22:05 有一筆待付款訂單保留庫存，同時段 Threads／LINE 進站約 230 次完整目錄；保留結束後回到 0。12/11 13:31–14:35 另一筆訂單同樣情形。
+- 原因：公開庫存＝在庫－保留量，下單就改變目錄指紋，快照對不上 → 每位訪客改向 Supabase 抓完整目錄。但 private.catalog_last_change() 不看訂單，pg_cron 不會叫 GitHub 重做快照；GitHub 30 分鐘排程常漏跑。付款寬限（PR #155）讓保留時間變長，問題會更明顯。
+- 修正：catalog_last_change() 加入 public.orders（created_at／updated_at）與 checkout_order:* 設定的 updated_at。下單、回報付款、核對、取消後約 3–10 分鐘快照會更新。快照沒變時 workflow 不 commit、不部署。
+- 測試：npm test 722 全過（tests/catalog-snapshot-dispatch.test.mjs 新增：訂單新增／回報／取消會觸發、self_checkout 設定不會；修補檔＝canonical）；npm run build、scripts/check-site.mjs 通過。正式庫 do 區塊＋丟例外試跑成功（已回滾）。
+- 沒做：結帳頁 checkout.mjs 每次仍直接抓完整目錄（不看快照），這次不是主因，另議。
+- 待驗收：套用後下一筆訂單，看 catalog-snapshot workflow 在幾分鐘內被觸發，且 Supabase logs 的 storefront_catalog 不再成串出現。
 
 ## 2026-12-11 付款回報寬限 2 小時＋已回報保留到核對完＋逾時未付款限制（Jacky 同意直接合併；正式庫已套用 payment_grace_20261211）
 - 決策（Jacky 12/11，ChatGPT／Grok 評估後）：轉帳、無卡存款、LINE Pay 仍是下單後 1 小時內付清（以實際入帳為準）。期限後再給 60 分鐘可回報、庫存保留；下單後 2 小時沒回報才自動取消、釋出。已回報的訂單保留到 Jacky 核對（收款或取消），不再 24 小時後釋出。超過 2 小時才回報、確認是期限內付款的：款項有效，有貨照出，沒貨退款或換貨（人工，經 LINE）。

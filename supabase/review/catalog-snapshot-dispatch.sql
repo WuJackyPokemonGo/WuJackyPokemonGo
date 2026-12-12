@@ -29,7 +29,11 @@ language sql stable security definer set search_path='' as $$
   (select max(created_at) from public.product_images),
   (select max(greatest(created_at,updated_at)) from public.product_categories),
   (select max(created_at) from storage.objects where bucket_id='storefront-thumbnails'),
-  (select updated_at from public.app_settings where key='background_catalog_overrides'))
+  (select updated_at from public.app_settings where key='background_catalog_overrides'),
+  -- 自助結帳的訂單會先保留庫存，公開庫存＝在庫－保留量，所以下單、取消、回報付款、核對也會改變目錄指紋。
+  -- 沒算進來時，快照會一直對不上，每位訪客都改向 Supabase 下載完整目錄（2026-12-10 晚上的流量高峰）。
+  (select max(greatest(created_at,updated_at)) from public.orders),
+  (select max(updated_at) from public.app_settings where key like 'checkout_order:%'))
 $$;
 revoke all on function private.catalog_last_change() from public,anon,authenticated;
 
