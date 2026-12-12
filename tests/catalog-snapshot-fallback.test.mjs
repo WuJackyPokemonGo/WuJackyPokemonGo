@@ -107,13 +107,33 @@ test('snapshot stores the Supabase fingerprint and rewrites when only the finger
  assert.equal(nextSnapshot(first,p,soon,'e'.repeat(32)).source_version,'e'.repeat(32));
  assert.ok(!('source_version' in nextSnapshot(first,p,soon,null)),'fingerprint moved mid-read: none stored, pages read live');
 });
-test('checkout keeps reading live prices and stock, never the snapshot',()=>{
+test('checkout shows live prices and stock: a snapshot only when it matches Supabase, never the out-of-date backup',()=>{
  const src=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
- assert.match(src,/loadPublicCatalog\(\)/);assert.doesNotMatch(src,/loadCatalogWithFallback|matchingSnapshot/);
+ assert.match(src,/loadCurrentCatalog\(\)/);assert.doesNotMatch(src,/loadCatalogWithFallback|snapshotAt/);
 });
 test('fingerprint is shared briefly, then asked again (atlas refreshes stock every minute)',async()=>{
  const {liveSnapshotVersion}=await import('../snapshot-version.mjs');let n=0;
  const f=async()=>{n++;return json({catalog:'a'.repeat(32),overrides:'b'.repeat(32)})};
  await liveSnapshotVersion(f,1000);await liveSnapshotVersion(f,5000);assert.equal(n,1);
  await liveSnapshotVersion(f,61000);assert.equal(n,2);
+});
+
+// 2026-12-12: the checkout page downloaded the full catalogue from Supabase on every visit. It now uses the
+// published snapshot when its fingerprint matches Supabase, and never an out-of-date one.
+test('checkout catalogue: current snapshot without a download, otherwise live data, never a stale backup',async()=>{
+ const {loadCurrentCatalog,CATALOG_SNAPSHOT_URL}=await import('../storefront-service.mjs');
+ const V={catalog:'a'.repeat(32),overrides:'b'.repeat(32)},p={id:'p1',name:'A',aliases:[],tags:[],images:[]};
+ const make=(snapVersion,liveStatus=200)=>{const calls=[];const f=async url=>{url=String(url);calls.push(url);
+  if(url.endsWith('storefront_snapshot_version'))return json(V);
+  if(url===CATALOG_SNAPSHOT_URL)return json({generated_at:'2026-12-12T00:00:00Z',source_version:snapVersion,products:[{...p,name:'snap'}]});
+  if(url.endsWith('storefront_catalog'))return liveStatus===200?json([{...p,name:'live'}]):json({},liveStatus);
+  throw Error(url)};return {f,calls}};
+ let m=make(V.catalog);
+ assert.equal((await loadCurrentCatalog(m.f))[0].name,'snap');assert.ok(!m.calls.some(u=>u.endsWith('storefront_catalog')),'no full download');
+ m=make('c'.repeat(32));
+ assert.equal((await loadCurrentCatalog(m.f))[0].name,'live','snapshot behind: live data');
+ m=make('c'.repeat(32),402);
+ await assert.rejects(loadCurrentCatalog(m.f),'Supabase down and snapshot behind: error, not stale stock');
+ const src=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
+ assert.match(src,/service\.call\('config'\),loadCurrentCatalog\(\)/);assert.doesNotMatch(src,/loadPublicCatalog/);
 });

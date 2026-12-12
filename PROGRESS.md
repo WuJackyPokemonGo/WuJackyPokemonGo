@@ -1,3 +1,9 @@
+## 2026-12-12 結帳頁改用最新快照（Supabase 流量；PR 待合併）
+- 原本 checkout.mjs 每次開結帳頁都向 Supabase 抓完整目錄（約 315 KB、4 個請求）。改成 loadCurrentCatalog()：快照指紋＝Supabase 現在的指紋才用快照（資料與即時相同），否則抓即時。不使用過期備份（結帳要顯示正確庫存與價格；送出時伺服器本來就會再檢查）。
+- 搭配 PR #158（訂單變動也觸發快照更新），結帳頁多數時候只需一個約 100 bytes 的指紋請求。
+- 測試：npm test 723 全過（tests/catalog-snapshot-fallback.test.mjs：快照最新不下載、快照落後抓即時、Supabase 掛＋快照落後就報錯不給舊庫存；舊測試「結帳永遠即時」改為「只用與即時相同的快照、不用備份」）；npm run build、scripts/check-site.mjs 通過。沒有用瀏覽器實際開結帳頁驗證。
+- 待驗收：合併後手機開結帳頁，商品與庫存正常顯示；Supabase logs 中結帳頁不再出現 storefront_catalog。
+
 ## 2026-12-12 訂單保留庫存也觸發商品快照更新（Supabase 流量；PR 待合併，正式庫待 Jacky 同意後套用 catalog-snapshot-orders.sql）
 - 起因：Jacky 問 12/10 Supabase 流量為何暴增。查 logs（只保留到 12/10 16:47 台灣時間起）：一天內 storefront_catalog（完整目錄，355 件約 315 KB 未壓縮、每次 4 個請求）被抓 920 次。12/10 21:01–22:05 有一筆待付款訂單保留庫存，同時段 Threads／LINE 進站約 230 次完整目錄；保留結束後回到 0。12/11 13:31–14:35 另一筆訂單同樣情形。
 - 原因：公開庫存＝在庫－保留量，下單就改變目錄指紋，快照對不上 → 每位訪客改向 Supabase 抓完整目錄。但 private.catalog_last_change() 不看訂單，pg_cron 不會叫 GitHub 重做快照；GitHub 30 分鐘排程常漏跑。付款寬限（PR #155）讓保留時間變長，問題會更明顯。
