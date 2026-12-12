@@ -28,6 +28,8 @@ const operationsUI=initOperationsUI({client,journal,run,notify,getProducts:()=>p
 const financeUI=initFinanceUI({client,run,notify,operations:operationsUI,getProducts:()=>products});
 const todayUI=initTodayUI({client,run,openOrder:id=>operationsUI.openOrder(id)});
 $('tabToday').onclick=()=>run(async()=>{operationsUI.showView('today');await todayUI.load()});
+// 在今日總覽處理完訂單、關掉訂單視窗後，重新整理總覽的數字和清單。
+$('orderDetailDialog')?.addEventListener('close',()=>{if(operationsUI.currentView()==='today')run(()=>todayUI.load())});
 const checkoutUI=initCheckoutAdminUI({client,run,notify,openOrder:(id,options)=>operationsUI.openOrder(id,options)});
 const customersUI=initCustomersUI({client,run,notify,loadOrders:()=>operationsUI.loadOrderRows(),showView:name=>operationsUI.showView(name)});
 const backgroundsUI=initBackgroundAdminUI({client,journal,run,notify,getProducts:()=>products,showView:name=>operationsUI.showView(name)});
