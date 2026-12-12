@@ -8,10 +8,11 @@ async function build(selfCheckout,extra=[]){
  const db=new PGlite();await db.exec(fx.slice(a,b));await db.exec(await read('supabase/review/staging-base.sql'));await db.exec(selfCheckout);
  for(const f of extra)await db.exec(await read(f));return db}
 const defs=async db=>{const out=[];for(const f of FUNCS)out.push((await db.query(`select pg_get_functiondef('${f}'::regprocedure) d`)).rows[0].d);return out};
-const beforeHolderOptional=s=>s.replace(/(\{payment_methods,(cardless2?),account_name\}',''\)\)\))<=100 then/g,'$1 between 1 and 100 then');// 12/08 戶名改選填之前的版本
+// 修補檔對照「它加進來那一版」的 canonical（94d55a5），不是今天的：之後的修補（戶名選填 12/08、付款回報寬限 12/11 等）會再改同一批函式。
+const git=args=>execFileSync('git',args,{encoding:'utf8',cwd:new URL('..',import.meta.url).pathname});
 test('海外送單：修補檔套在上一版後與 canonical 相同，重跑不改',async()=>{
- let old;try{old=execFileSync('git',['show','5db35b1:supabase/review/self-checkout.sql'],{encoding:'utf8',cwd:new URL('..',import.meta.url).pathname})}catch{return}// shallow clone without that commit
- const now=beforeHolderOptional(await read('supabase/review/self-checkout.sql')),patch=await read('supabase/review/overseas-orders.sql');
+ let old,now,patch;try{old=git(['show','5db35b1:supabase/review/self-checkout.sql']);now=git(['show','94d55a5:supabase/review/self-checkout.sql']);patch=git(['show','94d55a5:supabase/review/overseas-orders.sql'])}catch{return}// shallow clone without those commits
+ assert.equal(patch,await read('supabase/review/overseas-orders.sql'),'overseas-orders.sql changed after 94d55a5: update the pinned commit');
  const oldDb=await build(old);await oldDb.exec(patch);const newDb=await build(now),want=await defs(newDb);
  assert.deepEqual(await defs(oldDb),want);await newDb.exec(patch);assert.deepEqual(await defs(newDb),want);await oldDb.exec(patch);assert.deepEqual(await defs(oldDb),want);
 });
