@@ -99,13 +99,15 @@ function statusText(o){
  const p8=p8591Status(o);if(p8)return tr(...p8);
  const ov=overseasStatus(o);if(ov)return tr(...ov);
  if(o.payment_reported&&o.received===0&&['pending_review','awaiting_payment'].includes(o.status))return tr(`已回報付款・待人工核對（${o.report_hold_hours||24} 小時內）`,`Payment reported · verified within ${o.report_hold_hours||24} hours`);
- if(['pending_review','awaiting_payment'].includes(o.status)&&o.received===0)return tr(`待付款（保留至 ${hhmm(o.hold_until)}）`,`Awaiting payment (held until ${hhmm(o.hold_until)})`);
+ if(['pending_review','awaiting_payment'].includes(o.status)&&o.received===0)return o.report_until&&o.report_until!==o.hold_until?tr(`待付款（${hhmm(o.hold_until)} 前付款・${hhmm(o.report_until)} 前回報）`,`Awaiting payment (pay by ${hhmm(o.hold_until)} · report by ${hhmm(o.report_until)})`):tr(`待付款（保留至 ${hhmm(o.hold_until)}）`,`Awaiting payment (held until ${hhmm(o.hold_until)})`);
  return tr(...(statuses[o.status]||[o.status,o.status]));
 }
 function holdLeft(o){if(!o||!o.hold_until||o.expired||o.payment_reported||o.received>0||!['pending_review','awaiting_payment'].includes(o.status))return '';const m=Math.ceil((new Date(o.hold_until)-Date.now())/60000);if(m<=0)return '';if(m>120){const h=Math.floor(m/60);return tr(`（剩約 ${h} 小時）`,` (about ${h} h left)`)}return tr(`（剩約 ${m} 分鐘）`,` (${m} min left)`)}
 // Jacky 12/07：摘要只留必要的（編號、狀態、付款方式），付款期限改成每秒倒數的計時器。
 function renderSummary(){const o=current;if(!o)return;const lines=[tr('訂單編號：','Order: ')+o.code+' · '+(holdLeft(o)?tr('待付款','Awaiting payment'):statusText(o)),tr('付款方式：','Payment: ')+methodName(o.payment_method,p8591Region(o))];if(o.p8591?.member)lines.push(tr('8591 會員編號：','8591 member number: ')+'No. '+o.p8591.member);if(o.p8591?.payable!=null)lines.push(tr('8591 應付金額：','Amount to pay on 8591: ')+money(o.p8591.payable));else if(!holdLeft(o))lines.push(tr('金額：','Amount: ')+money(o.total));$('orderSummary').textContent=lines.join('\n');renderTimer()}
-function renderTimer(){const t=$('holdTimer');if(!t)return;const o=current,left=holdLeft(o)?new Date(o.hold_until)-Date.now():0;t.hidden=!(left>0);if(!(left>0))return;const s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60,pad=x=>String(x).padStart(2,'0'),clock=(h?h+':'+pad(m):m)+':'+pad(sec);
+// 付款期間同時顯示回報截止（Jacky 12/14）：1 小時內付款、2 小時內回報；只有 report_until 晚於付款期限的單（轉帳、無卡、LINE Pay）才顯示。
+function renderReportDeadline(o,show){const r=$('reportDeadline');if(!r)return;const on=show&&!!o?.report_until&&o.report_until!==o.hold_until&&new Date(o.report_until)>new Date(o.hold_until);r.hidden=!on;if(on)r.textContent=tr(`📝 付款後請於 ${taipeiShort(o.report_until)} 前在下方回報付款；逾時未回報會自動取消。`,`📝 After paying, report it below by ${taipeiShort(o.report_until)} (Taiwan time); unreported orders are cancelled automatically.`)}
+function renderTimer(){const t=$('holdTimer');if(!t)return;const o=current,left=holdLeft(o)?new Date(o.hold_until)-Date.now():0;t.hidden=!(left>0);renderReportDeadline(o,left>0);if(!(left>0))return;const s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60,pad=x=>String(x).padStart(2,'0'),clock=(h?h+':'+pad(m):m)+':'+pad(sec);
  t.textContent=tr(`⏱ 請在 ${clock} 內付款（${taipeiShort(o.hold_until)} 前）`,`⏱ Pay within ${clock} (by ${taipeiShort(o.hold_until)}, Taiwan time)`);t.classList.toggle('urgent',s<600)}
 setInterval(renderTimer,1000);setInterval(renderSummary,30000);
 const methodName=(v,r)=>tr(...orderMethodName(v,r));

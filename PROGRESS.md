@@ -57,6 +57,13 @@
 - 購買須知／FAQ 的聯絡區放在第三階段 guide.html。
 - 測試：npm run build、npm test 733 全過（新增 tests/service-email-account-checkout.test.mjs）、git diff --check、check-site 通過。Playwright 320／375／390／768／1366／1440px：account、checkout、checkout-review 無水平捲動，信箱連結都在畫面內。
 - 另發現（未修，第四階段處理）：結帳頁語言選單顯示 English 時，靜態文字仍是中文。
+## 2026-12-14 付款期限說明一致（Claude；草稿 PR 待合併，不動後端與條款）
+- 依 Jacky 12/14 派工第五階段。後端付款期限、庫存保留、取消邏輯都沒改，只改前端文字與顯示。
+- 結帳頁、checkout-review 的條款重點第 3 點：「付款前須知：轉帳、無卡存款、LINE Pay 請於下單後 1 小時內付清（以實際入帳時間為準），並於下單後 2 小時內回報付款；2 小時仍未回報會自動取消，已回報的訂單保留到核對完成（8591、海外付款依本店聯繫時間）。」中英文同步。原本寫「1 小時內付款，逾時自動取消」，與 12/11 規則不符。
+- 訂單頁付款期間：倒數框下方新增藍框「📝 付款後請於 MM/DD HH:MM 前在下方回報付款；逾時未回報會自動取消。」（report_until 晚於付款期限才顯示，8591、海外不顯示）；狀態文字改成「待付款（HH:MM 前付款・HH:MM 前回報）」。付款期限過後的橘框照舊。
+- checkout-preview 的模擬訂單補 report_until（下單後 2 小時），讓預覽也看得到。
+- 沒改：條款重點第 2 點「名稱有色違才保證」（待 Jacky 決定色違保證條款）；正式條款內容（Supabase）。
+- 測試：npm run build、npm test 732 全過（新增 tests/payment-deadline-wording.test.mjs；password-eye 測試的舊摘要字串改新版）、git diff --check、check-site 通過。checkout-review 模擬下單（轉帳）320／390／1366px × 中英：倒數與回報截止都顯示、無水平捲動。
 
 ## 2026-12-12 新版 16 條條款上線＋英文條款上限 8000（Jacky 同意：合併並套用 terms_en_limit_20261212，條款版本 2026-12-12）
 - 中文：Jacky 定稿的 16 條（第 1 條拿掉 Trainer Central；第 7 條未付款 1 筆不分付款方式；第 8 條下單後 2 小時內回報；第 13 條官方大規模停權或政策變動不保證換貨退款）。英文為新翻譯（約 6,300 字元），送 Jacky 給人審。
