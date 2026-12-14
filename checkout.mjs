@@ -2,6 +2,7 @@ import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRO
 import {loadCurrentCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
+import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {createMemberService} from './member-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
@@ -25,7 +26,7 @@ function translate(){
  $('message').textContent=lastMessage?tr(...lastMessage):'';
 }
 // 條款（Jacky 12/06）：上方固定露出 3 條重點，完整條款收在「查看完整條款（共 N 條）」裡。
-function renderTerms(){const box=$('terms');box.replaceChildren();if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);for(const line of lines)box.append(n('li',line.replace(/^\d+\.\s*/,'')));$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
+function renderTerms(){const box=$('terms');box.replaceChildren();if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);lines.forEach((line,i)=>{const li=n('li',line.replace(/^\d+\.\s*/,''));if(clauseNeedsShopEmail(line,i,lines.length)){li.append(document.createTextNode(locale==='zh'?' 聯絡信箱：':' Contact: '));const a=document.createElement('a');a.className='email-link';a.href=SHOP_EMAIL_HREF;a.textContent=SHOP_EMAIL_TEXT;li.append(a)}box.append(li)});$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
 function methodCard(value,label,group,available){const l=n('label',null,'method'+(available?'':' off'));const i=document.createElement('input');i.type='radio';i.name='payment_method';i.value=value;i.disabled=!available;i.checked=method===value;i.onchange=()=>{method=value;renderMethods();sync()};l.append(i,n('span',label));if(group)l.append(n('small',group));if(!available)l.append(n('small',tr('暫不開放','Not available')));return l}
 function renderMethods(){
  const tw=$('twMethods'),groups=$('currencyGroups'),field=$('p8591Field'),amounts=$('p8591Amounts');
