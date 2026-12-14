@@ -32,3 +32,12 @@ test('common alternative names find the same products (世博／萬博, 三藩�
  assert.equal(matchesSearchText(['Osaka Expo'],'萬博'),true);assert.equal(matchesSearchText(['Space Expo','ESA'],'萬博'),false);assert.equal(matchesSearchText(['Netherlands Space Expo'],'世博'),false);
  assert.equal(matchesSearchText(['四季鹿（春季）-汝矣島櫻花節'],'櫻花四季鹿'),true);
 });
+test('Japanese, simplified Chinese and Korean words for the Osaka Expo find only Osaka Expo items',async()=>{
+ const {matchesSearchText}=await import('../search-text.mjs');
+ const set=['皮卡丘、小火龍、傑尼龜、妙蛙種子-2025大阪萬博（4隻套組）','Pikachu / Charmander / Squirtle / Bulbasaur - EXPO 2025 Osaka'];
+ const space=['皮卡丘-荷蘭太空博覽會','Space Expo','ESA'];
+ for(const q of ['万博','大阪万博','大阪・関西万博','関西万博','世博会','世博會','大阪世博','关西世博','世界博览会','엑스포','오사카 엑스포','오사카엑스포','만국박람회','엑스포 2025']){
+  assert.equal(matchesSearchText(set,q),true,q);assert.equal(matchesSearchText(space,q),false,q);
+ }
+ assert.equal(matchesSearchText(['2025大阪萬博 - 大阪'],'万博'),true);assert.equal(matchesSearchText(['大阪 2'],'오사카'),true);
+});

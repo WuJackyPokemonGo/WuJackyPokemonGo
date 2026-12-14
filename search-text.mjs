@@ -17,4 +17,7 @@ function wordMatches(word,text){
 }
 // Everyday alternatives people type for the same event or city.
 // 萬博／世博 point at the 2025 Osaka Expo names only, not any "Expo" (Space Expo is a different place).
-const SYNONYMS={'世博':['萬博','expo2025','osakaexpo'],'萬博':['世博','expo2025','osakaexpo'],'世界博覽會':['萬博','expo2025','osakaexpo'],'三藩市':['舊金山','sanfrancisco'],'舊金山':['三藩市','sanfrancisco'],'洛杉機':['洛杉磯','losangeles'],'首爾':['seoul','서울'],'漢城':['首爾','seoul']};
+// 12/14：日文「万博」、簡體「世博会」、韓文「엑스포／만국박람회」也只對應大阪萬博，不對應一般的 Expo。
+const OSAKA_EXPO=['萬博','expo2025','osakaexpo'];
+const OSAKA_EXPO_WORDS=['万博','大阪万博','関西万博','大阪関西万博','大阪・関西万博','世博会','世博會','大阪世博','大阪世博会','大阪世博會','关西世博','關西世博','世界博览会','엑스포','오사카엑스포','만국박람회','세계박람회'];
+const SYNONYMS={'世博':['萬博','expo2025','osakaexpo'],'萬博':['世博','expo2025','osakaexpo'],'世界博覽會':OSAKA_EXPO,...Object.fromEntries(OSAKA_EXPO_WORDS.map(w=>[w,OSAKA_EXPO])),'오사카':['大阪','osaka'],'三藩市':['舊金山','sanfrancisco'],'舊金山':['三藩市','sanfrancisco'],'洛杉機':['洛杉磯','losangeles'],'首爾':['seoul','서울'],'漢城':['首爾','seoul']};
