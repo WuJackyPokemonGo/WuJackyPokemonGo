@@ -141,3 +141,5 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .checkout-hint{margin:8px 0 0;font-size:13px}
 .line-head{margin:22px 0 0;padding-top:14px;border-top:1px solid #e3e8ef;font-weight:700;font-size:14px;color:#213952}
 .cart-flag{display:block;margin-top:4px;color:#9a5b00;font-size:12px;font-weight:600}
+/* 商品詳情交付說明＋購買須知（12/14） */
+.detail-delivery{margin:-4px 0 12px;font-size:13px;line-height:1.7;color:#4d6177;overflow-wrap:anywhere}.guide-link{border:0;background:transparent;padding:0 2px;min-height:32px;color:#1c4f8a;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.buy-guide-terms{margin:14px 0 0;padding-left:22px;display:grid;gap:10px;font-size:14px;line-height:1.8;color:#2b3b52}

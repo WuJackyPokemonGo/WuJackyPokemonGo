@@ -1,5 +1,5 @@
 import {initCheckoutEntry} from './checkout-entry.mjs';
-import {itemState} from './checkout-service.mjs';
+import {itemState,createCheckoutService} from './checkout-service.mjs';
 import {backgroundsForProduct,loadBackgroundRecords} from './product-backgrounds.mjs';
 import {productShareLink} from './product-link.mjs';
 import {tr,trf,t,getLocale,localeTag,setLocale,productName,productDescription,bindStaticTranslations,initLanguageHint} from './storefront-locale.mjs';
@@ -85,7 +85,15 @@ function buyNowButton(p){const b=button(t('立即購買'),()=>buyNow(p),'btn buy
 let cartReady=false;
 function buyNow(p,amount=1){if(!canBuyNow(p))return openDetail(p);if(!cart.some(i=>i.id===p.id))addToInquiry(p,amount);else renderCart();if(cartReady){location.href='checkout.html';return}if($('detailDialog').open)$('detailDialog').close();openInquiry()}
 function openDetail(p){track('product_view',p.id);active=p;quantity=1;$('quantity').textContent='1';renderDetail(p);$('detailDialog').showModal()}
-function renderDetail(p){$('productLinkFallback').hidden=true;$('productLinkStatus').textContent='';$('detailName').textContent=productName(p);$('detailSku').textContent=getLocale()!=='zh'?p.name:(p.name_en||'');$('detailSku').hidden=!$('detailSku').textContent;$('detailMedia').replaceChildren(cover(p));$('detailGallery').replaceChildren();for(const image of p.images){const b=button('',()=>$('detailMedia').replaceChildren(cover(p,image)),'');const img=cover(p,image);b.append(img);b.setAttribute('aria-label',getLocale()!=='zh'?productName(p):image.alt||t('查看另一張商品圖片'));$('detailGallery').append(b)}$('detailStatus').replaceWith(Object.assign(status(p),{id:'detailStatus'}));$('detailPrice').textContent=money(p.price);$('detailBarPrice').textContent=money(p.price);$('detailStock').replaceWith(Object.assign(stock(p),{id:'detailStock'}));$('detailTags').textContent=tagsFor(p).map(tag=>t(tag)).join(' ／ ');$('detailDescription').textContent=productDescription(p);$('addCart').disabled=p.status==='coming_soon';$('addCart').textContent=p.status==='coming_soon'?t('即將推出'):p.status==='sold_out'?tr('詢問補貨','Restock inquiry'):t('加入購物車');renderDetailBackgrounds(p);paintDetailWatch();$('buyNow').hidden=!canBuyNow(p);}
+// 商品詳情固定一行交付說明（Jacky／GPT 12/14）：不寫交付時間；商品說明有寫可單隻交換的照實顯示。
+const DELIVERY_TRADE=/單隻交換/;
+const deliveryText=p=>DELIVERY_TRADE.test(p?.description||'')?t('📦 Mini PTC 或單隻交換｜透過 LINE 交付｜'):t('📦 Mini PTC｜透過 LINE 交付｜');
+// 購買須知＝結帳頁同一份條款（自助結帳設定 terms_zh／terms_en），避免兩邊版本不一致。
+let buyGuide=null,buyGuideLoading=null;
+function loadBuyGuide(){if(buyGuide)return Promise.resolve(buyGuide);buyGuideLoading??=createCheckoutService({session:sessionStorage,local:localStorage}).call('config').then(c=>{if(c?.terms_zh||c?.terms_en)buyGuide=c;return buyGuide}).catch(()=>null).finally(()=>{buyGuideLoading=null});return buyGuideLoading}
+function renderBuyGuide(){const box=$('buyGuideTerms'),text=buyGuide?(getLocale()==='zh'?buyGuide.terms_zh:(buyGuide.terms_en||buyGuide.terms_zh)):'',lines=String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);box.replaceChildren(...lines.map(line=>el('li',line.replace(/^\d+\.\s*/,''))));return lines.length}
+async function openBuyGuide(){$('buyGuideLoading').hidden=!!buyGuide;$('buyGuideEmpty').hidden=true;renderBuyGuide();$('buyGuideDialog').showModal();if(!buyGuide){await loadBuyGuide();$('buyGuideLoading').hidden=true;$('buyGuideEmpty').hidden=renderBuyGuide()>0}}
+function renderDetail(p){$('productLinkFallback').hidden=true;$('productLinkStatus').textContent='';$('detailName').textContent=productName(p);$('detailSku').textContent=getLocale()!=='zh'?p.name:(p.name_en||'');$('detailSku').hidden=!$('detailSku').textContent;$('detailMedia').replaceChildren(cover(p));$('detailGallery').replaceChildren();for(const image of p.images){const b=button('',()=>$('detailMedia').replaceChildren(cover(p,image)),'');const img=cover(p,image);b.append(img);b.setAttribute('aria-label',getLocale()!=='zh'?productName(p):image.alt||t('查看另一張商品圖片'));$('detailGallery').append(b)}$('detailStatus').replaceWith(Object.assign(status(p),{id:'detailStatus'}));$('detailPrice').textContent=money(p.price);$('detailBarPrice').textContent=money(p.price);$('detailStock').replaceWith(Object.assign(stock(p),{id:'detailStock'}));$('detailDeliveryText').textContent=deliveryText(p);$('detailTags').textContent=tagsFor(p).map(tag=>t(tag)).join(' ／ ');$('detailDescription').textContent=productDescription(p);$('addCart').disabled=p.status==='coming_soon';$('addCart').textContent=p.status==='coming_soon'?t('即將推出'):p.status==='sold_out'?tr('詢問補貨','Restock inquiry'):t('加入購物車');renderDetailBackgrounds(p);paintDetailWatch();$('buyNow').hidden=!canBuyNow(p);}
 function renderDetailBackgrounds(p){const host=$('detailBackgrounds');host.replaceChildren();host.hidden=true;loadBackgroundRecords().then(records=>{if(active!==p)return;const list=backgroundsForProduct(records,p.id);host.replaceChildren();if(!list.length)return;host.append(el('p',tr('出現在這些背景','Featured backgrounds'),'muted'));for(const b of list){const a=el('a',(getLocale()==='zh'?b.name_zh:b.name_en)+'｜'+b.id,'detail-background-link');a.href='backgrounds.html?background='+encodeURIComponent(b.id)+'&lang='+getLocale();host.append(a)}host.hidden=false}).catch(()=>{})}
 function invalidateCopy(){$('manualCopy').hidden=true;$('inquiryText').value='';$('copyStatus').textContent=''}
 let checkoutOpen=false;
@@ -148,7 +156,8 @@ load();
 document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]')){track('line_click');if(fromBackground())track('bg_line_click')}});
 
 const setCheckoutOpen=open=>{checkoutOpen=open;$('selfOrderNotice').hidden=!open;renderCart();if(products.length)renderProducts()};
-initCheckoutEntry({onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false)});
+initCheckoutEntry({onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onConfig:c=>{if(c?.terms_zh||c?.terms_en)buyGuide=c}});
+$('openBuyGuide').onclick=openBuyGuide;
 // Keep the visitor's language when hopping to the background atlas.
 function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();
