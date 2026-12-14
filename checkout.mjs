@@ -56,8 +56,9 @@ $('orderForm').p8591_member.addEventListener('input',renderP8591Check);
 const isOk=i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok',okCart=()=>cart.filter(isOk);
 function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
 function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
+let booting=true;
 function renderCart(){
- const box=$('items');box.replaceChildren();let total=0;const problems=[];
+ const box=$('items');box.replaceChildren();if(booting){box.append(n('p',tr('正在載入購物車…','Loading your cart…'),'small loading'));return}let total=0;const problems=[];
  const held=cart.filter(i=>!isOk(i));if(held.length&&!current){const b=n('p',tr('購物車還有 {n} 件需要先處理，這次不會一起結帳，會留在購物車。','{n} item(s) in your cart need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
  for(const item of [...cart.filter(isOk),...held]){
   const p=products.find(p=>p.id===item.id),state=itemState(p,item.qty),name=p?(locale==='zh'?p.name:(p.name_en||p.name)):tr('已下架商品','Unlisted item');
@@ -128,7 +129,7 @@ function renderPayInfo(o){
  box.classList.add('pay-steps');
  if(o.payment_method==='linepay'){
   // ① 加好友 ② 轉帳 ③ 上傳 2 張截圖，最後提醒代收帳號不做客服。
-  const T=LINEPAY_TEXT;box.append(step('1',T.add,copyRow('LINE ID',p.linepay_id||''),n('p',tr(...linepayNotice(p)),'lp-sub')),step('2',T.pay,amountRow()),step('3',T.proof,list(T.shots)),n('p',tr(...T.warn),'lp-warn'));return}
+  const T=LINEPAY_TEXT;box.append(step('1',T.add,copyRow('LINE ID',p.linepay_id||''),n('p',tr(...linepayNotice(p)),'lp-sub')),step('2',T.pay,amountRow()),step('3',T.proof,list(T.shots)),n('p',tr(...T.fraud),'lp-fraud'),n('p',tr(...T.warn),'lp-warn'));return}
  if(['bank','cardless','cardless2'].includes(o.payment_method)){
   const T=BANK_TEXT[o.payment_method==='bank'?'bank':'cardless'],bank=String(p.bank_name||'').trim(),code=String(p.bank_code||'').trim(),holder=String(p.account_name||'').trim();
   const first=step('1',T.where(bank),copyRow(tr('銀行','Bank'),bank+(code?tr(`（代碼 ${code}）`,` (code ${code})`):''),code),copyRow(tr('帳號','Account'),p.bank_account||''));if(holder)first.append(n('p',tr('戶名','Account holder')+'：'+holder,'lp-sub'));
@@ -235,8 +236,11 @@ $('paymentForm').onsubmit=e=>{e.preventDefault();if(busy||reportSending)return;c
   catch(err){const pair=CHECKOUT_ERRORS[err?.code]||CHECKOUT_ERRORS.unknown;reportStatus(pair);if(err?.code==='proof_required')showFieldErrors(f,[{name:'proof',code:'proof_required'}],tr)}
   finally{reportButton(false)}})};
 $('cancelOrder').onclick=()=>{if(confirm(tr('確認取消這筆未付款訂單並釋放庫存？','Cancel this unpaid order and release its stock?')))run(async()=>{renderOrder(await service.cancel(code));tell('訂單已取消。','Order cancelled.')})};
-function closeCheckout(){document.querySelector('.layout').style.display='none';tell(...CHECKOUT_ERRORS.closed)}
-async function boot(){try{
+function closeCheckout(reason='closed'){document.querySelector('.layout').style.display='none';tell(...(CHECKOUT_ERRORS[reason]||CHECKOUT_ERRORS.closed))}
+// 未登入（不開放訪客結帳）：照樣看得到購物車、付款方式與交易條款，但不能填聯絡資料、不能下單（Jacky 12/14）。
+const PRIVATE_FIELDS=['line_name','line_id','email','fb_name','note','accepted_terms','p8591_member'];
+function guestView(on){$('contactCard').classList.toggle('guest-view',on);$('guestPrompt').hidden=!on;for(const name of PRIVATE_FIELDS){const f=$('orderForm').elements[name];if(f)f.disabled=on}}
+async function boot(){translate();$('contactCard').hidden=true;try{
  if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}
  else{service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null});const loaded=await Promise.all([service.call('config'),loadCurrentCatalog()]);config=loaded[0];products=loaded[1];let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{}cart=Array.isArray(saved)?saved.filter(i=>i&&typeof i.id==='string'&&Number.isInteger(i.qty)):[];
   // Signed-in member: prefill from the account; a temporary password must be changed first.
@@ -248,8 +252,8 @@ async function boot(){try{
   const wanted=new URLSearchParams(location.search).get('order');
   if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted))}catch(e){tellError(e)}}
   if(config.enabled&&config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'checkout',callback:token=>{captchaToken=token;sync()},'expired-callback':()=>{captchaToken='';sync()},'error-callback':()=>{captchaToken='';tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');sync()}})};script.onerror=()=>tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');document.head.append(script)}}
- translate();
- if(!config.enabled)closeCheckout();else if(!config.allow_guest_checkout&&!preview&&!profile){$('signInNotice').hidden=false;$('contactCard').hidden=true;$('lookupCard').hidden=true}
+ booting=false;translate();$('contactCard').hidden=false;
+ if(!config.enabled)closeCheckout();else if(!config.allow_guest_checkout&&!preview&&!profile){$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}
  if(service.pending)tell('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.');sync();
-}catch(e){closeCheckout();$('submit').disabled=true}}
+}catch(e){booting=false;translate();closeCheckout(config&&config.enabled===false?'closed':'load_failed');$('submit').disabled=true}}
 boot();

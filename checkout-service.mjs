@@ -45,6 +45,8 @@ export function orderMethodName(method,region='tw'){if(method==='p8591'||method=
 // Error texts per language; never glued together as "中文 / English".
 export const CHECKOUT_ERRORS={
  closed:['目前暫停自助下單，請先透過官方 LINE 洽購。','Self-service checkout is paused. Please contact us on official LINE.'],
+ // 讀不到結帳設定或商品資料（不是店家關閉）：不要說「暫停」（Jacky 12/14）。
+ load_failed:['結帳資料暫時載入失敗，請重新整理頁面再試；也可以透過官方 LINE 洽購。','Checkout could not load right now. Please refresh the page and try again, or contact us on official LINE.'],
  price_changed:['價格已更新，請重新整理後再確認。','Prices changed. Refresh and check your order again.'],
  terms_changed:['條款已更新，請重新閱讀並勾選同意。','The terms were updated. Please read and accept them again.'],
  not_found:['找不到訂單，請核對完整查詢碼。','Order not found. Check the full lookup code.'],
@@ -94,6 +96,8 @@ export const BANK_TEXT={
 export const LINEPAY_TEXT={
  add:['加 LINE 好友','Add on LINE'],pay:['在聊天室用 LINE Pay 轉帳','Pay with LINE Pay in the chat'],proof:['上傳 2 張付款截圖','Upload 2 screenshots'],
  shots:[['轉帳聊天室截圖','The chat showing the transfer'],['您的 LINE 個人檔案主頁截圖（核對用）','Your LINE profile page (for verification)']],
+ // 防詐騙（Jacky 12/14）：只依本頁顯示的收款 LINE ID 付款。
+ fraud:['⚠️ 防詐騙：請只加本頁顯示的 LINE ID，並核對名稱相同再付款。任何人私訊提供其他 LINE Pay 帳號或要求改付款方式，都不要付款，請先向官方 LINE 確認。','⚠️ Avoid scams: add only the LINE ID shown on this page and check the name matches before paying. If anyone messages you another LINE Pay account or asks you to pay differently, do not pay; check with our official LINE first.'],
  warn:['📌 這個 LINE 只負責收款，不回覆訊息；訂單或其他問題，請找官方 LINE 🙏','📌 This LINE account only receives payments and does not reply to messages. For orders or anything else, please contact our official LINE 🙏']};
 export function linepayNotice(lp){const name=lp?.linepay_name||'';return [`名稱：${name}`,`Name: ${name}`]}
 // MM/DD HH:mm in Taiwan time, 24-hour clock.
