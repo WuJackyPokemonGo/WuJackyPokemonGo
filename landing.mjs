@@ -43,9 +43,10 @@ function renderNewest(){
  for(const p of picks){
   const card=document.createElement('a');card.className='newest-card';card.href='shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale();
   const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');
-  if(url){img.src=url;img.decoding='async'}img.alt=productName(p);
+  if(url){img.src=url;img.decoding='async'}img.alt='';
+  const name=document.createElement('span');name.className='newest-name';name.textContent=productName(p);
   const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('私訊詢價'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
-  card.append(img,price);grid.append(card);
+  card.append(img,name,price);grid.append(card);
  }
 }
 const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'))}}

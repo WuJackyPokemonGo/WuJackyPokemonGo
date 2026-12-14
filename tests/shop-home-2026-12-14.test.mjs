@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import {stockLabel} from '../storefront-service.mjs';
 import {catalogPage,CATALOG_PAGE_SIZE,detailImageURL,imageURL,newestInStock} from '../storefront-service.mjs';
-import {t,setLocale} from '../storefront-locale.mjs';
+import {t,setLocale,productName} from '../storefront-locale.mjs';
 import {LINE_CONTACT_URL} from '../contact.mjs';
 import {sortStorefrontManual} from '../product-sort-groups.mjs';
 
@@ -98,6 +98,17 @@ test('detail note, load more and LINE price button are translated in all nine la
   else{assert.notEqual(note,DELIVERY);assert.notEqual(more,'載入更多');assert.notEqual(line,'LINE 詢價')}
   if(!['zh','ja'].includes(lang))assert.doesNotMatch(note,/[\u4e00-\u9fff]/,lang);
  }
+ setLocale('zh');
+});
+
+test('home newest cards show the shop product name, clamped to two lines',()=>{
+ const js=read('landing.mjs'),css=read('site-refresh.css');
+ assert.match(js,/name\.className='newest-name';name\.textContent=productName\(p\)/);
+ assert.match(css,/\.newest-name\{[^}]*-webkit-line-clamp:2/);
+ assert.match(css,/\.newest-name\{[^}]*overflow:hidden/);
+ const item={name:'皮卡丘（野外紋樣襯衫）-印尼之旅2026',name_en:"Batik Shirt Pikachu - Pikachu's Indonesia Journey 2026"};
+ setLocale('zh');assert.equal(productName(item),item.name);
+ for(const lang of ['en','ja','ko','vi','th','id','es','pt']){setLocale(lang);assert.equal(productName(item),item.name_en,lang)}
  setLocale('zh');
 });
 
