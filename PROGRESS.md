@@ -48,6 +48,15 @@
 - 04～06 核對結果與文案草稿、07～10 規劃：docs/buyer-review-20261214.md（色違保證和名稱矛盾、結帳摘要「1 小時逾時取消」過時、4 件商品寫 24 小時處理，都待 Jacky）。
 - 測試：npm test 730 全過（新增 3 項）；npm run build、scripts/check-site.mjs 通過。Playwright 以正式網址載入本分支檔案截圖看過：375px 首頁（中文、泰文三步驟換行正常）、商品目錄綠框、商品詳情交付說明（中文、英文、單隻交換款）、購買須知視窗（16 條）、1366px 首頁；真機尚未看。
 - 待驗收：手機開首頁看三步驟換行；商品目錄綠框；點商品看交付說明，按「購買須知」看到條款；切英文、泰文看文字長度。
+## 2026-12-14 客服信箱：會員頁、結帳頁（Claude；草稿 PR 待合併，不動 Supabase）
+- 依 Jacky 12/14 派工第二階段 A 方案。顯示 service@WuJacky.com，連結 mailto:service@wujacky.com；官方 LINE 仍排第一，信箱作為一般客服與售後的備用管道。
+- 會員頁：「忘記密碼」「修改 Email」兩處改成「…聯絡官方 LINE @WuJacky，或寫信至 service@WuJacky.com」。
+- 結帳頁、checkout-review：「聯絡資料填錯」「查詢碼遺失」兩處同上；頁尾加「一般客服與售後：service@WuJacky.com」（會員頁頁尾也加）。
+- 刻意不放：訂單與付款資訊區（付款、回報、催單仍走 LINE）。測試檢查這一區沒有 mailto。
+- 身分確認：頁面只寫「可以寫信」，不承諾憑寄件地址就改密碼或改 Email。實際處理時不能只看寄件地址確認身分（Jacky 規則）。
+- 購買須知／FAQ 的聯絡區放在第三階段 guide.html。
+- 測試：npm run build、npm test 733 全過（新增 tests/service-email-account-checkout.test.mjs）、git diff --check、check-site 通過。Playwright 320／375／390／768／1366／1440px：account、checkout、checkout-review 無水平捲動，信箱連結都在畫面內。
+- 另發現（未修，第四階段處理）：結帳頁語言選單顯示 English 時，靜態文字仍是中文。
 
 ## 2026-12-12 新版 16 條條款上線＋英文條款上限 8000（Jacky 同意：合併並套用 terms_en_limit_20261212，條款版本 2026-12-12）
 - 中文：Jacky 定稿的 16 條（第 1 條拿掉 Trainer Central；第 7 條未付款 1 筆不分付款方式；第 8 條下單後 2 小時內回報；第 13 條官方大規模停權或政策變動不保證換貨退款）。英文為新翻譯（約 6,300 字元），送 Jacky 給人審。
