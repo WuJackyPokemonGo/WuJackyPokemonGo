@@ -1,3 +1,14 @@
+## 2026-12-14 公開購買須知 guide.html（Claude；草稿 PR 疊在 #167 上，不動 Supabase、不改條款）
+- 依 Jacky 12/14 派工第三階段。未登入可看，中英兩語（其他語言先顯示英文）；頁首有首頁、商品目錄、購買須知、會員登入、官方 LINE。
+- 12 段：購買流程、Mini PTC、交付、付款方式、付款／回報期限、保證範圍、FAQ、售後退款、官方政策風險、完整條款、關於、聯絡。各段只寫一句已確認的導讀，條文一律即時引用自助結帳設定 terms_zh／terms_en（與結帳頁同一份；第 12 條同樣補客服信箱）。不另存條款副本。
+- 條款對照（2026-12-12 版 16 條）：Mini PTC 1、6；交付 12、15、16；付款 9；期限 8、10；保證 3、4、5；售後 11、13、14；風險 2；流程附 7。條款重新編號時，要一起改 guide.html 的 data-clauses（tests/guide-page.test.mjs 會核對）。
+- 付款方式只列名稱（依設定 payment_methods），不顯示收款帳號或 LINE Pay ID；加防詐提醒「只依私人訂單頁的收款資訊付款」。
+- FAQ 只放條款答得出來的題目；「套組拆售、補貨」答「依商品而定，請先 LINE 詢問」，不對外承諾。關於 Wu Jacky 不寫年資、交付數。
+- 入口：首頁步驟下方「📖 購買須知 ›」、商品目錄綠框與列表上方、商品詳情「購買須知 ↗」→ guide.html#mini-ptc，都帶語言。#167 的購買須知視窗改成連結（拿掉視窗程式與三個用不到的翻譯）。
+- 打包：新增 assets/guide.bundle.js（package.json build、stamp-asset-versions、check-site 打包檔清單）。sitemap.xml 沒動（GPT 負責搜尋優化，請評估是否加入 guide.html）。
+- 測試：npm run build、npm test 738 全過（新增 tests/guide-page.test.mjs 6 項）、check-site 通過。git diff --check：原始碼乾淨；重新打包的 assets/cloud-admin.bundle.js 有一行來自 supabase-js 字串的行尾空白，屬產生檔、未手改。Playwright 320／375／390／768／1366／1440px × 中英：無水平捲動、完整條款 16 條、第 12 條有信箱、付款方式 13 項；JS 關閉有 LINE 與信箱連結。
+- 待 Jacky：關於 Wu Jacky 是否要補真實年資、交付數；日文、泰文版本。
+
 ## 2026-12-14 PR #167 併入最新 main（含 #165 客服信箱）＋購買須知第 12 條補信箱（Claude；PR 待合併）
 - 以 merge（非 force push）把 main 0605b14 併入 claude/buyer-flow-copy-20261214。衝突只在打包版本號與同一行 HTML：先取 main 版本，再重新套用 01～03 文字，重新 build。
 - #165 的客服信箱完整保留（首頁、商品目錄各 4 處，背景圖鑑、世界地圖各 2 處，與 main 相同）。

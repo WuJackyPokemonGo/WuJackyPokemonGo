@@ -14,7 +14,7 @@ test('商品目錄：自助結帳開放才顯示綠色提示；說明不再叫�
  assert.match(html,/<div id="selfOrderNotice" class="self-order-notice" hidden>/);
  assert.doesNotMatch(html,/加入購物車後透過 LINE 確認/);
  assert.match(read('storefront.mjs'),/const setCheckoutOpen=open=>\{checkoutOpen=open;\$\('selfOrderNotice'\)\.hidden=!open;/);
- assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\),onConfig:/);
+ assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\)\}\)/);
 });
 test('立即購買：只給能自助結帳的商品；卡片圖片仍可開商品頁；底部條有「查看購物車」和「前往結帳」',()=>{
  const js=read('storefront.mjs'),html=read('shop.html');
@@ -37,31 +37,18 @@ test('首頁與商品目錄的下單說明照實寫：要登入、付款後回�
  assert.match(home,/24 小時自助結帳，付款後由專人核對交付/);
  assert.doesNotMatch(home+shop,/線上付款|不用等回覆/);
  assert.match(shop,/<strong>✅ 支援 24 小時自助結帳<\/strong><span>登入會員後即可結帳，付款後請回報付款資訊。<\/span>/);
- assert.match(shop,/<p class="browse-note">挑選商品，加入購物車或立即購買。<\/p>/);
+ assert.match(shop,/<p class="browse-note">挑選商品，加入購物車或立即購買。<a class="browse-guide" href="guide\.html">購買須知 ›<\/a><\/p>/);
 });
-test('商品詳情：價格庫存下方一行交付說明＋購買須知（共用結帳條款），不寫交付時間（12/14）',async()=>{
+test('商品詳情：價格庫存下方一行交付說明＋購買須知連到 guide.html，不寫交付時間（12/14）',async()=>{
  const shop=read('shop.html'),js=read('storefront.mjs');
- assert.match(shop,/<span id="detailStock" class="stock-badge"><\/span><p id="detailDelivery" class="detail-delivery"><span id="detailDeliveryText">📦 Mini PTC｜透過 LINE 交付｜<\/span><button id="openBuyGuide" type="button" class="guide-link">購買須知 ↗<\/button><\/p>/);
+ assert.match(shop,/<span id="detailStock" class="stock-badge"><\/span><p id="detailDelivery" class="detail-delivery"><span id="detailDeliveryText">📦 Mini PTC｜透過 LINE 交付｜<\/span><a id="openBuyGuide" class="guide-link" href="guide\.html#mini-ptc">購買須知 ↗<\/a><\/p>/);
  assert.ok(shop.indexOf('id="detailDelivery"')<shop.indexOf('id="minus"'),'在數量選擇器上方');
  assert.doesNotMatch(shop.slice(shop.indexOf('id="detailDelivery"'),shop.indexOf('id="detailDescription"')),/小時/);
  assert.match(js,/const DELIVERY_TRADE=\/單隻交換\/;/);
- assert.match(js,/buyGuide\.terms_zh:\(buyGuide\.terms_en\|\|buyGuide\.terms_zh\)/);
+ assert.match(js,/\$\('openBuyGuide'\)\.href=guideHref\('#mini-ptc'\)/);
  const {setLocale,t}=await import('../storefront-locale.mjs');
- for(const zh of ['📦 Mini PTC｜透過 LINE 交付｜','📦 Mini PTC 或單隻交換｜透過 LINE 交付｜','購買須知 ↗','購買須知','正在載入購買須知…','購買須知暫時無法載入，請透過官方 LINE 詢問。']){
+ for(const zh of ['📦 Mini PTC｜透過 LINE 交付｜','📦 Mini PTC 或單隻交換｜透過 LINE 交付｜','購買須知 ↗','📖 購買須知 ›','購買須知 ›']){
   for(const lang of ['en','ja','ko','vi','th','id','es','pt']){setLocale(lang);const out=t(zh);assert.ok(out&&out!==zh,lang+' '+zh)}
  }
  setLocale('zh');
-});
-test('自助結帳設定回來時順便交給購買須知（onConfig），設定壞掉不影響開關判斷',async()=>{
- const {initCheckoutEntry}=await import('../checkout-entry.mjs');
- const store={getItem:()=>null,setItem(){},removeItem(){}};let got=null;
- assert.equal(await initCheckoutEntry({service:{call:async()=>({enabled:true,terms_zh:'1. A'})},delay:0,store,onConfig:c=>{got=c}}),true);
- assert.equal(got.terms_zh,'1. A');
- assert.equal(await initCheckoutEntry({service:{call:async()=>({enabled:true})},delay:0,store,onConfig:()=>{throw Error('x')}}),true);
-});
-test('購買須知視窗和結帳頁一樣，在第 12 條補上客服信箱（共用 shop-email.mjs）',()=>{
- const js=read('storefront.mjs');
- assert.match(js,/import \{clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT\} from '\.\/shop-email\.mjs';/);
- assert.match(js,/if\(clauseNeedsShopEmail\(line,i,lines\.length\)\)/);
- assert.match(read('checkout.mjs'),/if\(clauseNeedsShopEmail\(line,i,lines\.length\)\)/);
 });

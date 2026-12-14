@@ -10,7 +10,7 @@ export function rememberedCheckoutOpen(store,now=Date.now()){
  try{const v=JSON.parse(store?.getItem(CHECKOUT_OPEN_KEY)||'null');return v?.open===true&&Number.isFinite(v.at)&&now-v.at>=0&&now-v.at<REMEMBER_MS}catch{return false}
 }
 function remember(store,open,now){try{if(open)store?.setItem(CHECKOUT_OPEN_KEY,JSON.stringify({open:true,at:now}));else store?.removeItem(CHECKOUT_OPEN_KEY)}catch{}}
-export async function initCheckoutEntry({service=null,delay=null,store=globalThis.localStorage,now=Date.now,onEnabled=()=>{},onDisabled=()=>{},onConfig=()=>{}}={}){
+export async function initCheckoutEntry({service=null,delay=null,store=globalThis.localStorage,now=Date.now,onEnabled=()=>{},onDisabled=()=>{}}={}){
  const assumed=rememberedCheckoutOpen(store,now());
  if(assumed)onEnabled();
  let open=false;
@@ -20,8 +20,6 @@ export async function initCheckoutEntry({service=null,delay=null,store=globalThi
   const svc=service??createCheckoutService({session:sessionStorage,local:localStorage});
   const config=await svc.call('config');
   open=config?.enabled===true;
-  // The same answer carries the trade terms; the catalog's 「購買須知」 shows them without a second request.
-  try{onConfig(config)}catch{}
  }catch{open=false}
  remember(store,open,now());
  if(open&&!assumed)onEnabled();
