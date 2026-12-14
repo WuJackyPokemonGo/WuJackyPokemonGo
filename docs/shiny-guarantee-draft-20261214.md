@@ -21,7 +21,7 @@
 
 套組的問題：標籤只能標整件，無法表示「6 隻裡哪幾隻是異色」。例如 WJ-0368「冠軍色背八種各一」說明寫了「套組含異色……各一隻」，但 WJ-0105、WJ-0140、WJ-0147、WJ-0010、WJ-0276、WJ-0052 等說明是空白，只有一個「色違」標籤。
 
-## 3. 建議方向（Jacky 擇一）
+## 3. 方向（Jacky 12/14 已選 A）
 
 - **A（建議）：標籤也算保證，套組逐隻認定。** 買家看得到的就保證，最不會有爭議。代價：Jacky 需要先核對 295 件的色違標籤是否都正確（尤其 17 件套組要在說明逐隻寫明）。
 - B：標籤只是分類，不算保證。條款加一句「標籤僅供篩選」。代價：買家容易覺得被誤導，爭議風險高，不建議。
@@ -29,16 +29,16 @@
 ## 4. 條文草稿（方向 A）
 
 ### 第 3 條 商品保證（中文）
-> 3. 商品保證｜以交付時為準，商品名稱、說明或商品標籤明列的條件均屬保證內容，包括寶可夢種類、數量，以及有標示的活動背景、球種、服裝、型態、等級、性別或體型。標示 Shiny、異色、色違或 Shundo，保證為異色；標示 Hundo、Shundo 或 IV 100%，保證 IV 為 100%；標示 XXS 或 XXL，保證為該體型。套組、同帳或組合包商品逐隻認定：說明逐隻寫明的條件，只保證該隻；只標在整件商品上、未逐隻寫明時，以說明為準，說明未寫的請於下單前詢問。未指定的 IV、體型、寶可夢等級、身高、體重、帳號等級及隊伍顏色均為隨機。
+> 3. 商品保證｜以交付時為準，商品名稱、說明或商品標籤明列的條件均屬保證內容，包括寶可夢種類、數量，以及有標示的活動背景、球種、服裝、型態、等級、性別或體型。標示 Shiny、異色、色違或 Shundo，保證為異色；標示 Hundo、Shundo 或 IV 100%，保證 IV 為 100%；標示 XXS 或 XXL，保證為該體型。單隻商品標有色違標籤，保證為異色。套組、同帳或組合包商品分為「全色違」及「含色違」：標示全色違者，套組內每一隻均保證為異色；標示含色違者，只保證說明中逐隻標明為異色的寶可夢。未指定的 IV、體型、寶可夢等級、身高、體重、帳號等級及隊伍顏色均為隨機。
 
 ### Clause 3 Product guarantee（English）
-> 3. Product guarantee | At the time of delivery, every condition stated in the product name, description or product tags is guaranteed, including the Pokémon species and quantity and any stated event background, ball, costume, form, level, gender or size. "Shiny", "異色", "色違" or "Shundo" guarantees a shiny; "Hundo", "Shundo" or "IV 100%" guarantees 100% IV; "XXS" or "XXL" guarantees that size. Bundles, same-account items and sets are judged Pokémon by Pokémon: a condition written for a specific Pokémon in the description applies only to that Pokémon; where a tag applies to the whole item and the description does not list each Pokémon, the description prevails — please ask before ordering. Unspecified IV, size, Pokémon level, height, weight, account level and team colour are random.
+> 3. Product guarantee | At the time of delivery, every condition stated in the product name, description or product tags is guaranteed, including the Pokémon species and quantity and any stated event background, ball, costume, form, level, gender or size. "Shiny", "異色", "色違" or "Shundo" guarantees a shiny; "Hundo", "Shundo" or "IV 100%" guarantees 100% IV; "XXS" or "XXL" guarantees that size. A single-Pokémon item tagged "shiny" is guaranteed shiny. Bundles, same-account items and sets are labelled either "all shiny" or "includes shiny": "all shiny" guarantees every Pokémon in the set is shiny; "includes shiny" guarantees only the Pokémon individually marked as shiny in the description. Unspecified IV, size, Pokémon level, height, weight, account level and team colour are random.
 
-（未確認：「只標在整件、未逐隻寫明時以說明為準」這句是否符合 Jacky 實際出貨習慣；若 Jacky 希望整件標色違就代表全部異色，要改成「未逐隻寫明時，標籤條件適用套組內每一隻」。）
+（Jacky 12/14 定案方向：單隻標籤即保證；套組分全色違／含色違，混合套組逐隻標明。套組未確認前不推定，見 docs/shiny-audit-20261214.md 1-2 節。）
 
 ### 結帳頁條款重點第 2 點
-- 中：「保證什麼：一定是商品寫的寶可夢；名稱、說明或標籤寫色違（Shiny）／百（Hundo）／特殊尺寸（XXL／XXS）才保證，套組逐隻認定，其他數值皆為隨機。」
-- 英：「What is guaranteed: always the Pokémon listed; shiny, hundo or a special size (XXL/XXS) only when the name, description or tags say so. Bundles are judged Pokémon by Pokémon. Everything else is random.」
+- 中：「保證什麼：一定是商品寫的寶可夢；名稱、說明或標籤寫色違（Shiny）／百（Hundo）／特殊尺寸（XXL／XXS）才保證；套組分全色違／含色違，含色違只保證逐隻標明的那幾隻，其他數值皆為隨機。」
+- 英：「What is guaranteed: always the Pokémon listed; shiny, hundo or a special size (XXL/XXS) only when the name, description or tags say so. Sets are labelled "all shiny" or "includes shiny"; "includes shiny" covers only the Pokémon marked individually. Everything else is random.」
 
 ## 5. 套用前需要 Jacky 做的事
 1. 選 A 或 B；若 A，回答第 4 節「未確認」那一句。
