@@ -28,11 +28,14 @@ function render(){
  // 購物車空的時候給「去逛商品」，不然註冊完只剩「登出」會卡住（Jacky 12/06）。
  const hasCart=Array.isArray(cart)&&cart.length>0;$('goCheckout').hidden=!hasCart;$('goShop').hidden=hasCart;
  const box=$('orders');box.replaceChildren();
- if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
+ if(s&&!loaded){dl.append(n('p',tr('正在載入會員資料…','Loading your account…'),'small loading'));box.append(n('p',tr('正在載入訂單…','Loading your orders…'),'small loading'))}
+ else if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
  for(const o of orders){const a=n('a',null,'order-row');a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)}
 }
-async function refresh(){if(!members.session){profile=null;orders=[];return render()}
- try{profile=await members.profile();if(!profile){tell('找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.')}else if(!profile.must_change_password)orders=await checkout.myOrders()}catch(e){tellError(e)}render()}
+// 有登入時，第一次拿到會員資料前顯示「正在載入」，不要先閃「目前還沒有訂單」（Jacky 12/14）。
+let loaded=false;
+async function refresh(){if(!members.session){profile=null;orders=[];loaded=true;return render()}
+ try{profile=await members.profile();if(!profile){tell('找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.')}else if(!profile.must_change_password)orders=await checkout.myOrders()}catch(e){tellError(e)}loaded=true;render()}
 async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){tellError(e)}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 function after(){if(next==='checkout'&&!profile?.must_change_password)location.href='checkout.html'}
 function tab(signUp){$('signInForm').hidden=signUp;$('signUpForm').hidden=!signUp;$('tabSignIn').setAttribute('aria-selected',String(!signUp));$('tabSignUp').setAttribute('aria-selected',String(signUp));$('tabSignIn').className=signUp?'secondary':'';$('tabSignUp').className=signUp?'':'secondary'}
@@ -55,6 +58,8 @@ $('changeForm').onsubmit=e=>{e.preventDefault();if(invalid($('changeForm'),'chan
 $('signOut').onclick=()=>run(async()=>{await members.signOut();editing=false;profile=null;orders=[];tell('已登出。','Signed out.');render()});
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate()};
 applyContactLink($('lineLink'));
+// ?tab=signup 直接開註冊頁，不等網路（Jacky 12/14）。
+if(new URLSearchParams(location.search).get('tab')==='signup')tab(true);
 async function boot(){translate();
  try{const config=await checkout.call('config');if(config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'account',callback:t=>{captchaToken=t},'expired-callback':()=>{captchaToken=''}})};document.head.append(script)}}catch{}
  if(new URLSearchParams(location.search).get('tab')==='signup')tab(true);
