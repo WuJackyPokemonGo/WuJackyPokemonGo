@@ -64,4 +64,6 @@ jobs:
           USAGE_PROJECTS: ${{ vars.USAGE_PROJECTS }}
           USAGE_AVG_IMAGE_KB: ${{ vars.USAGE_AVG_IMAGE_KB }}
           USAGE_LIGHT_ADDED: ${{ steps.light.outputs.added }}
+          # Logs 查詢開關：未設定＝照舊查詢；false＝跳過 Logs、Discord 寫「圖片流量暫停估算」。見 docs/review/USAGE-REPORT.md。
+          ENABLE_USAGE_LOG_QUERY: ${{ vars.ENABLE_USAGE_LOG_QUERY }}
         run: node scripts/supabase-usage-report.mjs

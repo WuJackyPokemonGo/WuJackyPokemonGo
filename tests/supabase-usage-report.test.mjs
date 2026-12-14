@@ -24,7 +24,7 @@ test('three lines; image estimate = requests × average image size × days; ⚠�
  assert.equal(discordMessage(ok),'✅ 用量正常\n圖片流量（估）：本月約 1.11 GB / 5 GB（22%）\n今天補輕量版：3 張');
  assert.equal(buildReport({day,requests:359}).warn,false);assert.equal(buildReport({day,requests:360}).warn,true);
  assert.equal(discordMessage(buildReport({day,requests:360,lightAdded:0})),'⚠️ 偏高：圖片流量\n圖片流量（估）：本月約 4.01 GB / 5 GB（80%） ⚠️\n今天補輕量版：0 張');
- assert.equal(discordMessage(buildReport({day,requests:null})),'✅ 用量正常\n圖片流量（估）：讀不到\n今天補輕量版：未執行');
+ assert.equal(discordMessage(buildReport({day,requests:null})),'❔ 用量未確認\n圖片流量（估）：讀不到\n今天補輕量版：未執行','unread usage is never reported as normal');
 });
 test('a full run sends three lines, reads only the logs endpoint, skips the paused project, and never prints or sends the token',async()=>{
  const {fetcher,calls}=fake();const out=[];
@@ -63,4 +63,25 @@ test('workflow: daily 09:00 Taipei, light copies first then the report, secrets 
  assert.doesNotMatch(y,/^\s*push:/m,'the temporary push trigger is gone');
  assert.ok(y.indexOf('sync-thumbnails.py')>0&&y.indexOf('sync-thumbnails.py')<y.indexOf('supabase-usage-report.mjs'),'light copies are made before the report');
  assert.match(y,/USAGE_LIGHT_ADDED: \$\{\{ steps\.light\.outputs\.added \}\}/);
+});
+test('ENABLE_USAGE_LOG_QUERY: unset/true query Logs, false skips Logs entirely and says the estimate is paused (12/14 quota)',async()=>{
+ const {logQuerySetting}=await import('../scripts/supabase-usage-report.mjs');
+ for(const v of [undefined,'',' ','true','TRUE','1','on','yes'])assert.equal(logQuerySetting(v).enabled,true,String(v));
+ for(const v of ['false','False','0','off','no','maybe'])assert.equal(logQuerySetting(v).enabled,false,v);
+ assert.match(logQuerySetting('maybe').reason,/無法辨識/);
+ // false: no Logs API call at all, Discord still sent, light copies still reported, never「用量正常」or 0.
+ for(const flag of ['false','off','maybe']){
+  const {fetcher,calls}=fake();const out=[];
+  const res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN,DISCORD_USAGE_WEBHOOK:HOOK,USAGE_LIGHT_ADDED:'4',ENABLE_USAGE_LOG_QUERY:flag},fetcher,now:NOW,log:s=>out.push(s)});
+  assert.equal(calls.filter(c=>c.url.startsWith('https://api.supabase.com/')).length,0,'no Logs API call');
+  assert.equal(res.sent,true,'Discord still sent');
+  assert.equal(res.content,'⏸️ 圖片流量暫停估算（Logs 查詢已關閉）\n圖片流量（估）：未查詢，不代表 0\n今天補輕量版：4 張');
+  assert.doesNotMatch(res.content,/用量正常|0\.00 GB|（0%）/);
+  assert.ok(out.some(s=>s.startsWith('略過 Logs 查詢')));
+ }
+ // unset and true behave exactly as before.
+ for(const env of [{},{ENABLE_USAGE_LOG_QUERY:'true'}]){const {fetcher,calls}=fake();const res=await main({env:{SUPABASE_USAGE_TOKEN:TOKEN,...env},fetcher,now:NOW,log:()=>{}});assert.equal(calls.filter(c=>c.url.includes('/analytics/endpoints/logs')).length,3);assert.match(res.content,/^✅ 用量正常/)}
+ const y=await readFile(new URL('../.github/workflows/supabase-usage-report.yml',import.meta.url),'utf8');
+ assert.match(y,/ENABLE_USAGE_LOG_QUERY: \$\{\{ vars\.ENABLE_USAGE_LOG_QUERY \}\}/);
+ assert.ok(y.indexOf('sync-thumbnails.py')>0,'light copies step kept');
 });
