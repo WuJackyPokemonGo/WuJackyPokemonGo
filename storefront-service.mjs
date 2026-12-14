@@ -31,6 +31,15 @@ export function stockLabel(p,locale='zh'){
  const template=low?tr('剩餘 {n} 帳','{n} left',locale):tr('庫存：{n} 帳','In stock: {n}',locale);
  return {text:template.replace('{n}',count),tone:low?'low':'normal'};
 }
+// Full photo for the detail view. Catalog files that have a light copy keep that copy for cards (imageURL) and the original here.
+export function detailImageURL(path){const asset=catalogAssetPath(path);if(asset&&Object.hasOwn(OPTIMIZED_THUMBNAILS,asset))return asset;return imageURL(path)}
+// Home strip: newest published products that are still in stock (quantity hidden counts as in stock).
+export const NEWEST_HOME_COUNT=8;
+export function newestInStock(products,limit=NEWEST_HOME_COUNT){
+ const listed=(products??[]).filter(p=>['available','low_stock'].includes(p.status)&&(p.stock_quantity==null||p.stock_quantity>0));
+ listed.sort((a,b)=>(Date.parse(b.first_published_at)||0)-(Date.parse(a.first_published_at)||0)||String(a.id).localeCompare(String(b.id)));
+ return listed.slice(0,limit);
+}
 // Second choice when the light copy fails to load: the same image in Supabase's public thumbnails ('' when none).
 export function imageFallbackURL(path){if(!/^[0-9a-f-]{36}\/[0-9a-f-]{36}-thumb\.(webp|png)$/i.test(String(path)))return '';const url=PUBLIC_STORAGE+String(path).split('/').map(encodeURIComponent).join('/');return url===imageURL(path)?'':url}
 export function imageURL(path){const optimized=Object.hasOwn(OPTIMIZED_THUMBNAILS,String(path))?OPTIMIZED_THUMBNAILS[String(path)]:'';if(optimized)return optimized;const asset=catalogAssetPath(path);if(asset)return asset;if(!/^[0-9a-f-]{36}\/[0-9a-f-]{36}-thumb\.(webp|png)$/i.test(String(path)))return '';return PUBLIC_STORAGE+String(path).split('/').map(encodeURIComponent).join('/')}
