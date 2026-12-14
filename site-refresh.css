@@ -725,3 +725,29 @@ body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:nor
  body .card-actions .btn{min-height:40px;padding-top:8px;padding-bottom:8px}
  .card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{min-height:24px;padding:2px 0 0;font-size:13px}
 }
+
+/* ---------- 12/14 頁首統一：背景圖鑑、世界地圖比照首頁（官方 LINE、客服信箱；查資料頁不放會員，Jacky 12/07） ---------- */
+body.atlas-page .top .nav{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:10px;max-width:560px}
+body.atlas-page .line-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;background:#06a95b;border-radius:10px;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+body.atlas-page .line-link[aria-disabled=true]{opacity:.6}
+body.atlas-page .top .nav>a.line-link{display:inline-flex}
+body.atlas-page .top .nav>a.header-email{display:flex}
+body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
+@media(max-width:700px){
+ body.atlas-page .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 0 10px}
+ body.atlas-page .top .nav{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:stretch;gap:8px;width:100%;max-width:none}
+ body.atlas-page .nav .language-control{display:grid;flex:1 1 150px;min-width:0;gap:2px;grid-column:auto;grid-row:auto}
+ body.atlas-page .nav .language-control>span{display:none}
+ body.atlas-page .nav #language{width:100%;min-width:0;min-height:44px;font-size:15px;padding:8px 30px 8px 10px}
+ body.atlas-page .nav .line-link{min-height:44px;padding:8px 12px;font-size:14px}
+ }
+/* ---------- 12/14 商品目錄手機頁首：語言選單獨立一列，避免被追蹤、購物車、LINE 擠壓（九種語言都完整顯示） ---------- */
+@media(max-width:600px){
+ body.shop-page .header-actions{flex-wrap:wrap}
+ body.shop-page .header-actions .language-control{flex:1 1 100%}
+ body.shop-page .header-actions .contact-actions{flex:1 1 100%;width:100%}
+ body.shop-page .header-actions .contact-actions>.line-link{flex:1 1 auto}
+}
+@media(max-width:360px){
+ body.atlas-page .nav .language-control{flex-basis:100%}
+}

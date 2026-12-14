@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync}from'node:fs';
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+test('atlas pages share the home header contacts: language, official LINE and service email; no member link (Jacky 12/07)',()=>{
+ for(const f of ['backgrounds.html','map.html']){const h=read(f).match(/<header>[\s\S]*?<\/header>/)[0];
+  assert.match(h,/<div class="nav header-actions"><label class="language-control">/,f);
+  assert.match(h,/<a class="line-link" data-contact-line data-contact-label="官方 LINE ↗"/,f);
+  assert.match(h,/<a class="header-email email-link" href="mailto:service@wujacky\.com">service@WuJacky\.com<\/a>/,f);
+  assert.doesNotMatch(h,/account\.html|header-member/,f);
+  assert.doesNotMatch(h,/href="index\.html" data-zh="商品目錄"/,f,'舊的錯誤連結（商品目錄指向首頁）已移除');
+ }
+ assert.match(read('backgrounds.mjs'),/initContactLinks/);
+});
+test('phone headers keep the language picker wide enough for all nine languages',()=>{
+ const css=read('site-refresh.css');
+ assert.match(css,/body\.shop-page \.header-actions \.language-control\{flex:1 1 100%\}/);
+ assert.match(css,/@media\(max-width:360px\)\{\n body\.atlas-page \.nav \.language-control\{flex-basis:100%\}/);
+});
