@@ -8,6 +8,7 @@ import {detailPokemonRows,detailPokemonSections,pokemonFormLabel} from './backgr
 import {loadPublicBackgroundOverrides,mergeBackgroundOverrides} from './backgrounds-admin-service.mjs';
 import {getLocale,localeTag,setLocale,tr,trf,t,productName,initLanguageHint,bindStaticTranslations} from './storefront-locale.mjs';
 import {loadCatalogWithFallback,stockLabel} from './storefront-service.mjs';
+import {initContactLinks} from './contact.mjs';
 import {backgroundState,filterBackgrounds,relatedProducts,safeBackgroundImage,safeSource,sortBackgrounds,referenceArtwork,backgroundArtworkGallery,groupBackgroundCards,filterBackgroundAnnouncements,backgroundProductSummary} from './backgrounds-service.mjs';
 const $=id=>document.getElementById(id),PAGE_SIZE=48;
 let data=null,products=[],stockState='loading',page=1,active=null,referenceData=null,catalogRequest=null,lastStockUpdate=null,referenceRequest=null,currentList=[],view='list',mapApi=null,mapLoading=null,pendingCity=null;
@@ -18,8 +19,11 @@ const badgeText=(s,r)=>r?.verification==='owner-confirmed'?tr('管理員已確�
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
 function btn(text,fn){const n=node('button',text);n.type='button';n.onclick=fn;return n}
 const translateStatic=bindStaticTranslations();
+// 頁首與首頁、商品目錄一致（12/14）：官方 LINE、客服信箱；查資料頁不放會員（Jacky 12/07）。
+queueMicrotask(initContactLinks);
+document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]'))track('line_click')});
 function translate(){
- translateStatic();
+ translateStatic();initContactLinks();
  document.documentElement.lang=localeTag();
  const label=document.body.classList.contains('map-page')?tr('背景世界地圖','Background world map'):tr('背景收藏圖鑑','Background collection');
  document.title=getLocale()==='zh'?'Wu Jacky Pokémon GO｜'+label:'Wu Jacky Pokémon GO | '+label;
