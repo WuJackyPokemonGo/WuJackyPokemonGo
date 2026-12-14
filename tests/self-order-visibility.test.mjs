@@ -18,7 +18,7 @@ test('商品目錄：自助結帳開放才顯示綠色提示；說明不再叫�
  assert.ok(src.includes("$('selfOrderNotice').hidden=!checkoutOpen"));
  assert.match(src,/const setCheckoutOpen=open=>\{\s*checkoutEnabled=open;\s*syncOrderMode\(\);[^}]*if\(!catalogReady\)return;\s*renderCart\(\)/);
  assert.ok(src.includes('catalogReady=true;syncOrderMode();'));
- assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\)\}\)/);
+ assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\),onState:s=>\{checkoutState=s;paintOrderState\(\)\}\}\)/);
 });
 test('立即購買：只給能自助結帳的商品；卡片圖片仍可開商品頁；底部條有「查看購物車」和「前往結帳」',()=>{
  const js=read('storefront.mjs'),html=read('shop.html');
@@ -57,10 +57,13 @@ test('商品詳情：價格庫存下方一行交付說明＋購買須知連到 g
  assert.match(shop,/<span id="detailStock" class="stock-badge"><\/span><p id="detailDelivery" class="detail-delivery"><span id="detailDeliveryText">📦 Mini PTC｜透過 LINE 交付｜<\/span><a id="openBuyGuide" class="guide-link" href="guide\.html#mini-ptc">購買須知 ↗<\/a><\/p>/);
  assert.ok(shop.indexOf('id="detailDelivery"')<shop.indexOf('id="minus"'),'在數量選擇器上方');
  assert.doesNotMatch(shop.slice(shop.indexOf('id="detailDelivery"'),shop.indexOf('id="detailDescription"')),/小時/);
- assert.match(js,/const DELIVERY_TRADE=\/單隻交換\/;/);
+ // Jacky 12/14 第三輪定案：所有商品同一行，不從商品說明自由文字判斷交換資格；交換依條款第 15、16 條。
+ assert.match(js,/\$\('detailDeliveryText'\)\.textContent=t\('📦 Mini PTC｜透過 LINE 交付｜'\)/);
+ assert.doesNotMatch(js,/單隻交換|DELIVERY_TRADE|deliveryText/);
+ assert.doesNotMatch(read('storefront-locale.mjs')+read('storefront-translations.mjs'),/單隻交換/);
  assert.match(js,/\$\('openBuyGuide'\)\.href=guideHref\('#mini-ptc'\)/);
  const {setLocale,t}=await import('../storefront-locale.mjs');
- for(const zh of ['📦 Mini PTC｜透過 LINE 交付｜','📦 Mini PTC 或單隻交換｜透過 LINE 交付｜','購買須知 ↗','📖 購買須知 ›','購買須知 ›']){
+ for(const zh of ['📦 Mini PTC｜透過 LINE 交付｜','購買須知 ↗','📖 購買須知 ›','購買須知 ›']){
   for(const lang of ['en','ja','ko','vi','th','id','es','pt']){setLocale(lang);const out=t(zh);assert.ok(out&&out!==zh,lang+' '+zh)}
  }
  setLocale('zh');

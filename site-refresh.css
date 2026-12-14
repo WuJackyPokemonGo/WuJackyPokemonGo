@@ -751,3 +751,5 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
 @media(max-width:360px){
  body.atlas-page .nav .language-control{flex-basis:100%}
 }
+/* 店主暫停／結帳設定讀不到（12/14 第三輪）：與「支援自助結帳」同位置、不同色，不會同時出現。 */
+.order-state-notice{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#f3f4f6;border-left:6px solid #6b7280;color:#1f2937;line-height:1.5}

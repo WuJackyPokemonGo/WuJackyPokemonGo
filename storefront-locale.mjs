@@ -49,7 +49,7 @@ export const labels={
 '24 小時自助結帳，付款後由專人核對交付':'Self-checkout 24/7 — after you pay, we check it and deliver by hand',
 '✅ 支援 24 小時自助結帳':'✅ Self-checkout, 24/7',
 "📦 Mini PTC｜透過 LINE 交付｜":"📦 Mini PTC · Delivered via LINE · ",
-"📦 Mini PTC 或單隻交換｜透過 LINE 交付｜":"📦 Mini PTC or single trade · Delivered via LINE · ",
+
 "購買須知 ↗":"Before you buy ↗",
 "📖 購買須知 ›":"📖 Before you buy ›",
 "購買須知 ›":"Before you buy ›",

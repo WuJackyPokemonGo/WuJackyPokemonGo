@@ -45,3 +45,10 @@ test('product shares render an escaped static preview and preserve a direct-link
  assert.equal(readFileSync(new URL('../p/'+indiaId.slice(0,8)+'.html',import.meta.url),'utf8'),html,'short page matches the long page');
  assert.equal(productShareLink(base,'new-id','ja'),'https://example.test/shop/index.html?product=new-id&lang=ja');
 });
+test('share pages: no old「LINE 確認供貨」flow text and no baked-in stock state (12/14 third round)',()=>{
+ const html=productSharePage({id:'0010baf1-d73b-451e-a989-5aec6e55d2f1',name:'測試',name_en:'Test',image:''});
+ assert.doesNotMatch(html,/確認供貨|加入購物車後|有貨|售罄|已售完|私訊詢價/);
+ assert.match(html,/查看商品詳情與購買方式/);
+ assert.match(html,/noindex,follow/,'index policy unchanged');
+});
+test('shop meta descriptions use the self-checkout wording, not the old LINE-confirm flow',()=>{const shop=readFileSync(new URL('../shop.html',import.meta.url),'utf8');const metas=shop.match(/<meta [^>]*description[^>]*>/g).join('\n');assert.doesNotMatch(metas,/確認供貨|confirm on LINE/);assert.match(metas,/自助結帳/)});
