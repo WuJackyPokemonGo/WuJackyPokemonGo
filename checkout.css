@@ -6,7 +6,7 @@
 .method input{width:18px;min-height:18px;margin:0;flex-shrink:0}.method small{font-weight:450;color:var(--muted);font-size:12px}.method.off{opacity:.55;cursor:not-allowed}.method:has(input:checked){border-color:var(--ink);background:#f4f1e2}
 .other-notice{margin-top:12px;padding:14px;border-radius:10px;background:#eef6ec}.other-notice p{margin:0 0 10px}
 .line-button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;border-radius:11px;background:#06c755;color:#fff!important;text-decoration:none;font-weight:700;text-align:center;margin:0 0 16px}
-.terms{padding-left:22px;margin:6px 0 14px}.terms li{margin:4px 0}.delivery{font-size:14px;color:#5f5a2e;background:#fbf6df;border-radius:8px;padding:10px 12px}
+.terms{padding-left:22px;margin:6px 0 14px}.terms li{margin:4px 0;overflow-wrap:anywhere}.terms a.email-link{overflow-wrap:anywhere}.delivery{font-size:14px;color:#5f5a2e;background:#fbf6df;border-radius:8px;padding:10px 12px}
 .contact-list{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0 0 10px}.contact-list dt{color:var(--muted);font-size:14px}.contact-list dd{margin:0;overflow-wrap:anywhere}
 .qty-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.qty-row button{width:44px;min-height:44px;padding:0}.qty-row .remove{width:auto;padding:0 14px;margin-left:auto}.qty-row .qty{min-width:28px;text-align:center;font-weight:700}
 .flag{color:#9a3b12;font-weight:650;font-size:14px}.item.problem strong{color:#9a3b12}
