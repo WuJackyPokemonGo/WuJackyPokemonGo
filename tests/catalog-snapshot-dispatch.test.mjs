@@ -16,7 +16,7 @@ create function cron.schedule(n text,s text,c text) returns bigint language sql 
 create table storage.objects(bucket_id text,name text,created_at timestamptz);
 create table public.products(id int,updated_at timestamptz);create table public.inventory_balances(updated_at timestamptz);create table public.inventory_movements(created_at timestamptz);
 create table public.product_images(created_at timestamptz);create table public.product_categories(created_at timestamptz,updated_at timestamptz);
-create table public.app_settings(key text,updated_at timestamptz);`;
+create table public.app_settings(key text,updated_at timestamptz);create table public.orders(created_at timestamptz,updated_at timestamptz);`;
 const T=m=>new Date(Date.parse('2026-12-02T10:00:00Z')+m*60000).toISOString();
 async function setup(){const db=new PGlite();await db.exec(STANDINS);await db.exec(await read('../supabase/review/catalog-snapshot-dispatch.sql'));
  const q=async(s,a=[])=>(await db.query(s,a)).rows;const run=async m=>(await q('select private.dispatch_catalog_snapshot($1::timestamptz) r',[T(m)]))[0].r;return {db,q,run}}
@@ -40,6 +40,30 @@ test('pg_cron dispatch: waits for edits to settle, asks GitHub once, then only a
  for(const [sql,at] of [["insert into storage.objects values('storefront-thumbnails','x',$1)",30],["insert into public.app_settings values('background_catalog_overrides',$1)",50],['insert into public.product_categories values($1,$1)',70]]){
   await q(sql,[T(at)]);assert.equal(await run(at+3),'dispatched',sql)}
  await db.close();
+});
+// 2026-12-10: a pending checkout order holds stock, so the public stock figure (and the fingerprint) changes,
+// but orders were not counted as catalogue changes: the snapshot stayed behind and every visitor downloaded
+// the full catalogue from Supabase until the hold ended.
+test('pg_cron dispatch: checkout orders (new, reported, cancelled) also refresh the snapshot; other settings do not',async()=>{
+ const {db,q,run}=await setup();
+ await q("insert into vault.decrypted_secrets values('wj_github_actions_token','gh-test-token')");
+ await q('insert into public.orders values($1,$1)',[T(0)]);
+ assert.equal(await run(3),'dispatched','new order holds stock');
+ await q('insert into net._http_response values(1,204)');
+ await q("insert into public.app_settings values('checkout_order:abc',$1)",[T(20)]);
+ assert.equal(await run(23),'dispatched','payment reported or hold released');
+ await q('insert into net._http_response values(2,204)');
+ await q('update public.orders set updated_at=$1',[T(40)]);
+ assert.equal(await run(43),'dispatched','order cancelled or confirmed');
+ await q('insert into net._http_response values(3,204)');
+ await q("insert into public.app_settings values('self_checkout',$1)",[T(60)]);
+ assert.equal(await run(63),'unchanged','shop settings are not catalogue changes');
+ await db.close();
+});
+test('production patch for orders matches the canonical catalog_last_change',async()=>{
+ const fn=s=>s.slice(s.indexOf('create or replace function private.catalog_last_change()'),s.indexOf('revoke all on function private.catalog_last_change()'));
+ const canon=fn(await read('../supabase/review/catalog-snapshot-dispatch.sql')),patch=fn(await read('../supabase/review/catalog-snapshot-orders.sql'));
+ assert.ok(canon.includes('from public.orders'));assert.equal(patch,canon);
 });
 test('pg_cron dispatch: no token sends nothing; a request GitHub did not accept is retried',async()=>{
  const {db,q,run}=await setup();
