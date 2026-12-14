@@ -41,8 +41,8 @@
 - 英：「What is guaranteed: always the Pokémon listed; shiny, hundo or a special size (XXL/XXS) only when the name, description or tags say so. Sets are labelled "all shiny" or "includes shiny"; "includes shiny" covers only the Pokémon marked individually. Everything else is random.」
 
 ## 5. 套用前需要 Jacky 做的事
-1. 選 A 或 B；若 A，回答第 4 節「未確認」那一句。
-2. 核對 295 件「色違」標籤是否正確（可由 GPT 產出清單）。
+1. （已完成）Jacky 12/14 選 A；套組規則已定。
+2. 核對 295 件「色違」標籤是否正確（清單見 docs/shiny-audit-20261214.md）。
 3. 17 件套組在說明逐隻寫明哪幾隻是異色。
 4. 後台改條款會更新條款版本，客人下次下單要重新勾選同意。
 5. 結帳頁第 2 點的網站文字改動，等 Jacky 定稿後另開 PR。
