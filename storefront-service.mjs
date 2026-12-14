@@ -22,22 +22,12 @@ export function stockLabel(p,locale='zh'){
  // Available items whose quantity is not public are in stock; only the count is withheld.
  if(!known)return {text:p.status==='low_stock'?tr('庫存偏低','Low stock',locale):tr('數量請洽詢','Ask for quantity',locale),tone:p.status==='low_stock'?'low':'normal'};
  const low=p.is_low_stock||p.status==='low_stock'||p.stock_quantity<=2; // 1–2 left shows orange (Jacky 12/08)
- return {text:accountStockText(p.stock_quantity,low,locale),tone:low?'low':'normal'};
-}
-// 「庫存：8 個帳號」/ "In stock: 8 accounts". English, Spanish and Portuguese change for one account.
-function accountStockText(n,low,locale){
- const count=n.toLocaleString(locale==='zh'?'zh-TW':locale);
- if(locale==='en')return low?(n===1?'1 account left':`${count} accounts left`):`In stock: ${count} ${n===1?'account':'accounts'}`;
- if(locale==='es')return low?(n===1?`Queda ${count} cuenta`:`Quedan ${count} cuentas`):`En stock: ${count} ${n===1?'cuenta':'cuentas'}`;
- if(locale==='pt')return low?(n===1?`Resta ${count} conta`:`Restam ${count} contas`):`Em estoque: ${count} ${n===1?'conta':'contas'}`;
- const zh=low?'剩餘 {n} 個帳號':'庫存：{n} 個帳號';
- const en=low?'{n} accounts left':'In stock: {n} accounts';
- return tr(zh,en,locale).replaceAll('{n}',count);
+ const count=p.stock_quantity.toLocaleString(locale==='zh'?'zh-TW':locale);
+ const template=low?tr('剩餘 {n} 帳','{n} left',locale):tr('庫存：{n} 帳','In stock: {n}',locale);
+ return {text:template.replace('{n}',count),tone:low?'low':'normal'};
 }
 // Full photo for the detail view. Catalog files that have a light copy keep that copy for cards (imageURL) and the original here.
 export function detailImageURL(path){const asset=catalogAssetPath(path);if(asset&&Object.hasOwn(OPTIMIZED_THUMBNAILS,asset))return asset;return imageURL(path)}
-export const CATALOG_PAGE_SIZE=24;
-export function catalogPage(list,shown=CATALOG_PAGE_SIZE){const n=Math.min(list.length,Math.max(0,shown|0));return {items:list.slice(0,n),hasMore:n<list.length}}
 // Home strip: newest published products that are still in stock (quantity hidden counts as in stock).
 export const NEWEST_HOME_COUNT=8;
 export function newestInStock(products,limit=NEWEST_HOME_COUNT){

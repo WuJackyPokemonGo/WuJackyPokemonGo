@@ -1,14 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,statSync} from 'node:fs';
-import {stockLabel} from '../storefront-service.mjs';
-import {catalogPage,CATALOG_PAGE_SIZE,detailImageURL,imageURL,newestInStock} from '../storefront-service.mjs';
-import {t,setLocale,productName} from '../storefront-locale.mjs';
+import {detailImageURL,imageURL,newestInStock} from '../storefront-service.mjs';
+import {setLocale,productName} from '../storefront-locale.mjs';
 import {LINE_CONTACT_URL} from '../contact.mjs';
 import {sortStorefrontManual} from '../product-sort-groups.mjs';
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-const DELIVERY='你會收到：1 個 Mini PTC 帳號（帳號＋密碼）；預計交貨時間：1–2 天（依供應狀況，急單請先詢問）';
 
 function jpegSize(buf){
  let i=2;
@@ -22,30 +20,6 @@ function jpegSize(buf){
  }
  throw Error('jpeg size not found');
 }
-
-test('stock counts say 個帳號, and English, Spanish and Portuguese use singular for one account',()=>{
- assert.equal(stockLabel({status:'available',stock_quantity:8}).text,'庫存：8 個帳號');
- assert.equal(stockLabel({status:'available',stock_quantity:8},'en').text,'In stock: 8 accounts');
- assert.equal(stockLabel({status:'available',stock_quantity:1},'en').text,'1 account left');
- assert.equal(stockLabel({status:'low_stock',stock_quantity:1},'en').text,'1 account left');
- assert.equal(stockLabel({status:'available',stock_quantity:2},'en').text,'2 accounts left');
- assert.equal(stockLabel({status:'available',stock_quantity:1},'es').text,'Queda 1 cuenta');
- assert.equal(stockLabel({status:'available',stock_quantity:8},'es').text,'En stock: 8 cuentas');
- assert.equal(stockLabel({status:'low_stock',stock_quantity:1},'es').text,'Queda 1 cuenta');
- assert.equal(stockLabel({status:'low_stock',stock_quantity:8},'es').text,'Quedan 8 cuentas');
- assert.equal(stockLabel({status:'available',stock_quantity:1},'pt').text,'Resta 1 conta');
- assert.equal(stockLabel({status:'available',stock_quantity:8},'pt').text,'Em estoque: 8 contas');
- assert.match(stockLabel({status:'available',stock_quantity:8},'ja').text,/在庫：8 アカウント/);
- assert.match(stockLabel({status:'available',stock_quantity:8},'ko').text,/8/);
- assert.match(stockLabel({status:'available',stock_quantity:8},'id').text,/Stok: 8 akun/);
-});
-
-test('the shop lists 24 products at a time and can reveal the next page',()=>{
- const list=Array.from({length:30},(_,i)=>({id:String(i)}));
- assert.equal(CATALOG_PAGE_SIZE,24);
- const first=catalogPage(list);assert.equal(first.items.length,24);assert.equal(first.hasMore,true);
- const more=catalogPage(list,48);assert.equal(more.items.length,30);assert.equal(more.hasMore,false);
-});
 
 test('home picks the newest in-stock listings, at most eight, skipping sold-out and unpriced-only out of stock',()=>{
  const row=(id,at,extra)=>({id,status:'available',stock_quantity:1,price:10,first_published_at:at,...extra});
@@ -80,25 +54,16 @@ test('product cards use the webp thumb; the detail view keeps the full catalog p
  assert.match(src,/media\.append\(cover\(p\),status\(p\)\)/);
 });
 
-test('detail note, load more and LINE price button are translated in all nine languages',()=>{
+test('home keeps the shorter desktop hero, favicon and a crawlable robots file',()=>{
  assert.equal(LINE_CONTACT_URL,'https://lin.ee/ZN3AanG');
- const shop=read('shop.html'),home=read('index.html');
- assert.match(shop,/id="detailDelivery"/);assert.match(shop,/id="askLine"[^>]*href|id="askLine"/);
- assert.match(shop,/data-contact-label="LINE 詢價"/);
- assert.match(read('storefront.mjs'),/p\.price==null/);
+ const shop=read('shop.html'),home=read('index.html'),css=read('site-refresh.css');
+ assert.doesNotMatch(shop,/id="detailDelivery"|id="askLine"|載入更多/);
+ assert.doesNotMatch(read('storefront.mjs'),/CATALOG_PAGE_SIZE|LINE 詢價/);
  assert.match(home,/id="newestProducts"/);
- assert.match(read('site-refresh.css'),/max-height:min\(40svh,420px\)/);
+ assert.match(css,/max-height:min\(40svh,420px\)/);
+ assert.match(css,/\.site-nav\{gap:4px;margin-top:10px;flex-wrap:wrap/);
  assert.match(read('robots.txt'),/Allow: \//);assert.match(read('robots.txt'),/Sitemap: https:\/\/wujacky\.com\/sitemap\.xml/);
  assert.ok(existsSync(new URL('../favicon.ico',import.meta.url)));
- for(const lang of ['zh','en','ja','ko','vi','th','id','es','pt']){
-  setLocale(lang);
-  const note=t(DELIVERY),more=t('載入更多'),line=t('LINE 詢價');
-  assert.ok(note&&more&&line,lang);
-  if(lang==='zh')assert.equal(note,DELIVERY);
-  else{assert.notEqual(note,DELIVERY);assert.notEqual(more,'載入更多');assert.notEqual(line,'LINE 詢價')}
-  if(!['zh','ja'].includes(lang))assert.doesNotMatch(note,/[\u4e00-\u9fff]/,lang);
- }
- setLocale('zh');
 });
 
 test('home newest cards show the shop product name, clamped to two lines',()=>{

@@ -6,7 +6,7 @@ const expo={id:'expo',sku:'02',name:'皮卡丘、小火龍、傑尼龜、妙蛙�
 test('bundle search matches every name and dex in either locale; numbers do not match unrelated years or substrings',()=>{for(const lang of ['zh','en']){setLocale(lang);for(const q of ['皮卡丘','小火龍','傑尼龜','妙蛙種子','Pikachu','Charmander','Squirtle','Bulbasaur','1','4','7','25','0001','0004','0007','0025','#0007','０００７'])assert.equal(searchMatch(expo,q),true,q);for(const q of ['2025','0002','9999'])assert.equal(searchMatch(expo,q),false,q)}setLocale('zh')});
 test('language switches both ways without changing original product names, prices or category values',()=>{setLocale('en');assert.equal(t('背景'),'Background');assert.equal(productName(expo),expo.name_en);assert.equal(searchMatch(expo,'background'),true);setLocale('zh');assert.equal(t('背景'),'背景');assert.equal(productName(expo),expo.name);assert.equal(expo.price,500);assert.deepEqual(expo.tags,['背景'])});
 test('English inquiry hides SKU and preserves product name, quantity, price and buyer notes',()=>{const text=inquiryText([expo],[{id:'expo',qty:2}],'Please confirm','en');assert.match(text,/Pikachu/);assert.ok(!text.includes('02｜'));assert.match(text,/× 2/);assert.match(text,/NT\$ 1,000/);assert.match(text,/not a confirmed order/);assert.match(text,/Please confirm/)});
-test('English low-stock labels retain accurate quantity and tone',()=>assert.deepEqual(stockLabel({status:'low_stock',stock_quantity:5},'en'),{text:'5 accounts left',tone:'low'}));
+test('English low-stock labels retain accurate quantity and tone',()=>assert.deepEqual(stockLabel({status:'low_stock',stock_quantity:5},'en'),{text:'5 left',tone:'low'}));
 test('English landing cards, shop banner title and header prompt do not stay in Chinese',()=>{
  const pairs=[
   ['商品目錄','Collection'],

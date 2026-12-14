@@ -694,18 +694,6 @@ body #detailDialog #buyNow.btn{background:linear-gradient(180deg,#ffe08a,#f2b632
 /* 手機卡片變矮（Jacky 12/09，參考緊湊卡片）：價格和庫存同一行、按鈕和連結縮小間距 */
 /* Desktop hero is shorter so the newest products sit higher. Phones keep the 16:9 frame. */
 @media(min-width:761px){.hero-banner .hero-frame{max-height:min(40svh,420px)}}
-/* One price in the detail view: the sticky bar copy stays hidden. */
-#detailDialog .bar-price{display:none!important}
-/* Close stays one line; the product name wraps beside it. */
-dialog .dialoghead{align-items:flex-start}
-dialog .dialoghead h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.35;margin:0}
-dialog .dialoghead [data-close]{flex:0 0 auto;white-space:nowrap;width:auto;min-width:max-content;padding-inline:14px}
-#detailDialog .actions{flex-wrap:wrap;align-items:center}
-#detailDialog .actions .qty{flex:0 0 auto}
-#detailDialog .actions #addCart,#detailDialog .actions #askLine,#detailDialog #buyNow{white-space:nowrap;min-width:max-content}
-.detail-delivery{margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff8e6;border:1px solid #e3bb49;line-height:1.65;font-size:14px;color:#3d2c08}
-a.line-ask.btn{background:#06c755;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-#products>.load-more{grid-column:1/-1;width:min(420px,100%);margin:8px auto 0;white-space:nowrap}
 /* Hero and card buttons: full label, no mid-word break, no clipping. */
 .hero-banner .hero-btn{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:100%}
 body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.25;height:auto}
