@@ -1,3 +1,13 @@
+## 2026-12-14 客服信箱：會員頁、結帳頁（Claude；草稿 PR 待合併，不動 Supabase）
+- 依 Jacky 12/14 派工第二階段 A 方案。顯示 service@WuJacky.com，連結 mailto:service@wujacky.com；官方 LINE 仍排第一，信箱作為一般客服與售後的備用管道。
+- 會員頁：「忘記密碼」「修改 Email」兩處改成「…聯絡官方 LINE @WuJacky，或寫信至 service@WuJacky.com」。
+- 結帳頁、checkout-review：「聯絡資料填錯」「查詢碼遺失」兩處同上；頁尾加「一般客服與售後：service@WuJacky.com」（會員頁頁尾也加）。
+- 刻意不放：訂單與付款資訊區（付款、回報、催單仍走 LINE）。測試檢查這一區沒有 mailto。
+- 身分確認：頁面只寫「可以寫信」，不承諾憑寄件地址就改密碼或改 Email。實際處理時不能只看寄件地址確認身分（Jacky 規則）。
+- 購買須知／FAQ 的聯絡區放在第三階段 guide.html。
+- 測試：npm run build、npm test 733 全過（新增 tests/service-email-account-checkout.test.mjs）、git diff --check、check-site 通過。Playwright 320／375／390／768／1366／1440px：account、checkout、checkout-review 無水平捲動，信箱連結都在畫面內。
+- 另發現（未修，第四階段處理）：結帳頁語言選單顯示 English 時，靜態文字仍是中文。
+
 ## 2026-12-12 新版 16 條條款上線＋英文條款上限 8000（Jacky 同意：合併並套用 terms_en_limit_20261212，條款版本 2026-12-12）
 - 中文：Jacky 定稿的 16 條（第 1 條拿掉 Trainer Central；第 7 條未付款 1 筆不分付款方式；第 8 條下單後 2 小時內回報；第 13 條官方大規模停權或政策變動不保證換貨退款）。英文為新翻譯（約 6,300 字元），送 Jacky 給人審。
 - 英文超過原本 4000 上限 → admin_checkout 設定驗證英文改 8000（中文仍 4000）；後台英文條款欄位 maxLength 8000。修補檔 supabase/review/terms-en-limit.sql（canonical self-checkout.sql 同步）。
