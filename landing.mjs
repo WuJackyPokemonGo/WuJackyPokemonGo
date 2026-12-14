@@ -32,7 +32,7 @@ if(video){
 }
 
 function syncCrossLinks(){
- for(const a of document.querySelectorAll('a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"]')){
+ for(const a of document.querySelectorAll('a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]')){
   const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',u.pathname.split('/').pop()+u.search+u.hash);
  }
 }
