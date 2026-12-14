@@ -5,7 +5,7 @@ import {allLocalPokemonNames} from './pokemon-names.mjs';
 import {OPTIMIZED_THUMBNAILS} from './thumbnail-manifest.mjs';
 import {tr,t,productName,supportedLocales} from './storefront-locale.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
-import {matchingSnapshot} from './snapshot-version.mjs';
+import {matchingSnapshot,readSnapshot} from './snapshot-version.mjs';
 export const PUBLIC_STORAGE=SUPABASE_URL+'/storage/v1/object/public/storefront-thumbnails/';
 export function publicStockFields(supply,quantity,threshold=3){
  const known=Number.isInteger(quantity)&&quantity>=0&&quantity<=2147483647;
@@ -13,6 +13,11 @@ export function publicStockFields(supply,quantity,threshold=3){
  const is_low_stock=stock_quantity>0&&['available','low_stock'].includes(supply)&&(supply==='low_stock'||stock_quantity<=threshold);
  const status=stock_quantity===0&&['available','low_stock'].includes(supply)?'sold_out':is_low_stock?'low_stock':supply;
  return {status,stock_quantity,is_low_stock};
+}
+export function displayStatus(p){
+ if(p.status!=='available')return p.status;
+ const tone=stockLabel(p).tone;
+ return tone==='low'?'low_stock':tone==='sold'?'sold_out':p.status;
 }
 export function stockLabel(p,locale='zh'){
  if(p.status==='coming_soon')return {text:tr('即將推出','Coming soon',locale),tone:'pending'};
@@ -65,11 +70,18 @@ export const CATALOG_SNAPSHOT_URL='data/catalog-snapshot.json';
 const validCatalogRows=rows=>Array.isArray(rows)&&rows.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.aliases)&&Array.isArray(p.tags)&&Array.isArray(p.images));
 export async function loadCatalogWithFallback(fetcher=fetch){
  // Snapshot first when it is provably current (same fingerprint as Supabase now): normal mode, no backup banner.
- const current=await matchingSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
+ const first=await readSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
+ const current=first.current&&first.data;
  if(current&&validCatalogRows(current.products)&&current.products.length)return {products:current.products,snapshotAt:null,source:'snapshot'};
  try{return {products:await loadPublicCatalog(fetcher),snapshotAt:null}}
  catch(error){
-  let data=null;try{const r=await fetcher(CATALOG_SNAPSHOT_URL,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(r.ok)data=await r.json()}catch{}
+  // Reuse a readable backup. Retry transient failures once, respecting server limits.
+  let data=first.data;
+  if(!data){
+   if(first.retryMs>3000)throw error;
+   if(first.retryMs)await new Promise(resolve=>setTimeout(resolve,first.retryMs));
+   try{const r=await fetcher(CATALOG_SNAPSHOT_URL,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(r.ok)data=await r.json()}catch{}
+  }
   if(!data||!validCatalogRows(data.products)||!data.products.length||typeof data.generated_at!=='string')throw error;
   return {products:data.products,snapshotAt:typeof data.checked_at==='string'&&!Number.isNaN(Date.parse(data.checked_at))?data.checked_at:data.generated_at};
  }
