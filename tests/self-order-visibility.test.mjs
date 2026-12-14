@@ -59,3 +59,9 @@ test('自助結帳設定回來時順便交給購買須知（onConfig），設定
  assert.equal(got.terms_zh,'1. A');
  assert.equal(await initCheckoutEntry({service:{call:async()=>({enabled:true})},delay:0,store,onConfig:()=>{throw Error('x')}}),true);
 });
+test('購買須知視窗和結帳頁一樣，在第 12 條補上客服信箱（共用 shop-email.mjs）',()=>{
+ const js=read('storefront.mjs');
+ assert.match(js,/import \{clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT\} from '\.\/shop-email\.mjs';/);
+ assert.match(js,/if\(clauseNeedsShopEmail\(line,i,lines\.length\)\)/);
+ assert.match(read('checkout.mjs'),/if\(clauseNeedsShopEmail\(line,i,lines\.length\)\)/);
+});
