@@ -1,3 +1,8 @@
+## 2026-12-14 色違核對清單＋全 PR 整合驗證＋暫停下單查證（Claude；文件草稿，不動正式資料）
+- docs/shiny-audit-20261214.md：295 件色違標籤＝單隻 271＋套組 24（全色違 4、含色違 4、不明 16）；4 件「付款後 24 小時內處理」與第 11 條不一致（只回報）；購買須知與 16 條一致。
+- 本機整合分支 claude/integration-all-20261214（不開 PR、不合併）：main＋#166、#168、#169、#167/#171、#170、#172、#173、#174。npm ci、build、npm test 761 全過、diff-check、check-site 通過；唯一調整：#169 測試禁止 id="detailDelivery" 與 #167 衝突，整合分支改為只禁止「帳號＋密碼／預計交貨」。
+- 正式站暫停下單查證（只讀）：self-checkout 設定 enabled=true；Supabase 24 小時 log，storefront_snapshot_version 一般瀏覽器 552 次全部 200，401 共 131 次全部來自 HeadlessChrome（AI 測試環境代理注入金鑰），所以「暫停下單」是測試環境進入備份模式，不是正式設定。main 目前在備份模式會同時顯示「暫停下單」紅框與「支援 24 小時自助結帳」綠框，#166 已修（備份時隱藏綠框與結帳入口）。
+
 ## 2026-12-12 新版 16 條條款上線＋英文條款上限 8000（Jacky 同意：合併並套用 terms_en_limit_20261212，條款版本 2026-12-12）
 - 中文：Jacky 定稿的 16 條（第 1 條拿掉 Trainer Central；第 7 條未付款 1 筆不分付款方式；第 8 條下單後 2 小時內回報；第 13 條官方大規模停權或政策變動不保證換貨退款）。英文為新翻譯（約 6,300 字元），送 Jacky 給人審。
 - 英文超過原本 4000 上限 → admin_checkout 設定驗證英文改 8000（中文仍 4000）；後台英文條款欄位 maxLength 8000。修補檔 supabase/review/terms-en-limit.sql（canonical self-checkout.sql 同步）。
