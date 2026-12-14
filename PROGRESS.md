@@ -73,6 +73,13 @@
 - 測試：npm run build、npm test 734 全過（新增 tests/checkout-account-ux.test.mjs；checkout-pay-simplify 正規式含防詐騙行）、git diff --check、scripts/check-site.mjs 通過。Playwright 320/375/390/768/1366/1440 × 中英，未登入結帳頁無水平溢出、條款 16 條、送出鈕隱藏；?tab=signup 於 320/1366 直接顯示註冊。
 - 待驗收：手機未登入開結帳頁 → 按登入／註冊 → 註冊完回到結帳頁並保留購物車；登入後聯絡欄正常可填、下單正常。
 - 未做（需另提案）：與主站視覺統一（改動大，先不動）。
+## 2026-12-14 自訂 404 頁＋無 JavaScript 聯絡方式（派工階段七；草稿 PR，未合併）
+- 查證：原本沒有 404.html（GitHub Pages 顯示英文預設頁，沒有回網站入口）；關閉 JavaScript 時 LINE 按鈕沒有網址（tests/contact.test.mjs 規定 LINE 網址只由 contact.mjs 集中設定，HTML 不寫死）。
+- 新增 404.html：中英說明、回首頁、商品目錄、客服信箱（連結用根目錄絕對路徑，任何深度都能用；noindex）。購買須知頁（PR #171）合併後再補連結。
+- index／shop／backgrounds／map 的 noscript 提示加上客服信箱與「LINE 搜尋 @WuJacky」，不寫死 LINE 網址。
+- 未做：favicon、robots.txt、Sign in 截斷（Cursor PR #169 已處理，避免重複）。320px 語言選單只顯示旗子＋一字，疑似同 #169 範圍（未確認）。
+- 測試：npm run build、npm test 732 全過（新增 tests/site-basics-404.test.mjs）、git diff --check、scripts/check-site.mjs；Playwright 六種寬度關 JS：404 與 shop 無溢出、信箱連結出現。
+- 待驗收：合併部署後開 https://wujacky.com/不存在 看到新 404 頁。
 
 ## 2026-12-12 新版 16 條條款上線＋英文條款上限 8000（Jacky 同意：合併並套用 terms_en_limit_20261212，條款版本 2026-12-12）
 - 中文：Jacky 定稿的 16 條（第 1 條拿掉 Trainer Central；第 7 條未付款 1 筆不分付款方式；第 8 條下單後 2 小時內回報；第 13 條官方大規模停權或政策變動不保證換貨退款）。英文為新翻譯（約 6,300 字元），送 Jacky 給人審。
