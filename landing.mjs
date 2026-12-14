@@ -1,9 +1,9 @@
 // Home page: intro video, collection counters and entry cards.
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
-import {getLocale,setLocale,bindStaticTranslations,t} from './storefront-locale.mjs';
+import {getLocale,setLocale,bindStaticTranslations,t,productName} from './storefront-locale.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
-import {loadCatalogWithFallback,stockLabel} from './storefront-service.mjs';
+import {loadCatalogWithFallback,imageURL,newestInStock} from './storefront-service.mjs';
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
 import {heroCountText} from './hero-counts.mjs';
@@ -37,7 +37,18 @@ function syncCrossLinks(){
  }
 }
 syncCrossLinks();
-const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();initContactLinks();syncCrossLinks();renderCounters();window.dispatchEvent(new Event('wj-language-change'))}}
+function renderNewest(){
+ const host=$('newestProducts'),grid=$('newestGrid');if(!host||!grid)return;
+ const picks=newestInStock(products);grid.replaceChildren();host.hidden=picks.length<6;
+ for(const p of picks){
+  const card=document.createElement('a');card.className='newest-card';card.href='shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale();
+  const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');
+  if(url){img.src=url;img.decoding='async'}img.alt=productName(p);
+  const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('私訊詢價'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
+  card.append(img,price);grid.append(card);
+ }
+}
+const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'))}}
 
 // The badge starts from the numbers stamped into index.html at build time (scripts/stamp-hero-counts.mjs), so it is
 // right on first paint in every language; the live catalog and activity feed only refresh it if something changed.
@@ -56,7 +67,7 @@ function renderCounters(){
 renderCounters();
 
 window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+getLocale()});
-loadCatalogWithFallback().then(r=>{products=r.products;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))}).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
+loadCatalogWithFallback().then(r=>{products=r.products;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))}).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
 // Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.
 const setBackgroundCount=n=>{counts.backgrounds=n;if(counts.products!=null)showCounters();renderCounters()};
 const loadBackgroundCount=()=>fetch(BACKGROUNDS_DATA_URL).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.records))setBackgroundCount(d.records.length)}).catch(showCounters);

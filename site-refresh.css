@@ -210,8 +210,8 @@ html[lang="zh-Hant"] .region-name span[lang="zh-Hant"],html[lang="en"] .region-n
  body.home-page .header-actions .contact-actions{display:flex;gap:6px;width:auto;margin-top:0}
  body.home-page .header-actions .contact-actions>.line-link{min-width:0;min-height:44px;padding:8px 12px;font-size:14px}
  body.home-page .header-cart{min-height:44px}
- .site-nav{gap:4px;margin-top:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
- .site-nav a{min-height:36px;padding:6px 12px;font-size:13px;white-space:nowrap}
+ .site-nav{gap:4px;margin-top:10px;flex-wrap:wrap;overflow:visible}
+ .site-nav a{min-height:36px;padding:6px 10px;font-size:13px;white-space:nowrap;max-width:100%}
 }
 body.home-page .catalog-intro .section-eyebrow{color:var(--wj-gold)}
 body.home-page .catalog-intro h1{color:var(--wj-green-ink)}
@@ -692,6 +692,42 @@ body #detailDialog #buyNow.btn{background:linear-gradient(180deg,#ffe08a,#f2b632
 /* 卡片：立即購買下方補回「查看商品詳情」(Jacky 12/09) */
 .card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{grid-column:1/-1;background:none;border:0;box-shadow:none;padding:6px 0 0;font-size:14px;font-weight:700;color:#4b370f;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
 /* 手機卡片變矮（Jacky 12/09，參考緊湊卡片）：價格和庫存同一行、按鈕和連結縮小間距 */
+/* Desktop hero is shorter so the newest products sit higher. Phones keep the 16:9 frame. */
+@media(min-width:761px){.hero-banner .hero-frame{max-height:min(40svh,420px)}}
+/* One price in the detail view: the sticky bar copy stays hidden. */
+#detailDialog .bar-price{display:none!important}
+/* Close stays one line; the product name wraps beside it. */
+dialog .dialoghead{align-items:flex-start}
+dialog .dialoghead h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.35;margin:0}
+dialog .dialoghead [data-close]{flex:0 0 auto;white-space:nowrap;width:auto;min-width:max-content;padding-inline:14px}
+#detailDialog .actions{flex-wrap:wrap;align-items:center}
+#detailDialog .actions .qty{flex:0 0 auto}
+#detailDialog .actions #addCart,#detailDialog .actions #askLine,#detailDialog #buyNow{white-space:nowrap;min-width:max-content}
+.detail-delivery{margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff8e6;border:1px solid #e3bb49;line-height:1.65;font-size:14px;color:#3d2c08}
+a.line-ask.btn{background:#06c755;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+#products>.load-more{grid-column:1/-1;width:min(420px,100%);margin:8px auto 0;white-space:nowrap}
+/* Hero and card buttons: full label, no mid-word break, no clipping. */
+.hero-banner .hero-btn{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:100%}
+body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.25;height:auto}
+@media(max-width:390px){
+ .hero-banner{overflow-x:clip}
+ .hero-banner .hero-inner{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0;justify-items:stretch}
+ .hero-ctas,.hero-ctas-order,.hero-banner .hero-ctas,.hero-steps{width:100%;max-width:100%;min-width:0}
+ .hero-ctas,.hero-ctas-order,.hero-banner .hero-ctas{flex-direction:column;align-items:stretch}
+ body.landing-page .hero-banner .hero-ctas-order a.hero-btn{flex:none;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:12px;line-height:1.25;min-height:46px;padding-inline:8px}
+ .hero-steps{flex-wrap:wrap;justify-content:center}
+ .hero-steps li{max-width:100%}
+ .card-actions.card-actions-duo,body.home-page .card-actions.card-actions-duo{grid-template-columns:1fr}
+ body .card-actions .btn{font-size:12px;padding-inline:6px}
+}
+.newest-products{background:#0b1424;color:#fff;padding:4px 16px 28px;box-shadow:0 0 0 100vmax #0b1424;clip-path:inset(0 -100vmax)}
+.newest-products h2{margin:0 0 12px;font-size:22px;font-weight:850}
+.newest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.newest-card{display:flex;flex-direction:column;min-width:0;background:#fff;color:#1b3551;border-radius:14px;overflow:hidden;text-decoration:none}
+.newest-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#f7f4ee}
+.newest-price{font-weight:800;font-size:16px;padding:8px 10px 12px}
+@media(max-width:900px){.newest-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.newest-products{padding-top:0}.newest-products h2{font-size:18px}.newest-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.newest-price{font-size:15px}}
 @media(max-width:600px){
  body .card-purchase{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;padding-top:0;padding-bottom:0}
  body .card-purchase .price{margin:0}

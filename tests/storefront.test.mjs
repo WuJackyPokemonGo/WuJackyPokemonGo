@@ -17,11 +17,11 @@ test('recent stock includes 14 Taiwan dates across months and ignores stored sto
   assert.deepEqual(tagsFor({tags,first_stocked_at:date},now),['背景']);
  }
 });
-test('normal public stock shows the real account quantity',()=>assert.deepEqual(stockLabel(publicStockFields('available',77,3)),{text:'庫存：77 帳',tone:'normal'}));
-test('low stock uses an orange badge at the product threshold, without changing order',()=>{const rows=[{id:'first',...publicStockFields('available',77,3)},{id:'second',...publicStockFields('available',2,3)}];assert.deepEqual(stockLabel(rows[1]),{text:'剩餘 2 帳',tone:'low'});assert.deepEqual(rows.map(r=>r.id),['first','second']);assert.equal(publicStockFields('available',3,3).is_low_stock,true);assert.equal(publicStockFields('available',3,2).is_low_stock,false)});
+test('normal public stock shows the real account quantity',()=>assert.deepEqual(stockLabel(publicStockFields('available',77,3)),{text:'庫存：77 個帳號',tone:'normal'}));
+test('low stock uses an orange badge at the product threshold, without changing order',()=>{const rows=[{id:'first',...publicStockFields('available',77,3)},{id:'second',...publicStockFields('available',2,3)}];assert.deepEqual(stockLabel(rows[1]),{text:'剩餘 2 個帳號',tone:'low'});assert.deepEqual(rows.map(r=>r.id),['first','second']);assert.equal(publicStockFields('available',3,3).is_low_stock,true);assert.equal(publicStockFields('available',3,2).is_low_stock,false)});
 test('zero stock displays sold out rather than an urgent low-stock claim',()=>assert.deepEqual(stockLabel(publicStockFields('available',0,3)),{text:'已售罄',tone:'sold'}));
 test('unconfirmed supply and missing ledger quantities are not fabricated as zero',()=>{for(const q of [null,undefined,-1,'2',NaN,2147483648])assert.deepEqual(stockLabel(publicStockFields('available',q,3)),{text:'數量請洽詢',tone:'normal'});assert.equal(publicStockFields('inquiry_only',12,3).stock_quantity,null);assert.deepEqual(stockLabel(publicStockFields('inquiry_only',0,3)),{text:'詢問供貨',tone:'pending'});assert.notEqual(stockLabel(publicStockFields('available',null,3)).text,'庫存待確認');assert.deepEqual(stockLabel(publicStockFields('coming_soon',2,3)),{text:'即將推出',tone:'pending'})});
-test('manual low-stock status retains the notice without inventing a quantity',()=>{assert.deepEqual(stockLabel(publicStockFields('low_stock',null,3)),{text:'庫存偏低',tone:'low'});assert.equal(stockLabel(publicStockFields('low_stock',25,3)).text,'剩餘 25 帳')});
+test('manual low-stock status retains the notice without inventing a quantity',()=>{assert.deepEqual(stockLabel(publicStockFields('low_stock',null,3)),{text:'庫存偏低',tone:'low'});assert.equal(stockLabel(publicStockFields('low_stock',25,3)).text,'剩餘 25 個帳號')});
 
 test('recent stock follows the entered stock date instead of publication or a stored tag',()=>{
  const now='2026-11-05T00:00:00Z';
@@ -48,4 +48,4 @@ test('shop offers a newest listings option while keeping recommended as default'
  assert.match(select,/<option value="manual">推薦排序<\/option><option value="newest">最新上架<\/option>/);
  assert.doesNotMatch(select,/selected/);
 });
-test('1–2 accounts left shows the orange 剩餘 badge (Jacky 12/08)',()=>{assert.deepEqual(stockLabel({status:'available',stock_quantity:2}),{text:'剩餘 2 帳',tone:'low'});assert.deepEqual(stockLabel({status:'available',stock_quantity:1}),{text:'剩餘 1 帳',tone:'low'});assert.equal(stockLabel({status:'available',stock_quantity:3}).tone,'normal')});
+test('1–2 accounts left shows the orange 剩餘 badge (Jacky 12/08)',()=>{assert.deepEqual(stockLabel({status:'available',stock_quantity:2}),{text:'剩餘 2 個帳號',tone:'low'});assert.deepEqual(stockLabel({status:'available',stock_quantity:1}),{text:'剩餘 1 個帳號',tone:'low'});assert.equal(stockLabel({status:'available',stock_quantity:3}).tone,'normal')});
