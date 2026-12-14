@@ -13,7 +13,11 @@ test('商品目錄：自助結帳開放才顯示綠色提示；說明不再叫�
  const html=read('shop.html');
  assert.match(html,/<div id="selfOrderNotice" class="self-order-notice" hidden>/);
  assert.doesNotMatch(html,/加入購物車後透過 LINE 確認/);
- assert.match(read('storefront.mjs'),/const setCheckoutOpen=open=>\{checkoutOpen=open;\$\('selfOrderNotice'\)\.hidden=!open;/);
+ const src=read('storefront.mjs');
+ assert.ok(src.includes('checkoutOpen=catalogOrderMode(checkoutEnabled,catalogReady,snapshotAt)'));
+ assert.ok(src.includes("$('selfOrderNotice').hidden=!checkoutOpen"));
+ assert.match(src,/const setCheckoutOpen=open=>\{\s*checkoutEnabled=open;\s*syncOrderMode\(\);[^}]*if\(!catalogReady\)return;\s*renderCart\(\)/);
+ assert.ok(src.includes('catalogReady=true;syncOrderMode();'));
  assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\)\}\)/);
 });
 test('立即購買：只給能自助結帳的商品；卡片圖片仍可開商品頁；底部條有「查看購物車」和「前往結帳」',()=>{
@@ -30,4 +34,13 @@ test('新文字都有英文與其他 7 種語言',async()=>{
   for(const lang of ['en','ja','ko','vi','th','id','es','pt']){setLocale(lang);const out=t(zh);assert.ok(out&&out!==zh,lang+' '+zh);assert.doesNotMatch(out,/[一-鿿]/.test(zh)&&!['ja'].includes(lang)?/[一-鿿]{2}/:/$^/)}
  }
  setLocale('zh');
+});
+
+test('checkout requires a ready and verified catalog, even with a remembered or late enabled config',async()=>{
+ const {catalogOrderMode}=await import('../catalog-order-mode.mjs');
+ for(const enabled of [true,false])for(const ready of [true,false]){
+  assert.equal(catalogOrderMode(enabled,ready,'2026-12-14T00:00:00Z'),false);
+  assert.equal(catalogOrderMode(enabled,ready,undefined),false);
+  assert.equal(catalogOrderMode(enabled,ready,null),enabled&&ready);
+ }
 });

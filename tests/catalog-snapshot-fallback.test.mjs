@@ -137,3 +137,36 @@ test('checkout catalogue: current snapshot without a download, otherwise live da
  const src=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
  assert.match(src,/service\.call\('config'\),loadCurrentCatalog\(\)/);assert.doesNotMatch(src,/loadPublicCatalog/);
 });
+
+test('browse reuses a stale snapshot after live failure without another download',async()=>{
+ let calls=0;
+ const result=await loadCatalogWithFallback(async url=>{
+  if(url!==CATALOG_SNAPSHOT_URL)return json({},503);
+  calls++;return json({products:[product],generated_at:'2026-12-01T00:00:00Z'});
+ });
+ assert.equal(calls,1);
+ assert.equal(result.snapshotAt,'2026-12-01T00:00:00Z');
+});
+
+test('browse respects long 429 cooldowns and bounds short retries',async()=>{
+ for(const seconds of ['60','0']){
+  let calls=0;
+  const attempt=loadCatalogWithFallback(async url=>{
+   if(url!==CATALOG_SNAPSHOT_URL)return json({},503);
+   if(++calls===1)return {...json({},429),headers:new Headers({'Retry-After':seconds})};
+   return json({products:[product],generated_at:'2026-12-01T00:00:00Z'});
+  });
+  if(seconds==='60')await assert.rejects(attempt);
+  else assert.ok((await attempt).snapshotAt);
+  assert.equal(calls,seconds==='60'?1:2);
+ }
+});
+
+test('availability badge follows numeric stock tone without changing sales status',async()=>{
+ const {displayStatus}=await import('../storefront-service.mjs');
+ for(const [stock_quantity,expected] of [[0,'sold_out'],[1,'low_stock'],[2,'low_stock'],[3,'available'],[null,'available']]){
+  const row=Object.freeze({status:'available',stock_quantity});
+  assert.equal(displayStatus(row),expected);
+ }
+ for(const status of ['inquiry_only','coming_soon','sold_out','low_stock'])assert.equal(displayStatus({status,stock_quantity:1}),status);
+});
