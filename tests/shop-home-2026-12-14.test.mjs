@@ -57,7 +57,8 @@ test('product cards use the webp thumb; the detail view keeps the full catalog p
 test('home keeps the shorter desktop hero, favicon and a crawlable robots file',()=>{
  assert.equal(LINE_CONTACT_URL,'https://lin.ee/ZN3AanG');
  const shop=read('shop.html'),home=read('index.html'),css=read('site-refresh.css');
- assert.doesNotMatch(shop,/id="detailDelivery"|id="askLine"|載入更多/);
+ // 整合 #167：detailDelivery 是 #167 的交付說明；只禁止 #169 舊版文案（帳號密碼、固定交貨時間）。
+ assert.doesNotMatch(shop,/id="askLine"|載入更多|帳號＋密碼|預計交貨/);
  assert.doesNotMatch(read('storefront.mjs'),/CATALOG_PAGE_SIZE|LINE 詢價/);
  assert.match(home,/id="newestProducts"/);
  assert.match(css,/max-height:min\(40svh,420px\)/);
