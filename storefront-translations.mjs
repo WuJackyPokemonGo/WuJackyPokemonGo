@@ -4,6 +4,10 @@ import {backgroundLabels} from './backgrounds-translations.mjs';
 export const additionalLocales = ['ja', 'ko', 'vi', 'th', 'id', 'es', 'pt'];
 
 const rows = {
+ "只看有貨":["在庫ありのみ","재고 있는 상품만","Chỉ còn hàng","เฉพาะสินค้าที่มีในสต็อก","Hanya yang tersedia","Solo disponibles","Somente em estoque"],
+ "最低價":["最低価格","최저가","Giá thấp nhất","ราคาต่ำสุด","Harga minimum","Precio mínimo","Preço mínimo"],
+ "最高價":["最高価格","최고가","Giá cao nhất","ราคาสูงสุด","Harga maksimum","Precio máximo","Preço máximo"],
+ "載入更多商品":["商品をもっと見る","상품 더 보기","Xem thêm sản phẩm","ดูสินค้าเพิ่มเติม","Lihat produk lainnya","Ver más productos","Ver mais produtos"],
  "查看商品詳情 ›": ["商品の詳細を見る ›","상품 상세 보기 ›","Xem chi tiết ›","ดูรายละเอียด ›","Lihat detail ›","Ver detalles ›","Ver detalhes ›"],
  "LINE 詢問補貨": ["LINE で再入荷を問い合わせ", "LINE로 재입고 문의", "Hỏi hàng về qua LINE", "สอบถามการเติมสินค้าทาง LINE", "Tanya restok via LINE", "Preguntar reposición por LINE", "Perguntar reposição pelo LINE"],
  "LINE 詢問": ["LINE で問い合わせ", "LINE로 문의", "Hỏi qua LINE", "สอบถามทาง LINE", "Tanya via LINE", "Preguntar por LINE", "Perguntar pelo LINE"],
