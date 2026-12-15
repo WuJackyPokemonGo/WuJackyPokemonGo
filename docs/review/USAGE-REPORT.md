@@ -57,3 +57,34 @@
 ## 需要決定
 
 - 若帳號沒有 Scoped token：完整權限權杖放在 GitHub Secrets 風險較高（外洩就能改所有專案）。替代做法：不用權杖，只靠現有每小時健康檢查（被擋時開 GitHub issue）＋ Jacky 每週看一次 Usage 頁。
+
+## Logs 查詢開關 ENABLE_USAGE_LOG_QUERY（12/14 額度管控，草稿）
+
+這份每日報表會用 Supabase Logs 查詢估算圖片流量。這個開關可以只關掉 Logs 查詢，其他步驟照常進行。
+
+| GitHub 變數 ENABLE_USAGE_LOG_QUERY | 行為 |
+|---|---|
+| 未設定或空白 | 照舊查詢 Logs（合併後不會有變化） |
+| `true`／`1`／`on`／`yes` | 查詢 Logs |
+| `false`／`0`／`off`／`no` | 完全不呼叫 Logs API。Discord 照常發送，內容是「⏸️ 圖片流量暫停估算（Logs 查詢已關閉）／圖片流量（估）：未查詢，不代表 0／今天補輕量版：N 張」 |
+| 其他無法辨識的值 | 視同關閉（偏向省額度），執行記錄會寫出「設定值無法辨識」 |
+
+**關閉時照常執行的項目**：
+- 商品圖巡查。
+- 輕量版圖片產生和同步（同步後依原本流程觸發部署）。
+- Discord 通知。
+- supabase-health、備份、訂單排程，以及 pg_cron 觸發。
+
+**另一項調整**：讀不到用量時（例如 token 失效），第一行原本會寫「✅ 用量正常」，現在改成「❔ 用量未確認」，不再把沒查到的用量當成正常。
+
+### Jacky 上線後的操作（PR 合併、部署之後才生效）
+
+**關閉 Logs 查詢（省額度）**
+1. 到 GitHub repo → Settings → Secrets and variables → Actions → Variables 分頁。
+2. 新增變數 `ENABLE_USAGE_LOG_QUERY`，值填 `false`。
+3. 隔天 08:47（台北）的報表應該顯示「圖片流量暫停估算」。要提早確認，可以在 Actions 頁面手動執行「Supabase usage report」一次（這一次不會查 Logs）。
+
+**恢復查詢**（例如 2027/01/01 額度重置後）
+- 把變數改成 `true`，或直接刪除這個變數。下一次執行就會恢復查詢 Logs。
+
+**不需要做的事**：不用停用 workflow、不用改 pg_cron，也不用改 Supabase 的任何設定。

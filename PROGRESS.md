@@ -99,6 +99,11 @@
 - 重現：backgrounds.html、map.html 桌機側欄標題「更多篩選」，下方展開按鈕也叫「更多篩選」，畫面出現兩次（手機標題本來隱藏，只有展開按鈕）。
 - 修正：側欄標題改「篩選條件／Filters」，補 7 種語言翻譯；展開按鈕不變。
 - 測試：npm run build、npm test 731 全過（新增 tests/atlas-filter-heading.test.mjs）、git diff --check、check-site；Playwright 390／1366 中文、日文各只出現一次。
+## 2026-12-14 每日用量報表加 Logs 查詢開關（獨立草稿，claude/usage-log-query-toggle，未合併、未部署）
+
+- 新變數 ENABLE_USAGE_LOG_QUERY：未設定或 true 照舊查詢；false 完全不呼叫 Logs API，Discord 照送，寫「圖片流量暫停估算」，不顯示 0 或正常；無法辨識的值視同關閉。圖片巡查、輕量版同步、Discord、其他健康檢查／備份／訂單排程不受影響。
+- 讀不到用量時第一行由「✅ 用量正常」改為「❔ 用量未確認」。
+- 未改 GitHub Variables、pg_cron、workflow 啟用狀態及 Supabase 設定；測試只用模擬 fetch，沒有實際呼叫 Logs API。設定與恢復步驟見 docs/review/USAGE-REPORT.md。
 
 ## 2026-12-12 新版 16 條條款上線＋英文條款上限 8000（Jacky 同意：合併並套用 terms_en_limit_20261212，條款版本 2026-12-12）
 - 中文：Jacky 定稿的 16 條（第 1 條拿掉 Trainer Central；第 7 條未付款 1 筆不分付款方式；第 8 條下單後 2 小時內回報；第 13 條官方大規模停權或政策變動不保證換貨退款）。英文為新翻譯（約 6,300 字元），送 Jacky 給人審。
