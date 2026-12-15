@@ -1,3 +1,10 @@
+## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
+
+- 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
+- 修正：新增 scripts/stage-pages.mjs，只複製 git 追蹤檔到 _site/，排除 .github/、docs/、scripts/、supabase/、tests/、PROGRESS.md、README.md、package*.json、.gitignore；deploy job 改上傳 _site。data/ 保留（後台執行時會讀 data/crm-nicknames.txt 等）。
+- 測試：npm ci、check-site、npm test 全過（新增 tests/stage-pages.test.mjs 4 項，含「公開頁面與程式不引用被排除檔案」，已用假引用確認會擋下）。本機架 _site 以 Playwright 開首頁（中英）、商品目錄、購買須知、圖鑑、地圖、會員、結帳、結帳確認、兩個後台、404、zh／ja、分享頁、背景頁、robots、sitemap、favicon、data 檔，同網域 0 個 404、0 個 JS 錯誤。
+- 待驗收：合併後實際部署一次，確認 wujacky.com/PROGRESS.md 變 404、首頁與後台正常。GitHub Actions 上的部署步驟本身只能合併後才會跑。
+
 ## 2026-12-15 #178 第六輪手機排版與交易摘要
 
 - 語言選單旁移除重複提示，縮短搜尋提示，調整客服入口與篩選列。短螢幕優先顯示首頁購買按鈕，商品詳情先顯示價格。購買須知第 02 節新增交付與交換捷徑。
