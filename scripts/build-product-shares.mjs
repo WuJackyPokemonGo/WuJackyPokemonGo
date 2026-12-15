@@ -10,11 +10,14 @@ const productId=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 // 短碼＝商品 ID 前 8 碼；分享網址 wujacky.com/p/xxxxxxxx（GitHub Pages 會自動對到 .html）。
+// 分享預覽是建置時產生的靜態檔，不會跟著庫存即時更新，所以不寫有貨／售罄／詢價等狀態，也不寫舊的「LINE 確認供貨」流程（12/14 第三輪）。
+// 狀態由點進去的商品頁（shop.html?product=）即時顯示：有貨可加入購物車、未標價顯示私訊詢價、售罄顯示 LINE 詢問補貨。
+export const SHARE_TAGLINE='Wu Jacky Pokémon GO｜查看商品詳情與購買方式';
 export const shortCode=id=>id.slice(0,8);
 export function productSharePage(row){
  if(!productId.test(row.id))throw Error('Invalid product share ID');
  // 預覽標題用中文名稱（台灣客人為主），英文名稱放在說明行
- const title=escapeHtml(row.name||row.name_en),description=escapeHtml([row.name_en&&row.name_en!==row.name?row.name_en:'','Wu Jacky Pokémon GO｜加入購物車後透過 LINE 確認供貨'].filter(Boolean).join('・'));
+ const title=escapeHtml(row.name||row.name_en),description=escapeHtml([row.name_en&&row.name_en!==row.name?row.name_en:'',SHARE_TAGLINE].filter(Boolean).join('・'));
  const defaultImage=new URL('assets/og/store.jpg?v=20261106',SITE);
  const og=ogImages['p/'+row.id]?.source===row.image?ogImages['p/'+row.id]:null;
  const url=new URL(og?og.file+'?v='+og.sig:(row.image||defaultImage),SITE);

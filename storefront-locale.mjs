@@ -43,13 +43,18 @@ export const labels={
 '🛒 立即線上下單 →':'🛒 Order online →',
 '有問題？LINE 詢問 ↗':'Questions? Ask on LINE ↗',
 '下單步驟':'How to order',
-'① 選商品':'① Pick items',
-'② 加入購物車':'② Add to cart',
-'③ 線上付款':'③ Pay online',
-'不用等回覆，24 小時都能下單':'No need to wait for a reply — order any time',
-'✅ 可直接線上下單':'✅ Order online directly',
-'按「立即購買」或「＋ 加入購物車」，線上付款，不用等回覆。':'Tap “Buy it now” or “＋ Add to cart” and pay online. No need to wait for a reply.',
-'挑選商品，加入購物車或立即購買，線上付款。':'Pick items, add to cart or buy now, and pay online.',
+'① 選購商品':'① Pick items',
+'② 登入結帳':'② Sign in & check out',
+'③ 付款回報':'③ Pay & report payment',
+'24 小時自助結帳，付款後由專人核對交付':'Self-checkout 24/7 — after you pay, we check it and deliver by hand',
+'✅ 支援 24 小時自助結帳':'✅ Self-checkout, 24/7',
+"📦 Mini PTC｜透過 LINE 交付｜":"📦 Mini PTC · Delivered via LINE · ",
+
+"購買須知 ↗":"Before you buy ↗",
+"📖 購買須知 ›":"📖 Before you buy ›",
+"購買須知 ›":"Before you buy ›",
+'登入會員後即可結帳，付款後請回報付款資訊。':'Sign in to check out, then report your payment after you pay.',
+'挑選商品，加入購物車或立即購買。':'Pick items, then add to cart or buy now.',
 '立即購買':'Buy it now','查看商品詳情 ›':'View details ›',"LINE 詢問補貨":"Ask about restock on LINE","LINE 詢問":"Ask on LINE","🔴 已售完":"🔴 Sold out","🔴 暫停供應":"🔴 Currently unavailable","⚪ 需要私訊確認價格或數量":"⚪ Price or quantity needs a quick check with us","這區不會一起結帳，處理好會自動移到上面。":"These are not included in checkout; once fixed they move up automatically.","處理好會自動移到「可以直接結帳」。":"Once fixed, items move to “Ready to check out”.",
 '前往結帳 →':'Checkout →',
 '看地圖 →':'Open the map →',
@@ -80,7 +85,7 @@ export const labels={
 '瀏覽商品、把想要的放進購物車，再透過 LINE 與我確認供貨和交付方式。':'Browse the collection, add what you want to your cart, then contact me on LINE to confirm availability and delivery.',
 '商品供應、最終價格與交付時間，以私訊確認為準。':'Availability, final prices and delivery times are confirmed by private message.',
 '搜尋寶可夢、英文名稱、圖鑑編號或分類':'Search Chinese or English names, Pokédex numbers or categories',
-'搜尋商品':'Search products','首頁':'Home','背景圖鑑':'Backgrounds','世界地圖':'World map','會員':'Account','會員登入':'Sign in','會員登入／我的訂單':'Member login / My orders','按城市找歷年活動與限定背景。':'Find past events and location backgrounds by city.','探索世界地圖':'Explore the world map','色違與限定背景，':'Shiny & limited backgrounds, ','一次找齊':'all in one place','活動快訊與限定背景，看進行中活動':'Events & limited backgrounds — see what is on now','搜尋':'Search','九大地區':'Nine regions','點選地區瀏覽完整原圖':'Tap a region to view the full artwork','正在載入活動…':'Loading events…','主要導覽':'Main navigation','快速搜尋商品':'Quick product search','活動快訊':'Event updates','清除':'Clear','商品排序':'Sort products','推薦排序':'Recommended','最新上架':'Newest listings','價格由低至高':'Price: low to high','價格由高至低':'Price: high to low','名稱排序':'Name','商品分類':'Categories','商品目錄':'Collection','正在載入商品…':'Loading products…',
+'搜尋':'Search','搜尋商品':'Search products','首頁':'Home','背景圖鑑':'Backgrounds','世界地圖':'World map','會員':'Account','會員登入':'Sign in','會員登入／我的訂單':'Member login / My orders','按城市找歷年活動與限定背景。':'Find past events and location backgrounds by city.','探索世界地圖':'Explore the world map','色違與限定背景，':'Shiny & limited backgrounds, ','一次找齊':'all in one place','活動快訊與限定背景，看進行中活動':'Events & limited backgrounds — see what is on now','搜尋':'Search','九大地區':'Nine regions','點選地區瀏覽完整原圖':'Tap a region to view the full artwork','正在載入活動…':'Loading events…','主要導覽':'Main navigation','快速搜尋商品':'Quick product search','活動快訊':'Event updates','清除':'Clear','商品排序':'Sort products','推薦排序':'Recommended','最新上架':'Newest listings','價格由低至高':'Price: low to high','價格由高至低':'Price: high to low','名稱排序':'Name','商品分類':'Categories','商品目錄':'Collection','正在載入商品…':'Loading products…',
 '放進購物車不代表訂單成立，也不保留庫存。沒有走自助結帳的話，請複製購物清單到官方 LINE 確認供貨後再付款。':'Adding items to your cart does not place an order or reserve stock. If you do not use self-checkout, copy your cart list to official LINE and confirm availability before paying.',
 '聯絡 Wu Jacky':'Contact Wu Jacky','匿名統計':'Anonymous analytics','停用匿名統計':'Disable anonymous analytics','啟用匿名統計':'Enable anonymous analytics','匿名統計已停用':'Anonymous analytics disabled','匿名統計已啟用':'Anonymous analytics enabled','已依瀏覽器隱私設定停用':'Disabled by your browser privacy settings','此瀏覽器無法使用匿名統計':'Analytics unavailable in this browser','匿名統計暫時無法送達':'Analytics temporarily unavailable',
 '匿名統計只累計瀏覽與清單操作，保留 30 天；不記錄姓名、聯絡資料、完整 IP 或搜尋文字，並遵守瀏覽器隱私設定。':'Anonymous analytics count views and list actions for 30 days. Names, contact details, full IP addresses and search text are not recorded. Browser privacy settings are respected.',
@@ -117,16 +122,4 @@ export function bindStaticTranslations(root=document,{pageTitle='商品目錄'}=
   for(const [node,original,key] of texts)node.textContent=original.replace(key,()=>t(key));
   for(const [node,attr,value] of attrs)node.setAttribute(attr,t(value));
  };
-}
-
-export function initLanguageHint(){
- try{if(localStorage.getItem('wj_language_hint_seen_v1')==='1')return ()=>{}}catch{}
- const anchor=document.querySelector('.toprow')||document.querySelector('header .top');
- if(!anchor)return ()=>{};
- const hint=document.createElement('aside'),message=document.createElement('span'),close=document.createElement('button');
- hint.className='language-hint';hint.setAttribute('role','status');close.type='button';close.textContent='×';hint.append(message,close);anchor.insertAdjacentElement('afterend',hint);
- const render=()=>{message.textContent=tr('可在頁首「選擇您的語言」切換；網站會記住你的選擇。','Use “Choose your language” at the top of the page to switch. Your choice will be remembered.');close.setAttribute('aria-label',tr('關閉語言提示','Dismiss language tip'))};
- // Shown once per browser: mark it seen right away and fold it away after a short read.
- try{localStorage.setItem('wj_language_hint_seen_v1','1')}catch{}
- close.onclick=()=>hint.remove();setTimeout(()=>{hint.classList.add('fading');setTimeout(()=>hint.remove(),400)},10000);render();return render;
 }

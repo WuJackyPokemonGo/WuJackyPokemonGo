@@ -15,8 +15,24 @@ export function liveSnapshotVersion(fetcher=fetch,now=Date.now()){
  pending.set(fetcher,{at:now,promise});return promise;
 }
 const isVersion=v=>typeof v==='string'&&/^[0-9a-f]{32}$/.test(v);
-// Reads a snapshot file whose source_version matches the live fingerprint for `kind`; otherwise null.
+// Keep the first response for browsing fallback. Checkout only sees verified matches.
+export async function readSnapshot(url,kind,fetcher=fetch){
+ const [live,result]=await Promise.all([liveSnapshotVersion(fetcher),(async()=>{
+  try{
+   const r=await fetcher(url,{cache:'no-cache',signal:AbortSignal.timeout(8000)});
+   if(r.ok)return {data:await r.json()};
+   if(r.status===429){
+    const value=r.headers?.get?.('Retry-After')?.trim();
+    const ms=!value?1000:/^\d+$/.test(value)?Number(value)*1000:Date.parse(value)-Date.now();
+    return {retryMs:Number.isNaN(ms)?1000:Math.max(0,ms)};
+   }
+  }catch{}
+  return {};
+ })()]);
+ const data=result.data;
+ return {...result,current:!!(live&&data&&isVersion(data.source_version)&&data.source_version===live[kind])};
+}
 export async function matchingSnapshot(url,kind,fetcher=fetch){
- const [live,data]=await Promise.all([liveSnapshotVersion(fetcher),fetcher(url,{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)]);
- return live&&data&&isVersion(data.source_version)&&data.source_version===live[kind]?data:null;
+ const {data,current}=await readSnapshot(url,kind,fetcher);
+ return current?data:null;
 }
