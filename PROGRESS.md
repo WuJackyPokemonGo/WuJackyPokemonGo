@@ -1,3 +1,12 @@
+## 2026-12-15 #178／#169 合併後正式站驗收（Claude；只讀檢查＋Jacky 手機確認）
+
+- 合併：#178 於 05:24:05Z 合併進 main（merge commit 1577fed5）；#169（head 136e910）、#171、#176 的 head 皆為 main 祖先，已上線。#169 由 GitHub 自動標為已合併；#171、#176 為 draft 未自動關閉，經 Jacky 同意已留言並關閉。#175、#180 仍為獨立草稿未動。
+- 部署：main@1577fed5 的 Check and deploy site（check 05:25:01Z、deploy 05:25:22Z）與 Store checks 皆成功；github-pages 部署網址 https://wujacky.com/。正式站 index.html 與 main@1577fed5 逐位元組相同。
+- 正式站 Playwright 只讀檢查（Chromium，未登入、未下單）：最新上架中英文各 8 張卡、名稱依語言、圖片全部載入；主視覺 1366×900 為 360px、1920×1080 為 420px；320px 印尼文主視覺按鈕在畫面內；320／390／1366 無水平溢出；favicon.ico、robots.txt、sitemap.xml 皆 200。
+- Jacky 12/15 用手機開正式站確認首頁最新上架正常、可點進商品。
+- 未確認：雲端檢查環境對 Supabase 的 storefront_snapshot_version、storefront_catalog、track_store_event 收到 401，推測為檢查環境代理改寫驗證所致（商品仍由備份快照顯示）；Jacky 手機正常，但未直接看 Network 回應。最新上架卡片部分用 assets/products/opt/<uuid>.webp（800px、41–83 KB），非 -thumb.webp，與 #169 說明「只用縮圖」不完全一致，是否刻意未確認。
+- 未做：真機結帳流程、商品詳情以外頁面的正式站檢查、本機 npm test（CI 已通過）。未改程式碼、Supabase 或正式資料。
+
 ## 2026-12-15 #178 第六輪手機排版與交易摘要
 
 - 語言選單旁移除重複提示，縮短搜尋提示，調整客服入口與篩選列。短螢幕優先顯示首頁購買按鈕，商品詳情先顯示價格。購買須知第 02 節新增交付與交換捷徑。
