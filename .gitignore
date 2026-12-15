@@ -5,3 +5,4 @@ node_modules/
 .qa*
 .openai/
 __pycache__/
+_site/

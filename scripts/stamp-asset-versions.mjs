@@ -10,6 +10,9 @@ export const VERSIONED_ASSETS={
  // 客人端結帳頁、會員頁（12/07）：原本直接載入 checkout.mjs／account.mjs，靠 10 分鐘快取過期；改成打包檔＋內容雜湊。
  'assets/checkout.bundle.js':['checkout.html','checkout-review.html'],
  'assets/account.bundle.js':['account.html'],
+ // 公開購買須知（12/14）
+ 'assets/guide.bundle.js':['guide.html'],
+ 'guide.css':['guide.html'],
  'checkout.css':['checkout.html','checkout-review.html','account.html'],
  'site-refresh.css':['index.html','shop.html','backgrounds.html','map.html'],
  'storefront.css':['index.html','shop.html'],

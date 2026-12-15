@@ -20,6 +20,135 @@
 - docs/shiny-audit-20261214.md：295 件色違標籤＝單隻 271＋套組 24（全色違 4、含色違 4、不明 16）；4 件「付款後 24 小時內處理」與第 11 條不一致（只回報）；購買須知與 16 條一致。
 - 本機整合分支 claude/integration-all-20261214（不開 PR、不合併）：main＋#166、#168、#169、#167/#171、#170、#172、#173、#174。npm ci、build、npm test 761 全過、diff-check、check-site 通過；唯一調整：#169 測試禁止 id="detailDelivery" 與 #167 衝突，整合分支改為只禁止「帳號＋密碼／預計交貨」。
 - 正式站暫停下單查證（只讀）：self-checkout 設定 enabled=true；Supabase 24 小時 log，storefront_snapshot_version 一般瀏覽器 552 次全部 200，401 共 131 次全部來自 HeadlessChrome（AI 測試環境代理注入金鑰），所以「暫停下單」是測試環境進入備份模式，不是正式設定。main 目前在備份模式會同時顯示「暫停下單」紅框與「支援 24 小時自助結帳」綠框，#166 已修（備份時隱藏綠框與結帳入口）。
+## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
+
+- 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
+- 修正：新增 scripts/stage-pages.mjs，只複製 git 追蹤檔到 _site/，排除 .github/、docs/、scripts/、supabase/、tests/、PROGRESS.md、README.md、package*.json、.gitignore；deploy job 改上傳 _site。data/ 保留（後台執行時會讀 data/crm-nicknames.txt 等）。
+- 測試：npm ci、check-site、npm test 全過（新增 tests/stage-pages.test.mjs 4 項，含「公開頁面與程式不引用被排除檔案」，已用假引用確認會擋下）。本機架 _site 以 Playwright 開首頁（中英）、商品目錄、購買須知、圖鑑、地圖、會員、結帳、結帳確認、兩個後台、404、zh／ja、分享頁、背景頁、robots、sitemap、favicon、data 檔，同網域 0 個 404、0 個 JS 錯誤。
+- 待驗收：合併後實際部署一次，確認 wujacky.com/PROGRESS.md 變 404、首頁與後台正常。GitHub Actions 上的部署步驟本身只能合併後才會跑。
+## 2026-12-15 #178／#169 合併後正式站驗收（Claude；只讀檢查＋Jacky 手機確認）
+
+- 合併：#178 於 05:24:05Z 合併進 main（merge commit 1577fed5）；#169（head 136e910）、#171、#176 的 head 皆為 main 祖先，已上線。#169 由 GitHub 自動標為已合併；#171、#176 為 draft 未自動關閉，經 Jacky 同意已留言並關閉。#175、#180 仍為獨立草稿未動。
+- 部署：main@1577fed5 的 Check and deploy site（check 05:25:01Z、deploy 05:25:22Z）與 Store checks 皆成功；github-pages 部署網址 https://wujacky.com/。正式站 index.html 與 main@1577fed5 逐位元組相同。
+- 正式站 Playwright 只讀檢查（Chromium，未登入、未下單）：最新上架中英文各 8 張卡、名稱依語言、圖片全部載入；主視覺 1366×900 為 360px、1920×1080 為 420px；320px 印尼文主視覺按鈕在畫面內；320／390／1366 無水平溢出；favicon.ico、robots.txt、sitemap.xml 皆 200。
+- Jacky 12/15 用手機開正式站確認首頁最新上架正常、可點進商品。
+- 未確認：雲端檢查環境對 Supabase 的 storefront_snapshot_version、storefront_catalog、track_store_event 收到 401，推測為檢查環境代理改寫驗證所致（商品仍由備份快照顯示）；Jacky 手機正常，但未直接看 Network 回應。最新上架卡片部分用 assets/products/opt/<uuid>.webp（800px、41–83 KB），非 -thumb.webp，與 #169 說明「只用縮圖」不完全一致，是否刻意未確認。
+- 未做：真機結帳流程、商品詳情以外頁面的正式站檢查、本機 npm test（CI 已通過）。未改程式碼、Supabase 或正式資料。
+
+## 2026-12-15 #178 第六輪手機排版與交易摘要
+
+- 語言選單旁移除重複提示，縮短搜尋提示，調整客服入口與篩選列。短螢幕優先顯示首頁購買按鈕，商品詳情先顯示價格。購買須知第 02 節新增交付與交換捷徑。
+- 結帳摘要中英文依現行第 3 條說明品名與商品說明。未套用 #175 新條款，未更動正式資料及庫存單位。
+- npm ci、build、773 項測試、check-site、本次差異空白檢查通過。320/390/1366 本機快照與模擬設定測五種狀態，24→48、皮卡丘 108 件、價格先於大圖。真機交易待驗收。整支 PR 仍有既有產生檔 cloud-admin.bundle.js 第 16 行尾空白。
+
+## 2026-12-15 #178 併入最新 main（含 #179）＋iPhone 模擬驗收（第五輪，未合併、未部署）
+
+- 一般合併 origin/main 07aae95（含 #179、最新快照）；PROGRESS.md 雙方紀錄保留；data/ 與 main 相同，未覆蓋最新快照。
+- iPhone 模擬（Playwright，正式商品快照＋模擬結帳設定，未連正式訂單）：390（iPhone 13，含錄影）、320 中文版，首頁、目錄、載入更多（24→48）、搜尋、篩選、商品詳情、購買須知、圖鑑、地圖、404，皆無水平溢出、無 JS 錯誤。
+- 修正：商品詳情「購買須知 ↗」在 320px 不再把箭頭單獨斷到下一行（white-space:nowrap）。
+- 修正：404 的客服信箱在窄螢幕被 break-all 從字中間斷開（s／ervice@…），改為 overflow-wrap:anywhere＋inline-block；補測試。npm test 772/772。
+
+## 2026-12-14 統一整合草稿 PR 最後修正（第三輪，claude/integration-all-20261214，未合併、未部署）
+
+- 範圍：#166 #167 #168 #169 #170 #171 #172 #173 #174 #176 #177 已逐一確認在整合分支內（各 PR head 皆為祖先）；#175 文件維持獨立。已併入最新 main 9289802（快照）。
+- 商品目錄四種狀態分開說：①正常顯示「支援 24 小時自助結帳」；②店主關閉（設定 enabled=false）顯示「目前暫停自助下單…」；③即時資料失敗改用備份，橫幅改為「目前無法取得最新商品資料，暫時顯示備份內容（時間）。如需購買，請透過 LINE 聯絡。」，不再說「暫停」；④即時與備份都失敗顯示「商品資料暫時無法載入」＋重新載入。另：商品正常但結帳設定讀不到，顯示「結帳功能暫時無法確認…」。備份／暫停時不會同時出現「支援自助結帳」。九種語言都有自己的句子（原本 ja/th 退回英文）。購物車不清空。
+- 交付說明（Jacky 12/14 定案）：取消「可單隻交換」標籤方案，移除用商品說明搜尋「單隻交換」的判斷與翻譯；所有商品詳情一律「📦 Mini PTC｜透過 LINE 交付｜購買須知 ↗」。交換依交易條款第 15、16 條（購買須知第 03 節直接列出第 12、15、16 條，不在折疊區）。未改條款與商品資料。
+- 404：補「購買須知」入口；連結維持根目錄絕對路徑（/、/shop.html、/guide.html），深層錯誤網址也正確。LINE 只寫 @WuJacky（無 JS 頁面，不寫死 LINE 連結）。
+- 分享頁 p/*.html：生成程式 scripts/build-product-shares.mjs 改用中性說明「查看商品詳情與購買方式」，移除舊的「加入購物車後透過 LINE 確認供貨」；分享頁是建置時產生的靜態檔，不寫有貨／詢價／售罄（會過時），狀態由商品頁即時顯示。索引政策（noindex,follow）未改。shop.html 的 meta／og／twitter 說明同步改為自助結帳用詞。
+- 測試：npm ci、npm run build、npm test 769/769、git diff --check、check-site 通過。Chromium 模擬 5 種狀態 × 320/390/1366 × zh/en/ja/th 共 30 組：無矛盾訊息、無水平溢出、無 JS 錯誤、購物車保留；交付說明 9 種語言確認。正式站與真機未驗收。
+
+## 2026-12-14 備援商品目錄關閉自助結帳（#166 追加，未部署）
+
+- 目錄已載入、資料已驗證且結帳開啟時，才顯示綠框及自助購買入口。備份資料可瀏覽及用 LINE 詢問，設定快取或較晚回來的 enabled 不會重開購買。
+- 商品與原購物車讀取前禁止回寫空清單。使用 Chromium 390px 模擬快取開啟／無快取與版本相符／備份共四種情況，檢查橫幅、商品卡、詳情、結帳入口及原購物車。npm test 734/734、build、check-site 通過。
+- 此修正只處理前台顯示與購物車載入順序，正式環境 429 來源及真機仍待確認。
+
+## 2026-12-14 商品目錄備援、品名與庫存提示（草稿，未部署）
+
+- 瀏覽目錄時若即時查詢失敗，沿用本次已讀取的有效快照並顯示備援時間。遇到 429 時依 Retry-After 等待，若超過 3 秒則保留手動重試，缺值預設等 1 秒。未查明正式站限流來源。結帳仍要求版本吻合或即時資料。
+- 品名可用滑鼠、觸控或鍵盤開啟詳情。卡片與詳情依既有庫存提示顯示低庫存，未更動商品資料、可購買條件或付款流程。
+- npm run build、node scripts/check-site.mjs、npm test（730/730）通過。合併其他分支時保留雙方原始碼並重新打包。正式站與實機待驗收。
+## 2026-12-14 分批瀏覽、價格與庫存篩選、詢價（獨立草稿）
+
+- 保留全目錄搜尋、手動排列及售罄例外。先建立 24 張卡，逐批增加 24 張。手機分類預設收合。圖片先設定延遲載入再填網址。
+- 新增九語只看有貨與 NT$ 價格上下限。有貨包括低庫存及有庫存但未定價品項，指定價格範圍時排除未定價商品。
+- 卡片、詳情、追蹤清單區分一般、詢價、補貨與未開賣。詢價與補貨連到既有官方 LINE，買家仍須自行傳訊。未更動付款、註冊及正式資料。
+- 修正手機詳情關閉換行及重複價格。npm run build、node scripts/check-site.mjs、npm test 733/733 通過。正式環境與手機實機待驗收。
+- 此分支從 #165 合併後的 main 獨立建立。與 #166、#167 整合時保留雙方來源及進度，重建共用打包檔與版本號。
+## 2026-12-14 頁首統一＋320px 語言選單（Claude；草稿 PR，疊在 #169 136e910 上）
+- 依 Jacky 12/14：以 #169 頁首為基礎。背景圖鑑、世界地圖頁首加入官方 LINE、客服信箱，語言選單同首頁版型；不加會員登入（既有測試記載 Jacky 12/07「查資料頁不放會員」）。移除原本藏起來、指向首頁的錯誤「商品目錄」連結。結帳、會員頁維持簡潔版未動。
+- 320px 語言選單：商品目錄手機頁首（≤600px）語言選單獨立一列，追蹤、購物車、LINE 在下一列；背景／地圖 ≤360px 語言選單獨立一列。實測 320/375/390 × 9 語言 × 首頁／目錄／背景／地圖，選單文字全部完整、無超出畫面。
+- 按鈕：#169 版本 320–390 × 9 語言，加入購物車、詳情按鈕無截斷；卡片「查看商品詳情 ›」高 24px 低於 44px（圖片、品名也可開詳情，未改）。補貨鈕屬 #168，在整合分支檢查。
+- 測試：npm run build、npm test 737 全過（新增 tests/header-unify-20261214.test.mjs）、git diff --check、check-site 通過；背景／地圖頁無 JS 錯誤，LINE 連結正常。
+
+## 2026-12-14 首頁最新上架、商品縮圖、主視覺與導覽（草稿 PR #169，未合併、未部署、未改 Supabase）
+- Jacky：這份不要跟 #166、#168 做同一件事。已拿掉：詳情「1 個 Mini PTC 帳號／1–2 天」、商品目錄每批 24 件與「載入更多」、私訊詢價改 LINE 詢價、手機詳情關閉按鈕與重複價格、庫存「個帳號」文案。那些分別由 #168、#166 處理。
+- 留下：首頁主視覺下方最多 8 張有貨、最新上架的商品卡（圖、名稱、價格；名稱跟商品目錄同一套，最多兩行）。電腦版主視覺高度上限 40svh／420px。商品卡只用縮圖（-thumb.webp 或 opt/*-thumb.webp），點開詳情才載原圖。超夢特殊背景原圖縮成 1600px 寬並有縮圖。favicon.ico、robots.txt。手機導覽列換行，320px 主視覺按鈕不再被切掉。
+- 測試：本機 npm test、npm run build、scripts/check-site.mjs。沒有開正式站、沒有改資料庫、沒有用實機。
+## 2026-12-14 公開購買須知 guide.html（Claude；草稿 PR 疊在 #167 上，不動 Supabase、不改條款）
+- 依 Jacky 12/14 派工第三階段。未登入可看，中英兩語（其他語言先顯示英文）；頁首有首頁、商品目錄、購買須知、會員登入、官方 LINE。
+- 12 段：購買流程、Mini PTC、交付、付款方式、付款／回報期限、保證範圍、FAQ、售後退款、官方政策風險、完整條款、關於、聯絡。各段只寫一句已確認的導讀，條文一律即時引用自助結帳設定 terms_zh／terms_en（與結帳頁同一份；第 12 條同樣補客服信箱）。不另存條款副本。
+- 條款對照（2026-12-12 版 16 條）：Mini PTC 1、6；交付 12、15、16；付款 9；期限 8、10；保證 3、4、5；售後 11、13、14；風險 2；流程附 7。條款重新編號時，要一起改 guide.html 的 data-clauses（tests/guide-page.test.mjs 會核對）。
+- 付款方式只列名稱（依設定 payment_methods），不顯示收款帳號或 LINE Pay ID；加防詐提醒「只依私人訂單頁的收款資訊付款」。
+- FAQ 只放條款答得出來的題目；「套組拆售、補貨」答「依商品而定，請先 LINE 詢問」，不對外承諾。關於 Wu Jacky 不寫年資、交付數。
+- 入口：首頁步驟下方「📖 購買須知 ›」、商品目錄綠框與列表上方、商品詳情「購買須知 ↗」→ guide.html#mini-ptc，都帶語言。#167 的購買須知視窗改成連結（拿掉視窗程式與三個用不到的翻譯）。
+- 打包：新增 assets/guide.bundle.js（package.json build、stamp-asset-versions、check-site 打包檔清單）。sitemap.xml 沒動（GPT 負責搜尋優化，請評估是否加入 guide.html）。
+- 測試：npm run build、npm test 738 全過（新增 tests/guide-page.test.mjs 6 項）、check-site 通過。git diff --check：原始碼乾淨；重新打包的 assets/cloud-admin.bundle.js 有一行來自 supabase-js 字串的行尾空白，屬產生檔、未手改。Playwright 320／375／390／768／1366／1440px × 中英：無水平捲動、完整條款 16 條、第 12 條有信箱、付款方式 13 項；JS 關閉有 LINE 與信箱連結。
+- 待 Jacky：關於 Wu Jacky 是否要補真實年資、交付數；日文、泰文版本。
+
+## 2026-12-14 PR #167 併入最新 main（含 #165 客服信箱）＋購買須知第 12 條補信箱（Claude；PR 待合併）
+- 以 merge（非 force push）把 main 0605b14 併入 claude/buyer-flow-copy-20261214。衝突只在打包版本號與同一行 HTML：先取 main 版本，再重新套用 01～03 文字，重新 build。
+- #165 的客服信箱完整保留（首頁、商品目錄各 4 處，背景圖鑑、世界地圖各 2 處，與 main 相同）。
+- 購買須知視窗改用 #165 的 clauseNeedsShopEmail：第 12 條結尾補「聯絡信箱：service@WuJacky.com」（mailto 小寫），與結帳頁一致。
+- Supabase 請求：購買須知沿用 checkout-entry 已拿到的自助結帳設定；只有設定沒拿到時，按下購買須知才補問一次，失敗不重試。
+- 測試：npm ci、npm run build、npm test 734 全過、git diff --check、check-site 通過。Playwright（正式網址載入本分支檔案）320／375／390／768／1366／1440px × 中英泰：首頁、商品目錄無水平捲動；購買須知 16 條，第 12 條有信箱連結。
+- 補記：#165（客服信箱，12/14 16:40 合併部署）原本沒有寫 PROGRESS 紀錄，內容見 PR #165。
+
+## 2026-12-14 買家視角：首頁／商品目錄下單說明＋商品詳情交付說明（Claude；PR 待合併，不動資料庫）
+- 依 Jacky 12/14 Claude×GPT 分工 01～03。
+- 01 首頁：① 選購商品 ② 登入結帳 ③ 付款回報；「24 小時自助結帳，付款後由專人核對交付」。9 種語言都有翻譯。
+- 02 商品目錄：綠框改成「✅ 支援 24 小時自助結帳／登入會員後即可結帳，付款後請回報付款資訊。」；列表上方改成「挑選商品，加入購物車或立即購買。」
+- 用詞：分工單寫「自助下單」，但既有測試（checkout-entry「customer wording says 自助結帳」）規定客人看到的字一律用「自助結帳」，所以改用「自助結帳」。待 Jacky 決定。
+- 03 商品詳情：庫存下方、數量上方加一行「📦 Mini PTC｜透過 LINE 交付｜購買須知 ↗」，不寫交付時間。說明有「單隻交換」的 4 件顯示「Mini PTC 或單隻交換」。「購買須知」開視窗，內容就是結帳設定的 terms_zh／terms_en（與結帳頁同一份），沿用 checkout-entry 已拿到的設定，不多打 Supabase；拿不到時再試一次，失敗就提示用 LINE 詢問。
+- 04～06 核對結果與文案草稿、07～10 規劃：docs/buyer-review-20261214.md（色違保證和名稱矛盾、結帳摘要「1 小時逾時取消」過時、4 件商品寫 24 小時處理，都待 Jacky）。
+- 測試：npm test 730 全過（新增 3 項）；npm run build、scripts/check-site.mjs 通過。Playwright 以正式網址載入本分支檔案截圖看過：375px 首頁（中文、泰文三步驟換行正常）、商品目錄綠框、商品詳情交付說明（中文、英文、單隻交換款）、購買須知視窗（16 條）、1366px 首頁；真機尚未看。
+- 待驗收：手機開首頁看三步驟換行；商品目錄綠框；點商品看交付說明，按「購買須知」看到條款；切英文、泰文看文字長度。
+## 2026-12-14 客服信箱：會員頁、結帳頁（Claude；草稿 PR 待合併，不動 Supabase）
+- 依 Jacky 12/14 派工第二階段 A 方案。顯示 service@WuJacky.com，連結 mailto:service@wujacky.com；官方 LINE 仍排第一，信箱作為一般客服與售後的備用管道。
+- 會員頁：「忘記密碼」「修改 Email」兩處改成「…聯絡官方 LINE @WuJacky，或寫信至 service@WuJacky.com」。
+- 結帳頁、checkout-review：「聯絡資料填錯」「查詢碼遺失」兩處同上；頁尾加「一般客服與售後：service@WuJacky.com」（會員頁頁尾也加）。
+- 刻意不放：訂單與付款資訊區（付款、回報、催單仍走 LINE）。測試檢查這一區沒有 mailto。
+- 身分確認：頁面只寫「可以寫信」，不承諾憑寄件地址就改密碼或改 Email。實際處理時不能只看寄件地址確認身分（Jacky 規則）。
+- 購買須知／FAQ 的聯絡區放在第三階段 guide.html。
+- 測試：npm run build、npm test 733 全過（新增 tests/service-email-account-checkout.test.mjs）、git diff --check、check-site 通過。Playwright 320／375／390／768／1366／1440px：account、checkout、checkout-review 無水平捲動，信箱連結都在畫面內。
+- 另發現（未修，第四階段處理）：結帳頁語言選單顯示 English 時，靜態文字仍是中文。
+## 2026-12-14 付款期限說明一致（Claude；草稿 PR 待合併，不動後端與條款）
+- 依 Jacky 12/14 派工第五階段。後端付款期限、庫存保留、取消邏輯都沒改，只改前端文字與顯示。
+- 結帳頁、checkout-review 的條款重點第 3 點：「付款前須知：轉帳、無卡存款、LINE Pay 請於下單後 1 小時內付清（以實際入帳時間為準），並於下單後 2 小時內回報付款；2 小時仍未回報會自動取消，已回報的訂單保留到核對完成（8591、海外付款依本店聯繫時間）。」中英文同步。原本寫「1 小時內付款，逾時自動取消」，與 12/11 規則不符。
+- 訂單頁付款期間：倒數框下方新增藍框「📝 付款後請於 MM/DD HH:MM 前在下方回報付款；逾時未回報會自動取消。」（report_until 晚於付款期限才顯示，8591、海外不顯示）；狀態文字改成「待付款（HH:MM 前付款・HH:MM 前回報）」。付款期限過後的橘框照舊。
+- checkout-preview 的模擬訂單補 report_until（下單後 2 小時），讓預覽也看得到。
+- 沒改：條款重點第 2 點「名稱有色違才保證」（待 Jacky 決定色違保證條款）；正式條款內容（Supabase）。
+- 測試：npm run build、npm test 732 全過（新增 tests/payment-deadline-wording.test.mjs；password-eye 測試的舊摘要字串改新版）、git diff --check、check-site 通過。checkout-review 模擬下單（轉帳）320／390／1366px × 中英：倒數與回報截止都顯示、無水平捲動。
+## 2026-12-14 結帳／會員頁體驗（派工階段四；草稿 PR，未合併）
+- 未登入可看：購物車、付款方式（含 8591 手續費試算）、交易條款；聯絡欄、勾選同意、驗證、送出按鈕在訪客模式隱藏並停用，改顯示「登入會員後才能填寫聯絡資料並下單。登入／註冊 →」（account.html?next=checkout）。仍不開放訪客結帳，未改登入、驗證、付款期限、庫存保留邏輯。
+- 結帳頁初始：載入完成前顯示「正在載入購物車…」，語言先套用避免中英混雜；載入失敗改說「結帳資料暫時載入失敗，請重新整理…」，不再誤報「暫停」。
+- LINE Pay 付款資訊加防詐騙提醒（只加本頁顯示的 LINE ID，有人私訊其他帳號或改付款方式都不要付）。
+- 會員頁：登入狀態載入中顯示「正在載入會員資料／訂單…」不再空白；頁首加「← 回商品目錄」；account.html?tab=signup 開頁直接顯示註冊；登入、註冊後 next=checkout 會回結帳頁（原本就有 after()，確認註冊也會呼叫）。
+- 8591 會員編號：原本就只有選 8591 才出現並必填，提示「只填 No. 後面的數字」，未改。
+- 測試：npm run build、npm test 734 全過（新增 tests/checkout-account-ux.test.mjs；checkout-pay-simplify 正規式含防詐騙行）、git diff --check、scripts/check-site.mjs 通過。Playwright 320/375/390/768/1366/1440 × 中英，未登入結帳頁無水平溢出、條款 16 條、送出鈕隱藏；?tab=signup 於 320/1366 直接顯示註冊。
+- 待驗收：手機未登入開結帳頁 → 按登入／註冊 → 註冊完回到結帳頁並保留購物車；登入後聯絡欄正常可填、下單正常。
+- 未做（需另提案）：與主站視覺統一（改動大，先不動）。
+## 2026-12-14 自訂 404 頁＋無 JavaScript 聯絡方式（派工階段七；草稿 PR，未合併）
+- 查證：原本沒有 404.html（GitHub Pages 顯示英文預設頁，沒有回網站入口）；關閉 JavaScript 時 LINE 按鈕沒有網址（tests/contact.test.mjs 規定 LINE 網址只由 contact.mjs 集中設定，HTML 不寫死）。
+- 新增 404.html：中英說明、回首頁、商品目錄、客服信箱（連結用根目錄絕對路徑，任何深度都能用；noindex）。購買須知頁（PR #171）合併後再補連結。
+- index／shop／backgrounds／map 的 noscript 提示加上客服信箱與「LINE 搜尋 @WuJacky」，不寫死 LINE 網址。
+- 未做：favicon、robots.txt、Sign in 截斷（Cursor PR #169 已處理，避免重複）。320px 語言選單只顯示旗子＋一字，疑似同 #169 範圍（未確認）。
+- 測試：npm run build、npm test 732 全過（新增 tests/site-basics-404.test.mjs）、git diff --check、scripts/check-site.mjs；Playwright 六種寬度關 JS：404 與 shop 無溢出、信箱連結出現。
+- 待驗收：合併部署後開 https://wujacky.com/不存在 看到新 404 頁。
+## 2026-12-14 背景圖鑑桌機「更多篩選」重複（Claude；草稿 PR）
+- 重現：backgrounds.html、map.html 桌機側欄標題「更多篩選」，下方展開按鈕也叫「更多篩選」，畫面出現兩次（手機標題本來隱藏，只有展開按鈕）。
+- 修正：側欄標題改「篩選條件／Filters」，補 7 種語言翻譯；展開按鈕不變。
+- 測試：npm run build、npm test 731 全過（新增 tests/atlas-filter-heading.test.mjs）、git diff --check、check-site；Playwright 390／1366 中文、日文各只出現一次。
 ## 2026-12-14 每日用量報表加 Logs 查詢開關（獨立草稿，claude/usage-log-query-toggle，未合併、未部署）
 
 - 新變數 ENABLE_USAGE_LOG_QUERY：未設定或 true 照舊查詢；false 完全不呼叫 Logs API，Discord 照送，寫「圖片流量暫停估算」，不顯示 0 或正常；無法辨識的值視同關閉。圖片巡查、輕量版同步、Discord、其他健康檢查／備份／訂單排程不受影響。

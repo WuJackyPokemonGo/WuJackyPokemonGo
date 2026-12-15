@@ -54,3 +54,7 @@ test('立即購買 shows in the first render for returning visitors and follows 
  for(const v of [JSON.stringify({open:true,at:T-86_400_001}),JSON.stringify({open:true,at:T+5}),'{bad',JSON.stringify({open:'yes',at:T})]){store=mem();store.setItem(CHECKOUT_OPEN_KEY,v);assert.equal(rememberedCheckoutOpen(store,T),false,v)}
  assert.equal(rememberedCheckoutOpen(null,T),false);
 });
+test('onState tells owner pause apart from a config that failed to load (Jacky 12/14)',async()=>{
+ const cases=[[{call:async()=>({enabled:true})},'open'],[{call:async()=>({enabled:false})},'paused'],[{call:async()=>null},'error'],[{call:async()=>{throw Error('down')}},'error'],[{call:async()=>({enabled:'yes'})},'error']];
+ for(const [service,want] of cases){let got=null;await initCheckoutEntry({service,delay:0,store:null,onState:s=>{got=s}});assert.equal(got,want)}
+});

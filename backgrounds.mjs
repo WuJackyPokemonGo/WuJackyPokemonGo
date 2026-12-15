@@ -6,8 +6,9 @@ import {localRegionName} from './region-names.mjs';
 import {renderActivityFeed,openActivityEvent,activityFeedVariantState} from './activity-feed-ui.mjs';
 import {detailPokemonRows,detailPokemonSections,pokemonFormLabel} from './backgrounds-detail-service.mjs';
 import {loadPublicBackgroundOverrides,mergeBackgroundOverrides} from './backgrounds-admin-service.mjs';
-import {getLocale,localeTag,setLocale,tr,trf,t,productName,initLanguageHint,bindStaticTranslations} from './storefront-locale.mjs';
+import {getLocale,localeTag,setLocale,tr,trf,t,productName,bindStaticTranslations} from './storefront-locale.mjs';
 import {loadCatalogWithFallback,stockLabel} from './storefront-service.mjs';
+import {initContactLinks} from './contact.mjs';
 import {backgroundState,filterBackgrounds,relatedProducts,safeBackgroundImage,safeSource,sortBackgrounds,referenceArtwork,backgroundArtworkGallery,groupBackgroundCards,filterBackgroundAnnouncements,backgroundProductSummary} from './backgrounds-service.mjs';
 const $=id=>document.getElementById(id),PAGE_SIZE=48;
 let data=null,products=[],stockState='loading',page=1,active=null,referenceData=null,catalogRequest=null,lastStockUpdate=null,referenceRequest=null,currentList=[],view='list',mapApi=null,mapLoading=null,pendingCity=null;
@@ -18,8 +19,11 @@ const badgeText=(s,r)=>r?.verification==='owner-confirmed'?tr('管理員已確�
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
 function btn(text,fn){const n=node('button',text);n.type='button';n.onclick=fn;return n}
 const translateStatic=bindStaticTranslations();
+// 頁首與首頁、商品目錄一致（12/14）：官方 LINE、客服信箱；查資料頁不放會員（Jacky 12/07）。
+queueMicrotask(initContactLinks);
+document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]'))track('line_click')});
 function translate(){
- translateStatic();
+ translateStatic();initContactLinks();
  document.documentElement.lang=localeTag();
  const label=document.body.classList.contains('map-page')?tr('背景世界地圖','Background world map'):tr('背景收藏圖鑑','Background collection');
  document.title=getLocale()==='zh'?'Wu Jacky Pokémon GO｜'+label:'Wu Jacky Pokémon GO | '+label;
@@ -222,7 +226,7 @@ $('copyBackgroundLink').onclick=async()=>{
   status.textContent=t('請在文字框長按全選後複製。');
  }
 };
-const updateLanguageHint=initLanguageHint();$('closeDetail').onclick=()=>$('backgroundDialog').close();$('reset').onclick=reset;$('language').value=getLocale();$('language').onchange=()=>{setLocale($('language').value);syncCrossLinks();updateLanguageHint();translate();window.dispatchEvent(new Event('wj-language-change'));if(data){buildOptions();render();if(active){$('backgroundLinkStatus').textContent='';$('backgroundLinkText').hidden=true;renderDetail(active)}}};for(const id of ['state','type','series','region','year','stockOnly','sortOrder'])$(id).onchange=()=>{page=1;render()};document.querySelectorAll('.type-tabs button').forEach(b=>b.onclick=()=>{$('type').value=b.dataset.type;page=1;render()});let bgSearchTimer=null,lastBgSearch='';$('bgSearch').oninput=()=>{page=1;render();clearTimeout(bgSearchTimer);bgSearchTimer=setTimeout(()=>{const term=$('bgSearch').value.trim();if(!term||term===lastBgSearch||!data)return;lastBgSearch=term;if(!filterBackgrounds(data.records,{query:term,state:'all',includeExactUpcoming:true}).length)track.emptyTerm('atlas',term)},900)};translate();
+$('closeDetail').onclick=()=>$('backgroundDialog').close();$('reset').onclick=reset;$('language').value=getLocale();$('language').onchange=()=>{setLocale($('language').value);syncCrossLinks();translate();window.dispatchEvent(new Event('wj-language-change'));if(data){buildOptions();render();if(active){$('backgroundLinkStatus').textContent='';$('backgroundLinkText').hidden=true;renderDetail(active)}}};for(const id of ['state','type','series','region','year','stockOnly','sortOrder'])$(id).onchange=()=>{page=1;render()};document.querySelectorAll('.type-tabs button').forEach(b=>b.onclick=()=>{$('type').value=b.dataset.type;page=1;render()});let bgSearchTimer=null,lastBgSearch='';$('bgSearch').oninput=()=>{page=1;render();clearTimeout(bgSearchTimer);bgSearchTimer=setTimeout(()=>{const term=$('bgSearch').value.trim();if(!term||term===lastBgSearch||!data)return;lastBgSearch=term;if(!filterBackgrounds(data.records,{query:term,state:'all',includeExactUpcoming:true}).length)track.emptyTerm('atlas',term)},900)};translate();
 // ---- Large image viewer: browses the current filtered results (or one place on the map). ----
 const viewerState={list:[],index:0,opener:null,scrollY:0,skipRestore:false};
 function openViewer(list,row,opener){

@@ -7,7 +7,7 @@ const root=new URL('../',import.meta.url);const read=p=>readFileSync(new URL(p,r
 // 1. 資料檔都是完整的 JSON
 for(const f of readdirSync(new URL('data/',root)).filter(f=>f.endsWith('.json'))){try{JSON.parse(read('data/'+f))}catch(e){problems.push(`data/${f} 不是完整的 JSON：${e.message.slice(0,120)}`)}}
 // 2. 三個打包檔語法完整
-for(const name of ['storefront','backgrounds','cloud-admin','landing']){const file=new URL(`assets/${name}.bundle.js`,root).pathname;const r=spawnSync(process.execPath,['--check',file],{encoding:'utf8'});if(r.status!==0)problems.push(`assets/${name}.bundle.js 語法錯誤：${(r.stderr.split('\n').find(l=>/^\w*Error:/.test(l))??'').trim()}`)}
+for(const name of ['storefront','backgrounds','cloud-admin','landing','guide']){const file=new URL(`assets/${name}.bundle.js`,root).pathname;const r=spawnSync(process.execPath,['--check',file],{encoding:'utf8'});if(r.status!==0)problems.push(`assets/${name}.bundle.js 語法錯誤：${(r.stderr.split('\n').find(l=>/^\w*Error:/.test(l))??'').trim()}`)}
 // 3. 網頁引用的打包檔存在，商品頁版本號與內容一致（避免手機沿用同網址的舊檔）
 const v='c'+createHash('sha256').update(STOREFRONT_CACHE_EPOCH+':').update(readFileSync(new URL('assets/storefront.bundle.js',root))).digest('hex').slice(0,10);
 const pages=['index.html','shop.html','backgrounds.html','map.html','admin.html','cloud-admin.html'];

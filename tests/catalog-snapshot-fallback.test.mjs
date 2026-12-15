@@ -27,16 +27,27 @@ test('storefront uses the fallback loader and tells customers when showing the b
  const src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
  assert.match(src,/loadCatalogWithFallback\(\)/);assert.match(src,/catalogBackupNotice\(/);
 });
-test('catalog backup notice is English, Chinese stays the same, and ja/th fall back to English',async()=>{
- const {catalogBackupNotice}=await import('../catalog-backup-notice.mjs');
+test('catalog backup notice: 9 languages, says live data failed, never says ordering is paused (Jacky 12/14)',async()=>{
+ const {catalogBackupNotice,NOTICE_LANGS}=await import('../catalog-backup-notice.mjs');
  const iso='2026-11-28T11:25:20Z',opt={timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
  const at=lang=>new Date(iso).toLocaleString(lang==='zh'?'zh-Hant':lang,opt);
- const en=date=>`Ordering is paused for now. Please contact us on LINE. This is a backup of the product catalog (${date}); confirm prices and stock on LINE.`;
- assert.equal(catalogBackupNotice(iso,'zh'),`目前暫停下單，請用 LINE 聯絡。現在顯示的是備份商品資料（${at('zh')}），價格與庫存以 LINE 確認為準。`);
- assert.equal(catalogBackupNotice(iso,'en'),en(at('en')));
+ assert.equal(catalogBackupNotice(iso,'zh'),`目前無法取得最新商品資料，暫時顯示備份內容（${at('zh')}）。如需購買，請透過 LINE 聯絡。`);
+ assert.equal(catalogBackupNotice(iso,'en'),`We can't load the latest product data right now, so a backup copy is shown (${at('en')}). To buy, please contact us on LINE.`);
+ assert.deepEqual(NOTICE_LANGS.sort(),['en','es','id','ja','ko','pt','th','vi','zh']);
+ const seen=new Set();
+ for(const lang of NOTICE_LANGS){const text=catalogBackupNotice(iso,lang);assert.ok(text.includes(at(lang)),lang);assert.match(text,/LINE/,lang);assert.doesNotMatch(text,/暫停|paused|一時停止|일시 중지|tạm dừng|ชั่วคราว.*ปิด|dijeda|pausad/i,lang);seen.add(text)}
+ assert.equal(seen.size,9,'each language has its own sentence');
  assert.doesNotMatch(catalogBackupNotice(iso,'en'),/[\u3400-\u9fff]/);
- assert.equal(catalogBackupNotice(iso,'ja'),en(at('ja')));
- assert.equal(catalogBackupNotice(iso,'th'),en(at('th')));
+});
+test('order state notice separates owner pause from load failure in 9 languages',async()=>{
+ const {orderStateNotice,NOTICE_LANGS}=await import('../catalog-backup-notice.mjs');
+ assert.equal(orderStateNotice('paused','zh'),'目前暫停自助下單，請先透過官方 LINE 洽購。');
+ assert.match(orderStateNotice('error','zh'),/暫時無法確認/);assert.doesNotMatch(orderStateNotice('error','zh'),/暫停/);
+ assert.equal(orderStateNotice('open','zh'),'');assert.equal(orderStateNotice('loading','zh'),'');
+ for(const lang of NOTICE_LANGS){assert.ok(orderStateNotice('paused',lang));assert.ok(orderStateNotice('error',lang));assert.notEqual(orderStateNotice('paused',lang),orderStateNotice('error',lang))}
+ const src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
+ // 備份模式或結帳開啟時不顯示暫停／失敗訊息，避免「支援自助結帳」與「暫停」並存。
+ assert.match(src,/catalogReady&&snapshotAt===null&&!checkoutOpen\?orderStateNotice\(checkoutState\):''/);
 });
 
 test('background atlas keeps working when Supabase refuses: overrides and product links fall back',async()=>{
@@ -136,4 +147,37 @@ test('checkout catalogue: current snapshot without a download, otherwise live da
  await assert.rejects(loadCurrentCatalog(m.f),'Supabase down and snapshot behind: error, not stale stock');
  const src=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
  assert.match(src,/service\.call\('config'\),loadCurrentCatalog\(\)/);assert.doesNotMatch(src,/loadPublicCatalog/);
+});
+
+test('browse reuses a stale snapshot after live failure without another download',async()=>{
+ let calls=0;
+ const result=await loadCatalogWithFallback(async url=>{
+  if(url!==CATALOG_SNAPSHOT_URL)return json({},503);
+  calls++;return json({products:[product],generated_at:'2026-12-01T00:00:00Z'});
+ });
+ assert.equal(calls,1);
+ assert.equal(result.snapshotAt,'2026-12-01T00:00:00Z');
+});
+
+test('browse respects long 429 cooldowns and bounds short retries',async()=>{
+ for(const seconds of ['60','0']){
+  let calls=0;
+  const attempt=loadCatalogWithFallback(async url=>{
+   if(url!==CATALOG_SNAPSHOT_URL)return json({},503);
+   if(++calls===1)return {...json({},429),headers:new Headers({'Retry-After':seconds})};
+   return json({products:[product],generated_at:'2026-12-01T00:00:00Z'});
+  });
+  if(seconds==='60')await assert.rejects(attempt);
+  else assert.ok((await attempt).snapshotAt);
+  assert.equal(calls,seconds==='60'?1:2);
+ }
+});
+
+test('availability badge follows numeric stock tone without changing sales status',async()=>{
+ const {displayStatus}=await import('../storefront-service.mjs');
+ for(const [stock_quantity,expected] of [[0,'sold_out'],[1,'low_stock'],[2,'low_stock'],[3,'available'],[null,'available']]){
+  const row=Object.freeze({status:'available',stock_quantity});
+  assert.equal(displayStatus(row),expected);
+ }
+ for(const status of ['inquiry_only','coming_soon','sold_out','low_stock'])assert.equal(displayStatus({status,stock_quantity:1}),status);
 });
