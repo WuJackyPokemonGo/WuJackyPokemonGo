@@ -157,3 +157,8 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .detail-delivery{margin:-4px 0 12px;font-size:13px;line-height:1.7;color:#4d6177;overflow-wrap:anywhere}.guide-link{border:0;background:transparent;padding:0 2px;min-height:32px;color:#1c4f8a;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
 
 .notice-guide,.browse-guide{display:inline-block;margin-left:8px;font-weight:700;color:#1c4f8a;text-underline-offset:3px}.self-order-notice .notice-guide{margin:4px 0 0;display:inline-flex;min-height:32px;align-items:center}.hero-guide{margin:6px 0 0;text-align:center}.hero-guide a{color:#ffd86b;font-weight:700;text-underline-offset:3px;display:inline-flex;min-height:36px;align-items:center}
+/* 搜尋 0 件時的可點選建議（12/15） */
+.search-suggestions{margin:16px 0}
+.search-suggestions p{margin:0 0 8px}
+.search-suggestion-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.search-suggestion-buttons .chip{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}

@@ -1,3 +1,11 @@
+## 2026-12-15 搜尋 0 件時顯示可點選建議（GPT 提案程式碼，Claude 整合測試；草稿 PR，未合併、未部署）
+
+- 以 #185（e52b8c2）為基礎。新增 search-suggestions.mjs：搜尋 0 件時在「沒有符合的商品」下方、LINE 連結前顯示建議按鈕，點了替換搜尋框並重新搜尋。
+- 「聯名背卡／聯名背景／collaboration background」→ 建議「樂高聯名、冠軍色背」（英文等其他語言顯示 LEGO、Champion Background）；其他 0 件搜尋 → 建議「背景、色違」。只建議在目前篩選下有結果的詞；不改同義詞，「聯名背卡」本身仍 0 件。
+- 待 Jacky 決定：聯名入口要不要分「品牌聯名」與「動畫・遊戲聯動」、地平線（BG-0262）要不要加入建議。清單集中在 search-suggestions.mjs 的 RULES。
+- 測試：npm run build、npm test 786/786、check-site 通過；新增 tests/search-suggestions-20261215.test.mjs 7 項。Playwright 本機實測 zh 320／390／1366、en 390、ja 320：建議出現、點選後 0→1 件、無橫向捲動、無 JS 錯誤；勾「只看有貨」後點「冠軍色背」得 26 件，篩選保留。
+- 未做：其他七種語言的提示句「試試以下搜尋詞：」目前顯示英文；真機測試。
+
 ## 2026-12-15 搜尋「Champions」找得到冠軍色背（Claude；草稿 PR，未合併、未部署）
 
 - 問題：32 件冠軍色背的英文名稱與別名都是單數「Champion Background」，搜「Champions」只命中 3 件「World Championships」商品（以 12/14 商品快照實測：修改前 3 件）。
