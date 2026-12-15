@@ -802,3 +802,7 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
  body.shop-page .header-actions .contact-actions>.line-link{min-width:0;overflow-wrap:anywhere}
  body.shop-page .offer-filters label{min-width:0}
 }
+/* 第六輪補充：商品目錄第二列，LINE 依內容寬度，信箱拿剩餘寬度，避免 service@WuJacky.co／m 從字中間斷開。 */
+@media(max-width:600px){
+ body.shop-page .header-actions{grid-template-columns:fit-content(108px) minmax(0,1fr) 44px 44px}
+}

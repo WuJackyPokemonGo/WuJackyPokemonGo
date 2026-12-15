@@ -31,3 +31,6 @@ test('atlas and map search hints stay short enough for 320px phones in nine lang
  }
  assert.match(read('backgrounds-translations.mjs'),/'搜尋寶可夢、活動或地點…':\['ポケモン・イベント検索…'/);
 });
+test('shop phone header gives the service email the rest of row two so it is not split mid-word',()=>{
+ assert.match(read('site-refresh.css'),/body\.shop-page \.header-actions\{grid-template-columns:fit-content\(108px\) minmax\(0,1fr\) 44px 44px\}/);
+});
