@@ -11,6 +11,11 @@
 // Optional variables: USAGE_PROJECTS (comma-separated refs), USAGE_AVG_IMAGE_KB (default 389, the
 // current average product image size). The paused old project is skipped when it cannot be read.
 // Details of anything unreadable go to the run log only; no secret is ever printed.
+// Logs 查詢開關（GitHub 變數 ENABLE_USAGE_LOG_QUERY，12/14 Supabase Log Query 額度管控）：
+//   未設定／空白、true、1、on、yes → 照舊查詢 Logs（合併後行為不變）。
+//   false、0、off、no            → 完全不呼叫 Logs API；Discord 照送，明寫「圖片流量暫停估算」，不顯示 0 或「用量正常」。
+//   其他無法辨識的值               → 視同關閉（偏向省額度），並在執行記錄寫出原因。
+// 只影響這一步的 Logs 查詢；商品圖巡查、輕量版產生與同步、Discord 通知、其他健康檢查／備份／訂單排程都不受影響。
 import {appendFileSync} from 'node:fs';
 
 const KB=1024,GB=1024**3;
@@ -30,17 +35,25 @@ export function taipeiYesterday(now=new Date()){
  const daysInMonth=new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth()+1,0)).getUTCDate();
  return {label:day.toISOString().slice(0,10),start:start.toISOString(),end:end.toISOString(),daysInMonth};
 }
+export function logQuerySetting(value){
+ const v=String(value??'').trim().toLowerCase();
+ if(v===''||['true','1','on','yes'].includes(v))return {enabled:true,reason:v===''?'未設定（預設查詢）':'已開啟'};
+ if(['false','0','off','no'].includes(v))return {enabled:false,reason:'已關閉'};
+ return {enabled:false,reason:'設定值無法辨識，視同關閉'};
+}
 const n=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
 
 // Three lines: status, image traffic estimate, light copies made today. requests: yesterday's public image
 // requests (null = unreadable); lightAdded: light copies the workflow made today (null = not run).
-export function buildReport({day,requests,avgImageKb=AVG_IMAGE_KB,lightAdded=null}){
- const r={day:day.label,lightAdded};
+export function buildReport({day,requests,avgImageKb=AVG_IMAGE_KB,lightAdded=null,paused=false}){
+ const r={day:day.label,lightAdded,paused};
  if(requests!=null){r.monthBytes=requests*avgImageKb*KB*day.daysInMonth;r.percent=Math.round(r.monthBytes/FREE_LIMITS.cached_egress_bytes*100);r.warn=r.monthBytes>=FREE_LIMITS.cached_egress_bytes*WARN_AT}
  return r;
 }
 export function discordMessage(r){
- return [r.warn?'⚠️ 偏高：圖片流量':'✅ 用量正常',
+ // 沒查到數字（Logs 關閉或讀不到）時，第一行不能寫「用量正常」。
+ if(r.paused)return ['⏸️ 圖片流量暫停估算（Logs 查詢已關閉）','圖片流量（估）：未查詢，不代表 0',`今天補輕量版：${r.lightAdded==null?'未執行':r.lightAdded+' 張'}`].join('\n');
+ return [r.warn?'⚠️ 偏高：圖片流量':r.monthBytes==null?'❔ 用量未確認':'✅ 用量正常',
   r.monthBytes==null?'圖片流量（估）：讀不到':`圖片流量（估）：本月約 ${(r.monthBytes/GB).toFixed(2)} GB / 5 GB（${r.percent}%）${r.warn?' ⚠️':''}`,
   `今天補輕量版：${r.lightAdded==null?'未執行':r.lightAdded+' 張'}`].join('\n');
 }
@@ -72,8 +85,9 @@ export async function main({env=process.env,fetcher=fetch,now=new Date(),log=con
  const day=taipeiYesterday(now),projects=(env.USAGE_PROJECTS||DEFAULT_PROJECTS.join(',')).split(',').map(s=>s.trim()).filter(Boolean);
  const setAvg=Number(env.USAGE_AVG_IMAGE_KB)>0?Number(env.USAGE_AVG_IMAGE_KB):null;
  const lightAdded=/^\d+$/.test(env.USAGE_LIGHT_ADDED||'')?Number(env.USAGE_LIGHT_ADDED):null;
- let content;
- if(!env.SUPABASE_USAGE_TOKEN){content=discordMessage(buildReport({day,requests:null,lightAdded}));log('讀不到：尚未設定 SUPABASE_USAGE_TOKEN')}
+ let content;const setting=logQuerySetting(env.ENABLE_USAGE_LOG_QUERY);
+ if(!setting.enabled){content=discordMessage(buildReport({day,requests:null,lightAdded,paused:true}));log('略過 Logs 查詢：ENABLE_USAGE_LOG_QUERY '+setting.reason)}
+ else if(!env.SUPABASE_USAGE_TOKEN){content=discordMessage(buildReport({day,requests:null,lightAdded}));log('讀不到：尚未設定 SUPABASE_USAGE_TOKEN')}
  else{const {requests,errors}=await collect({client:createClient({token:env.SUPABASE_USAGE_TOKEN,fetcher}),projects,day});
   for(const e of errors)log('讀不到：'+e);
   // Average image size: the GitHub variable USAGE_AVG_IMAGE_KB if set (after slimming, about 40), else 389 KB.
