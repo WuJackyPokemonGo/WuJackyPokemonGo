@@ -68,3 +68,4 @@ test('商品詳情：價格庫存下方一行交付說明＋購買須知連到 g
  }
  setLocale('zh');
 });
+test('detail guide link keeps「購買須知 ↗」on one line at 320px',()=>{assert.match(read('storefront.css'),/\.guide-link\{[^}]*white-space:nowrap/)});

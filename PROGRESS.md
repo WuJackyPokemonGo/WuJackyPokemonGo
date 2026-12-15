@@ -2,7 +2,8 @@
 
 - 一般合併 origin/main 07aae95（含 #179、最新快照）；PROGRESS.md 雙方紀錄保留；data/ 與 main 相同，未覆蓋最新快照。
 - iPhone 模擬（Playwright，正式商品快照＋模擬結帳設定，未連正式訂單）：390（iPhone 13，含錄影）、320 中文版，首頁、目錄、載入更多（24→48）、搜尋、篩選、商品詳情、購買須知、圖鑑、地圖、404，皆無水平溢出、無 JS 錯誤。
-- 修正：404 的客服信箱在窄螢幕被 break-all 從字中間斷開（s／ervice@…），改為 overflow-wrap:anywhere＋inline-block；補測試。npm test 771/771。
+- 修正：商品詳情「購買須知 ↗」在 320px 不再把箭頭單獨斷到下一行（white-space:nowrap）。
+- 修正：404 的客服信箱在窄螢幕被 break-all 從字中間斷開（s／ervice@…），改為 overflow-wrap:anywhere＋inline-block；補測試。npm test 772/772。
 
 ## 2026-12-14 統一整合草稿 PR 最後修正（第三輪，claude/integration-all-20261214，未合併、未部署）
 
