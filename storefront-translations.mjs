@@ -4,6 +4,7 @@ import {backgroundLabels} from './backgrounds-translations.mjs';
 export const additionalLocales = ['ja', 'ko', 'vi', 'th', 'id', 'es', 'pt'];
 
 const rows = {
+ '搜尋':['検索','검색','Tìm','ค้นหา','Cari','Buscar','Buscar'],
  "只看有貨":["在庫ありのみ","재고 있는 상품만","Chỉ còn hàng","เฉพาะสินค้าที่มีในสต็อก","Hanya yang tersedia","Solo disponibles","Somente em estoque"],
  "最低價":["最低価格","최저가","Giá thấp nhất","ราคาต่ำสุด","Harga minimum","Precio mínimo","Preço mínimo"],
  "最高價":["最高価格","최고가","Giá cao nhất","ราคาสูงสุด","Harga maksimum","Precio máximo","Preço máximo"],

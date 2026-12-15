@@ -15,3 +15,11 @@ test('phone headers keep the language picker wide enough for all nine languages'
  assert.match(css,/body\.shop-page \.header-actions \.language-control\{flex:1 1 100%\}/);
  assert.match(css,/@media\(max-width:360px\)\{\n body\.atlas-page \.nav \.language-control\{flex-basis:100%\}/);
 });
+test('mobile catalog shows price once before media and guides readers to trade terms',()=>{
+ const shop=read('shop.html');
+ assert.equal(shop.match(/id="detailPrice"/g)?.length,1);
+ assert.match(shop,/id="detailName"[\s\S]*id="detailPrice"[\s\S]*id="detailMedia"/);
+ assert.match(shop,/placeholder="搜尋" aria-label="搜尋商品"/);
+ assert.match(read('guide.html'),/id="mini-ptc"[\s\S]*href="#delivery"[\s\S]*id="delivery"/);
+ for(const file of ['storefront.mjs','backgrounds.mjs'])assert.doesNotMatch(read(file),/initLanguageHint/);
+});

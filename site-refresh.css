@@ -753,3 +753,52 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
 }
 /* 店主暫停／結帳設定讀不到（12/14 第三輪）：與「支援自助結帳」同位置、不同色，不會同時出現。 */
 .order-state-notice{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#f3f4f6;border-left:6px solid #6b7280;color:#1f2937;line-height:1.5}
+
+/* Keep the language picker and cart on one row, with contact links below. */
+@media(max-width:600px){
+ body.home-page .header-actions,body.atlas-page .top .nav.header-actions{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch
+ }
+ body.home-page .header-actions .language-control,body.atlas-page .nav.header-actions .language-control{
+  grid-column:1/-1;min-width:0
+ }
+ body.home-page .header-actions .contact-actions>.line-link{width:100%}
+ body.home-page .header-actions>.header-email,body.atlas-page .nav.header-actions>.header-email{
+  grid-column:2;margin:0;padding:6px 8px;font-size:14px;min-height:44px
+ }
+ body.shop-page .header-actions{grid-template-columns:minmax(0,1fr) 78px 44px 44px}
+ body.shop-page .header-actions .language-control{grid-column:1/3}
+ body.shop-page .header-actions .contact-actions{display:contents}
+ body.shop-page .header-actions .contact-actions>.header-cart{padding-inline:8px}
+ body.shop-page .header-actions .contact-actions>.line-link{grid-column:1;grid-row:2}
+ body.shop-page .header-actions>.header-email{grid-column:2/-1;grid-row:2}
+ body.shop-page .self-order-notice{display:grid;grid-template-columns:1fr auto;gap:4px;margin-bottom:8px;padding:8px 10px;align-items:center}
+ body.shop-page .self-order-notice[hidden]{display:none}
+ body.shop-page .self-order-notice .notice-guide{grid-column:2;grid-row:1;margin:0}
+ body.shop-page .self-order-notice span{grid-column:1/-1}
+ body.landing-page .hero-banner .hero-inner{padding-top:10px;gap:6px}
+ body.atlas-page .top .nav.header-actions .line-link,body.home-page .header-actions .contact-actions>.line-link{white-space:normal;text-align:center;line-height:1.2;padding:6px;font-size:13px}
+ body.shop-page .header-actions .language-control #language{padding-inline:6px 24px;font-size:14px}
+ body.shop-page .self-order-notice strong,body.shop-page .self-order-notice .notice-guide{font-size:14px}
+ body.shop-page .offer-filters{display:grid;grid-template-columns:minmax(0,1fr) auto 23% auto 23%;gap:4px;font-size:13px}
+ body.shop-page .offer-filters input[type=number]{width:100%}
+ body.shop-page .offer-filters label{padding-right:0;overflow-wrap:anywhere}
+ body.shop-page .offer-filters input[type=checkbox]{flex:none}
+}
+@media(max-width:600px) and (max-height:650px){
+ .hero-banner .hero-frame{max-height:24svh}
+ body.landing-page .hero-banner .hero-badge{order:1}
+ body.landing-page .hero-banner h1{font-size:20px;line-height:1.2}
+}
+#detailDialog #detailPrice{margin:6px 0 12px}
+@media(min-width:1024px){
+ body.landing-page .header-actions{display:flex;align-items:flex-end;gap:12px;flex-wrap:nowrap}
+ body.landing-page .header-actions>.header-email{flex:none;min-height:52px;margin:0}
+}
+@media(max-width:600px){
+ .header-actions .line-link{font-family:Arial,"DejaVu Sans",sans-serif}
+ body.shop-page .header-actions .contact-actions>.header-cart{padding-inline:4px;min-width:0}
+ body.shop-page .header-actions .language-control{min-width:0}
+ body.shop-page .header-actions .contact-actions>.line-link{min-width:0;overflow-wrap:anywhere}
+ body.shop-page .offer-filters label{min-width:0}
+}

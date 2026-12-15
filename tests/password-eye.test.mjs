@@ -51,7 +51,9 @@ test('terms: three key points shown, full terms folded, agreement box highlighte
  const cm=src('checkout.mjs');
  for(const page of [src('checkout.html'),src('checkout-review.html')]){
   assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：每件 = 1 個俱樂部（Mini PTC）帳號/);
-  assert.match(page,/>保證什麼：一定是商品名稱寫的寶可夢；名稱有色違（Shiny）／百（Hundo）／特殊尺寸（XXL／XXS）等才保證/);
+  assert.match(page,/>保證什麼：商品名稱或說明明列的條件均有保證。色違（Shiny）、百（Hundo）及特殊尺寸（XXL／XXS）的認定請見完整條款第 3 條/);
+  assert.match(page,/item name or description\. See clause 3/);
+  assert.doesNotMatch(page,/名稱有色違|only when the name says so/);
   assert.match(page,/>付款前須知：轉帳、無卡存款、LINE Pay 請於下單後 1 小時內付清（以實際入帳時間為準），並於下單後 2 小時內回報付款；2 小時仍未回報會自動取消/);
   assert.match(page,/<details class="terms-fold"><summary id="termsSummary">查看完整條款<\/summary><ol id="terms" class="terms"><\/ol><\/details>/);
   assert.match(page,/<label class="check terms-accept"><input name="accepted_terms"/);
