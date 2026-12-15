@@ -1,3 +1,8 @@
+## 2026-12-15 第二波盤點與草稿（docs/WAVE2-DRAFTS-20261215.md，獨立草稿，未改網站）
+
+- 購買須知日文、泰文導讀草稿（未經母語審閱；條文維持中英文）、效能盤點（本機模擬，只採傳輸量和 CLS）、SEO／canonical／hreflang 盤點、sitemap 補 guide 方案、Apple Touch Icon、Organization 結構化資料草稿、管理員 MFA、CSP、backup_health 方案。
+- 沒有查 Supabase Logs，沒有改正式資料、設定或排程。
+
 ## 2026-12-14 每日用量報表加 Logs 查詢開關（獨立草稿，claude/usage-log-query-toggle，未合併、未部署）
 
 - 新變數 ENABLE_USAGE_LOG_QUERY：未設定或 true 照舊查詢；false 完全不呼叫 Logs API，Discord 照送，寫「圖片流量暫停估算」，不顯示 0 或正常；無法辨識的值視同關閉。圖片巡查、輕量版同步、Discord、其他健康檢查／備份／訂單排程不受影響。
