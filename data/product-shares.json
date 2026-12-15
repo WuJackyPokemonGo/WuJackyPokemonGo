@@ -39,19 +39,19 @@
     "id": "017f4c21-ad17-4dd7-bcfe-f65255ff2faf",
     "name": "千面避役（超極巨化）-快樂每一天",
     "name_en": "Gigantamax Inteleon - Delightful Days",
-    "image": "assets/products/delightful-days-inteleon-gigantamax.jpeg"
+    "image": "assets/products/opt/delightful-days-inteleon-gigantamax-thumb.webp"
   },
   {
     "id": "03047c66-cd89-4610-a901-9502c8bc52bb",
     "name": "顫弦蠑螈（低調）-寶可夢之夜倫敦",
     "name_en": "Toxtricity (Low Key Form) - Pokémon Night Out London 2026",
-    "image": "assets/products/night-out-london-background.webp"
+    "image": "assets/products/opt/night-out-london-background-thumb.webp"
   },
   {
     "id": "03610a25-a167-47a7-8a7e-0e31bf467db0",
     "name": "皮卡丘-日本職棒歐力士猛牛",
     "name_en": "Pikachu - NPB Orix Buffaloes",
-    "image": "assets/products/npb-2026-0131-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0131-pikachu-thumb.webp"
   },
   {
     "id": "047c270c-c4d4-4020-990e-1548b851363a",
@@ -75,7 +75,7 @@
     "id": "053dd79c-966a-4cd3-b6e3-ac208faa6f83",
     "name": "皮卡丘-日本職棒中日龍",
     "name_en": "Pikachu - NPB Chunichi Dragons",
-    "image": "assets/products/npb-2026-0135-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0135-pikachu-thumb.webp"
   },
   {
     "id": "05a49071-7824-4116-a147-de529f55986e",
@@ -153,7 +153,7 @@
     "id": "0f36b6d8-8e7c-4f90-8026-d457e1744023",
     "name": "超夢-Mega色背",
     "name_en": "Shiny Mewtwo - Mega Special Background",
-    "image": "assets/products/mega-mewtwo-special-background.jpeg"
+    "image": "assets/products/opt/mega-mewtwo-special-background-thumb.webp"
   },
   {
     "id": "10f638a9-3211-4e17-806a-152e1a8afb45",
@@ -183,7 +183,7 @@
     "id": "16194e2e-2193-4c14-bf5c-b39316391a76",
     "name": "轟擂金剛猩-冠軍色背（大師球）",
     "name_en": "Rillaboom - Champion Background (Master Ball)",
-    "image": "assets/products/champion-rillaboom-master-ball.jpeg"
+    "image": "assets/products/opt/champion-rillaboom-master-ball-thumb.webp"
   },
   {
     "id": "16400d8f-bc1a-4783-97d0-77db224c8b28",
@@ -309,7 +309,7 @@
     "id": "26044972-949a-46c4-9d85-d7349c945b52",
     "name": "皮卡丘-日本職棒廣島東洋鯉魚",
     "name_en": "Pikachu - NPB Hiroshima Toyo Carp",
-    "image": "assets/products/npb-2026-0128-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0128-pikachu-thumb.webp"
   },
   {
     "id": "274f38b5-68ac-4a84-90c2-c4769375215f",
@@ -399,7 +399,7 @@
     "id": "2f62036e-b115-4028-b15e-ec60dcd25562",
     "name": "閃焰王牌（超極巨化）-快樂每一天",
     "name_en": "Gigantamax Cinderace - Delightful Days",
-    "image": "assets/products/delightful-days-cinderace-gigantamax.jpeg"
+    "image": "assets/products/opt/delightful-days-cinderace-gigantamax-thumb.webp"
   },
   {
     "id": "301d0188-0040-4ae6-ab6d-1b8de1a94167",
@@ -465,13 +465,13 @@
     "id": "3537cb0c-85cc-4e85-809c-3bb8c0e52bd4",
     "name": "皮卡丘-日本職棒橫濱DeNA海灣之星",
     "name_en": "Pikachu - NPB Yokohama DeNA BayStars",
-    "image": "assets/products/npb-2026-0132-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0132-pikachu-thumb.webp"
   },
   {
     "id": "35864f35-03d0-4be9-bf72-b0fa86e0e598",
     "name": "寶貝龍-冠軍色背（大師球）",
     "name_en": "Bagon - Champion Background (Master Ball)",
-    "image": "assets/products/champion-bagon-master-ball.jpeg"
+    "image": "assets/products/opt/champion-bagon-master-ball-thumb.webp"
   },
   {
     "id": "363df33c-f836-4bf9-8cfe-f7ddb527ad31",
@@ -501,7 +501,7 @@
     "id": "391353e1-55bd-4801-aedd-c6867a06eae0",
     "name": "火斑喵-冠軍色背",
     "name_en": "Litten - Champion Background",
-    "image": "assets/products/champion-non-master-litten.jpeg"
+    "image": "assets/products/opt/champion-non-master-litten-thumb.webp"
   },
   {
     "id": "3aaf23ee-7f75-4baa-a8c8-128b117b01df",
@@ -561,13 +561,13 @@
     "id": "403d214e-b0e2-45b2-8ff8-85137d37b2a0",
     "name": "皮卡丘-日本職棒讀賣巨人",
     "name_en": "Pikachu - NPB Yomiuri Giants",
-    "image": "assets/products/npb-2026-0125-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0125-pikachu-thumb.webp"
   },
   {
     "id": "40b13ed8-2fb1-4851-bfc5-600f0be0a46d",
     "name": "雷丘-冠軍色背",
     "name_en": "Raichu - Champion Background",
-    "image": "assets/products/champion-non-master-raichu.jpeg"
+    "image": "assets/products/opt/champion-non-master-raichu-thumb.webp"
   },
   {
     "id": "40ff1aa4-dd9a-452c-a881-517bb5f8af89",
@@ -645,7 +645,7 @@
     "id": "4c944654-a6f2-41c4-85b4-281deb233298",
     "name": "皮卡丘-日本職棒富山明星賽",
     "name_en": "Pikachu - NPB Toyama All-Star Game",
-    "image": "assets/products/npb-2026-0143-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0143-pikachu-thumb.webp"
   },
   {
     "id": "4cf4ced1-adc5-43f4-882f-535aa83c8835",
@@ -681,13 +681,13 @@
     "id": "4e95fa08-ae8d-4bfd-bd24-a50f3979a58b",
     "name": "皮卡丘-日本職棒東北樂天金鷲",
     "name_en": "Pikachu - NPB Tohoku Rakuten Golden Eagles",
-    "image": "assets/products/npb-2026-0127-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0127-pikachu-thumb.webp"
   },
   {
     "id": "4f183266-03a6-469c-91d9-2f4c65544b1d",
     "name": "轟擂金剛猩-冠軍色背",
     "name_en": "Rillaboom - Champion Background",
-    "image": "assets/products/champion-non-master-rillaboom.jpeg"
+    "image": "assets/products/opt/champion-non-master-rillaboom-thumb.webp"
   },
   {
     "id": "4f307f9f-1475-4b4f-a34d-881c25d2db6c",
@@ -741,7 +741,7 @@
     "id": "510e5552-a9ae-4b36-b9b4-23d1542a5ea8",
     "name": "皮卡丘-NFL亞利桑那紅雀2026",
     "name_en": "Pikachu - NFL Arizona Cardinals 2026",
-    "image": "assets/products/nfl-cardinals-2026-pikachu.jpeg"
+    "image": "assets/products/opt/nfl-cardinals-2026-pikachu-thumb.webp"
   },
   {
     "id": "5130ca87-874a-47c9-bfda-86bb448fbac5",
@@ -753,7 +753,7 @@
     "id": "51ef6377-19dd-4d16-bbf0-d2d76baf7db2",
     "name": "雷吉鐸拉戈-冠軍色背",
     "name_en": "Regidrago - Champion Background",
-    "image": "assets/products/champion-regidrago.jpeg"
+    "image": "assets/products/opt/champion-regidrago-thumb.webp"
   },
   {
     "id": "52da3dd6-ceba-4850-ab16-73a86a1db690",
@@ -1029,7 +1029,7 @@
     "id": "69549efb-5a50-4d42-b925-f35c25945965",
     "name": "皮卡丘-日本職棒阪神虎",
     "name_en": "Pikachu - NPB Hanshin Tigers",
-    "image": "assets/products/npb-2026-0126-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0126-pikachu-thumb.webp"
   },
   {
     "id": "6af1a76b-251e-4749-8023-1eb30cb57b55",
@@ -1047,13 +1047,13 @@
     "id": "6bf39212-399a-4475-8032-c26c70281e7a",
     "name": "耿鬼-寶可夢之夜倫敦",
     "name_en": "Shiny Gengar - Pokémon Night Out London 2026",
-    "image": "assets/products/night-out-london-gengar.webp"
+    "image": "assets/products/opt/night-out-london-gengar-thumb.webp"
   },
   {
     "id": "6c688f5c-b729-4c66-bdfb-5468b6569c4c",
     "name": "皮卡丘-日本職棒東京養樂多燕子",
     "name_en": "Pikachu - NPB Tokyo Yakult Swallows",
-    "image": "assets/products/npb-2026-0142-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0142-pikachu-thumb.webp"
   },
   {
     "id": "6d1b3ae7-3e05-4491-866d-686a63c4438b",
@@ -1137,19 +1137,19 @@
     "id": "746aeca9-b7f4-4ec2-9765-dc15118e23d4",
     "name": "皮卡丘-日本職棒北海道日本火腿鬥士",
     "name_en": "Pikachu - NPB Hokkaido Nippon-Ham Fighters",
-    "image": "assets/products/npb-2026-0134-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0134-pikachu-thumb.webp"
   },
   {
     "id": "759d5854-32d0-437e-ad9d-61ffd434f2a5",
     "name": "涼脊龍-冠軍色背",
     "name_en": "Frigibax - Champion Background",
-    "image": "assets/products/champion-non-master-frigibax.jpeg"
+    "image": "assets/products/opt/champion-non-master-frigibax-thumb.webp"
   },
   {
     "id": "768b982d-272e-4b88-ad5f-aa2d0b4c4a21",
     "name": "顫弦蠑螈（高調）-寶可夢之夜倫敦",
     "name_en": "Toxtricity (Amped Form) - Pokémon Night Out London 2026",
-    "image": "assets/products/night-out-london-background.webp"
+    "image": "assets/products/opt/night-out-london-background-thumb.webp"
   },
   {
     "id": "77652651-9a2e-497e-8aa4-313ca0e2d559",
@@ -1221,7 +1221,7 @@
     "id": "825522a8-ea06-4f2b-8ff7-ed8086a56515",
     "name": "皮卡丘-日本職棒埼玉西武獅",
     "name_en": "Pikachu - NPB Saitama Seibu Lions",
-    "image": "assets/products/npb-2026-0130-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0130-pikachu-thumb.webp"
   },
   {
     "id": "83088f28-a6a8-42d7-8313-40d88f14c3de",
@@ -1413,7 +1413,7 @@
     "id": "9dd017e5-2f58-408b-983f-c82b9e2b8684",
     "name": "轟擂金剛猩（超極巨化）-快樂每一天",
     "name_en": "Gigantamax Rillaboom - Delightful Days",
-    "image": "assets/products/delightful-days-rillaboom-gigantamax.jpeg"
+    "image": "assets/products/opt/delightful-days-rillaboom-gigantamax-thumb.webp"
   },
   {
     "id": "9df658f7-f70b-4c42-bd92-692e80116915",
@@ -1587,7 +1587,7 @@
     "id": "b7a3296a-6582-405b-baf6-910a410d4ece",
     "name": "雷吉鐸拉戈-冠軍色背（大師球）",
     "name_en": "Regidrago - Champion Background (Master Ball)",
-    "image": "assets/products/champion-regidrago-master-ball.jpeg"
+    "image": "assets/products/opt/champion-regidrago-master-ball-thumb.webp"
   },
   {
     "id": "b7a46db8-da85-4b1b-8b40-94e36a0f7707",
@@ -1623,7 +1623,7 @@
     "id": "bdf5dc7a-9158-4f0b-bec9-25c5b1d9a56c",
     "name": "寶貝龍-冠軍色背",
     "name_en": "Bagon - Champion Background",
-    "image": "assets/products/champion-non-master-bagon.jpeg"
+    "image": "assets/products/opt/champion-non-master-bagon-thumb.webp"
   },
   {
     "id": "bea70071-bd24-453a-bb5d-7eb464ef96b4",
@@ -1647,7 +1647,7 @@
     "id": "c01e546e-e3ca-49f9-963b-45b31b00eff8",
     "name": "烈咬陸鯊-冠軍色背",
     "name_en": "Garchomp - Champion Background",
-    "image": "assets/products/champion-garchomp.jpeg"
+    "image": "assets/products/opt/champion-garchomp-thumb.webp"
   },
   {
     "id": "c096821f-2b23-4d4c-a456-d1fbf51d6721",
@@ -1773,7 +1773,7 @@
     "id": "d0a82928-32c5-4103-a108-a9138834517a",
     "name": "火斑喵-冠軍色背（大師球）",
     "name_en": "Litten - Champion Background (Master Ball)",
-    "image": "assets/products/champion-litten-master-ball.jpeg"
+    "image": "assets/products/opt/champion-litten-master-ball-thumb.webp"
   },
   {
     "id": "d0b48d70-6260-4a00-b6e1-1e7c9fd53c5c",
@@ -1797,7 +1797,7 @@
     "id": "d1d319c1-e2c0-4c82-840c-ea0f23076011",
     "name": "皮卡丘-寶可夢之夜倫敦",
     "name_en": "Shiny Pikachu - Pokémon Night Out London 2026",
-    "image": "assets/products/night-out-london-pikachu.webp"
+    "image": "assets/products/opt/night-out-london-pikachu-thumb.webp"
   },
   {
     "id": "d1ebb360-2c1d-4923-9b21-b6cb87727b9e",
@@ -1869,7 +1869,7 @@
     "id": "d91e9993-9e9c-44e0-86e6-6c720139a786",
     "name": "皮卡丘-日本職棒千葉羅德海洋",
     "name_en": "Pikachu - NPB Chiba Lotte Marines",
-    "image": "assets/products/npb-2026-0133-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0133-pikachu-thumb.webp"
   },
   {
     "id": "d923a658-fc9c-44c3-8091-dce6fe918954",
@@ -1983,7 +1983,7 @@
     "id": "e8fc3329-c886-487c-95ae-995862a914d0",
     "name": "雷丘-冠軍色背（大師球）",
     "name_en": "Raichu - Champion Background (Master Ball)",
-    "image": "assets/products/champion-raichu-master-ball.jpeg"
+    "image": "assets/products/opt/champion-raichu-master-ball-thumb.webp"
   },
   {
     "id": "e90cb64b-ddee-4ace-8870-5767ad5901b2",
@@ -2013,7 +2013,7 @@
     "id": "ed4ad149-8f2a-4ade-a134-8ad424a16b22",
     "name": "皮卡丘-日本職棒福岡軟銀鷹",
     "name_en": "Pikachu - NPB Fukuoka SoftBank Hawks",
-    "image": "assets/products/npb-2026-0129-pikachu.jpeg"
+    "image": "assets/products/opt/npb-2026-0129-pikachu-thumb.webp"
   },
   {
     "id": "ed6dcd5b-f3db-46df-bb82-1f1b5a4e6acd",
@@ -2049,7 +2049,7 @@
     "id": "f0d0022a-6bb5-49bd-873f-d3dc19addba1",
     "name": "烈咬陸鯊-冠軍色背（大師球）",
     "name_en": "Garchomp - Champion Background (Master Ball)",
-    "image": "assets/products/champion-garchomp-master-ball.jpeg"
+    "image": "assets/products/opt/champion-garchomp-master-ball-thumb.webp"
   },
   {
     "id": "f15e7b0e-f7d3-4e0c-8afb-71a1428d42df",
@@ -2121,7 +2121,7 @@
     "id": "fdb303e1-8ce3-4c16-8985-f8f3c0e71896",
     "name": "涼脊龍-冠軍色背（大師球）",
     "name_en": "Frigibax - Champion Background (Master Ball)",
-    "image": "assets/products/champion-frigibax-master-ball.jpeg"
+    "image": "assets/products/opt/champion-frigibax-master-ball-thumb.webp"
   },
   {
     "id": "ff1444e1-147c-436e-83ae-d7b1dc4ac5b5",
