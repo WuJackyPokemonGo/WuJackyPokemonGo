@@ -8,7 +8,7 @@ const worlds={sku:'WJ-0249',name:'皮卡丘（國王）-2026世界錦標賽舊�
 const plain={sku:'WJ-0001',name:'皮卡丘',name_en:'Pikachu',tags:['色違'],aliases:['Pikachu']};
 
 test('搜「Champions」會找到冠軍色背（英文名稱是單數 Champion）',()=>{
- for(const q of ['Champions','champions','CHAMPIONS','Champions Latias'])assert.ok(searchMatch(champion,q),q);
+ for(const q of ['Champions','champions','CHAMPIONS','Champions Latias','Pokémon Champions','Pokemon Champions','PokémonChampions','pokemon champions latias'])assert.ok(searchMatch(champion,q),q);
  assert.ok(matchesSearchText(['Latias - Champion Background'],'Champions'));
  assert.ok(matchesSearchText(['冠軍色背'],'Champions'));
 });
@@ -18,4 +18,5 @@ test('世界錦標賽商品仍照原本方式命中，不相干商品不會被�
  assert.ok(!searchMatch(champion,'World Championships'),'冠軍色背不應出現在世界錦標賽搜尋');
  assert.ok(!searchMatch(champion,'Championships'));
  assert.ok(!searchMatch(plain,'Champions'));
+ assert.ok(!searchMatch(champion,'Pokémon Championships'),'Championships 不會被當成 Champions');
 });
