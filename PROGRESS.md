@@ -1,3 +1,9 @@
+## 2026-12-14 每日用量報表加 Logs 查詢開關（獨立草稿，claude/usage-log-query-toggle，未合併、未部署）
+
+- 新變數 ENABLE_USAGE_LOG_QUERY：未設定或 true 照舊查詢；false 完全不呼叫 Logs API，Discord 照送，寫「圖片流量暫停估算」，不顯示 0 或正常；無法辨識的值視同關閉。圖片巡查、輕量版同步、Discord、其他健康檢查／備份／訂單排程不受影響。
+- 讀不到用量時第一行由「✅ 用量正常」改為「❔ 用量未確認」。
+- 未改 GitHub Variables、pg_cron、workflow 啟用狀態及 Supabase 設定；測試只用模擬 fetch，沒有實際呼叫 Logs API。設定與恢復步驟見 docs/review/USAGE-REPORT.md。
+
 ## 2026-12-12 新版 16 條條款上線＋英文條款上限 8000（Jacky 同意：合併並套用 terms_en_limit_20261212，條款版本 2026-12-12）
 - 中文：Jacky 定稿的 16 條（第 1 條拿掉 Trainer Central；第 7 條未付款 1 筆不分付款方式；第 8 條下單後 2 小時內回報；第 13 條官方大規模停權或政策變動不保證換貨退款）。英文為新翻譯（約 6,300 字元），送 Jacky 給人審。
 - 英文超過原本 4000 上限 → admin_checkout 設定驗證英文改 8000（中文仍 4000）；後台英文條款欄位 maxLength 8000。修補檔 supabase/review/terms-en-limit.sql（canonical self-checkout.sql 同步）。
