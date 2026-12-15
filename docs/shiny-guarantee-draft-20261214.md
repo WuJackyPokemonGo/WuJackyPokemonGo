@@ -192,7 +192,23 @@
    - 購買須知 06 節引用新文字；
    - 舊訂單維持當時同意的版本。
 
-### 6-6 待 Jacky 決定
+### 6-6 決定（2026-12-15）
+
+Jacky 回覆「你處理」，由 Claude 選定 **方案 A**。
+
+- 網站文字已開草稿 PR #184，內容是結帳摘要和購買須知導讀句，須先套用第 3 條才可合併。
+- 上架規則已寫入 PRODUCT-LISTING-RULES 第三節。
+- 正式條款仍未套用：要由 Jacky 在後台貼上 6-7 的全文，並產生新版本。Claude 不代為套用。
+
+### 6-7 套用用全文（4-1 加 6-3 合併後的版本，可直接貼到後台第 3 條）
+
+**中文**
+> 3. 商品保證｜以交付時為準，商品名稱、說明或商品標籤明列的條件均屬保證內容，包括寶可夢種類、數量，以及有標示的活動背景、球種、服裝、型態、等級、性別或體型。標示 Shiny、異色或色違，保證為異色；「色背」指色違並附該背景。標示 Hundo、Shundo 或 IV 100%，保證 IV 為 100%（Shundo 同時保證為異色）；標示 XXS 或 XXL，保證為該體型。色違保證依商品類型認定：（一）單隻商品標有色違標籤，保證為異色；（二）套組、同帳或組合包商品標有色違標籤，或名稱、說明標示「全色違」者，內含每一隻均保證為異色；但說明標示「含色違」者，依第（三）款辦理；（三）標示「含色違」者，只保證說明中逐隻標明為色違的寶可夢；（四）未標示色違的商品，不保證為異色。未指定的 IV、體型、寶可夢等級、身高、體重、帳號等級及隊伍顏色均為隨機。
+
+**English**
+> 3. Guarantee | As at delivery, every condition stated in the item name, description or product tags is guaranteed, including the Pokémon species and quantity, and any stated event background, ball, costume, form, level, gender or size. "Shiny", "異色" or "色違": guaranteed shiny; "色背" means shiny with that background. "Hundo", "Shundo" or "IV 100%": guaranteed 100% IV ("Shundo" is also guaranteed shiny). "XXS" or "XXL": guaranteed that size. The shiny guarantee by item type: (1) a single-Pokémon item with the shiny tag is guaranteed shiny; (2) in a set, same-account item or bundle that has the shiny tag or is marked "all shiny" in its name or description, every Pokémon is guaranteed shiny, unless the description says "includes shiny", in which case item (3) applies; (3) in one marked "includes shiny", only the Pokémon individually marked as shiny in the description are guaranteed; (4) an item not marked as shiny is not guaranteed shiny. IV, size, Pokémon level, height, weight, account level and team colour not stated are random.
+
+### 6-8 原待決定事項（保留紀錄）
 
 - 選 A、B 或 C（建議 A）。
 - 選 A 時，24 件套組說明要不要補「✨ 全色違」：可補可不補，不影響保證。
