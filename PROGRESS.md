@@ -1,3 +1,11 @@
+## 2026-12-15 搜尋「Champions」找得到冠軍色背（Claude；草稿 PR，未合併、未部署）
+
+- 問題：32 件冠軍色背的英文名稱與別名都是單數「Champion Background」，搜「Champions」只命中 3 件「World Championships」商品（以 12/14 商品快照實測：修改前 3 件）。
+- 修正：search-text.mjs 同義詞加「champions → championbackground、冠軍色背」。不改排序、不改商品資料，也不對應其他遊戲或系列名稱（是否屬《Pokémon Champions》未確認）。
+- 結果（快照實測）：「Champions」35 件（冠軍色背 32＋錦標賽 3）；「World Championships」仍只有 3 件；「聯名背卡」仍 0 件（商品本來就沒有這個系列，不處理）。
+- 測試：npm run build、npm test 779/779、check-site 通過；新增 tests/search-champions-20261215.test.mjs 2 項。
+- 同日另記（Jacky 授權，正式資料）：以 SQL 在 24 件多隻商品 description_public 最後加一行 📦 帳號說明（組合包 0153、0244～0246 為同一帳號；其餘 20 件套組為每隻 1 個帳號），原文逐件雜湊比對未變；WJ-0047 由 Jacky 自行於後台修改。修改前備份已寄至 Jacky 信箱，未寫入 repo。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
