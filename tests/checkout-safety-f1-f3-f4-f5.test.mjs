@@ -168,3 +168,18 @@ test('後台：排除計次的時間輸入以台灣時間換算；函式未套�
  assert.match(ui,/rpc\('admin_checkout_followup','timeout_status'[\s\S]{0,80}if\(missing\(e\)\)return/);
  assert.match(ui,/訂單仍維持「已取消」/,'提醒排除計次不等於恢復訂單');
 });
+
+test('F4 截止前提醒（補測）：已回報的單、已過期的單都不提醒',async()=>{
+ const x=await setup();await x.db.exec(patch);
+ const soon=new Date(Date.now()+2*3600e3).toISOString(),past=new Date(Date.now()-10*60e3).toISOString();
+ // 海外單已聯繫、剩 2 小時，但買家已回報付款：不提醒。
+ const r=x.order({payment_method:'wise'});await x.api('create',r);await x.admin('contacted',{id:r.request_id});
+ await x.setMeta(r.request_id,{hold_until:soon,payment_report:{amount:80},reported_at:new Date().toISOString()});
+ // 8591 已開賣場、截止時間已過 10 分鐘：不提醒（會被自動取消）。
+ const e=x.order({payment_method:'p8591',p8591_member:'777'});await x.api('create',e);await x.admin('open_store',{id:e.request_id});
+ await x.setMeta(e.request_id,{hold_until:past});
+ await x.expire();await x.expire();
+ assert.equal((await x.outbox('checkout_deadline_soon:')).length,0);
+ assert.equal((await x.query("select status from orders where id=$1",[e.request_id]))[0].status,'cancelled');
+ assert.equal((await x.query("select status from orders where id=$1",[r.request_id]))[0].status==='cancelled',false,'已回報的不會被取消');
+});

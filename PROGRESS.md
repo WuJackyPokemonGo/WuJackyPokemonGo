@@ -1,4 +1,5 @@
 ## 2026-12-16 交易安全 F1／F3／F4／F5 草稿（Claude；草稿，SQL 未執行、未合併、未部署）
+- 2026-12-16 補測：F4 已回報、已過期的單不提醒（補第七階段報告列的測試缺口）。
 
 - 新增 supabase/review/checkout-safety-f1-f3-f4-f5.sql 與回復檔：新函式 checkout_timeout_count、checkout_notify_cancelled、checkout_followup_reminders、admin_checkout_followup；既有函式只改 3 處錨點（self_checkout 30 天計次、checkout_expire_due 取消後通知與提醒），找不到錨點就整段中止。admin_checkout 本體不動。
 - F1：管理員可對「自動取消」訂單排除計次，付款時間須在該單付款期限內、原因必填；保留原取消紀錄、記操作人與時間、重複操作不重寫、可撤銷（保留歷史）；一般會員與未登入不能用。後台訂單詳情加按鈕（函式未套用時不顯示）。
