@@ -1,3 +1,9 @@
+## 2026-12-16 首頁、背景圖鑑、地圖補七語翻譯（Claude；草稿，未合併、未部署）
+- storefront-translations.mjs 補 47 個原本在 ja、ko、vi、th、id、es、pt 退回英文的字串（首頁 7、背景圖鑑 27、地圖 13）。
+- 結帳、會員、購買須知仍只有中英（設計如此，未動）；storefront-service.mjs 購物清單標題 1 個未補（英文是前綴寫法，需另看）。
+- 新增 tests/i18n-home-bg-map-20261216.test.mjs：三頁 tr() 字串七語齊全、日文以外沒有殘留漢字。
+- 模擬：ja、th 在 320px 開首頁、背景圖鑑、地圖（Supabase 請求中斷），沒有橫向捲動、沒有退回英文的錯誤訊息。翻譯由 Claude 撰寫，未經母語者校對。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
