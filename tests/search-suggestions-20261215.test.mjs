@@ -39,3 +39,14 @@ test('商品頁在 0 件區塊、LINE 連結之前插入建議',()=>{
  const src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
  assert.match(src,/appendSearchSuggestions\(empty,offersNow,list\.length\);const link=applyContactLink/);
 });
+test('提示句「試試以下搜尋詞：」九種語言都有自己的文字',async()=>{
+ const {tr}=await import('../storefront-locale.mjs');
+ const seen=new Set();
+ for(const locale of supportedLocales){
+  const text=tr('試試以下搜尋詞：','Try these searches:',locale);
+  assert.ok(text&&text.trim(),locale);
+  if(!['zh','en'].includes(locale))assert.notEqual(text,'Try these searches:',locale);
+  seen.add(text);
+ }
+ assert.equal(seen.size,9);
+});
