@@ -1,3 +1,8 @@
+## 2026-12-16 權限白名單測試（Claude；草稿，未合併、未部署；只有測試，沒改 SQL）
+- 新增 tests/anon-grant-whitelist-20261216.test.mjs（本機 PGlite）：匿名不能用 private schema；匿名實際可執行的 public 函式必須在白名單（目前白名單為空）；admin_checkout、admin_members、admin_complete_order_and_deduct_stock 匿名呼叫一律 permission denied。
+- 反向驗證：暫時加入一個 grant 給 anon 的 security definer 函式，測試會失敗並列出函式名（已還原）。
+- 限制：只代表 repo 內 SQL 的權限設計；正式資料庫的實際 grant 未查（需要授權唯讀查核）。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
