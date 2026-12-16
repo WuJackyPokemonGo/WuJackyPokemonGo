@@ -1,3 +1,7 @@
+## 2026-12-16 #185 併入最新 main（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併 origin/main 4d71d1c，無衝突；npm run build 後打包檔與版本號無差異（未手改產生檔）。npm test 779/779、check-site 通過。正式站與真機未驗收。
+
 ## 2026-12-15 搜尋「Champions」找得到冠軍色背（Claude；草稿 PR，未合併、未部署）
 
 - 問題：32 件冠軍色背的英文名稱與別名都是單數「Champion Background」，搜「Champions」只命中 3 件「World Championships」商品（以 12/14 商品快照實測：修改前 3 件）。
