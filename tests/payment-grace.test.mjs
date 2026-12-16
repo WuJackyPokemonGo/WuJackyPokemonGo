@@ -9,13 +9,13 @@ function beforeGrace(src){let old=src;
  const h=old.indexOf('-- 回報寬限（payment-grace.sql'),he=old.indexOf('revoke all on function private.checkout_report_until(jsonb) from public,anon,authenticated;\n\n',h);assert.ok(h>0&&he>h);
  old=old.slice(0,h)+old.slice(he+'revoke all on function private.checkout_report_until(jsonb) from public,anon,authenticated;\n\n'.length);
  const d="'hold_minutes',60,'report_grace_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',1,";assert.equal(old.split(d).length,2);
- old=old.replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 8000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
+ old=old.replace("length(coalesce(cfg->>'terms_zh','')) not between 1 and 6000","length(coalesce(cfg->>'terms_zh','')) not between 1 and 4000").replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 12000","length(coalesce(cfg->>'terms_en','')) not between 1 and 8000").replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 8000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
  return old.replace(d,"'hold_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',2,")}
 const FNS=['checkout_held(uuid,uuid)','checkout_expire_due()','checkout_snapshot(uuid)','self_checkout(text,jsonb,text)','admin_checkout(text,jsonb)','checkout_report_until(jsonb)'];
 const defs=async db=>{const out={};for(const f of FNS)out[f]=(await db.query(`select pg_get_functiondef('private.${f}'::regprocedure) d`)).rows[0].d;return out};
 test('回報寬限：修補檔套在舊版後與 canonical 相同，重跑不改；設定只在第一次補上',async()=>{
  const oldDb=new PGlite();await oldDb.exec(fixture);await oldDb.exec(beforeGrace(sql));
- await oldDb.exec(patch);await oldDb.exec(await read('supabase/review/terms-en-limit.sql'));const newDb=new PGlite();await newDb.exec(fixture);await newDb.exec(sql);const want=await defs(newDb);
+ await oldDb.exec(patch);await oldDb.exec(await read('supabase/review/terms-en-limit.sql'));await oldDb.exec(await read('supabase/review/terms-limit-12000.sql'));const newDb=new PGlite();await newDb.exec(fixture);await newDb.exec(sql);const want=await defs(newDb);
  assert.deepEqual(await defs(oldDb),want);
  const cfg=async db=>(await db.query(`select value->'report_grace_minutes' g,value->'max_unpaid_per_buyer' m from app_settings where key='self_checkout'`)).rows[0];
  assert.deepEqual(await cfg(oldDb),{g:60,m:1});
