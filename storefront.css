@@ -157,3 +157,9 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .detail-delivery{margin:-4px 0 12px;font-size:13px;line-height:1.7;color:#4d6177;overflow-wrap:anywhere}.guide-link{border:0;background:transparent;padding:0 2px;min-height:32px;color:#1c4f8a;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
 
 .notice-guide,.browse-guide{display:inline-block;margin-left:8px;font-weight:700;color:#1c4f8a;text-underline-offset:3px}.self-order-notice .notice-guide{margin:4px 0 0;display:inline-flex;min-height:32px;align-items:center}.hero-guide{margin:6px 0 0;text-align:center}.hero-guide a{color:#ffd86b;font-weight:700;text-underline-offset:3px;display:inline-flex;min-height:36px;align-items:center}
+/* 手機詳情：上方價格捲出畫面後，購買列顯示價格（detail-price-bar.mjs，12/16） */
+@media(max-width:700px){#detailDialog.price-away .actions .bar-price:not(:empty){display:block}}
+/* iPhone Safari：輸入框字級小於 16px 時聚焦會自動放大頁面。手機寬度下文字輸入一律 16px（不禁止縮放，12/16） */
+@media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
+/* 上一條被更具體的選擇器蓋過的下拉選單與備註欄：手機寬度下至少 16px（12/16，避免 iPhone 聚焦放大） */
+@media(max-width:700px){#language,.sort-control select,#sort,#sortOrder,#orderNote{font-size:16px!important}}

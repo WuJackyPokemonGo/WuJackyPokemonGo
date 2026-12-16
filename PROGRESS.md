@@ -1,3 +1,10 @@
+## 2026-12-16 手機：詳情頁購買列價格、輸入框 16px（Claude；草稿，未合併、未部署）
+
+- 詳情頁（手機）：上方價格捲出畫面後，底部購買列才顯示價格（detail-price-bar.mjs，IntersectionObserver 只切換 class）；價格仍在畫面內時不重複顯示；沒有價格不顯示。
+- iPhone Safari 輸入框 <16px 聚焦會放大：手機寬度下 input／select／textarea 一律 16px；被更具體規則蓋過的語言選單、排序、備註欄另外拉到 16px。viewport 未禁止縮放（測試檢查 8 個頁面）。
+- 副作用處理：排序選單 16px 後 320px 會截字（en/es/pt/id）。≤400px 排序改成整列，401–600px 欄寬 150px；9 種語言實測不截字。代價：≤400px 時目錄多一列（約 46px），商品圖往下移。
+- 測試：tests/mobile-price-inputs-20261216.test.mjs 3 項；npm test 780/780；check-site 通過。Playwright 模擬 13 頁 × 320/390/430（假資料、攔截所有 Supabase 請求）。未經實機驗證。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。

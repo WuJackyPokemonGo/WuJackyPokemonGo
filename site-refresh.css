@@ -802,3 +802,6 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
  body.shop-page .header-actions .contact-actions>.line-link{min-width:0;overflow-wrap:anywhere}
  body.shop-page .offer-filters label{min-width:0}
 }
+/* 12/16：排序選單改 16px（防 iPhone 聚焦放大）後，首頁與目錄的窄欄放寬，避免「推薦排序」被截字 */
+@media(max-width:600px){body.home-page .toolbar{grid-template-columns:minmax(0,1fr) auto 150px}body.home-page .toolbar select{padding-left:6px;padding-right:20px}}
+@media(max-width:400px){body.home-page .toolbar{grid-template-columns:minmax(0,1fr) auto}body.home-page .toolbar select{grid-column:1/-1}}
