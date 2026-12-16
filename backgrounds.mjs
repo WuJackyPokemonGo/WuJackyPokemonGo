@@ -36,7 +36,7 @@ function backgroundImage(row){return referenceArtwork(row)}
 function picture(row,url=backgroundImage(row)){
  const box=node('span',null,'picture');
  const fallback=()=>{box.classList.add('reference-cover',row.type==='special'?'cover-special':'cover-location');box.replaceChildren(node('span','WJ','cover-mark'),node('span',getLocale()!=='zh'?row.series:row.series_zh||row.series,'cover-series'),node('span',regionLabel(row),'cover-region'),node('span',tr('查看收藏詳情 ↗','Explore this entry ↗'),'cover-hint'))};
- if(!url){fallback();return box}const img=node('img');img.src=url;img.alt=title(row);img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=fallback;box.append(img);return box;
+ if(!url){fallback();return box}const img=node('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=title(row);img.src=url;img.onerror=fallback;box.append(img);return box;
 }
 function renderReferences(r){
  const host=$('detailReferences');host.replaceChildren();
@@ -44,7 +44,7 @@ function renderReferences(r){
  host.hidden=!images.length;if(!images.length)return;
  host.append(node('h3',tr('背景圖片','Background images')));
  const links=node('div',null,'image-references');
- images.forEach((entry,i)=>{const a=node('a'),label=tr(entry.label_zh||`背景圖片 ${i+1}`,entry.label_en||`Background image ${i+1}`);if(images.length>1){const img=node('img');img.src=entry.image_url;img.alt=label;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();a.append(img)}a.append(node('span',label+' ↗'));a.href=entry.image_url;a.target='_blank';a.rel='noopener noreferrer';links.append(a)});host.append(links);
+ images.forEach((entry,i)=>{const a=node('a'),label=tr(entry.label_zh||`背景圖片 ${i+1}`,entry.label_en||`Background image ${i+1}`);if(images.length>1){const img=node('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=label;img.src=entry.image_url;img.onerror=()=>img.remove();a.append(img)}a.append(node('span',label+' ↗'));a.href=entry.image_url;a.target='_blank';a.rel='noopener noreferrer';links.append(a)});host.append(links);
 }
 
 function filters(){return{query:$('bgSearch').value,type:$('type').value,series:$('series').value,region:$('region').value,year:$('year').value,state:$('state').value,includeExactUpcoming:true,stockOnly:$('stockOnly').checked&&stockState==='ready',products}}
@@ -239,7 +239,7 @@ function renderViewer(){
  const r=viewerState.list[viewerState.index];if(!r)return;const total=viewerState.list.length;
  $('viewerCounter').textContent=`${viewerState.index+1} / ${total}`;$('viewerTitle').textContent=title(r);
  const fig=$('viewerFigure'),url=referenceArtwork(r,referenceData);fig.replaceChildren();
- if(url){const img=node('img');img.src=url;img.alt=title(r);img.referrerPolicy='no-referrer';img.decoding='async';img.onerror=()=>fig.replaceChildren(picture(r,''));fig.append(img)}else fig.append(picture(r,''));
+ if(url){const img=node('img');img.referrerPolicy='no-referrer';img.decoding='async';img.alt=title(r);img.src=url;img.onerror=()=>fig.replaceChildren(picture(r,''));fig.append(img)}else fig.append(picture(r,''));
  const dates=r.start_date?r.start_date+(r.end_date&&r.end_date!==r.start_date?' – '+r.end_date:''):tr('日期待核對','Date to verify');
  $('viewerInfo').textContent=[getLocale()!=='zh'?r.series:(r.series_zh||r.series),regionLabel(r),dates,r.background_id,tr('{n} 款寶可夢','{n} Pokémon').replace('{n}',r.pokemon?.length||0)].filter(Boolean).join(' · ');
  const actions=$('viewerActions');actions.replaceChildren();

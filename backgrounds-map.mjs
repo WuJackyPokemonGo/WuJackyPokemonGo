@@ -97,7 +97,7 @@ export function createAtlasMap(ui){
    const grid=node('ul',null,'pokemon-grid');grid.setAttribute('aria-label',tr('{name} 適用寶可夢','{name} Pokémon').split('{name}').join(name));
    for(const r of list){const mons=(r.pokemon??[]).length?r.pokemon:[{name_zh:ui.titleOf(r),name_en:ui.titleOf(r)}];
     for(const [pokemonIndex,m] of mons.entries()){const li=node('li'),b=node('button',null,'pokemon-card');b.type='button';cards.push({button:b,r,pokemonIndex});
-     const pic=node('span',null,'pokemon-pic'),url=ui.imageOf(r);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';pic.append(img)}else pic.append(node('span',tr('圖片暫缺','No image'),'subtle'));
+     const pic=node('span',null,'pokemon-pic'),url=ui.imageOf(r);if(url){const img=node('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt='';img.src=url;pic.append(img)}else pic.append(node('span',tr('圖片暫缺','No image'),'subtle'));
      b.append(pic,node('strong',getLocale()==='zh'?m.name_zh||m.name_en:m.name_en||m.name_zh));
      b.onclick=()=>{selectCard(r,pokemonIndex);entry.scrollIntoView?.({block:'nearest'})};li.append(b);grid.append(li)}}
    d.append(grid);acts.append(d);
@@ -106,7 +106,7 @@ export function createAtlasMap(ui){
   selectCard(selectedRow,selectedPokemonIndex);
   function renderEntry(r){
   const zoom=node('button',null,'map-entry-pic');zoom.type='button';zoom.setAttribute('aria-label',tr('放大 {name} 背景圖','Enlarge {name} background').split('{name}').join(ui.titleOf(r)));
-  const url=ui.imageOf(r);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(node('span',tr('圖片暫缺','Image unavailable'),'subtle'));zoom.append(img)}else zoom.append(node('span',tr('圖片暫缺','Image unavailable'),'subtle'));
+  const url=ui.imageOf(r);if(url){const img=node('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt='';img.src=url;img.onerror=()=>img.replaceWith(node('span',tr('圖片暫缺','Image unavailable'),'subtle'));zoom.append(img)}else zoom.append(node('span',tr('圖片暫缺','Image unavailable'),'subtle'));
   zoom.onclick=()=>ui.onZoom(rows,rows.indexOf(r),zoom);
   const info=node('div',null,'map-entry-info');info.append(node('strong',ui.titleOf(r)),node('span',r.background_id+' · '+(r.start_date||r.year||tr('日期待核對','Date to verify')),'subtle'),node('span',tr('活動：','Event: ')+seriesOf(r).replace(/^\d{4} · /,''),'subtle'));
   const mons=[...(r.pokemon??[])];if(mons.length)info.append(node('span',tr('適用寶可夢：','Pokémon: ')+mons.slice(0,6).map(m=>getLocale()==='zh'?m.name_zh||m.name_en:m.name_en).join('、')+(mons.length>6?tr(' 等 {n} 款',' +{more} more').split('{n}').join(mons.length).split('{more}').join(mons.length-6):''),'subtle'));

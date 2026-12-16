@@ -1,3 +1,10 @@
+## 2026-12-16 圖片延遲載入順序修正（Claude；草稿，未合併、未部署）
+
+- 問題：商品卡片、背景圖鑑、地圖的 <img> 先設 src、才設 loading='lazy' 與 referrerPolicy；瀏覽器在設 src 時就可能開始下載，延遲載入失效，外部圖片也可能帶出 referrer。
+- 修正：storefront.mjs、backgrounds.mjs、backgrounds-map.mjs 改成先設 loading／referrerPolicy／alt，最後設 src。不改版面與圖片來源。
+- 本機實測（Chromium、本機伺服器、外部圖片以假圖代替；不是 Lighthouse／LCP）：首次載入圖片請求數 商品目錄 27→17（390px）／27→15（1366px），本站圖片 1,534→1,037 KB；背景圖鑑 52→30／52→38；地圖 52→16。
+- 測試：tests/lazy-image-order-20261216.test.mjs；npm test 778/778；check-site 通過。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
