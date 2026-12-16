@@ -14,7 +14,7 @@ test('public pages carry share cards, canonical and nine hreflang alternates',()
  }
 });
 test('sitemap lists all four public pages in nine languages and admin stays out of search',()=>{
- const xml=read('sitemap.xml').toString();assert.equal((xml.match(/<url>/g)||[]).length,36);for(const page of ['shop.html','backgrounds.html','map.html'])assert.ok(xml.includes('https://wujacky.com/'+page+'?lang=ja'),page);assert.ok(!xml.includes('admin'));
+ const xml=read('sitemap.xml').toString();assert.equal((xml.match(/<url>/g)||[]).length,38,"4 頁 × 9 語 + 購買須知中英 2 筆");assert.ok(xml.includes("https://wujacky.com/guide.html?lang=en"));for(const page of ['shop.html','backgrounds.html','map.html'])assert.ok(xml.includes('https://wujacky.com/'+page+'?lang=ja'),page);assert.ok(!xml.includes('admin'));
  for(const p of ['admin.html','cloud-admin.html'])assert.match(read(p).toString(),/<meta name="robots" content="noindex,nofollow">/);
 });
 test('Google Search Console verification file stays published',async()=>{

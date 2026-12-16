@@ -1,3 +1,11 @@
+## 2026-12-16 SEO：購買須知進 sitemap、首頁結構化資料草稿（Claude；草稿，未合併、未部署）
+
+- sitemap.xml 加 guide.html?lang=zh、?lang=en（36→38 筆）；guide.html 加 zh-Hant／en／x-default hreflang 與 OG 標籤（沿用 store.jpg）。日泰文完成前不列。
+- index.html 加 Organization＋WebSite JSON-LD：只有店名、網址、客服信箱（頁面已公開）；sameAs（LINE、Facebook）、logo、電話、地址都沒放，待 Jacky 確認。
+- 未改：canonical 與 hreflang 的矛盾（各語言網址 canonical 都指向不帶參數的中文網址）屬架構決定，見 #180 文件第三節，待決；商品分享頁 noindex 維持。
+- Apple Touch Icon：現有只有 32×32 favicon，沒有 180px 以上的方形品牌素材 → 列待補，不自行設計。
+- 測試：tests/seo-guide-jsonld-20261216.test.mjs 2 項、share-seo 筆數更新；npm test 779/779；check-site 通過。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
