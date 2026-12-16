@@ -1,3 +1,8 @@
+## 2026-12-16 #183 併入最新 main（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併 origin/main 4d71d1c（含 #182 與快照、分享頁每日同步），未 force push。衝突只有 admin.html、cloud-admin.html、index.html、shop.html 的版本戳記與 assets/cloud-admin.bundle.js：先取 main 版本，再 npm run build 重新產生，未手改產生檔。PROGRESS.md 雙方紀錄保留。
+- 測試：npm ci、npm run build、npm test 779/779、node scripts/check-site.mjs 通過。正式站與真機未驗收。
+
 ## 2026-12-15 第六輪後續修正（Claude；#178 已於 05:24Z 合併，以下為合併後另開的草稿 PR，未合併、未部署）
 
 - 以 d748c1e 為基礎驗收，未改動其程式。
