@@ -2,7 +2,7 @@
 // 正式條款只有一份：自助結帳設定的 terms_zh／terms_en（與結帳頁相同）。本頁各段只放一句已確認的導讀，
 // 條文本身一律從設定即時引用（data-clauses="1,12"），條款改了這頁跟著變，不另存一份會過期的條款。
 // 條款若重新編號，要一起更新 guide.html 的 data-clauses（tests/guide-page.test.mjs 會核對對照表）。
-import {createCheckoutService,TAIWAN_METHODS,CURRENCY_GROUPS} from './checkout-service.mjs';
+import {createCheckoutService,TAIWAN_METHODS,CURRENCY_GROUPS,P8591_HK} from './checkout-service.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {applyContactLink} from './contact.mjs';
 
@@ -20,7 +20,8 @@ export function paymentGroups(config,zh){
  const taiwan=TAIWAN_METHODS.filter(([id])=>open.has(id));
  // 第二家無卡存款與第一家同名，只列一次。
  const tw=[...new Set(taiwan.map(name))];
- const overseas=CURRENCY_GROUPS.map(([,z,e,methods])=>[zh?z:e,methods.filter(([id])=>open.has(id)).map(name)]).filter(([,m])=>m.length);
+ // 8591 香港區跟結帳頁一樣放在港幣組，只在後台有開 8591 時列出（Dot 品管 12/15：原本少列這一項）。
+ const overseas=CURRENCY_GROUPS.map(([key,z,e,methods])=>[zh?z:e,[...methods.filter(([id])=>open.has(id)),...(key==='hkd'&&open.has('p8591')?[P8591_HK]:[])].map(name)]).filter(([,m])=>m.length);
  return {taiwan:tw,overseas};
 }
 

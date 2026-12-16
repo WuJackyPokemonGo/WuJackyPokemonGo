@@ -36,3 +36,4 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
 .g-footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px;line-height:1.9}
 @media(max-width:560px){.g-toc ol{columns:1}h1{font-size:24px}.g-sec{padding:14px}.g-brand{font-size:20px}.g-actions{width:100%}.g-actions select{flex:1}.g-line{flex:1;justify-content:center}}
 @media(min-width:769px){.g-sec{scroll-margin-top:130px}}
+.g-substeps{margin:4px 0 0;padding-left:1.2em;list-style:disc;display:grid;gap:4px;font-size:14px;line-height:1.75}
