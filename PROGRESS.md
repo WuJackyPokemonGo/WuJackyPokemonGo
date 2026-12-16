@@ -1,3 +1,8 @@
+## 2026-12-16 背景圖鑑、世界地圖頁尾「返回商品目錄」改連 shop.html（Claude；草稿 PR，未合併、未部署）
+
+- 依 Dot 品管 12/15（實點 2/2 到首頁）：backgrounds.html、map.html 頁尾連結 index.html → shop.html。既有 syncCrossLinks 已涵蓋 shop.html，會自動帶 lang。
+- 測試：npm run build（無產生檔差異）、npm test 780/780、check-site 通過；新增 tests/atlas-footer-shop-link-20261216.test.mjs。本機 Playwright 390px ja：兩頁點擊都到 shop.html?lang=ja、無 JS 錯誤。正式站與真機未驗收。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
