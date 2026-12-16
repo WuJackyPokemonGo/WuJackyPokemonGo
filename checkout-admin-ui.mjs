@@ -19,6 +19,9 @@ export const refundLabel=o=>o?.status==='refund_pending'?REFUNDED_LABEL:REFUND_L
 export const refundable=o=>!!o&&!['pending_review','awaiting_payment','cancelled','refunded'].includes(o.status);
 const STATES=[['reported','付款待確認'],['to_deliver','已付款・待交付'],['awaiting_store','待開賣場'],['awaiting_contact','待聯繫報價'],['contacted','已聯繫・待付款'],['awaiting','待付款'],['store_open','已開賣場'],['completed','已完成'],['closed','已取消／退款'],['auto_cancelled','逾時自動取消'],['all','全部自助訂單']];
 const STATE_NAME=Object.fromEntries(STATES);
+// F1 排除計次（checkout-safety-f1-f3-f4-f5.sql 草稿）：管理員輸入的台灣時間「YYYY-MM-DD HH:MM」→ ISO；格式不對回 null。
+export function taipeiInputToIso(text){const m=/^\s*(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})\s*$/.exec(String(text??''));if(!m)return null;const d=new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+08:00`);return Number.isNaN(d.getTime())?null:d.toISOString()}
+export function taipeiInput(iso){const t=taipei(iso);const m=/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})/.exec(t);return m?`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`:''}
 export function taipei(iso){if(!iso)return '';const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`}
 // Which settings still block opening checkout, for the owner's checklist.
 export function launchChecklist(c){
@@ -224,6 +227,20 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
     for(const path of r.proofs){const {data:signed,error}=await client.storage.from('payment-proofs').createSignedUrl(path,300);if(version!==epoch)return;if(error||!signed?.signedUrl){box.append(el('p','截圖讀取失敗','muted'));continue}
      const a=document.createElement('a');a.href=signed.signedUrl;a.target='_blank';a.rel='noopener noreferrer';a.onclick=e=>{e.preventDefault();showProof(signed.signedUrl)};const img=document.createElement('img');img.src=signed.signedUrl;img.alt='付款截圖（點一下放大）';a.append(img);box.append(a)}}
    renderOwnerActions(order,s,body);
+   if(s.auto_cancelled)await renderTimeoutExclusion(order,s,body,version);
   }
  };
+ // 自動取消的訂單：買家若其實已在付款期限內付清，Jacky 核對後可排除第 7 條 30 天計次（原取消紀錄保留）。
+ // 資料庫還沒套用修補檔時（函式不存在）整段不顯示。
+ async function renderTimeoutExclusion(order,s,body,version){let st;try{st=await rpc('admin_checkout_followup','timeout_status',{id:order.id})}catch(e){if(missing(e))return;throw e}if(version!==epoch)return;
+  const box=el('div',null,'timeout-exclusion');box.append(el('h4','逾時計次（第 7 條）'),el('p',`這位買家 30 天內有效逾時取消：${st.buyer_count_30d} 筆（達 2 筆會暫停自助下單）。`,'muted'));
+  if(st.excluded){box.append(el('p',`本單已排除計次：${taipei(st.excluded.at)}，原因：${st.excluded.reason}；付款時間 ${taipei(st.excluded.paid_at)}。`));
+   const b=el('button','撤銷排除','alt');b.type='button';b.onclick=()=>{const reason=prompt(`撤銷 ${s.code} 的排除計次，原因（必填）：`,'');if(reason===null)return;if(reason.trim().length<2){notify('請填寫原因（至少 2 個字）。');return}
+    run(async()=>{await rpc('admin_checkout_followup','restore_timeout',{id:order.id,reason:reason.trim()});notify('已撤銷排除，本單重新計入逾時次數。');await openOrder(order.id,{fresh:true})})};box.append(b)}
+  else{const b=el('button','已確認準時付款：排除計次','alt');b.type='button';b.onclick=()=>{
+    const paid=prompt(`${s.code} 的付款期限：${taipei(s.hold_until)}（台灣時間）。\n請輸入核對到的實際付款時間（台灣時間，YYYY-MM-DD HH:MM）：`,taipeiInput(s.hold_until));if(paid===null)return;const iso=taipeiInputToIso(paid);if(!iso){notify('時間格式請用 YYYY-MM-DD HH:MM。');return}
+    const reason=prompt('核對依據（必填，例如：LINE 截圖與銀行入帳紀錄相符）：','');if(reason===null)return;if(reason.trim().length<2){notify('請填寫核對依據（至少 2 個字）。');return}
+    if(!confirm(`確定 ${s.code} 已在期限內付清，排除逾時計次？\n訂單仍維持「已取消」，交付或退款請依第 8 條另外處理。`))return;
+    run(async()=>{await rpc('admin_checkout_followup','exclude_timeout',{id:order.id,paid_at:iso,reason:reason.trim()});notify('已排除計次。');await openOrder(order.id,{fresh:true})})};box.append(b)}
+  body.append(box)}
 }

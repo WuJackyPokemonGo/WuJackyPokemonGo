@@ -22,6 +22,10 @@ export function discordText(payload){
  if(payload.type==='checkout_contact_waiting')return `Wu Jacky 海外單待聯繫提醒 ${clean(payload.code)}\n${clean(payload.line_name)}｜${method(payload.method)}｜已等候 ${Number(payload.hours??0)} 小時\n請聯繫客人報價，並到後台按「已聯繫」（未聯繫不會自動取消）。`;
  if(payload.type==='checkout_8591_waiting')return `Wu Jacky 8591 待開賣場提醒 ${clean(payload.code)}\n${clean(payload.line_name)}｜已等候 ${Number(payload.hours??0)} 小時\n請到後台開立專屬賣場（未開不會自動取消）。`;
  if(payload.type==='checkout_payment_report')return `Wu Jacky 付款回報 ${clean(payload.code)}\n回報金額 NT$ ${Number(payload.amount??0)}（訂單 NT$ ${Number(payload.total??0)}）｜${method(payload.method,payload.p8591_region)}｜${Number(payload.units??0)} 件｜${clean(payload.line_name)}\n${clean(payload.at)}（台灣時間）\n請到後台核對截圖與入帳。`;
+ // 交易安全 F3／F4／F5（checkout-safety-f1-f3-f4-f5.sql，草稿）：只通知 Jacky。
+ if(payload.type==='checkout_auto_cancelled'){const why={unreported:'未在期限內回報付款',p8591_unpaid:'8591 賣場保留期限內未收款',overseas_unpaid:'海外報價保留期限內未收款'}[payload.reason]||'逾時未付款';return `Wu Jacky 訂單已自動取消 ${clean(payload.code)}\n${method(payload.method,payload.p8591_region)}｜NT$ ${Number(payload.total??0)}｜${clean(payload.line_name)}\n原因：${why}（${clean(payload.at)}）\n若買家其實已準時付款，請核對後到後台「排除計次」並依第 8 條處理。`}
+ if(payload.type==='checkout_deadline_soon')return `Wu Jacky 收款截止前提醒 ${clean(payload.code)}\n${method(payload.method,payload.p8591_region)}｜${clean(payload.line_name)}｜剩約 ${Number(payload.minutes_left??0)} 分鐘（${clean(payload.until)} 截止）\n已收款請到後台確認，否則到期會自動取消並計入逾時次數。`;
+ if(payload.type==='checkout_report_waiting')return `Wu Jacky 付款回報待核對 ${clean(payload.code)}\n${method(payload.method,payload.p8591_region)}｜${clean(payload.line_name)}｜已回報 ${Number(payload.hours??0)} 小時${Number(payload.stage)>=20?'（接近 24 小時核對上限）':''}\n請到後台核對截圖與入帳。`;
  if(payload.type==='new_order')return `Wu Jacky：新增待處理訂單 #${clean(payload.order_number)}，請到管理後台確認。`;
  if(payload.type==='refund_task')return `Wu Jacky：訂單 #${clean(payload.order_number)} 進入退款處理，請到後台確認。`;
  if(payload.type==='low_stock')return `Wu Jacky 低庫存提醒：${clean(payload.product)}，請核對供貨。`;

@@ -1,3 +1,13 @@
+## 2026-12-16 交易安全 F1／F3／F4／F5 草稿（Claude；草稿，SQL 未執行、未合併、未部署）
+
+- 新增 supabase/review/checkout-safety-f1-f3-f4-f5.sql 與回復檔：新函式 checkout_timeout_count、checkout_notify_cancelled、checkout_followup_reminders、admin_checkout_followup；既有函式只改 3 處錨點（self_checkout 30 天計次、checkout_expire_due 取消後通知與提醒），找不到錨點就整段中止。admin_checkout 本體不動。
+- F1：管理員可對「自動取消」訂單排除計次，付款時間須在該單付款期限內、原因必填；保留原取消紀錄、記操作人與時間、重複操作不重寫、可撤銷（保留歷史）；一般會員與未登入不能用。後台訂單詳情加按鈕（函式未套用時不顯示）。
+- F3：自動取消時寫通知佇列（每單一次），區分 bank 類未回報／8591 未收款／海外未收款；沿用 discord_notify 開關；不含 Email。
+- F4：8591 已開賣場、海外已聯繫、未收款、距保留期限 3 小時內提醒一次。F5：回報後 12 小時、20 小時各提醒一次，確認收款或關閉後停止。
+- 投遞沿用既有 store-maintenance（失敗保留、30 分鐘重試、最多 3 次）；worker 加 3 種中文訊息。本機未發送任何通知。
+- 測試：tests/checkout-safety-f1-f3-f4-f5.test.mjs 16 項（本機 PGlite，含套用→重跑→回復與原版相同、錨點不符整段回滾）；npm test 793/793；check-site 通過。
+- 待：Jacky 授權後在測試專案執行；canonical self-checkout.sql 於驗收後再同步；第 7 條補句仍待 F1 驗收後才套用。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
