@@ -25,6 +25,6 @@ test('被更具體規則蓋過的選單也拉到 16px；窄螢幕排序選單改
  for(const f of ['storefront.css','backgrounds.css'])assert.match(await read(f),/@media\(max-width:700px\)\{#language,\.sort-control select,#sort,#sortOrder,#orderNote\{font-size:16px!important\}\}/,f);
  assert.match(await read('guide.css'),/@media\(max-width:700px\)\{#language\{font-size:16px!important\}\}/);
  const sr=await read('site-refresh.css');
- assert.match(sr,/@media\(max-width:400px\)\{body\.home-page \.toolbar\{grid-template-columns:minmax\(0,1fr\) auto\}body\.home-page \.toolbar select\{grid-column:1\/-1\}\}/);
- assert.ok(sr.lastIndexOf('grid-template-columns:minmax(0,1fr) auto 150px')>sr.lastIndexOf('grid-template-columns:minmax(0,1fr) auto 104px'),'新規則在舊規則之後');
+ assert.match(sr,/@media\(max-width:600px\)\{body\.home-page \.toolbar\{grid-template-columns:minmax\(0,1fr\) auto\}body\.home-page \.toolbar select\{grid-column:1\/-1;padding-left:6px;padding-right:20px\}\}/);
+ assert.ok(sr.lastIndexOf('@media(max-width:600px){body.home-page .toolbar{grid-template-columns:minmax(0,1fr) auto}')>sr.lastIndexOf('grid-template-columns:minmax(0,1fr) auto 104px'),'新規則在舊規則之後');
 });
