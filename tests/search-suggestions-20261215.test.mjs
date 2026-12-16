@@ -37,7 +37,7 @@ test('點擊建議替換搜尋框，觸發一次 input',()=>{
 });
 test('商品頁在 0 件區塊、LINE 連結之前插入建議',()=>{
  const src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
- assert.match(src,/appendSearchSuggestions\(empty,offersNow,list\.length\);const link=applyContactLink/);
+ assert.match(src,/appendSearchSuggestions\(empty,offersNow,list\.length\);(appendShowAll\(empty\);)?const link=applyContactLink/);
 });
 test('提示句「試試以下搜尋詞：」九種語言都有自己的文字',async()=>{
  const {tr}=await import('../storefront-locale.mjs');

@@ -162,3 +162,5 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .search-suggestions p{margin:0 0 8px}
 .search-suggestion-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .search-suggestion-buttons .chip{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+/* 搜尋 0 件時的「清除搜尋，查看全部商品」（12/16） */
+.empty-show-all{margin:12px 0}.empty-show-all .btn{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
