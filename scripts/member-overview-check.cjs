@@ -9,7 +9,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const server = http.createServer((req, res) => { const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); fs.readFile(p, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); res.end(b); }); });
 const USER = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', aud: 'authenticated', role: 'authenticated', email: 'owner@example.test', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-const JWT = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, role: 'authenticated', exp: 4102444800 })}.x`;
+const JWT = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, role: 'authenticated', exp: 4102444800 })}.c2lnbmF0dXJl`;
 const SESSION = { access_token: JWT, refresh_token: 'fake', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: USER };
 const NUMBERS = [{ user_id: 'm1', member_no: 1, code: 'M000001', kind: 'customer' }, { user_id: 'm2', member_no: 2, code: 'M000002', kind: 'customer' }, { user_id: 'm3', member_no: null, code: null, kind: 'test' }];
 const INTERNAL = { admins: [{ user_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', email: 'owner@example.test', is_owner: true }, { user_id: 'x2', email: 'helper@example.test', is_owner: false }], tests: [{ user_id: 'm3', email: 'test@example.test', email_at_mark: 'test@example.test', note: '測試帳號 1' }], test_emails: [], paid_orders: [{ order_id: 'o9', code: 'WJTEST1', kind: 'test', amount: 500, created_at: '2026-12-01T02:00:00Z' }] };

@@ -2,9 +2,13 @@
 // 下單後 2 小時沒回報才自動取消。已回報的保留到 Jacky 核對完。30 天內 2 筆逾時未付款不能再自助下單。
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
-const fixture=await read('tests/checkout-fixture.sql'),sql=await read('supabase/review/self-checkout.sql'),patch=await read('supabase/review/payment-grace.sql');
+const fixture=await read('tests/checkout-fixture.sql'),sql=await read('supabase/review/self-checkout.sql'),patch=await read('supabase/review/payment-grace.sql'),unpaidCap=await read('supabase/review/unpaid-cap-reported.sql');
+// 後來的 unpaid-cap-reported.sql 改了同一段；先把它退回，再退回寬限修補。
+function beforeUnpaidCap(src){let old=src;
+ for(const m of unpaidCap.matchAll(/src:=replace\(src,\$(a\d+)\$([\s\S]*?)\$\1\$,\$(b\d+)\$([\s\S]*?)\$\3\$\);/g)){assert.equal(old.split(m[4]).length,2,m[4].slice(0,60));old=old.replace(m[4],m[2])}
+ return old}
 // canonical 退回套用前：把修補檔裡每組 $bN$→$aN$ 換回去，拿掉 helper 與預設值。
-function beforeGrace(src){let old=src;
+function beforeGrace(src){let old=beforeUnpaidCap(src);
  for(const m of patch.matchAll(/src:=replace\(src,\$(a\d+)\$([\s\S]*?)\$\1\$,\$(b\d+)\$([\s\S]*?)\$\3\$\);/g)){assert.equal(old.split(m[4]).length,2,m[4].slice(0,60));old=old.replace(m[4],m[2])}
  const h=old.indexOf('-- 回報寬限（payment-grace.sql'),he=old.indexOf('revoke all on function private.checkout_report_until(jsonb) from public,anon,authenticated;\n\n',h);assert.ok(h>0&&he>h);
  old=old.slice(0,h)+old.slice(he+'revoke all on function private.checkout_report_until(jsonb) from public,anon,authenticated;\n\n'.length);
@@ -15,7 +19,7 @@ const FNS=['checkout_held(uuid,uuid)','checkout_expire_due()','checkout_snapshot
 const defs=async db=>{const out={};for(const f of FNS)out[f]=(await db.query(`select pg_get_functiondef('private.${f}'::regprocedure) d`)).rows[0].d;return out};
 test('回報寬限：修補檔套在舊版後與 canonical 相同，重跑不改；設定只在第一次補上',async()=>{
  const oldDb=new PGlite();await oldDb.exec(fixture);await oldDb.exec(beforeGrace(sql));
- await oldDb.exec(patch);await oldDb.exec(await read('supabase/review/terms-en-limit.sql'));const newDb=new PGlite();await newDb.exec(fixture);await newDb.exec(sql);const want=await defs(newDb);
+ await oldDb.exec(patch);await oldDb.exec(await read('supabase/review/terms-en-limit.sql'));await oldDb.exec(unpaidCap);const newDb=new PGlite();await newDb.exec(fixture);await newDb.exec(sql);const want=await defs(newDb);
  assert.deepEqual(await defs(oldDb),want);
  const cfg=async db=>(await db.query(`select value->'report_grace_minutes' g,value->'max_unpaid_per_buyer' m from app_settings where key='self_checkout'`)).rows[0];
  assert.deepEqual(await cfg(oldDb),{g:60,m:1});

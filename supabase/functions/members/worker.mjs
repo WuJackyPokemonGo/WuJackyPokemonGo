@@ -6,6 +6,8 @@ export function temporaryPassword(random=crypto,length=14){
  // 56 symbols; reject bytes >= 224 (4*56) so every symbol is equally likely.
  let out='';while(out.length<length){for(const b of random.getRandomValues(new Uint8Array(32))){if(b<224&&out.length<length)out+=ALPHABET[b%56]}}return out;
 }
+// The token was already verified by auth.getUser; this only reads its aal claim.
+export function tokenAal(token){try{const part=String(token).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(part+'='.repeat((4-part.length%4)%4))).aal||''}catch{return ''}}
 export function createMembersHandler({client,origins,random=crypto}){
  const allowed=originMatcher(origins);
  const json=(body,status,origin)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'content-type,apikey,authorization','Access-Control-Allow-Methods':'POST,OPTIONS'}});
@@ -20,6 +22,13 @@ export function createMembersHandler({client,origins,random=crypto}){
    const bearer=(request.headers.get('authorization')||'').match(/^Bearer\s+(\S+)$/i)?.[1]||'';
    const {data,error}=bearer?await client.auth.getUser(bearer):{data:null,error:true};
    const caller=data?.user?.id;if(error||!caller)return json({error:'session_expired'},401,origin);
+   // 雙重驗證：已設定驗證碼（TOTP）的帳號，要用輸入過驗證碼的登入（aal2）才能重設、停權或改密碼。
+   // 只有密碼的登入（aal1）會被擋，免得拿到管理員密碼的人繞過驗證碼從這裡操作會員。
+   if(tokenAal(bearer)!=='aal2'){
+    const factors=await client.auth.admin.mfa.listFactors({userId:caller});
+    if(factors.error)return json({error:'unavailable'},503,origin);
+    if((factors.data?.factors??[]).some(f=>f.factor_type==='totp'&&f.status==='verified'))return json({error:'mfa_required'},403,origin);
+   }
    if(body.action==='reset_password'){
     const user=String(body.user_id||'');if(!/^[0-9a-f-]{36}$/i.test(user))return json({error:'invalid_request'},400,origin);
     // The database checks that the caller is a store admin and records the reset (not the password).
