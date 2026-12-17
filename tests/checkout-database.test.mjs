@@ -172,13 +172,13 @@ test('checkout v2 batch 2: members sign up, order without a guest switch, see on
  const A=await signup('a@example.com',{wj_member:'true',line_id:'line-a',line_name:'會員A',fb_name:'FB A'});
  const B=await signup('b@example.com',{wj_member:'true',line_id:'line-b',line_name:'會員B'});
  const order=(member,over={})=>({request_id:crypto.randomUUID(),line_id:'x',line_name:'x',email:`m${Math.random().toString(36).slice(2,8)}@example.com`,fb_name:'',note:'',payment_method:'bank',accepted_terms:true,terms_version:'2026-12-01',items:[{id:pid,qty:1,expected_price:80}],member_user_id:member,...over});
- await t.test('terms: Chinese up to 4000 and English up to 8000 characters can be saved (English terms are ~6,300 since 2026-12-12); longer ones are refused',async()=>{
+ await t.test('terms: Chinese up to 6000 and English up to 12000 characters can be saved (English terms are ~9,000 after the 2026-12-15 revision); longer ones are refused',async()=>{
   const cur=await admin('admin_checkout','settings');const long='x'.repeat(3500);
   const saved=await admin('admin_checkout','save_settings',{version:cur.version,config:{...cur.config,terms_en:long,terms_zh:'中'.repeat(3500)}});
   assert.equal(saved.config.terms_en.length,3500);assert.equal(saved.config.terms_version,'2026-12-01');
-  await assert.rejects(admin('admin_checkout','save_settings',{version:saved.version,config:{...saved.config,terms_en:'x'.repeat(8001)}}),/./);
-  await assert.rejects(admin('admin_checkout','save_settings',{version:saved.version,config:{...saved.config,terms_zh:'中'.repeat(4001)}}),/./);
-  const en=await admin('admin_checkout','save_settings',{version:saved.version,config:{...saved.config,terms_en:'x'.repeat(6500)}});assert.equal(en.config.terms_en.length,6500);
+  await assert.rejects(admin('admin_checkout','save_settings',{version:saved.version,config:{...saved.config,terms_en:'x'.repeat(12001)}}),/./);
+  await assert.rejects(admin('admin_checkout','save_settings',{version:saved.version,config:{...saved.config,terms_zh:'中'.repeat(6001)}}),/./);
+  const en=await admin('admin_checkout','save_settings',{version:saved.version,config:{...saved.config,terms_en:'x'.repeat(12000),terms_zh:'中'.repeat(6000)}});assert.equal(en.config.terms_en.length,12000);assert.equal(en.config.terms_zh.length,6000);
  });
  await t.test('signup creates the member row; missing LINE fields abort the signup; non-member users are left alone',async()=>{
   const row=(await query('select * from customer_accounts where user_id=$1',[A]))[0];assert.equal(row.line_name,'會員A');assert.equal(row.email,'a@example.com');assert.equal(row.must_change_password,false);

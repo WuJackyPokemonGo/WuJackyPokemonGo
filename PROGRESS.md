@@ -1,3 +1,11 @@
+## 2026-12-16 條款字數上限：中文 4000→6000、英文 8000→12000（Claude；Jacky 授權準備草稿 PR，未合併、未部署、SQL 未執行）
+
+- 原因：12/15 條款修訂（第 7～16 條）後英文約 9,000 字元，超過正式 admin_checkout 的 8000 上限，後台會存不進去；之後跨條款決策（退款手續費、交換未到等）還會再加字。Jacky 選擇擴上限、不精簡英文。
+- 修改：supabase/review/terms-limit-12000.sql（新修補檔：只改 admin_checkout 設定驗證的兩個數字；可重跑；找不到原句就中止且不改任何東西）；canonical self-checkout.sql 同步；後台條款欄位 maxLength 中文 6000、英文 12000（checkout-admin-ui.mjs，npm run build 重新產生 cloud-admin.bundle.js 與 admin／cloud-admin.html 版本戳記）。
+- 正式環境唯讀確認：private.admin_checkout 目前含「中文 4000／英文 8000」原句 1 次（12/16），修補檔可套用。未執行。
+- 測試：npm test 780 全過（新增 tests/terms-limit-12000.test.mjs 4 項：修補後＝canonical、重跑不變、找不到原句會中止且不改、中文 6000／英文 12000 可存、6001／12001 拒、後台欄位上限；舊測試 terms-en-limit、checkout-one-click、payment-grace、checkout-database 改成先還原新上限再驗證舊修補檔或改用新上限）；check-site 通過；git diff --check 通過。
+- 待 Jacky：同意後在 Supabase SQL Editor 執行 terms-limit-12000.sql → Claude 唯讀查核 → 合併本 PR（後台欄位上限才會生效）。條款內容仍未套用。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。

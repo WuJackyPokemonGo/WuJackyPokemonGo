@@ -62,7 +62,8 @@ test('production patch carries the same admin_checkout body as self-checkout.sql
  const later=s=>s.replaceAll(",'checks',private.checkout_payment_checks(ord.id)",'').replaceAll(",'checks',private.checkout_payment_checks(t.id)",'')
   // payment-grace.sql adds the report_grace_minutes check.
   .replace("\n   or coalesce(cfg->>'report_grace_minutes','0')!~'^[0-9]{1,4}$' or ('0'||regexp_replace(coalesce(cfg->>'report_grace_minutes','0'),'[^0-9]','','g'))::numeric>1440",'')
-  // terms-en-limit.sql raises the English terms limit.
+  // terms-limit-12000.sql then terms-en-limit.sql raise the terms limits.
+  .replace("length(coalesce(cfg->>'terms_zh','')) not between 1 and 6000","length(coalesce(cfg->>'terms_zh','')) not between 1 and 4000").replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 12000","length(coalesce(cfg->>'terms_en','')) not between 1 and 8000")
   .replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 8000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
  assert.equal(body(patch,'create or replace function private.admin_checkout(p_action text,p_payload jsonb)'),later(body(canon,'create function private.admin_checkout(p_action text,p_payload jsonb)')));
 });
