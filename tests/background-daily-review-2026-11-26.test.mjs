@@ -7,7 +7,7 @@ test('Champions keeps its preview artwork and does not extend backgrounds to the
  const r=data.records.find(r=>r.background_id==='BG-0288');
  assert.equal(r.release_state,'released');assert.match(r.image_source,/pokemon_champions\.webp/);
  assert.deepEqual(r.pokemon.map(p=>p.dex),[371,725,996,26,445,812,380,381,485,638,639,640,894,895]);
- assert.equal(r.evolved_pokemon.length,6);assert.deepEqual(r.related_product_ids,[]);
+ assert.equal(r.evolved_pokemon.length,6);assert.equal(r.related_product_ids.length,32); // 2026-12-17: 32 Champion Background products linked
  assert.equal(r.activity.remote_participation.basis,'inferred');assert.equal(r.activity.remote_background.basis,'pending');
  const events=collectActivityEvents(data).filter(e=>e.event_id==='december-unannounced-event-2026');assert.equal(events.length,1);
  assert.deepEqual(events[0].background_ids,['BG-0288']);
