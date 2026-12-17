@@ -11,7 +11,7 @@ const label={
 };
 const aria={
  zh:'會員登入／我的訂單',
- en:'Member login / My orders',
+ en:'Sign in / My orders',
  ja:'ログイン／注文履歴',
  ko:'로그인／내 주문',
  vi:'Đăng nhập / Đơn hàng của tôi',
@@ -28,6 +28,7 @@ test('頁首會員連結的文字與 aria-label 在九種語言都有翻譯，�
  for(const lang of Object.keys(label)){
   assert.equal(t('會員登入',lang),label[lang],lang+' label');
   assert.equal(t('會員登入／我的訂單',lang),aria[lang],lang+' aria');
+  assert.ok(t('會員登入／我的訂單',lang).startsWith(t('會員登入',lang)),lang+' accessible name starts with visible text');
   assert.equal(t('會員',lang),account[lang],lang+' 會員');
   if(lang!=='zh'){
    assert.doesNotMatch(label[lang],/會員/);
@@ -36,7 +37,7 @@ test('頁首會員連結的文字與 aria-label 在九種語言都有翻譯，�
   }
  }
  assert.equal(t('會員','en'),'Account');
- assert.equal(t('會員登入／我的訂單','en'),'Member login / My orders');
+ assert.equal(t('會員登入／我的訂單','en'),'Sign in / My orders');
 });
 
 test('首頁與商品目錄的會員連結用同一組翻譯鍵',()=>{

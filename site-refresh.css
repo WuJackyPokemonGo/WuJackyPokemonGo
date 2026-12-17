@@ -386,7 +386,7 @@ body.home-page{background-color:#efe2c5;background-image:var(--wj-pattern);backg
 :root:has(body.home-page){background:#efe2c5}
 body.atlas-page{background:#fffbed}
 :root:has(body.atlas-page){background:#fffbed}
-body.home-page .footer{background:#fff;border-color:#e5e7eb}
+body.home-page .footer{background:#fff;border-color:#e5e7eb;color:#526274}
 .event-strip{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;background:#fff6d9;border-bottom:1px solid #f0d98a;color:#4b370f;font-size:13px;font-weight:700;text-decoration:none}
 .event-strip>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .event-strip-dot{width:8px;height:8px;border-radius:50%;background:#e0611c;flex:none;box-shadow:0 0 0 3px #e0611c33}
@@ -405,6 +405,7 @@ body.home-page .card{background:#fff;border-color:#e5e7eb}
 body.home-page .btn{background:#4b370f;color:#fff}
 body.home-page .btn.alt,body.home-page .card-actions .btn.alt{background:#fff;border:1px solid #d1d5db;color:#374151}
 body.home-page .card-actions .card-add{background:#4b370f;border-color:#4b370f;color:#fff}
+body.home-page .card-actions a.card-add[data-contact-line],body.home-page #detailDialog a.detail-contact[data-contact-line]{background:#004124;border-color:#004124;color:#fff}
 body.home-page .chip.active{background:#4b370f;border-color:#4b370f;color:#fff}
 body.home-page .price{color:#1f2937}
 body.home-page .cartbar{background:#3d2c08;border-color:#ffffff26}
@@ -413,11 +414,17 @@ body.home-page .detail-background-link{border-color:#e3bb49;background:#fff6d9;c
 body.home-page .catalog-message{color:#4b370f}
 body.home-page .region-showcase,body.home-page .region-carousel-controls{background:#fffdf5}
 body.home-page #homeEvents{margin-top:28px;scroll-margin-top:12px}
+body.shop-page .browse-note,body.shop-page .sectionhead #count{color:#475569}
+.catalog-mobile-guide{display:none}
 /* Phones: get product photos onto the first screen. */
 @media(max-width:600px){
  body.home-page .header-actions .language-control>span{display:none}
  body.home-page .site-nav{margin-top:8px}
- body.home-page .catalog-intro{display:none}
+ body.shop-page .catalog-intro{display:flex;min-height:36px;gap:8px;margin:0 0 6px;padding:0;flex-wrap:wrap}
+ body.shop-page .catalog-intro h1{font-size:18px}
+ body.shop-page .catalog-intro .collection-link{display:none}
+ /* A fixed heading row keeps the guide accessible even without the checkout notice. */
+ body.shop-page .main:has(#selfOrderNotice[hidden]) .catalog-mobile-guide{display:inline-flex;align-items:center;min-height:36px;color:#153f74;text-underline-offset:3px;font-size:14px;font-weight:700}
  body.home-page .main{padding-top:10px}
  body.home-page .catalog-controls{padding:8px 8px 2px}
  body.home-page .toolbar{grid-template-columns:minmax(0,1fr) auto 104px;gap:6px}
@@ -456,7 +463,7 @@ body.landing-page .landing-header .site-nav a[aria-current=page]{background:#ffd
 .hero-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:180px;padding:12px 26px;border-radius:999px;font-weight:900;font-size:17px;text-decoration:none;box-shadow:0 10px 30px #0006;transition:transform .15s}
 .hero-btn:hover{transform:translateY(-2px)}
 .hero-btn.primary{background:#ffdf70;color:#3d2c08}
-.hero-btn.line{background:#06a95b;color:#fff}
+.hero-btn.line{background:#00713e;color:#fff}
 .hero-links{display:flex;gap:10px;margin:2px 0 0;font-size:15px}
 .hero-links a{color:#fff;font-weight:700;text-underline-offset:4px}
 .hero-links span{color:#ffffff80}
@@ -625,13 +632,13 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 .header-member{text-decoration:none}.header-member span{text-decoration:none}
 
 /* 頁尾匿名統計列：靠左排在一起，不再被拉散到整行兩端 */
-.footer .footer-privacy{padding-top:12px;justify-content:flex-start;gap:2px 8px;font-size:12px;color:#8a97a8}
+.footer .footer-privacy{padding-top:12px;justify-content:flex-start;gap:2px 8px;font-size:12px;color:#526274}
 .footer .footer-privacy .clear{padding:6px 0;font-size:12px;color:#62748d;text-decoration:underline}
 .footer .footer-privacy .privacy-note{margin-top:0}
 .footer a{white-space:nowrap}
 .footer a.email-link,footer.wrap a.email-link{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0}
 .footer-links{min-width:0;max-width:100%}
-.header-actions>.header-email{display:flex;align-items:center;justify-content:center;grid-column:1 / -1;flex:1 0 100%;width:auto;max-width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin-top:8px;padding:8px 12px;background:#06a95b;border-radius:10px;color:#fff;font-weight:700;text-decoration:none;text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.header-actions>.header-email{display:flex;align-items:center;justify-content:center;grid-column:1 / -1;flex:1 0 100%;width:auto;max-width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin-top:8px;padding:8px 12px;background:#00713e;border-radius:10px;color:#fff;font-weight:700;text-decoration:none;text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 /* 頁尾社群連結：手機兩行（LINE·Facebook／Instagram），寬螢幕一行 */
 .footer-links span{display:block}
 @media (min-width:640px){.footer-links span{display:inline}.footer-links span+span::before{content:' · '}}
@@ -647,7 +654,7 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 /* 自助下單更明顯（Jacky 12/08：客人說看不出可以自己下單） */
 .hero-ctas-order .hero-btn{flex:1 1 100%;max-width:420px}
 .hero-ctas-order .hero-btn.primary{font-size:19px}
-.hero-ctas-order .hero-btn.line{background:#fff;color:#058a4a;border:2px solid #06a95b;box-shadow:0 6px 18px #0004}
+.hero-ctas-order .hero-btn.line{background:#fff;color:#00713e;border:2px solid #00713e;box-shadow:0 6px 18px #0004}
 .hero-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0;margin:16px 0 0}
 .hero-steps li{background:#ffffff1f;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
 .hero-steps-note{color:#ffd96a;text-align:center;margin:8px 0 0;font-size:13px;font-weight:600}
@@ -680,7 +687,7 @@ body #detailDialog #buyNow.btn{background:linear-gradient(180deg,#ffe08a,#f2b632
 .cart-reason{flex-basis:100%;margin:0;font-size:16px;font-weight:700}
 .cart-reason-sold{color:#b42318}.cart-reason-short{color:#b54708}.cart-reason-ask{color:#374151}
 #cartDialog .cart-fix .cart-fix-btn{background:#4b370f;border:0;color:#fff;font-weight:700}
-#cartDialog .cart-fix .cart-fix-line{background:#06c755;border:0;color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px}
+#cartDialog .cart-fix .cart-fix-line{background:#00713e;border:0;color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px}
 .cart-later-note{margin:8px 0 0;font-size:15px;color:#4b5563}
 .line-box{margin:18px 0 0;border-top:1px solid #e3e8ef;padding-top:12px}
 .line-box>summary{cursor:pointer;font-weight:700;font-size:16px;color:#213952;padding:6px 0}
@@ -728,7 +735,7 @@ body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:nor
 
 /* ---------- 12/14 頁首統一：背景圖鑑、世界地圖比照首頁（官方 LINE、客服信箱；查資料頁不放會員，Jacky 12/07） ---------- */
 body.atlas-page .top .nav{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:10px;max-width:560px}
-body.atlas-page .line-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;background:#06a95b;border-radius:10px;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+body.atlas-page .line-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;background:#00713e;border-radius:10px;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
 body.atlas-page .line-link[aria-disabled=true]{opacity:.6}
 body.atlas-page .top .nav>a.line-link{display:inline-flex}
 body.atlas-page .top .nav>a.header-email{display:flex}
