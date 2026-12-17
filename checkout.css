@@ -76,3 +76,5 @@ input.locked{background:#f1f1ea;color:#555b4f;border-style:dashed;cursor:default
 .pay-closed{border:1px solid #f0b36b;background:#fff6ec;color:#5a3200;border-radius:10px;padding:10px 12px;margin:0;overflow-wrap:anywhere}
 /* 客服信箱（12/14）：頁尾一般客服與售後 */
 footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inherit;text-underline-offset:3px}
+/* B-PAY-ROUTE 12/17：最後確認的付款流程分行顯示 */
+.confirm-row.route-row{flex-direction:column;align-items:flex-start;gap:4px}.route-row .confirm-value{white-space:pre-line;text-align:left;font-size:13px;font-weight:400;line-height:1.6}

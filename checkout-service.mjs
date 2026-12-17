@@ -130,6 +130,23 @@ export class CheckoutError extends Error{constructor(code,status){super((CHECKOU
 export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function newLookupSecret(random=crypto){return [...random.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')}
 export function parseLookupCode(code){const [id,secret,...extra]=String(code).trim().split('.');if(extra.length||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)||!/^[a-f0-9]{64}$/.test(secret))throw new CheckoutError('invalid_code');return {id,secret}}
+// B-PAY-ROUTE（12/17）：三種付款路線分開說，購買須知與最後確認共用同一份文字，避免兩邊說法不同。
+// 只用已公開的規則（1 小時付款、2 小時回報；8591 與海外 12 小時內開賣場／報價、之後保留 24 小時）。
+// 逾期入帳、重複付款、平台保管與撥款、退款方式等尚待 Jacky 決策，這裡不寫。
+export const PAY_ROUTES={
+ taiwan:{title:['新台幣・站內付款（轉帳、無卡存款、LINE Pay）','TWD · pay on this site (bank transfer, cardless deposit, LINE Pay)'],
+  lines:[['在哪裡付：只依你的私人訂單頁顯示的收款資訊付款。','Where: only to the payment details on your private order page.'],
+   ['期限：下單後 1 小時內付清（以實際入帳時間為準），2 小時內在訂單頁回報付款。','Deadline: pay in full within 1 hour of ordering (the time the money arrives counts) and report it on the order page within 2 hours.'],
+   ['之後：Wu Jacky 核對收款後，透過官方 LINE 交付。','Then: once Wu Jacky confirms the payment, delivery is through official LINE.']]},
+ p8591:{title:['8591（台灣區、香港區）','8591 (Taiwan or Hong Kong)'],
+  lines:[['在哪裡付：Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場，請在該賣場完成購買；金額含 8591 手續費，以結帳頁與訂單頁顯示為準。','Where: Wu Jacky opens a private 8591 listing for you within 12 hours; buy there. The amount includes the 8591 fee, as shown at checkout and on your order page.'],
+   ['期限：賣場開立後保留 24 小時。','Deadline: the listing is held for 24 hours after it opens.'],
+   ['不需要在網站回報付款，也不要另外轉帳。','No payment report on this site is needed; do not pay any other way.']]},
+ overseas:{title:['海外付款（港幣、人民幣、令吉、美元）','Overseas payment (HKD, CNY, MYR, USD)'],
+  lines:[['在哪裡付：Wu Jacky 會在 12 小時內透過官方 LINE 報價並告知付款方式；網站上的新台幣金額只供參考。','Where: Wu Jacky sends a quote and how to pay on official LINE within 12 hours; the NT$ amount on the site is only a reference.'],
+   ['期限：報價後保留 24 小時，逾時未付款會自動取消。','Deadline: the order is held for 24 hours after the quote; unpaid orders are cancelled automatically.'],
+   ['付款截圖傳到官方 LINE，不需要在網站回報。','Send the payment screenshot on official LINE; no report on this site is needed.']]}};
+export function payRoute(method){return method==='p8591'||method==='p8591_hk'?'p8591':isOverseas(method)?'overseas':['bank','cardless','cardless2','linepay'].includes(method)?'taiwan':null}
 export function itemState(p,qty){if(!p)return 'missing';if(p.price==null)return 'inquiry';if(!['available','low_stock'].includes(p.status))return 'unavailable';if(!Number.isInteger(p.stock_quantity))return 'inquiry';if(p.stock_quantity<qty)return 'short';return 'ok'}
 export function checkoutPayload(values,cart,products,config,requestId){
  const t=k=>String(values[k]??'').trim();
