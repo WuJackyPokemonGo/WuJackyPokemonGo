@@ -1,3 +1,4 @@
+import {watchDetailPrice} from './detail-price-bar.mjs';
 import {getSearchSuggestions,applySearchSuggestion} from './search-suggestions.mjs';
 import {PAGE_SIZE,matchesOffer,contactAction} from './catalog-browse.mjs';
 import {initCheckoutEntry} from './checkout-entry.mjs';
@@ -158,7 +159,9 @@ const canBuyNow=p=>checkoutOpen&&itemState(p,1)==='ok';
 function buyNowButton(p){const b=button(t('立即購買'),()=>buyNow(p),'btn buy-now');b.setAttribute('aria-label',t('立即購買')+'：'+productName(p));return b}
 let cartReady=false;
 function buyNow(p,amount=1){if(!canBuyNow(p))return openDetail(p);if(!cart.some(i=>i.id===p.id))addToInquiry(p,amount);else renderCart();if(cartReady){location.href='checkout.html';return}if($('detailDialog').open)$('detailDialog').close();openInquiry()}
-function openDetail(p){track('product_view',p.id);active=p;quantity=1;$('quantity').textContent='1';renderDetail(p);$('detailDialog').showModal()}
+function openDetail(p){track('product_view',p.id);active=p;quantity=1;$('quantity').textContent='1';renderDetail(p);$('detailDialog').classList.remove('price-away');$('detailDialog').showModal()}
+// 手機詳情：上方價格捲出畫面後，底部購買列才顯示價格（Dot P2，12/16）；價格還看得到時不重複顯示。沒有價格就不顯示。
+watchDetailPrice($('detailDialog'),$('detailPrice'));
 // 商品詳情固定一行交付說明（Jacky 12/14 定案）：所有商品一律 Mini PTC 交付；交換需求依交易條款第 15、16 條，不從商品說明判斷。
 // 購買須知：公開頁 guide.html（12/14 第三階段），帶語言、跳到 Mini PTC 說明。
 const guideHref=(hash='')=>'guide.html?lang='+(getLocale()==='zh'?'zh':'en')+hash;
