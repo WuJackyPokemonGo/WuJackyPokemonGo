@@ -3,7 +3,7 @@
 const DAY=86400000;
 const mmdd=iso=>{if(!iso)return '';const d=new Date(new Date(iso).getTime()+8*3600000);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
 export const twd=n=>'NT$'+Number(n??0).toLocaleString('en-US');
-export function memberSummary(rows=[]){const list=rows.filter(m=>!m.is_admin);
+export function memberSummary(rows=[]){const list=rows.filter(m=>!m.is_admin&&(m.kind??'customer')==='customer');
  const bought=list.filter(m=>Number(m.paid_orders??0)>0).length,repeat=list.filter(m=>Number(m.paid_orders??0)>=2).length;
  return `${list.length} 位會員・成交過 ${bought} 位・回購 ${repeat} 位`}
 export const SORTS={recent:'最近成交',total:'消費最多',joined:'新註冊'};
@@ -42,3 +42,14 @@ export function memberError(e){const code=String(e?.code??''),msg=String(e?.mess
  if(/^PGRST30[0-9]$/.test(code)||/JWT|token/i.test(msg))return '登入已過期，請重新登入。';
  if(/timeout|timed out|57014/i.test(code+' '+msg))return '資料庫回應逾時，請稍後再試。';
  return (msg||'未知錯誤').replace(/\s+/g,' ').slice(0,80);}
+// 會員中心 P1（12/17）：永久內部會員編號（只有 Jacky 本人的帳號讀得到，資料庫 owner_members 把關；另一位管理員拿不到資料）。
+// numbers：owner_members('numbers').rows；null＝不是 Jacky 本人或資料庫尚未套用 → 名單照舊。
+export function withOwnerInfo(rows=[],numbers=null){if(!numbers)return rows;const by=new Map(numbers.map(n=>[n.user_id,n]));
+ return rows.map(m=>({...m,member_code:by.get(m.user_id)?.code??null,kind:by.get(m.user_id)?.kind??(m.is_admin?'admin':'customer')}))}
+// 正式客戶：不是管理員、也不是測試帳號（分類只看資料庫，不看名字或 Email 是否含 test）。
+export const isCustomer=m=>!m?.is_admin&&(m?.kind??'customer')==='customer';
+// 會員編號搜尋：必須以 M 開頭（M18、m000018），避免把純數字的 LINE ID 當成編號。
+export const isMemberNoQuery=q=>/^m\d{1,7}$/i.test(String(q??'').trim());
+export function memberNoMatches(code,q){const d=String(q??'').trim().slice(1);return !!code&&/^\d+$/.test(d)&&Number(code.slice(1))===Number(d)}
+export const memberDisplayName=m=>String(m?.admin_nickname??'').trim()||m?.line_name||m?.email||'（未命名）';
+export const copyLine=(code,name)=>`${code}｜${name}`;

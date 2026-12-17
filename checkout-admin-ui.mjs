@@ -1,7 +1,7 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
 import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
-import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS} from './member-roster.mjs';
+import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS,withOwnerInfo,isCustomer,isMemberNoQuery,memberNoMatches,memberDisplayName,copyLine} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
@@ -88,7 +88,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  const mtools=el('div',null,'member-tools');const msearch=document.createElement('input');msearch.type='search';msearch.placeholder='搜尋名字、Email、LINE ID';msearch.setAttribute('aria-label','搜尋會員');
  const msort=document.createElement('select');msort.setAttribute('aria-label','排序');for(const [k,v] of Object.entries(SORTS))msort.append(new Option(v,k));
  const mload=el('button','重新整理','alt');mload.type='button';mtools.append(msearch,msort,mload);
- const msummary=el('p',null,'muted member-summary'),mlist=el('div',null,'member-cards'),madmins=el('p',null,'muted member-admins');members.append(mtools,msummary,mlist,madmins);
+ const msummary=el('p',null,'muted member-summary'),mlist=el('div',null,'member-cards'),madmins=el('div',null,'muted member-admins');members.append(mtools,msummary,mlist,madmins);
  const customersWs=document.getElementById('customersWorkspace');(customersWs?.querySelector('.bar')??customersWs?.firstChild)?.after(members);
  // 點進「客人名單」就自動讀取（Jacky 12/06）。
  // 會員中心 P0（12/17）：原本用 run(loadMembers)，但切換分頁本身就在 run 裡，這時 run 是鎖住的，
@@ -108,11 +108,29 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
   return memberLoading}
  if(customersWs)new MutationObserver(()=>{if(!customersWs.hidden)autoMembers()}).observe(customersWs,{attributes:true,attributeFilter:['hidden']});
  let memberRows=[];
- async function loadMembers(){const version=epoch;let rows,admins=[];try{rows=await rpc('admin_members','list',{q:msearch.value.trim()});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
-  memberRows=rows;msummary.textContent=memberSummary(rows);madmins.textContent=admins.length?`管理員 ${admins.length} 位（只能登入後台）`:'';renderMembers()}
- function renderMembers(){mlist.replaceChildren();const rows=sortMembers(memberRows.filter(m=>!m.is_admin),msort.value);if(!rows.length){mlist.append(el('p','沒有符合的會員。','muted'));return}
+ // 會員中心 P1：null＝還不知道；true＝Jacky 本人；false＝不是（或資料庫尚未套用），之後不再問。
+ let owner=null,ownerCodes=new Map();
+ async function ownerNumbers(){if(owner===false)return null;
+  try{const r=await rpc('owner_members','numbers');owner=true;ownerCodes=new Map((r?.rows??[]).filter(x=>x.code).map(x=>[x.user_id,x.code]));return r?.rows??[]}
+  catch(e){if(missing(e)||e?.code==='42501'||/insufficient_privilege|permission denied/i.test(e?.message||'')){owner=false;ownerCodes=new Map();return null}throw e}}
+ function copyButton(label,text){const b=el('button',label,'alt');b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(text);b.textContent='已複製 ✓'}catch{b.textContent='請手動複製：'+text}};return b}
+ // 內部帳號（管理員、測試帳號）：只有 Jacky 本人看得到；展開才讀。不計入會員人數與統計。
+ function internalPanel(){const box=el('details',null,'member-internal');box.append(el('summary','內部帳號（管理員、測試帳號，不計入會員統計）'));const body=el('div');box.append(body);
+  box.addEventListener('toggle',()=>{if(box.open)run(async()=>{body.replaceChildren(el('p','讀取中…','muted'));const r=await rpc('owner_members','internal');body.replaceChildren();
+   body.append(el('h4',`管理員 ${r.admins.length} 位`));for(const a of r.admins)body.append(el('p',`${a.email||a.user_id}${a.is_owner?'（Jacky 本人）':''}`,'member-internal-row'));
+   body.append(el('h4',`測試帳號 ${r.tests.length} 位`));for(const t of r.tests){const row=el('p',`${t.email||t.email_at_mark}${t.note?'・'+t.note:''}`,'member-internal-row');const un=el('button','改回正式客戶','alt');un.type='button';un.onclick=()=>{if(!confirm(`確定把 ${t.email||t.email_at_mark} 改回正式客戶？會配一個新的會員編號（舊號作廢、不重用）。`))return;run(async()=>{await rpc('owner_members','unmark_test',{user_id:t.user_id});notify('已改回正式客戶。');box.open=false;await loadMembers()})};row.append(' ',un);body.append(row)}
+   if(r.paid_orders.length){body.append(el('h4',`內部帳號的已收款訂單 ${r.paid_orders.length} 筆（請確認是否為真實收款；系統不會自動排除營收）`));for(const o of r.paid_orders)body.append(el('p',`${o.code||String(o.order_id).slice(0,8)}｜${o.kind==='admin'?'管理員':'測試'}｜${twd(o.amount)}｜${taipeiShort(o.created_at)}`,'member-internal-row'))}
+   const f=el('form',null,'member-mark-test');f.append(el('h4','標記測試帳號'),el('p','要同時填完整 UID 和完整 Email（在 Supabase「Authentication → Users」複製），兩個對得上才會標記；不會用「含 test」自動判斷。','muted'),field('UID','user_id',''),field('完整 Email','email','','email'),field('備註（選填）','note',''));
+   const go=el('button','標記為測試帳號');go.type='submit';f.append(go);f.onsubmit=e=>{e.preventDefault();run(async()=>{await rpc('owner_members','mark_test',{user_id:f.user_id.value.trim(),email:f.email.value.trim(),note:f.note.value.trim()});notify('已標記為測試帳號；若原本有會員編號，該號已作廢、不重用。');box.open=false;await loadMembers()})};body.append(f)})});
+  return box}
+ async function loadMembers(){const version=epoch;let rows,admins=[];const q=msearch.value.trim();try{rows=await rpc('admin_members','list',{q:owner!==false&&isMemberNoQuery(q)?'':q});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
+  // 會員中心 P1：會員編號與帳號分類只有 Jacky 本人讀得到（owner_members）；其他帳號 owner=false，名單照舊。
+  const numbers=await ownerNumbers();if(version!==epoch)return;
+  memberRows=withOwnerInfo(rows,numbers);msummary.textContent=memberSummary(memberRows);
+  madmins.replaceChildren(admins.length?`管理員 ${admins.length} 位（只能登入後台）`:'');if(owner)madmins.append(internalPanel());renderMembers()}
+ function renderMembers(){mlist.replaceChildren();const q=msearch.value.trim();const rows=sortMembers(memberRows.filter(m=>isCustomer(m)&&(!owner||!isMemberNoQuery(q)||memberNoMatches(m.member_code,q))),msort.value);if(!rows.length){mlist.append(el('p','沒有符合的會員。','muted'));return}
   for(const m of rows){const c=memberCard(m),card=el('article',null,'member-card');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','開啟會員：'+c.name);
-   const head=el('div',null,'member-card-head'),name=el('strong',c.name,'member-card-name');if(c.original)name.append(el('span',c.original,'member-card-original'));head.append(name);for(const t of c.tags)head.append(el('span',t,'member-tag'+(t==='停權'?' is-red':t==='改名'||t==='改資料'?' is-orange':'')));if(c.amount)head.append(el('span',c.amount,'member-card-amount'));
+   const head=el('div',null,'member-card-head'),name=el('strong',c.name,'member-card-name');if(m.member_code)name.prepend(el('span',m.member_code,'member-no'));if(c.original)name.append(el('span',c.original,'member-card-original'));head.append(name);for(const t of c.tags)head.append(el('span',t,'member-tag'+(t==='停權'?' is-red':t==='改名'||t==='改資料'?' is-orange':'')));if(c.amount)head.append(el('span',c.amount,'member-card-amount'));
    card.append(head,el('p',c.line,'member-card-line'));card.onclick=()=>openMember(m);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMember(m)}};mlist.append(card)}}
  function openMember(m){const d=el('dialog',null,'member-page');const c=memberCard(m);const close=el('button','關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};
   const bar=el('div',null,'bar');bar.append(el('h2',c.name),close);d.append(bar);if(c.original)d.append(el('p','客人填的名字：'+c.original,'muted member-original'));
@@ -123,8 +141,9 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    const ok=el('button','知道了');ok.type='button';ok.onclick=()=>run(async()=>{ok.disabled=true;await rpc('admin_members','seen',{user_id:m.user_id});d.close();d.remove();await loadMembers();const fresh=memberRows.find(x=>x.user_id===m.user_id);if(fresh)openMember(fresh)});
    box.append(ok);d.append(box)}
   const info=el('dl',null,'member-info');const add=(k,v)=>{if(v){info.append(el('dt',k),el('dd',v))}};
-  add('備註',m.admin_note);add('Email',m.email);add('LINE ID',m.line_id);add('FB',m.fb_name);add('註冊',taipeiShort(m.created_at));add('成交',Number(m.paid_orders??0)?`${m.paid_orders} 次・${twd(m.paid_total)}`:'還沒有');
+  if(m.member_code)add('會員編號（內部）',m.member_code);add('備註',m.admin_note);add('Email',m.email);add('LINE ID',m.line_id);add('FB',m.fb_name);add('註冊',taipeiShort(m.created_at));add('成交',Number(m.paid_orders??0)?`${m.paid_orders} 次・${twd(m.paid_total)}`:'還沒有');
   if(m.must_change_password)add('密碼','待客人改成新密碼');if(m.suspended_at)add('停權',(taipeiShort(m.suspended_at))+(m.suspended_reason?'・'+m.suspended_reason:''));d.append(info);
+  if(m.member_code){const copies=el('div',null,'actions member-copy');copies.append(copyButton('複製編號',m.member_code),copyButton('複製「編號｜名稱」',copyLine(m.member_code,memberDisplayName(m))));d.append(copies)}
   const orders=el('div',null,'member-orders');orders.append(el('p','讀取訂單中…','muted'));d.append(el('h3','訂單'),orders);
   const reset=el('button','重設臨時密碼','alt');reset.type='button';const sus=el('button',m.suspended_at?'解除停權':'停權','alt');sus.type='button';const edit=el('button','編輯資料');edit.type='button';edit.onclick=()=>editMember(m,d);const acts=el('div',null,'actions member-actions');acts.append(edit,reset,sus);d.append(acts);
   reset.onclick=()=>{if(!confirm(`確定要重設 ${m.email} 的密碼？客人下次登入要用臨時密碼，並必須改成新密碼。`))return;run(async()=>{const {data,error}=await client.functions.invoke('members',{body:{action:'reset_password',user_id:m.user_id}});if(error||!data?.temporary_password)throw error||Error('重設失敗，請稍後再試。');d.close();d.remove();showTemporary(m,data.temporary_password);await loadMembers()})};
@@ -213,7 +232,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  // Payment screenshot in a lightbox instead of a new tab.
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
-  clear(){epoch++;memberLoadedAt=0;memberRows=[];mstatus.replaceChildren();msummary.textContent='';settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
+  clear(){epoch++;memberLoadedAt=0;memberRows=[];owner=null;ownerCodes=new Map();mstatus.replaceChildren();msummary.textContent='';settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch;let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
    const extra=[...actions.querySelectorAll(':scope > button')];if(extra.length){const more=el('details',null,'advanced-tools');more.append(el('summary','進階：部分收款、退款、退回入庫'),...extra);actions.append(more)}
@@ -221,6 +240,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    const st=ownerStatus(s),head=el('div',null,'checkout-head');head.append(el('h3',`買家自助下單 ${s.code||''}`),el('span',st.label,'status-pill big tone-'+st.tone));body.append(head);
    await renderItems(order,body,version);if(version!==epoch)return;
    const dl=el('dl',null,'checkout-detail');const add=(k,v)=>{if(v){dl.append(el('dt',k),el('dd',v))}};
+   if(data.user_id&&owner!==false){if(owner===null)await ownerNumbers().catch(()=>null);if(version!==epoch)return;const code=ownerCodes.get(data.user_id);if(code)add('會員編號（內部）',code)}
    add('LINE ID',c.line_id);add('LINE 名稱',c.line_name);add('Email',c.email);add('FB 名稱',c.fb_name);add('付款方式',s.payment_method==='p8591'?orderMethodName('p8591',p8591Region(s))[0]:METHOD_NAME[s.payment_method]||s.payment_method);if(s.p8591){add('8591 會員編號','No. '+s.p8591.member+(p8591DigitsUnusual(s.p8591.member)?`（${s.p8591.member.length} 位數）`:''));if(s.p8591.payable!=null){add('商品小計',`NT$ ${s.p8591.subtotal}`);add(`8591 手續費（${s.p8591.fee_percent}%，最低 ${s.p8591.min_fee??6} 元，買家負擔）`,`NT$ ${s.p8591.fee}`);add('8591 應付金額',`NT$ ${s.p8591.payable}`)}add('8591 賣場',s.p8591.store_until?`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`:`待開賣場，請於 ${taipei(s.p8591.due_at)} 前開立`)}if(s.overseas)add('海外報價',`${overseasCurrency(s.payment_method)[0]}付款；頁面金額 NT$ ${s.total} 為參考價`+(s.overseas.contacted_at?`。已聯繫（${taipei(s.overseas.contacted_at)}），保留至 ${taipei(s.hold_until)}`:`。請於 ${taipei(s.overseas.due_at)} 前用 LINE 聯繫報價，再按「已聯繫」`));
    const st2=data.settlement;if(st2&&st2.gap>0){add('實收金額',`NT$ ${st2.received}`+(st2.expr?`（${st2.expr}）`:''));add(`${SETTLE_KIND[st2.kind]||'差額'}（確認收款時記錄）`,`NT$ ${st2.gap}`)}
    add('會員',data.user_id?'是（已登入下單）':'否（訪客）');
