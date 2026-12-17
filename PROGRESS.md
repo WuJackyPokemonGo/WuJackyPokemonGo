@@ -1,3 +1,11 @@
+## 2026-12-16 條款字數上限：中文 4000→6000、英文 8000→12000（Claude；Jacky 授權準備草稿 PR，未合併、未部署、SQL 未執行）
+
+- 原因：12/15 條款修訂（第 7～16 條）後英文約 9,000 字元，超過正式 admin_checkout 的 8000 上限，後台會存不進去；之後跨條款決策（退款手續費、交換未到等）還會再加字。Jacky 選擇擴上限、不精簡英文。
+- 修改：supabase/review/terms-limit-12000.sql（新修補檔：只改 admin_checkout 設定驗證的兩個數字；可重跑；找不到原句就中止且不改任何東西）；canonical self-checkout.sql 同步；後台條款欄位 maxLength 中文 6000、英文 12000（checkout-admin-ui.mjs，npm run build 重新產生 cloud-admin.bundle.js 與 admin／cloud-admin.html 版本戳記）。
+- 正式環境唯讀確認：private.admin_checkout 目前含「中文 4000／英文 8000」原句 1 次（12/16），修補檔可套用。未執行。
+- 測試：npm test 780 全過（新增 tests/terms-limit-12000.test.mjs 4 項：修補後＝canonical、重跑不變、找不到原句會中止且不改、中文 6000／英文 12000 可存、6001／12001 拒、後台欄位上限；舊測試 terms-en-limit、checkout-one-click、payment-grace、checkout-database 改成先還原新上限再驗證舊修補檔或改用新上限）；check-site 通過；git diff --check 通過。
+- 待 Jacky：同意後在 Supabase SQL Editor 執行 terms-limit-12000.sql → Claude 唯讀查核 → 合併本 PR（後台欄位上限才會生效）。條款內容仍未套用。
+
 ## 2026-12-17 會員中心 P3：客戶總覽與最近動態（Claude；草稿 PR，SQL 未執行）
 
 - SQL 草稿 supabase/review/member-overview.sql＋rollback（需先套用 member-numbers.sql、member-contacts.sql）：owner_overview RPC，只有 Jacky 本人（is_store_owner）能呼叫。summary：正式會員、今日新增、今日登入、7／30 天活躍（登入、建立訂單、回報付款）、已消費／未消費、回購、回購率（回購÷已消費）、累積營收（與會員卡同一公式），全部以台北時間計、排除管理員與測試帳號。activity：註冊、最近一次登入、建立訂單、回報付款、確認收款、取消、完成交易、修改會員資料（客人／後台），由新到舊、每頁最多 100 筆，以 cursor 翻頁（同一時間點多筆不漏不重複），可篩客戶、日期範圍、類型，內部帳號要明確要求才列。只讀，不新增任何資料表；新增一個 audit_logs 索引。
