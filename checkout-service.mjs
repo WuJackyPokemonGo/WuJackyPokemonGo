@@ -130,6 +130,11 @@ export class CheckoutError extends Error{constructor(code,status){super((CHECKOU
 export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function newLookupSecret(random=crypto){return [...random.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')}
 export function parseLookupCode(code){const [id,secret,...extra]=String(code).trim().split('.');if(extra.length||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)||!/^[a-f0-9]{64}$/.test(secret))throw new CheckoutError('invalid_code');return {id,secret}}
+// B-UNIT-GUARANTEE（12/17）：商品說明裡的帳號承諾（📦 那一行）原樣帶到結帳頁與最後確認，只搬既有文字，不新增承諾。
+export const ACCOUNT_NOTES={
+ '📦 每隻寶可夢各 1 個帳號':['📦 每隻寶可夢各 1 個帳號','📦 One account per Pokémon'],
+ '📦 所有寶可夢均在同一個帳號內（共 1 個帳號）':['📦 所有寶可夢均在同一個帳號內（共 1 個帳號）','📦 All Pokémon are in one account (1 account in total)']};
+export function accountNote(p){const line=String(p?.description||'').split('\n').map(s=>s.trim()).find(s=>s.startsWith('📦'));return line?ACCOUNT_NOTES[line]||[line,line]:null}
 export function itemState(p,qty){if(!p)return 'missing';if(p.price==null)return 'inquiry';if(!['available','low_stock'].includes(p.status))return 'unavailable';if(!Number.isInteger(p.stock_quantity))return 'inquiry';if(p.stock_quantity<qty)return 'short';return 'ok'}
 export function checkoutPayload(values,cart,products,config,requestId){
  const t=k=>String(values[k]??'').trim();

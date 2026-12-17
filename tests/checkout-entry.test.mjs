@@ -22,7 +22,7 @@ test('cart: two sections (Jacky 12/08) — ready items check out now, the rest w
  // Checkout orders only the ready items and keeps the rest in the cart afterwards.
  assert.match(co,/okCart\(\),products,config,crypto\.randomUUID\(\)/);
  assert.match(co,/cart=cart\.filter\(i=>!payload\.items\.some\(x=>x\.id===i\.id\)\)/);
- assert.match(co,/購物車還有 \{n\} 件需要先處理，這次不會一起結帳/);
+ assert.match(co,/購物車還有 \{n\} 項需要先處理，這次不會一起結帳/);
  assert.doesNotMatch(co,/localStorage\.setItem\(CART_KEY,'\[\]'\)/);
  // Same rule as checkout: inquiry-only (no stock count) and price-on-request products cannot be checked out.
  assert.equal(itemState({price:400,status:'inquiry_only',stock_quantity:null},1),'unavailable');
