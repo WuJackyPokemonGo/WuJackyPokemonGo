@@ -105,7 +105,7 @@ const MEMBERS = [
 
   await step('內部帳號區：管理員（標出 Jacky 本人）、測試帳號、內部帳號已收款訂單、標記表單', async () => {
     const { page, ctx } = await open();
-    await page.click('.member-internal > summary'); await page.waitForSelector('.member-mark-test');
+    await page.click('.member-admins button'); await page.waitForSelector('.member-mark-test'); // P3 起內部帳號是獨立分頁，名單底下是連結
     const t = await page.locator('.member-internal').textContent();
     for (const w of ['管理員 2 位', 'owner@example.test（Jacky 本人）', '測試帳號 1 位', 'test@example.test・測試帳號 1', 'WJTEST1｜測試｜NT$500', '完整 Email']) if (!t.includes(w)) throw Error('缺：' + w);
     if (shots) await page.screenshot({ path: path.join(shots, 'p1-internal.png'), fullPage: true });
@@ -127,7 +127,7 @@ const MEMBERS = [
 
   for (const w of [320, 390]) await step(`手機 ${w}px：編號標籤與內部帳號區不溢出`, async () => {
     const { page, ctx } = await open({ viewport: { width: w, height: 800 } });
-    await page.click('.member-internal > summary'); await page.waitForSelector('.member-mark-test');
+    await page.click('.member-admins button'); await page.waitForSelector('.member-mark-test'); // P3 起內部帳號是獨立分頁，名單底下是連結
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (shots && w === 390) await page.screenshot({ path: path.join(shots, 'p1-390.png'), fullPage: true });
     if (over > 0) throw Error('橫向溢出 ' + over + 'px');

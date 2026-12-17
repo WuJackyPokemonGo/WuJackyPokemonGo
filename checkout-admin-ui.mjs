@@ -1,7 +1,7 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
 import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
-import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS,withOwnerInfo,isCustomer,isMemberNoQuery,memberNoMatches,memberDisplayName,copyLine,CHANNELS,channelLabel,contactNote,prependNote,lineFriendName,withRoster,FILTERS,filterMembers,OWNER_SORTS,sortMembersOwner,isOrderCodeQuery,memberMatches} from './member-roster.mjs';
+import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS,withOwnerInfo,isCustomer,isMemberNoQuery,memberNoMatches,memberDisplayName,copyLine,CHANNELS,channelLabel,contactNote,prependNote,lineFriendName,withRoster,FILTERS,filterMembers,OWNER_SORTS,sortMembersOwner,isOrderCodeQuery,memberMatches,ACTIVITY_TYPES,activityLine,groupByDay,taipeiDayRange,overviewTiles,OVERVIEW_FRESH_MS} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
@@ -127,6 +127,48 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  let orderUser=null,ownerToolsReady=false;
  // Jacky 本人才出現的篩選與排序（P2）。
  function ownerTools(hasRoster){ownerToolsReady=true;if(!hasRoster)return;mfilter.hidden=false;for(const [k,v] of Object.entries(OWNER_SORTS))msort.append(new Option(v,k));msearch.placeholder='搜尋名字、Email、LINE、M 編號、訂單編號'}
+ // 會員中心 P3（12/17）：Jacky 本人才看得到的分頁：客戶總覽｜客戶名單｜最近動態｜內部帳號。
+ // 預設停在客戶名單；總覽、動態點了才讀（總覽 60 秒內不重讀），不經過 run，避免 P0 那種被鎖住讀不到的問題。
+ const msub=el('nav',null,'member-subnav');msub.setAttribute('aria-label','會員中心分頁');msub.hidden=true;
+ const mviews={list:el('div',null,'member-view'),overview:el('div',null,'member-view'),activity:el('div',null,'member-view'),internal:el('div',null,'member-view')};
+ mviews.list.append(...members.childNodes);
+ const subBtns={};for(const [k,label] of [['overview','客戶總覽'],['list','客戶名單'],['activity','最近動態'],['internal','內部帳號']]){const b=el('button',label,'alt');b.type='button';b.dataset.sub=k;b.onclick=()=>showSub(k);subBtns[k]=b;msub.append(b)}
+ members.append(msub,...Object.values(mviews));
+ let overviewAt=0,overviewLoading=null,actCursor=null,actLoading=false;
+ const smallBtn=(label,fn)=>{const b=el('button',label,'alt');b.type='button';b.onclick=fn;return b};
+ const loadFail=(box,e,what,retry)=>{box.className='member-status is-error';box.replaceChildren(el('span',missing(e)?`資料庫尚未套用${what}（member-overview.sql），套用前這一頁沒有資料。`:`${what}讀取失敗：${memberError(e)}`),smallBtn('重試',retry))};
+ function showSub(k){for(const [n,v] of Object.entries(mviews))v.hidden=n!==k;for(const [n,b] of Object.entries(subBtns))b.setAttribute('aria-pressed',String(n===k));
+  if(k==='overview')loadOverview();if(k==='activity'&&!actList.childNodes.length&&!actLoading)loadActivity(true);
+  if(k==='internal'&&!mviews.internal.childNodes.length){const p=internalPanel();mviews.internal.append(p);p.open=true}}
+ const ovStatus=el('p',null,'muted member-status'),ovGrid=el('div',null,'overview-grid');ovStatus.setAttribute('role','status');
+ mviews.overview.append(ovStatus,ovGrid,el('p','只算正式客戶（不含管理員、測試帳號），以台北時間計。活躍＝登入、建立訂單或回報付款；登入只記得每人最近一次。營收＝已收款訂單（含處理中、已完成）扣掉退款，與會員卡金額同一算法。回購率＝回購客戶 ÷ 已消費客戶。','muted overview-note'));
+ function loadOverview(force=false){if(overviewLoading)return overviewLoading;if(!force&&Date.now()-overviewAt<OVERVIEW_FRESH_MS)return null;const v=epoch;
+  ovStatus.className='muted member-status is-loading';ovStatus.replaceChildren(el('span','讀取總覽中…'));
+  overviewLoading=rpc('owner_overview','summary').then(s=>{if(v!==epoch)return;overviewAt=Date.now();
+    ovGrid.replaceChildren(...overviewTiles(s).map(t=>{const d=el('div',null,'overview-tile');d.append(el('span',t.label,'overview-label'),el('strong',t.value,'overview-value'));return d}));
+    ovStatus.className='muted member-status';ovStatus.replaceChildren(el('span','最後更新 '+clock(overviewAt)+'（台北） '),smallBtn('重新整理',()=>loadOverview(true)))},
+   e=>{if(v===epoch)loadFail(ovStatus,e,'客戶總覽',()=>loadOverview(true))}).finally(()=>{overviewLoading=null});return overviewLoading}
+ const af=el('div',null,'member-tools activity-filters');
+ const aWho=document.createElement('select');aWho.setAttribute('aria-label','客戶');aWho.append(new Option('全部客戶',''));
+ const aDay=document.createElement('input');aDay.type='date';aDay.setAttribute('aria-label','日期（台北）');
+ const aType=document.createElement('select');aType.setAttribute('aria-label','類型');aType.append(new Option('全部類型',''));for(const [k,v] of ACTIVITY_TYPES)aType.append(new Option(v,k));
+ const aInternal=field('含內部帳號','include_internal',false,'checkbox');aInternal.className='activity-internal';
+ af.append(aWho,aDay,aType,aInternal);
+ const actStatus=el('p',null,'muted member-status'),actList=el('div',null,'activity-list'),actMore=smallBtn('載入更多',()=>loadActivity(false));actStatus.setAttribute('role','status');actMore.hidden=true;actMore.classList.add('activity-more');
+ mviews.activity.append(af,actStatus,actList,actMore,el('p','登入只記得每位客人最近一次；資料庫沒有紀錄的事件不會補造。點一筆可開會員頁。','muted overview-note'));
+ function fillWho(){const cur=aWho.value;aWho.replaceChildren(new Option('全部客戶',''));for(const m of memberRows.filter(isCustomer))aWho.append(new Option(`${m.member_code?m.member_code+'　':''}${memberDisplayName(m)}`,m.user_id));aWho.value=cur}
+ function loadActivity(reset){if(actLoading)return;actLoading=true;const v=epoch;if(reset){actCursor=null;actList.replaceChildren();actMore.hidden=true}
+  const p={};if(aWho.value)p.user_id=aWho.value;if(aType.value)p.types=[aType.value];const range=taipeiDayRange(aDay.value);if(range)Object.assign(p,range);if(aInternal.querySelector('input').checked)p.include_internal=true;if(actCursor)p.cursor=actCursor;
+  actStatus.className='muted member-status is-loading';actStatus.replaceChildren(el('span','讀取動態中…'));actMore.disabled=true;
+  rpc('owner_overview','activity',p).then(res=>{if(v!==epoch)return;renderActivity(res?.rows??[]);actCursor=res?.next_cursor??null;actMore.hidden=!actCursor;actStatus.className='muted member-status';
+    actStatus.replaceChildren(el('span',actList.querySelector('.activity-row')?'最後更新 '+clock(Date.now())+'（台北）':'這個條件下沒有動態。'))},
+   e=>{if(v===epoch)loadFail(actStatus,e,'最近動態',()=>loadActivity(true))}).finally(()=>{actLoading=false;actMore.disabled=false})}
+ function renderActivity(rows){for(const g of groupByDay(rows)){let sec=actList.lastElementChild;if(sec?.dataset.day!==g.day){sec=el('section',null,'activity-day');sec.dataset.day=g.day;sec.append(el('h4',g.day));actList.append(sec)}
+  for(const r of g.rows){const row=el('p',activityLine(r),'activity-row');row.dataset.type=r.type;const m=memberRows.find(x=>x.user_id===r.user_id);
+   if(m){row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>openMember(m);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMember(m)}}}sec.append(row)}}}
+ for(const c of [aWho,aDay,aType,aInternal])c.addEventListener('change',()=>loadActivity(true));
+ function resetSubs(){overviewAt=0;actCursor=null;ovGrid.replaceChildren();ovStatus.replaceChildren();actList.replaceChildren();actStatus.replaceChildren();actMore.hidden=true;mviews.internal.replaceChildren();aWho.replaceChildren(new Option('全部客戶',''));msub.hidden=true;showSub('list')}
+ showSub('list');
  // 會員頁的聯絡管道與 LINE 對應（P2）：只有 Jacky 本人；人工核對要自己勾，不會依同名或相似 Email 自動認定。
  function contactSection(m,d){const box=el('section',null,'member-contact');box.append(el('h3','聯絡管道與 LINE 對應（只有你看得到）'));
   const f=el('form',null,'member-contact-form');const sel=document.createElement('select');sel.name='primary_channel';for(const [k,label] of CHANNELS)sel.append(new Option(label,k));sel.value=m.primary_channel||'unconfirmed';
@@ -157,7 +199,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    if(isOrderCodeQuery(q))orderUser=await rpc('owner_roster','find_order',{code:q}).catch(e=>{if(missing(e))return null;throw e})??'';
    if(version!==epoch)return;if(!ownerToolsReady)ownerTools(!!roster)}
   memberRows=withRoster(withOwnerInfo(rows,numbers),roster);msummary.textContent=memberSummary(memberRows);
-  madmins.replaceChildren(admins.length?`管理員 ${admins.length} 位（只能登入後台）`:'');if(owner)madmins.append(internalPanel());renderMembers()}
+  madmins.replaceChildren(admins.length?`管理員 ${admins.length} 位（只能登入後台）`:'');if(owner){msub.hidden=false;fillWho();madmins.append(' ',smallBtn('看內部帳號',()=>showSub('internal')))}renderMembers()}
  function renderMembers(){mlist.replaceChildren();const q=msearch.value.trim();const base=memberRows.filter(m=>isCustomer(m)&&(!owner||(isOrderCodeQuery(q)?orderUser!=null&&m.user_id===orderUser:memberMatches(m,q))));const rows=owner?sortMembersOwner(filterMembers(base,mfilter.value),msort.value):sortMembers(base,msort.value);if(!rows.length){mlist.append(el('p','沒有符合的會員。','muted'));return}
   for(const m of rows){const c=memberCard(m),card=el('article',null,'member-card');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','開啟會員：'+c.name);
    const head=el('div',null,'member-card-head'),name=el('strong',c.name,'member-card-name');if(m.member_code)name.prepend(el('span',m.member_code,'member-no'));if(c.original)name.append(el('span',c.original,'member-card-original'));head.append(name);for(const t of c.tags)head.append(el('span',t,'member-tag'+(t==='停權'?' is-red':t==='改名'||t==='改資料'?' is-orange':'')));if(c.amount)head.append(el('span',c.amount,'member-card-amount'));
@@ -263,7 +305,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  // Payment screenshot in a lightbox instead of a new tab.
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
-  clear(){epoch++;memberLoadedAt=0;memberRows=[];owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
+  clear(){epoch++;resetSubs();memberLoadedAt=0;memberRows=[];owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch;let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
    const extra=[...actions.querySelectorAll(':scope > button')];if(extra.length){const more=el('details',null,'advanced-tools');more.append(el('summary','進階：部分收款、退款、退回入庫'),...extra);actions.append(more)}
