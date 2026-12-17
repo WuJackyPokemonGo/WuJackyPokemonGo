@@ -53,3 +53,32 @@ export const isMemberNoQuery=q=>/^m\d{1,7}$/i.test(String(q??'').trim());
 export function memberNoMatches(code,q){const d=String(q??'').trim().slice(1);return !!code&&/^\d+$/.test(d)&&Number(code.slice(1))===Number(d)}
 export const memberDisplayName=m=>String(m?.admin_nickname??'').trim()||m?.line_name||m?.email||'（未命名）';
 export const copyLine=(code,name)=>`${code}｜${name}`;
+// 會員中心 P2（12/17）：聯絡管道與 LINE 對應（只有 Jacky 本人；資料庫 owner_roster 把關）。
+export const CHANNELS=[['official_line','Official LINE','LINE'],['facebook','Facebook','FB'],['instagram','Instagram','IG'],['email','Email','Email'],['p8591','8591','8591'],['other','Other','Other'],['unconfirmed','尚未確認','']];
+const CH=Object.fromEntries(CHANNELS.map(([k,label,short])=>[k,{label,short}]));
+export const channelLabel=k=>CH[k]?.label??'尚未確認';
+// 客戶備註格式（Jacky 12/17）：「✨ Contact via Official LINE ✨」＋下一行「LINE：小明」。尚未確認或沒有名稱就不產生。
+export function contactNote(channel,handle){const c=CH[channel],h=String(handle??'').trim();if(!c||channel==='unconfirmed'||!h)return null;return `✨ Contact via ${c.label} ✨\n${c.short}：${h}`}
+// 加到備註最前面，不覆蓋原內容；已經有同一段就不重複加。超過 500 字（資料庫上限）就不加。
+export function prependNote(existing,block,max=500){const old=String(existing??'');if(!block)return old;if(old.includes(block))return old;const out=old.trim()?`${block}\n${old}`:block;
+ if([...out].length>max)throw new Error(`加上聯絡方式後備註會超過 ${max} 字，請先精簡原本的備註。`);return out}
+// LINE 好友自訂名稱建議：M000001｜小明（小明＝LINE 原始名稱，沒有就用會員名稱）。
+export const lineFriendName=(code,m)=>code?copyLine(code,String(m?.line_original_name??'').trim()||memberDisplayName(m)):'';
+export function withRoster(rows=[],roster=null){if(!roster)return rows;const by=new Map(roster.map(r=>[r.user_id,r]));return rows.map(m=>({...m,...(by.get(m.user_id)??{})}))}
+export const FILTERS={all:'全部正式客戶',bought:'已消費',unbought:'未消費',repeat:'回購客戶',line_verified:'已確認 LINE 聯絡',unconfirmed:'尚未確認聯絡管道'};
+export function filterMembers(rows=[],mode='all'){const paid=m=>Number(m.paid_orders??0);
+ const f={all:()=>true,bought:m=>paid(m)>0,unbought:m=>paid(m)===0,repeat:m=>paid(m)>=2,
+  line_verified:m=>m.primary_channel==='official_line'&&m.verify_status==='manual_verified',unconfirmed:m=>(m.primary_channel??'unconfirmed')==='unconfirmed'}[mode]??(()=>true);
+ return rows.filter(f)}
+// Jacky 本人多的排序：最近登入、最近動作（登入、下單、註冊取最晚）、完成訂單數。
+export const OWNER_SORTS={login:'最近登入',action:'最近動作',count:'成交次數最多'};
+const t_=v=>v?Date.parse(v):0;
+export const lastAction=m=>Math.max(t_(m.last_sign_in_at),t_(m.last_order_at),t_(m.created_at));
+export function sortMembersOwner(rows=[],mode='recent'){const by={login:(a,b)=>t_(b.last_sign_in_at)-t_(a.last_sign_in_at)||t_(b.created_at)-t_(a.created_at),
+ action:(a,b)=>lastAction(b)-lastAction(a),count:(a,b)=>Number(b.paid_orders??0)-Number(a.paid_orders??0)||Number(b.paid_total??0)-Number(a.paid_total??0)}[mode];
+ return by?[...rows].sort(by):sortMembers(rows,mode)}
+export const isOrderCodeQuery=q=>/^WJ-\d{4}-[A-Z2-9]{4}$/i.test(String(q??'').trim());
+// Jacky 本人的搜尋在瀏覽器比對（名單一次讀全部）：名字、Email、LINE ID、FB、備註名、備註、LINE 原始／自訂名稱、M 編號。
+export function memberMatches(m,q){const s=String(q??'').trim().toLowerCase();if(!s)return true;
+ if(isMemberNoQuery(s))return memberNoMatches(m.member_code,s);
+ return [m.line_name,m.email,m.line_id,m.fb_name,m.admin_nickname,m.admin_note,m.line_original_name,m.line_custom_name,m.member_code].some(v=>String(v??'').toLowerCase().includes(s))}
