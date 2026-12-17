@@ -183,6 +183,22 @@ export function p8591MemberHint(member){const v=String(member??'').trim();if(!v)
 // Bank, cardless and LINE Pay: placed → payment reported → payment confirmed → delivered.
 // 8591: placed → listing opened → paid on 8591 → delivered.
 const CONFIRMED=['arrived_for_check','completed','paid_awaiting_purchase','ordered_from_supplier'];
+// B-PAY-CLOCK（12/17）：開著的結帳頁也要跟著時間切換，不能停在下單當下的狀態。只管站內台幣方式
+// （轉帳、無卡、LINE Pay 代收）：pay＝期限內可付款；report＝付款期限已過、仍在回報寬限內（勿再付、可回報）；
+// closed＝寬限也過了（勿再付、不能回報，請聯絡 LINE）；server＝其他情況照伺服器給的狀態。8591 與海外單的時限規則待決策，不在這裡推算。
+export const CLOCK_METHODS=['bank','cardless','cardless2','linepay'];
+export function payPhase(o,now=Date.now()){
+ if(!o||!CLOCK_METHODS.includes(o.payment_method))return 'server';
+ if(o.auto_cancelled||o.expired)return 'closed';
+ if(o.payment_reported||(o.received||0)>0||!['pending_review','awaiting_payment'].includes(o.status))return 'server';
+ const hold=Date.parse(o.hold_until),report=Date.parse(o.report_until);
+ if(!Number.isFinite(hold))return 'server';
+ if(now<hold&&!o.pay_closed)return 'pay';
+ if(Number.isFinite(report)&&report>hold&&now<report)return 'report';
+ return 'closed';
+}
+// 畫面用的訂單：依 payPhase 補上 pay_closed／expired，沿用既有的「勿再付款」畫面；原始訂單不改。
+export function orderAsShown(o,now=Date.now()){const phase=payPhase(o,now);return phase==='report'&&!o.pay_closed?{...o,pay_closed:true}:phase==='closed'&&!o.expired&&!o.auto_cancelled?{...o,pay_closed:false,expired:true}:o}
 export function orderSteps(o){if(!o)return null;
  const stopped=!!(o.auto_cancelled||o.expired&&!(o.received>0)||['cancelled','refunded','refund_pending'].includes(o.status));
  const paid=(o.received>0&&o.received>=o.total)||CONFIRMED.includes(o.status),delivered=o.status==='completed';

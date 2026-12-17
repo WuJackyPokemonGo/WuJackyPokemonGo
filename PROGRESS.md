@@ -1,3 +1,11 @@
+## 2026-12-17 B-PAY-CLOCK 結帳頁跟著付款時限切換（Claude；草稿 PR，未合併、未部署）
+
+- 問題（Dot B 組）：結帳頁開著跨過 1 小時付款期限時，帳號與複製鈕仍在；自動取消一律寫「逾時未付款」，但準時付款未回報也會被取消。
+- checkout-service.mjs 新增 payPhase／orderAsShown（只管轉帳、無卡、LINE Pay 代收）：期限內 pay；付款期限後、回報期限前 report（勿再付款、保留回報）；回報期限後 closed（不能回報，請聯絡 LINE）。8591 與海外單時限規則待決策，照伺服器狀態。
+- checkout.mjs：每秒檢查階段，變了就立刻重畫並向伺服器重抓一次（30 秒內最多一次）；回到分頁時馬上檢查。站內方式自動取消文案改為「期限內未收到付款回報，已自動取消・已付款請聯絡官方 LINE」。
+- 測試：npm test 781/781（新增 tests/pay-clock.test.mjs 4 項）；本機 Playwright 假時鐘 9/9（59:00→60:01→120:01、背景分頁跳過兩個期限）。
+- 限制：以買家裝置時間判斷，手機時間不準會提早或延後切換（伺服器仍以自己的時間為準）。未驗真機、未驗真實回報。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
