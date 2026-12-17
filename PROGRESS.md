@@ -1,3 +1,29 @@
+## 2026-12-16 #186 補齊七語提示句＋併入同步後的 #185（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併已同步 main 的 #185（85c9162），PROGRESS.md 衝突保留雙方紀錄。
+- 「試試以下搜尋詞：」補日、韓、越、泰、印尼、西、葡七語（storefront-translations.mjs），原本這七語顯示英文。建議詞本身維持英文（對應英文品名，可直接搜到）。七語譯文未經母語者審閱。
+- 測試：npm run build、npm test 787/787（新增九語提示句不重複、非英文測試）、check-site 通過。正式站與真機未驗收。
+
+## 2026-12-16 #185 併入最新 main（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併 origin/main 4d71d1c，無衝突；npm run build 後打包檔與版本號無差異（未手改產生檔）。npm test 779/779、check-site 通過。正式站與真機未驗收。
+
+## 2026-12-15 搜尋 0 件時顯示可點選建議（GPT 提案程式碼，Claude 整合測試；草稿 PR，未合併、未部署）
+
+- 以 #185（e52b8c2）為基礎。新增 search-suggestions.mjs：搜尋 0 件時在「沒有符合的商品」下方、LINE 連結前顯示建議按鈕，點了替換搜尋框並重新搜尋。
+- 「聯名背卡／聯名背景／collaboration background」→ 建議「樂高聯名、冠軍色背」（英文等其他語言顯示 LEGO、Champion Background）；其他 0 件搜尋 → 建議「背景、色違」。只建議在目前篩選下有結果的詞；不改同義詞，「聯名背卡」本身仍 0 件。
+- 待 Jacky 決定：聯名入口要不要分「品牌聯名」與「動畫・遊戲聯動」、地平線（BG-0262）要不要加入建議。清單集中在 search-suggestions.mjs 的 RULES。
+- 測試：npm run build、npm test 786/786、check-site 通過；新增 tests/search-suggestions-20261215.test.mjs 7 項。Playwright 本機實測 zh 320／390／1366、en 390、ja 320：建議出現、點選後 0→1 件、無橫向捲動、無 JS 錯誤；勾「只看有貨」後點「冠軍色背」得 26 件，篩選保留。
+- 未做：其他七種語言的提示句「試試以下搜尋詞：」目前顯示英文；真機測試。
+
+## 2026-12-15 搜尋「Champions」找得到冠軍色背（Claude；草稿 PR，未合併、未部署）
+
+- 問題：32 件冠軍色背的英文名稱與別名都是單數「Champion Background」，搜「Champions」只命中 3 件「World Championships」商品（以 12/14 商品快照實測：修改前 3 件）。
+- 修正：search-text.mjs 同義詞加「champions → championbackground、冠軍色背」。不改排序、不改商品資料。背景圖鑑 BG-0288「Pokémon Champions 慶祝活動」的 14 種寶可夢與冠軍色背相同，所以「Pokémon Champions」整段也對應到冠軍色背（「Championships」不受影響）。
+- 結果（快照實測）：「Champions」「Pokémon Champions」皆 35 件；「冠軍背卡」「冠軍背景」32 件；「聯名背卡」是泛稱，刻意不放進同義詞（Jacky 12/15）（冠軍色背 32＋錦標賽 3）；「World Championships」仍只有 3 件；「聯名背卡」仍 0 件（商品本來就沒有這個系列，不處理）。
+- 測試：npm run build、npm test 779/779、check-site 通過；新增 tests/search-champions-20261215.test.mjs 2 項。
+- 同日另記（Jacky 授權，正式資料）：以 SQL 在 24 件多隻商品 description_public 最後加一行 📦 帳號說明（組合包 0153、0244～0246 為同一帳號；其餘 20 件套組為每隻 1 個帳號），原文逐件雜湊比對未變；WJ-0047 由 Jacky 自行於後台修改。修改前備份已寄至 Jacky 信箱，未寫入 repo。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
