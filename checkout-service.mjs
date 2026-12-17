@@ -13,6 +13,23 @@ export const OTHER_METHODS=CURRENCY_GROUPS.flatMap(([,,,methods])=>methods);
 // 海外幣種直接送單（Jacky 12/07）：後台開啟後這些方式也會出現在 config.payment_methods，可以直接送出；沒開就照舊「請先聯繫」。
 // 流程比照 8591：保留庫存，Wu Jacky 12 小時內透過 LINE 聯繫報價，按「已聯繫」後保留 24 小時；客人不用回報付款。
 export const isOverseas=v=>OTHER_METHODS.some(m=>m[0]===v);
+// B-PAY-ROUTE（12/17）：三種付款路線分開說，購買須知與最後確認共用同一份文字，避免兩邊說法不同。
+// 只用已公開的規則（1 小時付款、2 小時回報；8591 與海外 12 小時內開賣場／報價、之後保留 24 小時）。
+// 逾期入帳、重複付款、平台保管與撥款、退款方式等尚待 Jacky 決策，這裡不寫。
+export const PAY_ROUTES={
+ taiwan:{title:['新台幣・站內付款（轉帳、無卡存款、LINE Pay）','TWD · pay on this site (bank transfer, cardless deposit, LINE Pay)'],
+  lines:[['在哪裡付：只依你的私人訂單頁顯示的收款資訊付款。','Where: only to the payment details on your private order page.'],
+   ['期限：下單後 1 小時內付清（以實際入帳時間為準），2 小時內在訂單頁回報付款。','Deadline: pay in full within 1 hour of ordering (the time the money arrives counts) and report it on the order page within 2 hours.'],
+   ['之後：Wu Jacky 核對收款後，透過官方 LINE 交付。','Then: once Wu Jacky confirms the payment, delivery is through official LINE.']]},
+ p8591:{title:['8591（台灣區、香港區）','8591 (Taiwan or Hong Kong)'],
+  lines:[['在哪裡付：Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場，請在該賣場完成購買；金額含 8591 手續費，以結帳頁與訂單頁顯示為準。','Where: Wu Jacky opens a private 8591 listing for you within 12 hours; buy there. The amount includes the 8591 fee, as shown at checkout and on your order page.'],
+   ['期限：賣場開立後保留 24 小時。','Deadline: the listing is held for 24 hours after it opens.'],
+   ['不需要在網站回報付款，也不要另外轉帳。','No payment report on this site is needed; do not pay any other way.']]},
+ overseas:{title:['海外付款（港幣、人民幣、令吉、美元）','Overseas payment (HKD, CNY, MYR, USD)'],
+  lines:[['在哪裡付：Wu Jacky 會在 12 小時內透過官方 LINE 報價並告知付款方式；網站上的新台幣金額只供參考。','Where: Wu Jacky sends a quote and how to pay on official LINE within 12 hours; the NT$ amount on the site is only a reference.'],
+   ['期限：報價後保留 24 小時，逾時未付款會自動取消。','Deadline: the order is held for 24 hours after the quote; unpaid orders are cancelled automatically.'],
+   ['付款截圖傳到官方 LINE，不需要在網站回報。','Send the payment screenshot on official LINE; no report on this site is needed.']]}};
+export function payRoute(method){return method==='p8591'||method==='p8591_hk'?'p8591':isOverseas(method)?'overseas':['bank','cardless','cardless2','linepay'].includes(method)?'taiwan':null}
 const CURRENCY_NAME={hkd:['港幣','HKD'],cny:['人民幣','CNY'],myr:['令吉','MYR'],usd:['美元','USD']};
 export function overseasCurrency(v){const g=CURRENCY_GROUPS.find(([,,,list])=>list.some(m=>m[0]===v));return g?CURRENCY_NAME[g[0]]:['外幣','foreign currency']}
 export function overseasPlaced(v){const [zh,en]=overseasCurrency(v);
