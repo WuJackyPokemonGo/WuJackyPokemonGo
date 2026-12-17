@@ -1,9 +1,10 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,accountNote} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort} from './checkout-service.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {createMemberService} from './member-service.mjs';
+import {accountNote} from './checkout-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
