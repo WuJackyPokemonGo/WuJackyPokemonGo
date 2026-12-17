@@ -4,6 +4,14 @@ import {renderActivityFeed,openActivityEvent} from './activity-feed-ui.mjs';
 
 // Home page additions: a quick product search at the top, the shared event feed (same data and
 // status logic as the atlas), deep links (?event= / ?q=) and scroll restoration on Back.
+// Search term → ?q= in the address (same page, other parameters kept); null when nothing changes.
+export function searchUrl(href,term){
+ const url=new URL(href),value=String(term??'').trim();
+ if((url.searchParams.get('q')??'')===value)return null;
+ if(value)url.searchParams.set('q',value);else url.searchParams.delete('q');
+ return url.pathname+url.search+url.hash;
+}
+
 export function initHomeRefresh({getProducts,productName,stockText}={}){
  if(typeof document==='undefined')return;
  const $=id=>document.getElementById(id),host=$('homeEvents');
@@ -13,6 +21,11 @@ export function initHomeRefresh({getProducts,productName,stockText}={}){
 
  // Quick search mirrors the catalog search; Enter jumps to the results.
  const quick=$('quickSearch'),main=$('search'),form=$('quickSearchForm'),status=$('quickSearchStatus');
+ // Keep ?q= in step with the search box so the address can be shared or reloaded. replaceState only:
+ // typing must not add Back entries. Debounced because browsers throttle frequent replaceState calls.
+ let qTimer=null;
+ const writeQuery=()=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{if(!main)return;const next=searchUrl(location.href,main.value);if(next)try{history.replaceState(history.state,'',next)}catch{}},300)};
+ if(main){main.addEventListener('input',writeQuery);$('reset')?.addEventListener('click',writeQuery);$('activeFilters')?.addEventListener('click',writeQuery)}
  const syncStatus=()=>{if(!status)return;const term=quick.value.trim();status.replaceChildren();if(!term)return;const count=productState==='ready'?$('count')?.textContent||'':productState==='error'?tr('商品暫時無法載入','Products unavailable'):'';const jump=el('a',tr('查看結果 ↓','See results ↓'),'quick-jump');jump.href='#products';status.append(el('span',count||tr('商品載入中…','Loading products…')),jump)};
  if(quick&&main){
   quick.addEventListener('input',()=>{main.value=quick.value;main.dispatchEvent(new Event('input'));syncStatus()});

@@ -1,3 +1,12 @@
+## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
+
+- 依 ChatGPT 12/15 品管報告的驗收結果，Jacky 12/17 同意修。
+- backgrounds.html、map.html 頁尾「返回商品目錄 ↗」原本連 index.html（首頁），改連 shop.html；語言參數由 backgrounds.mjs 的 syncCrossLinks 自動補上（載入時和切換語言時）。
+- 商品目錄搜尋：home-refresh.mjs 新增 searchUrl，搜尋框輸入、按重設、按篩選標籤（含清除全部）後 300ms 用 history.replaceState 把 q 寫回網址，保留 lang 等其他參數；清空時移除 q。不新增上一頁紀錄。原本只讀 ?q=、不寫回。
+- 8591 香港區（購買須知付款清單、8591 不用回報）這次沒做：草稿 #191（B-PAY-ROUTE）已包含同樣的修改，避免重複與衝突。
+- 測試：npm ci、npm run build、npm test 779/779（新增 tests/qa-fixes-20261217.test.mjs 2 項）、check-site、git diff --check（原始碼）通過。
+- 未驗收：瀏覽器實測（本環境無法下載 Playwright 瀏覽器）、正式站、真手機。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
