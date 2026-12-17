@@ -5,6 +5,7 @@ import {applyContactLink} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {createMemberService} from './member-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
+import {PAY_ROUTES,payRoute} from './checkout-service.mjs';
 let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
@@ -208,6 +209,8 @@ function confirmSummary(payload){
  row('Email',payload.email,'email-row');
  row(tr('備註','Notes'),payload.note);
  row('💳 '+tr('付款方式','Payment'),methodName(payload.payment_method,payload.p8591_region)+(p8591?` · No.${payload.p8591_member}`:''));
+ // B-PAY-ROUTE（12/17）：送出前再說一次這條付款路線在哪裡付、期限、要不要回報（文字與購買須知相同）。
+ {const r=PAY_ROUTES[payRoute(payload.payment_method)];if(r)row('🧭 '+tr('付款流程','How to pay'),r.lines.map(l=>tr(...l)).join('\n'),'route-row')}
  row('💰 '+tr('總金額','Total'),p8591?`${money(p8591.payable)}（${tr('含 8591 手續費','incl. 8591 fee')} ${money(p8591.fee)}）`:isOverseas(payload.payment_method)?`${money(subtotal)}（${tr('新台幣參考價，實際以報價為準','NT$ reference; the quote is final')}）`:money(subtotal),'total-row');
  const det=n('details',null,'confirm-items');det.open=lines.length<=CONFIRM_OPEN_MAX;
  det.append(n('summary',tr(`訂單明細（共 ${units} 件）`,`Order details (${units} item${units===1?'':'s'})`)));

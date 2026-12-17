@@ -1,3 +1,19 @@
+## 2026-12-17 B-PAY-ROUTE 三條付款路線分開說明（Claude；草稿 PR，未合併、未部署）
+
+- 以 claude/guide-payment-flow 草稿（edf2a61，已補 8591 香港區、購買流程分付款方式）為基礎，一般合併最新 main。
+- checkout-service.mjs 新增 PAY_ROUTES／payRoute：新台幣站內（轉帳、無卡、LINE Pay）、8591（台灣／香港）、海外（LINE 報價）各寫「在哪裡付、期限、要不要在網站回報」，只用網站既有公開規則（1 小時付款、2 小時回報；12 小時內開賣場／報價、之後保留 24 小時）。
+- 購買須知第 04 節依後台開放的方式列出路線卡；結帳最後確認加一列「🧭 付款流程」，文字與購買須知同源。
+- 未寫（待 Jacky 決策）：逾期入帳、重複付款、8591 平台保管與撥款、幣別與手續費退還、退款方式、無 LINE 的備援聯絡。
+- 測試：npm test 786/786（新增 tests/pay-route.test.mjs 4 項）；本機 Playwright 6/6（390px 購買須知三張路線卡、無水平溢出、英文、最後確認付款流程）。
+
+## 2026-12-16 購買須知：付款方式補 8591 香港區、購買流程依付款方式分流、FAQ 分開核對與交付（Claude；草稿 PR，未合併、未部署）
+
+- 依 Dot 品管 12/15。不改付款期限、回報寬限、hold_minutes、條款內容與付款設定。
+- 付款方式：guide.mjs paymentGroups 與結帳頁同條件（後台有開 p8591）在港幣組列「8591 香港區」；沒開就不列，不新增未啟用的方式。
+- 購買流程第 ③ 步拆三種：轉帳／無卡／LINE Pay 在訂單頁回報；8591（台灣區、香港區）在專屬賣場購買、不需網站回報；港幣／人民幣／令吉／美元依官方 LINE 報價付款、截圖傳 LINE、不需網站回報（依 checkout-service.mjs p8591_no_report 與海外流程現況）。
+- FAQ「付款後多久收到？」加導讀「先付款核對（第 10 條）、確認收款後才計交付時間（第 11 條）、8591 與海外依第 9 條」，改引用第 10、11 條原文；導讀不寫時數，時數以正式條款為準。
+- 測試：npm run build、npm test 782/782、check-site 通過；新增 tests/guide-payment-flow-20261216.test.mjs。本機 Playwright（條款與付款設定用模擬資料，非正式條款）320／390px：港幣組出現 8591 香港區、無水平捲動、無 JS 錯誤。正式站與真機未驗收。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
