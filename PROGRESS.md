@@ -1,3 +1,10 @@
+## 2026-12-15 色違保證方案 A：網站文字草稿（Claude；Jacky 12/15 交由 Claude 決定，選 A；草稿 PR，未合併、未部署）
+
+- 結帳頁、確認頁「保證什麼」：由「商品名稱或說明」改為「商品名稱、說明或標籤」（中英文）。
+- 購買須知 06 節導讀句改為方案 A 的說法（有色違標籤的單隻和套組保證異色，「含色違」只保證逐隻標明的）。
+- 正式條款第 3 條尚未修改，必須由 Jacky 在後台套用（產生新版本）後，才可合併本 PR，否則網站文字會比條款多承諾「標籤」。
+- 測試：npm test 778/778、check-site、git diff --check 通過；320 zh/en 購買須知無溢位。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
