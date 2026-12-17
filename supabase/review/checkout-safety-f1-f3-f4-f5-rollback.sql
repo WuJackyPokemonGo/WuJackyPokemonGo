@@ -16,7 +16,8 @@ begin
    and (lower(s.value#>>'{contact,email}')=lower(btrim(p_payload->>'email')) or (member is not null and s.value->>'user_id'=member::text)))>=2$a1$);
   execute src;
  end if;
- src:=pg_get_functiondef('private.checkout_expire_due()'::regprocedure);
+ -- 已套用 checkout-notify-isolation.sql 時，原本的內容在 checkout_expire_due_unsafe（外殼只負責錯誤保護），改那一個。
+ src:=pg_get_functiondef(coalesce(to_regprocedure('private.checkout_expire_due_unsafe()'),'private.checkout_expire_due()'::regprocedure));
  if position('private.checkout_notify_cancelled(' in src)>0 then
   src:=replace(src,$b2$
   perform private.checkout_notify_cancelled(r.id);$b2$,'');

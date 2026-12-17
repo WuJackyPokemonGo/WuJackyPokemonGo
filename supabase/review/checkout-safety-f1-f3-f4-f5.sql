@@ -9,6 +9,9 @@
 -- 通知內容只有公開單號、LINE 名稱、付款方式、金額與時間，沒有 Email、查詢碼、帳號或截圖。
 -- 既有函式只改 3 處（錨點替換，找不到錨點就中止且不改任何東西；已套用就跳過，可重跑）：
 --   self_checkout 的 30 天計次 → 改呼叫 checkout_timeout_count；checkout_expire_due 取消後通知、提醒呼叫。
+-- 與 checkout-notify-isolation.sql（第九階段 P0-1）的順序：兩種都可以。
+--   先套本檔：之後再套 isolation，會把本檔的 checkout_notify_cancelled、checkout_followup_reminders 也包上錯誤保護。
+--   先套 isolation：本檔改的是 checkout_expire_due_unsafe（原本內容），但本檔的兩個新函式沒有外殼，請再跑一次 isolation（可重跑）。
 -- 回復：supabase/review/checkout-safety-f1-f3-f4-f5-rollback.sql。
 begin;
 
@@ -123,7 +126,8 @@ begin
   if private.checkout_timeout_count(btrim(p_payload->>'email'),member)>=2$b1$);
   execute src;
  end if;
- src:=pg_get_functiondef('private.checkout_expire_due()'::regprocedure);
+ -- 已套用 checkout-notify-isolation.sql 時，原本的內容在 checkout_expire_due_unsafe（外殼只負責錯誤保護），改那一個。
+ src:=pg_get_functiondef(coalesce(to_regprocedure('private.checkout_expire_due_unsafe()'),'private.checkout_expire_due()'::regprocedure));
  if position('private.checkout_notify_cancelled(' in src)=0 then
   if position($a2$values('order',r.id::text,'checkout_auto_cancelled','Unpaid hold expired; stock released');$a2$ in src)=0 then raise exception 'checkout-safety anchor 2 not found in checkout_expire_due';end if;
   if position($a3$ perform private.checkout_8591_reminders();$a3$ in src)=0 then raise exception 'checkout-safety anchor 3 not found in checkout_expire_due';end if;
