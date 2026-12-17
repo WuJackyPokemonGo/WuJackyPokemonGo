@@ -1,3 +1,10 @@
+## 2026-12-17 會員中心 P3：客戶總覽與最近動態（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-overview.sql＋rollback（需先套用 member-numbers.sql、member-contacts.sql）：owner_overview RPC，只有 Jacky 本人（is_store_owner）能呼叫。summary：正式會員、今日新增、今日登入、7／30 天活躍（登入、建立訂單、回報付款）、已消費／未消費、回購、回購率（回購÷已消費）、累積營收（與會員卡同一公式），全部以台北時間計、排除管理員與測試帳號。activity：註冊、最近一次登入、建立訂單、回報付款、確認收款、取消、完成交易、修改會員資料（客人／後台），由新到舊、每頁最多 100 筆，以 cursor 翻頁（同一時間點多筆不漏不重複），可篩客戶、日期範圍、類型，內部帳號要明確要求才列。只讀，不新增任何資料表；新增一個 audit_logs 索引。
+- 後台（Jacky 本人）：會員區多四個分頁「客戶總覽｜客戶名單｜最近動態｜內部帳號」，預設客戶名單；總覽、動態點了才讀（總覽 60 秒內不重讀），不經過 run。動態依台北日期分組、一行一筆（「14:32　M000018　登入網站（最近一次）」），點一筆開會員頁，「載入更多」接續。資料庫還沒套用 P3 時說明原因，不影響名單。內部帳號區從名單底下移成分頁（名單底下留連結）。另一位管理員看不到分頁、不會呼叫 owner_overview。
+- 測試：npm test 810/810（新增 member-overview 8 項：權限、統計定義與台北日界線、排除內部帳號、營收與會員卡一致、動態順序／篩選／翻頁／同時間點、不補造、回復、畫面純函式、前台 bundle 不含 owner_overview）、check-site、新增 scripts/member-overview-check.cjs 12/12（含 320／375／390／430px），customers-autoload-check 12/12、member-numbers-check 7/7（選擇器配合新分頁調整）、member-contacts-check 10/10、crm-ui-check 10/10。checkout-admin-acceptance 3/8 與 main 相同（既有）。
+- 待授權驗收：真實資料的統計數字、正式 audit_logs 筆數與索引效果、last_sign_in_at 在 Token 自動更新時是否不變（未確認）。
+
 ## 2026-12-17 會員中心 P2：聯絡管道、LINE 對應、客戶名單篩選排序（Claude；草稿 PR，SQL 未執行）
 
 - SQL 草稿 supabase/review/member-contacts.sql＋rollback（需先套用 member-numbers.sql）：private.member_contacts（主要聯絡管道 7 選項、LINE 原始／自訂名稱、人工核對狀態與日期、正式 LINE 綁定欄位本輪一律否）、owner_roster RPC（list：最近登入 last_sign_in_at、最近一張單；find_order：訂單編號找會員；save_contact：只改有給的欄位、留 audit）。只有 Jacky 本人。

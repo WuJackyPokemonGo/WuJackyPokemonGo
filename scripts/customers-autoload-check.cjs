@@ -85,7 +85,7 @@ const MEMBERS = [
   await step('顯示最後更新時間（台北）', async () => {
     const { page } = await open();
     await idle(page); await page.click('#tabCustomers'); await page.waitForSelector('.member-card');
-    const t = await page.locator('.member-status').textContent();
+    const t = await page.locator('.member-view:not([hidden]) .member-status').textContent();
     if (!/^最後更新 \d{2}:\d{2}:\d{2}（台北）$/.test(t)) throw Error('狀態文字：' + t);
     await page.close();
   });
@@ -93,8 +93,8 @@ const MEMBERS = [
   await step('網路延遲：先顯示「讀取會員中…」再出現資料', async () => {
     const { page } = await open({ delay: 1500 });
     await idle(page); await page.click('#tabCustomers');
-    await page.waitForSelector('.member-status.is-loading', { timeout: 3000 });
-    const t = await page.locator('.member-status').textContent();
+    await page.waitForSelector('.member-view:not([hidden]) .member-status.is-loading', { timeout: 3000 });
+    const t = await page.locator('.member-view:not([hidden]) .member-status').textContent();
     if (!/讀取會員中/.test(t)) throw Error('讀取中文字：' + t);
     if (shots) await page.screenshot({ path: path.join(shots, 'customers-loading.png') });
     await page.waitForSelector('.member-card', { timeout: 10000 });
@@ -104,11 +104,11 @@ const MEMBERS = [
   await step('讀取失敗：顯示原因與「重試」，按了就恢復', async () => {
     const { page } = await open({ failMembers: 1 });
     await idle(page); await page.click('#tabCustomers');
-    await page.waitForSelector('.member-status.is-error', { timeout: 5000 });
-    const t = await page.locator('.member-status').textContent();
+    await page.waitForSelector('.member-view:not([hidden]) .member-status.is-error', { timeout: 5000 });
+    const t = await page.locator('.member-view:not([hidden]) .member-status').textContent();
     if (!/會員讀取失敗/.test(t)) throw Error('失敗文字：' + t);
     if (shots) await page.screenshot({ path: path.join(shots, 'customers-error.png') });
-    await page.click('.member-status button');
+    await page.click('.member-view:not([hidden]) .member-status button');
     await page.waitForSelector('.member-card', { timeout: 5000 });
     await page.close();
   });

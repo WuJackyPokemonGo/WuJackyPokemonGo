@@ -82,3 +82,20 @@ export const isOrderCodeQuery=q=>/^WJ-\d{4}-[A-Z2-9]{4}$/i.test(String(q??'').tr
 export function memberMatches(m,q){const s=String(q??'').trim().toLowerCase();if(!s)return true;
  if(isMemberNoQuery(s))return memberNoMatches(m.member_code,s);
  return [m.line_name,m.email,m.line_id,m.fb_name,m.admin_nickname,m.admin_note,m.line_original_name,m.line_custom_name,m.member_code].some(v=>String(v??'').toLowerCase().includes(s))}
+// 會員中心 P3（12/17）：客戶總覽與最近動態（只有 Jacky 本人；資料庫 owner_overview 把關）。
+export const ACTIVITY_TYPES=[['register','註冊'],['login','登入網站（最近一次）'],['order_created','建立訂單'],['payment_reported','回報付款'],['payment_confirmed','確認收款'],['cancelled','取消訂單'],['completed','完成交易'],['profile_changed','修改會員資料']];
+const ACT=Object.fromEntries(ACTIVITY_TYPES);
+export const activityLabel=(t,ref)=>t==='profile_changed'?(ref==='owner'?'後台修改會員資料':'客人修改會員資料'):ACT[t]??t;
+const tpe=(v,o)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',hour12:false,...o}).format(new Date(v));
+export const taipeiDay=v=>tpe(v,{year:'numeric',month:'2-digit',day:'2-digit'});
+export const taipeiClock=v=>tpe(v,{hour:'2-digit',minute:'2-digit'}).replace(/^24/,'00');
+// 一行一筆：「14:32　M000018　登入網站（最近一次）　WJ-1217-ABCD」。沒有編號（例如內部帳號）就用名字。
+export function activityLine(r){const who=r.code||r.name||'（未命名）';const ref=r.ref&&r.type!=='profile_changed'?'　'+r.ref:'';return `${taipeiClock(r.at)}　${who}　${activityLabel(r.type,r.ref)}${ref}`}
+// 依台北日期分組（由新到舊），日期當標題。
+export function groupByDay(rows=[]){const out=[];for(const r of rows){const d=taipeiDay(r.at);if(out.at(-1)?.day!==d)out.push({day:d,rows:[]});out.at(-1).rows.push(r)}return out}
+// 台北日期（YYYY-MM-DD）→ 當天 00:00 到隔天 00:00 的時間範圍。
+export function taipeiDayRange(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(day??'')))return null;const since=new Date(`${day}T00:00:00+08:00`);if(isNaN(since))return null;return {since:since.toISOString(),before:new Date(since.getTime()+864e5).toISOString()}}
+// 總覽數字：先放每天看的，再放累積的；回購率＝回購客戶÷已消費客戶。
+export function overviewTiles(s){if(!s)return [];const n=k=>Number(s[k]??0);const pct=s.repeat_rate==null?'—':`${Math.round(Number(s.repeat_rate)*1000)/10}%`;
+ return [['今日新增會員',n('joined_today')],['今日登入',n('logins_today')],['7 天內活躍',n('active_7d')],['30 天內活躍',n('active_30d')],['正式會員',n('members')],['已消費',n('bought')],['未消費',n('unbought')],['回購客戶',n('repeat')],['回購率',pct],['累積營收',twd(n('revenue'))],['內部帳號（不計入）',n('internal')]].map(([label,value])=>({label,value:String(value)}))}
+export const OVERVIEW_FRESH_MS=60000;
