@@ -1,7 +1,7 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
 import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
-import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd} from './member-roster.mjs';
+import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
@@ -91,7 +91,22 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  const msummary=el('p',null,'muted member-summary'),mlist=el('div',null,'member-cards'),madmins=el('p',null,'muted member-admins');members.append(mtools,msummary,mlist,madmins);
  const customersWs=document.getElementById('customersWorkspace');(customersWs?.querySelector('.bar')??customersWs?.firstChild)?.after(members);
  // 點進「客人名單」就自動讀取（Jacky 12/06）。
- if(customersWs)new MutationObserver(()=>{if(!customersWs.hidden)run(loadMembers)}).observe(customersWs,{attributes:true,attributeFilter:['hidden']});
+ // 會員中心 P0（12/17）：原本用 run(loadMembers)，但切換分頁本身就在 run 裡，這時 run 是鎖住的，
+ // 自動讀取被擋掉（只跳「上一個動作還在處理中」），要再按「重新整理」才有資料。
+ // 改成不經過 run：自己處理讀取中／失敗重試，同一時間只送一次，10 秒內重複切換不重讀。
+ const mstatus=el('p',null,'muted member-status');mstatus.setAttribute('role','status');mstatus.setAttribute('aria-live','polite');members.insertBefore(mstatus,msummary);
+ let memberLoading=null,memberLoadedAt=0;
+ const clock=t=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(t);
+ function autoMembers({force=false}={}){
+  if(memberLoading)return memberLoading;
+  if(!force&&memberLoadedAt&&Date.now()-memberLoadedAt<MEMBER_FRESH_MS)return Promise.resolve();
+  const version=epoch;mstatus.className='muted member-status is-loading';mstatus.replaceChildren(el('span','讀取會員中…'));mload.disabled=true;
+  memberLoading=loadMembers().then(()=>{if(version!==epoch)return;memberLoadedAt=Date.now();mstatus.className='muted member-status';mstatus.replaceChildren(el('span','最後更新 '+clock(memberLoadedAt)+'（台北）'))},
+   error=>{if(version!==epoch)return;mstatus.className='member-status is-error';const retry=el('button','重試','alt');retry.type='button';retry.onclick=()=>autoMembers({force:true});
+    mstatus.replaceChildren(el('span','會員讀取失敗：'+memberError(error)+' '),retry)})
+   .finally(()=>{memberLoading=null;mload.disabled=false});
+  return memberLoading}
+ if(customersWs)new MutationObserver(()=>{if(!customersWs.hidden)autoMembers()}).observe(customersWs,{attributes:true,attributeFilter:['hidden']});
  let memberRows=[];
  async function loadMembers(){const version=epoch;let rows,admins=[];try{rows=await rpc('admin_members','list',{q:msearch.value.trim()});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
   memberRows=rows;msummary.textContent=memberSummary(rows);madmins.textContent=admins.length?`管理員 ${admins.length} 位（只能登入後台）`:'';renderMembers()}
@@ -141,7 +156,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  function showTemporary(m,password){const d=el('dialog',null,'temp-password');const code=el('code',password);const copy=el('button','複製');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(password);copy.textContent='已複製 ✓'}catch{copy.textContent='請手動選取複製'}};
   const close=el('button','關閉（之後不會再顯示）','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};
   d.append(el('h3','臨時密碼（只顯示這一次）'),el('p',m.email),code,copy,el('p','請用 LINE 轉交客人。客人登入後必須先改成自己的新密碼。','muted'),close);document.body.append(d);d.showModal()}
- mload.onclick=()=>run(loadMembers);msearch.onchange=()=>run(loadMembers);msort.onchange=renderMembers;
+ mload.onclick=()=>autoMembers({force:true});msearch.onchange=()=>autoMembers({force:true});msort.onchange=renderMembers;
  // ---------- order detail additions ----------
  // Items with their storefront thumbnail, line totals and the order total.
  async function renderItems(order,body,version){
@@ -198,7 +213,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  // Payment screenshot in a lightbox instead of a new tab.
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
-  clear(){epoch++;settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
+  clear(){epoch++;memberLoadedAt=0;memberRows=[];mstatus.replaceChildren();msummary.textContent='';settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch;let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
    const extra=[...actions.querySelectorAll(':scope > button')];if(extra.length){const more=el('details',null,'advanced-tools');more.append(el('summary','進階：部分收款、退款、退回入庫'),...extra);actions.append(more)}

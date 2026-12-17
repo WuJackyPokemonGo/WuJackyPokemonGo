@@ -33,3 +33,12 @@ export function memberEditPayload(m,form){const out={};
   if([...v].length>max)throw new Error(`${label.replace(/（.*）/,'')}最多 ${max} 個字。`);
   if(v!==was)out[k]=v}
  return out}
+// 會員名單自動讀取（會員中心 P0，12/17）：10 秒內重複切換不重讀，避免多餘的 Supabase 請求；按「重新整理」一定重讀。
+export const MEMBER_FRESH_MS=10000;
+// 讀取失敗的原因（給 Jacky 看的白話）；不顯示 SQL、Token 等內部細節。
+export function memberError(e){const code=String(e?.code??''),msg=String(e?.message??e??'');
+ if(e?.name==='TypeError'||/Failed to fetch|NetworkError|network|fetch failed|Load failed/i.test(msg))return '網路連線失敗，請確認網路後再試。';
+ if(code==='42501'||/insufficient_privilege|permission denied/i.test(msg))return '這個帳號沒有讀取會員的權限，請重新登入管理員帳號。';
+ if(/^PGRST30[0-9]$/.test(code)||/JWT|token/i.test(msg))return '登入已過期，請重新登入。';
+ if(/timeout|timed out|57014/i.test(code+' '+msg))return '資料庫回應逾時，請稍後再試。';
+ return (msg||'未知錯誤').replace(/\s+/g,' ').slice(0,80);}

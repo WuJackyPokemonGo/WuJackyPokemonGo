@@ -1,3 +1,10 @@
+## 2026-12-17 會員中心 P0：客人名單自動載入（Claude；草稿 PR，未合併、未部署）
+
+- 原因（實測，不是推測）：「客人名單」分頁的 onclick 包在 run() 裡；畫面顯示時 checkout-admin-ui 的 MutationObserver 再呼叫 run(loadMembers)，此時 run 仍上鎖，直接回「上一個動作還在處理中」，會員請求 0 次。crm-ui 的 loaded 快取不是主因（CRM 收在「更多」裡），但會讓 CRM 再次進頁不更新，一併處理。
+- 修正：會員名單自動讀取不經過 run，同一時間只送一次、10 秒內重複切換不重讀；顯示「讀取會員中…」、「最後更新 HH:MM:SS（台北）」、失敗原因＋「重試」；保留「重新整理」、搜尋、排序。舊版名單（全部訂單＋歷史購買）與 Threads CRM 改成展開「更多」才讀，已展開時再次進頁超過 60 秒才重讀。
+- 測試：npm test 782/782（新增 tests/member-autoload.test.mjs 5 項）、check-site 通過、scripts/crm-ui-check.cjs 10/10、新增 scripts/customers-autoload-check.cjs 12/12（main 上重現 0/2）。checkout-admin-acceptance 3/8、customer-page-check 逾時，main 上結果相同（既有過時腳本，未修）。
+- 未做：真實後台登入驗收（需 Jacky 用正式後台點一次）。沒有改 SQL、權限或資料。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
