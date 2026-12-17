@@ -38,7 +38,7 @@ export const backgroundLabels = {
  '放大圖片':['拡大表示','크게 보기','Xem ảnh lớn','ดูภาพขนาดใหญ่','Perbesar gambar','Ver más grande','Ver maior'],
  '鍵盤：← → 切換，Esc 關閉':['キーボード：← → で切り替え、Esc で閉じる','키보드: ← → 전환, Esc 닫기','Bàn phím: ← → để chuyển, Esc để đóng','แป้นพิมพ์: ← → เพื่อสลับ, Esc เพื่อปิด','Keyboard: ← → untuk berpindah, Esc untuk menutup','Teclado: ← → para cambiar, Esc para cerrar','Teclado: ← → para alternar, Esc para fechar'],
  '遠古復甦':["古の復活","고대의 귀환","Ancients Recovered","Ancients Recovered","Ancients Recovered","Ancients Recovered","Ancients Recovered"],
- '搜尋寶可夢、活動、地點或圖鑑編號…':['ポケモン・イベント・場所・図鑑番号で検索…','포켓몬·이벤트·장소·도감 번호 검색…','Tìm Pokémon, sự kiện, địa điểm hoặc số Pokédex…','ค้นหาโปเกมอน กิจกรรม สถานที่ หรือหมายเลขโปเกเด็กซ์…','Cari Pokémon, acara, tempat, atau nomor Pokédex…','Busca Pokémon, eventos, lugares o números de Pokédex…','Busque Pokémon, eventos, lugares ou números da Pokédex…'],
+ '搜尋寶可夢、活動或地點…':['ポケモン・イベント検索…','포켓몬·이벤트·장소 검색…','Tìm Pokémon, sự kiện, nơi…','ค้นหาโปเกมอน กิจกรรม สถานที่…','Cari Pokémon, acara, tempat…','Busca Pokémon o eventos…','Busque Pokémon ou eventos…'],
  '搜尋結果':['検索結果','검색 결과','Kết quả tìm kiếm','ผลการค้นหา','Hasil pencarian','Resultados de búsqueda','Resultados da busca'],
  '{n} 樣商品在售中':['販売中の商品 {n} 件','판매 중인 상품 {n}개','{n} sản phẩm đang bán','มีสินค้า {n} รายการ','{n} produk dijual','{n} productos a la venta','{n} produtos à venda'],
  '{n} 樣供貨待確認':['在庫確認が必要な商品 {n} 件','재고 확인이 필요한 상품 {n}개','{n} sản phẩm cần xác nhận','ต้องสอบถามสินค้า {n} รายการ','{n} produk perlu dikonfirmasi','{n} productos por confirmar','{n} produtos a confirmar'],
