@@ -4,6 +4,7 @@ import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {createMemberService} from './member-service.mjs';
+import {accountNote} from './checkout-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
@@ -59,10 +60,10 @@ function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quot
 let booting=true;
 function renderCart(){
  const box=$('items');box.replaceChildren();if(booting){box.append(n('p',tr('正在載入購物車…','Loading your cart…'),'small loading'));return}let total=0;const problems=[];
- const held=cart.filter(i=>!isOk(i));if(held.length&&!current){const b=n('p',tr('購物車還有 {n} 件需要先處理，這次不會一起結帳，會留在購物車。','{n} item(s) in your cart need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
+ const held=cart.filter(i=>!isOk(i));if(held.length&&!current){const b=n('p',tr('購物車還有 {n} 項需要先處理，這次不會一起結帳，會留在購物車。','{n} cart line(s) need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
  for(const item of [...cart.filter(isOk),...held]){
   const p=products.find(p=>p.id===item.id),state=itemState(p,item.qty),name=p?(locale==='zh'?p.name:(p.name_en||p.name)):tr('已下架商品','Unlisted item');
-  const row=n('div',null,'item'+(state==='ok'?'':' problem'));row.append(n('strong',name),n('small',(p?.sku?p.sku+' · ':'')+(p&&p.price!=null?money(p.price)+' × '+item.qty:'')));
+  const row=n('div',null,'item'+(state==='ok'?'':' problem'));row.append(n('strong',name),n('small',(p?.sku?p.sku+' · ':'')+(p&&p.price!=null?money(p.price)+' × '+item.qty:'')));{const note=accountNote(p);if(note)row.append(n('small',tr(...note),'account-note'))}
   if(state!=='ok'){row.append(n('p',itemLabel(state,p)+tr('（這次不結帳）',' (not in this order)'),'flag'));problems.push(name)}else total+=p.price*item.qty;
   if(!current){
    const ctl=n('div',null,'qty-row'),minus=n('button','−'),qty=n('span',String(item.qty),'qty'),plus=n('button','＋'),remove=n('button',tr('移除此項','Remove'),'secondary remove');
@@ -195,8 +196,8 @@ $('orderForm').onsubmit=e=>{e.preventDefault();if(busy)return;
  const warning=payload.payment_method==='p8591'&&p8591DigitsWarning(payload.p8591_member);
  if(warning){const d=$('digitsConfirm');$('digitsText').textContent=tr(...warning);d.showModal();$('digitsOk').onclick=()=>{d.close();confirmEmail(payload)};$('digitsBack').onclick=()=>{d.close();$('orderForm').p8591_member.focus()};return}
  confirmEmail(payload)};
-// 送出前的最後確認（Jacky 12/06）：聯絡資訊（Email 放大）、備註、付款方式、總金額、訂單明細；明細 5 件以內預設展開。
-const CONFIRM_OPEN_MAX=5;
+// 送出前的最後確認（Jacky 12/06）：聯絡資訊（Email 放大）、備註、付款方式、總金額、訂單明細。
+// B-UNIT-GUARANTEE（12/17）：明細一律展開，標出款數與件數，每列寫 SKU、單價 × 數量、小計和商品說明裡的帳號承諾。
 function confirmSummary(payload){
  const body=$('confirmBody');body.replaceChildren();
  const row=(label,value,cls)=>{if(value==null||value==='')return;const d=n('div',null,'confirm-row'+(cls?' '+cls:''));d.append(n('span',label,'confirm-label'),n('span',value,'confirm-value'));body.append(d)};
@@ -209,9 +210,9 @@ function confirmSummary(payload){
  row(tr('備註','Notes'),payload.note);
  row('💳 '+tr('付款方式','Payment'),methodName(payload.payment_method,payload.p8591_region)+(p8591?` · No.${payload.p8591_member}`:''));
  row('💰 '+tr('總金額','Total'),p8591?`${money(p8591.payable)}（${tr('含 8591 手續費','incl. 8591 fee')} ${money(p8591.fee)}）`:isOverseas(payload.payment_method)?`${money(subtotal)}（${tr('新台幣參考價，實際以報價為準','NT$ reference; the quote is final')}）`:money(subtotal),'total-row');
- const det=n('details',null,'confirm-items');det.open=lines.length<=CONFIRM_OPEN_MAX;
- det.append(n('summary',tr(`訂單明細（共 ${units} 件）`,`Order details (${units} item${units===1?'':'s'})`)));
- const ul=n('ul');for(const {p,qty} of lines){const li=n('li');li.append(n('span',locale==='zh'?p.name:(p.name_en||p.name)),n('span',money(p.price)+' × '+qty,'confirm-price'));ul.append(li)}
+ const det=n('details',null,'confirm-items');det.open=true;
+ det.append(n('summary',tr(`訂單明細（${lines.length} 款・共 ${units} 件）`,`Order details (${lines.length} product${lines.length===1?'':'s'} · ${units} item${units===1?'':'s'})`)));
+ const ul=n('ul');for(const {p,qty} of lines){const li=n('li'),info=n('span',null,'confirm-line');info.append(n('span',locale==='zh'?p.name:(p.name_en||p.name)),n('small',(p.sku?p.sku+' · ':'')+money(p.price)+' × '+qty,'confirm-sub'));const note=accountNote(p);if(note)info.append(n('small',tr(...note),'account-note'));li.append(info,n('span',money(p.price*qty),'confirm-price'));ul.append(li)}
  det.append(ul);body.append(det);
 }
 function confirmEmail(payload){confirmSummary(payload);const d=$('emailConfirm');d.showModal();$('emailOk').onclick=()=>{d.close();submitOrder(payload)};$('emailBack').onclick=()=>{d.close();$('orderForm').email.focus()}}
