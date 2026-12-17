@@ -1,3 +1,16 @@
+## 2026-12-16 #183 併入最新 main（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併 origin/main 4d71d1c（含 #182 與快照、分享頁每日同步），未 force push。衝突只有 admin.html、cloud-admin.html、index.html、shop.html 的版本戳記與 assets/cloud-admin.bundle.js：先取 main 版本，再 npm run build 重新產生，未手改產生檔。PROGRESS.md 雙方紀錄保留。
+- 測試：npm ci、npm run build、npm test 779/779、node scripts/check-site.mjs 通過。正式站與真機未驗收。
+
+## 2026-12-15 第六輪後續修正（Claude；#178 已於 05:24Z 合併，以下為合併後另開的草稿 PR，未合併、未部署）
+
+- 以 d748c1e 為基礎驗收，未改動其程式。
+- 補充：背景圖鑑、世界地圖的搜尋提示在 9 種語言 320px 仍被截斷，已縮短為「搜尋寶可夢、活動或地點…」並補測試。搜尋功能不變。
+- 修改前後數據、九語言首頁主按鈕位置及「庫存 8」提案（未實作），見 docs/R6-MOBILE-20261215.md。
+- 補充：商品目錄手機頁首的信箱在 320／390 被拆成「service@WuJacky.co／m」。第二列改為 LINE 依內容寬度（最多 108px），信箱用剩餘寬度；9 語言 × 3 寬度 × 4 頁實測信箱都是一行。
+- 390 寬度下，非中文首頁主按鈕略超出第一屏 6–23px。派工只要求 320，未改，待決定。
+- 測試：npm test 774/774、check-site 通過；Chromium 162 頁檢查及回歸檢查通過。
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
