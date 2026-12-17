@@ -1,3 +1,10 @@
+## 2026-12-17 會員中心 P2：聯絡管道、LINE 對應、客戶名單篩選排序（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-contacts.sql＋rollback（需先套用 member-numbers.sql）：private.member_contacts（主要聯絡管道 7 選項、LINE 原始／自訂名稱、人工核對狀態與日期、正式 LINE 綁定欄位本輪一律否）、owner_roster RPC（list：最近登入 last_sign_in_at、最近一張單；find_order：訂單編號找會員；save_contact：只改有給的欄位、留 audit）。只有 Jacky 本人。
+- 後台（Jacky 本人）：卡片多一行「聯絡管道・核對・最近登入」；篩選 6 種；排序加最近登入、最近動作、成交次數；搜尋在瀏覽器比對全部欄位（含 LINE 原始／自訂名稱、M 編號），訂單編號 WJ-MMDD-XXXX 由伺服器找；會員頁聯絡管道表單（人工核對要自己勾，不會依同名或相似 Email 自動認定）、客戶備註格式產生／複製／加到最前面（不覆蓋、不重複、500 字上限）、複製 LINE 自訂名稱「M000001｜小明」。不串接 LINE、不改 LINE 名稱、不發訊息。
+- 測試：npm test 802/802（新增 member-contacts 7 項）、check-site、crm-ui-check 10/10、customers-autoload-check 12/12、member-numbers-check 7/7、新增 member-contacts-check 10/10（含 320／375／390／430px）。
+- 待授權驗收：last_sign_in_at 在 Token 自動更新時是否不變（Supabase 行為，正式未確認）；真實資料的篩選數字。
+
 ## 2026-12-17 會員中心 P1：永久會員編號、內部帳號、Jacky 本人專用權限（Claude；草稿 PR，SQL 未執行）
 
 - SQL 草稿 supabase/review/member-numbers.sql＋rollback：private.store_owner（Jacky 本人）、private.internal_accounts／internal_account_emails（測試帳號，UID＋完整 Email 相符才標）、private.member_numbers（M000001，作廢不重用、不能改號刪號）、補號函式（註冊時間→UID）、註冊 trigger（失敗不擋註冊）、owner_members RPC（只有 store_owner 且仍是管理員）。repo 公開，檔內沒有任何真實 UID／Email；Jacky 套用時在 SQL Editor 填。
