@@ -78,3 +78,5 @@ input.locked{background:#f1f1ea;color:#555b4f;border-style:dashed;cursor:default
 footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inherit;text-underline-offset:3px}
 /* iPhone Safari：輸入框字級小於 16px 時聚焦會自動放大頁面。手機寬度下文字輸入一律 16px（不禁止縮放，12/16） */
 @media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
+/* B-UNIT-GUARANTEE 12/17：最後確認每列的 SKU／單價×數量與帳號承諾 */
+.confirm-line{display:flex;flex-direction:column;gap:2px;min-width:0}.confirm-sub,.account-note{display:block;font-size:12px;color:var(--muted)}.item .account-note{margin-top:2px}
