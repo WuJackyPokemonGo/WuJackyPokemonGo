@@ -1,4 +1,4 @@
-import {matchesSearchText,normalizeSearchText} from './search-text.mjs';
+import {normalizeSearchText} from './search-text.mjs';
 import {REGION_NAMES} from './region-names.mjs';
 import {catalogAssetPath} from './catalog-assets.mjs';
 import {allLocalPokemonNames} from './pokemon-names.mjs';
@@ -6,6 +6,7 @@ import {OPTIMIZED_THUMBNAILS} from './thumbnail-manifest.mjs';
 import {tr,t,productName,supportedLocales} from './storefront-locale.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 import {matchingSnapshot,readSnapshot} from './snapshot-version.mjs';
+import {matchesPreciseProductSearch} from './search-precision.mjs';
 export const PUBLIC_STORAGE=SUPABASE_URL+'/storage/v1/object/public/storefront-thumbnails/';
 export function publicStockFields(supply,quantity,threshold=3){
  const known=Number.isInteger(quantity)&&quantity>=0&&quantity<=2147483647;
@@ -58,7 +59,6 @@ export function tagsFor(p,now=new Date()){
 export function searchMatch(p,keyword){
  const term=normalizeSearchText(keyword),aliases=p.aliases??[];
  if(!term)return true;
- if(/^#?\d+$/.test(term)){const number=Number(term.replace('#',''));return [p.dex,...(p.dex_numbers??[]),...aliases.filter(a=>/^#?\d+$/.test(String(a))).map(a=>String(a).replace('#',''))].some(n=>n!=null&&Number(n)===number)||normalizeSearchText(p.sku)===term}
  const tags=tagsFor(p).flatMap(tag=>supportedLocales.map(locale=>t(tag,locale)));
  const localNames=[...new Set([p.dex,...(p.dex_numbers??[])].filter(Boolean))].flatMap(allLocalPokemonNames);
  const names=[p.name,p.name_en,...aliases];
@@ -66,7 +66,7 @@ export function searchMatch(p,keyword){
  const regions=Object.entries(REGION_NAMES).flatMap(([region,labels])=>(' '+englishWords+' ').includes(' '+region.toLowerCase()+' ')?labels:[]);
  const indiaCostumes=names.some(name=>/\bsaree\b|\bkurta\b|紗麗|庫爾塔/i.test(name??''))?['サリー','クルタ','사리','쿠르타']:[];
  const colors=names.some(name=>/festival of colors|色彩節|灑紅節/i.test(name??''))?['ホーリー祭','色の祭典','홀리 축제']:[];
- return matchesSearchText([...names,p.sku,...tags,...localNames,...regions,...indiaCostumes,...colors],term);
+ return matchesPreciseProductSearch(p,term,[...names,p.sku,...tags,...localNames,...regions,...indiaCostumes,...colors]);
 }
 export function inquiryText(products,cart,note='',locale='zh'){
  const lines=[tr('Wu Jacky Pokémon GO 購物清單','Wu Jacky Pokémon GO — '+t('購物車',locale),locale),tr('（此購物清單不代表訂單成立）','(This cart list is not a confirmed order.)',locale),''];let total=0,unknown=false;
