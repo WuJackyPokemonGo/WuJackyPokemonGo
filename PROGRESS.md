@@ -1,3 +1,10 @@
+## 2026-12-17 會員中心 P1：永久會員編號、內部帳號、Jacky 本人專用權限（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-numbers.sql＋rollback：private.store_owner（Jacky 本人）、private.internal_accounts／internal_account_emails（測試帳號，UID＋完整 Email 相符才標）、private.member_numbers（M000001，作廢不重用、不能改號刪號）、補號函式（註冊時間→UID）、註冊 trigger（失敗不擋註冊）、owner_members RPC（只有 store_owner 且仍是管理員）。repo 公開，檔內沒有任何真實 UID／Email；Jacky 套用時在 SQL Editor 填。
+- 後台：Jacky 本人看到會員卡編號、會員頁編號＋一鍵複製（編號、「編號｜名稱」）、M 開頭編號搜尋、訂單詳情編號、內部帳號區（管理員、測試帳號、內部帳號已收款訂單、標記表單）。另一位管理員被資料庫拒絕後畫面完全不顯示。測試帳號不計入會員人數。admin_members、前台、會員中心、結帳都沒改。
+- 測試：npm test 795/795（新增 member-numbers 8 項 PGlite、member-owner-ui 5 項）、check-site、crm-ui-check 10/10、customers-autoload-check 12/12、新增 scripts/member-numbers-check.cjs 7/7。
+- 待授權驗收：真實多連線同時註冊、測試專案套用、正式 Jacky 本人與另一位管理員實際登入比對、訂單詳情顯示編號（程式已做，瀏覽器驗收需完整訂單假資料，未跑）。
+
 ## 2026-12-17 會員中心 P0：客人名單自動載入（Claude；草稿 PR，未合併、未部署）
 
 - 原因（實測，不是推測）：「客人名單」分頁的 onclick 包在 run() 裡；畫面顯示時 checkout-admin-ui 的 MutationObserver 再呼叫 run(loadMembers)，此時 run 仍上鎖，直接回「上一個動作還在處理中」，會員請求 0 次。crm-ui 的 loaded 快取不是主因（CRM 收在「更多」裡），但會讓 CRM 再次進頁不更新，一併處理。
