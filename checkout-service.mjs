@@ -183,6 +183,11 @@ export function p8591MemberHint(member){const v=String(member??'').trim();if(!v)
 // Bank, cardless and LINE Pay: placed → payment reported → payment confirmed → delivered.
 // 8591: placed → listing opened → paid on 8591 → delivered.
 const CONFIRMED=['arrived_for_check','completed','paid_awaiting_purchase','ordered_from_supplier'];
+// B-UNIT-GUARANTEE（12/17）：商品說明裡的帳號承諾（📦 那一行）原樣帶到結帳頁與最後確認，只搬既有文字，不新增承諾。
+export const ACCOUNT_NOTES={
+ '📦 每隻寶可夢各 1 個帳號':['📦 每隻寶可夢各 1 個帳號','📦 One account per Pokémon'],
+ '📦 所有寶可夢均在同一個帳號內（共 1 個帳號）':['📦 所有寶可夢均在同一個帳號內（共 1 個帳號）','📦 All Pokémon are in one account (1 account in total)']};
+export function accountNote(p){const line=String(p?.description||'').split('\n').map(s=>s.trim()).find(s=>s.startsWith('📦'));return line?ACCOUNT_NOTES[line]||[line,line]:null}
 export function orderSteps(o){if(!o)return null;
  const stopped=!!(o.auto_cancelled||o.expired&&!(o.received>0)||['cancelled','refunded','refund_pending'].includes(o.status));
  const paid=(o.received>0&&o.received>=o.total)||CONFIRMED.includes(o.status),delivered=o.status==='completed';

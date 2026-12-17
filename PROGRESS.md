@@ -1,3 +1,9 @@
+## 2026-12-17 B-UNIT-GUARANTEE 顯示修正（Claude；草稿 PR，未合併、未部署）
+
+- 只做不涉及商業決策的顯示：商品說明裡既有的「📦 每隻寶可夢各 1 個帳號／所有寶可夢在同一帳號」原樣帶到結帳頁購物車列與最後確認（附英文）；最後確認明細一律展開，標「N 款・共 M 件」，每列寫 SKU、單價 × 數量、小計；結帳頁「需要先處理」改以「項」計列數，不再和件數混用。
+- 未做（待 Jacky 決策）：分帳套組庫存單位（組／帳）、部分交付與缺件處理、色違保證口徑（等 #184 條款第 3 條生效版本）。
+- 測試：npm test 779/779（新增 tests/unit-display.test.mjs 2 項，更新 2 項舊斷言）；本機 Playwright（checkout-review.html 展示頁，390px）7/7。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
