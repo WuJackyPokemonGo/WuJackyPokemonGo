@@ -147,18 +147,20 @@ export function checkoutPayload(values,cart,products,config,requestId){
 }
 export function createCheckoutService({session,local,fetcher=fetch,random=crypto,token=async()=>null}={}){
  const key='wj_checkout_pending_v1',codeKey='wj_checkout_code_v1';let pending=null;
+ // B-PAY-CLOCK：最近一次伺服器回應的時間差（伺服器 − 裝置，毫秒）；伺服器沒給 server_time 時為 null。
+ let serverClock=null;const noteServerTime=(result,sent)=>{const t=Date.parse(result?.server_time),got=Date.now();if(Number.isFinite(t))serverClock={offset:serverOffset(t,sent,got),at:got}};
  // Lookup codes used to persist in localStorage; they now live only as long as the tab.
  try{local?.removeItem('wj_checkout_last_code_v1')}catch{}
  try{pending=JSON.parse(session.getItem(key)||'null');if(pending){parseLookupCode(pending.payload.request_id+'.'+pending.secret);if(!Array.isArray(pending.payload.items))throw Error('invalid')}}catch{throw new CheckoutError('pending_unreadable')}
- async function call(action,payload={},secret=null,captcha){let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
-  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data;
+ async function call(action,payload={},secret=null,captcha){let response;const sent=Date.now();const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
+  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);noteServerTime(result,sent);return result.data;
  }
  // Payment reports carry 1-3 screenshots as multipart form data; the server checks the files.
  async function callReport(payload,secret,files=[]){const form=new FormData();form.set('request',JSON.stringify({action:'report',payload,secret}));files.forEach((f,i)=>form.append('proof',f,`proof-${i+1}.${f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'}`));
-  let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
-  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data}
+  let response;const sent=Date.now();const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
+  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);noteServerTime(result,sent);return result.data}
  function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
- return {call,get pending(){return pending?structuredClone(pending):null},
+ return {call,get serverClock(){return serverClock},get pending(){return pending?structuredClone(pending):null},
   async create(payload,captcha){if(!pending){const secret=newLookupSecret(random);pending={payload:structuredClone(payload),secret};session.setItem(key,JSON.stringify(pending));remember(payload.request_id,secret)}
    try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required','p8591_member'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
   get lastCode(){try{return session.getItem(codeKey)||''}catch{return ''}},
@@ -197,8 +199,26 @@ export function payPhase(o,now=Date.now()){
  if(Number.isFinite(report)&&report>hold&&now<report)return 'report';
  return 'closed';
 }
+// 裝置時間校正（B-PAY-CLOCK 12/17 補測）：手機時間可能快或慢好幾分鐘。
+// 1) 伺服器有回 server_time：offset＝伺服器時間 − 請求來回的中點。
+// 2) 舊後端沒有 server_time：用伺服器算好的 pay_closed／expired 夾住，至少不和伺服器的判斷矛盾。
+export function serverOffset(serverMs,sentMs,receivedMs){return Math.round(serverMs-(sentMs+receivedMs)/2)}
+export function offsetFromFlags(o,deviceNow,offset=0){
+ if(!o||!CLOCK_METHODS.includes(o.payment_method)||o.payment_reported||(o.received||0)>0||o.auto_cancelled||!['pending_review','awaiting_payment'].includes(o.status))return offset;
+ const hold=Date.parse(o.hold_until);if(!Number.isFinite(hold))return offset;
+ const r=Date.parse(o.report_until),report=Number.isFinite(r)&&r>hold?r:hold,t=deviceNow+offset;
+ if(!o.pay_closed&&!o.expired&&t>=hold)return hold-1000-deviceNow;// 伺服器說還能付款，裝置卻已過期限：裝置太快
+ if(o.pay_closed&&t<hold)return hold-deviceNow;// 伺服器說付款已截止，裝置還沒到：裝置太慢
+ if(o.pay_closed&&t>=report)return report-1000-deviceNow;
+ if(o.expired&&t<report)return report-deviceNow;
+ return offset;
+}
 // 畫面用的訂單：依 payPhase 補上 pay_closed／expired，沿用既有的「勿再付款」畫面；原始訂單不改。
-export function orderAsShown(o,now=Date.now()){const phase=payPhase(o,now);return phase==='report'&&!o.pay_closed?{...o,pay_closed:true}:phase==='closed'&&!o.expired&&!o.auto_cancelled?{...o,pay_closed:false,expired:true}:o}
+export function orderForPhase(o,phase){return phase==='report'&&!o.pay_closed?{...o,pay_closed:true}:phase==='closed'&&!o.expired&&!o.auto_cancelled?{...o,pay_closed:false,expired:true}:o}
+export function orderAsShown(o,now=Date.now()){return orderForPhase(o,payPhase(o,now))}
+// 時間不確定時（沒有伺服器時間），畫面只往前走：pay → report → closed，不會因為重抓資料又跳回可付款。
+export const PHASE_RANK={server:0,pay:1,report:2,closed:3};
+export function forwardPhase(next,shown){return next!=='server'&&shown&&PHASE_RANK[shown]>PHASE_RANK[next]?shown:next}
 export function orderSteps(o){if(!o)return null;
  const stopped=!!(o.auto_cancelled||o.expired&&!(o.received>0)||['cancelled','refunded','refund_pending'].includes(o.status));
  const paid=(o.received>0&&o.received>=o.total)||CONFIRMED.includes(o.status),delivered=o.status==='completed';
