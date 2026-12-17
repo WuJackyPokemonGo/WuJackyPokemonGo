@@ -8,7 +8,7 @@ test('passwords: at least 8 characters everywhere, with the clear message 密碼
  const base={email:'a@test.invalid',line_id:'id',line_name:'n'};
  assert.throws(()=>validateSignup({...base,password:'1234567',password_confirm:'1234567'}),/密碼至少 8 個字元/);
  assert.equal(validateSignup({...base,password:'12345678',password_confirm:'12345678'}).password,'12345678','8 is enough');
- const handler=createMembersHandler({client:{auth:{getUser:async()=>({data:{user:{id:'u'}}}),admin:{updateUserById:async()=>({data:{}})}},rpc:async()=>({data:true})},origins:'https://shop.test'});
+ const handler=createMembersHandler({client:{auth:{getUser:async()=>({data:{user:{id:'u'}}}),admin:{mfa:{listFactors:async()=>({data:{factors:[]}})},updateUserById:async()=>({data:{}})}},rpc:async()=>({data:true})},origins:'https://shop.test'});
  const call=pw=>handler(new Request('https://x',{method:'POST',headers:{origin:'https://shop.test',authorization:'Bearer t.t.t'},body:JSON.stringify({action:'change_password',password:pw})}));
  assert.equal((await call('1234567')).status,400);assert.equal((await call('12345678')).status,200);
  const html=await readFile(new URL('../account.html',import.meta.url),'utf8');assert.ok(!html.includes('10 字元')&&!html.includes('minlength="10"'));assert.match(html,/密碼（至少 8 個字元）/);

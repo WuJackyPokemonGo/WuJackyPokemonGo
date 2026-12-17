@@ -9,14 +9,24 @@ export function productPayload(values) {
   if(!['available','low_stock','sold_out','inquiry_only','coming_soon'].includes(values.supply_status))throw Error('請選擇有效的供貨狀態。');
   return {sku:sku||null,name_zh:name,name_en:String(values.name_en??'').trim(),description_public:String(values.description_public??'').trim(),public_price_twd:raw===''?null:Number(raw),price_is_inquiry:raw==='',publication_status:values.publication_status,supply_status:values.supply_status};
 }
+export function totpCode(value){const code=String(value??'').replace(/\s/g,'');if(!/^\d{6}$/.test(code))throw Error('請輸入驗證 App 上的 6 位數字。');return code}
 export function createAdminService(client, randomUUID=()=>crypto.randomUUID(), journal=null) {
   let pending=null,actorId=null;
   const journalKey=()=>`wj_staging_pending_stock:${actorId}`;
   function persistPending(){if(!journal)return;if(!actorId)throw Error('請重新登入後再調整庫存。');try{if(pending)journal.setItem(journalKey(),JSON.stringify(pending));else journal.removeItem(journalKey())}catch{throw Error('無法保存異動重試資訊，本次操作未送出。')}}
   const checked=({data,error})=>{if(error)throw error;return data};
+  const codeChecked=({data,error})=>{if(error){if(error.code==='mfa_verification_failed'||/invalid totp|expired/i.test(error.message||''))throw Error('驗證碼不正確或已過期，請輸入 App 上最新的 6 位數字。');throw error}return data};
   return {
     get pending(){return pending?{...pending}:null},
-    async login(email,password){checked(await client.auth.signInWithPassword({email:email.trim(),password}));return this.authorize()},
+    // 雙重驗證（TOTP）：帳號已設定驗證碼時，登入後要再輸入 6 位數字，才拿到管理員需要的 aal2 登入。
+    async login(email,password){checked(await client.auth.signInWithPassword({email:email.trim(),password}));if((await this.mfaState()).needsCode)return {needsCode:true};return this.authorize()},
+    async mfaState(){const aal=checked(await client.auth.mfa.getAuthenticatorAssuranceLevel()),factors=checked(await client.auth.mfa.listFactors());const totp=(factors.all??[]).filter(f=>f.factor_type==='totp'&&f.status==='verified');return {current:aal.currentLevel,enrolled:totp.length>0,factorId:totp[0]?.id??null,needsCode:totp.length>0&&aal.currentLevel!=='aal2'}},
+    async verifyCode(code){code=totpCode(code);const state=await this.mfaState();if(!state.factorId)throw Error('這個帳號還沒設定雙重驗證。');codeChecked(await client.auth.mfa.challengeAndVerify({factorId:state.factorId,code}));return this.authorize()},
+    async startTotp(){const state=await this.mfaState();if(state.enrolled)throw Error('這個帳號已經設定過雙重驗證。');
+     const factors=checked(await client.auth.mfa.listFactors());for(const f of (factors.all??[]).filter(f=>f.factor_type==='totp'&&f.status!=='verified'))checked(await client.auth.mfa.unenroll({factorId:f.id}));
+     const data=checked(await client.auth.mfa.enroll({factorType:'totp',friendlyName:'Wu Jacky 後台'}));const qr=String(data?.totp?.qr_code??''),uri=String(data?.totp?.uri??'');
+     if(!data?.id||!qr.startsWith('data:image/svg+xml')||!uri.startsWith('otpauth://totp/'))throw Error('無法產生驗證碼設定，請稍後再試。');return {factorId:data.id,qr,uri,secret:String(data.totp.secret??'')}},
+    async finishTotp(factorId,code){code=totpCode(code);codeChecked(await client.auth.mfa.challengeAndVerify({factorId,code}));return this.mfaState()},
     async authorize(){const {user}=checked(await client.auth.getUser());if(!user)throw Error('請先登入。');if(checked(await client.rpc('store_admin_status'))!==true)throw Error('此帳號尚未獲得管理員權限。');actorId=user.id;pending=null;if(journal){try{pending=JSON.parse(journal.getItem(journalKey())||'null')}catch{throw Error('無法讀取上次庫存操作，請先確認瀏覽器儲存設定。')}if(pending&&(!pending.p_product_id||!pending.p_idempotency_key||!Number.isInteger(pending.p_delta)||!pending.p_delta||typeof pending.p_reason!=='string'))throw Error('上次庫存操作紀錄異常，請先核對庫存紀錄。')}return user},
     async logout(){checked(await client.auth.signOut({scope:'local'}));pending=null;actorId=null},
     async list(){return checked(await client.from('products').select('id,sku,name_zh,name_en,pokedex_number,pokedex_numbers,description_public,public_price_twd,price_is_inquiry,publication_status,supply_status,updated_at,inventory_balances(quantity_on_hand)').order('manual_sort_order').order('id').limit(200))},
