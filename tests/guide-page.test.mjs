@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 
-test('guide.html：12 段、順序與錨點固定，未登入也能看（不載入會員或結帳打包檔）',()=>{
+test('guide.html：11 段、順序與錨點固定，未登入也能看（不載入會員或結帳打包檔）',()=>{
  const html=read('guide.html');
- const ids=['flow','mini-ptc','delivery','payment','deadline','guarantee','faq','after-sales','risk','terms','about','contact'];
+ const ids=['flow','mini-ptc','delivery','payment','deadline','guarantee','faq','after-sales','risk','terms','contact'];
  let last=-1;for(const id of ids){const i=html.indexOf(`<section id="${id}"`);assert.ok(i>last,id);last=i}
+ assert.doesNotMatch(html,/id="about"|#about|關於 Wu Jacky/,'第 11 段「關於 Wu Jacky」已刪除（2026-12-17 Jacky）');
+ assert.match(html,/<section id="contact" class="g-sec"><h2><span>11<\/span>/);
  assert.doesNotMatch(html,/account\.bundle|checkout\.bundle/);
  assert.match(html,/<script type="module" src="assets\/guide\.bundle\.js\?v=h[0-9a-f]{10}"><\/script>/);
 });
