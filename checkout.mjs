@@ -1,5 +1,6 @@
 import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort} from './checkout-service.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
+import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow} from './buy-now.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
@@ -9,6 +10,8 @@ let paidTimeEdited=false;// set once the buyer changes the payment date or time 
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
 let members=null,profile=null,proofs=[];
+// 立即購買（B-CART 12/17）：buyNow 時這頁只結那一件，localStorage 的購物車不讀、不寫、不刪；otherCart 只拿來顯示「購物車保留 N 件」。
+let buyNow=false,buyNowLost=false,otherCart=[];
 let locale=getLocale()==='zh'?'zh':'en',config=null,products=[],cart=[],current=null,code='',captchaToken='',widget=null,busy=false,service,method='',lastMessage=null;
 const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -54,16 +57,18 @@ function renderP8591Check(){const out=$('p8591Check');if(!out)return;const h=is8
 $('orderForm').p8591_member.addEventListener('input',renderP8591Check);
 // Two-section cart (Jacky 12/08): only items that can be checked out are ordered; the rest stay in the cart for later.
 const isOk=i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok',okCart=()=>cart.filter(isOk);
-function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
+function saveCart(){if(buyNow){updateBuyNow(sessionStorage,cart[0]||null);return}try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}
 function itemLabel(state,p){return {inquiry:tr('請私訊詢價','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
 let booting=true;
+function buyNowBanner(){const b=n('p',null,'held-banner buy-now-banner');const others=otherCart.length;b.append(document.createTextNode(others?tr(`立即購買：這次只結下面這件商品；購物車裡的 ${others} 項保留不變。`,`Buy now: only the item below is in this order; the ${others} item(s) in your cart stay as they are.`):tr('立即購買：這次只結下面這件商品。','Buy now: only the item below is in this order.')));if(others){const a=n('a',tr('改為結帳整個購物車','Check out my whole cart instead'));a.href='checkout.html';b.append(' ',a)}return b}
 function renderCart(){
  const box=$('items');box.replaceChildren();if(booting){box.append(n('p',tr('正在載入購物車…','Loading your cart…'),'small loading'));return}let total=0;const problems=[];
- const held=cart.filter(i=>!isOk(i));if(held.length&&!current){const b=n('p',tr('購物車還有 {n} 件需要先處理，這次不會一起結帳，會留在購物車。','{n} item(s) in your cart need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
+ if(buyNow&&!current)box.append(buyNowBanner());
+ const held=cart.filter(i=>!isOk(i));if(held.length&&!current&&!buyNow){const b=n('p',tr('購物車還有 {n} 件需要先處理，這次不會一起結帳，會留在購物車。','{n} item(s) in your cart need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
  for(const item of [...cart.filter(isOk),...held]){
   const p=products.find(p=>p.id===item.id),state=itemState(p,item.qty),name=p?(locale==='zh'?p.name:(p.name_en||p.name)):tr('已下架商品','Unlisted item');
   const row=n('div',null,'item'+(state==='ok'?'':' problem'));row.append(n('strong',name),n('small',(p?.sku?p.sku+' · ':'')+(p&&p.price!=null?money(p.price)+' × '+item.qty:'')));
-  if(state!=='ok'){row.append(n('p',itemLabel(state,p)+tr('（這次不結帳）',' (not in this order)'),'flag'));problems.push(name)}else total+=p.price*item.qty;
+  if(state!=='ok'){row.append(n('p',itemLabel(state,p)+(buyNow?tr('，已停止結帳，請回商品頁調整數量。',' — checkout stopped; go back and lower the quantity.'):tr('（這次不結帳）',' (not in this order)')),'flag'));problems.push(name)}else total+=p.price*item.qty;
   if(!current){
    const ctl=n('div',null,'qty-row'),minus=n('button','−'),qty=n('span',String(item.qty),'qty'),plus=n('button','＋'),remove=n('button',tr('移除此項','Remove'),'secondary remove');
    for(const b of [minus,plus,remove])b.type='button';
@@ -75,11 +80,12 @@ function renderCart(){
   }
   box.append(row);
  }
- if(!cart.length)box.append(n('p',tr('購物車目前是空的，請先回賣場加入商品。','Your cart is empty. Add items in the store first.')));
+ if(!cart.length)box.append(n('p',buyNowLost?tr('立即購買的選擇已失效（超過 2 小時或在其他分頁開啟），請回商品頁重新選擇；購物車內容沒有變動。','This Buy now selection has expired (over 2 hours, or opened in another tab). Choose the item again; your cart has not changed.'):tr('購物車目前是空的，請先回賣場加入商品。','Your cart is empty. Add items in the store first.')));
  $('total').textContent=tr('商品合計 ','Total ')+money(total);
  const warn=$('cartWarning')||Object.assign(n('p',null,'flag'),{id:'cartWarning'});if(!warn.isConnected)$('submit').before(warn);
  renderP8591Preview();
- warn.textContent=problems.length&&!okCart().length?tr('購物車裡沒有可以直接結帳的商品，請回賣場處理或用 LINE 詢問。','Nothing in your cart can be checked out here; go back to the store or ask us on LINE.'):'';warn.hidden=!warn.textContent;
+ const units=okCart().reduce((a,i)=>a+i.qty,0),maxUnits=config?.max_units||20;
+ warn.textContent=problems.length&&!okCart().length?(buyNow?tr('庫存不足，這次立即購買已停止結帳，不會改用其他數量或商品。','Not enough stock, so this Buy now was stopped; no other quantity or item is used instead.'):tr('購物車裡沒有可以直接結帳的商品，請回賣場處理或用 LINE 詢問。','Nothing in your cart can be checked out here; go back to the store or ask us on LINE.')):units>maxUnits?tr(`一筆訂單最多 ${maxUnits} 件，請先減少數量。`,`One order can have at most ${maxUnits} items; please lower the quantity.`):'';warn.hidden=!warn.textContent;
 }
 const cartReady=()=>okCart().length>0&&okCart().reduce((a,i)=>a+i.qty,0)<=(config?.max_units||20);
 function sync(){
@@ -215,7 +221,7 @@ function confirmSummary(payload){
  det.append(ul);body.append(det);
 }
 function confirmEmail(payload){confirmSummary(payload);const d=$('emailConfirm');d.showModal();$('emailOk').onclick=()=>{d.close();submitOrder(payload)};$('emailBack').onclick=()=>{d.close();$('orderForm').email.focus()}}
-function submitOrder(payload){run(async()=>{try{const result=await service.create(payload,captchaToken);if(!preview){cart=cart.filter(i=>!payload.items.some(x=>x.id===i.id));try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}code=profile?'':service.lastCode;justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
+function submitOrder(payload){run(async()=>{try{const result=await service.create(payload,captchaToken);if(buyNow){clearBuyNow(sessionStorage);cart=[]}else if(!preview){cart=cart.filter(i=>!payload.items.some(x=>x.id===i.id));try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}}code=profile?'':service.lastCode;justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');$('result').scrollIntoView({behavior:'smooth'})}finally{if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null)})};
 $('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
 // 付款回報：所有原因都顯示在「送出付款回報」按鈕下方（紅字），欄位本身也標紅；送出中顯示「送出中…」並防止重複按。
@@ -245,6 +251,7 @@ function guestView(on){$('contactCard').classList.toggle('guest-view',on);$('gue
 async function boot(){translate();$('contactCard').hidden=true;try{
  if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}
  else{service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null});const loaded=await Promise.all([service.call('config'),loadCurrentCatalog()]);config=loaded[0];products=loaded[1];let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{}cart=Array.isArray(saved)?saved.filter(i=>i&&typeof i.id==='string'&&Number.isInteger(i.qty)):[];
+  if(isBuyNowURL(location.search)){buyNow=true;const item=readBuyNow(sessionStorage);otherCart=cart;cart=item?[item]:[];buyNowLost=!item}
   // Signed-in member: prefill from the account; a temporary password must be changed first.
   members=createMemberService({storage:localStorage});
   if(members.session){try{profile=await members.profile()}catch{profile=null}

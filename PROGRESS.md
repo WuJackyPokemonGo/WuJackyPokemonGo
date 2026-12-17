@@ -1,3 +1,12 @@
+## 2026-12-17 B-CART 立即購買只結本次選擇（Claude；草稿 PR，未合併、未部署）
+
+- Jacky 12/17 定案：立即購買只結算當下選的 SKU 和數量，原購物車保留；庫存不足就停止結帳並提示。
+- 新增 buy-now.mjs：選擇存在本分頁 sessionStorage（wj_buy_now_v1，2 小時失效），前往 checkout.html?buy=now；購物車 localStorage 不讀寫、不合併。
+- storefront.mjs：buyNow 改用 buyNowCheck（用畫面上的數量檢查庫存），不足時在詳情顯示提示並停止；數量改變或重開詳情時收起提示。
+- checkout.mjs：?buy=now 只列那一件，數量調整只改本次選擇；下單成功只清本次選擇、不動購物車；選擇失效時顯示說明，不退回整車；提供「改為結帳整個購物車」連結。另補一筆超過 max_units 時的提示。
+- 測試：npm test 782/782（新增 tests/buy-now.test.mjs 5 項，更新 self-order-visibility 1 項）；本機 Playwright（外部請求全攔、Supabase 用假回應）19/19。
+- 未驗：真機、真實下單、會員登入後的完整送單（本機無法送單）。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
