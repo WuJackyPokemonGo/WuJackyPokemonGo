@@ -41,8 +41,9 @@ test('members check out with their saved details and edit them on the account pa
 test('order confirmation shows contact, notes, payment, total and items before submitting',()=>{
  const co=src('checkout.html'),rv=src('checkout-review.html'),cm=src('checkout.mjs');
  for(const page of [co,rv]){assert.match(page,/<dialog id="emailConfirm" class="order-confirm"[^>]*><h3 id="confirmTitle"[^>]*>請確認訂單<\/h3><div id="confirmBody"/);assert.match(page,/id="emailOk" type="button"[^>]*>確認無誤，送出</);assert.doesNotMatch(page,/emailConfirmValue/)}
- assert.match(cm,/const CONFIRM_OPEN_MAX=5;/);
- assert.match(cm,/det\.open=lines\.length<=CONFIRM_OPEN_MAX/);
+ // B-UNIT-GUARANTEE 12/17：明細一律展開，標款數與件數（細節在 tests/unit-display.test.mjs）。
+ assert.match(cm,/det\.open=true;/);
+ assert.doesNotMatch(cm,/CONFIRM_OPEN_MAX/);
  for(const label of ["'聯絡資訊'","'💳 '+tr('付款方式'","'💰 '+tr('總金額'","tr('備註'","'email-row'"])assert.ok(cm.includes(label),label);
  assert.match(cm,/function confirmEmail\(payload\)\{confirmSummary\(payload\);/);
 });
@@ -51,8 +52,8 @@ test('terms: three key points shown, full terms folded, agreement box highlighte
  const cm=src('checkout.mjs');
  for(const page of [src('checkout.html'),src('checkout-review.html')]){
   assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：每件 = 1 個俱樂部（Mini PTC）帳號/);
-  assert.match(page,/>保證什麼：商品名稱或說明明列的條件均有保證。色違（Shiny）、百（Hundo）及特殊尺寸（XXL／XXS）的認定請見完整條款第 3 條/);
-  assert.match(page,/item name or description\. See clause 3/);
+  assert.match(page,/>保證什麼：商品名稱、說明或標籤明列的條件均有保證。色違（Shiny）、百（Hundo）及特殊尺寸（XXL／XXS）的認定請見完整條款第 3 條/);
+  assert.match(page,/item name, description or tags\. See clause 3/);
   assert.doesNotMatch(page,/名稱有色違|only when the name says so/);
   assert.match(page,/>付款前須知：轉帳、無卡存款、LINE Pay 請於下單後 1 小時內付清（以實際入帳時間為準），並於下單後 2 小時內回報付款；2 小時仍未回報會自動取消/);
   assert.match(page,/<details class="terms-fold"><summary id="termsSummary">查看完整條款<\/summary><ol id="terms" class="terms"><\/ol><\/details>/);
@@ -83,4 +84,9 @@ test('8591 台灣區／香港區：港幣組多一個 8591 香港區，送出時
  assert.match(cm,/includes\(method==='p8591_hk'\?'p8591':method\)/,'HK listing can be submitted');
  assert.doesNotMatch(cm,/(?<![\w.])method==='p8591'/,'every 8591 check covers both regions');
  const {checkFields}=await import('../form-errors.mjs');assert.ok(checkFields('order',{p8591_member:'x'},{method:'p8591_hk'}).some(e=>e.name==='p8591_member'));
+});
+test('shiny option A: guide 06 intro names the shiny tag and the "includes shiny" exception (apply only after clause 3 is updated)',()=>{
+ const g=readFileSync(new URL('../guide.html',import.meta.url),'utf8');
+ assert.match(g,/data-zh="有色違標籤的單隻商品和套組都保證為異色；套組標「含色違」的，只保證逐隻標明的那幾隻。完整保證範圍以下方條款為準。"/);
+ assert.match(g,/includes shiny&quot;, only the Pokémon marked individually are/);
 });

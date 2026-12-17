@@ -111,3 +111,7 @@ dialog{background:#fffdf5;color:#493b1d;border:1px solid #decd9f;border-radius:1
 
 /* Quick on-sale filter under the search box; grouped-variant note under the card count. */
 .hero-stock{grid-column:1/-1;justify-self:start;align-self:flex-start;width:max-content;max-width:100%;box-sizing:border-box;margin-top:8px;min-height:44px;padding:8px 12px;border:1px solid #e3bb49;border-radius:10px;background:#ffffffb3;font-size:13px;font-weight:700;color:#4b370f;cursor:pointer}.hero-stock input{width:20px;height:20px}.hero-stock:has(input:checked){background:#ffdf70;border-color:#a67814}.hero-stock:has(input:disabled){opacity:.6;cursor:default}#resultCount .result-merged{display:block;font-size:11px;margin-top:2px}
+/* iPhone Safari：輸入框字級小於 16px 時聚焦會自動放大頁面。手機寬度下文字輸入一律 16px（不禁止縮放，12/16） */
+@media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
+/* 上一條被更具體的選擇器蓋過的下拉選單與備註欄：手機寬度下至少 16px（12/16，避免 iPhone 聚焦放大） */
+@media(max-width:700px){#language,.sort-control select,#sort,#sortOrder,#orderNote{font-size:16px!important}}
