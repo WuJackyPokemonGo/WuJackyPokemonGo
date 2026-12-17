@@ -527,9 +527,10 @@ begin
   -- Same-contact limit is serialized, in addition to edge-side CAPTCHA and IP rate limits.
   perform pg_advisory_xact_lock(hashtextextended(lower(btrim(p_payload->>'email')),42));
   -- Unpaid orders a buyer may hold at once (same email, or same caller fingerprint from the edge).
+  -- 已回報付款、還沒核對的也算（unpaid-cap-reported.sql）：不然回報一筆假付款就能一直占著庫存再下單。
   select count(*) into pending_count from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
    where o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and coalesce((s.value->>'active')::boolean,false)
-   and private.checkout_report_until(s.value)>now() and not (s.value ? 'payment_report')
+   and (s.value ? 'payment_report' or private.checkout_report_until(s.value)>now())
    and (lower(s.value#>>'{contact,email}')=lower(btrim(p_payload->>'email')) or (p_payload->>'client_fingerprint' is not null and s.value->>'fingerprint'=p_payload->>'client_fingerprint')
     or (member is not null and s.value->>'user_id'=member::text));
   if pending_count>=coalesce((cfg->>'max_unpaid_per_buyer')::int,2) then raise sqlstate 'PT429' using message='Too many unpaid orders';end if;
