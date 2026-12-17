@@ -52,9 +52,12 @@ test('訂單編號找會員；最近一張單時間；刪除會員連帶刪聯�
 });
 test('回復：完全移除，不影響會員編號',async()=>{
  const {db,q,signup}=await setup();await signup('a@test.invalid');await q('select private.member_numbers_backfill()');
+ // A／T／M 之後管理員也有 A 號，所以比對回復前後完全相同，而不是寫死筆數
+ const nums=async()=>(await q(`select prefix||member_no::text||coalesce(retired_reason,'') k from private.member_numbers order by 1`)).map(r=>r.k);
+ const before=await nums();assert.ok(before.includes('M1'),'正式會員拿到 M000001');
  await db.exec(await read('supabase/review/member-contacts-rollback.sql'));
  assert.equal((await q(`select count(*)::int n from pg_proc where proname='owner_roster'`))[0].n,0);
- assert.equal((await q('select count(*)::int n from private.member_numbers'))[0].n,1);
+ assert.deepEqual(await nums(),before,'回復聯絡管道不動任何會員編號');
  const src=await read('supabase/review/member-contacts.sql');assert.doesNotMatch(src,/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
 });
 test('客戶備註格式：Official LINE／Email 等；不覆蓋、不重複、超過 500 字不加',()=>{
