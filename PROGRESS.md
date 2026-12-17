@@ -1,3 +1,13 @@
+## 2026-12-17 第九階段 A 組 P1：會員中心整合到最新 main、A／T／M 編號、LINE 標籤、Jacky 專用資料不外流（Claude；草稿 PR，SQL 未執行）
+
+- 整合：會員中心 #199～#203（P3 002a989）合併最新 main（含 #197 未付款上限、#198、#200 雙重驗證）；衝突只在 admin.html／cloud-admin.html（取 main）、PROGRESS、bundle 重建。會員模擬腳本的假 JWT 改成合法 base64url（#200 之後 supabase-js 會解析 JWT 判斷 MFA）。
+- A／T／M（Jacky 第九階段批准）：member-numbers.sql 改成三軌獨立序號（A 管理員、T 測試、M 正式會員），各從 000001 起、預設順序 A→T→M、Jacky 本人排 A000001；號碼綁 user_id、改 Email 不變、永久不重用、允許跳號；同時註冊靠 sequence＋每帳號一個有效號碼的唯一索引＋advisory lock。內部分類（private.member_identity）與管理權限（admin_profiles）分開：新增管理員自動記 admin；移除或暫停權限不會變成客戶；改分類只能 Jacky 明確操作（set_kind，要理由、Jacky 本人不能改成客戶、仍有權限的不能改成客戶）；換分類時舊號標「reclassified」作廢、發新軌號碼，舊號一併顯示。測試帳號仍要完整 UID＋完整 Email 相符，不用前綴。未註冊的歷史客戶不建會員。
+- 權限漏洞修正：原本標記測試帳號、改分類、儲存聯絡管道會寫 public.audit_logs（兩位管理員都讀得到，也會進後台備份），改寫 Jacky 專用的 private.owner_audit。
+- LINE：會員頁加「官方 LINE 標籤只用一個：已註冊會員」說明與複製按鈕（只給正式會員）；客戶備註改寫 LINE 原始名稱（「LINE：小明」，不含編號），好友自訂名稱才是「M000001｜小明」。不串 LINE API、不自動綁定。
+- 測試（本機實跑）：非 SQL 測試 614/614＋會員 PGlite 檔中的純 JS 測試 7/7、新增 tests/member-numbers-static.test.mjs 6/6、check-site 通過、member-numbers-check 7/7、customers-autoload-check 12/12、member-contacts-check 11/11（新增「篩選＋排序＋搜尋切頁後保留」）、member-overview-check 12/12、crm-ui-check 10/10。
+- 未執行（第九階段禁止任何 SQL，含本機 PGlite）：tests/member-numbers.test.mjs 已改寫成 A／T／M 9 項、member-contacts／member-overview 的 SQL 測試；PR 的 GitHub CI 會自動跑（未確認結果）。
+- 待 Jacky：M1 Jacky UID、M2 test／test2 完整 Email 與 UID（只在 SQL Editor 填，不進 repo）；Jacky 專用資料不在後台備份內，只靠 Supabase 平台備份（要不要另做 Jacky 專用匯出待決定）。
+
 ## 2026-12-17 會員中心 P3：客戶總覽與最近動態（Claude；草稿 PR，SQL 未執行）
 
 - SQL 草稿 supabase/review/member-overview.sql＋rollback（需先套用 member-numbers.sql、member-contacts.sql）：owner_overview RPC，只有 Jacky 本人（is_store_owner）能呼叫。summary：正式會員、今日新增、今日登入、7／30 天活躍（登入、建立訂單、回報付款）、已消費／未消費、回購、回購率（回購÷已消費）、累積營收（與會員卡同一公式），全部以台北時間計、排除管理員與測試帳號。activity：註冊、最近一次登入、建立訂單、回報付款、確認收款、取消、完成交易、修改會員資料（客人／後台），由新到舊、每頁最多 100 筆，以 cursor 翻頁（同一時間點多筆不漏不重複），可篩客戶、日期範圍、類型，內部帳號要明確要求才列。只讀，不新增任何資料表；新增一個 audit_logs 索引。

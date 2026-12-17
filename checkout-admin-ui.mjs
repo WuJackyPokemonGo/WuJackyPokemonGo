@@ -1,7 +1,7 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
 import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
-import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS,withOwnerInfo,isCustomer,isMemberNoQuery,memberNoMatches,memberDisplayName,copyLine,CHANNELS,channelLabel,contactNote,prependNote,lineFriendName,withRoster,FILTERS,filterMembers,OWNER_SORTS,sortMembersOwner,isOrderCodeQuery,memberMatches,ACTIVITY_TYPES,activityLine,groupByDay,taipeiDayRange,overviewTiles,OVERVIEW_FRESH_MS} from './member-roster.mjs';
+import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS,withOwnerInfo,isCustomer,isMemberNoQuery,memberNoMatches,memberDisplayName,copyLine,CHANNELS,channelLabel,contactNote,prependNote,lineFriendName,LINE_TAG,withRoster,FILTERS,filterMembers,OWNER_SORTS,sortMembersOwner,isOrderCodeQuery,memberMatches,KIND_LABEL,ACTIVITY_TYPES,activityLine,groupByDay,taipeiDayRange,overviewTiles,OVERVIEW_FRESH_MS} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
@@ -118,11 +118,11 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  // 內部帳號（管理員、測試帳號）：只有 Jacky 本人看得到；展開才讀。不計入會員人數與統計。
  function internalPanel(){const box=el('details',null,'member-internal');box.append(el('summary','內部帳號（管理員、測試帳號，不計入會員統計）'));const body=el('div');box.append(body);
   box.addEventListener('toggle',()=>{if(box.open)run(async()=>{body.replaceChildren(el('p','讀取中…','muted'));const r=await rpc('owner_members','internal');body.replaceChildren();
-   body.append(el('h4',`管理員 ${r.admins.length} 位`));for(const a of r.admins)body.append(el('p',`${a.email||a.user_id}${a.is_owner?'（Jacky 本人）':''}`,'member-internal-row'));
-   body.append(el('h4',`測試帳號 ${r.tests.length} 位`));for(const t of r.tests){const row=el('p',`${t.email||t.email_at_mark}${t.note?'・'+t.note:''}`,'member-internal-row');const un=el('button','改回正式客戶','alt');un.type='button';un.onclick=()=>{if(!confirm(`確定把 ${t.email||t.email_at_mark} 改回正式客戶？會配一個新的會員編號（舊號作廢、不重用）。`))return;run(async()=>{await rpc('owner_members','unmark_test',{user_id:t.user_id});notify('已改回正式客戶。');box.open=false;await loadMembers()})};row.append(' ',un);body.append(row)}
+   body.append(el('h4',`管理員 ${r.admins.length} 位`));for(const a of r.admins)body.append(el('p',`${a.code?a.code+'　':''}${a.email||a.user_id}${a.is_owner?'（Jacky 本人）':''}${a.has_permission===false?'（目前沒有管理權限，分類仍是管理員）':''}`,'member-internal-row'));
+   body.append(el('h4',`測試帳號 ${r.tests.length} 位`));for(const t of r.tests){const row=el('p',`${t.code?t.code+'　':''}${t.email||t.email_at_mark}${t.note?'・'+t.note:''}`,'member-internal-row');const un=el('button','改回正式客戶','alt');un.type='button';un.onclick=()=>{if(!confirm(`確定把 ${t.email||t.email_at_mark} 改回正式客戶？會改發新的 M 號（原本的 T 號作廢、不重用）。`))return;run(async()=>{await rpc('owner_members','unmark_test',{user_id:t.user_id});notify('已改回正式客戶。');box.open=false;await loadMembers()})};row.append(' ',un);body.append(row)}
    if(r.paid_orders.length){body.append(el('h4',`內部帳號的已收款訂單 ${r.paid_orders.length} 筆（請確認是否為真實收款；系統不會自動排除營收）`));for(const o of r.paid_orders)body.append(el('p',`${o.code||String(o.order_id).slice(0,8)}｜${o.kind==='admin'?'管理員':'測試'}｜${twd(o.amount)}｜${taipeiShort(o.created_at)}`,'member-internal-row'))}
    const f=el('form',null,'member-mark-test');f.append(el('h4','標記測試帳號'),el('p','要同時填完整 UID 和完整 Email（在 Supabase「Authentication → Users」複製），兩個對得上才會標記；不會用「含 test」自動判斷。','muted'),field('UID','user_id',''),field('完整 Email','email','','email'),field('備註（選填）','note',''));
-   const go=el('button','標記為測試帳號');go.type='submit';f.append(go);f.onsubmit=e=>{e.preventDefault();run(async()=>{await rpc('owner_members','mark_test',{user_id:f.user_id.value.trim(),email:f.email.value.trim(),note:f.note.value.trim()});notify('已標記為測試帳號；若原本有會員編號，該號已作廢、不重用。');box.open=false;await loadMembers()})};body.append(f)})});
+   const go=el('button','標記為測試帳號');go.type='submit';f.append(go);f.onsubmit=e=>{e.preventDefault();run(async()=>{await rpc('owner_members','mark_test',{user_id:f.user_id.value.trim(),email:f.email.value.trim(),note:f.note.value.trim()});notify('已標記為測試帳號，改發 T 號；原本的 M 號作廢、不重用。');box.open=false;await loadMembers()})};body.append(f)})});
   return box}
  let orderUser=null,ownerToolsReady=false;
  // Jacky 本人才出現的篩選與排序（P2）。
@@ -176,19 +176,20 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
   const orig=field('LINE 原始顯示名稱（客人在 LINE 的名字，方便搜尋）','line_original_name',m.line_original_name??'','text',{maxLength:100});
   const cust=field('LINE 自訂名稱（你在官方 LINE 設定的名稱）','line_custom_name',m.line_custom_name??'','text',{maxLength:100,placeholder:lineFriendName(m.member_code,m)||'例如 M000001｜小明'});
   const ver=field('我已人工核對這位會員就是這個聯絡對象','verified',m.verify_status==='manual_verified','checkbox');
-  f.append(lab,orig,cust,ver,el('p',`正式 LINE 帳號綁定：${m.line_bound?'已綁定':'未綁定'}（本輪不串接 LINE，不會改 LINE 名稱、不會發訊息）。${m.verified_at?'最後核對：'+taipeiShort(m.verified_at):''}`,'muted'));
+  f.append(lab,orig,cust,ver,el('p',`正式 LINE 帳號綁定：${m.line_bound?'已綁定':'未綁定'}（本輪不串接 LINE，不會改 LINE 名稱、不會發訊息）。${isCustomer(m)?`官方 LINE 標籤只用一個：「${LINE_TAG}」，請手動加。`:'內部帳號不加 LINE 標籤。'}${m.verified_at?'最後核對：'+taipeiShort(m.verified_at):''}`,'muted'));
   const save=el('button','儲存聯絡管道');save.type='submit';f.append(save);
   f.onsubmit=e=>{e.preventDefault();run(async()=>{const payload={user_id:m.user_id,primary_channel:sel.value,line_original_name:f.line_original_name.value,line_custom_name:f.line_custom_name.value};if(f.verified.checked!==(m.verify_status==='manual_verified'))payload.verified=f.verified.checked;
    await rpc('owner_roster','save_contact',payload);notify('聯絡管道已儲存。');d.close();d.remove();await loadMembers();const fresh=memberRows.find(x=>x.user_id===m.user_id);if(fresh)openMember(fresh)})};
   // 客戶備註格式：產生文字給你看、可複製；「加到備註最前面」不覆蓋原本內容。
-  const handle=()=>sel.value==='official_line'?(f.line_custom_name.value.trim()||f.line_original_name.value.trim()||m.line_name):sel.value==='email'?m.email:sel.value==='facebook'?(m.fb_name||''):'';
+  // 第九階段：備註寫客人的 LINE 原始名稱（例：LINE：小明），不含編號；好友自訂名稱才是「M000001｜小明」。
+  const handle=()=>sel.value==='official_line'?(f.line_original_name.value.trim()||String(m.line_name??'').trim()||f.line_custom_name.value.trim().replace(/^[ATM]\d{6,}｜/,'')):sel.value==='email'?m.email:sel.value==='facebook'?(m.fb_name||''):'';
   const preview=el('pre',null,'member-note-preview');const refresh=()=>{const t=contactNote(sel.value,handle());preview.textContent=t??'（選擇聯絡管道並填名稱後會產生備註文字）';addBtn.disabled=!t;copyNote.disabled=!t};
   const copyNote=el('button','複製備註文字','alt');copyNote.type='button';copyNote.onclick=async()=>{try{await navigator.clipboard.writeText(preview.textContent);copyNote.textContent='已複製 ✓'}catch{copyNote.textContent='請手動複製'}};
   const addBtn=el('button','加到備註最前面（不覆蓋）','alt');addBtn.type='button';
   addBtn.onclick=()=>run(async()=>{const t=contactNote(sel.value,handle());const note=prependNote(m.admin_note,t);if(note===String(m.admin_note??'')){notify('備註裡已經有這段，沒有重複加。');return}
    await rpc('admin_members','update',{user_id:m.user_id,admin_note:note});notify('已加到備註最前面，原本的備註保留。');d.close();d.remove();await loadMembers();const fresh=memberRows.find(x=>x.user_id===m.user_id);if(fresh)openMember(fresh)});
   for(const x of [sel,f.line_original_name,f.line_custom_name])x.addEventListener('input',refresh);
-  const copies=el('div',null,'actions member-copy');if(m.member_code)copies.append(copyButton('複製 LINE 自訂名稱',lineFriendName(m.member_code,m)));copies.append(copyNote,addBtn);
+  const copies=el('div',null,'actions member-copy');if(m.member_code)copies.append(copyButton('複製 LINE 自訂名稱',lineFriendName(m.member_code,m)));if(isCustomer(m))copies.append(copyButton(`複製標籤「${LINE_TAG}」`,LINE_TAG));copies.append(copyNote,addBtn);
   box.append(f,el('h4','客戶備註格式'),preview,copies);refresh();return box}
  async function loadMembers(){const version=epoch;let rows,admins=[];const q=msearch.value.trim();try{rows=await rpc('admin_members','list',{q:owner===true||owner!==false&&(isMemberNoQuery(q)||isOrderCodeQuery(q))?'':q});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
   // 會員中心 P1：會員編號與帳號分類只有 Jacky 本人讀得到（owner_members）；其他帳號 owner=false，名單照舊。
@@ -213,7 +214,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    const ok=el('button','知道了');ok.type='button';ok.onclick=()=>run(async()=>{ok.disabled=true;await rpc('admin_members','seen',{user_id:m.user_id});d.close();d.remove();await loadMembers();const fresh=memberRows.find(x=>x.user_id===m.user_id);if(fresh)openMember(fresh)});
    box.append(ok);d.append(box)}
   const info=el('dl',null,'member-info');const add=(k,v)=>{if(v){info.append(el('dt',k),el('dd',v))}};
-  if(m.member_code)add('會員編號（內部）',m.member_code);add('備註',m.admin_note);add('Email',m.email);add('LINE ID',m.line_id);add('FB',m.fb_name);add('註冊',taipeiShort(m.created_at));add('成交',Number(m.paid_orders??0)?`${m.paid_orders} 次・${twd(m.paid_total)}`:'還沒有');
+  if(m.member_code)add('會員編號（內部）',m.member_code);if(m.former_codes?.length)add('舊編號（已作廢、不重用）',m.former_codes.join('、'));if(m.kind&&m.kind!=='customer')add('內部分類',KIND_LABEL[m.kind]??m.kind);add('備註',m.admin_note);add('Email',m.email);add('LINE ID',m.line_id);add('FB',m.fb_name);add('註冊',taipeiShort(m.created_at));add('成交',Number(m.paid_orders??0)?`${m.paid_orders} 次・${twd(m.paid_total)}`:'還沒有');
   if(m.must_change_password)add('密碼','待客人改成新密碼');if(m.suspended_at)add('停權',(taipeiShort(m.suspended_at))+(m.suspended_reason?'・'+m.suspended_reason:''));d.append(info);
   if(m.member_code){const copies=el('div',null,'actions member-copy');copies.append(copyButton('複製編號',m.member_code),copyButton('複製「編號｜名稱」',copyLine(m.member_code,memberDisplayName(m))));d.append(copies)}
   if(owner&&'primary_channel' in m)d.append(contactSection(m,d));

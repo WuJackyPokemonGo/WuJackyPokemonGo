@@ -56,8 +56,9 @@ begin
    verified_by=case when p_payload ? 'verified' then case when (p_payload->>'verified')::boolean then auth.uid() else null end else verified_by end,
    updated_at=now()
   where user_id=uid;
-  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason,before_data,after_data)
-  select auth.uid(),'customer_account',uid::text,'member_contact_saved','Owner updated contact channel',before,to_jsonb(c) from private.member_contacts c where c.user_id=uid;
+  -- 紀錄寫在 Jacky 專用的 private.owner_audit（member-numbers.sql 建立）；不寫 public.audit_logs，另一位管理員與後台備份都讀不到。
+  insert into private.owner_audit(actor,user_id,action,reason,before_data,after_data)
+  select auth.uid(),uid,'member_contact_saved','Owner updated contact channel',before,to_jsonb(c) from private.member_contacts c where c.user_id=uid;
   select to_jsonb(c) into r from private.member_contacts c where c.user_id=uid;
   return r;
  end if;

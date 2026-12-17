@@ -11,8 +11,9 @@ const USER = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', aud: 'authenticated',
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const JWT = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, role: 'authenticated', exp: 4102444800 })}.c2lnbmF0dXJl`;
 const SESSION = { access_token: JWT, refresh_token: 'fake', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: USER };
-const NUMBERS = [{ user_id: 'm1', member_no: 1, code: 'M000001', kind: 'customer' }, { user_id: 'm2', member_no: 2, code: 'M000002', kind: 'customer' }, { user_id: 'm3', member_no: null, code: null, kind: 'test' }];
-const INTERNAL = { admins: [{ user_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', email: 'owner@example.test', is_owner: true }, { user_id: 'x2', email: 'helper@example.test', is_owner: false }], tests: [{ user_id: 'm3', email: 'test@example.test', email_at_mark: 'test@example.test', note: '測試帳號 1' }], test_emails: [], paid_orders: [{ order_id: 'o9', code: 'WJTEST1', kind: 'test', amount: 500, created_at: '2026-12-01T02:00:00Z' }] };
+// A／T／M（第九階段）：m2 曾被誤標成測試帳號（T000002 作廢）後改回正式會員；m3 是測試帳號 T000001。
+const NUMBERS = [{ user_id: 'm3', prefix: 'T', member_no: 1, code: 'T000001', kind: 'test', former: [] }, { user_id: 'm1', prefix: 'M', member_no: 1, code: 'M000001', kind: 'customer', former: [] }, { user_id: 'm2', prefix: 'M', member_no: 2, code: 'M000002', kind: 'customer', former: ['T000002'] }];
+const INTERNAL = { admins: [{ user_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', email: 'owner@example.test', code: 'A000001', has_permission: true, is_owner: true }, { user_id: 'x2', email: 'helper@example.test', code: 'A000002', has_permission: false, is_owner: false }], tests: [{ user_id: 'm3', email: 'test@example.test', email_at_mark: 'test@example.test', note: '測試帳號 1', code: 'T000001' }], test_emails: [], paid_orders: [{ order_id: 'o9', code: 'WJTEST1', kind: 'test', amount: 500, created_at: '2026-12-01T02:00:00Z' }] };
 const MEMBERS = [
   { user_id: 'm1', email: 'amy@example.test', line_name: '假會員 Amy', created_at: '2026-12-01T02:00:00Z', orders: 2, paid_orders: 2, paid_total: 1500, last_paid_at: '2026-12-10T02:00:00Z' },
   { user_id: 'm2', email: 'bob@example.test', line_name: '假會員 Bob', admin_nickname: '阿伯', created_at: '2026-12-05T02:00:00Z', orders: 0, paid_orders: 0, paid_total: 0 },
@@ -92,6 +93,8 @@ const MEMBERS = [
     await page.waitForSelector('dialog.member-page[open]');
     const info = await page.locator('dialog.member-page .member-info').textContent();
     if (!info.includes('會員編號（內部）M000002')) throw Error('會員頁：' + info);
+    if (!info.includes('舊編號（已作廢、不重用）T000002')) throw Error('會員頁沒有舊編號：' + info);
+    if (info.includes('內部分類')) throw Error('正式會員不該顯示內部分類');
     await page.click('dialog.member-page .member-copy button:nth-child(1)');
     if (await page.evaluate(() => navigator.clipboard.readText()) !== 'M000002') throw Error('複製編號');
     await page.click('dialog.member-page .member-copy button:nth-child(2)');
@@ -107,7 +110,7 @@ const MEMBERS = [
     const { page, ctx } = await open();
     await page.click('.member-admins button'); await page.waitForSelector('.member-mark-test'); // P3 起內部帳號是獨立分頁，名單底下是連結
     const t = await page.locator('.member-internal').textContent();
-    for (const w of ['管理員 2 位', 'owner@example.test（Jacky 本人）', '測試帳號 1 位', 'test@example.test・測試帳號 1', 'WJTEST1｜測試｜NT$500', '完整 Email']) if (!t.includes(w)) throw Error('缺：' + w);
+    for (const w of ['管理員 2 位', 'A000001　owner@example.test（Jacky 本人）', 'A000002　helper@example.test（目前沒有管理權限，分類仍是管理員）', '測試帳號 1 位', 'T000001　test@example.test・測試帳號 1', 'WJTEST1｜測試｜NT$500', '完整 Email']) if (!t.includes(w)) throw Error('缺：' + w);
     if (shots) await page.screenshot({ path: path.join(shots, 'p1-internal.png'), fullPage: true });
     await ctx.close();
   });
@@ -115,7 +118,7 @@ const MEMBERS = [
   await step('另一位管理員：資料庫拒絕 → 畫面完全沒有編號、沒有內部帳號區，名單照舊', async () => {
     const { page, calls, ctx } = await open({ role: 'other' });
     const html = await page.locator('#customersWorkspace').innerHTML();
-    if (/M00000\d/.test(html)) throw Error('出現會員編號');
+    if (/[ATM]00000\d/.test(html)) throw Error('出現會員編號');
     if (await page.locator('.member-internal').count()) throw Error('出現內部帳號區');
     if ((await texts(page)).length !== 4) throw Error('名單筆數不對（非 owner 不知道誰是測試帳號，照舊顯示）');
     const n = calls.filter(c => c === 'rpc:owner_members:numbers').length;

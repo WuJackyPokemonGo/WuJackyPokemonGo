@@ -29,3 +29,19 @@ test('前台、會員中心、結帳不引用會員編號或 owner_members',()=>
   assert.doesNotMatch(readFileSync(new URL('../'+f,import.meta.url),'utf8'),/owner_members|member_code/,f);
  assert.match(readFileSync(new URL('../assets/cloud-admin.bundle.js',import.meta.url),'utf8'),/owner_members/,'只在後台 bundle');
 });
+
+// 第九階段：A／T／M 三軌編號
+test('A／T／M 編號搜尋：字首要相同，數字比對不看前導零',()=>{
+ for(const q of ['A1','a000002','T2','t000001','M5'])assert.ok(isMemberNoQuery(q),q);
+ for(const q of ['B1','X000001','Amy','Tom','Mia'])assert.ok(!isMemberNoQuery(q),q);
+ assert.ok(memberNoMatches('A000002','a2'));assert.ok(memberNoMatches('T000001','T1'));
+ assert.ok(!memberNoMatches('M000002','A2'),'M2 不是 A2');assert.ok(!memberNoMatches('T000001','M1'),'T1 不是 M1');
+});
+test('分類與管理權限分開：暫停權限的管理員（is_admin=false、kind=admin）不會變成正式客戶；舊號一併帶出',()=>{
+ const m=withOwnerInfo([{user_id:'s',line_name:'前管理員',is_admin:false},{user_id:'c',line_name:'客人',is_admin:false}],
+  [{user_id:'s',code:'A000002',kind:'admin',former:[]},{user_id:'c',code:'M000007',kind:'customer',former:['T000003']}]);
+ assert.deepEqual(m.filter(isCustomer).map(r=>r.user_id),['c']);
+ assert.deepEqual(m.find(r=>r.user_id==='c').former_codes,['T000003']);
+ // 沒有分類資料（另一位管理員）：照舊用 is_admin 排除
+ assert.ok(!isCustomer({is_admin:true}));assert.ok(isCustomer({is_admin:false}));
+});

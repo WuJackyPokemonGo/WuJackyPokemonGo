@@ -45,12 +45,15 @@ export function memberError(e){const code=String(e?.code??''),msg=String(e?.mess
 // 會員中心 P1（12/17）：永久內部會員編號（只有 Jacky 本人的帳號讀得到，資料庫 owner_members 把關；另一位管理員拿不到資料）。
 // numbers：owner_members('numbers').rows；null＝不是 Jacky 本人或資料庫尚未套用 → 名單照舊。
 export function withOwnerInfo(rows=[],numbers=null){if(!numbers)return rows;const by=new Map(numbers.map(n=>[n.user_id,n]));
- return rows.map(m=>({...m,member_code:by.get(m.user_id)?.code??null,kind:by.get(m.user_id)?.kind??(m.is_admin?'admin':'customer')}))}
-// 正式客戶：不是管理員、也不是測試帳號（分類只看資料庫，不看名字或 Email 是否含 test）。
-export const isCustomer=m=>!m?.is_admin&&(m?.kind??'customer')==='customer';
-// 會員編號搜尋：必須以 M 開頭（M18、m000018），避免把純數字的 LINE ID 當成編號。
-export const isMemberNoQuery=q=>/^m\d{1,7}$/i.test(String(q??'').trim());
-export function memberNoMatches(code,q){const d=String(q??'').trim().slice(1);return !!code&&/^\d+$/.test(d)&&Number(code.slice(1))===Number(d)}
+ return rows.map(m=>({...m,member_code:by.get(m.user_id)?.code??null,former_codes:by.get(m.user_id)?.former??[],kind:by.get(m.user_id)?.kind??(m.is_admin?'admin':'customer')}))}
+// 正式客戶：分類是 customer（M 號）。有 Jacky 本人的分類資料時只看分類（第九階段：分類與管理權限分開，暫停權限不會變成客戶）；
+// 沒有分類資料（另一位管理員、資料庫未套用）時照舊用 is_admin 排除管理員。不看名字或 Email 是否含 test。
+export const isCustomer=m=>m?.kind?m.kind==='customer':!m?.is_admin;
+// 編號搜尋（第九階段 A／T／M）：必須以 A、T 或 M 開頭（M18、m000018、A1、T2），避免把純數字的 LINE ID 當成編號；字首要相同。
+export const isMemberNoQuery=q=>/^[atm]\d{1,7}$/i.test(String(q??'').trim());
+export function memberNoMatches(code,q){const s=String(q??'').trim(),d=s.slice(1);return !!code&&/^\d+$/.test(d)&&code[0].toUpperCase()===s[0].toUpperCase()&&Number(code.slice(1))===Number(d)}
+// 分類名稱（內部用）：A 管理員、T 測試帳號、M 正式會員。
+export const KIND_LABEL={admin:'管理員（A）',test:'測試帳號（T）',customer:'正式會員（M）'};
 export const memberDisplayName=m=>String(m?.admin_nickname??'').trim()||m?.line_name||m?.email||'（未命名）';
 export const copyLine=(code,name)=>`${code}｜${name}`;
 // 會員中心 P2（12/17）：聯絡管道與 LINE 對應（只有 Jacky 本人；資料庫 owner_roster 把關）。
@@ -63,6 +66,8 @@ export function contactNote(channel,handle){const c=CH[channel],h=String(handle?
 export function prependNote(existing,block,max=500){const old=String(existing??'');if(!block)return old;if(old.includes(block))return old;const out=old.trim()?`${block}\n${old}`:block;
  if([...out].length>max)throw new Error(`加上聯絡方式後備註會超過 ${max} 字，請先精簡原本的備註。`);return out}
 // LINE 好友自訂名稱建議：M000001｜小明（小明＝LINE 原始名稱，沒有就用會員名稱）。
+// 官方 LINE 只用一個標籤（Jacky 第九階段決策）；只給正式會員，管理員與測試帳號不加。本輪不串 LINE API，由 Jacky 手動加。
+export const LINE_TAG='已註冊會員';
 export const lineFriendName=(code,m)=>code?copyLine(code,String(m?.line_original_name??'').trim()||memberDisplayName(m)):'';
 export function withRoster(rows=[],roster=null){if(!roster)return rows;const by=new Map(roster.map(r=>[r.user_id,r]));return rows.map(m=>({...m,...(by.get(m.user_id)??{})}))}
 export const FILTERS={all:'全部正式客戶',bought:'已消費',unbought:'未消費',repeat:'回購客戶',line_verified:'已確認 LINE 聯絡',unconfirmed:'尚未確認聯絡管道'};

@@ -97,6 +97,24 @@ const MEMBERS = [
     await ctx.close();
   });
 
+  await step('篩選＋排序＋搜尋：切到別頁超過 10 秒再回來（自動重讀）仍保留，結果一致', async () => {
+    const { page, calls, ctx } = await open();
+    await page.selectOption('.member-tools select[aria-label=篩選]', 'unbought');
+    await page.selectOption('.member-tools select[aria-label=排序]', { label: '新註冊' });
+    await search(page, '阿伯');
+    const before = await texts(page), sortVal = await page.inputValue('.member-tools select[aria-label=排序]');
+    if (before.length !== 1 || !before[0].includes('阿伯')) throw Error('切頁前：' + before.join(' / '));
+    const n = calls.filter(c => c === 'rpc:admin_members:list').length;
+    await page.click('#tabToday'); await page.waitForTimeout(10500);
+    await page.click('#tabCustomers'); await page.waitForTimeout(800);
+    if (calls.filter(c => c === 'rpc:admin_members:list').length <= n) throw Error('離開超過 10 秒回來沒有自動重讀');
+    const f = await page.inputValue('.member-tools select[aria-label=篩選]'), so = await page.inputValue('.member-tools select[aria-label=排序]'), q = await page.inputValue('#memberSearch');
+    if (f !== 'unbought' || so !== sortVal || q !== '阿伯') throw Error(`篩選=${f} 排序=${so} 搜尋=${q}`);
+    const after = await texts(page);
+    if (after.length !== 1 || !after[0].includes('阿伯')) throw Error('切頁後：' + after.join(' / '));
+    await ctx.close();
+  });
+
   await step('排序「最近登入」；訂單編號、LINE 原始名稱搜尋', async () => {
     const { page, calls, ctx } = await open();
     await page.selectOption('.member-tools select[aria-label=排序]', 'login'); await page.waitForTimeout(150);
@@ -134,11 +152,16 @@ const MEMBERS = [
     const { page, sent, ctx } = await open();
     await page.locator('.member-card', { hasText: 'Amy' }).click(); await page.waitForSelector('.member-contact');
     const pre = await page.locator('.member-note-preview').textContent();
-    if (pre !== '✨ Contact via Official LINE ✨\nLINE：M000001｜Amy🐱') throw Error(JSON.stringify(pre));
+    if (pre !== '✨ Contact via Official LINE ✨\nLINE：Amy🐱') throw Error('備註要寫 LINE 原始名稱、不含編號：' + JSON.stringify(pre));
     await page.click('text=複製備註文字');
     if (await page.evaluate(() => navigator.clipboard.readText()) !== pre) throw Error('複製');
     await page.click('text=複製 LINE 自訂名稱');
     if (await page.evaluate(() => navigator.clipboard.readText()) !== 'M000001｜Amy🐱') throw Error('LINE 名稱');
+    const hint = await page.locator('.member-contact-form').textContent();
+    if (!hint.includes('官方 LINE 標籤只用一個：「已註冊會員」')) throw Error('標籤說明：' + hint);
+    if (await page.locator('.member-contact button', { hasText: '標籤' }).count() !== 1) throw Error('只能有一個標籤按鈕');
+    await page.click('text=複製標籤「已註冊會員」');
+    if (await page.evaluate(() => navigator.clipboard.readText()) !== '已註冊會員') throw Error('標籤');
     await page.click('text=加到備註最前面（不覆蓋）'); await page.waitForTimeout(500);
     const u = sent.find(x => x.p_action === 'update')?.p_payload;
     if (!u || u.admin_note !== pre + '\n老客人') throw Error(JSON.stringify(u));

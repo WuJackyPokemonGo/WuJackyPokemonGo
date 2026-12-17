@@ -71,7 +71,7 @@ begin
     where 'completed'=any(kinds) and x.completed_at is not null and s.value->>'user_id' ~ '^[0-9a-f-]{36}$'
    union all select 'profile_changed',c.changed_at,c.user_id,'member' from private.member_profile_changes c where 'profile_changed'=any(kinds)
    union all select 'profile_changed',l.created_at,l.entity_id::uuid,'owner' from public.audit_logs l where 'profile_changed'=any(kinds) and l.entity_type='customer_account' and l.action='member_admin_edit')
-  select coalesce(jsonb_agg(jsonb_build_object('type',e.t,'at',e.at_,'user_id',e.user_id,'ref',e.ref,'code',private.member_code(m.member_no),'name',coalesce(n.nickname,a.line_name)) order by e.at_ desc,e.t,e.user_id::text,coalesce(e.ref,'')),'[]') into r
+  select coalesce(jsonb_agg(jsonb_build_object('type',e.t,'at',e.at_,'user_id',e.user_id,'ref',e.ref,'code',private.member_code(m.prefix,m.member_no),'name',coalesce(n.nickname,a.line_name)) order by e.at_ desc,e.t,e.user_id::text,coalesce(e.ref,'')),'[]') into r
   from (select * from ev where at_<before and at_>=since
          and (cur is null or at_<(cur->>'at')::timestamptz or at_=(cur->>'at')::timestamptz and (t,user_id::text,coalesce(ref,''))>(cur->>'t',cur->>'u',coalesce(cur->>'r',''))) and (who is null or user_id=who)
          and (coalesce((p_payload->>'include_internal')::boolean,false) or private.member_kind(user_id)='customer')

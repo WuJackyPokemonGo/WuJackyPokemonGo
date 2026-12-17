@@ -34,7 +34,8 @@ test('聯絡管道：只改有給的欄位；人工核對要明確勾選；正�
  await assert.rejects(call(OWNER,'owner_roster','save_contact',{user_id:m,primary_channel:'whatsapp'}),/check|violat/i);
  await assert.rejects(q(`update private.member_contacts set line_bound=true`),/check|violat/i,'本輪不做正式綁定');
  const un=await call(OWNER,'owner_roster','save_contact',{user_id:m,verified:false});assert.deepEqual([un.verify_status,un.verified_at],['unverified',null]);
- assert.equal((await q(`select count(*)::int n from audit_logs where action='member_contact_saved'`))[0].n,3);
+ assert.equal((await q(`select count(*)::int n from private.owner_audit where action='member_contact_saved'`))[0].n,3);
+ assert.equal((await q(`select count(*)::int n from audit_logs where action='member_contact_saved'`))[0].n,0,'不寫進兩位管理員都讀得到、會進備份的 audit_logs');
  await assert.rejects(call(OWNER,'owner_roster','save_contact',{user_id:'00000000-0000-4000-8000-000000000000',primary_channel:'email'}),/not found/i);
  // 客戶備註不在這裡改
  assert.equal((await q('select count(*)::int n from private.member_admin_notes'))[0].n,0);
