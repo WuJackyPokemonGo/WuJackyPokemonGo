@@ -792,7 +792,15 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
  body.shop-page .offer-filters label{padding-right:0;overflow-wrap:anywhere}
  body.shop-page .offer-filters input[type=checkbox]{flex:none}
 }
-@media(max-width:600px) and (max-height:650px){
+/* 長版價格提示不能縮小字級；庫存勾選另起一列，讓兩個金額欄平分可用寬度。 */
+@media(max-width:600px){
+ body.shop-page:is(:lang(vi),:lang(id),:lang(es),:lang(pt)) .offer-filters{
+  grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)
+ }
+ body.shop-page:is(:lang(vi),:lang(id),:lang(es),:lang(pt)) .offer-filters label{grid-column:1/-1;justify-self:start}
+}
+/* 375 × 667 也採短螢幕配置，避免長語系首頁購買入口超出第一屏。 */
+@media(max-width:600px) and (max-height:700px){
  .hero-banner .hero-frame{max-height:24svh}
  body.landing-page .hero-banner .hero-badge{order:1}
  body.landing-page .hero-banner h1{font-size:20px;line-height:1.2}
@@ -809,3 +817,9 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
  body.shop-page .header-actions .contact-actions>.line-link{min-width:0;overflow-wrap:anywhere}
  body.shop-page .offer-filters label{min-width:0}
 }
+/* 第六輪補充：商品目錄第二列，LINE 依內容寬度，信箱拿剩餘寬度，避免 service@WuJacky.co／m 從字中間斷開。 */
+@media(max-width:600px){
+ body.shop-page .header-actions{grid-template-columns:fit-content(108px) minmax(0,1fr) 44px 44px}
+}
+/* 12/16：排序選單改 16px（防 iPhone 聚焦放大）後，600px 以下排序選單獨佔一行，9 種語言最長選項都不截字 */
+@media(max-width:600px){body.home-page .toolbar{grid-template-columns:minmax(0,1fr) auto}body.home-page .toolbar select{grid-column:1/-1;padding-left:6px;padding-right:20px}}
