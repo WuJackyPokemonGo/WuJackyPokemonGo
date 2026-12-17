@@ -1,3 +1,10 @@
+## 2026-12-17 第九階段 P0-2：#188～#191 交易功能整合到最新 main（Claude；草稿 PR，不關閉原 PR）
+
+- 以第八階段整合 9f5aaeb 為基礎（已含 #188 1063244、#189 9bfba9f、#190 0711d21、#191 c4ddc15），合入最新 main 0dae1a8（#197 未付款上限、#198 購買須知、#200 後台雙重驗證）。
+- 衝突：admin.html／cloud-admin.html 同一行（main 多了雙重驗證對話框，保留 main 版本，不重複背景編輯對話框）、shop.html 與打包檔只有版本號（重新 build）、PROGRESS.md 兩邊都保留。
+- 核對 main 的更新沒被蓋掉：購買須知已無「關於 Wu Jacky」、cloud-admin.mjs 有雙重驗證、self-checkout.sql 有 unpaid-cap-reported、members worker 有 aal2 檢查。
+- 測試（本輪禁止執行 SQL，只跑非 SQL）：單元測試 620/620、check-site 通過、webp-fallback 4/4、crm-ui 10/10；catalog-fallback 0/6、form-errors 3/9 在 main 上結果相同（既有，P2 查）。
+
 ## 2026-12-17 B-CART 立即購買只結本次選擇（Claude；草稿 PR，未合併、未部署）
 
 - Jacky 12/17 定案：立即購買只結算當下選的 SKU 和數量，原購物車保留；庫存不足就停止結帳並提示。
@@ -37,6 +44,14 @@
 - 購買流程第 ③ 步拆三種：轉帳／無卡／LINE Pay 在訂單頁回報；8591（台灣區、香港區）在專屬賣場購買、不需網站回報；港幣／人民幣／令吉／美元依官方 LINE 報價付款、截圖傳 LINE、不需網站回報（依 checkout-service.mjs p8591_no_report 與海外流程現況）。
 - FAQ「付款後多久收到？」加導讀「先付款核對（第 10 條）、確認收款後才計交付時間（第 11 條）、8591 與海外依第 9 條」，改引用第 10、11 條原文；導讀不寫時數，時數以正式條款為準。
 - 測試：npm run build、npm test 782/782、check-site 通過；新增 tests/guide-payment-flow-20261216.test.mjs。本機 Playwright（條款與付款設定用模擬資料，非正式條款）320／390px：港幣組出現 8591 香港區、無水平捲動、無 JS 錯誤。正式站與真機未驗收。
+## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
+
+- 依 ChatGPT 12/15 品管報告的驗收結果，Jacky 12/17 同意修。
+- backgrounds.html、map.html 頁尾「返回商品目錄 ↗」原本連 index.html（首頁），改連 shop.html；語言參數由 backgrounds.mjs 的 syncCrossLinks 自動補上（載入時和切換語言時）。
+- 商品目錄搜尋：home-refresh.mjs 新增 searchUrl，搜尋框輸入、按重設、按篩選標籤（含清除全部）後 300ms 用 history.replaceState 把 q 寫回網址，保留 lang 等其他參數；清空時移除 q。不新增上一頁紀錄。原本只讀 ?q=、不寫回。
+- 8591 香港區（購買須知付款清單、8591 不用回報）這次沒做：草稿 #191（B-PAY-ROUTE）已包含同樣的修改，避免重複與衝突。
+- 測試：npm ci、npm run build、npm test 779/779（新增 tests/qa-fixes-20261217.test.mjs 2 項）、check-site、git diff --check（原始碼）通過。
+- 未驗收：瀏覽器實測（本環境無法下載 Playwright 瀏覽器）、正式站、真手機。
 
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 

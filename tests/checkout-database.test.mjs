@@ -243,6 +243,9 @@ test('checkout v2 batch 2: members sign up, order without a guest switch, see on
   await assert.rejects(api('report',{id:a1.id,member_user_id:A,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString()}}),/temporary password/);
   await assert.rejects(query("select private.member_password_mark('changed',$1,$2)",[B,A]),/insufficient_privilege|permission/,'only the member clears their own flag');
   await query("select private.member_password_mark('changed',$1,$1)",[A]);
+  // A 已回報 a1、還沒核對，算未付款（unpaid-cap-reported.sql）；Jacky 核對收款後才能再下單。
+  await assert.rejects(api('create',order(A),'4'.repeat(64)),/Too many unpaid/);
+  await query('update orders set received_amount_twd=80 where id=$1',[a1.id]);
   assert.ok((await api('create',order(A),'4'.repeat(64))).code);
   assert.match(JSON.stringify(await query("select reason from audit_logs where action like 'member_password%'")),/not stored/);
  });

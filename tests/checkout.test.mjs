@@ -37,7 +37,7 @@ test('members function: only a verified admin gets a temporary password; it is r
  const logs=[];const orig={log:console.log,error:console.error,warn:console.warn,info:console.info};for(const k of Object.keys(orig))console[k]=(...x)=>logs.push(x.join(' '));
  try{
   const ADMIN='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',MEMBER='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',calls=[];
-  const client={auth:{getUser:async t=>({data:{user:{id:t==='admin.tok.en'?ADMIN:MEMBER}},error:null}),admin:{updateUserById:async(id,attrs)=>{calls.push(['set',id,attrs.password]);return {error:null}}}},
+  const client={auth:{getUser:async t=>({data:{user:{id:t==='admin.tok.en'?ADMIN:MEMBER}},error:null}),admin:{mfa:{listFactors:async()=>({data:{factors:[]},error:null})},updateUserById:async(id,attrs)=>{calls.push(['set',id,attrs.password]);return {error:null}}}},
    rpc:async(n,args)=>{calls.push(['rpc',args.p_action,args.p_actor,args.p_user]);return args.p_actor===ADMIN||args.p_action==='changed'?{data:{ok:true}}:{error:{code:'42501'}}}};
   const h=createMembersHandler({client,origins:[origin]});
   const send=(tok,body)=>h(new Request('https://edge.test',{method:'POST',headers:{origin,'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)}));
