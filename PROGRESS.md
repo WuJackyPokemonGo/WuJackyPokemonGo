@@ -1,3 +1,11 @@
+## 2026-12-17 F 組試整合分支（Claude；草稿 PR，只供分析，不要合併、未部署）
+
+- 從 main@0dae1a8（含 #192 #197 #198 #200）依序併入 #185→#186→#193→#196→#195→#194→#183→#203（含 #199 #201 #202）→#187→#184→#188→#189→#190→#191。#175、#180 只有文件，未併。
+- 自動處理：打包檔、HTML 版本號（?v=）、PROGRESS.md 一律重新產生或保留雙方；npm run build 重建。
+- 手動合併的真實衝突 5 處：site-refresh.css（#183 規則 #194 已包含，保留 #194）；tests/payment-grace.test.mjs（#187 的 12000 字上限 SQL 與 main 的 #197 未付款上限都要套）；storefront.mjs openDetail（#188 立即購買提示＋#194 手機價格列）；checkout.css／checkout.mjs（#190 帳號承諾與件→項用詞＋#188 立即購買橫幅）；guide.css（#191 付款路線樣式＋#194 16px 輸入框）。
+- 發現重複：home-refresh.mjs 同時有 #192 的 writeQuery 與 #193 的 createSearchParamSync，兩套都把 q 寫回網址，需由搜尋負責人（Dot）擇一。
+- 測試：npm ci、npm run build、npm test 958/958、check-site 通過。未做瀏覽器實測、測試站、正式站、真手機；SQL 全部未執行。
+
 ## 2026-12-17 B-PAY-ROUTE 三條付款路線分開說明（Claude；草稿 PR，未合併、未部署）
 
 - 以 claude/guide-payment-flow 草稿（edf2a61，已補 8591 香港區、購買流程分付款方式）為基礎，一般合併最新 main。
