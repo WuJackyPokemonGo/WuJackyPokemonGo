@@ -877,7 +877,7 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
 /* 1279px 以下（例如 1366 寬開 125% 縮放＝約 1093px）：右欄變窄、頁首按鈕變精簡，仍維持一排不重疊 */
 @media(min-width:900px) and (max-width:1279px) and (orientation:landscape){
  body.landing-page{--hv-side:340px}
- body.landing-page .landing-header #language{width:132px!important;font-size:14px!important}
+ body.landing-page .landing-header #language{width:144px!important;font-size:14px!important}
  body.landing-page .landing-header .site-nav a{padding:6px 11px;font-size:14px}
  body.landing-page .landing-header .contact-actions>.line-link{padding:8px 12px!important}
  body.landing-page .landing-header .header-actions>.header-email{padding:8px 12px!important}
