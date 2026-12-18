@@ -5,23 +5,26 @@ const $=id=>document.getElementById(id);
 const money=n=>'NT$ '+Number(n??0).toLocaleString('zh-TW');
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function btn(label,fn,cls='alt'){const b=el('button',label,cls);b.type='button';b.onclick=fn;return b}
+const hhmm=t=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}).format(t);
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `import-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`}
 
+// 舊版名單展開狀態下，再次進「客人名單」超過這個時間才重讀（毫秒）。
+export const LEGACY_FRESH_MS=60000;
 export function initCustomersUI({client,run,notify,loadOrders,showView}){
- const service=createCustomersService(client);let roster=[],epoch=0,editing=null,parsed=null;
+ const service=createCustomersService(client);let roster=[],epoch=0,editing=null,parsed=null,rosterAt=0,legacyLoading=null;
  // 單一客人頁：客人名單與 CRM 卡片開同一頁，統計都來自 roster（同一份）
  function openPage(entry,crmRow,name){$('customerDetailTitle').textContent=name;renderCustomerPage($('customerDetailBody'),{entry,crm:crmRow,onEdit:entry?()=>{$('customerDetailDialog').close();edit(entry)}:null});$('customerDetailDialog').showModal()}
  const crm=initCrmUI({client,run,notify,getRoster:()=>roster,
   openCustomerPage:r=>openPage(roster.find(c=>c.profileId===r.customer_id)??null,r,r.display_name||'（未命名）'),
   onDealsChanged:async()=>{await load();await crm.load(true)}});
- async function load(){const e=epoch;const [orders,history,profiles,deals]=await Promise.all([loadOrders(),service.history(),service.profiles(),service.acceptedDeals()]);if(e!==epoch)return;roster=buildRoster({orders,history,profiles,deals});syncPlatforms();render()}
+ async function load(){const e=epoch;const [orders,history,profiles,deals]=await Promise.all([loadOrders(),service.history(),service.profiles(),service.acceptedDeals()]);if(e!==epoch)return;roster=buildRoster({orders,history,profiles,deals});rosterAt=Date.now();syncPlatforms();render()}
  function syncPlatforms(){const platforms=usedPlatforms(roster),sel=$('customerPlatform'),cur=sel.value;sel.replaceChildren(new Option('全部平台',''),...platforms.map(p=>new Option('有 '+p,p)));sel.value=platforms.includes(cur)?cur:'';$('customerPlatformList').replaceChildren(...platforms.map(p=>new Option(p,p)))}
  function contactRow(platform='',handle=''){const row=el('div','','actions');row.style.flexWrap='nowrap';const p=el('input');p.setAttribute('list','customerPlatformList');p.placeholder='平台';p.maxLength=30;p.value=platform;p.dataset.role='platform';p.style.flex='0 0 38%';const h=el('input');h.placeholder='帳號、名稱或連結';h.maxLength=200;h.value=handle;h.dataset.role='handle';const x=btn('刪除',()=>row.remove());x.style.flex='0 0 auto';row.append(p,h,x);$('customerContactRows').append(row)}
  function filters(){return {search:$('customerSearch').value,minCount:Number($('customerMinCount').value),inactiveDays:Number($('customerInactive').value),marketableOnly:$('customerMarketable').checked,platform:$('customerPlatform').value}}
 // 精簡版（Jacky 12/09「有點雜亂」）：一位客人一張小卡，整張點下去開客人頁；買過的品項、其他名稱、全部聯絡方式都放進客人頁。
  function render(){const list=filterRoster(roster,filters()),box=$('customerList');box.replaceChildren();box.className='record-list customer-rows';
   const repeat=roster.filter(c=>c.count>=2).length;
-  $('customerSummary').textContent=`${roster.length} 位客人・回購 ${repeat} 位`+(list.length!==roster.length?`・符合 ${list.length} 位`:'')+((roster.pending??[]).length?`。⚠️ ${roster.pending.length} 筆購買的名稱對到多位客人，未計入（${[...new Set(roster.pending.map(p=>p.name))].slice(0,5).join('、')}），請到客人資料把名稱改成可區分。`:'');
+  $('customerSummary').textContent=`${roster.length} 位客人・回購 ${repeat} 位`+(rosterAt?`・更新 ${hhmm(rosterAt)}`:'')+(list.length!==roster.length?`・符合 ${list.length} 位`:'')+((roster.pending??[]).length?`。⚠️ ${roster.pending.length} 筆購買的名稱對到多位客人，未計入（${[...new Set(roster.pending.map(p=>p.name))].slice(0,5).join('、')}），請到客人資料把名稱改成可區分。`:'');
   if(!list.length){box.append(el('p','沒有符合條件的客人。','muted'));return}
   for(const c of list){const card=el('article','','record customer-row');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','開啟客人頁：'+c.alias);
    card.onclick=e=>{if(!e.target.closest('button'))detail(c)};card.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===card){e.preventDefault();detail(c)}};
@@ -60,6 +63,20 @@ export function initCustomersUI({client,run,notify,loadOrders,showView}){
  $('reloadCustomers').onclick=()=>run(load);
  for(const id of ['customerSearch','customerMinCount','customerInactive','customerMarketable','customerPlatform'])$(id).addEventListener('input',render);
  syncPlatforms();
- $('tabCustomers').onclick=()=>run(async()=>{await load();showView('customers');await crm.load()});
- return {clear(){epoch++;roster=[];editing=null;parsed=null;for(const id of ['customerList','customerDetailBody','customerImportPreview','customerContactRows'])$(id).replaceChildren();$('customerImportText').value='';$('customerForm').reset()}};
+ // 會員中心 P0（12/17）：進「客人名單」先切畫面，會員名單由 checkout-admin-ui 自動讀取。
+ // 舊版名單（全部訂單＋歷史購買＋客人資料）與 Threads CRM（十幾張表）都收在「更多」裡，原本每次進頁都先整包下載完才切畫面；
+ // 改成「更多」展開時才讀，已展開的話再次進頁超過 60 秒才重讀，減少 Supabase 流量。
+ const ws=$('customersWorkspace'),legacy=ws?.querySelector('details.fold-legacy'),crmFold=ws?.querySelector('details.fold-crm');
+ function refreshLegacy({force=false,withCrm=false}={}){
+  if(legacyLoading)return legacyLoading;
+  const stale=force||!rosterAt||Date.now()-rosterAt>LEGACY_FRESH_MS;if(!stale&&!withCrm)return Promise.resolve();
+  const e=epoch;if(stale)$('customerSummary').textContent='讀取舊版名單中…';
+  legacyLoading=(async()=>{if(stale)await load();if(e===epoch&&crmFold?.open)await crm.load(stale||force)})()
+   .catch(error=>{if(e!==epoch)return;$('customerSummary').textContent='舊版名單讀取失敗，請按「重新載入」重試。';notify('舊版名單讀取失敗：'+(error?.message||error),true)})
+   .finally(()=>{legacyLoading=null});
+  return legacyLoading}
+ legacy?.addEventListener('toggle',()=>{if(legacy.open)refreshLegacy()});
+ crmFold?.addEventListener('toggle',()=>{if(crmFold.open)refreshLegacy({withCrm:true})});
+ $('tabCustomers').onclick=()=>{showView('customers');if(legacy?.open)refreshLegacy({withCrm:true})};
+ return {clear(){epoch++;roster=[];rosterAt=0;editing=null;parsed=null;for(const id of ['customerList','customerDetailBody','customerImportPreview','customerContactRows'])$(id).replaceChildren();$('customerImportText').value='';$('customerForm').reset()}};
 }
