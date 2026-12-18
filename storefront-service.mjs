@@ -77,7 +77,12 @@ export function inquiryText(products,cart,note='',locale='zh'){
 // (for example a quota restriction returning HTTP 402), so customers still see products and prices.
 export const CATALOG_SNAPSHOT_URL='data/catalog-snapshot.json';
 const validCatalogRows=rows=>Array.isArray(rows)&&rows.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.aliases)&&Array.isArray(p.tags)&&Array.isArray(p.images));
-export async function loadCatalogWithFallback(fetcher=fetch){
+// 未定價（Jacky 第九階段決策 6）：價格不是正整數（沒填、0、負數、小數）一律當「請洽詢」，不能直接結帳、不會被當成免費。
+// 資料庫的 price_is_inquiry 已會給 null；這裡再擋一次，避免售價 0 被顯示成 NT$0 或加進結帳。
+export const listedPrice=v=>Number.isSafeInteger(v)&&v>0?v:null;
+export const withListedPrices=rows=>rows.map(p=>p&&typeof p==='object'&&p.price!==listedPrice(p.price)?{...p,price:listedPrice(p.price)}:p);
+export async function loadCatalogWithFallback(fetcher=fetch){const r=await loadCatalogWithFallbackRaw(fetcher);return {...r,products:withListedPrices(r.products)}}
+async function loadCatalogWithFallbackRaw(fetcher=fetch){
  // Snapshot first when it is provably current (same fingerprint as Supabase now): normal mode, no backup banner.
  const first=await readSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
  const current=first.current&&first.data;
@@ -97,7 +102,8 @@ export async function loadCatalogWithFallback(fetcher=fetch){
 }
 // Checkout: the snapshot only when it is provably current (same fingerprint as Supabase now), otherwise live data.
 // No out-of-date backup here — checkout shows stock and prices the buyer is about to pay for.
-export async function loadCurrentCatalog(fetcher=fetch){
+export async function loadCurrentCatalog(fetcher=fetch){return withListedPrices(await loadCurrentCatalogRaw(fetcher))}
+async function loadCurrentCatalogRaw(fetcher=fetch){
  const current=await matchingSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
  if(current&&validCatalogRows(current.products)&&current.products.length)return current.products;
  return loadPublicCatalog(fetcher);

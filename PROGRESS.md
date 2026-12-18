@@ -9,6 +9,59 @@
 - 測試：npm ci、npm run build、npm test 801/801（新增 tests/background-links-2026-12-17.test.mjs 6 項）、git diff --check、check-site 通過。
 - 未驗收：正式站、真手機。
 
+## 2026-12-17 第九階段 P0-3：未定價商品不得結帳或當免費（Claude；草稿 PR，疊在 #208 上）
+
+- Jacky 決策 6：商品價格不是正整數（沒填、0、負數、小數）一律當「請洽詢」。商店與結帳讀商品時先轉換（storefront-service.mjs listedPrice／withListedPrices），購物車狀態 itemState 對售價 0 回「詢價」。原本資料庫結帳已會擋（price_is_inquiry、null、<=0），這次補前端：售價 0 不再顯示 NT$0、不能加進結帳。
+- 顯示文字維持「私訊詢價」，是否改成「請洽詢」待 Jacky 確認（K3）。
+- 條款第 3、8、9、11、13、14 條中英修訂草稿在交接文件 46 號（不放 repo、未套用）。
+- 測試：新增 tests/unpriced-inquiry.test.mjs 3 項；非 SQL 單元測試 623/623；check-site 通過。
+
+## 2026-12-17 第九階段 P0-2：#188～#191 交易功能整合到最新 main（Claude；草稿 PR，不關閉原 PR）
+
+- 以第八階段整合 9f5aaeb 為基礎（已含 #188 1063244、#189 9bfba9f、#190 0711d21、#191 c4ddc15），合入最新 main 0dae1a8（#197 未付款上限、#198 購買須知、#200 後台雙重驗證）。
+- 衝突：admin.html／cloud-admin.html 同一行（main 多了雙重驗證對話框，保留 main 版本，不重複背景編輯對話框）、shop.html 與打包檔只有版本號（重新 build）、PROGRESS.md 兩邊都保留。
+- 核對 main 的更新沒被蓋掉：購買須知已無「關於 Wu Jacky」、cloud-admin.mjs 有雙重驗證、self-checkout.sql 有 unpaid-cap-reported、members worker 有 aal2 檢查。
+- 測試（本輪禁止執行 SQL，只跑非 SQL）：單元測試 620/620、check-site 通過、webp-fallback 4/4、crm-ui 10/10；catalog-fallback 0/6、form-errors 3/9 在 main 上結果相同（既有，P2 查）。
+
+## 2026-12-17 B-CART 立即購買只結本次選擇（Claude；草稿 PR，未合併、未部署）
+
+- Jacky 12/17 定案：立即購買只結算當下選的 SKU 和數量，原購物車保留；庫存不足就停止結帳並提示。
+- 新增 buy-now.mjs：選擇存在本分頁 sessionStorage（wj_buy_now_v1，2 小時失效），前往 checkout.html?buy=now；購物車 localStorage 不讀寫、不合併。
+- storefront.mjs：buyNow 改用 buyNowCheck（用畫面上的數量檢查庫存），不足時在詳情顯示提示並停止；數量改變或重開詳情時收起提示。
+- checkout.mjs：?buy=now 只列那一件，數量調整只改本次選擇；下單成功只清本次選擇、不動購物車；選擇失效時顯示說明，不退回整車；提供「改為結帳整個購物車」連結。另補一筆超過 max_units 時的提示。
+- 測試：npm test 782/782（新增 tests/buy-now.test.mjs 5 項，更新 self-order-visibility 1 項）；本機 Playwright（外部請求全攔、Supabase 用假回應）19/19。
+- 未驗：真機、真實下單、會員登入後的完整送單（本機無法送單）。
+## 2026-12-17 B-PAY-CLOCK 結帳頁跟著付款時限切換（Claude；草稿 PR，未合併、未部署）
+
+- 問題（Dot B 組）：結帳頁開著跨過 1 小時付款期限時，帳號與複製鈕仍在；自動取消一律寫「逾時未付款」，但準時付款未回報也會被取消。
+- checkout-service.mjs 新增 payPhase／orderAsShown（只管轉帳、無卡、LINE Pay 代收）：期限內 pay；付款期限後、回報期限前 report（勿再付款、保留回報）；回報期限後 closed（不能回報，請聯絡 LINE）。8591 與海外單時限規則待決策，照伺服器狀態。
+- checkout.mjs：每秒檢查階段，變了就立刻重畫並向伺服器重抓一次（30 秒內最多一次）；回到分頁時馬上檢查。站內方式自動取消文案改為「期限內未收到付款回報，已自動取消・已付款請聯絡官方 LINE」。
+- 測試：npm test 781/781（新增 tests/pay-clock.test.mjs 4 項）；本機 Playwright 假時鐘 9/9（59:00→60:01→120:01、背景分頁跳過兩個期限）。
+- 12/17 補測（裝置時間錯誤、休眠、重新整理、切換分頁、跨越期限）：
+  - self-checkout worker 成功回應加 server_time（草稿，需部署 Edge Function 才生效）；checkout-service 記錄伺服器−裝置時間差，結帳頁用校正後時間判斷。
+  - 舊後端（沒有 server_time）：用伺服器回傳的 pay_closed／expired 夾住裝置時間；付款／回報期間每 60 秒（分頁顯示時）重抓一次；畫面階段只往前走（pay→report→closed），不會因重抓跳回可付款。
+  - 本機 Playwright 假伺服器 34/34：基本流程（新／舊後端）、裝置快／慢 10 分鐘（新／舊後端）、休眠 75 分鐘、重新整理、背景分頁不輪詢、回前景立即檢查。
+  - 舊後端剩餘限制：手機快 N 分鐘時，付款資訊約提早 N 分鐘收起（保守）；手機慢時，跨過真實期限後最多約 65 秒才收起。部署 server_time 後兩者都消失。
+## 2026-12-17 B-UNIT-GUARANTEE 顯示修正（Claude；草稿 PR，未合併、未部署）
+
+- 只做不涉及商業決策的顯示：商品說明裡既有的「📦 每隻寶可夢各 1 個帳號／所有寶可夢在同一帳號」原樣帶到結帳頁購物車列與最後確認（附英文）；最後確認明細一律展開，標「N 款・共 M 件」，每列寫 SKU、單價 × 數量、小計；結帳頁「需要先處理」改以「項」計列數，不再和件數混用。
+- 未做（待 Jacky 決策）：分帳套組庫存單位（組／帳）、部分交付與缺件處理、色違保證口徑（等 #184 條款第 3 條生效版本）。
+- 測試：npm test 779/779（新增 tests/unit-display.test.mjs 2 項，更新 2 項舊斷言）；本機 Playwright（checkout-review.html 展示頁，390px）7/7。
+## 2026-12-17 B-PAY-ROUTE 三條付款路線分開說明（Claude；草稿 PR，未合併、未部署）
+
+- 以 claude/guide-payment-flow 草稿（edf2a61，已補 8591 香港區、購買流程分付款方式）為基礎，一般合併最新 main。
+- checkout-service.mjs 新增 PAY_ROUTES／payRoute：新台幣站內（轉帳、無卡、LINE Pay）、8591（台灣／香港）、海外（LINE 報價）各寫「在哪裡付、期限、要不要在網站回報」，只用網站既有公開規則（1 小時付款、2 小時回報；12 小時內開賣場／報價、之後保留 24 小時）。
+- 購買須知第 04 節依後台開放的方式列出路線卡；結帳最後確認加一列「🧭 付款流程」，文字與購買須知同源。
+- 未寫（待 Jacky 決策）：逾期入帳、重複付款、8591 平台保管與撥款、幣別與手續費退還、退款方式、無 LINE 的備援聯絡。
+- 測試：npm test 786/786（新增 tests/pay-route.test.mjs 4 項）；本機 Playwright 6/6（390px 購買須知三張路線卡、無水平溢出、英文、最後確認付款流程）。
+
+## 2026-12-16 購買須知：付款方式補 8591 香港區、購買流程依付款方式分流、FAQ 分開核對與交付（Claude；草稿 PR，未合併、未部署）
+
+- 依 Dot 品管 12/15。不改付款期限、回報寬限、hold_minutes、條款內容與付款設定。
+- 付款方式：guide.mjs paymentGroups 與結帳頁同條件（後台有開 p8591）在港幣組列「8591 香港區」；沒開就不列，不新增未啟用的方式。
+- 購買流程第 ③ 步拆三種：轉帳／無卡／LINE Pay 在訂單頁回報；8591（台灣區、香港區）在專屬賣場購買、不需網站回報；港幣／人民幣／令吉／美元依官方 LINE 報價付款、截圖傳 LINE、不需網站回報（依 checkout-service.mjs p8591_no_report 與海外流程現況）。
+- FAQ「付款後多久收到？」加導讀「先付款核對（第 10 條）、確認收款後才計交付時間（第 11 條）、8591 與海外依第 9 條」，改引用第 10、11 條原文；導讀不寫時數，時數以正式條款為準。
+- 測試：npm run build、npm test 782/782、check-site 通過；新增 tests/guide-payment-flow-20261216.test.mjs。本機 Playwright（條款與付款設定用模擬資料，非正式條款）320／390px：港幣組出現 8591 香港區、無水平捲動、無 JS 錯誤。正式站與真機未驗收。
 ## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
 
 - 依 ChatGPT 12/15 品管報告的驗收結果，Jacky 12/17 同意修。
