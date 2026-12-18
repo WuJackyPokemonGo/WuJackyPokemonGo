@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591BriefLine,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT} from './checkout-service.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
 import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow} from './buy-now.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
@@ -143,6 +143,7 @@ async function copyText(text,button){let ok=false;try{await navigator.clipboard.
 function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row');row.append(n('span',label+'：'+value));if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
 function renderPayInfo(o){
  const box=$('payInfo');box.replaceChildren();box.classList.remove('pay-steps');
+ if(reportedAwaitingCheck(o)){box.append(n('p',tr(...REPORTED_WAIT_TEXT),'pay-closed pay-reported'));return}
  if(o.pay_closed){box.append(n('p',tr(`付款期限已過，請勿再付款。若已在期限內付清，請於 ${taipeiShort(o.report_until)} 前在下方回報付款；逾時未回報的訂單會自動取消。`,`The payment deadline has passed. Please do not pay now. If you already paid in time, report it below by ${taipeiShort(o.report_until)} (Taiwan time); unreported orders are then cancelled automatically.`),'pay-closed'));return}
  if(o.expired||o.auto_cancelled||['cancelled','completed','refunded','refund_pending'].includes(o.status)||o.received>=o.total){box.append(n('p',tr('目前請勿再付款；如有疑問請聯絡官方 LINE。','Please do not pay again. Contact official LINE if you have questions.')));return}
  const p=o.payment||{},due=o.total-(o.received||0);
