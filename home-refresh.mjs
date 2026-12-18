@@ -1,6 +1,7 @@
 import {ACTIVITY_FEED_URL} from './background-data.mjs';
 import {getLocale,tr} from './storefront-locale.mjs';
 import {renderActivityFeed,openActivityEvent} from './activity-feed-ui.mjs';
+import {createSearchParamSync,normalizeSearchParam} from './search-url.mjs';
 
 // Home page additions: a quick product search at the top, the shared event feed (same data and
 // status logic as the atlas), deep links (?event= / ?q=) and scroll restoration on Back.
@@ -21,12 +22,15 @@ export function initHomeRefresh({getProducts,productName,stockText}={}){
 
  // Quick search mirrors the catalog search; Enter jumps to the results.
  const quick=$('quickSearch'),main=$('search'),form=$('quickSearchForm'),status=$('quickSearchStatus');
- // Keep ?q= in step with the search box so the address can be shared or reloaded. replaceState only:
- // typing must not add Back entries. Debounced because browsers throttle frequent replaceState calls.
- let qTimer=null;
- const writeQuery=()=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{if(!main)return;const next=searchUrl(location.href,main.value);if(next)try{history.replaceState(history.state,'',next)}catch{}},300)};
- if(main){main.addEventListener('input',writeQuery);$('reset')?.addEventListener('click',writeQuery);$('activeFilters')?.addEventListener('click',writeQuery)}
  const syncStatus=()=>{if(!status)return;const term=quick.value.trim();status.replaceChildren();if(!term)return;const count=productState==='ready'?$('count')?.textContent||'':productState==='error'?tr('商品暫時無法載入','Products unavailable'):'';const jump=el('a',tr('查看結果 ↓','See results ↓'),'quick-jump');jump.href='#products';status.append(el('span',count||tr('商品載入中…','Loading products…')),jump)};
+ // 搜尋框與網址 ?q= 同步：清除後重新整理不會再帶回舊搜尋（Dot 品管 12/15）。
+ const searchParam=createSearchParamSync({replace:url=>history.replaceState(history.state,'',url)});
+ if(main){
+  main.addEventListener('input',()=>searchParam.schedule(main.value));
+  $('reset')?.addEventListener('click',()=>searchParam.now(''));
+  $('activeFilters')?.addEventListener('click',()=>searchParam.now(main.value));
+  window.addEventListener('pagehide',()=>searchParam.flush());
+ }
  if(quick&&main){
   quick.addEventListener('input',()=>{main.value=quick.value;main.dispatchEvent(new Event('input'));syncStatus()});
   main.addEventListener('input',()=>{if(document.activeElement!==quick){quick.value=main.value;syncStatus()}});
@@ -59,7 +63,7 @@ export function initHomeRefresh({getProducts,productName,stockText}={}){
   return request;
  }
  window.addEventListener('wj-products-ready',()=>{productState='ready';render(true);syncStatus();
-  const q=params.get('q');if(q&&main&&!main.value){main.value=q;if(quick)quick.value=q;main.dispatchEvent(new Event('input'));syncStatus()}
+  const q=normalizeSearchParam(params.get('q'));if(q&&main&&!main.value){main.value=q;if(quick)quick.value=q;main.dispatchEvent(new Event('input'));syncStatus()}
   restoreScroll()});
  window.addEventListener('wj-products-error',()=>{productState='error';render(true)});
  window.addEventListener('wj-language-change',()=>{render(true);syncStatus()});

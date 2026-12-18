@@ -18,6 +18,65 @@
 - 測試：npm ci、npm run build、npm test 779/779（新增 tests/qa-fixes-20261217.test.mjs 2 項）、check-site、git diff --check（原始碼）通過。
 - 未驗收：瀏覽器實測（本環境無法下載 Playwright 瀏覽器）、正式站、真手機。
 
+## 2026-12-17 手機版面整合（Dot，第八階段 B 組，獨立分支，未部署）
+
+- 在精準搜尋基底整合 #183 與 0882717，另調整長語系價格篩選與短螢幕首頁購買入口。只改顯示，未動交易邏輯和資料。
+- 168 組版面前後對照、694 項非 SQL 測試、限制和複測方法見 docs/mobile-integration-20261217.md。
+
+## 2026-12-16 手機：詳情頁購買列價格、輸入框 16px（Claude；草稿，未合併、未部署）
+- 2026-12-16 追加：430～600px 時 en、vi、es、pt 的「價格排序」選項會被截字（窄欄 150px）。改為 600px 以下排序選單一律獨佔一行；9 語 × 320／390／430／481／600 模擬檢查最長選項都不截字。
+
+- 詳情頁（手機）：上方價格捲出畫面後，底部購買列才顯示價格（detail-price-bar.mjs，IntersectionObserver 只切換 class）；價格仍在畫面內時不重複顯示；沒有價格不顯示。
+- iPhone Safari 輸入框 <16px 聚焦會放大：手機寬度下 input／select／textarea 一律 16px；被更具體規則蓋過的語言選單、排序、備註欄另外拉到 16px。viewport 未禁止縮放（測試檢查 8 個頁面）。
+- 副作用處理：排序選單 16px 後 320px 會截字（en/es/pt/id）。≤400px 排序改成整列，401–600px 欄寬 150px；9 種語言實測不截字。代價：≤400px 時目錄多一列（約 46px），商品圖往下移。
+- 測試：tests/mobile-price-inputs-20261216.test.mjs 3 項；npm test 780/780；check-site 通過。Playwright 模擬 13 頁 × 320/390/430（假資料、攔截所有 Supabase 請求）。未經實機驗證。
+
+## 2026-12-16 #183 併入最新 main（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併 origin/main 4d71d1c（含 #182 與快照、分享頁每日同步），未 force push。衝突只有 admin.html、cloud-admin.html、index.html、shop.html 的版本戳記與 assets/cloud-admin.bundle.js：先取 main 版本，再 npm run build 重新產生，未手改產生檔。PROGRESS.md 雙方紀錄保留。
+- 測試：npm ci、npm run build、npm test 779/779、node scripts/check-site.mjs 通過。正式站與真機未驗收。
+
+## 2026-12-15 第六輪後續修正（Claude；#178 已於 05:24Z 合併，以下為合併後另開的草稿 PR，未合併、未部署）
+
+- 以 d748c1e 為基礎驗收，未改動其程式。
+- 補充：背景圖鑑、世界地圖的搜尋提示在 9 種語言 320px 仍被截斷，已縮短為「搜尋寶可夢、活動或地點…」並補測試。搜尋功能不變。
+- 修改前後數據、九語言首頁主按鈕位置及「庫存 8」提案（未實作），見 docs/R6-MOBILE-20261215.md。
+- 補充：商品目錄手機頁首的信箱在 320／390 被拆成「service@WuJacky.co／m」。第二列改為 LINE 依內容寬度（最多 108px），信箱用剩餘寬度；9 語言 × 3 寬度 × 4 頁實測信箱都是一行。
+- 390 寬度下，非中文首頁主按鈕略超出第一屏 6–23px。派工只要求 320，未改，待決定。
+- 測試：npm test 774/774、check-site 通過；Chromium 162 頁檢查及回歸檢查通過。
+
+## 2026-12-16 搜尋網址 q 同步＋0 件「清除搜尋，查看全部商品」（Claude；草稿 PR，疊在 #186 上，未合併、未部署）
+
+- 依 Dot 品管 12/15：搜尋框改字後網址 q 不變、清除後重新整理又帶回舊搜尋。新增 search-url.mjs：搜尋框 input 時以 replaceState 更新 q（打字合併 300ms 一次，不新增瀏覽紀錄）；清空（含倒退鍵清空、「清除」鈕、0 件區塊按鈕）立即移除 q；lang、product、錨點原樣保留；q 去頭尾空白並限 100 字。
+- 0 件區塊在 #186 搜尋建議之後、LINE 之前加「清除搜尋，查看全部商品」，沿用既有「清除」鈕（一併清掉分類與篩選）。九語文字（七語未經母語審閱）。
+- 測試：npm run build、npm test 795/795、check-site 通過；新增 tests/search-url-sync-20261216.test.mjs。本機 Playwright（擋掉 Supabase 請求、用 repo 內備份快照，不寫正式資料）390px：?q=Champions 35 件→輸入仙台集章 2 件且 q 更新→清除 355 件且 q 移除→重新整理維持 355 件；倒退鍵清空後立即重新整理不帶回舊 q；ja 0 件提示與按鈕為日文；首頁 ?q=皮卡丘 108 件。正式站與真機未驗收。
+
+## 2026-12-16 #186 補齊七語提示句＋併入同步後的 #185（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併已同步 main 的 #185（85c9162），PROGRESS.md 衝突保留雙方紀錄。
+- 「試試以下搜尋詞：」補日、韓、越、泰、印尼、西、葡七語（storefront-translations.mjs），原本這七語顯示英文。建議詞本身維持英文（對應英文品名，可直接搜到）。七語譯文未經母語者審閱。
+- 測試：npm run build、npm test 787/787（新增九語提示句不重複、非英文測試）、check-site 通過。正式站與真機未驗收。
+
+## 2026-12-16 #185 併入最新 main（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併 origin/main 4d71d1c，無衝突；npm run build 後打包檔與版本號無差異（未手改產生檔）。npm test 779/779、check-site 通過。正式站與真機未驗收。
+
+## 2026-12-15 搜尋 0 件時顯示可點選建議（GPT 提案程式碼，Claude 整合測試；草稿 PR，未合併、未部署）
+
+- 以 #185（e52b8c2）為基礎。新增 search-suggestions.mjs：搜尋 0 件時在「沒有符合的商品」下方、LINE 連結前顯示建議按鈕，點了替換搜尋框並重新搜尋。
+- 「聯名背卡／聯名背景／collaboration background」→ 建議「樂高聯名、冠軍色背」（英文等其他語言顯示 LEGO、Champion Background）；其他 0 件搜尋 → 建議「背景、色違」。只建議在目前篩選下有結果的詞；不改同義詞，「聯名背卡」本身仍 0 件。
+- 待 Jacky 決定：聯名入口要不要分「品牌聯名」與「動畫・遊戲聯動」、地平線（BG-0262）要不要加入建議。清單集中在 search-suggestions.mjs 的 RULES。
+- 測試：npm run build、npm test 786/786、check-site 通過；新增 tests/search-suggestions-20261215.test.mjs 7 項。Playwright 本機實測 zh 320／390／1366、en 390、ja 320：建議出現、點選後 0→1 件、無橫向捲動、無 JS 錯誤；勾「只看有貨」後點「冠軍色背」得 26 件，篩選保留。
+- 未做：其他七種語言的提示句「試試以下搜尋詞：」目前顯示英文；真機測試。
+
+## 2026-12-15 搜尋「Champions」找得到冠軍色背（Claude；草稿 PR，未合併、未部署）
+
+- 問題：32 件冠軍色背的英文名稱與別名都是單數「Champion Background」，搜「Champions」只命中 3 件「World Championships」商品（以 12/14 商品快照實測：修改前 3 件）。
+- 修正：search-text.mjs 同義詞加「champions → championbackground、冠軍色背」。不改排序、不改商品資料。背景圖鑑 BG-0288「Pokémon Champions 慶祝活動」的 14 種寶可夢與冠軍色背相同，所以「Pokémon Champions」整段也對應到冠軍色背（「Championships」不受影響）。
+- 結果（快照實測）：「Champions」「Pokémon Champions」皆 35 件；「冠軍背卡」「冠軍背景」32 件；「聯名背卡」是泛稱，刻意不放進同義詞（Jacky 12/15）（冠軍色背 32＋錦標賽 3）；「World Championships」仍只有 3 件；「聯名背卡」仍 0 件（商品本來就沒有這個系列，不處理）。
+- 測試：npm run build、npm test 779/779、check-site 通過；新增 tests/search-champions-20261215.test.mjs 2 項。
+- 同日另記（Jacky 授權，正式資料）：以 SQL 在 24 件多隻商品 description_public 最後加一行 📦 帳號說明（組合包 0153、0244～0246 為同一帳號；其餘 20 件套組為每隻 1 個帳號），原文逐件雜湊比對未變；WJ-0047 由 Jacky 自行於後台修改。修改前備份已寄至 Jacky 信箱，未寫入 repo。
+
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 
 - 發現：部署設定 path: . 把整個 repo 上傳 GitHub Pages，wujacky.com 可直接讀 PROGRESS.md、README.md、docs/、scripts/、tests/、supabase/（Edge Functions 與 SQL）、package.json（實測 200）。未發現金鑰（規則比對，非保證）。repo 本身公開，此修正為降低正式網域曝光。
