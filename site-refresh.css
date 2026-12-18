@@ -839,7 +839,7 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
 @media(min-width:1024px) and (orientation:landscape){
  /* 頁首：一排，Logo｜導覽｜語言、LINE、Email、會員登入，高度約 76～84px */
  body.landing-page .landing-header{padding:14px clamp(16px,2.5vw,40px)!important}
- body.landing-page .landing-header>.wrap{display:flex;align-items:center;gap:12px clamp(12px,1.4vw,22px);max-width:1440px;margin:0 auto;padding:0}
+ body.landing-page .landing-header>.wrap{display:flex;align-items:center;gap:12px clamp(10px,1.2vw,20px);width:calc(var(--hv-w) + var(--hv-gap) + 400px);max-width:100%;margin:0 auto;padding:0;box-sizing:border-box}
  body.landing-page .landing-header .toprow,body.landing-page .landing-header .header-actions{display:contents}
  body.landing-page .landing-header .brand{order:1;flex:none;font-size:24px;line-height:1.1}
  body.landing-page .landing-header .brand small{font-size:10px;margin-top:3px}
@@ -854,12 +854,14 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
  body.landing-page .landing-header .header-actions>.header-email::before{content:"✉  Email" / "";font-size:14px;font-weight:700;white-space:pre}
  body.landing-page .landing-header .toprow>.header-member{order:6;position:static!important;align-self:center!important;min-height:44px!important;padding:6px 14px;font-size:14px}
  /* 主視覺：雙欄。影片寬度 = min(1100px、扣掉右欄後的寬度、剩餘高度 × 16/9) */
+ body.landing-page{
+  --hv-w:min(1100px,calc(100vw - 560px),calc((100vh - 150px) * 16 / 9));
+  --hv-w:min(1100px,calc(100vw - 560px),calc((100svh - 150px) * 16 / 9));
+  --hv-gap:clamp(24px,3vw,48px)}
  body.landing-page .hero-video.hero-banner{
-  --hv-w:min(1100px,calc(100vw - 600px),calc((100vh - 150px) * 16 / 9));
-  --hv-w:min(1100px,calc(100vw - 600px),calc((100svh - 150px) * 16 / 9));
-  display:grid!important;grid-template-columns:var(--hv-w) minmax(320px,440px);justify-content:center;align-items:center;column-gap:clamp(24px,3vw,48px);padding:18px clamp(16px,2.5vw,40px) 8px!important}
+  display:grid!important;grid-template-columns:var(--hv-w) 400px;justify-content:center;align-items:center;column-gap:var(--hv-gap);padding:18px clamp(16px,2.5vw,40px) 8px!important}
  body.landing-page .hero-banner .hero-frame{grid-column:1;width:var(--hv-w)!important;min-width:0;aspect-ratio:16/9;border-radius:14px!important;overflow:hidden;box-shadow:0 10px 30px -12px #000c}
- body.landing-page .hero-banner .hero-inner{grid-column:2;justify-items:start;text-align:left;width:auto;max-width:440px;margin:0;padding:0!important;gap:12px}
+ body.landing-page .hero-banner .hero-inner{grid-column:2;justify-items:start;text-align:left;width:auto;max-width:400px;margin:0;padding:0!important;gap:12px}
  body.landing-page .hero-banner .hero-badge{margin:0}
  body.landing-page .hero-banner h1{font-size:clamp(26px,2.3vw,38px);line-height:1.25;margin:0;text-align:left}
  body.landing-page .hero-banner .hero-accent{white-space:normal}
