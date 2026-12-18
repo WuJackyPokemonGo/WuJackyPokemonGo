@@ -561,7 +561,10 @@ body.landing-page .entry-cards{margin-top:0;padding:4px 16px 34px;max-width:none
     position:static;
     grid-column:1/-1;
     justify-self:center;
-    margin-top:6px;
+    /* The hero is display:block since 11/27, so this arrow is not a grid item any more: center it as a block instead of leaving it at the left edge. */
+    display:block;
+    width:fit-content;
+    margin:6px auto 0;
     transform:none;
   }
 }
