@@ -3,7 +3,7 @@
 import {getLocale,setLocale,bindStaticTranslations,t,productName} from './storefront-locale.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
-import {loadCatalogWithFallback,imageURL,newestInStock} from './storefront-service.mjs';
+import {loadCatalogWithFallback,imageURL,imageFallbackURL,newestInStock} from './storefront-service.mjs';
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
 import {heroCountText} from './hero-counts.mjs';
@@ -43,10 +43,12 @@ function renderNewest(){
  for(const p of picks){
   const card=document.createElement('a');card.className='newest-card';card.href='shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale();
   const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');
-  if(url){img.src=url;img.decoding='async'}img.alt='';
+  // 第十階段 P1-1：圖片讀不到時最多換一次備用網址，再失敗就換成「商品圖片整理中」，不顯示破圖、不無限重試。
+  const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
+  if(url){img.src=url;img.decoding='async';img.loading='lazy';img.onerror=()=>{const next=imageFallbackURL(path);if(next&&next!==img.src&&!img.dataset.fallback){img.dataset.fallback='1';img.src=next;return}img.onerror=null;img.replaceWith(noImage())}}img.alt='';
   const name=document.createElement('span');name.className='newest-name';name.textContent=productName(p);
   const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
-  card.append(img,name,price);grid.append(card);
+  card.append(url?img:noImage(),name,price);grid.append(card);
  }
 }
 const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'))}}
