@@ -52,3 +52,10 @@ test('資料庫：下單時用同一規則（數量加總 > max_units 就拒絕�
  const sql=src('supabase/review/self-checkout.sql');
  assert.match(sql,/units>\(cfg->>'max_units'\)::int/);
 });
+test('P0-3（5）組合包帳號說明：商品目錄購物車也顯示 📦 那一行，和詳情、結帳頁一致',()=>{
+ const js=src('storefront.mjs');
+ assert.match(js,/import \{itemState,accountNote\} from '\.\/checkout-service\.mjs'/);
+ assert.match(js,/const note=accountNote\(p\);if\(note\)detail\.append\(el\('small',getLocale\(\)==='zh'\?note\[0\]:note\[1\],'cart-account-note'\)\)/);
+ assert.match(src('checkout.mjs'),/const note=accountNote\(p\);if\(note\)row\.append/);
+ assert.match(src('storefront.css'),/\.cart-account-note\{/);
+});
