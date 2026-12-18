@@ -7,6 +7,7 @@ import {loadCatalogWithFallback,imageURL,newestInStock} from './storefront-servi
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
 import {heroCountText} from './hero-counts.mjs';
+import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 
 const $=id=>document.getElementById(id);
 const translateStatic=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'});translateStatic();initContactLinks();syncMemberWidth();const track=initAnalytics();
@@ -88,3 +89,5 @@ function fitHeader(){
 }
 let fitQueued=false;const queueFit=()=>{if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitHeader()})};
 fitHeader();window.addEventListener('resize',queueFit);window.addEventListener('wj-language-change',queueFit);document.fonts?.ready?.then(queueFit);
+// 窄電腦版只顯示信封圖示，滑過時顯示完整信箱。
+document.querySelector('.landing-header .header-email')?.setAttribute('title','Email：'+SHOP_EMAIL_TEXT);
