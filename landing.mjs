@@ -7,6 +7,7 @@ import {loadCatalogWithFallback,imageURL,newestInStock} from './storefront-servi
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
 import {heroCountText} from './hero-counts.mjs';
+import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 
 const $=id=>document.getElementById(id);
 const translateStatic=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'});translateStatic();initContactLinks();syncMemberWidth();const track=initAnalytics();
@@ -79,3 +80,14 @@ fetch(ACTIVITY_FEED_URL).then(r=>r.ok?r.json():null).then(feed=>{
 }).catch(loadBackgroundCount);
 document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]'))track('line_click')});
 track('page_view');track.source?.('home');
+// 第十階段 P0-2：電腦版頁首排成一列；較長的語言或瀏覽器放大後一列放不下時，導覽改到第二列，避免文字互相蓋住。
+const headerWide=window.matchMedia?.('(min-width:900px) and (orientation:landscape)');
+function fitHeader(){
+ const header=document.querySelector('.landing-header'),nav=header?.querySelector('.site-nav');if(!nav)return;
+ header.classList.remove('header-wrap');
+ if(headerWide?.matches&&nav.scrollWidth>nav.clientWidth+1)header.classList.add('header-wrap');
+}
+let fitQueued=false;const queueFit=()=>{if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitHeader()})};
+fitHeader();window.addEventListener('resize',queueFit);window.addEventListener('wj-language-change',queueFit);document.fonts?.ready?.then(queueFit);
+// 窄電腦版只顯示信封圖示，滑過時顯示完整信箱。
+document.querySelector('.landing-header .header-email')?.setAttribute('title','Email：'+SHOP_EMAIL_TEXT);
