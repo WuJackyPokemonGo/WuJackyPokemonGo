@@ -227,3 +227,11 @@ export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
 
 // Owner warnings for a payment report (from admin_checkout checks). Each line names the other orders when the receipt repeats.
 export function paymentWarnings(checks){return (Array.isArray(checks)?checks:[]).map(c=>String(c?.message||'')+(Array.isArray(c?.orders)&&c.orders.length?`：${c.orders.join('、')}`:'')).filter(Boolean)}
+
+// 後台長文字欄位（條款）的字數提示。textarea 的 maxLength 用 UTF-16 單位計算（emoji 算 2），資料庫 length() 算字元，
+// 所以後台一定比資料庫嚴格；貼上超過上限時瀏覽器會「靜默截斷」，因此到上限時要明白提醒核對結尾。
+export function textLimitNote(len,max){const n=Math.max(0,Number(len)||0),m=Number(max)||0;if(!m)return {text:'',level:''};
+ const fmt=x=>x.toLocaleString('en-US'),base=`${fmt(n)}／${fmt(m)} 字`;
+ if(n>=m)return {text:`${base}：已達上限，超過的部分不會存入，請核對最後一段是否完整`,level:'error'};
+ if(n>=Math.floor(m*0.95))return {text:`${base}：接近上限（剩 ${fmt(m-n)} 字）`,level:'warn'};
+ return {text:base,level:''}}

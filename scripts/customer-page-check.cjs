@@ -33,15 +33,21 @@ document.getElementById('tabCustomers').click();`;
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}/`;
  const b=await chromium.launch();
  for(const width of [390,1280]){const ctx=await b.newContext({viewport:{width,height:900},acceptDownloads:true});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(origin);await p.waitForSelector('#crmList article',{timeout:15000});
+  await p.goto(origin);
+  // 舊版客人名單與 CRM 已收進「更多：舊版名單、匯出／備份」與其中的 CRM 摺疊區（會員中心改版後預設收合）；
+  // 照使用者操作由外而內點開，再驗內容。
+  for(const sel of ['details.fold-legacy','details.fold-crm']){const d=p.locator(sel).first();if(await d.count()&&!(await d.evaluate(x=>x.open)))await d.locator(':scope > summary').click()}
+  await p.waitForSelector('#crmList article',{timeout:15000});
   const noScroll=async()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
   await step(`${width}px：客人名單與 CRM 載入沒有錯誤`,async()=>{assert.equal(await p.evaluate(()=>document.body.dataset.error||''),'');assert.deepEqual(errors,[])});
   let rosterLine,crmLine;
   await step(`${width}px：客人名單和 CRM 卡片的次數、金額一致（3 次・NT$2,600）`,async()=>{
-   rosterLine=await p.locator('#customerList article',{hasText:'假客人甲'}).locator('strong').first().textContent();
+   // #146 精簡卡片：名字與「次數・金額」分開（.customer-row-total）
+   rosterLine=await p.locator('#customerList article',{hasText:'假客人甲'}).locator('.customer-row-total').textContent();
    crmLine=await p.locator('#crmList article',{hasText:'假客人甲'}).locator('.crm-deal-line').textContent();
    assert.match(rosterLine,/3 次・NT\$ 2,600/);assert.match(crmLine,/成交 3 次・累計 NT\$2,600/)});
-  const openFromRoster=async()=>{await p.locator('#customerList article',{hasText:'假客人甲'}).getByRole('button',{name:'客人頁'}).click();await p.waitForSelector('#customerDetailDialog[open] .customer-timeline li')};
+  // #146 起整張卡片就是按鈕（aria-label「開啟客人頁：名字」），沒有獨立的「客人頁」按鈕
+  const openFromRoster=async()=>{await p.locator('#customerList').getByRole('button',{name:'開啟客人頁：假客人甲'}).click();await p.waitForSelector('#customerDetailDialog[open] .customer-timeline li')};
   let fromRoster,fromCrm;
   await step(`${width}px：從客人名單開客人頁：統計同上、時間軸有詢問／報價／付款／訂單／交貨`,async()=>{await openFromRoster();
    fromRoster=await p.textContent('#customerDetailDialog .customer-page-stats');assert.match(fromRoster,/3 次・NT\$2,600/);

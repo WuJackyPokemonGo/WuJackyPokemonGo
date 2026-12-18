@@ -1,11 +1,11 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
-import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
+import {textLimitNote,p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
 import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
-const area=(label,name,value,max=2000)=>{const l=el('label',label),t=document.createElement('textarea');t.name=name;t.value=value??'';t.maxLength=max;t.rows=4;l.append(t);return l};
+const area=(label,name,value,max=2000)=>{const l=el('label',label),t=document.createElement('textarea');t.name=name;t.value=value??'';t.maxLength=max;t.rows=4;const c=el('small',null,'char-count');c.setAttribute('aria-live','polite');const upd=()=>{const r=textLimitNote(t.value.length,max);c.textContent=r.text;c.dataset.level=r.level};t.addEventListener('input',upd);upd();l.append(t,c);return l};
 const METHODS=[['bank','轉帳／匯款',[['銀行名稱','bank_name'],['銀行代碼（3 碼）','bank_code'],['收款帳號','bank_account'],['戶名（選填，留空就不顯示給客人）','account_name']]],
  ['cardless','無卡存款（第一家銀行）',[['銀行名稱（客人按鈕會顯示簡稱，例如 中國信託→中信）','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名（選填，留空就不顯示給客人）','account_name']]],
  ['cardless2','無卡存款（第二家銀行，選填；填好後客人會看到兩顆按鈕）',[['銀行名稱（例如 國泰世華→國泰）','bank_name'],['銀行代碼（3 碼）','bank_code'],['帳號','bank_account'],['戶名（選填，留空就不顯示給客人）','account_name']]],
