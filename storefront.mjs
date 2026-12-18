@@ -18,7 +18,7 @@ import {initHomeRefresh} from './home-refresh.mjs';
 import './region-carousel.mjs';
 import {sortStorefrontManual} from './product-sort-groups.mjs';
 import {readWatchlist,writeWatchlist,isWatched,toggleWatch,removeWatch,watchRow} from './watchlist.mjs';
-const $=id=>document.getElementById(id),money=v=>v==null?t('私訊詢價'):'NT$ '+v.toLocaleString('zh-TW');
+const $=id=>document.getElementById(id),money=v=>v==null?t('請洽詢'):'NT$ '+v.toLocaleString('zh-TW');
 const translateStatic=bindStaticTranslations();translateStatic();initContactLinks();syncMemberWidth();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
 const statusLabels={available:'可供貨',low_stock:'庫存偏低',sold_out:'已售罄',inquiry_only:'供貨待確認',coming_soon:'即將推出'};
 let products=[],selected=new Set(),active=null,quantity=1,cart=[],watch=[];
@@ -158,7 +158,7 @@ function renderProducts(){
  for(const p of list.slice(start,pageLimit)){
   const card=el('article',null,'card'+(p.status==='sold_out'?' card-sold-out':'')),body=el('div',null,'cardbody'),media=button('',()=>openDetail(p),'product-media');media.append(cover(p),status(p));labelMedia(media,p);
   const tags=el('div',null,'product-tags');for(const tag of tagsFor(p)){const tone=tag.includes('背景')?' tag-background':tag==='色違'?' tag-shiny':tag===RECENT_STOCK_TAG?' tag-new':tag.includes('LV.1')?' tag-level':'';tags.append(el('span',t(tag),'product-tag'+tone))}
-  const purchase=el('div',null,'card-purchase'),price=el('div',null,'price');if(p.price!=null){price.append(el('small','NT$'),el('strong',p.price.toLocaleString('zh-TW')))}else{price.classList.add('price-inquiry');price.textContent=t('私訊詢價')}
+  const purchase=el('div',null,'card-purchase'),price=el('div',null,'price');if(p.price!=null){price.append(el('small','NT$'),el('strong',p.price.toLocaleString('zh-TW')))}else{price.classList.add('price-inquiry');price.textContent=t('請洽詢')}
   purchase.append(price,stock(p));const actions=el('div',null,'card-actions'),detail=button(t('查看商品'),()=>openDetail(p),'btn alt');
   const label=p.status==='coming_soon'?t('即將推出'):p.status==='sold_out'?tr('詢問補貨','Restock inquiry'):tr('＋ 加入購物車','＋ Add to cart');const add=button(label,()=>addToInquiry(p),'btn card-add');add.disabled=p.status==='coming_soon';if(canBuyNow(p)){add.textContent=tr('🛒 加入','🛒 Add');actions.classList.add('card-actions-duo');detail.className='card-detail-link';detail.textContent=t('查看商品詳情 ›');actions.append(buyNowButton(p),add,detail)}else actions.append(detail,add);
   // Apply only after the quick-buy layout has selected its final button captions.

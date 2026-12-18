@@ -107,7 +107,7 @@ const rows = {
  '供貨待確認': ['在庫要確認','재고 확인 필요','Cần xác nhận hàng','ต้องตรวจสอบสินค้า','Ketersediaan perlu dikonfirmasi','Disponibilidad por confirmar','Disponibilidade a confirmar'],
  '庫存待確認': ['在庫要確認','재고 확인 필요','Cần xác nhận tồn kho','ต้องตรวจสอบสต็อก','Stok perlu dikonfirmasi','Stock por confirmar','Estoque a confirmar'],
  '即將推出': ['近日登場','출시 예정','Sắp ra mắt','เร็ว ๆ นี้','Segera hadir','Próximamente','Em breve'],
- '私訊詢價': ['価格を問い合わせる','가격 문의','Nhắn tin hỏi giá','ทักข้อความสอบถามราคา','Tanya harga','Consultar precio','Consultar preço'],
+ '請洽詢': ['価格を問い合わせる','가격 문의','Nhắn tin hỏi giá','ทักข้อความสอบถามราคา','Tanya harga','Consultar precio','Consultar preço'],
  '商品圖片整理中': ['画像準備中','이미지 준비 중','Đang chuẩn bị ảnh','กำลังจัดเตรียมรูป','Gambar segera tersedia','Imagen próximamente','Imagem em breve'],
  '試試以下搜尋詞：': ['次のキーワードで検索してみてください：','다음 검색어로 찾아보세요:','Thử các từ khóa sau:','ลองค้นหาด้วยคำเหล่านี้:','Coba kata kunci berikut:','Prueba estas búsquedas:','Experimente estas buscas:'],
  '清除搜尋，查看全部商品': ['検索をクリアしてすべての商品を見る','검색 초기화 후 전체 상품 보기','Xóa tìm kiếm và xem tất cả sản phẩm','ล้างการค้นหาและดูสินค้าทั้งหมด','Hapus pencarian dan lihat semua produk','Borrar búsqueda y ver todos los productos','Limpar busca e ver todos os produtos'],
