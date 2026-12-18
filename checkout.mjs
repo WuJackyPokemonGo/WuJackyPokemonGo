@@ -8,6 +8,7 @@ import {createMemberService} from './member-service.mjs';
 import {accountNote} from './checkout-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 import {PAY_ROUTES,payRoute} from './checkout-service.mjs';
+import {maxUnitsFrom,orderUnits} from './order-limits.mjs';
 let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
@@ -54,7 +55,7 @@ function renderMethods(){
 // 8591: show subtotal, fee and amount to pay before ordering (the server fixes the same numbers).
 const amountLines=a=>{const [zh,en]=p8591AmountLines(a);return (locale==='zh'?zh:en).map(t=>n('p',t))};
 function cartSubtotal(){return cart.reduce((sum,i)=>{const p=products.find(p=>p.id===i.id);return itemState(p,i.qty)==='ok'?sum+p.price*i.qty:sum},0)}
-function renderP8591Preview(){const box=$('p8591Amounts');const line=is8591Choice(method)&&!current?p8591BriefLine(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!line;box.replaceChildren(...(line?[n('p',tr(...line))]:[]));renderP8591Check()}
+function renderP8591Preview(){const box=$('p8591Amounts');const line=is8591Choice(method)&&!current&&cartReady()?p8591BriefLine(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!line;box.replaceChildren(...(line?[n('p',tr(...line))]:[]));renderP8591Check()}
 function renderP8591Check(){const out=$('p8591Check');if(!out)return;const h=is8591Choice(method)?p8591MemberHint($('orderForm').p8591_member.value):null;out.textContent=h?tr(...h.text):'';out.className='p8591-check'+(h?(h.ok?' ok':' warn'):'')}
 $('orderForm').p8591_member.addEventListener('input',renderP8591Check);
 // Two-section cart (Jacky 12/08): only items that can be checked out are ordered; the rest stay in the cart for later.
@@ -75,8 +76,9 @@ function renderCart(){
    const ctl=n('div',null,'qty-row'),minus=n('button','−'),qty=n('span',String(item.qty),'qty'),plus=n('button','＋'),remove=n('button',tr('移除此項','Remove'),'secondary remove');
    for(const b of [minus,plus,remove])b.type='button';
    minus.setAttribute('aria-label',tr('減少數量','Decrease'));plus.setAttribute('aria-label',tr('增加數量','Increase'));
-   const max=Math.min(Number.isInteger(p?.stock_quantity)?p.stock_quantity:1,config?.max_units||20);
-   minus.disabled=item.qty<=1;plus.disabled=item.qty>=max;
+   // 單項上限＝庫存；整筆上限＝max_units（所有可結帳商品數量加總，order-limits.mjs）。
+   const max=Math.min(Number.isInteger(p?.stock_quantity)?p.stock_quantity:1,maxUnits());
+   minus.disabled=item.qty<=1;plus.disabled=item.qty>=max||(state==='ok'&&orderUnits(okCart())>=maxUnits());
    minus.onclick=()=>{item.qty--;saveCart();renderCart();sync()};plus.onclick=()=>{item.qty++;saveCart();renderCart();sync()};remove.onclick=()=>{cart=cart.filter(x=>x!==item);saveCart();renderCart();sync()};
    ctl.append(minus,qty,plus,remove);row.append(ctl);
   }
@@ -86,10 +88,11 @@ function renderCart(){
  $('total').textContent=tr('商品合計 ','Total ')+money(total);
  const warn=$('cartWarning')||Object.assign(n('p',null,'flag'),{id:'cartWarning'});if(!warn.isConnected)$('submit').before(warn);
  renderP8591Preview();
- const units=okCart().reduce((a,i)=>a+i.qty,0),maxUnits=config?.max_units||20;
- warn.textContent=problems.length&&!okCart().length?(buyNow?tr('庫存不足，這次立即購買已停止結帳，不會改用其他數量或商品。','Not enough stock, so this Buy now was stopped; no other quantity or item is used instead.'):tr('購物車裡沒有可以直接結帳的商品，請回賣場處理或用 LINE 詢問。','Nothing in your cart can be checked out here; go back to the store or ask us on LINE.')):units>maxUnits?tr(`一筆訂單最多 ${maxUnits} 件，請先減少數量。`,`One order can have at most ${maxUnits} items; please lower the quantity.`):'';warn.hidden=!warn.textContent;
+ const units=orderUnits(okCart()),limit=maxUnits();
+ warn.textContent=problems.length&&!okCart().length?(buyNow?tr('庫存不足，這次立即購買已停止結帳，不會改用其他數量或商品。','Not enough stock, so this Buy now was stopped; no other quantity or item is used instead.'):tr('購物車裡沒有可以直接結帳的商品，請回賣場處理或用 LINE 詢問。','Nothing in your cart can be checked out here; go back to the store or ask us on LINE.')):units>limit?tr(`一筆訂單最多 ${limit} 件，目前 ${units} 件，請先減少數量。`,`One order can have at most ${limit} items (now ${units}); please lower the quantity.`):'';warn.hidden=!warn.textContent;
 }
-const cartReady=()=>okCart().length>0&&okCart().reduce((a,i)=>a+i.qty,0)<=(config?.max_units||20);
+function maxUnits(){return maxUnitsFrom(config)}
+function cartReady(){return okCart().length>0&&orderUnits(okCart())<=maxUnits()}
 function sync(){
  document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
  const taiwan=(config?.payment_methods||[]).includes(method==='p8591_hk'?'p8591':method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
