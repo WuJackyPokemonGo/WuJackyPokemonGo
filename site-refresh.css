@@ -887,6 +887,7 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
 @media(min-width:900px) and (max-width:1099px) and (orientation:landscape){
  body.landing-page{--hv-side:300px}
  body.landing-page .landing-header .brand small{display:none}
+ body.landing-page .landing-header>.wrap{width:100%}
  body.landing-page .landing-header .toprow>.header-member{padding:6px 11px}
  body.landing-page .landing-header .toprow>.header-member>span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  body.landing-page .hero-banner h1{font-size:26px}
