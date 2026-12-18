@@ -211,6 +211,10 @@ const CONFIRMED=['arrived_for_check','completed','paid_awaiting_purchase','order
 // （轉帳、無卡、LINE Pay 代收）：pay＝期限內可付款；report＝付款期限已過、仍在回報寬限內（勿再付、可回報）；
 // closed＝寬限也過了（勿再付、不能回報，請聯絡 LINE）；server＝其他情況照伺服器給的狀態。8591 與海外單的時限規則待決策，不在這裡推算。
 export const CLOCK_METHODS=['bank','cardless','cardless2','linepay'];
+// Dot 第十階段 P0（12/18）：已回報付款、還沒核對完的轉帳／無卡／LINE Pay 單，不再顯示應付金額和收款帳號，
+// 避免客人以為還沒付而重複付款。不管付款期限、回報期限過了沒，都以「已回報」優先。
+export function reportedAwaitingCheck(o){return !!o&&!!o.payment_reported&&CLOCK_METHODS.includes(o.payment_method)&&(o.received||0)<(o.total||0)&&['pending_review','awaiting_payment'].includes(o.status)&&!o.auto_cancelled}
+export const REPORTED_WAIT_TEXT=['已收到你的付款回報，Wu Jacky 核對中，請勿再次付款。核對完成後會安排交付；如有疑問請聯絡官方 LINE。','We have your payment report and Wu Jacky is checking it. Please do not pay again. Delivery is arranged after the check; contact official LINE if you have questions.'];
 export function payPhase(o,now=Date.now()){
  if(!o||!CLOCK_METHODS.includes(o.payment_method))return 'server';
  if(o.auto_cancelled||o.expired)return 'closed';
