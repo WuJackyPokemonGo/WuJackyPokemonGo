@@ -79,3 +79,12 @@ fetch(ACTIVITY_FEED_URL).then(r=>r.ok?r.json():null).then(feed=>{
 }).catch(loadBackgroundCount);
 document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]'))track('line_click')});
 track('page_view');track.source?.('home');
+// 第十階段 P0-2：電腦版頁首排成一列；較長的語言或瀏覽器放大後一列放不下時，導覽改到第二列，避免文字互相蓋住。
+const headerWide=window.matchMedia?.('(min-width:900px) and (orientation:landscape)');
+function fitHeader(){
+ const header=document.querySelector('.landing-header'),nav=header?.querySelector('.site-nav');if(!nav)return;
+ header.classList.remove('header-wrap');
+ if(headerWide?.matches&&nav.scrollWidth>nav.clientWidth+1)header.classList.add('header-wrap');
+}
+let fitQueued=false;const queueFit=()=>{if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitHeader()})};
+fitHeader();window.addEventListener('resize',queueFit);window.addEventListener('wj-language-change',queueFit);document.fonts?.ready?.then(queueFit);
