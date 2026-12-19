@@ -1,3 +1,28 @@
+## 2026-12-19 第十階段 V3 P0-2 追加：Dot V3 的 8 種套用順序用 F 檔實檔重跑（Duet；草稿 PR #218，未合併、未執行於遠端）
+
+- Dot 用舊 #204（1121b18）測 8 種順序 5 過 3 不過。改用第 2 版隔離＋F 檔實檔（tests/fixtures/checkout-safety-f-6992640.sql，原文未改）在本機 PGlite 重跑，通知佇列故障注入：
+  I、I→I、F→I、I→F→I、寬限先→I、F→I→F→I、寬限前基準→I→寬限（第 1 版卡在 anchor 2）：全部通過，逾時單取消、已回報單保留、再跑不重複取消。
+  I→F（F 之後沒再跑隔離）：F 重建的 checkout_notify_cancelled 沒有外殼，assert 會報 unwrapped；不重包時自動取消回 -1（不是靜默 0），逾時單仍待付款，失敗記在 checkout_failures。
+- 建議 F 檔結尾加一行（有隔離就重包並 assert，沒有就跳過）；加上後 I→F、F→I→F→I→F 都通過。F 檔屬另一個工作階段的分支，本 PR 沒改它。
+- 測試：tests/checkout-notify-isolation-f-order.test.mjs 8 項。
+
+## 2026-12-19 第十階段 V3 P0-2：通知隔離第 2 版（Duet；SQL 草稿，未在任何遠端資料庫執行）
+
+- 取代 #204 第 1 版的同名檔案 supabase/review/checkout-notify-isolation.sql（#204 不關、不改，另開草稿 PR）。
+- 修正：外殼帶固定標記，用 checkout_isolation_status()／assert() 判斷是否真的生效，不再用「*_unsafe 存在」就跳過；被 create or replace 蓋掉時重跑本檔會換上新內容並重建外殼。外殼參數名稱照原函式，避免日後 create or replace 被 Postgres 拒絕。
+- payment-grace.sql 開頭先 unwrap、結尾 wrap＋assert（沒套隔離時跳過）；overseas-orders、p8591-region 是已上正式的 migration，檔案不改，重跑時手動拆、包。
+- 逾時取消整輪失敗回 -1，checkout_failures 多記 last_context.overdue_active；外殼權限逐一照抄原函式，*_unsafe 只留擁有者。
+- 回復檔支援第 2 版與第 1 版；保留 checkout_failures 紀錄。
+- 測試（Jacky 12/19 批准的本機 PGlite 假資料）：tests/checkout-notify-isolation.test.mjs 10 項：正常建立、重複套用、兩種套用順序、重貼 canonical 函式／F 檔、通知失敗、付款回報通知失敗、核心錯誤照樣報錯、自動取消失敗、交易回滾、拆包與回復。全套 805/805（含 31 個 PGlite 檔）。
+
+## 2026-12-17 第九階段 P0-1：通知失敗不得卡住取消、下單、付款回報（Claude；草稿 PR，SQL 未執行）
+
+- 核對結果：checkout_expire_due 在同一交易裡取消逾時訂單後呼叫 checkout_8591_reminders，提醒出錯會整筆回滾（庫存不釋放）。而且 checkout_expire_due 也被 self_checkout（下單、我的訂單、付款回報／取消）與 admin_checkout（列表）先呼叫，所以同一個錯誤會讓客人無法下單、無法回報付款、後台列表打不開。checkout_notify（新訂單、付款回報通知）也沒有保護。比 41 號文件 R1 原本寫的範圍大。
+- 草稿 supabase/review/checkout-notify-isolation.sql＋rollback：不改任何函式內容，只把 checkout_notify、checkout_8591_reminders、checkout_expire_due（以及 F 檔的兩個函式，存在才包）改名成 *_unsafe，原名換成「出錯只記錄、不丟錯」的外殼；新增 private.checkout_failures（同類錯誤一列，記次數與最後錯誤）。可重跑；回復只是拆外殼、改回原名。
+- F 檔分支（claude/checkout-safety-f1-f3-f5-1797413609，6992640）同步：已套用 isolation 時改 checkout_expire_due_unsafe，兩者可任意順序套用。
+- 測試：本輪禁止執行任何 SQL（含本機），只做非 SQL 測試：新增 tests/checkout-notify-isolation.test.mjs 7 項（文字結構：可重跑、權限、錯誤紀錄、canonical 裡寫通知佇列的函式全在包覆清單、回復）；不含 PGlite 的單元測試 604/604；check-site 通過。
+- 待授權驗收：實際在本機／測試專案執行草稿、模擬通知寫入失敗時取消照常完成、plan cache 在改名後是否立刻使用新外殼（未確認）。
+
 ## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
 
 - 依 ChatGPT 12/15 品管報告的驗收結果，Jacky 12/17 同意修。
