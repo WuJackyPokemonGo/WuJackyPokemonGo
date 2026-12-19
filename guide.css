@@ -8,7 +8,7 @@ a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b3
 .g-brand{color:#fff;text-decoration:none;font-weight:850;font-size:22px;line-height:1.1}.g-brand small{display:block;font-size:10px;letter-spacing:2px;color:#ffd86b;margin-top:4px}
 .g-actions{display:flex;gap:8px;align-items:center}
 .g-actions select{min-height:40px;border-radius:9px;border:0;padding:6px 8px;font:inherit;font-size:14px}
-.g-line{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:9px;background:var(--green);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap;font-size:14px}
+.g-line{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:9px;background:var(--line-green,#05843a);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap;font-size:14px}
 .g-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .g-nav a{color:#fff;text-decoration:none;font-size:13px;font-weight:650;padding:7px 12px;border-radius:99px;border:1px solid #ffffff40;white-space:nowrap}
 .g-nav a[aria-current="page"]{background:#ffd86b;color:var(--navy);border-color:#ffd86b}
@@ -26,7 +26,7 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
 .g-box.warn{background:#fff4e5;border-color:#f3c48b}
 .g-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.g-links.small{font-size:14px}
 .g-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:11px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;text-align:center;max-width:100%;overflow-wrap:anywhere}
-.g-btn.alt{background:#fff;color:var(--navy);border:1px solid #cfd6e0}.g-btn.line{background:var(--green)}
+.g-btn.alt{background:#fff;color:var(--navy);border:1px solid #cfd6e0}.g-btn.line{background:var(--line-green,#05843a)}
 .g-methods h3{font-size:15px;margin:12px 0 4px}.method-list{margin:0;padding-left:20px;line-height:1.8}
 .clause-note{color:var(--muted);font-size:13px;margin:12px 0 4px}
 .clause-list{margin:0;padding-left:26px;display:grid;gap:8px;font-size:14px;line-height:1.85;color:#33291a}

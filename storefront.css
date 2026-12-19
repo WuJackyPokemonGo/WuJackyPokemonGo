@@ -299,3 +299,6 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
  #detailDialog{scroll-padding-bottom:160px}
  #detailDialog #openBuyGuide,#detailDialog .detail-delivery,#detailDialog .description a{scroll-margin-bottom:160px}
 }
+/* V3 P1-4 鍵盤：Tab 到的元素不會被底部固定的購物車列蓋住；輸入框、下拉選單、摺疊標題也有明顯焦點框 */
+html:has(body.shop-page){scroll-padding-bottom:110px}
+.shop-page :is(input,select,textarea,summary):focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}

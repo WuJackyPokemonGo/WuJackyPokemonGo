@@ -296,3 +296,12 @@ export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
 
 // Owner warnings for a payment report (from admin_checkout checks). Each line names the other orders when the receipt repeats.
 export function paymentWarnings(checks){return (Array.isArray(checks)?checks:[]).map(c=>String(c?.message||'')+(Array.isArray(c?.orders)&&c.orders.length?`：${c.orders.join('、')}`:'')).filter(Boolean)}
+const PLACED_PAY=['訂單已成立！','請依下方資訊在期限內付款，付款後回報。','Order placed!','Please pay with the details below before the deadline, then report it.'];
+export function doneMessage(justDone,o,mode){if(!justDone)return null;
+ if(justDone==='reported')return ['已收到付款回報！','Wu Jacky 核對收款後就會安排交貨。','Payment report received!','Wu Jacky will arrange delivery after checking the payment.'];
+ if(mode==='reported')return ['已收到付款回報',REPORTED_WAIT_TEXT[0],'Payment report received',REPORTED_WAIT_TEXT[1]];
+ if(mode==='report_only')return ['訂單已成立','付款期限已過，請勿再付款。若已在期限內付清，請在下方回報付款。','Order placed','The payment deadline has passed. Please do not pay now. If you already paid in time, report it below.'];
+ if(mode==='stop')return ['訂單狀態已更新','目前請勿再付款，請看下方最新狀態。','Order status updated','Please do not pay now; see the latest status below.'];
+ if(isOverseas(o?.payment_method))return ['訂單已成立！','Wu Jacky 會在 12 小時內透過 LINE 聯繫你報價。','Order placed!','Wu Jacky will contact you on LINE with a quote within 12 hours.'];
+ if(o?.payment_method==='p8591')return ['訂單已成立！','Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場。','Order placed!','Wu Jacky will open your 8591 listing within 12 hours.'];
+ return mode==='pay'?PLACED_PAY:['訂單狀態已更新','請看下方最新狀態。','Order status updated','See the latest status below.']}

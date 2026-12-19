@@ -70,10 +70,11 @@ function appendProductSummary(host,row,{detail=false}={}){
 function reset(){activityExpansion.clear();$('bgSearch').value='';$('state').value='verified';$('type').value='';$('series').value='';$('year').value='';$('region').value='';$('stockOnly').checked=false;$('sortOrder').value='newest';page=1;render()}
 const activityExpansion=new Map();
 function backgroundCard(r,{variant=false,matched=false}={}){
-  const card=node('article',null,'card'),state=backgroundState(r),open=btn('',()=>openDetail(r));open.className='cardbutton';open.setAttribute('aria-label',trf('查看 {name} 背景與寶可夢','View {name} background and Pokémon',{name:title(r)}));card.dataset.bg=r.background_id;
+  const card=node('article',null,'card'),state=backgroundState(r),open=btn('',()=>openDetail(r));open.className='cardbutton';// V3 P1-4：不覆寫名稱，讓按鈕名稱就是卡片上看得到的文字（axe label-content-name-mismatch）
+ card.dataset.bg=r.background_id;
   const zoom=btn('',()=>openViewer(currentList,r,zoom));zoom.className='cardzoom';zoom.setAttribute('aria-label',trf('放大 {name} 背景圖','Enlarge {name} background',{name:title(r)}));
   const visual=node('span',null,'cardvisual'),type=node('span',r.type==='location'?tr('地標背景','LOCATION'):tr('特殊背景','SPECIAL'),'typeflag '+r.type);
-  visual.append(picture(r),type,node('span','⤢','zoomhint'));
+  visual.append(picture(r),type,node('span','⤢','zoomhint'));visual.setAttribute('aria-hidden','true');// 放大鈕名稱只用 aria-label，圖片區的字不重複朗讀
   if(state!=='verified')visual.append(node('span',state==='upcoming'?tr('即將推出','UPCOMING'):tr('待核對','PENDING'),'releaseflag '+state));
   const body=node('span',null,'cardbody'),species=variant?r.pokemon?.[0]:null;
   const speciesName=species&&(getLocale()==='zh'?species.name_zh:localPokemonName(species.dex,getLocale())||species.name_en);
