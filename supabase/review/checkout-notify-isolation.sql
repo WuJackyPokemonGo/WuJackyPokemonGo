@@ -29,6 +29,10 @@
 --   select private.checkout_isolation_unwrap();  →  執行修補檔  →  select private.checkout_isolation_wrap(); select private.checkout_isolation_assert();
 --   忘了拆就重跑：修補檔會因找不到錨點整檔失敗、什麼都不改（安全），照上面步驟再跑一次即可。
 --   有人用 create or replace 直接蓋掉外殼：assert 會報出哪個函式 unwrapped，重跑本檔即修好。
+-- F 檔（checkout-safety-f1-f3-f4-f5.sql，6992640）：它用 create or replace 重建 checkout_notify_cancelled、checkout_followup_reminders，
+--   所以「本檔 → F 檔」之後一定要再跑本檔（或 wrap＋assert）。建議 F 檔結尾加這一行（有隔離就重包並檢查，沒有就跳過）：
+--   do $$begin if to_regprocedure('private.checkout_isolation_wrap()') is not null then perform private.checkout_isolation_wrap();perform private.checkout_isolation_assert();end if;end$$;
+--   本機 PGlite 驗證：tests/checkout-notify-isolation-f-order.test.mjs（Dot V3 的 8 種順序＋通知故障）。
 -- 回復：checkout-notify-isolation-rollback.sql（換回原函式、刪掉輔助函式，保留 checkout_failures 紀錄）。
 begin;
 

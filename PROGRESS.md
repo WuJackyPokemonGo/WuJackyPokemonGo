@@ -1,3 +1,11 @@
+## 2026-12-19 第十階段 V3 P0-2 追加：Dot V3 的 8 種套用順序用 F 檔實檔重跑（Duet；草稿 PR #218，未合併、未執行於遠端）
+
+- Dot 用舊 #204（1121b18）測 8 種順序 5 過 3 不過。改用第 2 版隔離＋F 檔實檔（tests/fixtures/checkout-safety-f-6992640.sql，原文未改）在本機 PGlite 重跑，通知佇列故障注入：
+  I、I→I、F→I、I→F→I、寬限先→I、F→I→F→I、寬限前基準→I→寬限（第 1 版卡在 anchor 2）：全部通過，逾時單取消、已回報單保留、再跑不重複取消。
+  I→F（F 之後沒再跑隔離）：F 重建的 checkout_notify_cancelled 沒有外殼，assert 會報 unwrapped；不重包時自動取消回 -1（不是靜默 0），逾時單仍待付款，失敗記在 checkout_failures。
+- 建議 F 檔結尾加一行（有隔離就重包並 assert，沒有就跳過）；加上後 I→F、F→I→F→I→F 都通過。F 檔屬另一個工作階段的分支，本 PR 沒改它。
+- 測試：tests/checkout-notify-isolation-f-order.test.mjs 8 項。
+
 ## 2026-12-19 第十階段 V3 P0-2：通知隔離第 2 版（Duet；SQL 草稿，未在任何遠端資料庫執行）
 
 - 取代 #204 第 1 版的同名檔案 supabase/review/checkout-notify-isolation.sql（#204 不關、不改，另開草稿 PR）。
