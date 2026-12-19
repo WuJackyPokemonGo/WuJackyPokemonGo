@@ -899,3 +899,9 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
  body.landing-page .landing-header.header-wrap .site-nav{order:10;flex:1 1 100%}
  body.landing-page .landing-header.header-wrap .language-control{margin-left:auto}
 }
+/* 第十階段 V3 P1-2（12/19）：平板直放（768×900、820×950）購買按鈕被擠出第一屏。
+   原因：761px 以上影片寬度用「可視高度 − 300px」反推，直放平板仍是滿版 16:9（768 寬 ≈ 432 高），
+   加上頁首約 270px，標題與按鈕落在 860px 以下。作法：直放平板多留 260px 給標題與按鈕，影片照比例縮小、不裁切。 */
+@media(min-width:761px) and (orientation:portrait){
+ .hero-banner .hero-frame{width:min(100%,calc((100vh - 560px) * 16 / 9));width:min(100%,calc((100svh - 560px) * 16 / 9));min-width:min(100%,480px)}
+}
