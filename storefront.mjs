@@ -100,11 +100,16 @@ function renderWatch(){
   info.append(meta);item.append(thumb,info,actions);box.append(item);
  }
 }
-const narrowCatalog = matchMedia('(max-width: 360px)');
+// 手機與平板（900px 以下）：九大地區橫幅放在前兩張商品卡後面，讓第一件商品留在首屏（Jacky V3 P1-1，Dot 390×844 首卡在 y1044）。
+// 有搜尋字時收起橫幅，結果直接接在搜尋與篩選下面；清除搜尋就放回原位。桌機維持在篩選列下面。
+const narrowCatalog = matchMedia('(max-width: 900px)');
 const shopRegions = $('shopRegions');
 const productGrid = $('products');
 
 function positionShopRegions() {
+ const searching = !!$('search').value.trim();
+ shopRegions.hidden = searching;
+ document.body.classList.toggle('catalog-searching', searching);
  const leadingCards = productGrid.querySelectorAll(':scope > .card');
  const anchor = narrowCatalog.matches
   ? leadingCards[Math.min(2, leadingCards.length) - 1] ?? productGrid
