@@ -112,7 +112,7 @@ function positionShopRegions() {
  document.body.classList.toggle('catalog-searching', searching);
  const leadingCards = productGrid.querySelectorAll(':scope > .card');
  // 放在第一整列商品後面（手機兩欄＝2 張、平板三欄＝3 張），不在列中間留空格。
- const cols = (getComputedStyle(productGrid).gridTemplateColumns || '').split(' ').filter(Boolean).length || 2;
+ const cols = (getComputedStyle(productGrid).gridTemplateColumns || '').split(' ').filter(c => c && c !== 'none').length || 2;
  const anchor = narrowCatalog.matches
   ? leadingCards[Math.min(cols, leadingCards.length) - 1] ?? productGrid
   : $('activeFilters');
