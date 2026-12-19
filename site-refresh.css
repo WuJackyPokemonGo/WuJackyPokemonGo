@@ -723,6 +723,7 @@ body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:nor
 .newest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .newest-card{display:flex;flex-direction:column;min-width:0;background:#fff;color:#1b3551;border-radius:14px;overflow:hidden;text-decoration:none}
 .newest-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#f7f4ee}
+.newest-noimage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;aspect-ratio:1;background:#f7f4ee;color:#8a7f6e;font-size:28px}.newest-noimage small{font-size:12px}
 .newest-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-width:0;margin:0;padding:8px 10px 0;font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 .newest-price{font-weight:800;font-size:16px;padding:4px 10px 12px}
 @media(max-width:900px){.newest-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
