@@ -1,8 +1,14 @@
--- 回復 checkout-notify-isolation.sql（草稿，未執行）。
--- 做法：刪掉外殼，把 *_unsafe 改回原名、恢復原本的權限。函式內容從頭到尾沒被改過，所以改回名稱就是原狀。
+-- 回復 checkout-notify-isolation.sql（第 2 版草稿，未在正式或測試環境執行；本機 PGlite 已驗證）。
+-- 做法：拆掉外殼，把 *_unsafe 改回原名，權限照外殼的抄回去。函式內容從頭到尾沒被改過，所以改回名稱就是原狀。
+-- 第 2 版用 private.checkout_isolation_unwrap()；只套過第 1 版（#204）的資料庫沒有這個函式，改走下面第 1 版的做法。
 -- private.checkout_failures 保留（只是錯誤紀錄，不影響任何功能）；確定不需要再手動 drop。
 -- 可重跑：沒包過的會跳過。
 begin;
+do $v2$
+begin
+ if to_regprocedure('private.checkout_isolation_unwrap()') is not null then perform private.checkout_isolation_unwrap();end if;
+end $v2$;
+-- 第 1 版的外殼（沒有第 2 版標記）：照第 1 版的回復方式。第 2 版已拆過的，這段都會跳過。
 do $unwrap$
 begin
  if to_regprocedure('private.checkout_expire_due_unsafe()') is not null then
@@ -32,5 +38,17 @@ begin
   revoke all on function private.checkout_notify(text,uuid) from public,anon,authenticated;
  end if;
 end $unwrap$;
+drop function if exists private.checkout_isolation_wrap();
+drop function if exists private.checkout_isolation_unwrap();
+drop function if exists private.checkout_isolation_assert();
+drop function if exists private.checkout_isolation_status();
+drop function if exists private.checkout_isolation_make_wrapper(text,text,text,text,regprocedure);
+drop function if exists private.checkout_isolation_make_wrapper(text,text,text,text);
+drop function if exists private.checkout_isolation_lock(regprocedure);
+drop function if exists private.checkout_isolation_copy_acl(regprocedure,regprocedure);
+drop function if exists private.checkout_isolation_is_wrapper(regprocedure);
+drop function if exists private.checkout_isolation_targets();
+drop function if exists private.checkout_overdue_active();
+drop function if exists private.checkout_record_failure(text,text,text,text,jsonb);
 drop function if exists private.checkout_record_failure(text,text,text,text);
 commit;

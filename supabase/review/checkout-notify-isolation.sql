@@ -1,34 +1,35 @@
--- 通知失敗不得卡住取消、下單、付款回報（第九階段 A 組 P0-1，2026-12-17 草稿；尚未在本機、測試或正式環境執行，需 Jacky 授權）。
+-- 通知失敗不得卡住取消、下單、付款回報：第 2 版（第十階段 V3 P0-2，2026-12-19 草稿）。
+-- 尚未在測試或正式環境執行；只在本機 PGlite 假資料驗證過（tests/checkout-notify-isolation.test.mjs）。正式套用需 Jacky 另外批准。
 --
--- 問題（第八階段 41 號文件 R1，這次核對後範圍比原本寫的大）：
---   private.checkout_expire_due() 在同一個交易裡「取消逾時訂單 → 寫紀錄 → 呼叫 checkout_8591_reminders()」。
---   提醒函式（以及 F 檔新增的 checkout_notify_cancelled、checkout_followup_reminders）沒有錯誤保護，
---   一旦寫通知佇列出錯，整筆回滾：逾時訂單取消不了、保留件數不釋放，每次排程都重試、每次都失敗。
---   而且 checkout_expire_due() 不只排程會呼叫，self_checkout 的「建立訂單」「我的訂單」「付款回報／取消」
---   和後台 admin_checkout 的「訂單列表」都會先呼叫它，所以同一個錯誤也會讓客人無法下單、無法回報付款、後台列表打不開。
---   另外 checkout_notify()（新訂單、付款回報通知）也沒有保護：通知出錯時，客人的下單或付款回報會整筆失敗。
+-- 第 1 版（#204，12/17）的問題與這版的修法：
+--   1. payment-grace.sql 等「讀函式內容再字串替換」的修補檔，碰到外殼找不到錨點而整檔失敗
+--      → 新增 private.checkout_isolation_unwrap()：修補檔開頭先拆外殼（換回原函式），結尾再 private.checkout_isolation_wrap()。
+--        payment-grace.sql 已加上這兩段（函式不存在時跳過，所以沒套本檔也能照跑）。
+--        overseas-orders.sql、p8591-region.sql 是已上正式的 migration，檔案不改；要重跑時照下面「之後要重跑修補檔」手動拆、包。
+--   2. 之後有人用 create or replace 蓋掉外殼（重跑 F 檔、重貼 canonical 的函式）時，第 1 版看到 *_unsafe 已存在就跳過，隔離默默消失
+--      → 不再用「名稱存在」判斷。外殼內容帶固定標記「checkout-notify-isolation:v2 wrapper」，wrap() 逐一檢查：
+--        有標記＋有 *_unsafe ＝ 正常；沒標記 ＝ 名稱上是新的真實函式 → 刪掉過時的 *_unsafe、把新的改名、重建外殼。
+--   3. 第 1 版不知道有沒有生效 → private.checkout_isolation_status() 列出每個函式的狀態；
+--      private.checkout_isolation_assert() 有任何必要函式不是 ok 就報錯，套用後與每日檢查都可以跑。
+--   4. 逾時取消整輪失敗時只回 0，看不出是「沒有要取消」還是「失敗」
+--      → 改回 -1，並在 checkout_failures 記下失敗當下仍逾時未取消的訂單數（last_context.overdue_active），資料庫也會留 warning。
 --
--- 修法（最小變更，不改任何既有函式的內容）：
---   1. 新增 private.checkout_failures：同一類錯誤一列，記第一次、最後一次、次數、最後錯誤訊息（可追查，不洗版）。
---   2. 既有函式改名成 *_unsafe，原本的名稱換成一層外殼：呼叫 *_unsafe，出錯時只回滾這一層、寫 checkout_failures、不往外丟錯。
---      包的對象：checkout_notify、checkout_8591_reminders、checkout_expire_due，
---      以及 F 檔的 checkout_notify_cancelled、checkout_followup_reminders（存在才包）。
---   3. 呼叫端（self_checkout、admin_checkout、pg_cron）都是用名稱呼叫，不用改。
---   因為不複製函式內容，正式庫的函式內容即使和 repo 有差異，也會原樣保留（只是改名）。
+-- 不變的部分：
+--   - 外殼只攔「通知、提醒」與「逾時取消整輪」的錯誤。下單、付款回報、取消等核心動作本身出錯，照樣報錯、整筆回滾，不會當成功。
+--   - 外殼內的錯誤只回滾外殼那一層（子交易），外面已完成的下單、回報照常成立。
+--   - 不複製任何函式內容：外殼呼叫原函式，原函式只改名，所以正式庫和 repo 有差異也會原樣保留。
+--   - 權限：外殼沿用原函式的執行權限（逐一複製），*_unsafe 只留擁有者，客人、匿名、service_role 都不能直接呼叫。
+--   - 防重複：取消仍是 for update skip locked＋active=false；庫存保留是即時算的（checkout_held），不會重複加回；通知 dedupe_key 唯一。
 --
--- 防重複：
---   取消：checkout_expire_due 只挑 status 還在 pending_review／awaiting_payment、active=true 的訂單，
---         並 for update skip locked，取消後 active=false，下一輪不會再挑到。這段不變。
---   釋放：庫存保留是即時算的（checkout_held 看訂單狀態），不是加減庫存數字，所以不會重複加回。
---   通知：通知佇列 dedupe_key 唯一（on conflict do nothing），這段不變；外殼只多一層錯誤保護。
---   錯誤紀錄：checkout_failures 以 key 合併，重試一千次也只有一列。
---
--- 代價：通知出錯時那一則通知不會送出（錯誤留在 checkout_failures），要靠每日檢查或後台查看發現。
---   checkout_expire_due 整輪出錯時，該輪不取消任何訂單（和現在一樣），但不再連帶讓客人下單失敗；錯誤會留紀錄。
---
--- 套用順序：可在 F 檔（checkout-safety-f1-f3-f4-f5.sql）之前或之後套用；
---   如果之後才套用 F 檔，F 檔會用 create or replace 蓋掉 F 的兩個外殼，請再跑一次本檔（可重跑，已包過的會跳過）。
--- 回復：checkout-notify-isolation-rollback.sql。
+-- 套用順序（正式）：放在所有會修改這些函式內容的檔案之後。之後才補的修補檔，開頭結尾都會自己拆、包。
+--   1) self-checkout.sql 及既有修補（payment-grace、overseas-orders、p8591-region、F 檔……）
+--   2) 本檔（可重跑）
+--   3) select private.checkout_isolation_assert();   -- 沒報錯才算完成；本檔結尾也會跑一次
+-- 之後要重跑會讀函式內容再替換的修補檔（overseas-orders、p8591-region 或新的修補）：
+--   select private.checkout_isolation_unwrap();  →  執行修補檔  →  select private.checkout_isolation_wrap(); select private.checkout_isolation_assert();
+--   忘了拆就重跑：修補檔會因找不到錨點整檔失敗、什麼都不改（安全），照上面步驟再跑一次即可。
+--   有人用 create or replace 直接蓋掉外殼：assert 會報出哪個函式 unwrapped，重跑本檔即修好。
+-- 回復：checkout-notify-isolation-rollback.sql（換回原函式、刪掉輔助函式，保留 checkout_failures 紀錄）。
 begin;
 
 create table if not exists private.checkout_failures(
@@ -40,97 +41,186 @@ create table if not exists private.checkout_failures(
  last_error text not null,          -- sqlstate＋訊息，最多 500 字；不寫 payload、Email、截圖
  resolved_at timestamptz            -- 預留給後台標記已處理
 );
+alter table private.checkout_failures add column if not exists last_context jsonb;
 revoke all on table private.checkout_failures from public,anon,authenticated;
 
-create or replace function private.checkout_record_failure(p_key text,p_fn text,p_state text,p_message text) returns void
+-- 第 1 版是四個參數；第 2 版多一個 context。
+drop function if exists private.checkout_record_failure(text,text,text,text);
+create or replace function private.checkout_record_failure(p_key text,p_fn text,p_state text,p_message text,p_context jsonb default null) returns void
 language plpgsql security definer set search_path='' as $$
 begin
- insert into private.checkout_failures as f(key,fn,last_error) values(left(p_key,200),p_fn,left(coalesce(p_state,'')||' '||coalesce(p_message,''),500))
- on conflict(key) do update set last_at=now(),count=f.count+1,last_error=excluded.last_error,resolved_at=null;
+ insert into private.checkout_failures as f(key,fn,last_error,last_context) values(left(p_key,200),p_fn,left(coalesce(p_state,'')||' '||coalesce(p_message,''),500),p_context)
+ on conflict(key) do update set last_at=now(),count=f.count+1,last_error=excluded.last_error,last_context=excluded.last_context,resolved_at=null;
 exception when others then
  -- 連錯誤紀錄都寫不進去時，只留資料庫警告，絕不往外丟錯。
  raise warning 'checkout_record_failure failed for %: % %',p_key,sqlstate,sqlerrm;
 end $$;
-revoke all on function private.checkout_record_failure(text,text,text,text) from public,anon,authenticated;
+revoke all on function private.checkout_record_failure(text,text,text,text,jsonb) from public,anon,authenticated;
 
--- 改名＋外殼。已經包過（*_unsafe 存在）就跳過，可重跑。
-do $wrap$
+-- 逾時取消失敗時，還有幾筆該取消卻沒取消（不依賴其他修補檔；算不出來就回 null，不會再出錯）。
+create or replace function private.checkout_overdue_active() returns integer language plpgsql stable security definer set search_path='' as $$
 begin
- -- 1. checkout_notify(type, order)：新訂單、付款回報通知。
- if to_regprocedure('private.checkout_notify_unsafe(text,uuid)') is null then
-  if to_regprocedure('private.checkout_notify(text,uuid)') is null then raise exception 'checkout-notify-isolation: private.checkout_notify(text,uuid) not found';end if;
-  alter function private.checkout_notify(text,uuid) rename to checkout_notify_unsafe;
-  revoke all on function private.checkout_notify_unsafe(text,uuid) from public,anon,authenticated;
-  execute $f$create function private.checkout_notify(p_type text,p_order uuid) returns void language plpgsql security definer set search_path='' as $b$
-begin
- -- checkout-notify-isolation：通知出錯只記錄，不讓下單或付款回報失敗。
- perform private.checkout_notify_unsafe(p_type,p_order);
-exception when others then
- perform private.checkout_record_failure('checkout_notify:'||coalesce(p_type,'')||':'||coalesce(p_order::text,''),'checkout_notify',sqlstate,sqlerrm);
-end $b$$f$;
-  revoke all on function private.checkout_notify(text,uuid) from public,anon,authenticated;
- end if;
+ return (select count(*) from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
+  where o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0 and not (s.value ? 'payment_report')
+  and coalesce((s.value->>'active')::boolean,false)
+  and (s.value->>'hold_until')::timestamptz+make_interval(mins=>coalesce((s.value->>'report_grace_minutes')::int,0))<=now());
+exception when others then return null;
+end $$;
+revoke all on function private.checkout_overdue_active() from public,anon,authenticated;
 
- -- 2. checkout_8591_reminders()：8591 待開賣場、海外待聯繫提醒。
- if to_regprocedure('private.checkout_8591_reminders_unsafe()') is null then
-  if to_regprocedure('private.checkout_8591_reminders()') is null then raise exception 'checkout-notify-isolation: private.checkout_8591_reminders() not found';end if;
-  alter function private.checkout_8591_reminders() rename to checkout_8591_reminders_unsafe;
-  revoke all on function private.checkout_8591_reminders_unsafe() from public,anon,authenticated;
-  execute $f$create function private.checkout_8591_reminders() returns integer language plpgsql security definer set search_path='' as $b$
-begin
- -- checkout-notify-isolation：提醒出錯只記錄，不讓逾時取消回滾。
- return private.checkout_8591_reminders_unsafe();
-exception when others then
- perform private.checkout_record_failure('checkout_8591_reminders','checkout_8591_reminders',sqlstate,sqlerrm);
- return 0;
-end $b$$f$;
-  revoke all on function private.checkout_8591_reminders() from public,anon,authenticated;
- end if;
+-- 要包的函式。required=false 的是 F 檔才有的函式，存在才包。on_fail 是外殼攔到錯誤時的回傳值。
+create or replace function private.checkout_isolation_targets() returns table(fn text,args text,ret text,on_fail text,required boolean)
+language sql immutable set search_path='' as $$
+ values ('checkout_notify','text,uuid','void',null,true),
+        ('checkout_8591_reminders','','integer','0',true),
+        ('checkout_notify_cancelled','uuid','void',null,false),
+        ('checkout_followup_reminders','','integer','0',false),
+        ('checkout_expire_due','','integer','-1',true)
+$$;
+revoke all on function private.checkout_isolation_targets() from public,anon,authenticated;
 
- -- 3. F 檔的兩個函式：存在才包（F 檔未套用時跳過）。
- if to_regprocedure('private.checkout_notify_cancelled(uuid)') is not null and to_regprocedure('private.checkout_notify_cancelled_unsafe(uuid)') is null then
-  alter function private.checkout_notify_cancelled(uuid) rename to checkout_notify_cancelled_unsafe;
-  revoke all on function private.checkout_notify_cancelled_unsafe(uuid) from public,anon,authenticated;
-  execute $f$create function private.checkout_notify_cancelled(p_order uuid) returns void language plpgsql security definer set search_path='' as $b$
-begin
- -- checkout-notify-isolation：取消通知出錯只記錄，取消照常完成、庫存照常釋放。
- perform private.checkout_notify_cancelled_unsafe(p_order);
-exception when others then
- perform private.checkout_record_failure('checkout_notify_cancelled:'||coalesce(p_order::text,''),'checkout_notify_cancelled',sqlstate,sqlerrm);
-end $b$$f$;
-  revoke all on function private.checkout_notify_cancelled(uuid) from public,anon,authenticated;
- end if;
- if to_regprocedure('private.checkout_followup_reminders()') is not null and to_regprocedure('private.checkout_followup_reminders_unsafe()') is null then
-  alter function private.checkout_followup_reminders() rename to checkout_followup_reminders_unsafe;
-  revoke all on function private.checkout_followup_reminders_unsafe() from public,anon,authenticated;
-  execute $f$create function private.checkout_followup_reminders() returns integer language plpgsql security definer set search_path='' as $b$
-begin
- -- checkout-notify-isolation：提醒出錯只記錄，不讓逾時取消回滾。
- return private.checkout_followup_reminders_unsafe();
-exception when others then
- perform private.checkout_record_failure('checkout_followup_reminders','checkout_followup_reminders',sqlstate,sqlerrm);
- return 0;
-end $b$$f$;
-  revoke all on function private.checkout_followup_reminders() from public,anon,authenticated;
- end if;
+create or replace function private.checkout_isolation_is_wrapper(p regprocedure) returns boolean language sql stable set search_path='' as $$
+ select p is not null and position('checkout-notify-isolation:v2 wrapper' in coalesce((select prosrc from pg_catalog.pg_proc where oid=p),''))>0
+$$;
+revoke all on function private.checkout_isolation_is_wrapper(regprocedure) from public,anon,authenticated;
 
- -- 4. checkout_expire_due()：最外層保護。客人下單、回報付款、後台列表都會先呼叫它；
- --    這裡出錯時，該輪不取消（和現在一樣），但不再讓客人或後台的動作跟著失敗。
- if to_regprocedure('private.checkout_expire_due_unsafe()') is null then
-  if to_regprocedure('private.checkout_expire_due()') is null then raise exception 'checkout-notify-isolation: private.checkout_expire_due() not found';end if;
-  alter function private.checkout_expire_due() rename to checkout_expire_due_unsafe;
-  revoke all on function private.checkout_expire_due_unsafe() from public,anon,authenticated,service_role;
-  execute $f$create function private.checkout_expire_due() returns integer language plpgsql security definer set search_path='' as $b$
+-- 把 a 的執行權限照抄到 b。proacl 是 null 代表預設（PUBLIC 可執行），照樣保留。
+create or replace function private.checkout_isolation_copy_acl(a regprocedure,b regprocedure) returns void language plpgsql set search_path='' as $$
+declare g record;acl aclitem[];
 begin
- -- checkout-notify-isolation：整輪出錯只記錄，回傳 0。
- return private.checkout_expire_due_unsafe();
-exception when others then
- perform private.checkout_record_failure('checkout_expire_due','checkout_expire_due',sqlstate,sqlerrm);
- return 0;
-end $b$$f$;
-  revoke all on function private.checkout_expire_due() from public,anon,authenticated;
-  grant execute on function private.checkout_expire_due() to service_role;
+ select proacl into acl from pg_catalog.pg_proc where oid=a;
+ execute format('revoke all on function %s from public',b);
+ if acl is null then execute format('grant execute on function %s to public',b);return;end if;
+ for g in select distinct e.grantee from pg_catalog.aclexplode(acl) e where e.privilege_type='EXECUTE' loop
+  if g.grantee=0 then execute format('grant execute on function %s to public',b);
+  else execute format('grant execute on function %s to %I',b,(select rolname from pg_catalog.pg_roles where oid=g.grantee));end if;
+ end loop;
+end $$;
+revoke all on function private.checkout_isolation_copy_acl(regprocedure,regprocedure) from public,anon,authenticated;
+
+-- *_unsafe 只留擁有者能呼叫。
+create or replace function private.checkout_isolation_lock(p regprocedure) returns void language plpgsql set search_path='' as $$
+declare g record;
+begin
+ execute format('revoke all on function %s from public',p);
+ for g in select distinct e.grantee from pg_catalog.pg_proc f,pg_catalog.aclexplode(f.proacl) e where f.oid=p and e.privilege_type='EXECUTE' and e.grantee<>0 and e.grantee<>f.proowner loop
+  execute format('revoke all on function %s from %I',p,(select rolname from pg_catalog.pg_roles where oid=g.grantee));
+ end loop;
+end $$;
+revoke all on function private.checkout_isolation_lock(regprocedure) from public,anon,authenticated;
+
+drop function if exists private.checkout_isolation_make_wrapper(text,text,text,text);
+-- 外殼的參數名稱照原函式（p_impl）：之後有人 create or replace 同名函式時，參數名稱不同 Postgres 會拒絕，所以要一致。
+create or replace function private.checkout_isolation_make_wrapper(t_fn text,t_args text,t_ret text,t_on_fail text,p_impl regprocedure) returns void language plpgsql set search_path='' as $mk$
+declare params text:='';callargs text:='';keyparts text:='';i integer:=0;a text;ctx text:='null';names text[];nm text;
+begin
+ select proargnames into names from pg_catalog.pg_proc where oid=p_impl;
+ if t_args<>'' then
+  foreach a in array string_to_array(t_args,',') loop
+   i:=i+1;nm:=coalesce(nullif(names[i],''),'p'||i);
+   params:=params||case when i>1 then ',' else '' end||quote_ident(nm)||' '||a;
+   callargs:=callargs||case when i>1 then ',' else '' end||quote_ident(nm);
+   keyparts:=keyparts||','||quote_ident(nm)||'::text';
+  end loop;
  end if;
-end $wrap$;
+ if t_fn='checkout_expire_due' then ctx:=$c$jsonb_build_object('overdue_active',private.checkout_overdue_active())$c$;end if;
+ execute format($w$create function private.%1$I(%2$s) returns %3$s language plpgsql security definer set search_path='' as $b$
+begin
+ -- checkout-notify-isolation:v2 wrapper（由 private.checkout_isolation_wrap() 產生，勿手改）
+ %4$s
+exception when others then
+ perform private.checkout_record_failure(concat_ws(':',%5$L%6$s),%5$L,sqlstate,sqlerrm,%7$s);
+ raise warning 'checkout-notify-isolation: %% failed: %% %%',%5$L,sqlstate,sqlerrm;
+ %8$s
+end $b$$w$,
+  t_fn,params,t_ret,
+  case when t_ret='void' then format('perform private.%I(%s);',t_fn||'_unsafe',callargs) else format('return private.%I(%s);',t_fn||'_unsafe',callargs) end,
+  t_fn,keyparts,ctx,
+  case when t_ret='void' then 'return;' else 'return '||t_on_fail||';' end);
+end $mk$;
+revoke all on function private.checkout_isolation_make_wrapper(text,text,text,text,regprocedure) from public,anon,authenticated;
+
+-- 每個函式現在的狀態：ok／absent（F 檔函式不存在）／unwrapped（名稱上是真實函式，沒有外殼）／
+-- missing_wrapper（只剩 *_unsafe）／broken（有外殼卻沒有 *_unsafe，呼叫會失敗）。
+create or replace function private.checkout_isolation_status() returns table(fn text,required boolean,state text,stale_unsafe boolean)
+language plpgsql stable set search_path='' as $$
+declare t record;cur regprocedure;uns regprocedure;
+begin
+ for t in select * from private.checkout_isolation_targets() loop
+  cur:=to_regprocedure(format('private.%I(%s)',t.fn,t.args));uns:=to_regprocedure(format('private.%I(%s)',t.fn||'_unsafe',t.args));
+  fn:=t.fn;required:=t.required;stale_unsafe:=false;
+  if cur is null and uns is null then state:='absent';
+  elsif cur is null then state:='missing_wrapper';
+  elsif private.checkout_isolation_is_wrapper(cur) then state:=case when uns is null then 'broken' else 'ok' end;
+  else state:='unwrapped';stale_unsafe:=uns is not null;end if;
+  return next;
+ end loop;
+end $$;
+revoke all on function private.checkout_isolation_status() from public,anon,authenticated;
+
+create or replace function private.checkout_isolation_assert() returns void language plpgsql stable set search_path='' as $$
+declare bad text;
+begin
+ select string_agg(s.fn||'='||s.state,', ') into bad from private.checkout_isolation_status() s
+  where (s.required and s.state<>'ok') or (not s.required and s.state not in('ok','absent'));
+ if bad is not null then raise exception 'checkout-notify-isolation not in effect: %',bad;end if;
+end $$;
+revoke all on function private.checkout_isolation_assert() from public,anon,authenticated;
+
+-- 包上外殼（可重跑；會修好被蓋掉的外殼）。回傳每個函式做了什麼。
+create or replace function private.checkout_isolation_wrap() returns jsonb language plpgsql set search_path='' as $$
+declare t record;cur regprocedure;uns regprocedure;done jsonb:='{}';act text;
+begin
+ for t in select * from private.checkout_isolation_targets() loop
+  cur:=to_regprocedure(format('private.%I(%s)',t.fn,t.args));uns:=to_regprocedure(format('private.%I(%s)',t.fn||'_unsafe',t.args));
+  if cur is null and uns is null then
+   if t.required then raise exception 'checkout-notify-isolation: private.%(%) not found',t.fn,t.args;end if;act:='absent';
+  elsif cur is null then
+   -- 外殼被刪、原函式還在：補回外殼，權限從原函式目前的設定抄（原函式之前被鎖成只有擁有者，所以預設只給擁有者），之後由 assert 檢查。
+   perform private.checkout_isolation_make_wrapper(t.fn,t.args,t.ret,t.on_fail,uns);
+   cur:=to_regprocedure(format('private.%I(%s)',t.fn,t.args));
+   execute format('revoke all on function %s from public',cur);
+   if t.fn='checkout_expire_due' then execute format('grant execute on function %s to service_role',cur);end if;
+   act:='rewrapped';
+  elsif private.checkout_isolation_is_wrapper(cur) then
+   if uns is null then raise exception 'checkout-notify-isolation: private.%(%) is a wrapper but %_unsafe is missing',t.fn,t.args,t.fn;end if;
+   act:='ok';
+  else
+   -- 名稱上是真實函式（第一次套用，或外殼被 create or replace 蓋掉）。舊的 *_unsafe 已過時，換成這個。
+   if uns is not null then execute format('drop function %s',uns);act:='replaced_stale';else act:='wrapped';end if;
+   execute format('alter function %s rename to %I',cur,t.fn||'_unsafe');
+   uns:=to_regprocedure(format('private.%I(%s)',t.fn||'_unsafe',t.args));
+   perform private.checkout_isolation_make_wrapper(t.fn,t.args,t.ret,t.on_fail,uns);
+   cur:=to_regprocedure(format('private.%I(%s)',t.fn,t.args));
+   perform private.checkout_isolation_copy_acl(uns,cur);
+   perform private.checkout_isolation_lock(uns);
+  end if;
+  done:=done||jsonb_build_object(t.fn,act);
+ end loop;
+ return done;
+end $$;
+revoke all on function private.checkout_isolation_wrap() from public,anon,authenticated;
+
+-- 拆掉外殼、換回原函式（權限照外殼的抄回去）。給「讀函式內容再替換」的修補檔用，修補完再 wrap()。
+create or replace function private.checkout_isolation_unwrap() returns jsonb language plpgsql set search_path='' as $$
+declare t record;cur regprocedure;uns regprocedure;done jsonb:='{}';
+begin
+ for t in select * from private.checkout_isolation_targets() loop
+  cur:=to_regprocedure(format('private.%I(%s)',t.fn,t.args));uns:=to_regprocedure(format('private.%I(%s)',t.fn||'_unsafe',t.args));
+  if uns is null then continue;end if;
+  if cur is not null and not private.checkout_isolation_is_wrapper(cur) then
+   -- 名稱上已經是真實函式（外殼被蓋掉）：舊的 *_unsafe 過時，刪掉。
+   execute format('drop function %s',uns);done:=done||jsonb_build_object(t.fn,'dropped_stale');continue;
+  end if;
+  if cur is not null then perform private.checkout_isolation_copy_acl(cur,uns);execute format('drop function %s',cur);end if;
+  execute format('alter function %s rename to %I',uns,t.fn);
+  done:=done||jsonb_build_object(t.fn,'unwrapped');
+ end loop;
+ return done;
+end $$;
+revoke all on function private.checkout_isolation_unwrap() from public,anon,authenticated;
+
+select private.checkout_isolation_wrap();
+select private.checkout_isolation_assert();
 
 commit;
