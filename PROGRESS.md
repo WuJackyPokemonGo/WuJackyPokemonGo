@@ -1,3 +1,11 @@
+## 2026-12-17 第九階段 P0-1：通知失敗不得卡住取消、下單、付款回報（Claude；草稿 PR，SQL 未執行）
+
+- 核對結果：checkout_expire_due 在同一交易裡取消逾時訂單後呼叫 checkout_8591_reminders，提醒出錯會整筆回滾（庫存不釋放）。而且 checkout_expire_due 也被 self_checkout（下單、我的訂單、付款回報／取消）與 admin_checkout（列表）先呼叫，所以同一個錯誤會讓客人無法下單、無法回報付款、後台列表打不開。checkout_notify（新訂單、付款回報通知）也沒有保護。比 41 號文件 R1 原本寫的範圍大。
+- 草稿 supabase/review/checkout-notify-isolation.sql＋rollback：不改任何函式內容，只把 checkout_notify、checkout_8591_reminders、checkout_expire_due（以及 F 檔的兩個函式，存在才包）改名成 *_unsafe，原名換成「出錯只記錄、不丟錯」的外殼；新增 private.checkout_failures（同類錯誤一列，記次數與最後錯誤）。可重跑；回復只是拆外殼、改回原名。
+- F 檔分支（claude/checkout-safety-f1-f3-f5-1797413609，6992640）同步：已套用 isolation 時改 checkout_expire_due_unsafe，兩者可任意順序套用。
+- 測試：本輪禁止執行任何 SQL（含本機），只做非 SQL 測試：新增 tests/checkout-notify-isolation.test.mjs 7 項（文字結構：可重跑、權限、錯誤紀錄、canonical 裡寫通知佇列的函式全在包覆清單、回復）；不含 PGlite 的單元測試 604/604；check-site 通過。
+- 待授權驗收：實際在本機／測試專案執行草稿、模擬通知寫入失敗時取消照常完成、plan cache 在改名後是否立刻使用新外殼（未確認）。
+
 ## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
 
 - 依 ChatGPT 12/15 品管報告的驗收結果，Jacky 12/17 同意修。
