@@ -45,7 +45,7 @@ function renderNewest(){
   const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');
   if(url){img.src=url;img.decoding='async'}img.alt='';
   const name=document.createElement('span');name.className='newest-name';name.textContent=productName(p);
-  const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('私訊詢價'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
+  const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
   card.append(img,name,price);grid.append(card);
  }
 }

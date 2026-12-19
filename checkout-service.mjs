@@ -211,6 +211,16 @@ const CONFIRMED=['arrived_for_check','completed','paid_awaiting_purchase','order
 // （轉帳、無卡、LINE Pay 代收）：pay＝期限內可付款；report＝付款期限已過、仍在回報寬限內（勿再付、可回報）；
 // closed＝寬限也過了（勿再付、不能回報，請聯絡 LINE）；server＝其他情況照伺服器給的狀態。8591 與海外單的時限規則待決策，不在這裡推算。
 export const CLOCK_METHODS=['bank','cardless','cardless2','linepay'];
+// Dot 第十階段 P0（12/18）：已回報付款、還沒核對完的轉帳／無卡／LINE Pay 單，不再顯示應付金額和收款帳號，
+// 避免客人以為還沒付而重複付款。不管付款期限、回報期限過了沒，都以「已回報」優先。
+export function reportedAwaitingCheck(o){return !!o&&!!o.payment_reported&&CLOCK_METHODS.includes(o.payment_method)&&(o.received||0)<(o.total||0)&&['pending_review','awaiting_payment'].includes(o.status)&&!o.auto_cancelled}
+// Jacky V3（12/19）指定字樣。不寫核對時限（沒有批准的時效承諾）。
+export const REPORTED_WAIT_TEXT=['已收到您的付款回報，正在等待人工核對，請勿再次付款。','We have received your payment report. It is waiting for manual review. Please do not pay again.'];
+export const REPORTED_STATUS=['已回報付款・待人工核對','Payment reported · awaiting manual review'];
+// 付款區要顯示哪一種內容：已回報優先，其次付款期限已過、已停止，最後才是收款資料（account 只有 pay 會顯示金額與帳號）。
+export function payInfoMode(o){if(!o)return 'none';if(reportedAwaitingCheck(o))return 'reported';if(o.pay_closed)return 'report_only';
+ if(o.expired||o.auto_cancelled||['cancelled','completed','refunded','refund_pending'].includes(o.status)||o.received>=o.total)return 'stop';
+ if(o.payment_method==='p8591')return 'p8591';if(isOverseas(o.payment_method))return 'overseas';return 'pay'}
 export function payPhase(o,now=Date.now()){
  if(!o||!CLOCK_METHODS.includes(o.payment_method))return 'server';
  if(o.auto_cancelled||o.expired)return 'closed';

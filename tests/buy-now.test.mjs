@@ -35,7 +35,7 @@ test('B-CART: the selection lives in sessionStorage, expires after 2 hours, and 
 });
 test('B-CART: storefront buy now no longer merges into the cart or jumps to a whole-cart checkout',()=>{
  const js=src('storefront.mjs'),fn=js.slice(js.indexOf('function buyNow('),js.indexOf('function buyNowStopBox'));
- assert.match(fn,/buyNowCheck\(p,amount,checkoutOpen\)/);
+ assert.match(fn,/buyNowCheck\(p,amount,checkoutOpen,maxUnits\)/);
  assert.match(fn,/if\(!check\.ok\)return showBuyNowStop\(p,check\)/);
  assert.match(fn,/if\(saveBuyNow\(sessionStorage,p,amount\)\)\{location\.href=BUY_NOW_URL;return\}/);
  assert.doesNotMatch(fn.slice(0,fn.indexOf('location.href=BUY_NOW_URL')),/addToInquiry|renderCart|checkout\.html/);

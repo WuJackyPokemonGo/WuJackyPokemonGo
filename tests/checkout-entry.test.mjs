@@ -16,7 +16,7 @@ test('cart: two sections (Jacky 12/08) — ready items check out now, the rest w
  assert.match(html,/<details id="lineBox" class="line-box"><summary>想先問問題？用 LINE 詢問<\/summary>/);
  assert.ok(html.indexOf('<details id="lineBox"')<html.indexOf('id="copy"')&&html.indexOf('id="copy"')<html.indexOf('</details>'));
  // Checkout shows whenever at least one item is ready; blocked items go to their own section with a fix.
- assert.match(src,/const show=checkoutOpen&&ok>0/);assert.match(src,/link\.removeAttribute\('href'\)/);
+ assert.match(src,/const visible=checkoutOpen&&ok>0,over=visible&&units>maxUnits,show=visible&&!over/);assert.match(src,/link\.removeAttribute\('href'\)/);
  assert.match(src,/✅ 可以直接結帳（\{n\} 件）/);assert.match(src,/⚠️ 需要先處理（\{n\} 件）/);assert.match(src,/購物車 \{n\} 件・可結帳 \{m\} 件/);
  assert.match(src,/改成 \{n\}/);assert.match(src,/LINE 詢問補貨/);
  // Checkout orders only the ready items and keeps the rest in the cart afterwards.

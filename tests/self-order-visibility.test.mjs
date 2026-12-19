@@ -18,7 +18,7 @@ test('商品目錄：自助結帳開放才顯示綠色提示；說明不再叫�
  assert.ok(src.includes("$('selfOrderNotice').hidden=!checkoutOpen"));
  assert.match(src,/const setCheckoutOpen=open=>\{\s*checkoutEnabled=open;\s*syncOrderMode\(\);[^}]*if\(!catalogReady\)return;\s*renderCart\(\)/);
  assert.ok(src.includes('catalogReady=true;syncOrderMode();'));
- assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\),onState:s=>\{checkoutState=s;paintOrderState\(\)\}\}\)/);
+ assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onConfig:c=>\{maxUnits=maxUnitsFrom\(c\);if\(catalogReady\)renderCart\(\)\},onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\),onState:s=>\{checkoutState=s;paintOrderState\(\)\}\}\)/);
 });
 test('立即購買：只給能自助結帳的商品；卡片圖片仍可開商品頁；底部條有「查看購物車」和「前往結帳」',()=>{
  const js=read('storefront.mjs'),html=read('shop.html');

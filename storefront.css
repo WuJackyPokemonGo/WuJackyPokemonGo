@@ -249,6 +249,7 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .checkout-hint{margin:8px 0 0;font-size:13px}
 .line-head{margin:22px 0 0;padding-top:14px;border-top:1px solid #e3e8ef;font-weight:700;font-size:14px;color:#213952}
 .cart-flag{display:block;margin-top:4px;color:#9a5b00;font-size:12px;font-weight:600}
+.cart-account-note{display:block;margin-top:2px;color:#4b5563;font-size:12px}
 
 .card .name .product-title{display:block;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .card .name .product-title:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.15em}.offer-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:14px}
