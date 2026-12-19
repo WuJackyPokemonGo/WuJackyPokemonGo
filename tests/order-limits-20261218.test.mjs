@@ -40,11 +40,11 @@ test('商品目錄購物車：可結帳件數超過上限就不能前往結帳�
  assert.ok(tr.includes('一筆訂單最多 {n} 件，可結帳的商品目前共 {m} 件，請先減少數量再結帳。'));
  assert.ok(tr.includes('一筆訂單最多 {n} 件，已停止結帳。請把數量調到 {n} 件以內再按立即購買。'));
 });
-test('結帳頁：上限讀設定、超過就不能送出，8591 應付金額也不先顯示',()=>{
+test('結帳頁：上限讀設定、超過就不能送出；8591 下單前列出商品金額、手續費、應付總額（V3 P1-3）',()=>{
  const js=src('checkout.mjs');
  assert.match(js,/function maxUnits\(\)\{return maxUnitsFrom\(config\)\}/);
  assert.match(js,/function cartReady\(\)\{return okCart\(\)\.length>0&&orderUnits\(okCart\(\)\)<=maxUnits\(\)\}/);
- assert.match(js,/is8591Choice\(method\)&&!current&&cartReady\(\)\?p8591BriefLine/);
+ assert.match(js,/is8591Choice\(method\)&&!current&&cartReady\(\)\?p8591Amounts\(cartSubtotal\(\)/);
  assert.doesNotMatch(js,/config\?\.max_units\|\|20/,'不再有寫死的 20');
  assert.match(js,/plus\.disabled=item\.qty>=max\|\|\(state==='ok'&&orderUnits\(okCart\(\)\)>=maxUnits\(\)\)/);
 });

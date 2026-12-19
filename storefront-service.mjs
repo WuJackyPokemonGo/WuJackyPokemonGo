@@ -7,6 +7,7 @@ import {tr,t,productName,supportedLocales} from './storefront-locale.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 import {matchingSnapshot,readSnapshot} from './snapshot-version.mjs';
 import {matchesPreciseProductSearch} from './search-precision.mjs';
+import {isBundle} from './bundle-info.mjs';
 export const PUBLIC_STORAGE=SUPABASE_URL+'/storage/v1/object/public/storefront-thumbnails/';
 export function publicStockFields(supply,quantity,threshold=3){
  const known=Number.isInteger(quantity)&&quantity>=0&&quantity<=2147483647;
@@ -29,7 +30,9 @@ export function stockLabel(p,locale='zh'){
  if(!known)return {text:p.status==='low_stock'?tr('庫存偏低','Low stock',locale):tr('數量請洽詢','Ask for quantity',locale),tone:p.status==='low_stock'?'low':'normal'};
  const low=p.is_low_stock||p.status==='low_stock'||p.stock_quantity<=2; // 1–2 left shows orange (Jacky 12/08)
  const count=p.stock_quantity.toLocaleString(locale==='zh'?'zh-TW':locale);
- const template=low?tr('剩餘 {n} 帳','{n} left',locale):tr('庫存：{n} 帳','In stock: {n}',locale);
+ // 套組以「套」計（V3 P1-3）：WJ-0052 這類一套多帳號的商品不再顯示「剩 1 帳」。
+ const set=isBundle(p);
+ const template=low?(set?tr('剩餘 {n} 套','{n} set(s) left',locale):tr('剩餘 {n} 帳','{n} left',locale)):(set?tr('庫存：{n} 套','In stock: {n} set(s)',locale):tr('庫存：{n} 帳','In stock: {n}',locale));
  return {text:template.replace('{n}',count),tone:low?'low':'normal'};
 }
 // Full photo for the detail view. Catalog files that have a light copy keep that copy for cards (imageURL) and the original here.

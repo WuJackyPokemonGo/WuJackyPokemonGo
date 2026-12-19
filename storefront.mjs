@@ -4,6 +4,7 @@ import {getSearchSuggestions,applySearchSuggestion} from './search-suggestions.m
 import {PAGE_SIZE,matchesOffer,contactAction} from './catalog-browse.mjs';
 import {initCheckoutEntry} from './checkout-entry.mjs';
 import {itemState,accountNote} from './checkout-service.mjs';
+import {isBundle} from './bundle-info.mjs';
 import {buyNowCheck,buyNowStopText,saveBuyNow,BUY_NOW_URL} from './buy-now.mjs';
 import {DEFAULT_MAX_UNITS,maxUnitsFrom,orderUnits} from './order-limits.mjs';
 import {backgroundsForProduct,loadBackgroundRecords} from './product-backgrounds.mjs';
@@ -235,7 +236,7 @@ function renderCheckoutBox(ok,blocked,units=0){const visible=checkoutOpen&&ok>0,
  const lineMode=!checkoutOpen||(!ok&&cart.length>0);if(lineMode!==lastLineMode){$('lineBox').open=lineMode;lastLineMode=lineMode}}
 let lastLineMode=null; // only auto-open/close when the situation changes, so a box the buyer opened stays open while they edit quantities
 function cartFix(p,item,state){const box=el('div',null,'cart-fix'),line=()=>{const a=applyContactLink(el('a','','btn alt cart-fix-line'),p.status==='sold_out'||state==='unavailable'?t('LINE 詢問補貨'):t('LINE 詢問'));return a};
- if(state==='short'&&p.stock_quantity>0){box.append(el('p',trf('🟠 庫存只剩 {n} 帳，你選了 {m}','🟠 Only {n} left; you chose {m}',{n:p.stock_quantity,m:item.qty}),'cart-reason cart-reason-short'),button(trf('改成 {n}','Change to {n}',{n:p.stock_quantity}),()=>{item.qty=p.stock_quantity;renderCart()},'btn cart-fix-btn'))}
+ if(state==='short'&&p.stock_quantity>0){box.append(el('p',isBundle(p)?trf('🟠 庫存只剩 {n} 套，你選了 {m}','🟠 Only {n} set(s) left; you chose {m}',{n:p.stock_quantity,m:item.qty}):trf('🟠 庫存只剩 {n} 帳，你選了 {m}','🟠 Only {n} left; you chose {m}',{n:p.stock_quantity,m:item.qty}),'cart-reason cart-reason-short'),button(trf('改成 {n}','Change to {n}',{n:p.stock_quantity}),()=>{item.qty=p.stock_quantity;renderCart()},'btn cart-fix-btn'))}
  else if(p.status==='sold_out'||state==='unavailable'||state==='short'){box.append(el('p',p.status==='sold_out'||p.stock_quantity===0?t('🔴 已售完'):t('🔴 暫停供應'),'cart-reason cart-reason-sold'),line())}
  else box.append(el('p',t('⚪ 需要私訊確認價格或數量'),'cart-reason cart-reason-ask'),line());
  return box}

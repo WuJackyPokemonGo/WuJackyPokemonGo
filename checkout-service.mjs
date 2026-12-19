@@ -1,4 +1,5 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
+import {bundleDelivery} from './bundle-info.mjs';
 export const CHECKOUT_ENDPOINT=SUPABASE_URL+'/functions/v1/self-checkout';
 // Taiwan methods can be used for self checkout once the owner fills in their details.
 export const TAIWAN_METHODS=[['bank','轉帳／匯款','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['cardless2','無卡存款','Cardless deposit'],['p8591','8591 台灣區','8591 (Taiwan)'],['linepay','LINE Pay','LINE Pay']];
@@ -151,7 +152,7 @@ export function parseLookupCode(code){const [id,secret,...extra]=String(code).tr
 export const ACCOUNT_NOTES={
  '📦 每隻寶可夢各 1 個帳號':['📦 每隻寶可夢各 1 個帳號','📦 One account per Pokémon'],
  '📦 所有寶可夢均在同一個帳號內（共 1 個帳號）':['📦 所有寶可夢均在同一個帳號內（共 1 個帳號）','📦 All Pokémon are in one account (1 account in total)']};
-export function accountNote(p){const line=String(p?.description||'').split('\n').map(s=>s.trim()).find(s=>s.startsWith('📦'));return line?ACCOUNT_NOTES[line]||[line,line]:null}
+export function accountNote(p){const line=String(p?.description||'').split('\n').map(s=>s.trim()).find(s=>s.startsWith('📦'));return line?bundleDelivery(p,line)||ACCOUNT_NOTES[line]||[line,line]:null}
 export function itemState(p,qty){if(!p)return 'missing';if(!(Number.isSafeInteger(p.price)&&p.price>0))return 'inquiry';if(!['available','low_stock'].includes(p.status))return 'unavailable';if(!Number.isInteger(p.stock_quantity))return 'inquiry';if(p.stock_quantity<qty)return 'short';return 'ok'}
 export function checkoutPayload(values,cart,products,config,requestId){
  const t=k=>String(values[k]??'').trim();
