@@ -1,6 +1,6 @@
 import {p8591Amounts,isOverseas,OTHER_METHODS} from './checkout-service.mjs';
 // Offline fixture. No network, production configuration or real payment details.
-export const previewProducts=[{id:'10000000-0000-4000-8000-000000000001',sku:'展示商品 A',name:'限定背景皮卡丘（流程展示）',name_en:'Background Pikachu (demo)',price:80,status:'available',stock_quantity:3},{id:'10000000-0000-4000-8000-000000000002',sku:'展示商品 B',name:'異色耿鬼（流程展示）',name_en:'Shiny Gengar (demo)',price:150,status:'low_stock',stock_quantity:2}];
+export const previewProducts=[{id:'10000000-0000-4000-8000-000000000001',sku:'展示商品 A',name:'限定背景皮卡丘（流程展示）',name_en:'Background Pikachu (demo)',price:80,status:'available',stock_quantity:3,description:'📦 每隻寶可夢各 1 個帳號'},{id:'10000000-0000-4000-8000-000000000002',sku:'展示商品 B',name:'異色耿鬼（流程展示）',name_en:'Shiny Gengar (demo)',price:150,status:'low_stock',stock_quantity:2}];
 export const previewCart=previewProducts.map(p=>({id:p.id,qty:1}));
 const CLAUSE12_ZH='12. 交付方式｜本店預設透過 LINE 傳送完整帳號及密碼。如偏好 Facebook，請於下單時備註並提供可聯繫的個人檔案連結。若聯繫不上，將改寄至您下單時填寫的 Email。帳號及密碼不會顯示於訂單頁面。';
 const CLAUSE12_EN='12. Delivery | By default we send the full username and password via LINE. If you prefer Facebook, say so in the order notes with a profile link we can reach. If we cannot reach you, we email them to the address in your order. Login details are never shown on the order page.';

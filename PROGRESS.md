@@ -1,3 +1,75 @@
+## 2026-12-18 第十階段 P0-1：共同整合候選（Duet；草稿 PR，未合併、未部署）
+
+- 以最新 main 46b9d2b 為基底，依序合入 #206（4e79c67）、#209（c98eb81）、#210（47b748f，已含 #208 2ec2d91）、#211（050e45e）。#205 只供分析未合入；#193～#196 已在 #209、#188～#191 已在 #208，不重複合入。
+- 真衝突：storefront.mjs openDetail（#210 立即購買停止提示＋#209 詳情網址同步與手機價格列，合併成一個函式）、checkout.css／guide.css（兩邊樣式都保留）。HTML 衝突只有版本號，保留 #209 的無障礙標籤與背景搜尋提示文字。
+- 修正：#208 帶進 repo 根目錄的 crm-1280.png／crm-390.png（CRM 假資料示範截圖）不部署，整合分支已移除。
+- 重新 npm run build（全部打包檔與版本號），不沿用舊 bundle。
+- 測試：非 PGlite 單元測試 118 檔 737/737、check-site 通過、git diff --check 乾淨。31 個含 PGlite 的測試檔未跑（等 Jacky 批准 J2）。瀏覽器類測試未跑。
+
+## 2026-12-17 背景圖鑑第九階段 C 組：商品關聯與 ANA 藍色飛機狀態（皮皮工程師；草稿 PR，未合併、未部署）
+
+- BG-0287 ANA 藍色寶可夢飛機：官方 2026-12-11 13:00 JST（台北 12:00）已開始，改為已推出；圖樣仍是 PokéXperience 先行圖，說明照 BG-0288 的寫法。counts：official-event-confirmed 223、upcoming 2。
+- BG-0288 Champions：串接 32 件冠軍色背商品（寶可夢都在官方本活動團體戰名單內）。
+- BG-0289 雅加達：串接 WJ-0382、WJ-0383。
+- 維羅博士助手皮卡丘單隻：WJ-0263→BG-0222（藍隊布蘭雪）、WJ-0264→BG-0220（紅隊坎德拉）、WJ-0265→BG-0221（黃隊史帕克）；三隻套組 WJ-0052 不變。
+- BG-0084：移除已下架舊商品 28a5eb28，保留 WJ-0082、WJ-0083。
+- 沒改：BG-0192／0193／0194 維持 2026-09-12～2029-09-11、已推出（官方跨區集章頁寫台北、新加坡、馬尼拉三個集章點 2026-09-12 起開放），舊 PR #150 的城市慶典日期結論不採用。BG-0235（失效連結在資料庫覆寫裡）、BG-0279（是否改連 WJ-0009 待 Jacky 決定）只列建議。BG-0240 #983 中文名「仆刀將軍」已正確。
+- 測試：npm ci、npm run build、npm test 801/801（新增 tests/background-links-2026-12-17.test.mjs 6 項）、git diff --check、check-site 通過。
+- 未驗收：正式站、真手機。
+
+## 2026-12-17 第九階段 P0-3：未定價商品不得結帳或當免費（Claude；草稿 PR，疊在 #208 上）
+
+- Jacky 決策 6：商品價格不是正整數（沒填、0、負數、小數）一律當「請洽詢」。商店與結帳讀商品時先轉換（storefront-service.mjs listedPrice／withListedPrices），購物車狀態 itemState 對售價 0 回「詢價」。原本資料庫結帳已會擋（price_is_inquiry、null、<=0），這次補前端：售價 0 不再顯示 NT$0、不能加進結帳。
+- 顯示文字維持「私訊詢價」，是否改成「請洽詢」待 Jacky 確認（K3）。
+- 條款第 3、8、9、11、13、14 條中英修訂草稿在交接文件 46 號（不放 repo、未套用）。
+- 測試：新增 tests/unpriced-inquiry.test.mjs 3 項；非 SQL 單元測試 623/623；check-site 通過。
+
+## 2026-12-17 第九階段 P0-2：#188～#191 交易功能整合到最新 main（Claude；草稿 PR，不關閉原 PR）
+
+- 以第八階段整合 9f5aaeb 為基礎（已含 #188 1063244、#189 9bfba9f、#190 0711d21、#191 c4ddc15），合入最新 main 0dae1a8（#197 未付款上限、#198 購買須知、#200 後台雙重驗證）。
+- 衝突：admin.html／cloud-admin.html 同一行（main 多了雙重驗證對話框，保留 main 版本，不重複背景編輯對話框）、shop.html 與打包檔只有版本號（重新 build）、PROGRESS.md 兩邊都保留。
+- 核對 main 的更新沒被蓋掉：購買須知已無「關於 Wu Jacky」、cloud-admin.mjs 有雙重驗證、self-checkout.sql 有 unpaid-cap-reported、members worker 有 aal2 檢查。
+- 測試（本輪禁止執行 SQL，只跑非 SQL）：單元測試 620/620、check-site 通過、webp-fallback 4/4、crm-ui 10/10；catalog-fallback 0/6、form-errors 3/9 在 main 上結果相同（既有，P2 查）。
+
+## 2026-12-17 B-CART 立即購買只結本次選擇（Claude；草稿 PR，未合併、未部署）
+
+- Jacky 12/17 定案：立即購買只結算當下選的 SKU 和數量，原購物車保留；庫存不足就停止結帳並提示。
+- 新增 buy-now.mjs：選擇存在本分頁 sessionStorage（wj_buy_now_v1，2 小時失效），前往 checkout.html?buy=now；購物車 localStorage 不讀寫、不合併。
+- storefront.mjs：buyNow 改用 buyNowCheck（用畫面上的數量檢查庫存），不足時在詳情顯示提示並停止；數量改變或重開詳情時收起提示。
+- checkout.mjs：?buy=now 只列那一件，數量調整只改本次選擇；下單成功只清本次選擇、不動購物車；選擇失效時顯示說明，不退回整車；提供「改為結帳整個購物車」連結。另補一筆超過 max_units 時的提示。
+- 測試：npm test 782/782（新增 tests/buy-now.test.mjs 5 項，更新 self-order-visibility 1 項）；本機 Playwright（外部請求全攔、Supabase 用假回應）19/19。
+- 未驗：真機、真實下單、會員登入後的完整送單（本機無法送單）。
+## 2026-12-17 B-PAY-CLOCK 結帳頁跟著付款時限切換（Claude；草稿 PR，未合併、未部署）
+
+- 問題（Dot B 組）：結帳頁開著跨過 1 小時付款期限時，帳號與複製鈕仍在；自動取消一律寫「逾時未付款」，但準時付款未回報也會被取消。
+- checkout-service.mjs 新增 payPhase／orderAsShown（只管轉帳、無卡、LINE Pay 代收）：期限內 pay；付款期限後、回報期限前 report（勿再付款、保留回報）；回報期限後 closed（不能回報，請聯絡 LINE）。8591 與海外單時限規則待決策，照伺服器狀態。
+- checkout.mjs：每秒檢查階段，變了就立刻重畫並向伺服器重抓一次（30 秒內最多一次）；回到分頁時馬上檢查。站內方式自動取消文案改為「期限內未收到付款回報，已自動取消・已付款請聯絡官方 LINE」。
+- 測試：npm test 781/781（新增 tests/pay-clock.test.mjs 4 項）；本機 Playwright 假時鐘 9/9（59:00→60:01→120:01、背景分頁跳過兩個期限）。
+- 12/17 補測（裝置時間錯誤、休眠、重新整理、切換分頁、跨越期限）：
+  - self-checkout worker 成功回應加 server_time（草稿，需部署 Edge Function 才生效）；checkout-service 記錄伺服器−裝置時間差，結帳頁用校正後時間判斷。
+  - 舊後端（沒有 server_time）：用伺服器回傳的 pay_closed／expired 夾住裝置時間；付款／回報期間每 60 秒（分頁顯示時）重抓一次；畫面階段只往前走（pay→report→closed），不會因重抓跳回可付款。
+  - 本機 Playwright 假伺服器 34/34：基本流程（新／舊後端）、裝置快／慢 10 分鐘（新／舊後端）、休眠 75 分鐘、重新整理、背景分頁不輪詢、回前景立即檢查。
+  - 舊後端剩餘限制：手機快 N 分鐘時，付款資訊約提早 N 分鐘收起（保守）；手機慢時，跨過真實期限後最多約 65 秒才收起。部署 server_time 後兩者都消失。
+## 2026-12-17 B-UNIT-GUARANTEE 顯示修正（Claude；草稿 PR，未合併、未部署）
+
+- 只做不涉及商業決策的顯示：商品說明裡既有的「📦 每隻寶可夢各 1 個帳號／所有寶可夢在同一帳號」原樣帶到結帳頁購物車列與最後確認（附英文）；最後確認明細一律展開，標「N 款・共 M 件」，每列寫 SKU、單價 × 數量、小計；結帳頁「需要先處理」改以「項」計列數，不再和件數混用。
+- 未做（待 Jacky 決策）：分帳套組庫存單位（組／帳）、部分交付與缺件處理、色違保證口徑（等 #184 條款第 3 條生效版本）。
+- 測試：npm test 779/779（新增 tests/unit-display.test.mjs 2 項，更新 2 項舊斷言）；本機 Playwright（checkout-review.html 展示頁，390px）7/7。
+## 2026-12-17 B-PAY-ROUTE 三條付款路線分開說明（Claude；草稿 PR，未合併、未部署）
+
+- 以 claude/guide-payment-flow 草稿（edf2a61，已補 8591 香港區、購買流程分付款方式）為基礎，一般合併最新 main。
+- checkout-service.mjs 新增 PAY_ROUTES／payRoute：新台幣站內（轉帳、無卡、LINE Pay）、8591（台灣／香港）、海外（LINE 報價）各寫「在哪裡付、期限、要不要在網站回報」，只用網站既有公開規則（1 小時付款、2 小時回報；12 小時內開賣場／報價、之後保留 24 小時）。
+- 購買須知第 04 節依後台開放的方式列出路線卡；結帳最後確認加一列「🧭 付款流程」，文字與購買須知同源。
+- 未寫（待 Jacky 決策）：逾期入帳、重複付款、8591 平台保管與撥款、幣別與手續費退還、退款方式、無 LINE 的備援聯絡。
+- 測試：npm test 786/786（新增 tests/pay-route.test.mjs 4 項）；本機 Playwright 6/6（390px 購買須知三張路線卡、無水平溢出、英文、最後確認付款流程）。
+
+## 2026-12-16 購買須知：付款方式補 8591 香港區、購買流程依付款方式分流、FAQ 分開核對與交付（Claude；草稿 PR，未合併、未部署）
+
+- 依 Dot 品管 12/15。不改付款期限、回報寬限、hold_minutes、條款內容與付款設定。
+- 付款方式：guide.mjs paymentGroups 與結帳頁同條件（後台有開 p8591）在港幣組列「8591 香港區」；沒開就不列，不新增未啟用的方式。
+- 購買流程第 ③ 步拆三種：轉帳／無卡／LINE Pay 在訂單頁回報；8591（台灣區、香港區）在專屬賣場購買、不需網站回報；港幣／人民幣／令吉／美元依官方 LINE 報價付款、截圖傳 LINE、不需網站回報（依 checkout-service.mjs p8591_no_report 與海外流程現況）。
+- FAQ「付款後多久收到？」加導讀「先付款核對（第 10 條）、確認收款後才計交付時間（第 11 條）、8591 與海外依第 9 條」，改引用第 10、11 條原文；導讀不寫時數，時數以正式條款為準。
+- 測試：npm run build、npm test 782/782、check-site 通過；新增 tests/guide-payment-flow-20261216.test.mjs。本機 Playwright（條款與付款設定用模擬資料，非正式條款）320／390px：港幣組出現 8591 香港區、無水平捲動、無 JS 錯誤。正式站與真機未驗收。
 ## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
 
 - 依 ChatGPT 12/15 品管報告的驗收結果，Jacky 12/17 同意修。
@@ -6,6 +78,65 @@
 - 8591 香港區（購買須知付款清單、8591 不用回報）這次沒做：草稿 #191（B-PAY-ROUTE）已包含同樣的修改，避免重複與衝突。
 - 測試：npm ci、npm run build、npm test 779/779（新增 tests/qa-fixes-20261217.test.mjs 2 項）、check-site、git diff --check（原始碼）通過。
 - 未驗收：瀏覽器實測（本環境無法下載 Playwright 瀏覽器）、正式站、真手機。
+
+## 2026-12-17 手機版面整合（Dot，第八階段 B 組，獨立分支，未部署）
+
+- 在精準搜尋基底整合 #183 與 0882717，另調整長語系價格篩選與短螢幕首頁購買入口。只改顯示，未動交易邏輯和資料。
+- 168 組版面前後對照、694 項非 SQL 測試、限制和複測方法見 docs/mobile-integration-20261217.md。
+
+## 2026-12-16 手機：詳情頁購買列價格、輸入框 16px（Claude；草稿，未合併、未部署）
+- 2026-12-16 追加：430～600px 時 en、vi、es、pt 的「價格排序」選項會被截字（窄欄 150px）。改為 600px 以下排序選單一律獨佔一行；9 語 × 320／390／430／481／600 模擬檢查最長選項都不截字。
+
+- 詳情頁（手機）：上方價格捲出畫面後，底部購買列才顯示價格（detail-price-bar.mjs，IntersectionObserver 只切換 class）；價格仍在畫面內時不重複顯示；沒有價格不顯示。
+- iPhone Safari 輸入框 <16px 聚焦會放大：手機寬度下 input／select／textarea 一律 16px；被更具體規則蓋過的語言選單、排序、備註欄另外拉到 16px。viewport 未禁止縮放（測試檢查 8 個頁面）。
+- 副作用處理：排序選單 16px 後 320px 會截字（en/es/pt/id）。≤400px 排序改成整列，401–600px 欄寬 150px；9 種語言實測不截字。代價：≤400px 時目錄多一列（約 46px），商品圖往下移。
+- 測試：tests/mobile-price-inputs-20261216.test.mjs 3 項；npm test 780/780；check-site 通過。Playwright 模擬 13 頁 × 320/390/430（假資料、攔截所有 Supabase 請求）。未經實機驗證。
+
+## 2026-12-16 #183 併入最新 main（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併 origin/main 4d71d1c（含 #182 與快照、分享頁每日同步），未 force push。衝突只有 admin.html、cloud-admin.html、index.html、shop.html 的版本戳記與 assets/cloud-admin.bundle.js：先取 main 版本，再 npm run build 重新產生，未手改產生檔。PROGRESS.md 雙方紀錄保留。
+- 測試：npm ci、npm run build、npm test 779/779、node scripts/check-site.mjs 通過。正式站與真機未驗收。
+
+## 2026-12-15 第六輪後續修正（Claude；#178 已於 05:24Z 合併，以下為合併後另開的草稿 PR，未合併、未部署）
+
+- 以 d748c1e 為基礎驗收，未改動其程式。
+- 補充：背景圖鑑、世界地圖的搜尋提示在 9 種語言 320px 仍被截斷，已縮短為「搜尋寶可夢、活動或地點…」並補測試。搜尋功能不變。
+- 修改前後數據、九語言首頁主按鈕位置及「庫存 8」提案（未實作），見 docs/R6-MOBILE-20261215.md。
+- 補充：商品目錄手機頁首的信箱在 320／390 被拆成「service@WuJacky.co／m」。第二列改為 LINE 依內容寬度（最多 108px），信箱用剩餘寬度；9 語言 × 3 寬度 × 4 頁實測信箱都是一行。
+- 390 寬度下，非中文首頁主按鈕略超出第一屏 6–23px。派工只要求 320，未改，待決定。
+- 測試：npm test 774/774、check-site 通過；Chromium 162 頁檢查及回歸檢查通過。
+
+## 2026-12-16 搜尋網址 q 同步＋0 件「清除搜尋，查看全部商品」（Claude；草稿 PR，疊在 #186 上，未合併、未部署）
+
+- 依 Dot 品管 12/15：搜尋框改字後網址 q 不變、清除後重新整理又帶回舊搜尋。新增 search-url.mjs：搜尋框 input 時以 replaceState 更新 q（打字合併 300ms 一次，不新增瀏覽紀錄）；清空（含倒退鍵清空、「清除」鈕、0 件區塊按鈕）立即移除 q；lang、product、錨點原樣保留；q 去頭尾空白並限 100 字。
+- 0 件區塊在 #186 搜尋建議之後、LINE 之前加「清除搜尋，查看全部商品」，沿用既有「清除」鈕（一併清掉分類與篩選）。九語文字（七語未經母語審閱）。
+- 測試：npm run build、npm test 795/795、check-site 通過；新增 tests/search-url-sync-20261216.test.mjs。本機 Playwright（擋掉 Supabase 請求、用 repo 內備份快照，不寫正式資料）390px：?q=Champions 35 件→輸入仙台集章 2 件且 q 更新→清除 355 件且 q 移除→重新整理維持 355 件；倒退鍵清空後立即重新整理不帶回舊 q；ja 0 件提示與按鈕為日文；首頁 ?q=皮卡丘 108 件。正式站與真機未驗收。
+
+## 2026-12-16 #186 補齊七語提示句＋併入同步後的 #185（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併已同步 main 的 #185（85c9162），PROGRESS.md 衝突保留雙方紀錄。
+- 「試試以下搜尋詞：」補日、韓、越、泰、印尼、西、葡七語（storefront-translations.mjs），原本這七語顯示英文。建議詞本身維持英文（對應英文品名，可直接搜到）。七語譯文未經母語者審閱。
+- 測試：npm run build、npm test 787/787（新增九語提示句不重複、非英文測試）、check-site 通過。正式站與真機未驗收。
+
+## 2026-12-16 #185 併入最新 main（Claude；草稿 PR，未合併、未部署）
+
+- 一般合併 origin/main 4d71d1c，無衝突；npm run build 後打包檔與版本號無差異（未手改產生檔）。npm test 779/779、check-site 通過。正式站與真機未驗收。
+
+## 2026-12-15 搜尋 0 件時顯示可點選建議（GPT 提案程式碼，Claude 整合測試；草稿 PR，未合併、未部署）
+
+- 以 #185（e52b8c2）為基礎。新增 search-suggestions.mjs：搜尋 0 件時在「沒有符合的商品」下方、LINE 連結前顯示建議按鈕，點了替換搜尋框並重新搜尋。
+- 「聯名背卡／聯名背景／collaboration background」→ 建議「樂高聯名、冠軍色背」（英文等其他語言顯示 LEGO、Champion Background）；其他 0 件搜尋 → 建議「背景、色違」。只建議在目前篩選下有結果的詞；不改同義詞，「聯名背卡」本身仍 0 件。
+- 待 Jacky 決定：聯名入口要不要分「品牌聯名」與「動畫・遊戲聯動」、地平線（BG-0262）要不要加入建議。清單集中在 search-suggestions.mjs 的 RULES。
+- 測試：npm run build、npm test 786/786、check-site 通過；新增 tests/search-suggestions-20261215.test.mjs 7 項。Playwright 本機實測 zh 320／390／1366、en 390、ja 320：建議出現、點選後 0→1 件、無橫向捲動、無 JS 錯誤；勾「只看有貨」後點「冠軍色背」得 26 件，篩選保留。
+- 未做：其他七種語言的提示句「試試以下搜尋詞：」目前顯示英文；真機測試。
+
+## 2026-12-15 搜尋「Champions」找得到冠軍色背（Claude；草稿 PR，未合併、未部署）
+
+- 問題：32 件冠軍色背的英文名稱與別名都是單數「Champion Background」，搜「Champions」只命中 3 件「World Championships」商品（以 12/14 商品快照實測：修改前 3 件）。
+- 修正：search-text.mjs 同義詞加「champions → championbackground、冠軍色背」。不改排序、不改商品資料。背景圖鑑 BG-0288「Pokémon Champions 慶祝活動」的 14 種寶可夢與冠軍色背相同，所以「Pokémon Champions」整段也對應到冠軍色背（「Championships」不受影響）。
+- 結果（快照實測）：「Champions」「Pokémon Champions」皆 35 件；「冠軍背卡」「冠軍背景」32 件；「聯名背卡」是泛稱，刻意不放進同義詞（Jacky 12/15）（冠軍色背 32＋錦標賽 3）；「World Championships」仍只有 3 件；「聯名背卡」仍 0 件（商品本來就沒有這個系列，不處理）。
+- 測試：npm run build、npm test 779/779、check-site 通過；新增 tests/search-champions-20261215.test.mjs 2 項。
+- 同日另記（Jacky 授權，正式資料）：以 SQL 在 24 件多隻商品 description_public 最後加一行 📦 帳號說明（組合包 0153、0244～0246 為同一帳號；其餘 20 件套組為每隻 1 個帳號），原文逐件雜湊比對未變；WJ-0047 由 Jacky 自行於後台修改。修改前備份已寄至 Jacky 信箱，未寫入 repo。
 
 ## 2026-12-15 正式站不再公開內部檔案（Claude；草稿 PR，未合併、未部署）
 

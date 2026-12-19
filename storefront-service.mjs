@@ -1,4 +1,4 @@
-import {matchesSearchText,normalizeSearchText} from './search-text.mjs';
+import {normalizeSearchText} from './search-text.mjs';
 import {REGION_NAMES} from './region-names.mjs';
 import {catalogAssetPath} from './catalog-assets.mjs';
 import {allLocalPokemonNames} from './pokemon-names.mjs';
@@ -6,6 +6,7 @@ import {OPTIMIZED_THUMBNAILS} from './thumbnail-manifest.mjs';
 import {tr,t,productName,supportedLocales} from './storefront-locale.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 import {matchingSnapshot,readSnapshot} from './snapshot-version.mjs';
+import {matchesPreciseProductSearch} from './search-precision.mjs';
 export const PUBLIC_STORAGE=SUPABASE_URL+'/storage/v1/object/public/storefront-thumbnails/';
 export function publicStockFields(supply,quantity,threshold=3){
  const known=Number.isInteger(quantity)&&quantity>=0&&quantity<=2147483647;
@@ -58,7 +59,6 @@ export function tagsFor(p,now=new Date()){
 export function searchMatch(p,keyword){
  const term=normalizeSearchText(keyword),aliases=p.aliases??[];
  if(!term)return true;
- if(/^#?\d+$/.test(term)){const number=Number(term.replace('#',''));return [p.dex,...(p.dex_numbers??[]),...aliases.filter(a=>/^#?\d+$/.test(String(a))).map(a=>String(a).replace('#',''))].some(n=>n!=null&&Number(n)===number)||normalizeSearchText(p.sku)===term}
  const tags=tagsFor(p).flatMap(tag=>supportedLocales.map(locale=>t(tag,locale)));
  const localNames=[...new Set([p.dex,...(p.dex_numbers??[])].filter(Boolean))].flatMap(allLocalPokemonNames);
  const names=[p.name,p.name_en,...aliases];
@@ -66,7 +66,7 @@ export function searchMatch(p,keyword){
  const regions=Object.entries(REGION_NAMES).flatMap(([region,labels])=>(' '+englishWords+' ').includes(' '+region.toLowerCase()+' ')?labels:[]);
  const indiaCostumes=names.some(name=>/\bsaree\b|\bkurta\b|紗麗|庫爾塔/i.test(name??''))?['サリー','クルタ','사리','쿠르타']:[];
  const colors=names.some(name=>/festival of colors|色彩節|灑紅節/i.test(name??''))?['ホーリー祭','色の祭典','홀리 축제']:[];
- return matchesSearchText([...names,p.sku,...tags,...localNames,...regions,...indiaCostumes,...colors],term);
+ return matchesPreciseProductSearch(p,term,[...names,p.sku,...tags,...localNames,...regions,...indiaCostumes,...colors]);
 }
 export function inquiryText(products,cart,note='',locale='zh'){
  const lines=[tr('Wu Jacky Pokémon GO 購物清單','Wu Jacky Pokémon GO — '+t('購物車',locale),locale),tr('（此購物清單不代表訂單成立）','(This cart list is not a confirmed order.)',locale),''];let total=0,unknown=false;
@@ -77,7 +77,12 @@ export function inquiryText(products,cart,note='',locale='zh'){
 // (for example a quota restriction returning HTTP 402), so customers still see products and prices.
 export const CATALOG_SNAPSHOT_URL='data/catalog-snapshot.json';
 const validCatalogRows=rows=>Array.isArray(rows)&&rows.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.aliases)&&Array.isArray(p.tags)&&Array.isArray(p.images));
-export async function loadCatalogWithFallback(fetcher=fetch){
+// 未定價（Jacky 第九階段決策 6）：價格不是正整數（沒填、0、負數、小數）一律當「請洽詢」，不能直接結帳、不會被當成免費。
+// 資料庫的 price_is_inquiry 已會給 null；這裡再擋一次，避免售價 0 被顯示成 NT$0 或加進結帳。
+export const listedPrice=v=>Number.isSafeInteger(v)&&v>0?v:null;
+export const withListedPrices=rows=>rows.map(p=>p&&typeof p==='object'&&p.price!==listedPrice(p.price)?{...p,price:listedPrice(p.price)}:p);
+export async function loadCatalogWithFallback(fetcher=fetch){const r=await loadCatalogWithFallbackRaw(fetcher);return {...r,products:withListedPrices(r.products)}}
+async function loadCatalogWithFallbackRaw(fetcher=fetch){
  // Snapshot first when it is provably current (same fingerprint as Supabase now): normal mode, no backup banner.
  const first=await readSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
  const current=first.current&&first.data;
@@ -97,7 +102,8 @@ export async function loadCatalogWithFallback(fetcher=fetch){
 }
 // Checkout: the snapshot only when it is provably current (same fingerprint as Supabase now), otherwise live data.
 // No out-of-date backup here — checkout shows stock and prices the buyer is about to pay for.
-export async function loadCurrentCatalog(fetcher=fetch){
+export async function loadCurrentCatalog(fetcher=fetch){return withListedPrices(await loadCurrentCatalogRaw(fetcher))}
+async function loadCurrentCatalogRaw(fetcher=fetch){
  const current=await matchingSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
  if(current&&validCatalogRows(current.products)&&current.products.length)return current.products;
  return loadPublicCatalog(fetcher);
