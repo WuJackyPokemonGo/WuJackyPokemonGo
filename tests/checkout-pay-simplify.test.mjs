@@ -11,8 +11,8 @@ test('只有轉帳／匯款要帳號末五碼；每種方式有自己的截圖�
 test('LINE Pay：① 加好友（LINE ID 只複製 ID）② 轉帳 ③ 上傳 2 張截圖，最後提醒不做客服',()=>{
  assert.deepEqual(LINEPAY_TEXT.shots.map(s=>s[0]),['轉帳聊天室截圖','您的 LINE 個人檔案主頁截圖（核對用）']);assert.match(LINEPAY_TEXT.warn[0],/只負責收款.*不回覆訊息.*官方 LINE/);
  assert.match(src('checkout.mjs'),/step\('1',T\.add,copyRow\('LINE ID',p\.linepay_id\|\|''\),n\('p',tr\(\.\.\.linepayNotice\(p\)\),'lp-sub'\)\),step\('2',T\.pay,amountRow\(\)\),step\('3',T\.proof,list\(T\.shots\)\),n\('p',tr\(\.\.\.T\.fraud\),'lp-fraud'\),n\('p',tr\(\.\.\.T\.warn\),'lp-warn'\)/)});
-test('付款回報前不顯示「我的訂單／繼續逛商品」；8591 與海外單不用回報所以照常顯示',()=>{
- assert.match(src('checkout.mjs'),/mustReport=justDone==='placed'&&!\(current\?\.payment_method==='p8591'\|\|isOverseas\(current\?\.payment_method\)\);if\(links\)links\.hidden=mustReport/)});
+test('付款回報前不顯示「我的訂單／繼續逛商品」；8591 與海外單不用回報所以照常顯示（V3：依畫面狀態，只有可付款／可回報時隱藏）',()=>{
+ assert.match(src('checkout.mjs'),/mustReport=justDone==='placed'&&\(mode==='pay'\|\|mode==='report_only'\);if\(links\)links\.hidden=mustReport/)});
 test('付款期限改成每秒倒數，摘要不再列成立時間',()=>{const js=src('checkout.mjs');
  assert.match(js,/setInterval\(renderTimer,1000\)/);assert.doesNotMatch(js,/'成立時間：'/);
  for(const h of ['checkout.html','checkout-review.html'])assert.match(src(h),/id="holdTimer"/,h)});

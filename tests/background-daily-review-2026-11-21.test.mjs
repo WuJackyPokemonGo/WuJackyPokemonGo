@@ -5,10 +5,10 @@ import fs from 'node:fs';
 const data=JSON.parse(fs.readFileSync(new URL('../data/backgrounds.json',import.meta.url)));
 const by=id=>data.records.find(r=>r.background_id===id);
 
-test('Blue Pokemon Jet retains official upcoming Squirtle eligibility with a separately sourced preview',()=>{
+test('Blue Pokemon Jet (released 2026-12-11) retains official Squirtle eligibility with a separately sourced preview',()=>{
  const r=by('BG-0287');
  assert.ok(r);
- assert.equal(r.release_state,'upcoming');
+ assert.equal(r.release_state,'released');
  assert.equal(r.start_date,'2026-12-11');
  assert.equal(r.end_date,'2027-08-31');
  assert.match(r.image_source,/pokemonjetblue\.webp/);

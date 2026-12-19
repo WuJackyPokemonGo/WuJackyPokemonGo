@@ -1,5 +1,5 @@
 
-:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;color:#18283e;background:#f4f6fa;--navy:#152540;--muted:#64748b;--line:#dfe6ee}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #75a7f5;outline-offset:3px}[hidden]{display:none!important}.wrap{width:min(1120px,100%);margin:auto}.header{background:linear-gradient(125deg,#152540,#284267);color:white;padding:30px 20px 34px}.toprow{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-size:clamp(23px,4vw,32px);font-weight:850;letter-spacing:.3px}.brand small{display:block;font-size:12px;letter-spacing:2px;color:#bfcde0;margin-top:5px}.line-link{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:11px 17px;background:#06a95b;border-radius:10px;color:white;font-weight:700;text-decoration:none;white-space:nowrap}.intro{max-width:640px;line-height:1.8;color:#dbe4ef;font-size:14px;margin:24px 0 0}.header-note{display:flex;gap:10px;align-items:center;color:#bfcde0;font-size:12px;margin-top:16px}.dot{width:6px;height:6px;background:#79d9a9;border-radius:50%;flex:none}.main{padding:24px 18px 100px}.toolbar{display:grid;grid-template-columns:1fr auto auto;gap:10px}.field{width:100%;border:1px solid #ced8e5;border-radius:10px;padding:12px;background:white;color:#18283e;min-width:0}input:focus,textarea:focus,select:focus{outline:2px solid #93b7e7;outline-offset:1px}.btn{border:0;background:var(--navy);color:white;min-height:44px;padding:11px 16px;border-radius:10px;font-weight:650}.btn.alt{background:#e8edf4;color:#213952}.btn:disabled{opacity:.45;cursor:default}.filters{display:flex;gap:8px;overflow:auto;margin:18px 0 10px;padding-bottom:8px}.chip{white-space:nowrap;background:white;color:#4a5a71;border:1px solid var(--line);border-radius:99px;padding:9px 14px;min-height:40px}.chip.active{color:white;background:var(--navy);border-color:var(--navy)}.sectionhead{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:20px 0 14px}h1{font-size:22px;margin:0}.muted{color:var(--muted);font-size:13px;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #e4eaf1;border-radius:15px;overflow:hidden;min-width:0}.cover{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#edf1f6}.noimage{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#8b9bb0;font-size:12px}.noimage span{font-size:30px}.cardbody{padding:14px}.status{display:inline-block;background:#e8f4ed;color:#26794f;border-radius:6px;padding:4px 7px;font-size:11px}.status.sold{background:#f7e9e7;color:#a3493b}.status.inquiry{background:#f8f0dc;color:#926718}.name{font-size:16px;line-height:1.55;margin:10px 0 4px;overflow-wrap:anywhere}.sku{font-size:11px;color:#8390a2}.tags{color:#7c899a;font-size:11px;line-height:1.7;min-height:19px;margin:6px 0}.price{font-size:18px;font-weight:750;margin:12px 0}.card .btn{width:100%;font-size:13px}.empty{grid-column:1/-1;background:white;border:1px solid var(--line);border-radius:16px;padding:54px 24px;text-align:center}.empty h2{font-size:23px;margin:0 0 13px}.empty p{line-height:1.8;color:var(--muted);font-size:14px}.notice{background:#fff4df;padding:14px;border-radius:10px;line-height:1.8;font-size:13px;margin:10px 0}.footer{border-top:1px solid var(--line);padding:25px 18px;color:#78889b;font-size:12px;line-height:1.9}.footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a{color:#62748d}.cartbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 28px));background:var(--navy);color:white;border-radius:14px;box-shadow:0 6px 25px #13264030;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px;z-index:5}.cartbar button{background:white;color:var(--navy)}dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(680px,calc(100% - 24px));max-height:90dvh;overflow:auto;color:#18283e}dialog::backdrop{background:#0b1d3480}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:12px}.dialoghead h2{font-size:21px;margin:0}dialog .cover{max-height:400px;margin-top:16px;border-radius:10px}.gallery{display:flex;gap:8px;overflow:auto;margin:10px 0}.gallery img{width:65px;height:65px;object-fit:contain}.gallery button{padding:0;border:1px solid var(--line);border-radius:7px;background:white;overflow:hidden}.description{white-space:pre-wrap;line-height:1.9;font-size:14px}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qty{display:flex;align-items:center;gap:12px}.qty button{min-width:42px}.cartitem{padding:16px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.cartitem strong{font-size:14px}.cartitem small{display:block;margin-top:6px}.cartitem .actions{gap:6px}.cartitem button{padding:9px}.full{width:100%;margin-top:12px}.subtotal{font-size:15px;font-weight:700;margin-top:18px}.clear{border:0;background:transparent;color:#6d7f96;padding:12px}.cart-note{display:grid;gap:7px;margin-top:20px;font-size:13px}.copytext{display:grid;gap:7px;margin-top:12px;font-size:13px}textarea{resize:vertical}.load-status{padding:20px 0}.public-label{font-size:12px;letter-spacing:1px;color:#b8cce3}
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;color:#18283e;background:#f4f6fa;--navy:#152540;--muted:#64748b;--line:#dfe6ee}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #75a7f5;outline-offset:3px}[hidden]{display:none!important}.wrap{width:min(1120px,100%);margin:auto}.header{background:linear-gradient(125deg,#152540,#284267);color:white;padding:30px 20px 34px}.toprow{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-size:clamp(23px,4vw,32px);font-weight:850;letter-spacing:.3px}.brand small{display:block;font-size:12px;letter-spacing:2px;color:#bfcde0;margin-top:5px}.line-link{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:11px 17px;background:#00713e;border-radius:10px;color:white;font-weight:700;text-decoration:none;white-space:nowrap}.intro{max-width:640px;line-height:1.8;color:#dbe4ef;font-size:14px;margin:24px 0 0}.header-note{display:flex;gap:10px;align-items:center;color:#bfcde0;font-size:12px;margin-top:16px}.dot{width:6px;height:6px;background:#79d9a9;border-radius:50%;flex:none}.main{padding:24px 18px 100px}.toolbar{display:grid;grid-template-columns:1fr auto auto;gap:10px}.field{width:100%;border:1px solid #ced8e5;border-radius:10px;padding:12px;background:white;color:#18283e;min-width:0}input:focus,textarea:focus,select:focus{outline:2px solid #93b7e7;outline-offset:1px}.btn{border:0;background:var(--navy);color:white;min-height:44px;padding:11px 16px;border-radius:10px;font-weight:650}.btn.alt{background:#e8edf4;color:#213952}.btn:disabled{opacity:.45;cursor:default}.filters{display:flex;gap:8px;overflow:auto;margin:18px 0 10px;padding-bottom:8px}.chip{white-space:nowrap;background:white;color:#4a5a71;border:1px solid var(--line);border-radius:99px;padding:9px 14px;min-height:40px}.chip.active{color:white;background:var(--navy);border-color:var(--navy)}.sectionhead{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:20px 0 14px}h1{font-size:22px;margin:0}.muted{color:var(--muted);font-size:13px;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #e4eaf1;border-radius:15px;overflow:hidden;min-width:0}.cover{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#edf1f6}.noimage{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#8b9bb0;font-size:12px}.noimage span{font-size:30px}.cardbody{padding:14px}.status{display:inline-block;background:#e8f4ed;color:#26794f;border-radius:6px;padding:4px 7px;font-size:11px}.status.sold{background:#f7e9e7;color:#a3493b}.status.inquiry{background:#f8f0dc;color:#805813}.name{font-size:16px;line-height:1.55;margin:10px 0 4px;overflow-wrap:anywhere}.sku{font-size:11px;color:#8390a2}.tags{color:#7c899a;font-size:11px;line-height:1.7;min-height:19px;margin:6px 0}.price{font-size:18px;font-weight:750;margin:12px 0}.card .btn{width:100%;font-size:13px}.empty{grid-column:1/-1;background:white;border:1px solid var(--line);border-radius:16px;padding:54px 24px;text-align:center}.empty h2{font-size:23px;margin:0 0 13px}.empty p{line-height:1.8;color:var(--muted);font-size:14px}.notice{background:#fff4df;padding:14px;border-radius:10px;line-height:1.8;font-size:13px;margin:10px 0}.footer{border-top:1px solid var(--line);padding:25px 18px;color:#78889b;font-size:12px;line-height:1.9}.footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a{color:#62748d}.cartbar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 28px));background:var(--navy);color:white;border-radius:14px;box-shadow:0 6px 25px #13264030;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px;z-index:5}.cartbar button{background:white;color:var(--navy)}dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(680px,calc(100% - 24px));max-height:90dvh;overflow:auto;color:#18283e}dialog::backdrop{background:#0b1d3480}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:12px}.dialoghead h2{font-size:21px;margin:0}dialog .cover{max-height:400px;margin-top:16px;border-radius:10px}.gallery{display:flex;gap:8px;overflow:auto;margin:10px 0}.gallery img{width:65px;height:65px;object-fit:contain}.gallery button{padding:0;border:1px solid var(--line);border-radius:7px;background:white;overflow:hidden}.description{white-space:pre-wrap;line-height:1.9;font-size:14px}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qty{display:flex;align-items:center;gap:12px}.qty button{min-width:42px}.cartitem{padding:16px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.cartitem strong{font-size:14px}.cartitem small{display:block;margin-top:6px}.cartitem .actions{gap:6px}.cartitem button{padding:9px}.full{width:100%;margin-top:12px}.subtotal{font-size:15px;font-weight:700;margin-top:18px}.clear{border:0;background:transparent;color:#51647a;padding:12px}.cart-note{display:grid;gap:7px;margin-top:20px;font-size:13px}.copytext{display:grid;gap:7px;margin-top:12px;font-size:13px}textarea{resize:vertical}.load-status{padding:20px 0}.public-label{font-size:12px;letter-spacing:1px;color:#b8cce3}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.header{padding:24px 16px}.main{padding:18px 12px 100px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cardbody{padding:11px}.name{font-size:14px}.price{font-size:16px}.toolbar{grid-template-columns:1fr auto}.toolbar select{grid-column:1/-1}.intro{font-size:13px;margin-top:18px}.brand{font-size:22px}.brand small{font-size:10px}.line-link{padding:10px 12px;font-size:13px}.cartitem{align-items:flex-start;flex-direction:column}.cartitem .actions{align-self:flex-end}dialog{padding:18px}.header-note{line-height:1.6}.empty{padding:40px 18px}}
 .stock-badge{display:block;width:fit-content;max-width:100%;font-size:13px;line-height:1.6;border-radius:7px;padding:5px 9px;margin:8px 0 12px;overflow-wrap:anywhere}.stock-normal,.stock-pending{color:#64748b;background:#f2f5f9}.stock-low{background:#fff0dc;color:#b94d00;border:1px solid #ffcf98;font-weight:750}.stock-sold{background:#fbe8e5;color:#a3493b;font-weight:700}[data-contact-line][aria-disabled="true"]{background:#e8edf4;color:#64748b;cursor:default;text-decoration:none}.header-actions{display:flex;gap:8px;align-items:center}.header-actions select{width:auto;max-width:140px}@media(max-width:420px){.toprow{flex-wrap:wrap}.header-actions{width:100%}.header-actions select{flex:1}.header-actions a{flex:1}}html[lang="en"] .name{line-height:1.45}.background-link{display:inline-block;color:#dbe8f7;font-size:13px;text-underline-offset:4px;min-height:32px}.language-control{display:grid;gap:4px}.language-control>span{font-size:11px;color:#dbe8f7;white-space:nowrap}.language-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;line-height:1.7;color:#e0ebf8;background:#ffffff12;border:1px solid #ffffff25;border-radius:9px;padding:9px 12px;margin:10px 0 16px}.language-hint button{flex:none;color:white;background:transparent;border:0;min-width:36px;min-height:36px;font-size:20px;cursor:pointer}
 /* Keep language selection independent from contact links, including on phones. */
@@ -104,6 +104,114 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 @media(max-width:700px){.header .brand{font-size:24px;line-height:1.1}.brand small{font-size:10px;letter-spacing:.18em;margin-top:3px}.language-control>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12px}.language-control>span small{font-size:11px}.header .language-control>span small{margin-top:0}#filters.filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}#filters.filters::-webkit-scrollbar{display:none}#filters .chip{flex:0 0 auto}.catalog-intro{padding-top:8px}}
 #filters.filters.expanded{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none}.chip.chip-more{border-style:dashed}
 @media(min-width:701px){.region-showcase .region-slide img{aspect-ratio:auto;height:250px;object-fit:cover;object-position:50% 40%}}
+/* Keep the toolbar steady while config and catalog resolve independently.
+   A decorative placeholder never exposes checkout text/links. Real notices
+   can always grow for larger fonts or longer translations. */
+.shop-page .catalog-controls { --pending-notice: 111px; --notice-gap: 14px; }
+.shop-page .order-state-notice { min-height: var(--pending-notice); }
+@media (scripting: enabled) {
+  .shop-page #backupBanner[hidden] + .main:not(:has(#loadStatus button))
+    .catalog-controls:has(#selfOrderNotice[hidden] + #orderStateNotice[hidden])::before {
+    content: "";
+    display: block;
+    height: var(--pending-notice);
+    margin-bottom: var(--notice-gap);
+    border-radius: 14px;
+    background: linear-gradient(#edeae3 0 0) 12px 30% / 42% 12px no-repeat,
+                linear-gradient(#edeae3 0 0) 12px 70% / 78% 12px no-repeat #f9f8f5;
+  }
+  /* JS inserts the price row (34px + 10px margin) and then the tag chips. */
+  .shop-page .toolbar:not(:has(+ .offer-filters)) { padding-bottom: 44px; }
+  .shop-page #filters:empty { min-height: 84px; }
+}
+@media (max-width:700px) {
+  .shop-page #filters:empty { min-height: 39px; }
+}
+@media (max-width:600px) {
+  /* syncMemberWidth narrows the brand after boot; start with the same two-line subtitle. */
+  body.home-page .toprow .brand small { max-width: 13em; }
+  body.home-page .site-nav a {
+    justify-content: center;
+    flex-grow: 1;
+    padding-inline: clamp(3px, calc(10vw - 29px), 10px);
+  }
+  .shop-page .catalog-controls { --pending-notice: 94px; --notice-gap: 8px; }
+  body.shop-page .self-order-notice,
+  body.shop-page .order-state-notice {
+    min-height: var(--pending-notice);
+    align-content: center;
+    margin-bottom: var(--notice-gap);
+  }
+  .shop-page #filters:empty { min-height: 38px; }
+}
+@media (scripting: enabled) and (max-width:360px) {
+  /* positionShopRegions moves the carousel after the first pair of cards.
+     Don't briefly show it where the cards or retry button will appear. */
+  .shop-page #activeFilters + #shopRegions { display: none; }
+  .shop-page #loadStatus:not(:has(button)) + #products:empty { min-height: 420px; }
+}
+/* Leave one live-event line (21px) plus the responsive grid gap above the
+   primary CTA even when the activity feed has no live events. */
+.landing-page .hero-live { line-height: 1.4; }
+.landing-page #heroLive[hidden] + .hero-ctas { margin-top: 41px; }
+@media (max-width:760px) {
+  .landing-page #heroLive[hidden] + .hero-ctas { margin-top: 37px; }
+}
+@media (max-width:600px) {
+  .landing-page #heroLive[hidden] + .hero-ctas { margin-top: 33px; }
+}
+@media (max-width:600px) {
+  /* Backup mode renders its alert before main instead of inside the controls.
+     Reuse the same pending slot. Excess height still pushes content down,
+     so longer translations or larger user fonts cannot cover the toolbar. */
+  .shop-page { --backup-slot: 102px; }
+  .shop-page #backupBanner:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 6px;
+    padding: 5px 6px;
+    margin-top: 8px;
+    min-height: 94px;
+    font-size: 14px;
+    line-height: 1.3;
+    position: relative;
+    z-index: 1;
+    margin-bottom: calc(-1 * var(--backup-slot));
+  }
+  .shop-page #backupBanner:not([hidden]) + .main::before {
+    content: "";
+    display: block;
+    height: var(--backup-slot);
+  }
+  .shop-page #backupBanner .line-link {
+    max-width: 74px;
+    padding-inline: 4px;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+}
+
+/* Long translations can wrap inside the same navigation row instead of
+   creating another row after locale selection. Keep the purchase guide and
+   heading together, too. Allow normal wrapping below 20em or with large text. */
+@media (min-width:20em) and (max-width:440px) {
+  body.home-page .site-nav { flex-wrap: nowrap; }
+  body.home-page .site-nav a {
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+    padding-inline: clamp(2px, 2vw - 4px, 5px);
+  }
+  body.shop-page .main .catalog-intro { flex-wrap: nowrap; min-height: 44px; }
+  body.shop-page .main .catalog-mobile-guide { text-align: right; line-height: 1.25; }
+}
+
+/* The region title must occupy one consistent line when fonts or languages change. */
+.shop-page #regionTitle { line-height: 1.4; }
+
 /* ① image placeholders: linked background as a labelled preview, otherwise a branded tile */
 .cover.bg-preview{position:relative;overflow:hidden;background:#1d2b44}.cover.bg-preview img{width:100%;height:100%;object-fit:cover;display:block}.preview-badge{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:999px;background:#0b1e38cc;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;backdrop-filter:blur(2px)}
 .product-media .noimage,.cover.noimage{background:radial-gradient(circle at 50% 42%,#fff8e7 0 22%,transparent 23%),linear-gradient(150deg,#f3e3bf,#e7cf9c);color:#7a6440}.noimage span{font-size:56px;line-height:1;color:#c9a866;font-weight:400}.noimage small{color:#7a6440;font-weight:650}
@@ -141,6 +249,7 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .checkout-hint{margin:8px 0 0;font-size:13px}
 .line-head{margin:22px 0 0;padding-top:14px;border-top:1px solid #e3e8ef;font-weight:700;font-size:14px;color:#213952}
 .cart-flag{display:block;margin-top:4px;color:#9a5b00;font-size:12px;font-weight:600}
+.cart-account-note{display:block;margin-top:2px;color:#4b5563;font-size:12px}
 
 .card .name .product-title{display:block;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .card .name .product-title:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.15em}.offer-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:14px}
@@ -157,3 +266,39 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .detail-delivery{margin:-4px 0 12px;font-size:13px;line-height:1.7;color:#4d6177;overflow-wrap:anywhere}.guide-link{border:0;background:transparent;padding:0 2px;min-height:32px;color:#1c4f8a;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
 
 .notice-guide,.browse-guide{display:inline-block;margin-left:8px;font-weight:700;color:#1c4f8a;text-underline-offset:3px}.self-order-notice .notice-guide{margin:4px 0 0;display:inline-flex;min-height:32px;align-items:center}.hero-guide{margin:6px 0 0;text-align:center}.hero-guide a{color:#ffd86b;font-weight:700;text-underline-offset:3px;display:inline-flex;min-height:36px;align-items:center}
+/* 搜尋 0 件時的可點選建議（12/15） */
+.search-suggestions{margin:16px 0}
+.search-suggestions p{margin:0 0 8px}
+.search-suggestion-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.search-suggestion-buttons .chip{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+/* 搜尋 0 件時的「清除搜尋，查看全部商品」（12/16） */
+.empty-show-all{margin:12px 0}.empty-show-all .btn{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+/* 手機詳情：上方價格捲出畫面後，購買列顯示價格（detail-price-bar.mjs，12/16） */
+@media(max-width:700px){#detailDialog.price-away .actions .bar-price:not(:empty){display:block}}
+/* iPhone Safari：輸入框字級小於 16px 時聚焦會自動放大頁面。手機寬度下文字輸入一律 16px（不禁止縮放，12/16） */
+@media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
+/* 上一條被更具體的選擇器蓋過的下拉選單與備註欄：手機寬度下至少 16px（12/16，避免 iPhone 聚焦放大） */
+@media(max-width:700px){#language,.sort-control select,#sort,#sortOrder,#orderNote{font-size:16px!important}}
+/* Match the pre-translation height of the desktop locale prompt. */
+@media (min-width: 901px) {
+  html[lang="en"] body.landing-page .language-control > span { min-height: calc(1.5em + 21.8px); }
+}
+/* On short, narrow phones make room for backup mode before rendering. */
+@media (max-width: 360px) {
+  .shop-page { --backup-slot: 92px; }
+  .shop-page #backupBanner:not([hidden]) { margin-top: 4px; min-height: 88px; }
+  .shop-page #backupBanner:not([hidden]) + .main .catalog-controls { padding-top: 18px; }
+}
+/* 第十階段 V3 P1-2（12/19）：平板（701–1024px）詳情的購買列也固定在底部，價格捲出畫面後在購買列顯示（同手機，detail-price-bar.mjs）。 */
+@media(min-width:701px) and (max-width:1024px){
+ #detailDialog .actions{position:sticky;bottom:-24px;z-index:2;margin:12px -24px 0;padding:12px 24px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 16px #0b1e3814}
+ #detailDialog.price-away .actions .bar-price:not(:empty){display:block;flex:1 1 100%;margin:-2px 0 2px;font-size:20px;font-weight:800;color:#18283e}
+}
+/* 固定購買列不再蓋住捲到或用鍵盤移到的內容（購買須知連結、商品說明）：捲動與焦點都在購買列上方停下。 */
+@media(max-width:1024px){
+ #detailDialog{scroll-padding-bottom:160px}
+ #detailDialog #openBuyGuide,#detailDialog .detail-delivery,#detailDialog .description a{scroll-margin-bottom:160px}
+}
+/* V3 P1-4 鍵盤：Tab 到的元素不會被底部固定的購物車列蓋住；輸入框、下拉選單、摺疊標題也有明顯焦點框 */
+html:has(body.shop-page){scroll-padding-bottom:110px}
+.shop-page :is(input,select,textarea,summary):focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}

@@ -114,9 +114,12 @@ body.shop-page .region-showcase[data-layout="banner"] .region-slide figcaption {
 }
 .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls button:hover { background: #f6e9cb; }
 
-@media (max-width: 360px) {
+@media (max-width: 900px) {
   .shop-page #products > .region-showcase[data-layout="banner"] {
     grid-column: 1 / -1;
     margin: 0;
   }
 }
+.shop-page .region-showcase[hidden] { display: none; }
+/* 搜尋中（V3 P1-1）：結果直接接在搜尋與篩選下面；重複的自助結帳說明先收起，清除搜尋就回來。 */
+body.shop-page.catalog-searching #selfOrderNotice { display: none; }
