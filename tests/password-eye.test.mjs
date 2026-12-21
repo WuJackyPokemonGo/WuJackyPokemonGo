@@ -51,7 +51,9 @@ test('order confirmation shows contact, notes, payment, total and items before s
 test('terms: three key points shown, full terms folded, agreement box highlighted',()=>{
  const cm=src('checkout.mjs');
  for(const page of [src('checkout.html'),src('checkout-review.html')]){
-  assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：每件 = 1 個俱樂部（Mini PTC）帳號/);
+  assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：單隻商品每件交付 1 個 Mini PTC 帳號[^<]*每套交付的帳號數以商品明細為準/);
+  assert.match(page,/data-en="What you get: Each single-Pokémon item includes one Mini PTC account[^"]+number of accounts per bundle/);
+  assert.doesNotMatch(page,/每件\s*=\s*1 個俱樂部|each item = 1 Pokémon Trainer Club/i);
   assert.match(page,/>保證什麼：商品名稱或說明明列的條件均有保證。色違（Shiny）、百（Hundo）及特殊尺寸（XXL／XXS）的認定請見完整條款第 3 條/);
   assert.match(page,/item name or description\. See clause 3/);
   assert.doesNotMatch(page,/名稱有色違|only when the name says so/);
