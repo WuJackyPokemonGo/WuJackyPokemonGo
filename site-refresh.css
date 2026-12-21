@@ -910,7 +910,7 @@ body.atlas-page .nav #language{width:auto;min-width:154px;max-width:100%}
 body.atlas-page .cardzoom-wrap{position:relative;display:block;min-width:0}
 body.atlas-page .cardzoom-wrap>.cardzoom{width:100%;height:100%}
 body.atlas-page .cardzoom-wrap>.zoomhint{pointer-events:none;z-index:1}
-.cover-mark:before{content:'WJ'}
+.cover-mark:before{content:'WJ';content:'WJ'/''}
 /* V4.2 P1-03：放大鈕裡的代用封面不顯示「查看收藏詳情 ↗」（按了是放大，不是開詳情；詳情另有卡片按鈕），鈕裡看得到的字＝系列＋地區，都包含在按鈕名稱裡 */
 body.atlas-page .cardzoom .cover-hint{display:none}
 
