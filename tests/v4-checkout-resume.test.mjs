@@ -41,3 +41,15 @@ for(const path of ['checkout.html','checkout-review.html','guide.html'])test(pat
  assert.match(html,/每套交付的帳號數以商品明細為準/);
  assert.match(html,/number of accounts per bundle/);
 });
+test('persisted pageshow alone blocks payment until fresh lookup succeeds',async()=>{
+ const {events,requests,nodes,ctx,order}=setup('bank','zh');
+ events.pageshow({persisted:false});
+ assert.equal(requests.length,0);
+ events.pageshow({persisted:true});
+ assert.equal(requests.length,1);
+ assert(nodes.result.hidden&&nodes.message.hidden);
+ requests[0].resolve({...order,payment_reported:true});
+ await tick();
+ assert.equal(payInfoMode(ctx.current),'reported');
+ assert(!nodes.result.hidden);
+});
