@@ -59,9 +59,13 @@ async function runAxe(){const sha=q.get('sha'),lang=q.get('lang')||'zh';for(cons
  if(z){z.focus();z.click();await wait(400);const dlg=d.querySelector('dialog[open],[role=dialog]:not([hidden])');log('dialog open after click: '+!!dlg+(dlg?' focus in dialog: '+dlg.contains(d.activeElement):''));
   if(dlg){d.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await wait(300);const still=d.querySelector('dialog[open]');log('after Escape: dialog open='+!!still+' focus back on zoom='+(d.activeElement===z))}}
 }
-async function runFrame(){const sha=q.get('sha');const f=frame(W,H);f.src=base(sha)+(q.get('path')||'index.html');await new Promise(r=>f.onload=r);await wait(+q.get('wait')||5000);
- const d=f.contentDocument;const first=d.querySelector('.card,.product-card,[data-product]');const price=d.querySelector('.price, .card .price, [class*=price]');
- log('frame '+W+'x'+H+' first card top='+(first?Math.round(first.getBoundingClientRect().top):'none')+' bottom='+(first?Math.round(first.getBoundingClientRect().bottom):'')+' first price top='+(price?Math.round(price.getBoundingClientRect().top)+' text='+price.textContent.trim().slice(0,20):'none'))}
+async function runFrame(){const sha=q.get('sha');const f=frame(W,H);f.src=base(sha)+(q.get('path')||'index.html');await new Promise(r=>f.onload=r);await wait(+q.get('wait')||6000);
+ const d=f.contentDocument,box=e=>{if(!e)return 'none';const r=e.getBoundingClientRect();return Math.round(r.top)+'-'+Math.round(r.bottom)+(getComputedStyle(e).display==='none'||e.hidden?'(hidden)':'')};
+ const card=d.querySelector('#grid .card, .grid .card');const price=card&&card.querySelector('.price');const name=card&&card.querySelector('h2,h3,strong,.name');
+ log('frame '+W+'x'+H+' '+(q.get('path')||''));
+ log(' firstCard='+box(card)+' name='+box(name)+' price='+box(price)+(price?' "'+price.textContent.trim().slice(0,16)+'"':'')+' priceVisible='+(price?price.getBoundingClientRect().bottom<=H:false));
+ for(const sel of ['header.header','.catalog-intro','.catalog-controls','#selfOrderNotice','#orderStateNotice','.toolbar','#filters','#activeFilters','#shopRegions','.sectionhead','.browse-note','#cartbar,.cartbar','#homeEvents','.hero-banner'])log(' '+sel+'='+box(d.querySelector(sel)));
+}
 try{const m=q.get('mode');if(m==='cls')await runCLS();else if(m==='axe')await runAxe();else await runFrame();log('DONE')}catch(e){log('ERROR '+e.stack);log('DONE')}
 document.title='DONE';
 </script></body></html>
