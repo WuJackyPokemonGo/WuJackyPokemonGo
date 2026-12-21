@@ -143,9 +143,16 @@ function setCheck(state){
  $('message').hidden=blocked;
  retry.hidden=state!=='failed';
  retry.textContent=tr('重新查詢','Retry');
- notice.textContent=state==='failed'
-  ?tr('目前無法確認訂單狀態，請勿重複付款。請重新查詢。','Unable to verify order status. Do not pay again. Please retry.')
-  :tr('正在確認訂單狀態，請先不要付款。','Checking your order. Please wait before paying.');
+ if(state!=='failed'){
+  notice.textContent=tr('正在確認訂單狀態，請先不要付款。','Checking your order. Please wait before paying.');
+  return;
+ }
+ const until=current?.hold_until;
+ const deadline=Number.isFinite(Date.parse(until))?taipeiShort(until):'';
+ notice.textContent=tr(
+  '目前無法確認訂單狀態。已付款請勿重複付款。尚未付款請先重新查詢，確認仍可付款再操作。',
+  'Unable to verify order status. Already paid? Do not pay again. If unpaid, retry and confirm payment is still open before paying.'
+ )+(deadline?tr(` 原付款期限為台灣時間 ${deadline}，重查不會延長期限。`,` Original payment deadline: ${deadline} (Taiwan time). Retrying does not extend it.`):'');
 }
 async function refreshOrder(foreground=false){
  if(preview||!current)return;
