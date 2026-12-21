@@ -23,7 +23,7 @@ test('V4 P1-2 圖鑑放大鈕：鈕裡只有圖，類型、待核對、⤢ 在�
  assert.match(js,/if\(pic\.classList\.contains\('reference-cover'\)\)zoom\.setAttribute\('aria-label',coverZoomLabel\(r\)\)/);
  assert.match(js,/const z=box\.closest\('\.cardzoom'\);if\(z\)z\.setAttribute\('aria-label',coverZoomLabel\(row\)\)/,'圖片載入失敗改封面時名稱同步');
  assert.match(js,/node\('span','','cover-mark'\)/,'WJ 標記改成裝飾');
- assert.match(src('site-refresh.css'),/\.cover-mark:before\{content:'WJ'\}/);
+ assert.match(src('site-refresh.css'),/\.cover-mark:before\{content:'WJ';content:'WJ'\/''\}/,'V4.2：WJ 標誌不給替代文字');
  assert.doesNotMatch(js,/visual\.setAttribute\('aria-hidden'/);
 });
 test('V4 P1-3 英文詳情：WJ-0052／0384／0351／0244／0382 不再出現中文交付說明與指定性別限制',()=>{
