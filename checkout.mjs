@@ -29,7 +29,7 @@ const fmt=iso=>formatTaipei(iso,locale),hhmm=iso=>{const p=parts(iso);return p.h
 function translate(){
  document.documentElement.lang=locale==='zh'?'zh-Hant':'en';
  document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);
- renderTerms();renderMethods();renderCart();if(current)renderOrder(current);
+ if(blocked)setCheck(pendingCheck===revision?'loading':'failed');renderTerms();renderMethods();renderCart();if(current)renderOrder(current);
  $('message').textContent=lastMessage?tr(...lastMessage):'';
 }
 // 條款（Jacky 12/06）：上方固定露出 3 條重點，完整條款收在「查看完整條款（共 N 條）」裡。
@@ -130,18 +130,59 @@ function syncClock(o){const sc=service?.serverClock;skew=freshClock()?sc.offset:
 function phaseNow(o){const p=payPhase(o,clock());return !freshClock()&&o.id===shownId?forwardPhase(p,shownPhase):p}
 const shown=o=>orderForPhase(o,phaseNow(o));
 // B-PAY-CLOCK：頁面開著跨過付款期限或回報期限時，立刻重畫（收起帳號與複製鈕、改成勿再付款），並向伺服器重抓一次狀態。
-function refreshOrder(){if(preview||!current)return;phaseRefresh=Date.now();const id=current.id;
- (code?service.lookup(code):profile?service.lookupMember(id):Promise.reject()).then(o=>{if(o&&current?.id===id)renderOrder(o)}).catch(()=>{})}
+// A previous tab can still have a valid clock but stale payment instructions.
+let revision=0, pendingCheck=null, queuedCheck=false, blocked=false;
+const gate=n('section',null,'card'), notice=n('p'), retry=n('button');
+gate.id='orderCheck';gate.hidden=true;notice.setAttribute('role','status');
+retry.type='button';retry.onclick=()=>refreshOrder(true);
+gate.append(notice,retry);$('result').before(gate);
+function setCheck(state){
+ blocked=Boolean(state);
+ gate.hidden=!blocked;
+ $('result').hidden=blocked;
+ $('message').hidden=blocked;
+ retry.hidden=state!=='failed';
+ retry.textContent=tr('重新查詢','Retry');
+ notice.textContent=state==='failed'
+  ?tr('目前無法確認訂單狀態，請勿重複付款。請重新查詢。','Unable to verify order status. Do not pay again. Please retry.')
+  :tr('正在確認訂單狀態，請先不要付款。','Checking your order. Please wait before paying.');
+}
+async function refreshOrder(foreground=false){
+ if(preview||!current)return;
+ if(foreground){
+  if(pendingCheck===revision)return;
+  setCheck('loading');
+  if(busy){queuedCheck=true;return}
+ }else if(blocked||busy)return;
+ phaseRefresh=Date.now();
+ const id=current.id, ticket=++revision;
+ if(foreground)pendingCheck=ticket;
+ try{
+  const o=await (code?service.lookup(code):service.lookupMember(id));
+  if(ticket!==revision||current?.id!==id)return;
+  if(!o||o.id!==id)throw Error('Unexpected order');
+  renderOrder(o);
+ }catch{
+  if(ticket===revision&&foreground)setCheck('failed');
+ }finally{if(pendingCheck===ticket)pendingCheck=null}
+}
 function watchPhase(){if(!current)return;const phase=phaseNow(current);
  if(phase!==shownPhase){renderOrder(current);if(Date.now()-phaseRefresh>=30000)refreshOrder();return}
  if(!freshClock()&&['pay','report'].includes(phase)&&document.visibilityState==='visible'&&Date.now()-phaseRefresh>=60000)refreshOrder()}
 function renderTimer(){const t=$('holdTimer');if(!t)return;watchPhase();const o=current&&shown(current),left=holdLeft(o)?new Date(o.hold_until)-clock():0;t.hidden=!(left>0);renderReportDeadline(o,left>0);if(!(left>0))return;const s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60,pad=x=>String(x).padStart(2,'0'),left_=(h?h+':'+pad(m):m)+':'+pad(sec);
  t.textContent=tr(`⏱ 請在 ${left_} 內付款（${taipeiShort(o.hold_until)} 前）`,`⏱ Pay within ${left_} (by ${taipeiShort(o.hold_until)}, Taiwan time)`);t.classList.toggle('urgent',s<600)}
 setInterval(renderTimer,1000);setInterval(renderSummary,30000);
-// 背景分頁的計時器會被瀏覽器放慢；回到分頁時馬上檢查一次。
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderTimer()});
-// 返回上一頁從瀏覽器快取還原時，畫面可能是回報前的舊樣子（還有收款資料）：立刻重畫並向伺服器重抓（Jacky V3 P0-1）。
-window.addEventListener('pageshow',e=>{if(e.persisted&&current){renderOrder(current);refreshOrder()}});
+function resumeOrder(){
+ if(document.visibilityState!=='visible'||!current||preview)return;
+ if(CLOCK_METHODS.includes(current.payment_method)&&['pay','report_only'].includes(payInfoMode(current)))refreshOrder(true);
+ else renderTimer();
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')resumeOrder();
+ else {revision++;pendingCheck=null}
+});
+window.addEventListener('focus',resumeOrder);
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeOrder()});
 const methodName=(v,r)=>tr(...orderMethodName(v,r));
 async function copyText(text,button){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}const label=button.textContent;button.textContent=ok?tr('已複製 ✓','Copied ✓'):tr('請長按複製','Long-press to copy');setTimeout(()=>button.textContent=label,2000)}
 function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row');row.append(n('span',label+'：'+value));if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
@@ -190,7 +231,7 @@ function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderStep
  for(const st of r.steps){const li=n('li',null,'step-'+st.state);li.append(n('span',st.state==='done'?'✓':'','dot'),n('span',tr(st.zh,st.en),'label'));ol.append(li)}
  $('orderStopped').hidden=!r.stopped;$('orderStopped').textContent=r.stopped?statusText(o):''}
 function renderOrder(o){
- if(o!==current){syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);$('result').hidden=false;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
+ if(o!==current){revision++;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
  renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
  $('paymentForm').hidden=o.payment_method==='p8591'||isOverseas(o.payment_method)||o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
@@ -218,7 +259,7 @@ function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f
 for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
 for(let m=0;m<60;m++)$('paymentForm').paid_minute.append(new Option(String(m).padStart(2,'0')));
 fillTime();$('paidNow').onclick=fillTime;for(const k of ['paid_date','paid_hour','paid_minute'])$('paymentForm')[k].addEventListener('change',()=>{paidTimeEdited=true});
-async function run(fn){if(busy)return;busy=true;sync();try{await fn()}catch(e){tellError(e)}finally{busy=false;sync()}}
+async function run(fn){if(busy)return;revision++;busy=true;sync();try{await fn()}catch(e){tellError(e)}finally{busy=false;sync();if(queuedCheck){queuedCheck=false;resumeOrder()}}}
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate();sync()};
 applyContactLink($('lineLink'));applyContactLink($('otherLine'));
 $('orderForm').accepted_terms.onchange=sync;
@@ -264,7 +305,7 @@ function reportStatus(pair,kind='error'){const box=$('reportStatus');if(!pair){b
  box.hidden=false;box.className='report-status '+kind;box.dataset.zh=pair[0];box.dataset.en=pair[1];box.textContent=tr(...pair);if(kind==='error')box.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function reportButton(sending){reportSending=sending;const b=$('report');b.textContent=sending?tr('送出中…','Sending…'):tr('送出付款回報','Submit payment report');b.setAttribute('aria-busy',String(sending))}
 watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null)});
-$('paymentForm').onsubmit=e=>{e.preventDefault();if(busy||reportSending)return;const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
+$('paymentForm').onsubmit=e=>{e.preventDefault();if(blocked||busy||reportSending)return;const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
  const {errors,mismatch}=checkReport(v,{method:current?.payment_method,total:current?.total,createdAt:current?.created_at,proofs:proofs.length});
  if(showFieldErrors(f,errors,tr)){reportStatus(MESSAGES[errors[0].code]);return}
  const key=[v.amount,current?.total].join('|');
