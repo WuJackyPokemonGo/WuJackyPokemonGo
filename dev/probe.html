@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><title>probe</title>
+<style>body{margin:0;font:12px monospace}#out{white-space:pre-wrap;padding:8px}iframe{border:0;display:block;background:#fff}</style></head><body>
+<div id="frameBox"></div><pre id="out">starting…</pre>
+<script type="module">
+// 量測工具（只在暫存分支，不進正式 PR）。用法：
+// ?mode=cls&shas=a,b&langs=zh,en&states=login,guest,fail&speeds=normal,slow&runs=3&w=390&h=844
+// ?mode=axe&sha=x&lang=zh&w=1280&h=900   ?mode=frame&sha=x&path=shop.html?q=Champions&w=320&h=568
+const q=new URLSearchParams(location.search),out=document.getElementById('out'),box=document.getElementById('frameBox');
+const REPO='/WuJackyPokemonGo/WuJackyPokemonGo/';const base=sha=>REPO+sha+'/';
+const log=s=>{out.textContent+='\n'+s};const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const W=+q.get('w')||390,H=+q.get('h')||844;
+async function snapshotInfo(sha){const s=await (await fetch(base(sha)+'data/catalog-snapshot.json')).json();let ov=null;try{ov=(await (await fetch(base(sha)+'data/background-overrides-snapshot.json')).json()).source_version}catch{}
+ const sell=s.products.filter(p=>p.status==='available'&&p.price>0&&p.stock_quantity>0);return {version:{catalog:s.source_version,overrides:ov||'0'.repeat(32)},cart:sell.slice(0,2).map(p=>({id:p.id,qty:1}))}}
+function stub(P){return `<script>(()=>{const P=${JSON.stringify(P)};const realFetch=window.fetch.bind(window);const wait=ms=>new Promise(r=>setTimeout(r,ms));
+window.__shifts=[];const desc=n=>{if(!n)return '?';if(n.nodeType!==1)n=n.parentElement;if(!n)return '?';return n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+(typeof n.className==='string'&&n.className.trim()?'.'+n.className.trim().split(/\\s+/).join('.'):'')};
+try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__shifts.push({t:Math.round(e.startTime),v:e.value,r:e.hadRecentInput,s:(e.sources||[]).map(s=>desc(s.node)+' y'+Math.round(s.previousRect.y)+'→'+Math.round(s.currentRect.y)+' h'+Math.round(s.previousRect.height)+'→'+Math.round(s.currentRect.height))})}).observe({type:'layout-shift',buffered:true})}catch(e){window.__shiftErr=String(e)}
+window.fetch=async(input,init={})=>{const url=typeof input==='string'?input:input.url;
+ if(url.includes('/functions/v1/self-checkout')){let b={};try{b=JSON.parse(init.body||'{}')}catch{}await wait(P.delay);if(P.state==='fail')throw new TypeError('Failed to fetch');if(b.action==='config')return new Response(JSON.stringify({data:{...P.config,allow_guest_checkout:P.state==='guest'}}),{status:200,headers:{'content-type':'application/json'}});return new Response('{"error":"unknown"}',{status:400})}
+ if(url.includes('storefront_snapshot_version')){await wait(P.delay);return new Response(JSON.stringify(P.version),{status:200,headers:{'content-type':'application/json'}})}
+ if(url.includes('supabase.co')){await wait(P.delay);return new Response('[]',{status:200,headers:{'content-type':'application/json'}})}
+ if(P.netDelay)await wait(P.netDelay);return realFetch(input,init)};})();<\/script>`}
+async function pageDoc(sha,path,P,extraHead=''){let html=await (await fetch(base(sha)+path)).text();
+ html=html.replace(/<head>/i,'<head><base href="'+location.origin+base(sha)+'">'+extraHead+stub(P));
+ if(P.moduleDelay)html=html.replace(/<script type="module" src="([^"]+)"><\/script>/g,(m,src)=>'<script type="module">await new Promise(r=>setTimeout(r,'+P.moduleDelay+'));await import(new URL('+JSON.stringify(src)+',document.baseURI).href)<\/script>');
+ return html}
+function frame(w,h){box.replaceChildren();const f=document.createElement('iframe');f.style.width=w+'px';f.style.height=h+'px';box.append(f);return f}
+function cls(shifts){let best=0,cur=0,start=-1,prev=-1;for(const e of shifts.filter(e=>!e.r)){if(prev<0||e.t-prev>1000||e.t-start>5000){cur=0;start=e.t}cur+=e.v;prev=e.t;best=Math.max(best,cur)}return best}
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+async function runCLS(){const shas=q.get('shas').split(','),langs=(q.get('langs')||'zh,en').split(','),states=(q.get('states')||'login,guest,fail').split(','),speeds=(q.get('speeds')||'normal,slow').split(','),runs=+q.get('runs')||3;
+ for(const sha of shas){const info=await snapshotInfo(sha);const {createPreviewService}=await import(location.origin+base(sha)+'checkout-preview.mjs');const config=await createPreviewService().call('config');
+ log('SHA '+sha+' viewport '+W+'x'+H+' cart='+info.cart.length);
+ for(const speed of speeds)for(const lang of langs)for(const state of states){const vals=[],srcs={},states2=[];
+  for(let i=0;i<runs;i++){for(const k of Object.keys(localStorage))localStorage.removeItem(k);sessionStorage.clear();localStorage.setItem('wj_store_locale',lang);localStorage.setItem('wj_live_inquiry_cart_v1',JSON.stringify(info.cart));
+   const P={state,delay:speed==='slow'?1500:350,moduleDelay:speed==='slow'?1200:0,netDelay:speed==='slow'?800:0,config,version:info.version};
+   const f=frame(W,H);const doc=await pageDoc(sha,'checkout.html',P);f.srcdoc=doc;await new Promise(r=>f.onload=r);await wait(P.delay+P.moduleDelay+P.netDelay+3500);
+   const w=f.contentWindow,d=f.contentDocument;const v=cls(w.__shifts||[]);vals.push(v);
+   for(const e of (w.__shifts||[]))for(const s of e.s){const k=s.replace(/ y.*/,'');srcs[k]=(srcs[k]||0)+e.v/ e.s.length}
+   const vis=id=>{const e=d.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=='none'};
+   const lay=d.querySelector('.layout');states2.push([vis('signInNotice')?'N':'-',vis('guestPrompt')?'G':'-',vis('lookupCard')?'L':'-',lay&&getComputedStyle(lay).display!=='none'?'Y'+Math.round(lay.getBoundingClientRect().top):'Yx',(d.getElementById('message').textContent||'').slice(0,14)].join(''));
+   if(i===0)log('   first-run entries: '+(w.__shifts||[]).map(e=>e.t+'ms '+e.v.toFixed(4)+' ['+e.s.join('; ')+']').join(' | '));
+  }
+  const top=Object.entries(srcs).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+'≈'+(v/runs).toFixed(3)).join(', ');
+  log(['RESULT',sha.slice(0,7),speed,lang,state,'median='+med(vals).toFixed(5),'max='+Math.max(...vals).toFixed(5),'runs='+vals.map(v=>v.toFixed(4)).join('/'),'state='+states2.join('/'),'src: '+top].join(' | '))}}
+}
+async function runAxe(){const sha=q.get('sha'),lang=q.get('lang')||'zh';for(const k of Object.keys(localStorage))localStorage.removeItem(k);localStorage.setItem('wj_store_locale',lang);
+ const info=await snapshotInfo(sha);const fail=q.get('failimg')!=='0';
+ const P={state:'login',delay:50,moduleDelay:0,netDelay:0,config:{},version:info.version};
+ const f=frame(W,H);f.srcdoc=await pageDoc(sha,q.get('path')||'backgrounds.html',P,fail?'<meta http-equiv="Content-Security-Policy" content="img-src \'none\'">':'');await new Promise(r=>f.onload=r);await wait(4000);
+ const d=f.contentDocument,w=f.contentWindow;const cards=[...d.querySelectorAll('.cardzoom')];log('zoom buttons: '+cards.length);
+ for(const c of cards){c.scrollIntoView({block:'center'});await wait(60)}await wait(1500);
+ const s=d.createElement('script');s.src='https://cdn.jsdelivr.net/npm/axe-core@4.10.3/axe.min.js';d.head.append(s);await new Promise((r,j)=>{s.onload=r;s.onerror=j});
+ const res=await w.axe.run(d,{runOnly:{type:'rule',values:['label-content-name-mismatch','button-name','image-alt','aria-allowed-attr','color-contrast','nested-interactive','aria-hidden-focus']},rules:{'label-content-name-mismatch':{enabled:true}}});
+ const covers=d.querySelectorAll('.cardzoom .reference-cover').length;log('fallback covers: '+covers);
+ for(const v of res.violations)log('VIOLATION '+v.id+' nodes='+v.nodes.length+' e.g. '+v.nodes.slice(0,2).map(n=>n.target.join(' ')+' :: '+(n.any[0]?.message||n.all[0]?.message||'')).join(' || '));
+ log('passes: '+res.passes.map(p=>p.id+'='+p.nodes.length).join(', '));
+ const z=cards[0];if(z)log('sample name="'+(z.getAttribute('aria-label')||'')+'" text="'+z.innerText.replace(/\s+/g,' ').trim()+'"');
+ // keyboard: focus first zoom, Enter → dialog open?, Escape → closed & focus back
+ if(z){z.focus();z.click();await wait(400);const dlg=d.querySelector('dialog[open],[role=dialog]:not([hidden])');log('dialog open after click: '+!!dlg+(dlg?' focus in dialog: '+dlg.contains(d.activeElement):''));
+  if(dlg){d.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await wait(300);const still=d.querySelector('dialog[open]');log('after Escape: dialog open='+!!still+' focus back on zoom='+(d.activeElement===z))}}
+}
+async function runFrame(){const sha=q.get('sha');const f=frame(W,H);f.src=base(sha)+(q.get('path')||'index.html');await new Promise(r=>f.onload=r);await wait(+q.get('wait')||5000);
+ const d=f.contentDocument;const first=d.querySelector('.card,.product-card,[data-product]');const price=d.querySelector('.price, .card .price, [class*=price]');
+ log('frame '+W+'x'+H+' first card top='+(first?Math.round(first.getBoundingClientRect().top):'none')+' bottom='+(first?Math.round(first.getBoundingClientRect().bottom):'')+' first price top='+(price?Math.round(price.getBoundingClientRect().top)+' text='+price.textContent.trim().slice(0,20):'none'))}
+try{const m=q.get('mode');if(m==='cls')await runCLS();else if(m==='axe')await runAxe();else await runFrame();log('DONE')}catch(e){log('ERROR '+e.stack);log('DONE')}
+document.title='DONE';
+</script></body></html>
