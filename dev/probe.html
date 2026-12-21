@@ -53,6 +53,7 @@ async function runAxe(){const sha=q.get('sha'),lang=q.get('lang')||'zh';for(cons
  const covers=d.querySelectorAll('.cardzoom .reference-cover').length;log('fallback covers: '+covers);
  for(const v of res.violations)log('VIOLATION '+v.id+' nodes='+v.nodes.length+' e.g. '+v.nodes.slice(0,2).map(n=>n.target.join(' ')+' :: '+(n.any[0]?.message||n.all[0]?.message||'')).join(' || '));
  log('passes: '+res.passes.map(p=>p.id+'='+p.nodes.length).join(', '));
+ try{const z0=d.querySelector('.cardzoom .reference-cover')?.closest('.cardzoom');if(z0){w.axe.setup&&w.axe.setup(d);const vn=w.axe.utils.getNodeFromTree(z0);log('axe visible="'+w.axe.commons.text.subtreeText(vn,{subtreeDescendant:true,ignoreIconLigature:true})+'" acc="'+w.axe.commons.text.accessibleTextVirtual(vn)+'"');w.axe.teardown&&w.axe.teardown()}}catch(e){log('axe-introspect '+e)}
  const z=cards[0];if(z)log('sample name="'+(z.getAttribute('aria-label')||'')+'" text="'+z.innerText.replace(/\s+/g,' ').trim()+'"');
  // keyboard: focus first zoom, Enter → dialog open?, Escape → closed & focus back
  if(z){z.focus();z.click();await wait(400);const dlg=d.querySelector('dialog[open],[role=dialog]:not([hidden])');log('dialog open after click: '+!!dlg+(dlg?' focus in dialog: '+dlg.contains(d.activeElement):''));
