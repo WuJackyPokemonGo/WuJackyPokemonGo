@@ -948,3 +948,41 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
  body.shop-page .header-actions .language-control>span{display:none}
  body.shop-page .catalog-intro .section-eyebrow{display:none}
 }
+
+/* V4.3: keep the shop toolbar in the same position before and after typing.
+   Leave the footer email link and header LINE link available on short desktops. */
+@media(min-width:961px) and (max-height:780px){
+ body.shop-page .header-actions>.header-email{display:none}
+ body.shop-page .header{padding-block:10px}
+ body.shop-page .site-nav{margin-top:6px}
+ body.shop-page .main{padding-top:8px}
+ body.shop-page .catalog-intro{margin-bottom:6px}
+ body.shop-page .sectionhead{margin-block:8px}
+ body.shop-page .catalog-controls{--pending-notice:60px;--notice-gap:8px}
+ body.shop-page .self-order-notice:not([hidden]){
+  display:flex;flex-flow:row wrap;align-items:center;gap:4px 12px;
+  padding-block:8px;margin-bottom:var(--notice-gap);min-height:var(--pending-notice)
+ }
+ body.shop-page .self-order-notice .notice-guide{margin:0 0 0 auto;min-height:44px}
+}
+/* On narrow, short screens reclaim vertical space without shrinking controls.
+   Long translations still wrap and the cart clears the bottom safe area. */
+@media(max-width:360px) and (max-height:650px){
+ body.shop-page .header{padding-block:6px}
+ body.shop-page .toprow{row-gap:4px}
+ body.shop-page .site-nav{margin-top:4px}
+ body.shop-page .main{padding-top:4px}
+ body.shop-page .main .catalog-intro{min-height:28px;margin-bottom:2px}
+ body.shop-page .main .catalog-mobile-guide{min-height:44px}
+ body.shop-page .catalog-controls{padding-block:4px 1px;--notice-gap:4px}
+ body.shop-page .offer-filters{margin-block:4px}
+ body.shop-page #filters{margin-top:4px}
+ body.shop-page .sectionhead{margin-block:4px}
+ body.shop-page .cartbar{bottom:0;padding-block:6px max(6px,env(safe-area-inset-bottom))}
+ body.shop-page .cartbar .btn{min-height:44px}
+ body.shop-page.catalog-searching #products .cardbody{padding-top:6px}
+}
+/* The empty-state link sits on a light background inside the dark viewer. */
+#bgViewer .viewer-actions a.quiet{background:#fff8e1;color:#553900;border-color:#d7be7f;align-items:center}
+#bgViewer .viewer-actions a.quiet:is(:hover,:focus-visible){background:#ffe69c;color:#382700;text-decoration:underline}
+#bgViewer .viewer-actions a.quiet:focus-visible{outline:3px solid white;outline-offset:3px}
