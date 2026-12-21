@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {CLOCK_METHODS,payInfoMode,taipeiShort} from '../checkout-service.mjs';
+import {CLOCK_METHODS,payInfoMode,taipeiShort,validDeadline} from '../checkout-service.mjs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const source=read('checkout.mjs');
 const block=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
@@ -10,7 +10,7 @@ function setup(method,lang){
  const events={}, requests=[], nodes={result:{before(){}},message:{}};
  const page={visibilityState:'visible',addEventListener:(k,v)=>events[k]=v};
  const order={id:'fake',payment_method:method,status:'pending_review',total:100,received:0};
- const ctx={document:page,window:page,CLOCK_METHODS,payInfoMode,taipeiShort,preview:false,current:order,code:'demo',busy:false,phaseRefresh:0,
+ const ctx={document:page,window:page,CLOCK_METHODS,payInfoMode,taipeiShort,validDeadline,preview:false,current:order,code:'demo',busy:false,phaseRefresh:0,
   $:k=>nodes[k],n:()=>({setAttribute(){},append(){}}),tr:(zh,en)=>lang==='zh'?zh:en,
   renderTimer(){},service:{lookup:()=>new Promise((resolve,reject)=>requests.push({resolve,reject}))}};
  runInNewContext(block('let revision=','function watchPhase(')+block('function resumeOrder','const methodName=')+
@@ -67,5 +67,39 @@ for(const lang of ['zh','en'])for(const valid of [true,false]){
   assert.doesNotMatch(msg,/01:05|NaN|invalid/);
   if(valid)assert.match(msg,lang==='zh'?/12\/22 00:05.*不會延長/:/12\/22 00:05.*does not extend/);
   else assert.doesNotMatch(msg,/原付款期限|Original payment deadline/);
+ });
+}
+
+import {reportedAwaitingCheck,REPORTED_STATUS,doneMessage,orderAsShown,offsetFromFlags} from '../checkout-service.mjs';
+for(const method of CLOCK_METHODS)for(const lang of ['zh','en']){
+ test(method+' '+lang+' successful lookup with an invalid deadline never renders payment instructions',()=>{
+  const box={classList:{remove(){}},replaceChildren(){this.text=''},append(value){this.text+=value}};
+  const ctx={CLOCK_METHODS,payInfoMode,reportedAwaitingCheck,REPORTED_STATUS,
+   tr:(zh,en)=>lang==='zh'?zh:en,$:()=>box,n:(_,text)=>text};
+  runInNewContext(block('const statuses=','function renderSummary(')+block('function renderPayInfo(','function renderContact('),ctx);
+  const base={status:'pending_review',payment_method:method,total:100,received:0,report_until:'2026-12-21T17:05:00Z'};
+  for(const hold_until of [null,undefined,'bad','2026-02-30T16:05:00Z',0,'2026-12-21']){
+   for(const flags of [{},{pay_closed:false},{pay_closed:true},{expired:true},{report_until:null}]){
+    const raw={...base,hold_until,...flags};
+    const o=orderAsShown(raw,Date.parse('2026-12-21T15:05:00Z'));
+    assert.equal(offsetFromFlags(raw,0,123),123);
+    assert.equal(payInfoMode(o),flags.expired?'stop':'unknown');
+    assert.equal(ctx.holdLeft(o),'');
+    const status=ctx.statusText(o);
+    assert.doesNotMatch(status,/待付款|Awaiting payment|08:00/);
+    if(flags.pay_closed)assert.match(status,/期限已過|Payment closed/);
+    ctx.renderPayInfo(o);
+    assert.match(box.text,/不要付款|勿再付款|do not pay/i);
+    assert.doesNotMatch(doneMessage('placed',o,payInfoMode(o)).join(' '),/依下方資訊在期限內付款|Please pay with/);
+   }
+   assert.equal(payInfoMode({...base,hold_until,payment_reported:true}),'reported');
+   assert.equal(payInfoMode({...base,hold_until,status:'cancelled',pay_closed:true}),'stop');
+  }
+  const valid={...base,hold_until:'2026-12-22T00:05:00.123456+08:00'};
+  assert.equal(payInfoMode(valid),'pay');
+  assert.equal(payInfoMode({...valid,report_until:null}),'pay');
+  assert.equal(payInfoMode({...valid,pay_closed:true}),'report_only');
+  assert.equal(payInfoMode({...valid,pay_closed:true,report_until:null}),'unknown');
+  assert.equal(payInfoMode({...valid,report_until:'bad'}),'unknown');
  });
 }
