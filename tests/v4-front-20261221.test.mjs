@@ -6,12 +6,12 @@ const CJK=/[\u4e00-\u9fff]/;
 test('V4 P1-1 結帳頁 CLS：開頁就排好版面，不先藏聯絡卡、不等網路才插入登入提示',()=>{
  const js=src('checkout.mjs'),css=src('checkout.css');
  assert.match(js,/async function boot\(\)\{\$\('contactCard'\)\.classList\.add\('booting'\);/);
- assert.doesNotMatch(js,/\$\('contactCard'\)\.hidden=true/,'不再整塊藏起再顯示');
+ assert.doesNotMatch(js.replace(/loadFailed=true;\$\('contactCard'\)\.hidden=true/,''),/\$\('contactCard'\)\.hidden=true/,'不再整塊藏起再顯示（只有載入失敗才收起聯絡卡）');
  assert.match(js,/function earlyLayout\(\)\{if\(preview\)return;members=createMemberService\(\{storage:localStorage\}\);/);
  assert.match(js,/else\{earlyGuest=true;\$\('signInNotice'\)\.hidden=false;guestView\(true\);\$\('lookupCard'\)\.hidden=true\}/);
- assert.match(js,/else if\(earlyGuest\)\{\$\('signInNotice'\)\.hidden=true;guestView\(false\);/,'設定允許訪客時改回');
+ assert.match(js,/else if\(earlyGuest\)\{noticeMode\('guest'\);guestView\(false\);/,'設定允許訪客時同一張卡換文字（V4.2）');
  assert.match(js,/if\(!profile\)\$\('memberBar'\)\.hidden=true;/,'登入紀錄失效時收起會員列');
- assert.match(js,/if\(earlyGuest\)\{\$\('signInNotice'\)\.hidden=true;\$\('lookupCard'\)\.hidden=false\}translate\(\);closeCheckout\(/,'載入失敗時不留「需先登入」、恢復訂單查詢，和原本一樣');
+ assert.match(js,/if\(earlyGuest\)\{noticeMode\('failed'\);\$\('lookupCard'\)\.hidden=false\}/,'載入失敗：同一張卡改寫成載入失敗＋重新整理，恢復訂單查詢（V4.2）');
  assert.match(css,/#contactCard\.booting\{visibility:hidden\}/);
  // 付款狀態更新、錯誤訊息照舊：#message 不被隱藏，renderOrder 未動
  assert.match(src('checkout.html'),/<p id="message" role="status" aria-live="polite"><\/p>/);
@@ -35,7 +35,8 @@ test('V4 P1-3 英文詳情：WJ-0052／0384／0351／0244／0382 不再出現中
  assert.match(localizedDescription(sku('WJ-0384'),'en'),/📦 Each set delivers 8 accounts/);
  // 中文照舊；看不懂的行原樣保留，不猜
  assert.equal(localizedDescription(sku('WJ-0384'),'zh'),sku('WJ-0384').description);
- assert.equal(translateDescriptionLine('・木守宮（英國國民信託背景）× 2',{}),'・木守宮（英國國民信託背景）× 2');
+ assert.equal(translateDescriptionLine('・木守宮（英國國民信託背景）× 2',{}),'・Treecko (National Trust background) × 2','V4.2 套組明細');
+ assert.equal(translateDescriptionLine('・木守宮（某某背景）× 2',{}),'・木守宮（某某背景）× 2','表裡沒有的詞整行不翻');
  assert.equal(translateDescriptionLine('其中某某某暫不接受指定性別，如有需求請先洽詢。',{}),'其中某某某暫不接受指定性別，如有需求請先洽詢。','認不得的寶可夢名不翻');
  // 中英並列的說明：英文行已寫的不重複，只補指定性別
  const p387=sku('WJ-0387');if(p387){const en=localizedDescription(p387,'en');assert.doesNotMatch(en,CJK);assert.match(en,/Gender cannot be chosen/)}
