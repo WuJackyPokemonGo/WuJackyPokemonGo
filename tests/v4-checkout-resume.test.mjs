@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {CLOCK_METHODS,payInfoMode} from '../checkout-service.mjs';
+import {CLOCK_METHODS,payInfoMode,taipeiShort} from '../checkout-service.mjs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const source=read('checkout.mjs');
 const block=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
@@ -10,7 +10,7 @@ function setup(method,lang){
  const events={}, requests=[], nodes={result:{before(){}},message:{}};
  const page={visibilityState:'visible',addEventListener:(k,v)=>events[k]=v};
  const order={id:'fake',payment_method:method,status:'pending_review',total:100,received:0};
- const ctx={document:page,window:page,CLOCK_METHODS,payInfoMode,preview:false,current:order,code:'demo',busy:false,phaseRefresh:0,
+ const ctx={document:page,window:page,CLOCK_METHODS,payInfoMode,taipeiShort,preview:false,current:order,code:'demo',busy:false,phaseRefresh:0,
   $:k=>nodes[k],n:()=>({setAttribute(){},append(){}}),tr:(zh,en)=>lang==='zh'?zh:en,
   renderTimer(){},service:{lookup:()=>new Promise((resolve,reject)=>requests.push({resolve,reject}))}};
  runInNewContext(block('let revision=','function watchPhase(')+block('function resumeOrder','const methodName=')+
@@ -53,3 +53,19 @@ test('persisted pageshow alone blocks payment until fresh lookup succeeds',async
  assert.equal(payInfoMode(ctx.current),'reported');
  assert(!nodes.result.hidden);
 });
+
+for(const lang of ['zh','en'])for(const valid of [true,false]){
+ test(lang+' failed lookup shows neutral guidance and only a valid original deadline '+valid,async()=>{
+  const {events,requests,nodes,ctx,order}=setup('bank',lang);
+  order.hold_until=valid?'2026-12-21T16:05:00Z':'invalid';
+  order.report_until='2026-12-21T17:05:00Z';
+  events.focus();
+  requests[0].reject(Error('offline'));await tick();
+  const msg=ctx.info.textContent;
+  assert.match(msg,lang==='zh'?/已付款請勿重複付款.*尚未付款請先重新查詢/:/Already paid.*Do not pay again.*If unpaid, retry/);
+  assert(nodes.result.hidden&&nodes.message.hidden&&!ctx.retryCheck.hidden);
+  assert.doesNotMatch(msg,/01:05|NaN|invalid/);
+  if(valid)assert.match(msg,lang==='zh'?/12\/22 00:05.*不會延長/:/12\/22 00:05.*does not extend/);
+  else assert.doesNotMatch(msg,/原付款期限|Original payment deadline/);
+ });
+}
