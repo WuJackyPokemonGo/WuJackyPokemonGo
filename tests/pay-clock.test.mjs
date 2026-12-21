@@ -33,7 +33,7 @@ test('B-PAY-CLOCK: checkout redraws on phase change, re-reads the order, polls w
  const js=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
  assert.match(js,/function watchPhase\(\)\{if\(!current\)return;const phase=phaseNow\(current\);\n if\(phase!==shownPhase\)\{renderOrder\(current\);if\(Date\.now\(\)-phaseRefresh>=30000\)refreshOrder\(\);return\}/);
  assert.match(js,/if\(!freshClock\(\)&&\['pay','report'\]\.includes\(phase\)&&document\.visibilityState==='visible'&&Date\.now\(\)-phaseRefresh>=60000\)refreshOrder\(\)/);
- assert.match(js,/if\(o!==current\)\{syncClock\(o\);phaseRefresh=Date\.now\(\)\}current=o;shownPhase=phaseNow\(o\);shownId=o\.id;o=orderForPhase\(o,shownPhase\);/);
+ assert.match(js,/if\(o!==current\)\{revision\+\+;if\(blocked\)setCheck\(null\);syncClock\(o\);phaseRefresh=Date\.now\(\)\}current=o;shownPhase=phaseNow\(o\);shownId=o\.id;o=orderForPhase\(o,shownPhase\);/);
  assert.match(js,/function renderTimer\(\)\{const t=\$\('holdTimer'\);if\(!t\)return;watchPhase\(\);/);
  assert.match(js,/left=holdLeft\(o\)\?new Date\(o\.hold_until\)-clock\(\):0/);
  assert.match(js,/const m=Math\.ceil\(\(new Date\(o\.hold_until\)-clock\(\)\)\/60000\)/);
