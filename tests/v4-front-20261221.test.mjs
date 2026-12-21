@@ -11,6 +11,7 @@ test('V4 P1-1 結帳頁 CLS：開頁就排好版面，不先藏聯絡卡、不�
  assert.match(js,/else\{earlyGuest=true;\$\('signInNotice'\)\.hidden=false;guestView\(true\);\$\('lookupCard'\)\.hidden=true\}/);
  assert.match(js,/else if\(earlyGuest\)\{\$\('signInNotice'\)\.hidden=true;guestView\(false\);/,'設定允許訪客時改回');
  assert.match(js,/if\(!profile\)\$\('memberBar'\)\.hidden=true;/,'登入紀錄失效時收起會員列');
+ assert.match(js,/if\(earlyGuest\)\{\$\('signInNotice'\)\.hidden=true;\$\('lookupCard'\)\.hidden=false\}translate\(\);closeCheckout\(/,'載入失敗時不留「需先登入」、恢復訂單查詢，和原本一樣');
  assert.match(css,/#contactCard\.booting\{visibility:hidden\}/);
  // 付款狀態更新、錯誤訊息照舊：#message 不被隱藏，renderOrder 未動
  assert.match(src('checkout.html'),/<p id="message" role="status" aria-live="polite"><\/p>/);

@@ -348,5 +348,5 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
  if(!config.enabled)closeCheckout();else if(guestBlocked){$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}
  else if(earlyGuest){$('signInNotice').hidden=true;guestView(false);if(!current)$('lookupCard').hidden=false}
  if(service.pending)tell('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.');sync();
-}catch(e){booting=false;$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');translate();closeCheckout(config&&config.enabled===false?'closed':'load_failed');$('submit').disabled=true}}
+}catch(e){booting=false;$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');if(earlyGuest){$('signInNotice').hidden=true;$('lookupCard').hidden=false}translate();closeCheckout(config&&config.enabled===false?'closed':'load_failed');$('submit').disabled=true}}
 boot();
