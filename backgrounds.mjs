@@ -34,11 +34,11 @@ function options(id,entries,all){const select=$(id),value=select.value;select.re
 function buildOptions(){const series=[...new Map([...data.records,...(data.additional_announced_events??[])].map(r=>[r.series,getLocale()==='zh'?r.series_zh:(r.series==='Other'?tr('其他活動','Other'):r.series)])).entries()];options('series',series,tr('全部系列','All series'));const years=[...new Set([...data.records,...(data.additional_announced_events??[])].map(r=>r.year).filter(Boolean))].sort().reverse();options('year',years.map(y=>[y,y]),tr('全部年份','All years'));const regions=[...new Map([...data.records,...(data.additional_announced_events??[])].map(r=>[r.region_en,regionLabel(r)])).entries()].filter(([v])=>v).sort((a,b)=>a[1].localeCompare(b[1]));options('region',regions,tr('全部地區','All regions'))}
 function backgroundImage(row){return referenceArtwork(row)}
 // V4 P1-2：放大鈕名稱要包含鈕裡看得到的字（axe label-content-name-mismatch）。有圖片時鈕裡只有圖（名稱＝放大 X 背景圖）；
-// 代用封面時鈕裡看得到的是系列與地區，名稱就用那兩段。類型、待核對、⤢ 移到鈕外面，疊在圖上。
+// 代用封面時鈕裡看得到的是系列與地區，名稱就用那兩段。V4.2：axe 把兩段文字直接接在一起（「ANA飛機日本」），所以兩段之間放一個空白字元，讓看得到的字和名稱裡的「ANA飛機 日本」一致；「查看收藏詳情」在放大鈕裡不顯示。類型、待核對、⤢ 移到鈕外面，疊在圖上。
 function coverZoomLabel(row){return trf('放大 {name} 背景圖','Enlarge {name} background',{name:[getLocale()!=='zh'?row.series:row.series_zh||row.series,regionLabel(row)].filter(Boolean).join(' ')})}
 function picture(row,url=backgroundImage(row)){
  const box=node('span',null,'picture');
- const fallback=()=>{box.classList.add('reference-cover',row.type==='special'?'cover-special':'cover-location');box.replaceChildren(node('span','','cover-mark'),node('span',getLocale()!=='zh'?row.series:row.series_zh||row.series,'cover-series'),node('span',regionLabel(row),'cover-region'),node('span',tr('查看收藏詳情 ↗','Explore this entry ↗'),'cover-hint'));const z=box.closest('.cardzoom');if(z)z.setAttribute('aria-label',coverZoomLabel(row))};
+ const fallback=()=>{box.classList.add('reference-cover',row.type==='special'?'cover-special':'cover-location');box.replaceChildren(node('span','','cover-mark'),node('span',getLocale()!=='zh'?row.series:row.series_zh||row.series,'cover-series'),' ',node('span',regionLabel(row),'cover-region'),node('span',tr('查看收藏詳情 ↗','Explore this entry ↗'),'cover-hint'));const z=box.closest('.cardzoom');if(z)z.setAttribute('aria-label',coverZoomLabel(row))};
  if(!url){fallback();return box}const img=node('img');img.src=url;img.alt=title(row);img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=fallback;box.append(img);return box;
 }
 function renderReferences(r){
