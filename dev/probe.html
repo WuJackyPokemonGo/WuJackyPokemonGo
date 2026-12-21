@@ -59,10 +59,17 @@ async function runAxe(){const sha=q.get('sha'),lang=q.get('lang')||'zh';for(cons
  if(z){z.focus();z.click();await wait(400);const dlg=d.querySelector('dialog[open],[role=dialog]:not([hidden])');log('dialog open after click: '+!!dlg+(dlg?' focus in dialog: '+dlg.contains(d.activeElement):''));
   if(dlg){d.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await wait(300);const still=d.querySelector('dialog[open]');log('after Escape: dialog open='+!!still+' focus back on zoom='+(d.activeElement===z))}}
 }
-async function runFrame(){const sha=q.get('sha');const f=frame(W,H);f.src=base(sha)+(q.get('path')||'index.html');await new Promise(r=>f.onload=r);await wait(+q.get('wait')||6000);
+async function runFrame(){const sha=q.get('sha');const info=await snapshotInfo(sha);const {createPreviewService}=await import(location.origin+base(sha)+'checkout-preview.mjs');const config={...(await createPreviewService().call('config')),allow_guest_checkout:false};
+ for(const k of Object.keys(localStorage))if(k!=='wj_store_locale')localStorage.removeItem(k);if(q.get('cart')){const s=await (await fetch(base(sha)+'data/catalog-snapshot.json')).json();localStorage.setItem('wj_live_inquiry_cart_v1',JSON.stringify(s.products.filter(p=>p.status==='available'&&p.price>0).slice(0,+q.get('cart')).map(p=>({id:p.id,qty:1}))))}
+ const f=frame(W,H);let hooked=0;const timer=setInterval(()=>{try{const w=f.contentWindow;if(w&&w.location.href.includes(q.get('path').split('?')[0])&&!w.__stubbed){w.__stubbed=1;hooked++;const real=w.fetch.bind(w),P={delay:300,version:info.version,config};
+  w.fetch=async(input,init={})=>{const url=typeof input==='string'?input:input.url;await new Promise(r=>setTimeout(r,P.delay));
+   if(url.includes('/functions/v1/self-checkout'))return new Response(JSON.stringify({data:P.config}),{status:200,headers:{'content-type':'application/json'}});
+   if(url.includes('storefront_snapshot_version'))return new Response(JSON.stringify(P.version),{status:200,headers:{'content-type':'application/json'}});
+   if(url.includes('supabase.co'))return new Response('[]',{status:200,headers:{'content-type':'application/json'}});return real(input,init)}}}catch{}},1);
+ f.src=base(sha)+(q.get('path')||'index.html');await new Promise(r=>f.onload=r);clearInterval(timer);await wait(+q.get('wait')||6000);
  const d=f.contentDocument,box=e=>{if(!e)return 'none';const r=e.getBoundingClientRect();return Math.round(r.top)+'-'+Math.round(r.bottom)+(getComputedStyle(e).display==='none'||e.hidden?'(hidden)':'')};
  const card=d.querySelector('#grid .card, .grid .card');const price=card&&card.querySelector('.price');const name=card&&card.querySelector('h2,h3,strong,.name');
- log('frame '+W+'x'+H+' '+(q.get('path')||''));
+ log('frame '+W+'x'+H+' '+(q.get('path')||'')+' stubbed='+hooked+' count='+(d.getElementById('count')?.textContent||''));
  log(' firstCard='+box(card)+' name='+box(name)+' price='+box(price)+(price?' "'+price.textContent.trim().slice(0,16)+'"':'')+' priceVisible='+(price?price.getBoundingClientRect().bottom<=H:false));
  for(const sel of ['header.header','.catalog-intro','.catalog-controls','#selfOrderNotice','#orderStateNotice','.toolbar','#filters','#activeFilters','#shopRegions','.sectionhead','.browse-note','#cartbar,.cartbar','#homeEvents','.hero-banner'])log(' '+sel+'='+box(d.querySelector(sel)));
 }
