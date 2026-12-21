@@ -45,10 +45,11 @@ test('V3 P0-1: reload, new session, sign-in again and tab wake all derive from t
  assert.equal(payPhase(order(),T+10*min),'server');
  assert.equal(forwardPhase('server','pay'),'server');
  assert.equal(payInfoMode(orderForPhase(order(),forwardPhase(payPhase(order(),T+10*min),'pay'))),'reported');
- // 返回上一頁（瀏覽器快取還原）會重畫並重抓。
- assert.match(src,/addEventListener\('pageshow',e=>\{if\(e\.persisted&&current\)\{renderOrder\(current\);refreshOrder\(\)\}\}\)/);
- // 回到分頁會重抓（既有）。
- assert.match(src,/visibilitychange/);
+ // Restored payable orders must be rechecked before revealing payment controls.
+ assert.match(src,/addEventListener\('pageshow',e=>\{if\(e\.persisted\)resumeOrder\(\)\}\)/);
+ assert.match(src,/addEventListener\('focus',resumeOrder\)/);
+ assert.match(src,/if\(document\.visibilityState==='visible'\)resumeOrder\(\)/);
+ assert.match(src,/function resumeOrder\(\)[^}]*includes\(payInfoMode\(current\)\)\)refreshOrder\(true\)/);
 });
 test('V3 P0-1: renderPayInfo checks the mode first; reported view has no amount, account, steps or copy buttons',()=>{
  const body=src.slice(src.indexOf('function renderPayInfo('));
