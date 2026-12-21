@@ -911,6 +911,8 @@ body.atlas-page .cardzoom-wrap{position:relative;display:block;min-width:0}
 body.atlas-page .cardzoom-wrap>.cardzoom{width:100%;height:100%}
 body.atlas-page .cardzoom-wrap>.zoomhint{pointer-events:none;z-index:1}
 .cover-mark:before{content:'WJ'}
+/* V4.2 P1-03：放大鈕裡的代用封面不顯示「查看收藏詳情 ↗」（按了是放大，不是開詳情；詳情另有卡片按鈕），鈕裡看得到的字＝系列＋地區，都包含在按鈕名稱裡 */
+body.atlas-page .cardzoom .cover-hint{display:none}
 
 /* V4 P1-4 手機商品曝光：排序選單和搜尋框、清除鈕排成同一列（字級、按鈕高度不變）；
    只有搜尋字一個篩選時，不再重複顯示「目前篩選：「…」」那一列（搜尋框本身就顯示關鍵字，旁邊有清除鈕）。 */

@@ -15,7 +15,8 @@ export function isBundle(p){if(!p)return false;const name=String(p.name||''),en=
  const n=bundleCount(p);return Number.isSafeInteger(n)&&n>=2}
 const ONE_EACH='📦 每隻寶可夢各 1 個帳號',SAME_ONE='📦 所有寶可夢均在同一個帳號內（共 1 個帳號）';
 // 套組的交付說明：資料寫「每隻各 1 個帳號」→ 每套交付 N 個帳號；寫「同一個帳號內」→ 同一帳號內含 N 隻。沒有數量就回 null（沿用原說明）。
-export function bundleDelivery(p,line){if(!isBundle(p))return null;const n=bundleCount(p);if(!Number.isSafeInteger(n)||n<2)return null;
+// V4.2：說明同時列「單區／單款」價格（例如 WJ-0009 單區 NT$100、四款一套 NT$300）時，一筆訂單是幾個帳號要看買哪一種，不自行推算，沿用原說明。
+export function bundleDelivery(p,line){if(!isBundle(p))return null;if(/^單(區|款)[：:]/m.test(String(p.description||'')))return null;const n=bundleCount(p);if(!Number.isSafeInteger(n)||n<2)return null;
  if(line===ONE_EACH)return [`📦 每套交付 ${n} 個帳號（每隻寶可夢各 1 個帳號）`,`📦 Each set delivers ${n} accounts (one per Pokémon)`];
  if(line===SAME_ONE)return [`📦 每套 1 個帳號，同一帳號內含 ${n} 隻寶可夢`,`📦 Each set is 1 account holding all ${n} Pokémon`];
  return null}
