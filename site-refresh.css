@@ -921,3 +921,30 @@ body.atlas-page .cardzoom .cover-hint{display:none}
  body.home-page.shop-page .toolbar select{grid-column:auto;min-width:0}
  body.shop-page #activeFilters.keyword-only{display:none}
 }
+
+/* V4.2 P1-02 搜尋結果首屏（Dot V4.1：320～1024 寬搜尋 Champions 看不到價格，1280×550 看不到第一張卡）：
+   只在搜尋狀態（body.catalog-searching）改：搜尋框以下才變動，打字時搜尋框本身不會跳。
+   1) 只有搜尋字一個條件時，各尺寸都不重複顯示「目前篩選」列（V4 原本只在手機）。
+   2) 1024 寬以下改成橫式卡片：左邊縮圖、右邊先名稱再價格，再來才是標籤與按鈕；字級不變。
+   3) 底部購物車列：結果最後多留空間，最後一張卡不會被蓋住（原本就有 padding-bottom）。 */
+body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
+@media(max-width:1024px){
+ body.shop-page.catalog-searching #products.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.shop-page.catalog-searching #products .card{display:grid;grid-template-columns:var(--search-thumb,150px) minmax(0,1fr);align-items:stretch}
+ body.shop-page.catalog-searching #products .product-media{border-bottom:0;border-right:1px solid #e9ece9;align-self:start}
+ body.shop-page.catalog-searching #products .cardbody .name{order:1;min-height:0}
+ body.shop-page.catalog-searching #products .cardbody .card-purchase{order:2;margin-top:0}
+ body.shop-page.catalog-searching #products .cardbody .product-tags{order:3;min-height:0}
+ body.shop-page.catalog-searching #products .cardbody .card-actions{order:4;margin-top:auto}
+ body.shop-page.catalog-searching #products .watch-toggle{right:auto;left:calc(var(--search-thumb,150px) - 50px)}
+}
+@media(max-width:600px){
+ body.shop-page.catalog-searching #products.grid{grid-template-columns:1fr}
+ body.shop-page.catalog-searching #products .card{--search-thumb:124px}
+}
+/* 矮螢幕桌機（高 650 以下，例如 1280×550）：所有目錄狀態都一樣，不會因為打字而改變。
+   語言選單上方的說明字收起（選單本身有名稱），標題上方的英文小字收起。 */
+@media(min-width:601px) and (max-height:650px){
+ body.shop-page .header-actions .language-control>span{display:none}
+ body.shop-page .catalog-intro .section-eyebrow{display:none}
+}
