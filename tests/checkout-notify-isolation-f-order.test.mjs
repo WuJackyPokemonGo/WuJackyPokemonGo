@@ -3,9 +3,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
 const [fixture,canon,iso,grace,unpaidCap,termsEn,F]=await Promise.all(['tests/checkout-fixture.sql','supabase/review/self-checkout.sql','supabase/review/checkout-notify-isolation.sql','supabase/review/payment-grace.sql','supabase/review/unpaid-cap-reported.sql','supabase/review/terms-en-limit.sql','tests/fixtures/checkout-safety-f-6992640.sql'].map(read));
-// F 檔建議加的結尾（給 F 檔負責的工作階段；本 PR 不改 F 分支）：有隔離就重包並檢查，沒有就跳過。
-export const F_EPILOGUE=`do $$begin if to_regprocedure('private.checkout_isolation_wrap()') is not null then perform private.checkout_isolation_wrap();perform private.checkout_isolation_assert();end if;end$$;`;
-const Fc=F+'\n'+F_EPILOGUE;
+// Keep the original F fixture as a negative control. Test the actual migration.
+const Fc=await read('supabase/review/checkout-safety-f1-f3-f4-f5.sql');
 const pairs=src=>[...src.matchAll(/src:=replace\(src,\$(a\d+)\$([\s\S]*?)\$\1\$,\$(b\d+)\$([\s\S]*?)\$\3\$\);/g)];
 function beforeGrace(src){let old=src;
  for(const m of pairs(unpaidCap)){old=old.replace(m[4],m[2])}
@@ -48,7 +47,7 @@ test('順序 寬限前基準→I→寬限：第 2 版不再卡在 anchor 2；寬
  const db=await run([iso,grace,termsEn,unpaidCap],beforeGrace(canon));
  assert.match((await q(db,"select pg_get_functiondef('private.checkout_expire_due_unsafe()'::regprocedure) d"))[0].d,/checkout_report_until/);
  await db.exec(F);await db.exec(iso);assert.deepEqual(await status(db),ALL_OK);assert.deepEqual(await scenario(db),OK)});
-test('順序 I→F（F 之後沒再跑隔離）：F 蓋掉外殼時 assert 會報錯；F 檔加上建議結尾後自動修好',async()=>{
+test('順序 I→F（F 之後沒再跑隔離）：F 蓋掉外殼時 assert 會報錯；V4 F 在同一交易恢復隔離',async()=>{
  const bare=await run([iso,F]);
  assert.equal((await status(bare)).checkout_notify_cancelled,'unwrapped','F 重建的函式沒有外殼');
  await assert.rejects(q(bare,'select private.checkout_isolation_assert()'),/checkout_notify_cancelled=unwrapped/,'部署檢查一定看得到');
