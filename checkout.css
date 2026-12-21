@@ -82,3 +82,7 @@ footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inh
 @media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
 /* B-UNIT-GUARANTEE 12/17：最後確認每列的 SKU／單價×數量與帳號承諾 */
 .confirm-line{display:flex;flex-direction:column;gap:2px;min-width:0}.confirm-sub,.account-note{display:block;font-size:12px;color:var(--muted)}.item .account-note{margin-top:2px}
+
+/* V4 P1-1 CLS：載入中聯絡卡保留位置；購物車載入列與實際商品列同高；訊息列有字時才佔高度不變 */
+#contactCard.booting{visibility:hidden}
+.item.loading-row strong,.item.loading-row small{display:block}

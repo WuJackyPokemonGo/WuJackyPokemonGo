@@ -33,9 +33,12 @@ function translate(){
 function options(id,entries,all){const select=$(id),value=select.value;select.replaceChildren();for(const[v,label]of [['',all],...entries]){const o=node('option',label);o.value=v;select.append(o)}if(entries.some(([v])=>v===value))select.value=value}
 function buildOptions(){const series=[...new Map([...data.records,...(data.additional_announced_events??[])].map(r=>[r.series,getLocale()==='zh'?r.series_zh:(r.series==='Other'?tr('其他活動','Other'):r.series)])).entries()];options('series',series,tr('全部系列','All series'));const years=[...new Set([...data.records,...(data.additional_announced_events??[])].map(r=>r.year).filter(Boolean))].sort().reverse();options('year',years.map(y=>[y,y]),tr('全部年份','All years'));const regions=[...new Map([...data.records,...(data.additional_announced_events??[])].map(r=>[r.region_en,regionLabel(r)])).entries()].filter(([v])=>v).sort((a,b)=>a[1].localeCompare(b[1]));options('region',regions,tr('全部地區','All regions'))}
 function backgroundImage(row){return referenceArtwork(row)}
+// V4 P1-2：放大鈕名稱要包含鈕裡看得到的字（axe label-content-name-mismatch）。有圖片時鈕裡只有圖（名稱＝放大 X 背景圖）；
+// 代用封面時鈕裡看得到的是系列與地區，名稱就用那兩段。類型、待核對、⤢ 移到鈕外面，疊在圖上。
+function coverZoomLabel(row){return trf('放大 {name} 背景圖','Enlarge {name} background',{name:[getLocale()!=='zh'?row.series:row.series_zh||row.series,regionLabel(row)].filter(Boolean).join(' ')})}
 function picture(row,url=backgroundImage(row)){
  const box=node('span',null,'picture');
- const fallback=()=>{box.classList.add('reference-cover',row.type==='special'?'cover-special':'cover-location');box.replaceChildren(node('span','WJ','cover-mark'),node('span',getLocale()!=='zh'?row.series:row.series_zh||row.series,'cover-series'),node('span',regionLabel(row),'cover-region'),node('span',tr('查看收藏詳情 ↗','Explore this entry ↗'),'cover-hint'))};
+ const fallback=()=>{box.classList.add('reference-cover',row.type==='special'?'cover-special':'cover-location');box.replaceChildren(node('span','','cover-mark'),node('span',getLocale()!=='zh'?row.series:row.series_zh||row.series,'cover-series'),node('span',regionLabel(row),'cover-region'),node('span',tr('查看收藏詳情 ↗','Explore this entry ↗'),'cover-hint'));const z=box.closest('.cardzoom');if(z)z.setAttribute('aria-label',coverZoomLabel(row))};
  if(!url){fallback();return box}const img=node('img');img.src=url;img.alt=title(row);img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=fallback;box.append(img);return box;
 }
 function renderReferences(r){
@@ -74,8 +77,9 @@ function backgroundCard(r,{variant=false,matched=false}={}){
  card.dataset.bg=r.background_id;
   const zoom=btn('',()=>openViewer(currentList,r,zoom));zoom.className='cardzoom';zoom.setAttribute('aria-label',trf('放大 {name} 背景圖','Enlarge {name} background',{name:title(r)}));
   const visual=node('span',null,'cardvisual'),type=node('span',r.type==='location'?tr('地標背景','LOCATION'):tr('特殊背景','SPECIAL'),'typeflag '+r.type);
-  visual.append(picture(r),type,node('span','⤢','zoomhint'));visual.setAttribute('aria-hidden','true');// 放大鈕名稱只用 aria-label，圖片區的字不重複朗讀
-  if(state!=='verified')visual.append(node('span',state==='upcoming'?tr('即將推出','UPCOMING'):tr('待核對','PENDING'),'releaseflag '+state));
+  const pic=picture(r);visual.append(pic);if(pic.classList.contains('reference-cover'))zoom.setAttribute('aria-label',coverZoomLabel(r));
+  const zoomWrap=node('div',null,'cardzoom-wrap');zoomWrap.append(zoom,type,node('span','⤢','zoomhint'));zoomWrap.lastChild.setAttribute('aria-hidden','true');
+  if(state!=='verified')zoomWrap.append(node('span',state==='upcoming'?tr('即將推出','UPCOMING'):tr('待核對','PENDING'),'releaseflag '+state));
   const body=node('span',null,'cardbody'),species=variant?r.pokemon?.[0]:null;
   const speciesName=species&&(getLocale()==='zh'?species.name_zh:localPokemonName(species.dex,getLocale())||species.name_en);
   body.append(node('strong',speciesName||title(r),'cardname'));
@@ -91,7 +95,7 @@ function backgroundCard(r,{variant=false,matched=false}={}){
   appendProductSummary(bottom,r);
   if(bottom.childNodes.length)body.append(bottom);
   body.append(node('span',tr('詳情 ↗','Details ↗'),'carddetail'));
-  zoom.append(visual);open.append(body);card.append(zoom,open);return card;
+  zoom.append(visual);open.append(body);card.append(zoomWrap,open);return card;
 }
 function activityCard(group){
  const card=node('article',null,'card activity-group'),details=node('details'),summary=node('summary',null,'cardbutton activity-summary');

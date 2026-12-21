@@ -16,11 +16,10 @@ test('V3 P1-4 對比：Dot axe 10 狀態列出的文字顏色都到 4.5:1',()=>{
  assert.match(gd,/\.g-btn\.line\{background:var\(--line-green,#05843a\)\}/);
  assert.doesNotMatch(co,/background:#06c755;color:#fff/,'白字不再放在亮綠底上');
 });
-test('V3 P1-4 圖鑑按鈕名稱：詳情鈕用可見文字，放大鈕的圖片區不重複朗讀',()=>{
+test('V3 P1-4 圖鑑按鈕名稱：詳情鈕用可見文字；放大鈕（V4 改法見 v4-front 測試）',()=>{
  const js=src('backgrounds.mjs');
  assert.doesNotMatch(js,/查看 \{name\} 背景與寶可夢/,'詳情鈕不再覆寫名稱');
  assert.match(js,/zoom\.setAttribute\('aria-label',trf\('放大 \{name\} 背景圖'/);
- assert.match(js,/visual\.append\(picture\(r\),type,node\('span','⤢','zoomhint'\)\);visual\.setAttribute\('aria-hidden','true'\)/);
 });
 test('V3 P1-4 鍵盤：焦點不被購物車固定列蓋住，表單元件有焦點框',()=>{
  const css=src('storefront.css');

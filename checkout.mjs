@@ -67,7 +67,7 @@ function itemLabel(state,p){return {inquiry:tr('請洽詢','Ask for a quote'),sh
 let booting=true;
 function buyNowBanner(){const b=n('p',null,'held-banner buy-now-banner');const others=otherCart.length;b.append(document.createTextNode(others?tr(`立即購買：這次只結下面這件商品；購物車裡的 ${others} 項保留不變。`,`Buy now: only the item below is in this order; the ${others} item(s) in your cart stay as they are.`):tr('立即購買：這次只結下面這件商品。','Buy now: only the item below is in this order.')));if(others){const a=n('a',tr('改為結帳整個購物車','Check out my whole cart instead'));a.href='checkout.html';b.append(' ',a)}return b}
 function renderCart(){
- const box=$('items');box.replaceChildren();if(booting){box.append(n('p',tr('正在載入購物車…','Loading your cart…'),'small loading'));return}let total=0;const problems=[];
+ const box=$('items');box.replaceChildren();if(booting){const rows=Math.max(1,Math.min(cart.length,6));for(let i=0;i<rows;i++){const r=n('div',null,'item loading-row');r.append(n('strong',i?'\u00a0':tr('正在載入購物車…','Loading your cart…'),'loading'),n('small','\u00a0'));box.append(r)}return}let total=0;const problems=[];
  if(buyNow&&!current)box.append(buyNowBanner());
  const held=cart.filter(i=>!isOk(i));if(held.length&&!current&&!buyNow){const b=n('p',tr('購物車還有 {n} 項需要先處理，這次不會一起結帳，會留在購物車。','{n} cart line(s) need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
  for(const item of [...cart.filter(isOk),...held]){
@@ -322,21 +322,31 @@ function closeCheckout(reason='closed'){document.querySelector('.layout').style.
 // 未登入（不開放訪客結帳）：照樣看得到購物車、付款方式與交易條款，但不能填聯絡資料、不能下單（Jacky 12/14）。
 const PRIVATE_FIELDS=['line_name','line_id','email','fb_name','note','accepted_terms','p8591_member'];
 function guestView(on){$('contactCard').classList.toggle('guest-view',on);$('guestPrompt').hidden=!on;for(const name of PRIVATE_FIELDS){const f=$('orderForm').elements[name];if(f)f.disabled=on}}
-async function boot(){translate();$('contactCard').hidden=true;try{
+// V4 P1-1 結帳頁 CLS：開頁就先排好最終版面，不等網路回來才插入或藏起整塊區域。
+// 1) 聯絡卡用 .booting 保留位置（看不見、不能操作），不再先 hidden 再顯示。
+// 2) 瀏覽器沒有會員登入紀錄 → 直接用「需先登入」版面（預設不開放訪客結帳）；有紀錄 → 先放會員列。設定回來若不同再改，只有少見情況才會移動。
+// 3) 購物車依本機購物車筆數先放同高度的「載入中」列。
+function readSavedCart(){let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{}return Array.isArray(saved)?saved.filter(i=>i&&typeof i.id==='string'&&Number.isInteger(i.qty)):[]}
+let earlyGuest=false;
+function earlyLayout(){if(preview)return;members=createMemberService({storage:localStorage});cart=readSavedCart();if(isBuyNowURL(location.search)){const item=readBuyNow(sessionStorage);cart=item?[item]:[]}
+ if(members.session){$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+(members.session.user?.email||'')}
+ else{earlyGuest=true;$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}}
+async function boot(){$('contactCard').classList.add('booting');$('contactCard').setAttribute('aria-busy','true');earlyLayout();translate();try{
  if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}
- else{service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null});const loaded=await Promise.all([service.call('config'),loadCurrentCatalog()]);config=loaded[0];products=loaded[1];let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch{}cart=Array.isArray(saved)?saved.filter(i=>i&&typeof i.id==='string'&&Number.isInteger(i.qty)):[];
+ else{service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null});const loaded=await Promise.all([service.call('config'),loadCurrentCatalog()]);config=loaded[0];products=loaded[1];cart=readSavedCart();
   if(isBuyNowURL(location.search)){buyNow=true;const item=readBuyNow(sessionStorage);otherCart=cart;cart=item?[item]:[];buyNowLost=!item}
   // Signed-in member: prefill from the account; a temporary password must be changed first.
-  members=createMemberService({storage:localStorage});
-  if(members.session){try{profile=await members.profile()}catch{profile=null}
+  if(members.session){try{profile=await members.profile()}catch{profile=null}if(!profile)$('memberBar').hidden=true;
    if(profile?.must_change_password){location.href='account.html?next=checkout';return}
    if(profile){const f=$('orderForm');// 會員下單：聯絡資料鎖定成會員資料（Jacky 12/06），要改到會員頁「編輯資料」。
    for(const k of ['line_id','line_name','email','fb_name']){f[k].value=profile[k]||'';f[k].readOnly=true;f[k].classList.add('locked')}$('profileLockNote').hidden=false;$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+profile.email}}
   const wanted=new URLSearchParams(location.search).get('order');
   if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted))}catch(e){tellError(e)}}
   if(config.enabled&&config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'checkout',callback:token=>{captchaToken=token;sync()},'expired-callback':()=>{captchaToken='';sync()},'error-callback':()=>{captchaToken='';tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');sync()}})};script.onerror=()=>tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');document.head.append(script)}}
- booting=false;translate();$('contactCard').hidden=false;
- if(!config.enabled)closeCheckout();else if(!config.allow_guest_checkout&&!preview&&!profile){$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}
+ booting=false;translate();$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');
+ const guestBlocked=!config.allow_guest_checkout&&!preview&&!profile;
+ if(!config.enabled)closeCheckout();else if(guestBlocked){$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}
+ else if(earlyGuest){$('signInNotice').hidden=true;guestView(false);if(!current)$('lookupCard').hidden=false}
  if(service.pending)tell('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.');sync();
-}catch(e){booting=false;translate();closeCheckout(config&&config.enabled===false?'closed':'load_failed');$('submit').disabled=true}}
+}catch(e){booting=false;$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');translate();closeCheckout(config&&config.enabled===false?'closed':'load_failed');$('submit').disabled=true}}
 boot();
