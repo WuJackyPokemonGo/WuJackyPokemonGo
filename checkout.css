@@ -86,3 +86,5 @@ footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inh
 /* V4 P1-1 CLS：載入中聯絡卡保留位置；購物車載入列與實際商品列同高；訊息列有字時才佔高度不變 */
 #contactCard.booting{visibility:hidden}
 .item.loading-row strong,.item.loading-row small{display:block}
+.item.loading-row .loading-qty{display:block;height:44px;margin-top:10px}
+#signInNotice.failed{background:#fdeee6}
