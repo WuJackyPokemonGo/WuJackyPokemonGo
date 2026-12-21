@@ -938,6 +938,18 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
  body.shop-page.catalog-searching #products .cardbody .card-actions{order:4;margin-top:auto}
  body.shop-page.catalog-searching #products .watch-toggle{right:auto;left:calc(var(--search-thumb,150px) - 50px)}
 }
+/* V4.3 Claude：1025 寬以上的搜尋結果也改橫式卡片（Dot V4.3：1280×550、1366×768、1920×1080 搜尋後第一張卡的名稱和價格都在首屏下）。
+   規則與上方 ≤1024 相同，只多決定欄數；只在搜尋狀態生效，一般瀏覽的直式大圖卡不變。 */
+@media(min-width:1025px){
+ body.shop-page.catalog-searching #products.grid{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+ body.shop-page.catalog-searching #products .card{display:grid;grid-template-columns:var(--search-thumb,150px) minmax(0,1fr);align-items:stretch}
+ body.shop-page.catalog-searching #products .product-media{border-bottom:0;border-right:1px solid #e9ece9;align-self:start}
+ body.shop-page.catalog-searching #products .cardbody .name{order:1;min-height:0}
+ body.shop-page.catalog-searching #products .cardbody .card-purchase{order:2;margin-top:0}
+ body.shop-page.catalog-searching #products .cardbody .product-tags{order:3;min-height:0}
+ body.shop-page.catalog-searching #products .cardbody .card-actions{order:4;margin-top:auto}
+ body.shop-page.catalog-searching #products .watch-toggle{right:auto;left:calc(var(--search-thumb,150px) - 50px)}
+}
 @media(max-width:600px){
  body.shop-page.catalog-searching #products.grid{grid-template-columns:1fr}
  body.shop-page.catalog-searching #products .card{--search-thumb:124px}
