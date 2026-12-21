@@ -88,3 +88,4 @@ footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inh
 .item.loading-row strong,.item.loading-row small{display:block}
 .item.loading-row .loading-qty{display:block;height:44px;margin-top:10px}
 #signInNotice.failed{background:#fdeee6}
+#contactCard.guest-view #guestPrompt{display:block}
