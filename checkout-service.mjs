@@ -219,15 +219,30 @@ export function reportedAwaitingCheck(o){return !!o&&!!o.payment_reported&&CLOCK
 export const REPORTED_WAIT_TEXT=['已收到您的付款回報，正在等待人工核對，請勿再次付款。','We have received your payment report. It is waiting for manual review. Please do not pay again.'];
 export const REPORTED_STATUS=['已回報付款・待人工核對','Payment reported · awaiting manual review'];
 // 付款區要顯示哪一種內容：已回報優先，其次付款期限已過、已停止，最後才是收款資料（account 只有 pay 會顯示金額與帳號）。
-export function payInfoMode(o){if(!o)return 'none';if(reportedAwaitingCheck(o))return 'reported';if(o.pay_closed)return 'report_only';
+// Only trust timestamp strings with an explicit timezone. Date.parse alone accepts numbers and normalizes invalid days.
+export function validDeadline(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)||!Number.isFinite(Date.parse(value)))return false;
+ const day=value.slice(0,10);
+ return new Date(day+'T00:00:00Z').toISOString().slice(0,10)===day;
+}
+export function payInfoMode(o){if(!o)return 'none';if(reportedAwaitingCheck(o))return 'reported';
  if(o.expired||o.auto_cancelled||['cancelled','completed','refunded','refund_pending'].includes(o.status)||o.received>=o.total)return 'stop';
+ if(CLOCK_METHODS.includes(o.payment_method)){
+  if(!['pending_review','awaiting_payment'].includes(o.status)||o.received>0||o.payment_reported)return 'stop';
+  if(!validDeadline(o.hold_until))return 'unknown';
+  // Orders without a grace period intentionally have no report deadline.
+  if(o.report_until!=null||o.pay_closed){
+   if(!validDeadline(o.report_until)||Date.parse(o.report_until)<Date.parse(o.hold_until))return 'unknown';
+  }
+ }
+ if(o.pay_closed)return 'report_only';
  if(o.payment_method==='p8591')return 'p8591';if(isOverseas(o.payment_method))return 'overseas';return 'pay'}
 export function payPhase(o,now=Date.now()){
  if(!o||!CLOCK_METHODS.includes(o.payment_method))return 'server';
  if(o.auto_cancelled||o.expired)return 'closed';
  if(o.payment_reported||(o.received||0)>0||!['pending_review','awaiting_payment'].includes(o.status))return 'server';
  const hold=Date.parse(o.hold_until),report=Date.parse(o.report_until);
- if(!Number.isFinite(hold))return 'server';
+ if(!validDeadline(o.hold_until))return 'server';
  if(now<hold&&!o.pay_closed)return 'pay';
  if(Number.isFinite(report)&&report>hold&&now<report)return 'report';
  return 'closed';
@@ -238,7 +253,7 @@ export function payPhase(o,now=Date.now()){
 export function serverOffset(serverMs,sentMs,receivedMs){return Math.round(serverMs-(sentMs+receivedMs)/2)}
 export function offsetFromFlags(o,deviceNow,offset=0){
  if(!o||!CLOCK_METHODS.includes(o.payment_method)||o.payment_reported||(o.received||0)>0||o.auto_cancelled||!['pending_review','awaiting_payment'].includes(o.status))return offset;
- const hold=Date.parse(o.hold_until);if(!Number.isFinite(hold))return offset;
+ const hold=Date.parse(o.hold_until);if(!validDeadline(o.hold_until))return offset;
  const r=Date.parse(o.report_until),report=Number.isFinite(r)&&r>hold?r:hold,t=deviceNow+offset;
  if(!o.pay_closed&&!o.expired&&t>=hold)return hold-1000-deviceNow;// 伺服器說還能付款，裝置卻已過期限：裝置太快
  if(o.pay_closed&&t<hold)return hold-deviceNow;// 伺服器說付款已截止，裝置還沒到：裝置太慢
