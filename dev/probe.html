@@ -8,7 +8,7 @@
 const q=new URLSearchParams(location.search),out=document.getElementById('out'),box=document.getElementById('frameBox');
 const REPO='/WuJackyPokemonGo/WuJackyPokemonGo/';const base=sha=>REPO+sha+'/';
 const log=s=>{out.textContent+='\n'+s};const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const W=+q.get('w')||390,H=+q.get('h')||844;
+let W2=0,H2=0;const Wd=+q.get('w')||390,Hd=+q.get('h')||844;Object.defineProperty(window,'W',{get:()=>W2||Wd});Object.defineProperty(window,'H',{get:()=>H2||Hd});
 async function snapshotInfo(sha){const s=await (await fetch(base(sha)+'data/catalog-snapshot.json')).json();let ov=null;try{ov=(await (await fetch(base(sha)+'data/background-overrides-snapshot.json')).json()).source_version}catch{}
  const sell=s.products.filter(p=>p.status==='available'&&p.price>0&&p.stock_quantity>0);return {version:{catalog:s.source_version,overrides:ov||'0'.repeat(32)},cart:sell.slice(0,2).map(p=>({id:p.id,qty:1}))}}
 function stub(P){return `<script>(()=>{const P=${JSON.stringify(P)};const realFetch=window.fetch.bind(window);const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -70,9 +70,10 @@ async function runFrame(){const sha=q.get('sha');const info=await snapshotInfo(s
  const d=f.contentDocument,box=e=>{if(!e)return 'none';const r=e.getBoundingClientRect();return Math.round(r.top)+'-'+Math.round(r.bottom)+(getComputedStyle(e).display==='none'||e.hidden?'(hidden)':'')};
  const card=d.querySelector('#grid .card, .grid .card');const price=card&&card.querySelector('.price');const name=card&&card.querySelector('h2,h3,strong,.name');
  log('frame '+W+'x'+H+' '+(q.get('path')||'')+' stubbed='+hooked+' count='+(d.getElementById('count')?.textContent||''));
- log(' firstCard='+box(card)+' name='+box(name)+' price='+box(price)+(price?' "'+price.textContent.trim().slice(0,16)+'"':'')+' priceVisible='+(price?price.getBoundingClientRect().bottom<=H:false));
- for(const sel of ['header.header','.catalog-intro','.catalog-controls','#selfOrderNotice','#orderStateNotice','.toolbar','#filters','#activeFilters','#shopRegions','.sectionhead','.browse-note','#cartbar,.cartbar','#homeEvents','.hero-banner'])log(' '+sel+'='+box(d.querySelector(sel)));
+ const bar=d.querySelector('.cartbar');const barTop=bar&&!bar.hidden&&getComputedStyle(bar).display!=='none'?Math.round(bar.getBoundingClientRect().top):null;
+ log(' firstCard='+box(card)+' cartbarTop='+barTop+' name='+box(name)+' price='+box(price)+(price?' "'+price.textContent.trim().slice(0,16)+'"':'')+' priceVisible='+(price?price.getBoundingClientRect().bottom<=(barTop??H):false));
+ if(!q.get('brief'))for(const sel of ['header.header','.catalog-intro','.catalog-controls','#selfOrderNotice','#orderStateNotice','.toolbar','#filters','#activeFilters','#shopRegions','.sectionhead','.browse-note','#cartbar,.cartbar','#homeEvents','.hero-banner'])log(' '+sel+'='+box(d.querySelector(sel)));
 }
-try{const m=q.get('mode');if(m==='cls')await runCLS();else if(m==='axe')await runAxe();else await runFrame();log('DONE')}catch(e){log('ERROR '+e.stack);log('DONE')}
+try{const m=q.get('mode');if(m==='cls')await runCLS();else if(m==='axe')await runAxe();else if(q.get('sizes')){for(const sz of q.get('sizes').split(',')){const [a,b]=sz.split('x').map(Number);W2=a;H2=b;await runFrame()}}else await runFrame();log('DONE')}catch(e){log('ERROR '+e.stack);log('DONE')}
 document.title='DONE';
 </script></body></html>
