@@ -46,6 +46,8 @@ test('V4.2 P1-01 結帳：提前排版緊接在各區塊後面；訪客可結帳
 });
 test('V4.2 P1-03 圖鑑：放大鈕裡的代用封面不顯示「查看收藏詳情」，鈕裡看得到的字都在按鈕名稱裡',()=>{
  assert.match(src('site-refresh.css'),/body\.atlas-page \.cardzoom \.cover-hint\{display:none\}/);
+ assert.match(src('backgrounds.mjs'),/node\('span',getLocale\(\)!=='zh'\?row\.series:row\.series_zh\|\|row\.series,'cover-series'\),' ',node\('span',regionLabel\(row\),'cover-region'\)/,'系列與地區之間有空白，axe 讀到的可見字才和名稱一致');
+ assert.match(src('site-refresh.css'),/\.cover-mark:before\{content:'WJ';content:'WJ'\/''\}/,'WJ 標誌不給替代文字');
  assert.match(src('backgrounds.mjs'),/function coverZoomLabel\(row\)\{return trf\('放大 \{name\} 背景圖','Enlarge \{name\} background'/);
 });
 const items=JSON.parse(src('data/catalog-snapshot.json')).products,sku=s=>items.find(p=>p.sku===s);
@@ -62,4 +64,16 @@ test('V4.2 英文詳情：WJ-0009／0179／0153／0244／0245／0246 不再有�
  const {accountNote}=await import('../checkout-service.mjs');
  assert.deepEqual(accountNote(sku('WJ-0009')),['📦 每隻寶可夢各 1 個帳號','📦 One account per Pokémon']);
  assert.match(accountNote(sku('WJ-0052'))[0],/每套交付 3 個帳號/,'其他套組照舊');
+});
+test('V4.2 P1-02 搜尋首屏：只在搜尋狀態改成名稱價格優先的橫式卡片；矮螢幕桌機收起語言說明與英文小標',()=>{
+ const css=src('site-refresh.css');
+ assert.match(css,/body\.shop-page\.catalog-searching #activeFilters\.keyword-only\{display:none\}/);
+ assert.match(css,/@media\(max-width:1024px\)\{\n body\.shop-page\.catalog-searching #products\.grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
+ assert.match(css,/body\.shop-page\.catalog-searching #products \.cardbody \.name\{order:1;min-height:0\}/);
+ assert.match(css,/body\.shop-page\.catalog-searching #products \.cardbody \.card-purchase\{order:2;margin-top:0\}/);
+ assert.match(css,/@media\(max-width:600px\)\{\n body\.shop-page\.catalog-searching #products\.grid\{grid-template-columns:1fr\}/);
+ assert.match(css,/@media\(min-width:601px\) and \(max-height:650px\)\{\n body\.shop-page \.header-actions \.language-control>span\{display:none\}/);
+ // 一般首頁、目錄（不在搜尋）不受影響：卡片規則都掛在 catalog-searching 底下
+ const block=css.slice(css.indexOf('/* V4.2 P1-02'));for(const line of block.split('\n').filter(l=>/#products/.test(l)))assert.match(line,/catalog-searching/,line);
+ assert.match(src('storefront.mjs'),/document\.body\.classList\.toggle\('catalog-searching', searching\)/);
 });
