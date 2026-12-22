@@ -139,3 +139,23 @@ test('全站配色：獨立樣式檔最後載入，結帳和會員頁不受影�
  const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
  for(const [a,b] of [['#ffffff',v('night')],['#ffffff',v('navy-btn')],[v('on-gold'),v('gold-btn')],[v('wj-muted'),v('wj-cream')],[v('muted'),v('wj-cream')],[v('wj-ink'),v('wj-cream')],[v('gold-btn'),v('night')]])assert.ok(ratio(a,b)>=4.5,`${a} on ${b}`);
 });
+
+test('圖鑑和地圖手機版：頁首一排、連結收進選單，統計可左右滑，沒有 JavaScript 時連結仍看得到',()=>{
+ for(const f of ['backgrounds.html','map.html']){const h=read(f),top=h.slice(h.indexOf('<header'),h.indexOf('<nav class="wrap site-nav"'));
+  for(const part of ['id="language"','data-contact-line','class="header-email','id="menuToggle"'])assert(top.includes(part),f+part);
+  assert.match(h,/<script>document\.documentElement\.classList\.add\('js'\)<\/script>/,f);
+  for(const id of ['bgSearch','stockOnly','stats','activityShortcut','sortOrder','state','series','region','year'])assert(h.includes(`id="${id}"`),f+id)}
+ const css=read('site-theme.css');assert.match(css,/\.js body\.atlas-page header:not\(\.menu-open\) \.site-nav\{display:none\}/);assert.doesNotMatch(css,/(^|\n) ?body\.atlas-page header:not\(\.menu-open\)/);
+ assert.match(css,/\.hero \.stats\{grid-area:auto;grid-column:2;[^}]*overflow-x:auto/);
+ const js=read('backgrounds.mjs');assert.match(js,/initMenu\(\);/);assert.match(js,/scrollLeft=left/);
+});
+test('選單按鈕：開關、Esc 關閉並把焦點還給按鈕',async()=>{
+ const {initMenu}=await import('../header-menu.mjs');const cls=new Set(),attr={},on={};let focused=0,key;
+ const header={classList:{toggle:(c,v)=>v?cls.add(c):cls.delete(c)}};
+ const button={closest:s=>s==='header'?header:null,setAttribute:(k,v)=>attr[k]=v,getAttribute:k=>attr[k],addEventListener:(n,f)=>on[n]=f,focus:()=>focused++};
+ initMenu({getElementById:()=>button,addEventListener:(n,f)=>key=f});
+ assert.equal(attr['aria-expanded'],'false');on.click();assert(cls.has('menu-open'));assert.equal(attr['aria-expanded'],'true');key({key:'Escape'});assert(!cls.has('menu-open'));assert.equal(focused,1);
+});
+test('地圖：按鈕名稱包含看得到的「圖片暫缺」，標記的地名和數字順序與名稱一致',()=>{
+ const js=read('backgrounds-map.mjs');assert(js.indexOf("class:'label'")<js.indexOf("class:'count'"),'地名在數字前面，和 aria-label 的順序一致');assert.match(js,/zoom\.setAttribute\('aria-label',zoomName\+' · '\+text\)/);assert.match(js,/img\.onerror=\(\)=>img\.replaceWith\(noImage\(\)\)/);
+});

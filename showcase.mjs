@@ -2,13 +2,7 @@ import {cardFrame,cropFor} from './card-crops.mjs';
 import {say} from './showcase-text.mjs';
 import {isBundle,bundleCount} from './bundle-info.mjs';
 // 首頁和商品目錄共用的畫面效果：手機選單、閃卡反光、主打輪播。只處理畫面，不碰商品、購物車和結帳。
-export function initMenu(doc=document){
- const button=doc.getElementById('menuToggle'),header=button?.closest('.header');if(!button)return;
- const set=open=>{header.classList.toggle('menu-open',open);button.setAttribute('aria-expanded',String(open))};
- button.addEventListener('click',()=>set(button.getAttribute('aria-expanded')!=='true'));
- doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&button.getAttribute('aria-expanded')==='true'){set(false);button.focus()}});
- set(false);
-}
+export {initMenu} from './header-menu.mjs';
 
 // ---------- 閃卡反光：只看商品資料的分類，不從圖片或名稱猜 ----------
 // 桌機頁首排成一列；較長的語言或瀏覽器放大後放不下時，導覽改到第二列，文字不互相蓋住。

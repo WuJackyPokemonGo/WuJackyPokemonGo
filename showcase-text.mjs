@@ -1,8 +1,9 @@
 // 展示效果專用的九語文字。放在這裡而不是共用字典，結帳、會員、圖鑑和後台的打包檔就不會跟著變。
 import {getLocale} from './storefront-locale.mjs';
+import {MENU_TEXT} from './header-menu.mjs';
 const LANGS=['zh','en','ja','ko','vi','th','id','es','pt'];
 const TEXT={
- menu:['選單','Menu','メニュー','메뉴','Menu','เมนู','Menu','Menú','Menu'],
+ menu:MENU_TEXT,
  spotlight:['主打新品','New highlights','注目の新着','주목할 신상품','Hàng mới nổi bật','สินค้าใหม่แนะนำ','Produk baru unggulan','Novedades destacadas','Novidades em destaque'],
  prev:['上一件','Previous','前へ','이전','Trước','ก่อนหน้า','Sebelumnya','Anterior','Anterior'],
  next:['下一件','Next','次へ','다음','Tiếp theo','ถัดไป','Berikutnya','Siguiente','Próximo'],
