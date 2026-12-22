@@ -61,9 +61,9 @@ const SET_TILES={
 export const setIds=()=>Object.keys(SET_TILES);
 export const setTilesFor=path=>SET_TILES[cropKey(path)]??null;
 // 一格要顯示的範圍：填滿格子、保持比例，左右置中；太高時留下方（寶可夢站的位置）。回傳 [左, 上, 寬, 高]。
-export const TILES_HEIGHT=.78; // 拼貼佔卡片圖片的高度，下面留給件數標示（showcase.css 同一個數字）
-export function fitTile([x,y,w,h],[cols,rows],imageRatio){
- const want=(4/cols)/(3*TILES_HEIGHT/rows),have=w*imageRatio/h;
+export const TILES_HEIGHT=.78; // 手機：拼貼佔卡片圖片的高度，下面留給件數標示（showcase.css 同一個數字）。761px 以上填滿整張圖。
+export function fitTile([x,y,w,h],[cols,rows],imageRatio,height=TILES_HEIGHT){
+ const want=(4/cols)/(3*height/rows),have=w*imageRatio/h;
  if(have>want){const nw=w*want/have;return [x+(w-nw)/2,y,nw,h]}
  const nh=h*have/want;return [x,y+(h-nh),w,nh];
 }
@@ -85,6 +85,10 @@ function paintTiles(frame,img,{cells,to},doc){
  const box=doc.createElement('span'),[cols,rows]=to,ratio=img.naturalWidth/img.naturalHeight,pct=(a,b)=>b>=1?'0%':a/(1-b)*100+'%';
  box.className='set-tiles';box.setAttribute('aria-hidden','true');box.style.gridTemplate=`repeat(${rows},1fr) / repeat(${cols},1fr)`;
  box.style.setProperty('--photo',`url("${img.currentSrc||img.src}")`);
- for(const cell of cells.slice(0,cols*rows)){const [x,y,w,h]=fitTile(cell,to,ratio),tile=doc.createElement('i');tile.style.backgroundSize=`${100/w}% ${100/h}%`;tile.style.backgroundPosition=`${pct(x,w)} ${pct(y,h)}`;box.append(tile)}
+ for(const cell of cells.slice(0,cols*rows)){
+  const tile=doc.createElement('i');
+  for(const [name,height] of [['',TILES_HEIGHT],['-full',1]]){const [x,y,w,h]=fitTile(cell,to,ratio,height);tile.style.setProperty('--size'+name,`${100/w}% ${100/h}%`);tile.style.setProperty('--at'+name,`${pct(x,w)} ${pct(y,h)}`)}
+  box.append(tile);
+ }
  frame.append(box);
 }

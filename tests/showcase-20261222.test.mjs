@@ -123,3 +123,10 @@ test('頁首放不下時導覽才改到第二列',async()=>{
   nav.scrollWidth=want?300:500;listeners['wj-language-change']();assert.equal(cls.has('header-wrap'),wide&&!want,'換語言會重新判斷');
  }
 });
+
+test('套組拼貼：手機留件數標示的位置，761px 以上格子填滿整張圖而且不變形、不超出原圖',()=>{
+ for(const id of setIds()){const {cells,to:[cols,rows],to}=setTilesFor(`assets/products/${id}.webp`);
+  for(const cell of cells.slice(0,cols*rows))for(const ratio of [.6,1,1.5]){const [x,y,w,h]=fitTile(cell,to,ratio,1);assert(x>=-1e-9&&y>=-1e-9&&x+w<=1+1e-9&&y+h<=1+1e-9,id);assert(Math.abs(w*ratio/h-(4/cols)/(3/rows))<1e-9,id)}}
+ const css=read('showcase.css');assert.match(css,/\.set-tiles\{position:absolute;inset:0 0 22%/);assert.match(css,/@media\(min-width:761px\)\{\.set-tiles\{inset:0\}\.set-tiles>i\{background-size:var\(--size-full\)/);
+ assert.match(css,/@container \(max-width:150px\)\{[\s\S]*?\.set-tiles>i\{background-size:var\(--size\)/,'搜尋縮圖的比例和手機相同');
+});

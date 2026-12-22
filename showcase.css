@@ -15,7 +15,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
 .card-frame.is-set>img.cover,.card-frame.is-set>img{object-fit:cover;object-position:0 0}
 .set-tiles{position:absolute;inset:0 0 22%;display:grid;gap:2px;background:#101a33}
 .card-frame.is-set:has(.set-tiles)>img{opacity:0}
-.set-tiles>i{background-image:var(--photo);background-repeat:no-repeat}
+.set-tiles>i{background-image:var(--photo);background-repeat:no-repeat;background-size:var(--size);background-position:var(--at)}
 /* 圖片上的標示 */
 .newest-pic,.spot-pic,.product-media{position:relative}
 .newest-pic{display:block}
@@ -23,6 +23,9 @@ body.shop-page .product-media .status{top:10px;left:10px}
 .card-marks{position:absolute;z-index:2;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 16px);pointer-events:none}
 .card-marks>span{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.2;color:#fff;box-shadow:0 2px 8px #0006}
 .card-frame.is-set{background:linear-gradient(180deg,#101a33,#22356e)}.card-marks:has(.mark-set){flex-wrap:nowrap;bottom:0;height:22%;align-items:center}
+/* 平板和桌機：格子填滿整張圖，件數標示跨在圖片下緣，不擋寶可夢 */
+@media(min-width:761px){.set-tiles{inset:0}.set-tiles>i{background-size:var(--size-full);background-position:var(--at-full)}.card-marks:has(.mark-set){bottom:-13px;height:auto}body.shop-page .product-media:has(.mark-set){overflow:visible;z-index:1}body.shop-page .product-media:has(.mark-set)>.card-frame{border-radius:18px 18px 0 0}.newest-pic:has(.mark-set){z-index:1}.newest-pic:has(.mark-set)+*{margin-top:10px}}
+@media(min-width:761px){body.shop-page.catalog-searching .product-media:has(.mark-set){overflow:hidden}body.shop-page.catalog-searching .product-media:has(.mark-set)>.card-frame{border-radius:0}}
 .mark-master{background:#6a1fa8;border:1.5px solid #f3c9ff}
 .mark-set{background:#0b1e38;border:1.5px solid #ffdf70}
 .bg-preview~.card-marks{bottom:36px}
@@ -36,6 +39,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
 @container (max-width:150px){
  .card-marks,.card-marks:has(.mark-set){position:static;flex-direction:column;align-items:flex-start;height:auto;max-width:none;margin:6px}
  .card-frame.is-set{aspect-ratio:4/2.34}.set-tiles{inset:0}
+ .set-tiles>i{background-size:var(--size);background-position:var(--at)}
 }
 .is-master::after{content:'';position:absolute;z-index:1;inset:0;border:3px solid #9a3fe0;border-radius:inherit;pointer-events:none}
 .spot-pic.is-master::after{display:none}
