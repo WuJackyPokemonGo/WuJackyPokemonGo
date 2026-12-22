@@ -1,6 +1,7 @@
 // 今日總覽: the admin's landing page. What needs doing now and today's money, readable on a phone.
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 import {isOverseas,orderMethodName} from './checkout-service.mjs';
+import {actionKind} from './order-focus.mjs';
 const money=v=>'NT$ '+Number(v||0).toLocaleString('en-US');
 const METHOD={bank:'轉帳／匯款',cardless:'無卡存款',cardless2:'無卡存款（第二家）',p8591:'8591',linepay:'LINE Pay'};
 export const TODAY_STEPS=['付款待確認：看付款截圖、對帳戶入帳，再按「✅ 確認收款」。','待交付：把商品交給客人後，按「📦 完成交付」，庫存會自動扣。','8591：客人下單後 12 小時內開專屬賣場，再把 LINE 訊息傳給客人。','海外單（港幣／人民幣／令吉／美元）：12 小時內用 LINE 報價，按「📞 已聯繫」後保留 24 小時。','每天看一次低庫存，該補貨的補貨。'];
@@ -22,24 +23,25 @@ export function todayCards(report,list){const t=report?.tasks||{},s=report?.summ
 const RANK={reported:0,to_deliver:1,awaiting_store:2,awaiting_contact:3,contacted:4,store_open:5,awaiting:6,other:7};
 const STATE_LABEL={reported:'付款待確認',to_deliver:'已付款・待交付',awaiting_store:'待開 8591 賣場',awaiting_contact:'待聯繫報價',contacted:'已聯繫・待客人付款',store_open:'已開賣場・待客人付款',awaiting:'待客人付款',other:'其他（請開啟查看）'};
 export function todayQueue(list){return (list?.orders||[]).map(o=>({...o,queue:o.state==='other'&&o.status==='arrived_for_check'?'to_deliver':o.state})).filter(o=>o.queue in RANK)
- .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:STATE_LABEL[o.queue],queue:o.queue}))}
-export function initTodayUI({client,run,openOrder}){
+ .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:STATE_LABEL[o.queue],queue:o.queue,needsAction:actionKind(o)!=null}))}
+export function initTodayUI({client,run,openOrder,actionRows=()=>[],onList=()=>{}}){
  const box=document.getElementById('todayWorkspace');if(!box)return {load:async()=>{},clear(){}};
- const cards=el('div',null,'metrics today-cards'),queue=el('div'),date=el('p',null,'muted'),refresh=el('button','↻ 重新整理','alt');refresh.type='button';
+ const cards=el('div',null,'metrics today-cards'),todo=el('div'),queue=el('div'),date=el('p',null,'muted'),refresh=el('button','↻ 重新整理','alt');refresh.type='button';
  const steps=el('ol',null,'today-steps');for(const s of TODAY_STEPS)steps.append(el('li',s));
  const bar=el('div',null,'bar');bar.append(el('h2','今日總覽'),refresh);
- box.append(bar,date,cards,el('h3','待處理訂單'),queue,el('h3','營運手順'),steps);
+ box.append(bar,date,el('h3','現在要處理'),todo,cards,el('h3','等客人付款'),queue,el('h3','營運手順'),steps);
  let epoch=0;
  const call=async(fn,args)=>{const {data,error}=await client.rpc(fn,args);if(error)throw error;return data};
  async function load(){const version=++epoch,day=taipeiDate();date.textContent=`台灣時間 ${day}`;
   const [report,list]=await Promise.all([call('admin_business_query',{p_action:'report',p_payload:{from:day,to:day}}),call('admin_checkout',{p_action:'list',p_payload:{state:'all'}}).catch(()=>null)]);
   if(version!==epoch)return;
   cards.replaceChildren(...todayCards(report,list).map(c=>{const d=el('div',null,'metric'+(c.attention?' attention':''));d.append(el('small',c.label),el('strong',String(c.value)));return d}));
-  const rows=todayQueue(list);queue.replaceChildren();
-  if(!rows.length){queue.append(el('p','目前沒有要處理的訂單 🎉','muted'));return}
+  if(list)onList(list);todo.replaceChildren(...(list?actionRows(list.orders):[el('p','自助訂單讀取失敗，請按「重新整理」。','muted')]));
+  const rows=todayQueue(list).filter(o=>!o.needsAction);queue.replaceChildren();
+  if(!rows.length){queue.append(el('p','沒有等客人付款的訂單。','muted'));return}
   for(const o of rows){const row=el('div',null,'checkout-row');row.append(el('span',o.label,'status-pill today-'+o.queue),el('strong',o.code),el('span',`${money(o.total)}・${o.method}${o.name?'・'+o.name:''}`));
    const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);queue.append(row)}
  }
  refresh.onclick=()=>run(load);
- return {load,clear(){epoch++;cards.replaceChildren();queue.replaceChildren()}};
+ return {load,clear(){epoch++;cards.replaceChildren();todo.replaceChildren();queue.replaceChildren()}};
 }
