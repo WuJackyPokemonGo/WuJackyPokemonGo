@@ -23,7 +23,7 @@ class El{
 }
 const bus=()=>{const on={};return {addEventListener:(k,f)=>(on[k]??=[]).push(f),fire:(k,e={})=>(on[k]??[]).forEach(f=>f(e))}};
 
-async function page({method='bank',lang='zh'}={}){
+async function page({method='bank',lang='zh',member=false}={}){
  const nodes={},$=id=>nodes[id]??=new El();
  const field=(form,names)=>{form.elements={};for(const k of names)form[k]=form.elements[k]=new El('input')};
  field($('paymentForm'),['amount','last_five','paid_date','paid_hour','paid_minute']);
@@ -33,14 +33,15 @@ async function page({method='bank',lang='zh'}={}){
  const create=doc.createElement;doc.createElement=t=>{const e=create(t);made.push(e);return e};
  const FakeDate=class extends Date{constructor(...a){a.length?super(...a):super(time.now)}static now(){return time.now}};
  const server={reported:false,calls:[],lookup:'ok',report:'ok',held:null};
- const order=()=>({id:ID,code:'TEST',payment_method:method,payment_reported:server.reported,received:0,total:100,status:'pending_review',created_at:new Date(T0-6e5).toISOString(),payment:{bank_account:'ACCOUNT-000',bank_name:'Demo',linepay_id:'ACCOUNT-000'},hold_until:new Date(T0+3e6).toISOString(),report_until:new Date(T0+66e5).toISOString(),items:[]});
+ const order=()=>({id:ID,code:'TEST',payment_method:method,payment_reported:server.reported,received:0,total:100,status:server.cancelled?'cancelled':'pending_review',created_at:new Date(T0-6e5).toISOString(),payment:{bank_account:'ACCOUNT-000',bank_name:'Demo',linepay_id:'ACCOUNT-000'},hold_until:new Date(T0+3e6).toISOString(),report_until:new Date(T0+66e5).toISOString(),items:[]});
  const reply=(status,body)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status});
- const fetcher=async(_,{body})=>{
+ const fetcher=async(_,{body,signal})=>{
   const req=JSON.parse(typeof body==='string'?body:body.get('request'));
-  if(req.action==='config')return reply(200,{data:{enabled:true,allow_guest_checkout:true,payment_methods:['bank','linepay','cardless','cardless2'],terms_zh:'測試',terms_en:'Test'}});
+  if(req.action==='config')return reply(200,{data:{enabled:true,allow_guest_checkout:true,payment_methods:['bank','linepay','cardless','cardless2'],terms_zh:'測試',terms_en:'Test',allow_buyer_cancel_unpaid:true}});
   server.calls.push(req);const mode=server[req.action];
   if(req.action==='report'&&['ok','lost','unreadable','503'].includes(mode))server.reported=true;
   const data=order();if(server.held)await new Promise(r=>server.held.push(r));
+  if(mode==='hang')await new Promise((_,no)=>signal.addEventListener('abort',()=>no(signal.reason)));
   if(['lost','dropped','down'].includes(mode))throw TypeError('network');
   if(mode==='unreadable')return reply(200,'<html>');
   if(mode==='503')return reply(503,{error:'unavailable'});
@@ -49,17 +50,17 @@ async function page({method='bank',lang='zh'}={}){
  };
  const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
  const stubs={'./checkout-service.mjs':{createCheckoutService:o=>createCheckoutService({...o,fetcher})},'./storefront-service.mjs':{loadCurrentCatalog:async()=>[]},
-  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>({session:null,token:async()=>null})},
+  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>member?{session:{user:{email:'buyer@example.test'}},token:async()=>'member-token',profile:async()=>({email:'buyer@example.test'})}:{session:null,token:async()=>null}},
   './form-errors.mjs':{showFieldErrors:(f,errors)=>errors.length>0,watchFieldErrors(){}}};
  const mods=[];let source=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
  for(const m of [...source.matchAll(/^import (\{[^}]+\}) from '([^']+)';$/gm)]){mods.push({...await import(new URL('.'+m[2],import.meta.url)),...stubs[m[2]]});source=source.replace(m[0],`const ${m[1]}=__mods[${mods.length-1}];`)}
  assert.doesNotMatch(source,/^import /m);
- const globals={__mods:mods,document:doc,window:win,location:{search:'',href:'https://local.test/checkout.html'},localStorage:mem(),sessionStorage:mem(),Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
+ const globals={__mods:mods,document:doc,window:win,location:{search:member?'?order='+ID:'',href:'https://local.test/checkout.html'},localStorage:mem(),sessionStorage:mem(),Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
   Option:class extends El{},FormData:class{constructor(f){this.f=f}*[Symbol.iterator](){for(const [k,e] of Object.entries(this.f.elements))yield [k,e.value]}},
   createImageBitmap:async()=>({width:10,height:10}),confirm:()=>true,navigator:{},URL:Object.assign(class extends URL{},{createObjectURL:()=>'blob:x',revokeObjectURL(){}})};
  new Function(...Object.keys(globals),source.replace(/^export /gm,''))(...Object.values(globals));
  await settle();
- $('lookupCode').value=CODE;$('lookupForm').onsubmit({preventDefault(){}});await settle();
+ if(!member){$('lookupCode').value=CODE;$('lookupForm').onsubmit({preventDefault(){}});await settle()}
  const gate=made.find(e=>e.id==='orderCheck'),retry=gate.children[1];
  const p={$,server,gate,retry,win,doc,time,
   show:v=>{doc.visibilityState=v;doc.fire('visibilitychange');if(v==='visible')win.fire('focus')},
@@ -144,6 +145,50 @@ test('late answers never replace newer ones on the real page',async()=>{
  p.show('hidden');p.server.reported=true;p.show('visible');await settle();
  p.server.held.shift()();await settle();assert(p.reported);
  old();await settle();assert(p.reported&&!p.account&&!p.form&&p.gate.hidden);
+});
+
+test('coming back while the order is being cancelled, or is cancelled during a lost report, never stays on "checking"',async()=>{
+ for(const action of ['cancel','report']){
+  const p=await page();await p.fill();p.server.held=[];p.server.cancel='ok';
+  if(action==='cancel'){p.server.cancelled=true;p.$('cancelOrder').onclick()}else{p.server.report='dropped';p.send()}
+  await settle();p.show('hidden');p.show('visible');assert(!p.gate.hidden,action);p.server.cancelled=true;
+  while(p.server.held.length){p.server.held.shift()();await settle()}
+  assert(p.gate.hidden&&!p.account&&!p.form,action);assert.match(p.$('payInfo').textContent,/目前請勿再付款/);
+ }
+});
+
+test('no answer within 20 seconds counts as a failed check',async t=>{
+ const p=await page(),timers=[];t.mock.method(AbortSignal,'timeout',ms=>{const c=new AbortController();timers.push({ms,c});return c.signal});
+ p.server.lookup='hang';p.win.fire('focus');await settle();
+ assert.equal(timers.at(-1).ms,20000);assert(!p.gate.hidden&&p.retry.hidden&&!p.account);
+ timers.at(-1).c.abort(new DOMException('timeout','TimeoutError'));await settle();
+ assert(!p.gate.hidden&&!p.retry.hidden&&!p.account);
+});
+
+test('an answer that arrives while the page is in the background is dropped; returning checks again',async()=>{
+ const p=await page();p.server.held=[];p.win.fire('focus');await settle();p.show('hidden');
+ p.server.held.shift()();await settle();assert(!p.gate.hidden&&!p.account);
+ p.server.reported=true;p.show('visible');await settle();p.server.held.shift()();await settle();
+ assert(p.gate.hidden&&p.reported);
+});
+
+test('back online after a failed return check → checked again without pressing anything',async()=>{
+ const p=await page();p.server.lookup='down';p.show('hidden');p.show('visible');await settle();assert(!p.gate.hidden&&!p.account);
+ p.server.lookup='ok';p.server.reported=true;p.win.fire('online');await settle();assert(p.gate.hidden&&p.reported);
+});
+
+test('signed-in member: return check and lost report use the member order, without a lookup code',async()=>{
+ const p=await page({member:true});await p.fill();p.win.fire('focus');await settle();assert(p.account&&p.gate.hidden);
+ p.server.report='lost';p.send();await settle();assert(p.reported&&!p.form);
+ assert.equal(p.reports().length,1);assert.equal(p.lookups(),2);
+ for(const c of p.server.calls){assert.equal(c.secret,null);assert.equal(c.payload.id,ID)}
+});
+
+test('pressing submit repeatedly sends one report, including while it is being rechecked',async()=>{
+ const p=await page();await p.fill();p.server.report='lost';p.server.held=[];
+ p.send();p.send();await settle();p.send();assert.equal(p.reports().length,1);
+ p.server.held.shift()();await settle();p.send();await settle();assert.equal(p.reports().length,1);
+ p.server.held.shift()();await settle();p.send();await settle();assert.equal(p.reports().length,1);assert(p.reported);
 });
 
 test('an unreadable answer is never treated as success, and a new order stays available for retry',async()=>{
