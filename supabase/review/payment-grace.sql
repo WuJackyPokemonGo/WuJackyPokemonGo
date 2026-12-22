@@ -4,6 +4,8 @@
 -- 30 天內 2 筆逾時未付款被自動取消的會員／Email 不能再自助下單（PT429）。每位買家同時未付款訂單上限改 1。
 -- 8591、海外單不受影響（寬限 0）。已存在的訂單沒有 report_grace_minutes，照舊（寬限 0）。
 -- canonical：self-checkout.sql。已套用就跳過（可重跑）。
+-- checkout-notify-isolation（第 2 版）已套用時：先拆外殼，讓下面的錨點對得到原函式；檔尾再包回去。沒套用就跳過。
+do $iso$ begin if to_regprocedure('private.checkout_isolation_unwrap()') is not null then perform private.checkout_isolation_unwrap();end if;end $iso$;
 create or replace function private.checkout_report_until(p_meta jsonb) returns timestamptz language sql stable set search_path='' as $$
  select (p_meta->>'hold_until')::timestamptz+make_interval(mins=>coalesce((p_meta->>'report_grace_minutes')::int,0));
 $$;
@@ -76,3 +78,5 @@ end $patch$;
 -- 設定：寬限 60 分鐘、每位買家同時 1 筆未付款（只在還沒設定寬限時改，重跑不覆蓋 Jacky 之後的調整）。
 update public.app_settings set value=value||'{"report_grace_minutes":60,"max_unpaid_per_buyer":1}'::jsonb,updated_at=clock_timestamp()
  where key='self_checkout' and not (value ? 'report_grace_minutes');
+-- checkout-notify-isolation（第 2 版）：包回外殼並確認生效。沒套用就跳過。
+do $iso$ begin if to_regprocedure('private.checkout_isolation_wrap()') is not null then perform private.checkout_isolation_wrap();perform private.checkout_isolation_assert();end if;end $iso$;
