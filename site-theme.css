@@ -48,6 +48,7 @@ body.home-page.shop-page .btn:not(.alt,.buy-now,.checkout-cta,.cartbar-checkout)
 body.home-page.shop-page .card-actions .buy-now~.card-add{background:#fff;border-color:var(--navy-btn);color:var(--navy-btn)}
 body.home-page.shop-page .card-actions-duo .card-detail-link{color:var(--navy-btn)}
 body.shop-page #cartDialog .cart-fix .cart-fix-btn{background:var(--navy-btn)}
+body.home-page.shop-page .cartbar{background:var(--night)}
 body.shop-page .self-order-notice{background:#fff8e1;color:#3d2c08}
 body.shop-page .section-eyebrow{color:#51596b}
 body.shop-page :is(.active-filter,.detail-background-link),body.shop-page .catalog-message{color:#2b2f45}
