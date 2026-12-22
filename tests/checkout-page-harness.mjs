@@ -14,7 +14,9 @@ class El{
  set textContent(v){this.own=String(v??'');this.children=[]}
  append(...c){this.children.push(...c)} replaceChildren(...c){this.own='';this.children=c}
  before(){} after(){} remove(){} focus(){} select(){} scrollIntoView(){} click(){} close(){} showModal(){}
- closest(){return null} querySelector(){return new El()} querySelectorAll(){return []}
+ closest(){return null} querySelector(){return new El()}
+ // 只支援單一 class（例如 .copy）；其他選擇器一律回空
+ querySelectorAll(q){const all=e=>e.children.flatMap(c=>c instanceof El?[c,...all(c)]:[]);return /^\.[\w-]+$/.test(q)?all(this).filter(e=>e.className.split(' ').includes(q.slice(1))):[]}
  setAttribute(k,v){this.attrs[k]=v} removeAttribute(k){delete this.attrs[k]}
  addEventListener(k,f){(this.on[k]??=[]).push(f)}
  getContext(){return {drawImage(){}}} toBlob(done){done(new Blob(['x'],{type:'image/jpeg'}))}
@@ -60,7 +62,7 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  await settle();
  if(!member){$('lookupCode').value=CODE;$('lookupForm').onsubmit({preventDefault(){}});await settle()}
  const gate=made.find(e=>e.id==='orderCheck'),retry=gate.children[1];
- const p={$,server,gate,retry,win,doc,time,
+ const p={$,server,made,gate,retry,win,doc,time,
   show:v=>{doc.visibilityState=v;doc.fire('visibilitychange');if(v==='visible')win.fire('focus')},
   // 畫面上看得到收款帳號或回報表單
   get account(){return !$('result').hidden&&$('payInfo').textContent.includes('ACCOUNT-000')},

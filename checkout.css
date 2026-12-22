@@ -81,6 +81,7 @@ input.locked{background:#f1f1ea;color:#555b4f;border-style:dashed;cursor:default
 
 /* 付款期限已過、還能回報（Jacky 12/11） */
 .pay-closed{border:1px solid #f0b36b;background:#fff6ec;color:#5a3200;border-radius:10px;padding:10px 12px;margin:0;overflow-wrap:anywhere}
+#staleNote{margin-top:12px}
 /* 客服信箱（12/14）：頁尾一般客服與售後 */
 footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inherit;text-underline-offset:3px}
 /* iPhone Safari：輸入框字級小於 16px 時聚焦會自動放大頁面。手機寬度下文字輸入一律 16px（不禁止縮放，12/16） */
