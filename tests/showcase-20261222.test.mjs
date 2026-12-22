@@ -106,3 +106,20 @@ test('motion: reduced-motion users get the final picture, and slides can be paus
 test('finale reuses the existing order and LINE buttons',()=>{
  const f=read('index.html').split('class="finale"')[1].split('</section>')[0];assert.match(f,/href="shop\.html"/);assert.match(f,/data-contact-line /);
 });
+
+test('商品目錄：九大地區在第一整列商品後面，不佔首屏',async()=>{
+ const html=read('shop.html'),js=read('storefront.mjs');
+ assert.ok(html.indexOf('id="products"')<html.indexOf('id="shopRegions"'),'原始頁面就排在商品後面，載入時不會往下推');
+ const fn=js.slice(js.indexOf('function positionShopRegions'),js.indexOf('let catalogWidth'));
+ assert.match(fn,/leadingCards\[Math\.min\(cols, leadingCards\.length\) - 1\] \?\? productGrid/);assert.doesNotMatch(fn,/activeFilters|narrowCatalog/);
+ assert.match(read('shop-regions.css'),/\n\.shop-page #products > \.region-showcase\[data-layout="banner"\] \{\n {2}grid-column: 1 \/ -1;/,'所有寬度都橫跨整列');
+});
+test('頁首放不下時導覽才改到第二列',async()=>{
+ const {initHeaderFit}=await import('../showcase.mjs');
+ for(const [wide,scroll,want] of [[true,500,true],[true,300,false],[false,500,false]]){
+  const cls=new Set(['header-wrap']),listeners={},nav={scrollWidth:scroll,clientWidth:300},header={classList:{add:c=>cls.add(c),remove:c=>cls.delete(c)},querySelector:()=>nav};
+  const win={matchMedia:()=>({matches:wide}),addEventListener:(k,f)=>listeners[k]=f,requestAnimationFrame:f=>f()};
+  initHeaderFit('q',{querySelector:()=>header},win);assert.equal(cls.has('header-wrap'),want);
+  nav.scrollWidth=want?300:500;listeners['wj-language-change']();assert.equal(cls.has('header-wrap'),wide&&!want,'換語言會重新判斷');
+ }
+});

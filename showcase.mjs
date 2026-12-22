@@ -11,6 +11,14 @@ export function initMenu(doc=document){
 }
 
 // ---------- 閃卡反光：只看商品資料的分類，不從圖片或名稱猜 ----------
+// 桌機頁首排成一列；較長的語言或瀏覽器放大後放不下時，導覽改到第二列，文字不互相蓋住。
+export function initHeaderFit(query,doc=document,win=window){
+ const wide=win.matchMedia?.(query),header=doc.querySelector('.header'),nav=header?.querySelector('.site-nav');if(!nav)return;
+ let queued=false;
+ const fit=()=>{queued=false;doc.documentElement?.classList.remove('header-two');header.classList.remove('header-wrap');if(wide?.matches&&nav.scrollWidth>nav.clientWidth+1)header.classList.add('header-wrap')};
+ const queue=()=>{if(queued)return;queued=true;win.requestAnimationFrame(fit)};
+ fit();win.addEventListener('resize',queue);win.addEventListener('wj-language-change',queue);doc.fonts?.ready?.then(queue);
+}
 export function foilTone(tags=[]){return tags.includes('色違')?'rainbow':tags.some(t=>t.includes('背景')||t.includes('色背'))?'gold':'soft'}
 const finePointer=()=>globalThis.matchMedia?.('(hover:hover) and (pointer:fine)').matches;
 const calm=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

@@ -21,11 +21,11 @@ import {initHomeRefresh} from './home-refresh.mjs';
 import './region-carousel.mjs';
 import {sortStorefrontManual} from './product-sort-groups.mjs';
 import {cardFrame} from './card-crops.mjs';
-import {initMenu,addFoil,cardMarks,isMaster} from './showcase.mjs';
+import {initMenu,initHeaderFit,addFoil,cardMarks,isMaster} from './showcase.mjs';
 import {applyShowcaseText} from './showcase-text.mjs';
 import {readWatchlist,writeWatchlist,isWatched,toggleWatch,removeWatch,watchRow} from './watchlist.mjs';
 const $=id=>document.getElementById(id),money=v=>v==null?t('請洽詢'):'NT$ '+v.toLocaleString('zh-TW');
-const translateStatic=bindStaticTranslations();translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
+const translateStatic=bindStaticTranslations();translateStatic();initContactLinks();syncMemberWidth();initMenu();initHeaderFit('(min-width:1200px)');applyShowcaseText();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
 const statusLabels={available:'可供貨',low_stock:'庫存偏低',sold_out:'已售罄',inquiry_only:'供貨待確認',coming_soon:'即將推出'};
 let products=[],selected=new Set(),active=null,quantity=1,cart=[],watch=[];
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
@@ -111,9 +111,8 @@ function renderWatch(){
   info.append(meta);item.append(thumb,info,actions);box.append(item);
  }
 }
-// 手機與平板（900px 以下）：九大地區橫幅放在前兩張商品卡後面，讓第一件商品留在首屏（Jacky V3 P1-1，Dot 390×844 首卡在 y1044）。
-// 有搜尋字時收起橫幅，結果直接接在搜尋與篩選下面；清除搜尋就放回原位。桌機維持在篩選列下面。
-const narrowCatalog = matchMedia('(max-width: 900px)');
+// 九大地區橫幅放在第一整列商品後面，第一列商品留在首屏（手機 Jacky V3 P1-1；桌機 2026-12-22 起相同）。
+// 有搜尋字時收起橫幅，結果直接接在搜尋與篩選下面；清除搜尋就放回原位。
 const shopRegions = $('shopRegions');
 const productGrid = $('products');
 
@@ -122,15 +121,15 @@ function positionShopRegions() {
  shopRegions.hidden = searching;
  document.body.classList.toggle('catalog-searching', searching);
  const leadingCards = productGrid.querySelectorAll(':scope > .card');
- // 放在第一整列商品後面（手機兩欄＝2 張、平板三欄＝3 張），不在列中間留空格。
+ // 欄數依目前寬度計算，不在列中間留空格。
  const cols = (getComputedStyle(productGrid).gridTemplateColumns || '').split(' ').filter(c => c && c !== 'none').length || 2;
- const anchor = narrowCatalog.matches
-  ? leadingCards[Math.min(cols, leadingCards.length) - 1] ?? productGrid
-  : $('activeFilters');
+ const anchor = leadingCards[Math.min(cols, leadingCards.length) - 1] ?? productGrid;
  if (anchor.nextElementSibling !== shopRegions) anchor.after(shopRegions);
 }
 
-narrowCatalog.addEventListener('change', positionShopRegions);
+// 只在欄數真的改變時重排，手機網址列伸縮（高度變化）不動。
+let catalogWidth = innerWidth;
+addEventListener('resize', () => { if (innerWidth === catalogWidth) return; catalogWidth = innerWidth; positionShopRegions(); });
 positionShopRegions();
 
 let pageLimit=PAGE_SIZE,lastQuery='',lastAddressView='';

@@ -85,6 +85,43 @@ body.shop-page .product-media .status{top:10px;left:10px}
 }
 @media(max-width:340px){body.home-page .toprow .brand{font-size:16px;min-width:0}}
 
+/* ---------- 商品目錄桌機頁首：一排，信箱收成小圖示；放不下時導覽移到第二列（header-two 由 shop.html 在第一次畫面前依語言先判斷，載入後改由 header-wrap 實測） ---------- */
+@media(min-width:1200px){
+ body.shop-page .header{padding-block:12px}
+ body.shop-page .header>.wrap{display:flex;align-items:center;gap:8px 10px;width:100%;max-width:1480px;padding-inline:0}
+ body.shop-page .toprow,body.shop-page .header-actions{display:contents}
+ body.shop-page .toprow .brand{order:1;flex:none;padding-right:0!important;font-size:24px;line-height:1.1}
+ body.shop-page .toprow .brand small{margin-top:3px;font-size:10px}
+ body.shop-page .header .site-nav{order:2;flex:1 1 auto;display:flex;flex-wrap:nowrap;gap:6px;min-width:0;margin:0}
+ body.shop-page .header .site-nav a{min-height:44px;padding:6px 11px;font-size:15px;white-space:nowrap}
+ body.shop-page .header-actions .language-control{order:3;flex:none;width:auto;margin:0}
+ body.shop-page .header-actions .language-control>span{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ body.shop-page .header-actions .language-control #language{width:158px;min-height:44px;padding:8px 28px 8px 10px;font-size:14px}
+ body.shop-page .header-actions .contact-actions{order:4;flex:none;display:flex;width:auto;margin:0;gap:8px}
+ body.shop-page .header-actions .contact-actions>*{height:44px;min-height:44px;margin:0;padding-block:0;white-space:nowrap}
+ body.shop-page .header-actions>.header-email{order:5;display:grid!important;place-items:center;align-content:center;flex:none;width:44px;height:44px;min-height:44px;margin:0;padding:0;background:none;color:inherit;border:1px solid currentColor;font-size:0;line-height:0}
+ body.shop-page .header-actions>.header-email::before{content:'✉' / '';font-size:18px;line-height:1}
+ body.shop-page .toprow>.header-member{order:6;position:static;flex:none;width:auto;min-width:0;min-height:44px;margin:0;padding:6px 12px;white-space:nowrap}
+ body.shop-page .header.header-wrap>.wrap,.header-two body.shop-page .header>.wrap{flex-wrap:wrap}
+ body.shop-page .header.header-wrap .site-nav,.header-two body.shop-page .header .site-nav{order:10;flex:1 1 100%}
+ body.shop-page .header.header-wrap .language-control,.header-two body.shop-page .header .language-control{margin-left:auto}
+}
+@media(min-width:1200px){
+ /* 搜尋、排序和「只看有貨／價格」同一排，放不下就自動換行；商品更早出現 */
+ body.shop-page .catalog-controls{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}
+ body.shop-page .catalog-controls>*,body.shop-page .catalog-controls::before{flex:1 1 100%;min-width:0}
+ body.shop-page .catalog-controls>.toolbar{flex:1 1 520px}
+ body.shop-page .catalog-controls>.toolbar:not(:has(+ .offer-filters)){padding-bottom:0}
+ body.shop-page .catalog-controls>.offer-filters{flex:0 1 auto;flex-wrap:nowrap;margin:0}
+ body.shop-page .catalog-controls>#filters{margin-top:10px}
+ body.shop-page .catalog-intro .section-eyebrow{display:none}
+ body.shop-page .catalog-intro h1,body.shop-page .catalog-intro .collection-link{height:42px;padding-block:0;line-height:42px;white-space:nowrap}
+}
+/* 商品載入前先留一個畫面高，橫幅和頁尾不會先出現再被往下推；載入失敗（有重試按鈕）時不留白 */
+@media(scripting:enabled){
+ body.shop-page .main:not(:has(#loadStatus button)) #products:empty{min-height:100vh}
+}
+
 /* ---------- 開場：沿用首頁影片的球，打開、放光、店名亮起，全長 1.9 秒 ---------- */
 .opening{display:none}
 .opening-on .opening{--d:min(56vw,300px);position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#060b1c;color:#fff;cursor:pointer}
@@ -156,6 +193,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
 .finale-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;max-width:620px}
 .finale .hero-btn{flex:1 1 240px;white-space:normal}
 .finale .hero-btn.line{background:#fff;color:#04713c}
+@media(max-width:600px){.finale{min-height:0;padding:88px 16px}}
 @media(prefers-reduced-motion:reduce){.foil{display:none}.newest-card,.newest-card:hover,.spot-dot::before{transition:none;transform:none}}
 
 /* 購物車「清空購物車」：做成看得出來的按鈕，和刪除動作一致的紅色外框 */
