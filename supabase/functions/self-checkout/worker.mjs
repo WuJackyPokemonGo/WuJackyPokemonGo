@@ -91,7 +91,8 @@ export function createCheckoutHandler({client,origins,turnstileSecret,turnstileH
    }
    const result=await client.rpc('self_checkout',{p_action:body.action,p_payload:payload,p_secret:body.secret??null});
    if(result.error){if(uploaded.length)await client.storage.from(PROOF_BUCKET).remove(uploaded);return fail(result,origin)}
-   return json({data:result.data},200,origin);
+   // B-PAY-CLOCK：附上伺服器時間，結帳頁用來校正買家裝置時間（舊前端忽略這個欄位）。
+   return json({data:result.data,server_time:new Date().toISOString()},200,origin);
   }catch{return json({error:'unavailable'},503,origin)}
  };
 }

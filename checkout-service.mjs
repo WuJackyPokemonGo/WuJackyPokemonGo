@@ -1,4 +1,5 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
+import {bundleDelivery} from './bundle-info.mjs';
 export const CHECKOUT_ENDPOINT=SUPABASE_URL+'/functions/v1/self-checkout';
 // Taiwan methods can be used for self checkout once the owner fills in their details.
 export const TAIWAN_METHODS=[['bank','轉帳／匯款','Bank transfer (TWD)'],['cardless','無卡存款','Cardless deposit'],['cardless2','無卡存款','Cardless deposit'],['p8591','8591 台灣區','8591 (Taiwan)'],['linepay','LINE Pay','LINE Pay']];
@@ -13,6 +14,23 @@ export const OTHER_METHODS=CURRENCY_GROUPS.flatMap(([,,,methods])=>methods);
 // 海外幣種直接送單（Jacky 12/07）：後台開啟後這些方式也會出現在 config.payment_methods，可以直接送出；沒開就照舊「請先聯繫」。
 // 流程比照 8591：保留庫存，Wu Jacky 12 小時內透過 LINE 聯繫報價，按「已聯繫」後保留 24 小時；客人不用回報付款。
 export const isOverseas=v=>OTHER_METHODS.some(m=>m[0]===v);
+// B-PAY-ROUTE（12/17）：三種付款路線分開說，購買須知與最後確認共用同一份文字，避免兩邊說法不同。
+// 只用已公開的規則（1 小時付款、2 小時回報；8591 與海外 12 小時內開賣場／報價、之後保留 24 小時）。
+// 逾期入帳、重複付款、平台保管與撥款、退款方式等尚待 Jacky 決策，這裡不寫。
+export const PAY_ROUTES={
+ taiwan:{title:['新台幣・站內付款（轉帳、無卡存款、LINE Pay）','TWD · pay on this site (bank transfer, cardless deposit, LINE Pay)'],
+  lines:[['在哪裡付：只依你的私人訂單頁顯示的收款資訊付款。','Where: only to the payment details on your private order page.'],
+   ['期限：下單後 1 小時內付清（以實際入帳時間為準），2 小時內在訂單頁回報付款。','Deadline: pay in full within 1 hour of ordering (the time the money arrives counts) and report it on the order page within 2 hours.'],
+   ['之後：Wu Jacky 核對收款後，透過官方 LINE 交付。','Then: once Wu Jacky confirms the payment, delivery is through official LINE.']]},
+ p8591:{title:['8591（台灣區、香港區）','8591 (Taiwan or Hong Kong)'],
+  lines:[['在哪裡付：Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場，請在該賣場完成購買；金額含 8591 手續費，以結帳頁與訂單頁顯示為準。','Where: Wu Jacky opens a private 8591 listing for you within 12 hours; buy there. The amount includes the 8591 fee, as shown at checkout and on your order page.'],
+   ['期限：賣場開立後保留 24 小時。','Deadline: the listing is held for 24 hours after it opens.'],
+   ['不需要在網站回報付款，也不要另外轉帳。','No payment report on this site is needed; do not pay any other way.']]},
+ overseas:{title:['海外付款（港幣、人民幣、令吉、美元）','Overseas payment (HKD, CNY, MYR, USD)'],
+  lines:[['在哪裡付：Wu Jacky 會在 12 小時內透過官方 LINE 報價並告知付款方式；網站上的新台幣金額只供參考。','Where: Wu Jacky sends a quote and how to pay on official LINE within 12 hours; the NT$ amount on the site is only a reference.'],
+   ['期限：報價後保留 24 小時，逾時未付款會自動取消。','Deadline: the order is held for 24 hours after the quote; unpaid orders are cancelled automatically.'],
+   ['付款截圖傳到官方 LINE，不需要在網站回報。','Send the payment screenshot on official LINE; no report on this site is needed.']]}};
+export function payRoute(method){return method==='p8591'||method==='p8591_hk'?'p8591':isOverseas(method)?'overseas':['bank','cardless','cardless2','linepay'].includes(method)?'taiwan':null}
 const CURRENCY_NAME={hkd:['港幣','HKD'],cny:['人民幣','CNY'],myr:['令吉','MYR'],usd:['美元','USD']};
 export function overseasCurrency(v){const g=CURRENCY_GROUPS.find(([,,,list])=>list.some(m=>m[0]===v));return g?CURRENCY_NAME[g[0]]:['外幣','foreign currency']}
 export function overseasPlaced(v){const [zh,en]=overseasCurrency(v);
@@ -130,7 +148,12 @@ export class CheckoutError extends Error{constructor(code,status){super((CHECKOU
 export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function newLookupSecret(random=crypto){return [...random.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')}
 export function parseLookupCode(code){const [id,secret,...extra]=String(code).trim().split('.');if(extra.length||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)||!/^[a-f0-9]{64}$/.test(secret))throw new CheckoutError('invalid_code');return {id,secret}}
-export function itemState(p,qty){if(!p)return 'missing';if(p.price==null)return 'inquiry';if(!['available','low_stock'].includes(p.status))return 'unavailable';if(!Number.isInteger(p.stock_quantity))return 'inquiry';if(p.stock_quantity<qty)return 'short';return 'ok'}
+// B-UNIT-GUARANTEE（12/17）：商品說明裡的帳號承諾（📦 那一行）原樣帶到結帳頁與最後確認，只搬既有文字，不新增承諾。
+export const ACCOUNT_NOTES={
+ '📦 每隻寶可夢各 1 個帳號':['📦 每隻寶可夢各 1 個帳號','📦 One account per Pokémon'],
+ '📦 所有寶可夢均在同一個帳號內（共 1 個帳號）':['📦 所有寶可夢均在同一個帳號內（共 1 個帳號）','📦 All Pokémon are in one account (1 account in total)']};
+export function accountNote(p){const line=String(p?.description||'').split('\n').map(s=>s.trim()).find(s=>s.startsWith('📦'));return line?bundleDelivery(p,line)||ACCOUNT_NOTES[line]||[line,line]:null}
+export function itemState(p,qty){if(!p)return 'missing';if(!(Number.isSafeInteger(p.price)&&p.price>0))return 'inquiry';if(!['available','low_stock'].includes(p.status))return 'unavailable';if(!Number.isInteger(p.stock_quantity))return 'inquiry';if(p.stock_quantity<qty)return 'short';return 'ok'}
 export function checkoutPayload(values,cart,products,config,requestId){
  const t=k=>String(values[k]??'').trim();
  const line_id=t('line_id'),line_name=t('line_name'),email=t('email'),fb_name=t('fb_name'),note=t('note');
@@ -147,18 +170,20 @@ export function checkoutPayload(values,cart,products,config,requestId){
 }
 export function createCheckoutService({session,local,fetcher=fetch,random=crypto,token=async()=>null}={}){
  const key='wj_checkout_pending_v1',codeKey='wj_checkout_code_v1';let pending=null;
+ // B-PAY-CLOCK：最近一次伺服器回應的時間差（伺服器 − 裝置，毫秒）；伺服器沒給 server_time 時為 null。
+ let serverClock=null;const noteServerTime=(result,sent)=>{const t=Date.parse(result?.server_time),got=Date.now();if(Number.isFinite(t))serverClock={offset:serverOffset(t,sent,got),at:got}};
  // Lookup codes used to persist in localStorage; they now live only as long as the tab.
  try{local?.removeItem('wj_checkout_last_code_v1')}catch{}
  try{pending=JSON.parse(session.getItem(key)||'null');if(pending){parseLookupCode(pending.payload.request_id+'.'+pending.secret);if(!Array.isArray(pending.payload.items))throw Error('invalid')}}catch{throw new CheckoutError('pending_unreadable')}
- async function call(action,payload={},secret=null,captcha){let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
-  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data;
+ async function call(action,payload={},secret=null,captcha){let response;const sent=Date.now();const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
+  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok||result.error)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);noteServerTime(result,sent);return result.data;
  }
  // Payment reports carry 1-3 screenshots as multipart form data; the server checks the files.
  async function callReport(payload,secret,files=[]){const form=new FormData();form.set('request',JSON.stringify({action:'report',payload,secret}));files.forEach((f,i)=>form.append('proof',f,`proof-${i+1}.${f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'}`));
-  let response;const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
-  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);return result.data}
+  let response;const sent=Date.now();const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
+  const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok||result.error)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);noteServerTime(result,sent);return result.data}
  function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
- return {call,get pending(){return pending?structuredClone(pending):null},
+ return {call,get serverClock(){return serverClock},get pending(){return pending?structuredClone(pending):null},
   async create(payload,captcha){if(!pending){const secret=newLookupSecret(random);pending={payload:structuredClone(payload),secret};session.setItem(key,JSON.stringify(pending));remember(payload.request_id,secret)}
    try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required','p8591_member'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
   get lastCode(){try{return session.getItem(codeKey)||''}catch{return ''}},
@@ -183,14 +208,90 @@ export function p8591MemberHint(member){const v=String(member??'').trim();if(!v)
 // Bank, cardless and LINE Pay: placed → payment reported → payment confirmed → delivered.
 // 8591: placed → listing opened → paid on 8591 → delivered.
 const CONFIRMED=['arrived_for_check','completed','paid_awaiting_purchase','ordered_from_supplier'];
+// B-PAY-CLOCK（12/17）：開著的結帳頁也要跟著時間切換，不能停在下單當下的狀態。只管站內台幣方式
+// （轉帳、無卡、LINE Pay 代收）：pay＝期限內可付款；report＝付款期限已過、仍在回報寬限內（勿再付、可回報）；
+// closed＝寬限也過了（勿再付、不能回報，請聯絡 LINE）；server＝其他情況照伺服器給的狀態。8591 與海外單的時限規則待決策，不在這裡推算。
+export const CLOCK_METHODS=['bank','cardless','cardless2','linepay'];
+// Dot 第十階段 P0（12/18）：已回報付款、還沒核對完的轉帳／無卡／LINE Pay 單，不再顯示應付金額和收款帳號，
+// 避免客人以為還沒付而重複付款。不管付款期限、回報期限過了沒，都以「已回報」優先。
+export function reportedAwaitingCheck(o){return !!o&&!!o.payment_reported&&CLOCK_METHODS.includes(o.payment_method)&&(o.received||0)<(o.total||0)&&['pending_review','awaiting_payment'].includes(o.status)&&!o.auto_cancelled}
+// Jacky V3（12/19）指定字樣。不寫核對時限（沒有批准的時效承諾）。
+export const REPORTED_WAIT_TEXT=['已收到您的付款回報，正在等待人工核對，請勿再次付款。','We have received your payment report. It is waiting for manual review. Please do not pay again.'];
+export const REPORTED_STATUS=['已回報付款・待人工核對','Payment reported · awaiting manual review'];
+// 付款區要顯示哪一種內容：已回報優先，其次付款期限已過、已停止，最後才是收款資料（account 只有 pay 會顯示金額與帳號）。
+// Only trust timestamp strings with an explicit timezone. Date.parse alone accepts numbers and normalizes invalid days.
+export function validDeadline(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)||!Number.isFinite(Date.parse(value)))return false;
+ const day=value.slice(0,10);
+ return new Date(day+'T00:00:00Z').toISOString().slice(0,10)===day;
+}
+export function payInfoMode(o){if(!o)return 'none';if(reportedAwaitingCheck(o))return 'reported';
+ if(o.expired||o.auto_cancelled||['cancelled','completed','refunded','refund_pending'].includes(o.status)||o.received>=o.total)return 'stop';
+ if(CLOCK_METHODS.includes(o.payment_method)){
+  if(!['pending_review','awaiting_payment'].includes(o.status)||o.received>0||o.payment_reported)return 'stop';
+  if(!validDeadline(o.hold_until))return 'unknown';
+  // Orders without a grace period intentionally have no report deadline.
+  if(o.report_until!=null||o.pay_closed){
+   if(!validDeadline(o.report_until)||Date.parse(o.report_until)<Date.parse(o.hold_until))return 'unknown';
+  }
+ }
+ if(o.pay_closed)return 'report_only';
+ if(o.payment_method==='p8591')return 'p8591';if(isOverseas(o.payment_method))return 'overseas';return 'pay'}
+export function payPhase(o,now=Date.now()){
+ if(!o||!CLOCK_METHODS.includes(o.payment_method))return 'server';
+ if(o.auto_cancelled||o.expired)return 'closed';
+ if(o.payment_reported||(o.received||0)>0||!['pending_review','awaiting_payment'].includes(o.status))return 'server';
+ const hold=Date.parse(o.hold_until),report=Date.parse(o.report_until);
+ if(!validDeadline(o.hold_until))return 'server';
+ if(now<hold&&!o.pay_closed)return 'pay';
+ if(Number.isFinite(report)&&report>hold&&now<report)return 'report';
+ return 'closed';
+}
+// 裝置時間校正（B-PAY-CLOCK 12/17 補測）：手機時間可能快或慢好幾分鐘。
+// 1) 伺服器有回 server_time：offset＝伺服器時間 − 請求來回的中點。
+// 2) 舊後端沒有 server_time：用伺服器算好的 pay_closed／expired 夾住，至少不和伺服器的判斷矛盾。
+export function serverOffset(serverMs,sentMs,receivedMs){return Math.round(serverMs-(sentMs+receivedMs)/2)}
+export function offsetFromFlags(o,deviceNow,offset=0){
+ if(!o||!CLOCK_METHODS.includes(o.payment_method)||o.payment_reported||(o.received||0)>0||o.auto_cancelled||!['pending_review','awaiting_payment'].includes(o.status))return offset;
+ const hold=Date.parse(o.hold_until);if(!validDeadline(o.hold_until))return offset;
+ const r=Date.parse(o.report_until),report=Number.isFinite(r)&&r>hold?r:hold,t=deviceNow+offset;
+ if(!o.pay_closed&&!o.expired&&t>=hold)return hold-1000-deviceNow;// 伺服器說還能付款，裝置卻已過期限：裝置太快
+ if(o.pay_closed&&t<hold)return hold-deviceNow;// 伺服器說付款已截止，裝置還沒到：裝置太慢
+ if(o.pay_closed&&t>=report)return report-1000-deviceNow;
+ if(o.expired&&t<report)return report-deviceNow;
+ return offset;
+}
+// 畫面用的訂單：依 payPhase 補上 pay_closed／expired，沿用既有的「勿再付款」畫面；原始訂單不改。
+export function orderForPhase(o,phase){return phase==='report'&&!o.pay_closed?{...o,pay_closed:true}:phase==='closed'&&!o.expired&&!o.auto_cancelled?{...o,pay_closed:false,expired:true}:o}
+export function orderAsShown(o,now=Date.now()){return orderForPhase(o,payPhase(o,now))}
+// 時間不確定時（沒有伺服器時間），畫面只往前走：pay → report → closed，不會因為重抓資料又跳回可付款。
+export const PHASE_RANK={server:0,pay:1,report:2,closed:3};
+export function forwardPhase(next,shown){return next!=='server'&&shown&&PHASE_RANK[shown]>PHASE_RANK[next]?shown:next}
+// 訂單進度（Jacky 12/22 採 A）：完成才寫「已…」並打勾，還沒完成一律寫「待…」；state 是 done／current／todo／stop。
+// 逾期、取消、退款：只列出真的完成的步驟，最後一格寫停止原因，不留「待付款」這類字。
+const STEP_TEXT={
+ placed:['訂單成立','Placed','待成立','Not placed'],
+ report:['已回報付款','Payment reported','待回報付款','Report pending'],
+ confirm:['已確認收款','Payment confirmed','待確認收款','Confirm pending'],
+ deliver:['已交貨','Delivered','待交貨','Delivery pending'],
+ listing:['已開賣場','Listing opened','待開賣場','Listing pending'],
+ pay:['已付款','Paid','待付款','Payment pending'],
+ quote:['已聯繫報價','Contacted','待聯繫報價','Quote pending']};
+function stopStep(o){
+ const [zh,en]=o.auto_cancelled?['已自動取消','Cancelled automatically']:o.status==='cancelled'?['已取消','Cancelled']:o.status==='refunded'?['已退款','Refunded']:o.status==='refund_pending'?['退款處理中','Refund in progress']:['付款期限已過','Deadline passed'];
+ return {zh,en,state:'stop'}}
 export function orderSteps(o){if(!o)return null;
  const stopped=!!(o.auto_cancelled||o.expired&&!(o.received>0)||['cancelled','refunded','refund_pending'].includes(o.status));
  const paid=(o.received>0&&o.received>=o.total)||CONFIRMED.includes(o.status),delivered=o.status==='completed';
  const is8591=o.payment_method==='p8591',overseas=isOverseas(o.payment_method);
- const labels=overseas?[['訂單成立','Placed'],['已聯繫報價','Contacted'],['已確認收款','Payment confirmed'],['已交貨','Delivered']]:is8591?[['訂單成立','Placed'],['已開賣場','Listing opened'],['已付款','Paid'],['已交貨','Delivered']]:[['訂單成立','Placed'],['已回報付款','Payment reported'],['已確認收款','Payment confirmed'],['已交貨','Delivered']];
+ const keys=overseas?['placed','quote','confirm','deliver']:is8591?['placed','listing','pay','deliver']:['placed','report','confirm','deliver'];
  const second=overseas?!!o.overseas?.contacted_at||paid:is8591?!!o.p8591?.store_until||paid:!!o.payment_reported||o.received>0||paid;
  const done=[true,second,paid,delivered];const cur=done.indexOf(false);
- return {stopped,steps:labels.map((l,i)=>({zh:l[0],en:l[1],state:done[i]?'done':!stopped&&i===cur?'current':'todo'}))}}
+ const steps=keys.map((k,i)=>{const t=STEP_TEXT[k];let [zh,en]=done[i]?t:t.slice(2);
+  // 店家直接核款、客人沒有按過回報：不寫「已回報付款」。
+  if(k==='report'&&done[i]&&!o.payment_reported)[zh,en]=paid?['已付款','Paid']:['已收到部分款項','Partly paid'];
+  return {zh,en,state:done[i]?'done':i===cur?'current':'todo'}});
+ return {stopped,steps:stopped?[...steps.filter(x=>x.state==='done'),stopStep(o)]:steps}}
 
 // Buyer-facing Taiwan methods: the second cardless bank only appears once configured, and when both cardless
 // banks are open each button names its bank so the buyer (and the owner, when checking) know which account.
@@ -227,3 +328,12 @@ export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
 
 // Owner warnings for a payment report (from admin_checkout checks). Each line names the other orders when the receipt repeats.
 export function paymentWarnings(checks){return (Array.isArray(checks)?checks:[]).map(c=>String(c?.message||'')+(Array.isArray(c?.orders)&&c.orders.length?`：${c.orders.join('、')}`:'')).filter(Boolean)}
+const PLACED_PAY=['訂單已成立！','請依下方資訊在期限內付款，付款後回報。','Order placed!','Please pay with the details below before the deadline, then report it.'];
+export function doneMessage(justDone,o,mode){if(!justDone)return null;
+ if(justDone==='reported')return ['已收到付款回報！','Wu Jacky 核對收款後就會安排交貨。','Payment report received!','Wu Jacky will arrange delivery after checking the payment.'];
+ if(mode==='reported')return ['已收到付款回報',REPORTED_WAIT_TEXT[0],'Payment report received',REPORTED_WAIT_TEXT[1]];
+ if(mode==='report_only')return ['訂單已成立','付款期限已過，請勿再付款。若已在期限內付清，請在下方回報付款。','Order placed','The payment deadline has passed. Please do not pay now. If you already paid in time, report it below.'];
+ if(mode==='stop')return ['訂單狀態已更新','目前請勿再付款，請看下方最新狀態。','Order status updated','Please do not pay now; see the latest status below.'];
+ if(isOverseas(o?.payment_method))return ['訂單已成立！','Wu Jacky 會在 12 小時內透過 LINE 聯繫你報價。','Order placed!','Wu Jacky will contact you on LINE with a quote within 12 hours.'];
+ if(o?.payment_method==='p8591')return ['訂單已成立！','Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場。','Order placed!','Wu Jacky will open your 8591 listing within 12 hours.'];
+ return mode==='pay'?PLACED_PAY:['訂單狀態已更新','請看下方最新狀態。','Order status updated','See the latest status below.']}

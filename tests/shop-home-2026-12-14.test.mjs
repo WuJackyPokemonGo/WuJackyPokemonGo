@@ -69,7 +69,7 @@ test('home keeps the shorter desktop hero, favicon and a crawlable robots file',
 
 test('home newest cards show the shop product name, clamped to two lines',()=>{
  const js=read('landing.mjs'),css=read('site-refresh.css');
- assert.match(js,/name\.className='newest-name';name\.textContent=productName\(p\)/);
+ assert.match(js,/name\.className='newest-name';setProductName\(name,productName\(p\)\)/);
  assert.match(css,/\.newest-name\{[^}]*-webkit-line-clamp:2/);
  assert.match(css,/\.newest-name\{[^}]*overflow:hidden/);
  const item={name:'皮卡丘（野外紋樣襯衫）-印尼之旅2026',name_en:"Batik Shirt Pikachu - Pikachu's Indonesia Journey 2026"};

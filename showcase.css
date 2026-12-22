@@ -11,6 +11,36 @@ body.shop-page .product-media .status{top:10px;left:10px}
 .newest-card .card-frame{flex:none}
 .newest-card .card-frame>img{background:none}
 
+/* 套組拼貼：原圖每一格只留寶可夢和背景 */
+.card-frame.is-set>img.cover,.card-frame.is-set>img{object-fit:cover;object-position:0 0}
+.set-tiles{position:absolute;inset:0 0 22%;display:grid;gap:2px;background:#101a33}
+.card-frame.is-set:has(.set-tiles)>img{opacity:0}
+.set-tiles>i{background-image:var(--photo);background-repeat:no-repeat}
+/* 圖片上的標示 */
+.newest-pic,.spot-pic,.product-media{position:relative}
+.newest-pic{display:block}
+.newest-noimage{aspect-ratio:4/3}.card-frame>.newest-noimage{position:absolute;inset:0;width:100%;height:100%}
+.card-marks{position:absolute;z-index:2;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 16px);pointer-events:none}
+.card-marks>span{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.2;color:#fff;box-shadow:0 2px 8px #0006}
+.card-frame.is-set{background:linear-gradient(180deg,#101a33,#22356e)}.card-marks:has(.mark-set){flex-wrap:nowrap;bottom:0;height:22%;align-items:center}
+.mark-master{background:#6a1fa8;border:1.5px solid #f3c9ff}
+.mark-set{background:#0b1e38;border:1.5px solid #ffdf70}
+.bg-preview~.card-marks{bottom:36px}
+.card-marks>span{white-space:nowrap}
+/* 依圖片寬度調整：手機兩欄縮小標示；搜尋時的橫式小圖把標示移到圖片下方，不擋圖 */
+.newest-pic,.product-media{container-type:inline-size}
+@container (max-width:200px){
+ .card-marks{left:6px;max-width:calc(100% - 12px);gap:4px}.card-marks>span{min-height:24px;padding:3px 7px;font-size:12px}
+ .card-marks:has(.mark-set) .mark-master svg{display:none}.card-marks:has(.mark-master+.mark-set)>span{padding-inline:6px;font-size:11px}
+}
+@container (max-width:150px){
+ .card-marks,.card-marks:has(.mark-set){position:static;flex-direction:column;align-items:flex-start;height:auto;max-width:none;margin:6px}
+ .card-frame.is-set{aspect-ratio:4/2.34}.set-tiles{inset:0}
+}
+.is-master::after{content:'';position:absolute;z-index:1;inset:0;border:3px solid #9a3fe0;border-radius:inherit;pointer-events:none}
+.spot-pic.is-master::after{display:none}
+.spot-pic .card-marks{left:16px;bottom:16px}.spot-pic .card-marks>span{font-size:16px;min-height:34px;padding:5px 13px}
+
 /* ---------- 手機頁首：收成一到兩排，其餘放進選單 ---------- */
 .menu-toggle{display:none}
 @media(max-width:600px){
@@ -123,3 +153,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
 .finale .hero-btn{flex:1 1 240px;white-space:normal}
 .finale .hero-btn.line{background:#fff;color:#04713c}
 @media(prefers-reduced-motion:reduce){.foil{display:none}.newest-card,.newest-card:hover,.spot-dot::before{transition:none;transform:none}}
+
+/* 購物車「清空購物車」：做成看得出來的按鈕，和刪除動作一致的紅色外框 */
+#cartDialog #clearCart{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:12px;padding:10px 16px;border:1.5px solid #b42318;border-radius:10px;background:#fff;color:#b42318;font-size:15px;font-weight:700;text-decoration:none}
+#cartDialog #clearCart:hover{background:#fef3f2}

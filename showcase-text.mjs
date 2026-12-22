@@ -10,6 +10,9 @@ const TEXT={
  play:['播放輪播','Play slideshow','自動再生を開始','자동 넘김 재생','Phát trình chiếu','เล่นสไลด์','Putar slideshow','Reproducir carrusel','Reproduzir carrossel'],
  finaleTop:['下一隻收藏','Your next catch','次の一匹は','다음 수집품은','Chú tiếp theo','ตัวต่อไปของคุณ','Koleksi berikutnya','Tu próxima pieza','Seu próximo item'],
  finaleBottom:['就在這裡','is right here','ここにいる','바로 여기에','đang ở ngay đây','อยู่ที่นี่แล้ว','ada di sini','está aquí','está aqui'],
+ master:['大師球','Master Ball','マスターボール','마스터볼','Master Ball','มาสเตอร์บอล','Master Ball','Master Ball','Bola Mestra'],
+ setOf:['{n} 隻一組','Set of {n}','{n}匹セット','{n}마리 세트','Bộ {n} con','ชุด {n} ตัว','Set isi {n}','Set de {n}','Kit com {n}'],
+ set:['套組','Set','セット','세트','Trọn bộ','ชุดรวม','Set','Set','Kit'],
  skip:['略過','Skip','スキップ','건너뛰기','Bỏ qua','ข้าม','Lewati','Saltar','Pular']
 };
 export const showcaseKeys=()=>Object.keys(TEXT);

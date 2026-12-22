@@ -6,12 +6,13 @@ const data=JSON.parse(fs.readFileSync(new URL('../data/backgrounds.json',import.
 test('catalog preview artwork stays a preview and does not promote evolution to a direct encounter',()=>{
  const ana=data.records.find(r=>r.background_id==='BG-0287');
  const champions=data.records.find(r=>r.background_id==='BG-0288');
- assert.equal(ana.release_state,'upcoming');assert.equal(champions.release_state,'released');
+ assert.equal(ana.release_state,'released');assert.equal(champions.release_state,'released');
  for(const r of [ana,champions]){
   assert.equal(r.artwork_status,'catalogued-preview');
   assert.match(r.image_source,/pokexperience\.com/);assert.match(r.activity.uncertainty_en,/not evidence of an actual player acquisition/);
-  assert.equal(r.activity.remote_background.basis,'pending');assert.deepEqual(r.related_product_ids,[]);
+  assert.equal(r.activity.remote_background.basis,'pending');
  }
+ assert.deepEqual(ana.related_product_ids,[]);assert.equal(champions.related_product_ids.length,32); // 2026-12-17: Champion Background products linked
  const r=data.records.find(r=>r.background_id==='BG-0287');assert.deepEqual(r.pokemon.map(p=>p.dex),[7]);assert.deepEqual(r.evolved_pokemon.map(p=>p.dex),[8,9]);
  const g=data.records.find(r=>r.background_id==='BG-0285');assert.equal(g.release_state,'released');assert.equal(g.start_date,'2026-11-13');
 });

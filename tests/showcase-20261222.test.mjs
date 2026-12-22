@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {CROP_LAYOUTS,cropFor,cropIds,cropKey,cardFrame} from '../card-crops.mjs';
+import {CROP_LAYOUTS,cropFor,cropIds,cropKey,cardFrame,setTilesFor,setIds,fitTile,TILES_HEIGHT} from '../card-crops.mjs';
 import {say,showcaseKeys} from '../showcase-text.mjs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const fakeDoc={createElement:()=>({className:'',children:[],append(x){this.children.push(x)}})};
@@ -27,7 +27,7 @@ test('every crop stays inside its photo',()=>{
 test('only cards are cropped; the detail view, gallery and lists keep the full photo',()=>{
  const js=read('storefront.mjs');
  assert.equal(js.split('cardFrame(').length,2);
- assert.match(js,/media\.append\(cover\(p\),status\(p\)\);const photo=media\.querySelector\('img\.cover'\);if\(photo\?\.parentElement===media\)addFoil\(cardFrame\(photo,/);
+ assert.match(js,/media\.append\(cover\(p\),status\(p\)\);labelMedia\(media,p\);dressCard\(media,p\)/);
  assert.match(js,/\$\('detailMedia'\)\.replaceChildren\(cover\(p,p\.images\[0\],true\)\)/);
 });
 
@@ -63,7 +63,7 @@ test('showcase text stays out of the shared dictionary so checkout bundles are u
  for(const f of ['checkout.mjs','account.mjs','cloud-admin.mjs','backgrounds.mjs'])assert.doesNotMatch(read(f),/showcase|card-crops/);
 });
 
-import {foilTone,spotlightPicks} from '../showcase.mjs';
+import {foilTone,spotlightPicks,cardMarks,isMaster} from '../showcase.mjs';
 import {newestInStock} from '../storefront-service.mjs';
 test('foil strength comes only from product tags, never from the name',()=>{
  assert.equal(foilTone(['色違','背景']),'rainbow');assert.equal(foilTone(['背景']),'gold');assert.equal(foilTone(['大師球']),'soft');assert.equal(foilTone(),'soft');
@@ -76,6 +76,27 @@ test('spotlight keeps the newest order, and never shows sold-out, hidden, set or
  assert.equal(picks.length,5);assert.deepEqual(picks,newest.filter(p=>picks.includes(p)));
  for(const p of picks){assert(p.status!=='sold'&&p.stock!==0,p.sku);assert(cropFor(p.images[0].path));assert.doesNotMatch(p.name,/各一|套組/)}
  assert.deepEqual(spotlightPicks([{name:'x',images:[]}]),[]);
+ assert.deepEqual(spotlightPicks([{...picks[0],name:'測試（3隻套組）'}]),[]);
+});
+test('a Master Ball version is marked from its category on every card, in nine languages',()=>{
+ const doc={createElement:tag=>({tag,className:'',childNodes:[],set innerHTML(v){this.icon=v},append(...x){this.childNodes.push(...x)}})};
+ const {products}=JSON.parse(read('data/catalog-snapshot.json'));
+ for(const p of products){assert.equal(isMaster(p),p.tags.includes('大師球'));assert.equal(isMaster(p),/大師球/.test(p.name),p.sku);const marks=(cardMarks(p,doc)?.childNodes??[]).map(m=>m.className);assert.equal(marks.includes('mark-master'),isMaster(p),p.sku)}
+ const eight=products.find(p=>p.sku==='WJ-0384');assert.deepEqual(cardMarks(eight,doc).childNodes.map(m=>m.childNodes[0]),[say('master'),say('setOf').replace('{n}',8)]);
+ assert.equal(cardMarks({name:'皮卡丘',tags:['色違']},doc),null);
+ for(const f of ['landing.mjs','storefront.mjs','showcase.mjs'])assert.match(read(f),/cardMarks\(p/);
+ assert.doesNotMatch(read('showcase.mjs'),/master.*\.(png|webp|jpg)/i);
+});
+test('set photos become tiles that stay inside the photo and keep their proportions',()=>{
+ const {products}=JSON.parse(read('data/catalog-snapshot.json')),found=new Set();
+ for(const p of products){const path=p.images?.[0]?.path,set=setTilesFor(path);if(!set)continue;found.add(p.sku);assert.equal(cropFor(path),null,p.sku);
+  const [cols,rows]=set.to;assert(set.cells.length>=cols*rows,p.sku);
+  for(const cell of set.cells.slice(0,cols*rows)){const [x,y,w,h]=fitTile(cell,set.to,1);assert(x>=-1e-9&&y>=-1e-9&&x+w<=1+1e-9&&y+h<=1+1e-9,p.sku);assert(Math.abs(w/h-(4/cols)/(3*TILES_HEIGHT/rows))<1e-9,p.sku)}}
+ assert.equal(found.size,setIds().length);assert.match(read('showcase.css'),/\.set-tiles\{position:absolute;inset:0 0 22%/);
+});
+test('English cart wording: Clear cart, not Empty cart',()=>{
+ const js=read('storefront-locale.mjs');assert.match(js,/'清空購物車':'Clear cart'/);assert.match(js,/'確定清空購物車？':'Clear your cart\?'/);assert.doesNotMatch(js,/Empty (your )?cart/);
+ assert.match(read('showcase.css'),/#clearCart\{[^}]*min-height:44px/);
 });
 test('motion: reduced-motion users get the final picture, and slides can be paused',()=>{
  const css=read('showcase.css'),js=read('showcase.mjs');

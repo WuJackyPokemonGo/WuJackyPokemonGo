@@ -41,8 +41,9 @@ test('members check out with their saved details and edit them on the account pa
 test('order confirmation shows contact, notes, payment, total and items before submitting',()=>{
  const co=src('checkout.html'),rv=src('checkout-review.html'),cm=src('checkout.mjs');
  for(const page of [co,rv]){assert.match(page,/<dialog id="emailConfirm" class="order-confirm"[^>]*><h3 id="confirmTitle"[^>]*>請確認訂單<\/h3><div id="confirmBody"/);assert.match(page,/id="emailOk" type="button"[^>]*>確認無誤，送出</);assert.doesNotMatch(page,/emailConfirmValue/)}
- assert.match(cm,/const CONFIRM_OPEN_MAX=5;/);
- assert.match(cm,/det\.open=lines\.length<=CONFIRM_OPEN_MAX/);
+ // B-UNIT-GUARANTEE 12/17：明細一律展開，標款數與件數（細節在 tests/unit-display.test.mjs）。
+ assert.match(cm,/det\.open=true;/);
+ assert.doesNotMatch(cm,/CONFIRM_OPEN_MAX/);
  for(const label of ["'聯絡資訊'","'💳 '+tr('付款方式'","'💰 '+tr('總金額'","tr('備註'","'email-row'"])assert.ok(cm.includes(label),label);
  assert.match(cm,/function confirmEmail\(payload\)\{confirmSummary\(payload\);/);
 });
@@ -50,7 +51,9 @@ test('order confirmation shows contact, notes, payment, total and items before s
 test('terms: three key points shown, full terms folded, agreement box highlighted',()=>{
  const cm=src('checkout.mjs');
  for(const page of [src('checkout.html'),src('checkout-review.html')]){
-  assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：每件 = 1 個俱樂部（Mini PTC）帳號/);
+  assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：單隻商品每件交付 1 個 Mini PTC 帳號[^<]*每套交付的帳號數以商品明細為準/);
+  assert.match(page,/data-en="What you get: Each single-Pokémon item includes one Mini PTC account[^"]+number of accounts per bundle/);
+  assert.doesNotMatch(page,/每件\s*=\s*1 個俱樂部|each item = 1 Pokémon Trainer Club/i);
   assert.match(page,/>保證什麼：商品名稱或說明明列的條件均有保證。色違（Shiny）、百（Hundo）及特殊尺寸（XXL／XXS）的認定請見完整條款第 3 條/);
   assert.match(page,/item name or description\. See clause 3/);
   assert.doesNotMatch(page,/名稱有色違|only when the name says so/);

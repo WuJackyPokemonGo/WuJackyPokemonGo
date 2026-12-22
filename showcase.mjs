@@ -1,5 +1,6 @@
 import {cardFrame,cropFor} from './card-crops.mjs';
 import {say} from './showcase-text.mjs';
+import {isBundle,bundleCount} from './bundle-info.mjs';
 // 首頁和商品目錄共用的畫面效果：手機選單、閃卡反光、主打輪播。只處理畫面，不碰商品、購物車和結帳。
 export function initMenu(doc=document){
  const button=doc.getElementById('menuToggle'),header=button?.closest('.header');if(!button)return;
@@ -22,6 +23,15 @@ export function addFoil(frame,p,doc=document){
  watcher.observe(frame);return foil;
 }
 
+// ---------- 圖片上的標示：大師球版、套組隻數。都看商品資料，裁切後才不會和一般版看起來一樣 ----------
+const CROWN='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg>';
+export const isMaster=p=>(p.tags??[]).includes('大師球');
+export function cardMarks(p,doc=document){
+ const box=doc.createElement('span'),add=(cls,text,icon='')=>{const m=doc.createElement('span');m.className=cls;m.innerHTML=icon;m.append(text);box.append(m)};box.className='card-marks';
+ if(isMaster(p))add('mark-master',say('master'),CROWN);
+ if(isBundle(p)){const n=bundleCount(p);add('mark-set',Number.isSafeInteger(n)?say('setOf').replace('{n}',n):say('set'))}
+ return box.childNodes.length?box:null;
+}
 // 首頁的商品圖離畫面 400px 內才下載，沒捲到就不佔流量。
 export function whenNear(target,run){
  if(typeof IntersectionObserver==='undefined'){run();return}
@@ -31,9 +41,8 @@ export function whenNear(target,run){
 // ---------- 主打輪播 ----------
 export const SPOTLIGHT_COUNT=5;
 // 沿用「最新上架」已排好、已排除下架和售完的清單，只挑有放大圖的單品。
-export const spotlightPicks=(newest,limit=SPOTLIGHT_COUNT)=>newest.filter(p=>cropFor(p.images?.[0]?.path)&&!isSet(p)).slice(0,limit);
-const isSet=p=>/套組|一套|各一|組合/.test(p.name??'');
-export function createSpotlight(host,{url,name,price,href,buyLabel,tags}){
+export const spotlightPicks=(newest,limit=SPOTLIGHT_COUNT)=>newest.filter(p=>cropFor(p.images?.[0]?.path)&&!isBundle(p)).slice(0,limit);
+export function createSpotlight(host,{url,fallback=()=>'',noImage,name,price,href,buyLabel,tags}){
  const doc=host.ownerDocument,track=host.querySelector('.spot-track'),dots=host.querySelector('.spot-dots'),toggle=host.querySelector('.spot-toggle');
  const reduce=calm();let items=[],current=0,near=false,paused=reduce,resting=false,timer=null;
  const el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
@@ -58,7 +67,7 @@ export function createSpotlight(host,{url,name,price,href,buyLabel,tags}){
    const slide=el('article','spot-slide'),pic=el('a','spot-pic'),img=el('img'),body=el('div','spot-body'),title=el('h3','spot-name',name(p)),buy=el('a','spot-buy',buyLabel(p));
    slide.setAttribute('aria-roledescription','slide');slide.setAttribute('aria-label',`${i+1} / ${items.length}`);
    pic.href=buy.href=href(p);pic.tabIndex=-1;pic.setAttribute('aria-hidden','true');buy.setAttribute('aria-label',buyLabel(p)+' · '+name(p));
-   img.alt='';img.decoding='async';img.dataset.src=url(p);const frame=cardFrame(img,p.images[0].path,doc);addFoil(frame,p,doc);pic.append(frame);
+   img.alt='';img.decoding='async';img.dataset.src=url(p);img.onerror=()=>{const next=fallback(p);if(next&&!img.dataset.fallback){img.dataset.fallback='1';img.src=next;return}img.onerror=null;if(noImage)img.replaceWith(noImage())};const frame=cardFrame(img,p.images[0].path,doc);addFoil(frame,p,doc);pic.append(frame);const marks=cardMarks(p,doc);if(marks)pic.append(marks);if(isMaster(p))pic.classList.add('is-master');
    const chips=el('p','spot-tags');for(const t of tags(p))chips.append(el('span','',t));
    body.append(chips,title,el('p','spot-price',price(p)),buy);slide.append(pic,body);return slide}));
   dots.replaceChildren(...items.map((p,i)=>{const d=el('button','spot-dot');d.type='button';d.setAttribute('aria-label',`${i+1} / ${items.length} · ${name(p)}`);d.onclick=()=>{go(i);plan()};return d}));

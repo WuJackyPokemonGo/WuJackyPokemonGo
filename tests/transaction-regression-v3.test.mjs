@@ -1,0 +1,84 @@
+// 第十階段 V3 P0-3：交易完整回歸（Jacky 12/19 批准的本機 PGlite 假資料，記憶體內資料庫，不連任何遠端資料庫）。
+// 前台的立即購買隔離、付款畫面在 tests/buy-now.test.mjs、tests/reported-no-repay-20261218.test.mjs；這裡驗資料庫那一側。
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
+const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
+const [fixture,sql]=await Promise.all([read('tests/checkout-fixture.sql'),read('supabase/review/self-checkout.sql')]);
+
+async function setup(cfg={}){
+ const db=new PGlite();await db.exec(fixture);await db.exec(sql);
+ const q=async(s,a=[])=>(await db.query(s,a)).rows;
+ const api=async(action,payload={},secret='a'.repeat(64))=>{if(action==='report'&&payload.report&&!('proofs' in payload.report)){const path=payload.id+'/'+crypto.randomUUID()+'.jpg';await q("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);payload={...payload,report:{...payload.report,proofs:[path]}}}return (await q('select private.self_checkout($1,$2::jsonb,$3) data',[action,JSON.stringify(payload),secret]))[0].data};
+ const admin=async(action,payload={})=>(await q('select private.admin_checkout($1,$2::jsonb) data',[action,JSON.stringify(payload)]))[0].data;
+ const product=async({stock=3,price=80,inquiry=false}={})=>{const id=crypto.randomUUID();await q('insert into products(id,sku,name_zh,public_price_twd,price_is_inquiry) values($1,$2,$3,$4,$5)',[id,'T-'+id.slice(0,4),'測試',price,inquiry]);await q('insert into inventory_balances values($1,$2,now())',[id,stock]);await q('insert into inventory_valuations values($1,10)',[id]);return id};
+ await db.exec("select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false)");
+ let s=await admin('settings');
+ s=await admin('save_settings',{version:s.version,config:{...s.config,enabled:true,allow_guest_checkout:true,discord_notify:true,turnstile_site_key:'test_public_key_12345',...cfg,payment_methods:{...s.config.payment_methods,bank:{bank_name:'測試銀行',bank_code:'004',bank_account:'0000012345',account_name:'測試'}}}});
+ const order=(items,over={})=>({request_id:crypto.randomUUID(),line_id:'line-x',line_name:'買家',email:`r${Math.random().toString(36).slice(2,8)}@example.com`,fb_name:'',note:'',payment_method:'bank',accepted_terms:true,terms_version:s.config.terms_version,items,...over});
+ const held=async pid=>Number((await q('select private.checkout_held($1) h',[pid]))[0].h);
+ const shift=(oid,expr)=>q(`update app_settings set value=value||jsonb_build_object('hold_until',(${expr})::text) where key=$1`,['checkout_order:'+oid]);
+ const version=async oid=>(await q('select updated_at from orders where id=$1',[oid]))[0].updated_at;
+ return {db,q,api,admin,product,order,held,shift,version,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString()}};
+}
+
+test('V3 P0-3 交易回歸（本機假資料）',async t=>{
+ await t.test('未定價商品：不能下單、不會當成免費',async()=>{const s=await setup();
+  const inq=await s.product({inquiry:true});await assert.rejects(s.api('create',s.order([{id:inq,qty:1,expected_price:0}])));
+  const zero=await s.product({price:0});await assert.rejects(s.api('create',s.order([{id:zero,qty:1,expected_price:0}])));
+  assert.equal((await s.q('select count(*)::int n from orders'))[0].n,0);
+ });
+ await t.test('超過 max_units：以所有商品數量加總計；剛好等於上限可下單',async()=>{const s=await setup({max_units:3});
+  const a=await s.product({stock:5}),b=await s.product({stock:5});
+  await assert.rejects(s.api('create',s.order([{id:a,qty:2,expected_price:80},{id:b,qty:2,expected_price:80}])),/limit|units|Too many|max/i);
+  const ok=await s.api('create',s.order([{id:a,qty:2,expected_price:80},{id:b,qty:1,expected_price:80}]));assert.equal(ok.total,240);
+ });
+ await t.test('庫存不足：超過可賣數量拒單，不保留任何庫存',async()=>{const s=await setup();
+  const p=await s.product({stock:2});await assert.rejects(s.api('create',s.order([{id:p,qty:3,expected_price:80}])));assert.equal(await s.held(p),0);
+ });
+ await t.test('同商品先後搶最後一件：第二筆拒單（真正同時送出的鎖定只能在真實資料庫驗）',async()=>{const s=await setup({max_unpaid_per_buyer:5});
+  const p=await s.product({stock:1});await s.api('create',s.order([{id:p,qty:1,expected_price:80}]));
+  await assert.rejects(s.api('create',s.order([{id:p,qty:1,expected_price:80}])),/stock/i);assert.equal(await s.held(p),1);
+ });
+ await t.test('重複送出同一筆訂單：同一個 request_id 只成立一筆；改內容重送拒絕',async()=>{const s=await setup();
+  const p=await s.product();const o=s.order([{id:p,qty:1,expected_price:80}]);
+  const a=await s.api('create',o),b=await s.api('create',o);assert.equal(a.id,b.id);
+  assert.equal((await s.q('select count(*)::int n from orders'))[0].n,1);assert.equal(await s.held(p),1);
+  await assert.rejects(s.api('create',{...o,items:[{id:p,qty:2,expected_price:80}]}));
+ });
+ await t.test('付款回報重複提交：同一份視為同一筆、通知只一則；不同內容拒絕',async()=>{const s=await setup();
+  const p=await s.product();const o=s.order([{id:p,qty:1,expected_price:80}]);await s.api('create',o);
+  const path=o.request_id+'/'+crypto.randomUUID()+'.jpg';await s.q("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);
+  const rep={...s.report,proofs:[path]};await s.api('report',{id:o.request_id,report:rep});await s.api('report',{id:o.request_id,report:rep});
+  await assert.rejects(s.api('report',{id:o.request_id,report:{...rep,amount:81}}),/already submitted/);
+  assert.equal((await s.q("select count(*)::int n from private.notification_outbox where dedupe_key=$1",['checkout_payment_report:'+o.request_id]))[0].n,1);
+ });
+ await t.test('付款期限切換與回報寬限：59 分可付；61 分不能付但可回報、庫存保留；121 分未回報自動取消',async()=>{const s=await setup({max_unpaid_per_buyer:5});
+  const p=await s.product({stock:2});const a=s.order([{id:p,qty:1,expected_price:80}]),b=s.order([{id:p,qty:1,expected_price:80}]);
+  await s.api('create',a);await s.api('create',b);
+  await s.shift(a.request_id,"now()+interval '1 minute'");assert.equal((await s.api('lookup',{id:a.request_id})).pay_closed,false);
+  await s.shift(a.request_id,"now()-interval '1 minute'");await s.shift(b.request_id,"now()-interval '1 minute'");
+  const la=await s.api('lookup',{id:a.request_id});assert.equal(la.pay_closed,true);assert.equal(la.expired,false);assert.equal(await s.held(p),2);
+  assert.equal((await s.q('select private.checkout_expire_due() n'))[0].n,0,'寬限內不取消');
+  assert.equal((await s.api('report',{id:a.request_id,report:s.report})).payment_reported,true,'寬限內可回報');
+  await s.shift(a.request_id,"now()-interval '61 minutes'");await s.shift(b.request_id,"now()-interval '61 minutes'");
+  assert.equal((await s.q('select private.checkout_expire_due() n'))[0].n,1,'只取消沒回報的 b');
+  assert.equal((await s.q('select status from orders where id=$1',[b.request_id]))[0].status,'cancelled');
+  assert.equal((await s.q('select status from orders where id=$1',[a.request_id]))[0].status,'pending_review','已回報的 a 保留到核對');
+  assert.equal(await s.held(p),1,'已回報的仍佔庫存');
+ });
+ await t.test('已回報訂單計入未付款上限：上限 1 時回報後仍不能再下第二筆；這筆取消後才放行（核對收款那條路需要財務表，在 unpaid-cap-reported 測試）',async()=>{const s=await setup({max_unpaid_per_buyer:1});
+  const p=await s.product({stock:5});const email='cap@example.com';const a=s.order([{id:p,qty:1,expected_price:80}],{email});await s.api('create',a);
+  await s.api('report',{id:a.request_id,report:s.report});
+  await assert.rejects(s.api('create',s.order([{id:p,qty:1,expected_price:80}],{email})),/unpaid/i);
+  await s.admin('cancel',{id:a.request_id,version:await s.version(a.request_id),reason:'測試取消'});
+  assert.ok((await s.api('create',s.order([{id:p,qty:1,expected_price:80}],{email}))).id);
+ });
+ await t.test('取消後庫存只釋放一次：後台取消、自動取消再跑、重複取消都不會多放或扣庫存數字',async()=>{const s=await setup({max_unpaid_per_buyer:5});
+  const p=await s.product({stock:2});const a=s.order([{id:p,qty:1,expected_price:80}]);await s.api('create',a);assert.equal(await s.held(p),1);
+  await s.admin('cancel',{id:a.request_id,version:await s.version(a.request_id),reason:'測試取消'});assert.equal(await s.held(p),0);
+  await s.admin('cancel',{id:a.request_id,version:await s.version(a.request_id),reason:'測試取消'});
+  assert.equal((await s.q('select private.checkout_expire_due() n'))[0].n,0);assert.equal(await s.held(p),0);
+  assert.equal((await s.q('select quantity_on_hand q from inventory_balances where product_id=$1',[p]))[0].q,2,'庫存數字沒被加回或扣掉');
+  assert.equal((await s.q("select count(*)::int n from audit_logs where action='checkout_cancelled_by_owner'"))[0].n,1,'只記一次取消');
+  assert.equal((await s.api('create',s.order([{id:p,qty:2,expected_price:80}]))).total,160,'兩件都可再賣');
+ });
+});
