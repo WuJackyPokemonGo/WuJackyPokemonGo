@@ -11,6 +11,8 @@ export function todayCards(report,list){const t=report?.tasks||{},s=report?.summ
  return [
   {key:'reported',label:'付款待確認',value:c.reported??0,attention:(c.reported??0)>0},
   {key:'to_deliver',label:'已付款・待交付',value:c.to_deliver??t.arrived_for_check??0,attention:(c.to_deliver??t.arrived_for_check??0)>0},
+  // 平常沒有，有才出現
+  ...(c.money>0?[{key:'money',label:'收款待處理',value:c.money,attention:true}]:[]),...(c.refund>0?[{key:'refund',label:'退款待處理',value:c.refund,attention:true}]:[]),
   {key:'awaiting_store',label:'待開 8591 賣場',value:c.awaiting_store??0,attention:(c.awaiting_store??0)>0},
   {key:'awaiting_contact',label:'海外單待聯繫報價',value:c.awaiting_contact??0,attention:(c.awaiting_contact??0)>0},
   {key:'awaiting',label:'待付款（客人還沒付）',value:(c.awaiting??0)+(c.store_open??0)+(c.contacted??0),attention:false},
@@ -24,24 +26,28 @@ const RANK={reported:0,to_deliver:1,awaiting_store:2,awaiting_contact:3,contacte
 const STATE_LABEL={reported:'付款待確認',to_deliver:'已付款・待交付',awaiting_store:'待開 8591 賣場',awaiting_contact:'待聯繫報價',contacted:'已聯繫・待客人付款',store_open:'已開賣場・待客人付款',awaiting:'待客人付款',other:'其他（請開啟查看）'};
 export function todayQueue(list){return (list?.orders||[]).map(o=>({...o,queue:o.state==='other'&&o.status==='arrived_for_check'?'to_deliver':o.state})).filter(o=>o.queue in RANK)
  .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:STATE_LABEL[o.queue],queue:o.queue,needsAction:actionKind(o)!=null}))}
-export function initTodayUI({client,run,openOrder,actionRows=()=>[],onList=()=>{}}){
+export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()=>0,showCustomers=()=>{},actionRows=()=>[],onList=()=>{}}){
  const box=document.getElementById('todayWorkspace');if(!box)return {load:async()=>{},clear(){}};
- const cards=el('div',null,'metrics today-cards'),todo=el('div'),queue=el('div'),date=el('p',null,'muted'),refresh=el('button','↻ 重新整理','alt');refresh.type='button';
+ const cards=el('div',null,'metrics today-cards'),todo=el('div'),queue=el('div'),changed=el('div'),date=el('p',null,'muted'),refresh=el('button','↻ 重新整理','alt');refresh.type='button';
  const steps=el('ol',null,'today-steps');for(const s of TODAY_STEPS)steps.append(el('li',s));
  const bar=el('div',null,'bar');bar.append(el('h2','今日總覽'),refresh);
- box.append(bar,date,el('h3','現在要處理'),todo,cards,el('h3','等客人付款'),queue,el('h3','營運手順'),steps);
- let epoch=0;
+ box.append(bar,date,el('h3','現在要處理'),todo,changed,cards,el('h3','等客人付款'),queue,el('h3','營運手順'),steps);
+ let epoch=0,memberTurn=0;
+ // 會員名單較大，只在打開總覽或按重新整理時讀，不跟著輪詢。
+ async function loadChanges(){const mine=++memberTurn;let n;try{n=await memberChanges()}catch{if(mine===memberTurn)changed.replaceChildren(el('p','「客人改了資料」讀取失敗，請到客人名單查看。','note-failed'));return}
+  if(mine!==memberTurn)return;changed.replaceChildren();if(n>0){const b=el('button',`${n} 位客人改了資料，去看看 →`,'alt member-changes');b.type='button';b.onclick=()=>showCustomers();changed.append(b)}}
  const call=async(fn,args)=>{const {data,error}=await client.rpc(fn,args);if(error)throw error;return data};
- async function load(){const version=++epoch,day=taipeiDate();date.textContent=`台灣時間 ${day}`;
-  const [report,list]=await Promise.all([call('admin_business_query',{p_action:'report',p_payload:{from:day,to:day}}),call('admin_checkout',{p_action:'list',p_payload:{state:'all'}}).catch(()=>null)]);
+ async function load({members=true}={}){if(members)loadChanges();const version=++epoch,day=taipeiDate();date.textContent=`台灣時間 ${day}`;
+  const [report,list]=await Promise.all([call('admin_business_query',{p_action:'report',p_payload:{from:day,to:day}}),loadList().catch(()=>null)]);
   if(version!==epoch)return;
   cards.replaceChildren(...todayCards(report,list).map(c=>{const d=el('div',null,'metric'+(c.attention?' attention':''));d.append(el('small',c.label),el('strong',String(c.value)));return d}));
-  if(list)onList(list);todo.replaceChildren(...(list?actionRows(list.orders):[el('p','自助訂單讀取失敗，請按「重新整理」。','muted')]));
+  if(list)onList(list);todo.replaceChildren(...(list?actionRows(list):[el('p','自助訂單讀取失敗，請按「重新整理」。','muted')]));
   const rows=todayQueue(list).filter(o=>!o.needsAction);queue.replaceChildren();
-  if(!rows.length){queue.append(el('p','沒有等客人付款的訂單。','muted'));return}
+  if(list?.missing?.waiting)queue.append(el('p',`還有 ${list.missing.waiting} 筆沒列出，請到「訂單管理」的自助下單訂單查看。`,'note-failed'));
+  if(!rows.length){if(!list?.missing?.waiting)queue.append(el('p','沒有等客人付款的訂單。','muted'));return}
   for(const o of rows){const row=el('div',null,'checkout-row');row.append(el('span',o.label,'status-pill today-'+o.queue),el('strong',o.code),el('span',`${money(o.total)}・${o.method}${o.name?'・'+o.name:''}`));
    const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);queue.append(row)}
  }
- refresh.onclick=()=>run(load);
- return {load,clear(){epoch++;cards.replaceChildren();todo.replaceChildren();queue.replaceChildren()}};
+ refresh.onclick=()=>run(()=>load());
+ return {load,clear(){epoch++;memberTurn++;changed.replaceChildren();cards.replaceChildren();todo.replaceChildren();queue.replaceChildren()}};
 }

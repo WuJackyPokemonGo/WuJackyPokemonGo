@@ -31,7 +31,7 @@ export function createSound({storage,AudioCtx}){let ctx=null,on=false;try{on=sto
   play(){if(!on||!running())return false;tone(880,0);tone(1175,.22);return true}
  }}
 export const SOUND_TEXT={off:'聲音：關',on:'聲音：開',blocked:'聲音已開，要點一下畫面才會響',unsupported:'這個瀏覽器不支援聲音'};
-// fetchList：只抓「付款待確認」那一類，件數本來就一起回傳，所以資料量小。
+// fetchList：只抓「付款待確認」和還要動手的單，資料量小；件數規則和總覽相同（open-orders.mjs）。
 export function createAlerts({fetchList,reminders,sound,doc,timers=globalThis,now=()=>Date.now(),onNews=()=>{},onDue=()=>{},onCheck=()=>{}}){
  const baseTitle=doc.title;let running=false,epoch=0,base=null,pollTimer=null,remindTimer=null,lastPoll=0,busy=false,shown=new Set();
  const setTitle=n=>{doc.title=n>0?`(${n}) ${baseTitle}`:baseTitle};

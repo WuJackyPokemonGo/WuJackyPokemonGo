@@ -26,10 +26,10 @@ const journal={getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>ses
 const service=createAdminService(client,undefined,journal),catalog=createCatalogService(client);
 const operationsUI=initOperationsUI({client,journal,run,notify,getProducts:()=>products,refreshProducts:refresh,extendOrder:async(...args)=>{await financeUI.extendOrder(...args);await checkoutUI.extendOrder(...args)},extendPurchase:(...args)=>financeUI.extendPurchase(...args)});
 const financeUI=initFinanceUI({client,run,notify,operations:operationsUI,getProducts:()=>products});
-const todayUI=initTodayUI({client,run,openOrder:id=>operationsUI.openOrder(id),actionRows:orders=>checkoutUI.actionRows(orders),onList:list=>checkoutUI.acceptList(list)});
+const todayUI=initTodayUI({client,run,openOrder:id=>operationsUI.openOrder(id),loadList:()=>checkoutUI.loadOpen(),memberChanges:()=>checkoutUI.memberChanges(),showCustomers:()=>$('tabCustomers').click(),actionRows:list=>checkoutUI.actionRows(list),onList:list=>checkoutUI.acceptList(list)});
 $('tabToday').onclick=()=>run(async()=>{operationsUI.showView('today');await todayUI.load()});
 // 在今日總覽處理完訂單、關掉訂單視窗後，重新整理總覽的數字和清單。
-$('orderDetailDialog')?.addEventListener('close',()=>{if(operationsUI.currentView()==='today')run(()=>todayUI.load())});
+$('orderDetailDialog')?.addEventListener('close',()=>{if(operationsUI.currentView()==='today')run(()=>todayUI.load({members:false}))});
 const checkoutUI=initCheckoutAdminUI({client,run,notify,openOrder:(id,options)=>operationsUI.openOrder(id,options),showToday:async()=>{operationsUI.showView('today');await todayUI.load()}});
 const customersUI=initCustomersUI({client,run,notify,loadOrders:()=>operationsUI.loadOrderRows(),showView:name=>operationsUI.showView(name)});
 const backgroundsUI=initBackgroundAdminUI({client,journal,run,notify,getProducts:()=>products,showView:name=>operationsUI.showView(name)});
