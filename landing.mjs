@@ -7,9 +7,12 @@ import {loadCatalogWithFallback,imageURL,newestInStock} from './storefront-servi
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
 import {heroCountText} from './hero-counts.mjs';
+import {cardFrame} from './card-crops.mjs';
+import {initMenu} from './showcase.mjs';
+import {applyShowcaseText} from './showcase-text.mjs';
 
 const $=id=>document.getElementById(id);
-const translateStatic=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'});translateStatic();initContactLinks();syncMemberWidth();const track=initAnalytics();
+const translateStatic=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'});translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
 const updateLanguageHint=()=>{}; // The landing page keeps the header clean; other pages show the one-time language tip.
 let products=[];
 
@@ -43,13 +46,13 @@ function renderNewest(){
  for(const p of picks){
   const card=document.createElement('a');card.className='newest-card';card.href='shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale();
   const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');
-  if(url){img.src=url;img.decoding='async'}img.alt='';
+  if(url){img.loading='lazy';img.decoding='async';img.src=url}img.alt='';
   const name=document.createElement('span');name.className='newest-name';name.textContent=productName(p);
   const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('私訊詢價'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
-  card.append(img,name,price);grid.append(card);
+  card.append(cardFrame(img,path),name,price);grid.append(card);
  }
 }
-const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'))}}
+const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'))}}
 
 // The badge starts from the numbers stamped into index.html at build time (scripts/stamp-hero-counts.mjs), so it is
 // right on first paint in every language; the live catalog and activity feed only refresh it if something changed.

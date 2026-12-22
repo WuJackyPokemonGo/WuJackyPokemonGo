@@ -16,6 +16,8 @@ export const VERSIONED_ASSETS={
  'checkout.css':['checkout.html','checkout-review.html','account.html'],
  'site-refresh.css':['index.html','shop.html','backgrounds.html','map.html'],
  'storefront.css':['index.html','shop.html'],
+ // 首頁和商品目錄的展示效果（12/22）
+ 'showcase.css':['index.html','shop.html'],
  'shop-regions.css':['shop.html'],
  'backgrounds.css':['backgrounds.html','map.html'],
 };
