@@ -26,7 +26,6 @@ export const backgroundLabels = {
  "歷史活動（{n}）→":["過去のイベント（{n}）→", "지난 이벤트 ({n}) →", "Sự kiện đã qua ({n}) →", "กิจกรรมที่ผ่านมา ({n}) →", "Acara lalu ({n}) →", "Eventos pasados ({n}) →", "Eventos anteriores ({n}) →"],
  '{n} 款寶可夢':['ポケモン {n} 種','포켓몬 {n}종','{n} Pokémon','โปเกมอน {n} ตัว','{n} Pokémon','{n} Pokémon','{n} Pokémon'],
  '全球特殊背景（{n}）':['全世界のスペシャル背景（{n}）','전 세계 스페셜 배경 ({n})','Phông nền đặc biệt toàn cầu ({n})','ฉากหลังพิเศษทั่วโลก ({n})','Latar spesial global ({n})','Fondos especiales globales ({n})','Fundos especiais globais ({n})'],
- '{n} 樣商品在售中':['{n} 点販売中','{n}개 판매 중','{n} sản phẩm đang bán','วางขาย {n} รายการ','{n} produk dijual','{n} a la venta','{n} à venda'],
  '{year} 日期待核對':['{year} 日付確認中','{year} 날짜 확인 중','{year} · đang xác minh ngày','{year} · รอยืนยันวันที่','{year} · tanggal belum dipastikan','{year} · fecha por confirmar','{year} · data a confirmar'],
  '背景世界地圖':['背景ワールドマップ','배경 세계 지도','Bản đồ thế giới phông nền','แผนที่โลกฉากหลัง','Peta dunia latar','Mapa mundial de fondos','Mapa-múndi de fundos'],
  '圖鑑列表':['一覧','목록','Danh sách','รายการ','Daftar','Lista','Lista'],

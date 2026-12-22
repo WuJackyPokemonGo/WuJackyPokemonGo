@@ -6,6 +6,7 @@ import {initAnalytics} from './analytics.mjs';
 import {loadCatalogWithFallback,imageURL,imageFallbackURL,newestInStock} from './storefront-service.mjs';
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
+import {setProductName} from './product-name-wrap.mjs';
 import {heroCountText} from './hero-counts.mjs';
 import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 
@@ -47,7 +48,7 @@ function renderNewest(){
   // 第十階段 P1-1：圖片讀不到時最多換一次備用網址，再失敗就換成「商品圖片整理中」，不顯示破圖、不無限重試。
   const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
   if(url){img.src=url;img.decoding='async';img.loading='lazy';img.onerror=()=>{const next=imageFallbackURL(path);if(next&&next!==img.src&&!img.dataset.fallback){img.dataset.fallback='1';img.src=next;return}img.onerror=null;img.replaceWith(noImage())}}img.alt='';
-  const name=document.createElement('span');name.className='newest-name';name.textContent=productName(p);
+  const name=document.createElement('span');name.className='newest-name';setProductName(name,productName(p));
   const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
   card.append(url?img:noImage(),name,price);grid.append(card);
  }

@@ -998,3 +998,5 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
 #bgViewer .viewer-actions a.quiet{background:#fff8e1;color:#553900;border-color:#d7be7f;align-items:center}
 #bgViewer .viewer-actions a.quiet:is(:hover,:focus-visible){background:#ffe69c;color:#382700;text-decoration:underline}
 #bgViewer .viewer-actions a.quiet:focus-visible{outline:3px solid white;outline-offset:3px}
+/* 商品名稱的短括號（例如「（大師球）」）整組換行，不會只剩「球）」一行（product-name-wrap.mjs，Duet 第 16 題）。 */
+.name-keep{white-space:nowrap}
