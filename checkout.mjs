@@ -136,6 +136,10 @@ const shown=o=>orderForPhase(o,phaseNow(o));
 // B-PAY-CLOCK：頁面開著跨過付款期限或回報期限時，立刻重畫（收起帳號與複製鈕、改成勿再付款），並向伺服器重抓一次狀態。
 // A previous tab can still have a valid clock but stale payment instructions.
 let revision=0, pendingCheck=null, queuedCheck=false, blocked=false;
+// 前景自動重查連續失敗的次數：第一次失敗 15 秒後再查，連續兩次才遮住付款資訊，網路閃一下不會擋住客人。
+let missedChecks=0;const RECHECK_MS=60000,RETRY_MS=15000,MISSED_LIMIT=2;
+// 付款回報送出後沒拿到明確結果：先遮住付款資訊與表單，以重新查到的訂單狀態為準。
+let reportUnsure=false;
 const gate=n('section',null,'card'), notice=n('p'), retry=n('button');
 gate.id='orderCheck';gate.hidden=true;notice.setAttribute('role','status');
 retry.type='button';retry.onclick=()=>refreshOrder(true);
@@ -172,14 +176,15 @@ async function refreshOrder(foreground=false){
   const o=await (code?service.lookup(code):service.lookupMember(id));
   if(ticket!==revision||current?.id!==id)return;
   if(!o||o.id!==id)throw Error('Unexpected order');
-  renderOrder(o);
+  renderOrder(o);settleReport(o);
  }catch{
-  if(ticket===revision&&foreground)setCheck('failed');
+  if(ticket===revision&&(foreground||++missedChecks>=MISSED_LIMIT))setCheck('failed');
  }finally{if(pendingCheck===ticket)pendingCheck=null}
 }
 function watchPhase(){if(!current)return;const phase=phaseNow(current);
  if(phase!==shownPhase){renderOrder(current);if(Date.now()-phaseRefresh>=30000)refreshOrder();return}
- if(!freshClock()&&['pay','report'].includes(phase)&&document.visibilityState==='visible'&&Date.now()-phaseRefresh>=60000)refreshOrder()}
+ const waited=Date.now()-phaseRefresh;
+ if(['pay','report'].includes(phase)&&document.visibilityState==='visible'&&(missedChecks?waited>=RETRY_MS:!freshClock()&&waited>=RECHECK_MS))refreshOrder()}
 function renderTimer(){const t=$('holdTimer');if(!t)return;watchPhase();const o=current&&shown(current),left=holdLeft(o)?new Date(o.hold_until)-clock():0;t.hidden=!(left>0);renderReportDeadline(o,left>0);if(!(left>0))return;const s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60,pad=x=>String(x).padStart(2,'0'),left_=(h?h+':'+pad(m):m)+':'+pad(sec);
  t.textContent=tr(`⏱ 請在 ${left_} 內付款（${taipeiShort(o.hold_until)} 前）`,`⏱ Pay within ${left_} (by ${taipeiShort(o.hold_until)}, Taiwan time)`);t.classList.toggle('urgent',s<600)}
 setInterval(renderTimer,1000);setInterval(renderSummary,30000);
@@ -193,6 +198,7 @@ document.addEventListener('visibilitychange',()=>{
  else {revision++;pendingCheck=null}
 });
 window.addEventListener('focus',resumeOrder);
+window.addEventListener('online',()=>{if(blocked)resumeOrder()});
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeOrder()});
 const methodName=(v,r)=>tr(...orderMethodName(v,r));
 async function copyText(text,button){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}const label=button.textContent;button.textContent=ok?tr('已複製 ✓','Copied ✓'):tr('請長按複製','Long-press to copy');setTimeout(()=>button.textContent=label,2000)}
@@ -243,7 +249,7 @@ function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderStep
  for(const st of r.steps){const li=n('li',null,'step-'+st.state);li.append(n('span',st.state==='done'?'✓':'','dot'),n('span',tr(st.zh,st.en),'label'));ol.append(li)}
  $('orderStopped').hidden=!r.stopped;$('orderStopped').textContent=r.stopped?statusText(o):''}
 function renderOrder(o){
- if(o!==current){revision++;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
+ if(o!==current){revision++;missedChecks=0;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
  renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
  $('paymentForm').hidden=!['pay','report_only'].includes(payInfoMode(o))||o.payment_method==='p8591'||isOverseas(o.payment_method)||o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
@@ -316,6 +322,11 @@ let reportConfirmKey='',reportSending=false;
 function reportStatus(pair,kind='error'){const box=$('reportStatus');if(!pair){box.hidden=true;box.textContent='';delete box.dataset.zh;return}
  box.hidden=false;box.className='report-status '+kind;box.dataset.zh=pair[0];box.dataset.en=pair[1];box.textContent=tr(...pair);if(kind==='error')box.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function reportButton(sending){reportSending=sending;const b=$('report');b.textContent=sending?tr('送出中…','Sending…'):tr('送出付款回報','Submit payment report');b.setAttribute('aria-busy',String(sending))}
+// 伺服器明確拒絕（欄位、期限、登入等）才留在表單上顯示原因；沒有明確結果，或伺服器說已有另一份回報，都要重新查詢訂單。
+const reportUncertain=e=>!CHECKOUT_ERRORS[e?.code]||['connection','unknown','conflict'].includes(e.code);
+function settleReport(o){if(!reportUnsure)return;reportUnsure=false;reportStatus(null);
+ if(payInfoMode(o)==='reported'){justDone='reported';renderDone();proofs=[];renderProofs();reportConfirmKey='';tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
+ else if(!$('paymentForm').hidden)reportStatus(['目前還沒有收到剛才的付款回報，填寫內容和截圖都還在。已付款請勿重複付款，請再按一次「送出付款回報」。','We have not received your payment report yet. Your details and screenshots are still here. If you already paid, do not pay again; press "Submit payment report" once more.'])}
 watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null)});
 $('paymentForm').onsubmit=e=>{e.preventDefault();if(blocked||busy||reportSending||!current||!['pay','report_only'].includes(payInfoMode(shown(current))))return;const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
  const {errors,mismatch}=checkReport(v,{method:current?.payment_method,total:current?.total,createdAt:current?.created_at,proofs:proofs.length});
@@ -325,9 +336,10 @@ $('paymentForm').onsubmit=e=>{e.preventDefault();if(blocked||busy||reportSending
  const paid_at=`${v.paid_date}T${String(v.paid_hour).padStart(2,'0')}:${String(v.paid_minute).padStart(2,'0')}:00+08:00`;
  const report={amount:Number(v.amount),paid_at:new Date(paid_at).toISOString(),...(v.last_five?{last_five:v.last_five}:{})};
  reportStatus(['送出中…請不要關閉頁面。','Sending… please keep this page open.'],'busy');reportButton(true);
- run(async()=>{try{const blobs=proofs.map(p=>p.blob);const reported=await (code?service.report(code,report,blobs):service.reportMember(current.id,report,blobs));justDone='reported';renderOrder(reported);$('orderDone')?.scrollIntoView({behavior:'smooth',block:'start'});proofs=[];renderProofs();reportConfirmKey='';
+ run(async()=>{try{const blobs=proofs.map(p=>p.blob);const reported=await (code?service.report(code,report,blobs):service.reportMember(current.id,report,blobs));if(reported?.id!==current.id)throw Error('Unexpected order');justDone='reported';renderOrder(reported);$('orderDone')?.scrollIntoView({behavior:'smooth',block:'start'});proofs=[];renderProofs();reportConfirmKey='';
    reportStatus(null);tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
-  catch(err){const pair=CHECKOUT_ERRORS[err?.code]||CHECKOUT_ERRORS.unknown;reportStatus(pair);if(err?.code==='proof_required')showFieldErrors(f,[{name:'proof',code:'proof_required'}],tr)}
+  catch(err){if(reportUncertain(err)&&!preview){paidTimeEdited=true;reportUnsure=true;reportStatus(null);setCheck('loading');queuedCheck=true;return}
+   const pair=CHECKOUT_ERRORS[err?.code]||CHECKOUT_ERRORS.unknown;reportStatus(pair);if(err?.code==='proof_required')showFieldErrors(f,[{name:'proof',code:'proof_required'}],tr)}
   finally{reportButton(false)}})};
 $('cancelOrder').onclick=()=>{if(confirm(tr('確認取消這筆未付款訂單並釋放庫存？','Cancel this unpaid order and release its stock?')))run(async()=>{renderOrder(await service.cancel(code));tell('訂單已取消。','Order cancelled.')})};
 function closeCheckout(reason='closed'){document.querySelector('.layout').style.display='none';tell(...(CHECKOUT_ERRORS[reason]||CHECKOUT_ERRORS.closed))}

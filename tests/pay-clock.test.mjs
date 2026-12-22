@@ -32,8 +32,9 @@ test('B-PAY-CLOCK: reported, paid, cancelled, 8591, overseas and infinite holds 
 test('B-PAY-CLOCK: checkout redraws on phase change, re-reads the order, polls without server time, and checks again when the tab returns',()=>{
  const js=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
  assert.match(js,/function watchPhase\(\)\{if\(!current\)return;const phase=phaseNow\(current\);\n if\(phase!==shownPhase\)\{renderOrder\(current\);if\(Date\.now\(\)-phaseRefresh>=30000\)refreshOrder\(\);return\}/);
- assert.match(js,/if\(!freshClock\(\)&&\['pay','report'\]\.includes\(phase\)&&document\.visibilityState==='visible'&&Date\.now\(\)-phaseRefresh>=60000\)refreshOrder\(\)/);
- assert.match(js,/if\(o!==current\)\{revision\+\+;if\(blocked\)setCheck\(null\);syncClock\(o\);phaseRefresh=Date\.now\(\)\}current=o;shownPhase=phaseNow\(o\);shownId=o\.id;o=orderForPhase\(o,shownPhase\);/);
+ assert.match(js,/const waited=Date\.now\(\)-phaseRefresh;\n if\(\['pay','report'\]\.includes\(phase\)&&document\.visibilityState==='visible'&&\(missedChecks\?waited>=RETRY_MS:!freshClock\(\)&&waited>=RECHECK_MS\)\)refreshOrder\(\)/);
+ assert.match(js,/RECHECK_MS=60000,RETRY_MS=15000,MISSED_LIMIT=2;/);
+ assert.match(js,/if\(o!==current\)\{revision\+\+;missedChecks=0;if\(blocked\)setCheck\(null\);syncClock\(o\);phaseRefresh=Date\.now\(\)\}current=o;shownPhase=phaseNow\(o\);shownId=o\.id;o=orderForPhase\(o,shownPhase\);/);
  assert.match(js,/function renderTimer\(\)\{const t=\$\('holdTimer'\);if\(!t\)return;watchPhase\(\);/);
  assert.match(js,/left=holdLeft\(o\)\?new Date\(o\.hold_until\)-clock\(\):0/);
  assert.match(js,/const m=Math\.ceil\(\(new Date\(o\.hold_until\)-clock\(\)\)\/60000\)/);
