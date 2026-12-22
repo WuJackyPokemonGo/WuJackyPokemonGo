@@ -15,12 +15,12 @@ export const OTHER_METHODS=CURRENCY_GROUPS.flatMap(([,,,methods])=>methods);
 // 流程比照 8591：保留庫存，Wu Jacky 12 小時內透過 LINE 聯繫報價，按「已聯繫」後保留 24 小時；客人不用回報付款。
 export const isOverseas=v=>OTHER_METHODS.some(m=>m[0]===v);
 // B-PAY-ROUTE（12/17）：三種付款路線分開說，購買須知與最後確認共用同一份文字，避免兩邊說法不同。
-// 只用已公開的規則（1 小時付款、2 小時回報；8591 與海外 12 小時內開賣場／報價、之後保留 24 小時）。
+// 只用已公開的規則（8591 與海外 12 小時內開賣場／報價、之後保留 24 小時）；站內付款的期限讀結帳設定（order-rules.mjs 的 routeLines）。
 // 逾期入帳、重複付款、平台保管與撥款、退款方式等尚待 Jacky 決策，這裡不寫。
 export const PAY_ROUTES={
  taiwan:{title:['新台幣・站內付款（轉帳、無卡存款、LINE Pay）','TWD · pay on this site (bank transfer, cardless deposit, LINE Pay)'],
   lines:[['在哪裡付：只依你的私人訂單頁顯示的收款資訊付款。','Where: only to the payment details on your private order page.'],
-   ['期限：下單後 1 小時內付清（以實際入帳時間為準），2 小時內在訂單頁回報付款。','Deadline: pay in full within 1 hour of ordering (the time the money arrives counts) and report it on the order page within 2 hours.'],
+   ['期限：請在訂單頁顯示的付款期限內付清（以實際入帳時間為準），並在回報期限前回報付款。','Deadline: pay in full by the deadline shown on your order page (the time the money arrives counts) and report it by the report deadline.'],
    ['之後：Wu Jacky 核對收款後，透過官方 LINE 交付。','Then: once Wu Jacky confirms the payment, delivery is through official LINE.']]},
  p8591:{title:['8591（台灣區、香港區）','8591 (Taiwan or Hong Kong)'],
   lines:[['在哪裡付：Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場，請在該賣場完成購買；金額含 8591 手續費，以結帳頁與訂單頁顯示為準。','Where: Wu Jacky opens a private 8591 listing for you within 12 hours; buy there. The amount includes the 8591 fee, as shown at checkout and on your order page.'],
