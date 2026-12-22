@@ -1,0 +1,75 @@
+/* 全站配色：和首頁一致的深藍頁首＋金黃重點，內容區維持淺底。
+   由 shop.html、backgrounds.html、map.html 最後載入；拿掉這個檔案就回到原本的黃色頁首和咖啡色按鈕。
+   購買須知（guide.css）原本就是深藍頁首，只對齊色值。 */
+:root{
+ --night:#0b1424;--navy-btn:#152453;--gold-btn:#ffdf70;--on-gold:#3d2c08;
+ --wj-cream:#f4f6fb;--wj-paper:#fbfcff;--wj-green:#152453;--wj-green-2:#24408a;--wj-green-ink:#111c3d;
+ --muted:#51596b;--line:#dfe4ee;
+ --wj-ink:#1b2438;--wj-muted:#51596b;--wj-line:#dfe4ee;--wj-focus:#1d4ed8;
+}
+:root:has(body.shop-page,body.atlas-page),body.shop-page,body.atlas-page{background:#f4f6fb}
+body.shop-page,body.atlas-page{color:var(--wj-ink)}
+
+/* 頁首 */
+body.shop-page .header,body.atlas-page header{background:var(--night) radial-gradient(ellipse 60% 140% at 80% 0,#1b2c66 0,#0b1424 70%);color:#fff;border-bottom:1px solid #26345c}
+body.shop-page .header:after,body.atlas-page header:after{display:none}
+body.shop-page .brand,body.atlas-page .brand{color:#fff}
+body.shop-page .brand small,body.atlas-page .brand small{color:var(--gold-btn)}
+body.shop-page .language-control>span,body.shop-page .language-control>span small,body.atlas-page .language-control span,body.atlas-page .language-control small{color:#e6eaf6}
+body.shop-page .site-nav a,body.atlas-page .site-nav a{background:#ffffff1f;border-color:#ffffff40;color:#fff}
+body.shop-page .site-nav a:hover,body.atlas-page .site-nav a:hover{background:#ffffff38}
+body.shop-page .site-nav a[aria-current=page],body.atlas-page .site-nav a[aria-current=page]{background:var(--gold-btn);border-color:var(--gold-btn);color:var(--on-gold)}
+body.shop-page .header :is(a,button,select):focus-visible,body.atlas-page header :is(a,button,input,select):focus-visible{outline-color:#8ab8ff}
+@media(max-width:600px){
+ body.shop-page .header-actions .language-control{border-color:#ffffff59;background-color:#ffffff1f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='1.7' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c5 5.500 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18'/%3E%3C/svg%3E")}
+ body.shop-page .menu-toggle{border-color:#ffffff59;background:#ffffff1f}
+}
+
+/* 圖鑑和地圖：標題、搜尋、統計在深藍區 */
+body.atlas-page .hero h1{color:#fff}
+body.atlas-page .hero>p{color:#d5dcef}
+body.atlas-page .hero-stock,body.atlas-page .stat,body.atlas-page #activityShortcut{background:#ffffff1a;border-color:#ffffff4d;color:#eef2ff}
+body.atlas-page .stat strong{color:#fff}
+body.atlas-page .stat[aria-pressed=true]{background:var(--gold-btn);border-color:var(--gold-btn);color:var(--on-gold)}
+body.atlas-page .stat[aria-pressed=true] strong{color:var(--on-gold)}
+body.atlas-page #activityShortcut:hover{background:#ffffff33}
+body.atlas-page #activityShortcut:after{border-color:#fff}
+/* 信箱改成小連結，不再是整條綠色 */
+body.atlas-page .top .nav>a.header-email{display:inline-flex;align-items:center;flex:none;width:auto;min-height:44px;padding:4px 6px;background:none;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:901px){
+ body.atlas-page .top{align-items:center}
+ body.atlas-page .top .nav.header-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;width:auto;max-width:none}
+ body.atlas-page .nav.header-actions .language-control{width:auto;flex:none}
+ body.atlas-page .language-control>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+/* 按鈕、篩選標籤 */
+body.home-page.shop-page .btn:not(.alt,.buy-now,.checkout-cta,.cartbar-checkout),body.home-page.shop-page .card-actions .card-add,body.home-page.shop-page .chip.active{background:var(--navy-btn);border-color:var(--navy-btn);color:#fff}
+body.home-page.shop-page .card-actions .buy-now~.card-add{background:#fff;border-color:var(--navy-btn);color:var(--navy-btn)}
+body.home-page.shop-page .card-actions-duo .card-detail-link{color:var(--navy-btn)}
+body.shop-page #cartDialog .cart-fix .cart-fix-btn{background:var(--navy-btn)}
+body.shop-page .self-order-notice{background:#fff8e1;color:#3d2c08}
+body.shop-page .section-eyebrow{color:#51596b}
+body.shop-page :is(.active-filter,.detail-background-link),body.shop-page .catalog-message{color:#2b2f45}
+.shop-page .region-showcase[data-layout="banner"],.shop-page #shopRegions .region-credits,.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls{background:#fff;border-color:var(--wj-line)}
+.shop-page #regionTitle,.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls button{color:var(--wj-green-ink)}
+.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls button:hover{background:#e9eefb}
+.shop-page .region-showcase[data-layout="banner"] .region-dot span{background:#7b86a3}
+.shop-page .region-showcase[data-layout="banner"] .region-dot.is-active span{background:var(--navy-btn)}
+body.atlas-page :is(.map-pick,.place-item,.pokemon-card)[aria-pressed=true],body.atlas-page .map-activity[open] summary{border-color:var(--navy-btn)}
+
+/* 頁尾 */
+body.shop-page .footer,body.atlas-page>footer{background:var(--night);color:#d5dcef;border-top:0}
+body.shop-page .footer :is(a,button),body.atlas-page>footer :is(a,button){color:#fff}
+body.shop-page .footer .footer-privacy,body.shop-page .footer .footer-privacy .clear{color:#d5dcef}
+body.atlas-page>footer{box-shadow:0 0 0 100vmax var(--night);clip-path:inset(0 -100vmax)}
+body.atlas-page>footer button{background:none;border:0;text-decoration:underline;text-underline-offset:3px}
+body.shop-page #detailStock{color:var(--wj-muted)}
+
+/* 圖鑑和地圖載入中：先留統計和活動快訊的位置，資料出現時下方不再往下推 */
+@media(scripting:enabled){
+ body.atlas-page .hero .stats:empty{min-height:34px}
+ body.atlas-page .hero .stats:empty+#activityShortcut[hidden]{display:inline-flex!important;visibility:hidden}
+ body.atlas-page:has(#stats:empty) .atlas-layout{min-height:100vh}
+ @media(max-width:700px){body.atlas-page .hero .stats:empty{min-height:51px}}
+}

@@ -123,3 +123,12 @@ test('頁首放不下時導覽才改到第二列',async()=>{
   nav.scrollWidth=want?300:500;listeners['wj-language-change']();assert.equal(cls.has('header-wrap'),wide&&!want,'換語言會重新判斷');
  }
 });
+
+test('全站配色：獨立樣式檔最後載入，結帳和會員頁不受影響；主要文字對比達 4.5:1',()=>{
+ for(const f of ['shop.html','backgrounds.html','map.html']){const css=[...read(f).matchAll(/rel="stylesheet" href="([^"?]+)/g)].map(m=>m[1]);assert.equal(css.at(-1),'site-theme.css',f);assert.match(read(f),/name="theme-color" content="#0b1424"/)}
+ for(const f of ['checkout.html','checkout-review.html','account.html','index.html'])assert.doesNotMatch(read(f),/site-theme/);
+ const css=read('site-theme.css'),v=k=>css.match(new RegExp(`--${k}:(#[0-9a-f]{6})`))[1];
+ const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
+ const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+ for(const [a,b] of [['#ffffff',v('night')],['#ffffff',v('navy-btn')],[v('on-gold'),v('gold-btn')],[v('wj-muted'),v('wj-cream')],[v('muted'),v('wj-cream')],[v('wj-ink'),v('wj-cream')],[v('gold-btn'),v('night')]])assert.ok(ratio(a,b)>=4.5,`${a} on ${b}`);
+});

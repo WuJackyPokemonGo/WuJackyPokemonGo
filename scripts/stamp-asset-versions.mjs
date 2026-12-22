@@ -18,6 +18,7 @@ export const VERSIONED_ASSETS={
  'storefront.css':['index.html','shop.html'],
  // 首頁和商品目錄的展示效果（12/22）
  'showcase.css':['index.html','shop.html'],
+ 'site-theme.css':['shop.html','backgrounds.html','map.html'],
  'shop-regions.css':['shop.html'],
  'backgrounds.css':['backgrounds.html','map.html'],
 };
