@@ -998,5 +998,13 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
 #bgViewer .viewer-actions a.quiet{background:#fff8e1;color:#553900;border-color:#d7be7f;align-items:center}
 #bgViewer .viewer-actions a.quiet:is(:hover,:focus-visible){background:#ffe69c;color:#382700;text-decoration:underline}
 #bgViewer .viewer-actions a.quiet:focus-visible{outline:3px solid white;outline-offset:3px}
+/* 平板（601～1024 寬）的商品目錄頁首收起 Email 綠條，商品更早出現；手機、桌機不變，頁尾 Email 保留。 */
+@media(min-width:601px) and (max-width:1024px){
+ body.shop-page .header-actions>.header-email{display:none}
+}
+/* 原本靠 Email 綠條撐開寬度；收起後改用固定基準寬，語言和聯絡按鈕才會維持同一排。 */
+@media(min-width:601px) and (max-width:900px){
+ body.shop-page .header-actions{flex:1 1 720px}
+}
 /* 商品名稱的短括號（例如「（大師球）」）整組換行，不會只剩「球）」一行（product-name-wrap.mjs，Duet 第 16 題）。 */
 .name-keep{white-space:nowrap}
