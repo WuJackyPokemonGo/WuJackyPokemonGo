@@ -13,7 +13,7 @@ import {initHomeRefresh} from './home-refresh.mjs';
 import './region-carousel.mjs';
 import {sortStorefrontManual} from './product-sort-groups.mjs';
 import {cardFrame} from './card-crops.mjs';
-import {initMenu} from './showcase.mjs';
+import {initMenu,addFoil} from './showcase.mjs';
 import {applyShowcaseText} from './showcase-text.mjs';
 import {readWatchlist,writeWatchlist,isWatched,toggleWatch,removeWatch,watchRow} from './watchlist.mjs';
 const $=id=>document.getElementById(id),money=v=>v==null?t('私訊詢價'):'NT$ '+v.toLocaleString('zh-TW');
@@ -114,7 +114,7 @@ function renderProducts(){
  if(!list.length){const empty=el('div',null,'empty');empty.append(el('h2',products.length?t('沒有符合的商品'):t('商品陸續整理中')),el('p',products.length?t('試試其他名稱或分類。'):t('新商品會陸續上架，歡迎稍後回來查看。')));if(products.length&&$('search').value.trim()&&!/\s/.test($('search').value.trim()))empty.append(el('p',t('也可以把關鍵字用空格分開搜尋，例如「櫻花 四季鹿」。'),'muted'));const link=applyContactLink(el('a','','line-link'),t('透過官方 LINE 詢問'));empty.append(link);box.append(empty);positionShopRegions();return}
  const appendPage=start=>{
  for(const p of list.slice(start,pageLimit)){
-  const card=el('article',null,'card'+(p.status==='sold_out'?' card-sold-out':'')),body=el('div',null,'cardbody'),media=button('',()=>openDetail(p),'product-media');media.setAttribute('aria-label',tr('查看商品：','View product: ')+productName(p));media.append(cover(p),status(p));const photo=media.querySelector('img.cover');if(photo?.parentElement===media)cardFrame(photo,p.images[0].path);
+  const card=el('article',null,'card'+(p.status==='sold_out'?' card-sold-out':'')),body=el('div',null,'cardbody'),media=button('',()=>openDetail(p),'product-media');media.setAttribute('aria-label',tr('查看商品：','View product: ')+productName(p));media.append(cover(p),status(p));const photo=media.querySelector('img.cover');if(photo?.parentElement===media)addFoil(cardFrame(photo,p.images[0].path),p);
   const tags=el('div',null,'product-tags');for(const tag of tagsFor(p)){const tone=tag.includes('背景')?' tag-background':tag==='色違'?' tag-shiny':tag===RECENT_STOCK_TAG?' tag-new':tag.includes('LV.1')?' tag-level':'';tags.append(el('span',t(tag),'product-tag'+tone))}
   const purchase=el('div',null,'card-purchase'),price=el('div',null,'price');if(p.price!=null){price.append(el('small','NT$'),el('strong',p.price.toLocaleString('zh-TW')))}else{price.classList.add('price-inquiry');price.textContent=t('私訊詢價')}
   purchase.append(price,stock(p));const actions=el('div',null,'card-actions'),detail=button(t('查看商品'),()=>openDetail(p),'btn alt');detail.setAttribute('aria-label',tr('查看商品：','View product: ')+productName(p));

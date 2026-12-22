@@ -3,6 +3,13 @@ import {getLocale} from './storefront-locale.mjs';
 const LANGS=['zh','en','ja','ko','vi','th','id','es','pt'];
 const TEXT={
  menu:['選單','Menu','メニュー','메뉴','Menu','เมนู','Menu','Menú','Menu'],
+ spotlight:['主打新品','New highlights','注目の新着','주목할 신상품','Hàng mới nổi bật','สินค้าใหม่แนะนำ','Produk baru unggulan','Novedades destacadas','Novidades em destaque'],
+ prev:['上一件','Previous','前へ','이전','Trước','ก่อนหน้า','Sebelumnya','Anterior','Anterior'],
+ next:['下一件','Next','次へ','다음','Tiếp theo','ถัดไป','Berikutnya','Siguiente','Próximo'],
+ pause:['暫停輪播','Pause slideshow','自動再生を停止','자동 넘김 일시정지','Tạm dừng trình chiếu','หยุดสไลด์ชั่วคราว','Jeda slideshow','Pausar carrusel','Pausar carrossel'],
+ play:['播放輪播','Play slideshow','自動再生を開始','자동 넘김 재생','Phát trình chiếu','เล่นสไลด์','Putar slideshow','Reproducir carrusel','Reproduzir carrossel'],
+ finaleTop:['下一隻收藏','Your next catch','次の一匹は','다음 수집품은','Chú tiếp theo','ตัวต่อไปของคุณ','Koleksi berikutnya','Tu próxima pieza','Seu próximo item'],
+ finaleBottom:['就在這裡','is right here','ここにいる','바로 여기에','đang ở ngay đây','อยู่ที่นี่แล้ว','ada di sini','está aquí','está aqui'],
  skip:['略過','Skip','スキップ','건너뛰기','Bỏ qua','ข้าม','Lewati','Saltar','Pular']
 };
 export const showcaseKeys=()=>Object.keys(TEXT);
