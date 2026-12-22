@@ -22,14 +22,14 @@ insert into public.app_settings(key,value) values('self_checkout',jsonb_build_ob
 2. 未超過交貨時間不得取消，下單前請先確認。
 3. 交貨後有問題請聯繫我們，我們會盡快確認處理。
 4. 未付款訂單保留 1 小時，逾時自動取消（8591 訂單依專屬賣場規則：開立後保留 24 小時）。
-5. 回報匯款後 24 小時內核對。
+5. 已回報的訂單會保留到本店確認收款或取消訂單。
 6. 每單最多 20 件。
 7. 自助下單僅限台灣付款方式，其他地區請先聯繫。',
  'terms_en','1. Estimated delivery: 1–2 days, depending on supply. For urgent orders, please ask us first.
 2. Orders cannot be cancelled until the estimated delivery time has passed. Please double-check your order before placing it.
 3. If anything is wrong after delivery, contact us and we will check and resolve it as soon as possible.
 4. Unpaid orders are held for 1 hour and cancelled automatically after that (8591 orders follow the dedicated-listing rule: held for 24 hours after the listing is opened).
-5. Reported payments are verified within 24 hours of your report.
+5. Reported orders stay held until we confirm payment or cancel the order.
 6. Up to 20 items per order.
 7. Self-service checkout accepts Taiwan payment methods only. If you are paying from outside Taiwan, please contact us first.',
  'turnstile_site_key','')) on conflict(key) do nothing;
