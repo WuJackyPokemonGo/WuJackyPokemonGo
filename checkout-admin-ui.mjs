@@ -1,6 +1,7 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
 import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
+import {timingView,rulesText,taipeiInputToIso,isoToTaipeiInput} from './payment-timing.mjs';
 import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -39,7 +40,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
   configVersion=data.version;const c=data.config;settingsBody.replaceChildren();const form=el('form');
   const switches=el('fieldset');switches.append(el('legend','開關'));for(const [label,key] of [['開放自助下單','enabled'],['允許訪客（不登入）下單','allow_guest_checkout'],['允許客人自行取消未付款訂單','allow_buyer_cancel_unpaid'],['自助下單 Discord 通知','discord_notify']])switches.append(field(label,key,c[key],'checkbox'));form.append(switches);
   for(const [key,name,fields] of METHODS){const fs=el('fieldset');fs.dataset.method=key;fs.append(el('legend',name));for(const [label,k,kind] of fields)fs.append(kind==='checkbox'?field(label,k,c.payment_methods?.[key]?.[k],'checkbox'):kind==='number'?field(label,k,c.payment_methods?.[key]?.[k]??6,'number',k==='min_fee'?{min:0,max:1000,step:1}:{min:0,max:29.99,step:0.01}):field(label,k,c.payment_methods?.[key]?.[k]));form.append(fs)}
-  const nums=el('fieldset');nums.append(el('legend','保留與上限'));for(const [label,key,min,max] of [['付款期限分鐘（10–1440）','hold_minutes',10,1440],['期限後仍可回報分鐘（0–1440，期間庫存保留；過了沒回報才取消）','report_grace_minutes',0,1440],['回報後預計核對小時（1–72，只顯示給客人；已回報的訂單保留到你核對完）','report_hold_hours',1,72],['每單最多件數（1–99）','max_units',1,99],['每位客人同時未付款訂單上限（1–20）','max_unpaid_per_buyer',1,20]])nums.append(field(label,key,c[key]??0,'number',{min,max,step:1}));form.append(nums);
+  const nums=el('fieldset');nums.append(el('legend','保留與上限'));for(const [label,key,min,max] of [['付款期限分鐘（10–1440）','hold_minutes',10,1440],['期限後仍可回報分鐘（0–1440，期間庫存保留；過了沒回報才取消）','report_grace_minutes',0,1440],['回報後內部核對參考小時（1–72，不顯示給客人；已回報的訂單保留到你核對完）','report_hold_hours',1,72],['每單最多件數（1–99）','max_units',1,99],['每位客人同時未付款訂單上限（1–20）','max_unpaid_per_buyer',1,20]])nums.append(field(label,key,c[key]??0,'number',{min,max,step:1}));form.append(nums);
   const terms=el('fieldset');terms.append(el('legend','條款'),field('條款版本（修改內容時請一併改版本）','terms_version',c.terms_version),area('中文條款（一行一點）','terms_zh',c.terms_zh,4000),area('英文條款（一行一點）','terms_en',c.terms_en,8000));form.append(terms);
   form.append(field('Turnstile 公開 Site Key','turnstile_site_key',c.turnstile_site_key));
   const check=el('div',null,'notice');form.append(check);
@@ -195,6 +196,23 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    done.onclick=()=>{if(!confirm(`確定已把 ${s.code} 的商品交給客人？\n按下後會扣除庫存，訂單變成「已完成」。`))return;run(()=>act('complete',{},'已完成交付，庫存已扣除。'))};bar.append(done)}
   body.append(bar);
  }
+ // 付款時間判斷與下單當時的設定（order-rules-and-timing.sql）。只提醒；登錄入帳時間不會改訂單狀態。
+ async function renderTiming(order,s,before,version){
+  if(s.p8591||s.overseas)return;
+  let data=null;try{data=await rpc('admin_checkout_timing','get',{id:order.id})}catch{/* 資料庫還沒套用或讀取失敗：照樣顯示「無法判斷」 */}
+  if(version!==epoch)return;
+  const box=el('div'),draw=d=>{
+   const v=timingView(d?.timing);box.replaceChildren();if(!v)return;box.className='payment-timing timing-'+v.tone;
+   box.append(el('strong',v.title));const ul=el('ul');for(const line of v.lines)ul.append(el('li',line));if(d)ul.append(el('li','下單當時的設定：'+rulesText(d.rules)));box.append(ul);
+   if(!d)return;
+   if(d.terms){const more=el('details');more.append(el('summary',`下單當時的條款（版本 ${d.terms.terms_version||''}）`),el('pre',d.terms.terms_zh||''));box.append(more)}
+   const l=el('label','銀行入帳時間（台灣時間）'),i=document.createElement('input');i.type='datetime-local';i.value=isoToTaipeiInput(d.timing.verified_paid_at);l.append(i);
+   const save=async paid_at=>{let next;try{next=await rpc('admin_checkout_timing','set_paid_at',{id:order.id,paid_at})}catch(e){if(e?.code==='23514'){notify('入帳時間必須在下單之後，而且不能是未來時間。');return}throw e}if(version===epoch)draw(next);notify(paid_at?'已登錄入帳時間，訂單狀態沒有改變。':'已清除入帳時間。')};
+   const ok=el('button','登錄入帳時間','alt');ok.type='button';ok.onclick=()=>{const iso=taipeiInputToIso(i.value);if(!iso){notify('請選擇完整的日期和時間。');return}run(()=>save(iso))};
+   const row=el('div',null,'timing-form');row.append(l,ok);if(d.timing.verified_paid_at){const clear=el('button','清除','alt');clear.type='button';clear.onclick=()=>run(()=>save(null));row.append(clear)}box.append(row);
+  };
+  draw(data);before.before(box);
+ }
  // Payment screenshot in a lightbox instead of a new tab.
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
@@ -213,6 +231,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    if(r){add('回報金額',`NT$ ${r.amount}`);add('回報付款時間',taipei(r.paid_at));add('帳號末五碼',r.last_five);add('8591 訂單編號',r.order_ref);add('回報時間',taipei(data.reported_at))}
    body.append(dl);
    const warns=paymentWarnings(data.checks);if(warns.length){const box=el('div',null,'payment-warnings');box.append(el('strong','⚠ 可疑付款提醒（只是提醒，請核對銀行入帳再按確認收款）'));const ul=el('ul');for(const w of warns)ul.append(el('li',w));box.append(ul);dl.before(box)}
+   await renderTiming(order,s,dl,version);if(version!==epoch)return;
    if(s.p8591&&p8591DigitsUnusual(s.p8591.member))dl.before(el('p',`編號位數異常，請核對：No. ${s.p8591.member} 是 ${s.p8591.member.length} 位數，一般 8591 會員編號是 6–7 位數（客人已按「確認無誤，送出」）。`,'digits-warning'));
    const open8591=s.p8591&&!s.auto_cancelled&&['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
    if(open8591&&!s.p8591.store_until){const b=el('button','已開專屬賣場');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 ${regionName(s)}為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場，金額 NT$ ${s.p8591.payable}？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id,{fresh:true});notify('已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。');showLineMessage(opened.code,opened.p8591.store_until,opened.p8591,p8591Region(opened))})};body.append(b)}
