@@ -124,6 +124,13 @@ test('頁首放不下時導覽才改到第二列',async()=>{
  }
 });
 
+test('套組拼貼：手機留件數標示的位置，761px 以上格子填滿整張圖而且不變形、不超出原圖',()=>{
+ for(const id of setIds()){const {cells,to:[cols,rows],to}=setTilesFor(`assets/products/${id}.webp`);
+  for(const cell of cells.slice(0,cols*rows))for(const ratio of [.6,1,1.5]){const [x,y,w,h]=fitTile(cell,to,ratio,1);assert(x>=-1e-9&&y>=-1e-9&&x+w<=1+1e-9&&y+h<=1+1e-9,id);assert(Math.abs(w*ratio/h-(4/cols)/(3/rows))<1e-9,id)}}
+ const css=read('showcase.css');assert.match(css,/\.set-tiles\{position:absolute;inset:0 0 22%/);assert.match(css,/@media\(min-width:761px\)\{\.set-tiles\{inset:0\}\.set-tiles>i\{background-size:var\(--size-full\)/);
+ assert.match(css,/@container \(max-width:150px\)\{[\s\S]*?\.set-tiles>i\{background-size:var\(--size\)/,'搜尋縮圖的比例和手機相同');
+});
+
 test('全站配色：獨立樣式檔最後載入，結帳和會員頁不受影響；主要文字對比達 4.5:1',()=>{
  for(const f of ['shop.html','backgrounds.html','map.html']){const css=[...read(f).matchAll(/rel="stylesheet" href="([^"?]+)/g)].map(m=>m[1]);assert.equal(css.at(-1),'site-theme.css',f);assert.match(read(f),/name="theme-color" content="#0b1424"/)}
  for(const f of ['checkout.html','checkout-review.html','account.html','index.html'])assert.doesNotMatch(read(f),/site-theme/);
