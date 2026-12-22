@@ -36,7 +36,7 @@ function opening(url,{seen=false,reduce=false,storage=true}={}){
  const src=[...read('index.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('opening-on'));
  const u=new URL(url,'https://wujacky.test/'),cls=new Set(),store=new Map(seen?[['wj_opening','1']]:[]),on={},timers=[];let gone=null;
  vm.runInNewContext(src,{location:{search:u.search,hash:u.hash,replace:v=>gone=v},document:{documentElement:{classList:{add:c=>cls.add(c),remove:c=>cls.delete(c)}}},
-  sessionStorage:{getItem:k=>{if(!storage)throw Error('blocked');return store.get(k)??null},setItem:(k,v)=>store.set(k,v)},matchMedia:()=>({matches:reduce}),
+  sessionStorage:{getItem:k=>{if(!storage)throw Error('blocked');return store.get(k)??null},setItem:(k,v)=>store.set(k,v)},matchMedia:()=>({matches:reduce}),requestAnimationFrame:f=>f(),
   addEventListener:(n,f)=>on[n]=f,removeEventListener:n=>delete on[n],setTimeout:(f,ms)=>timers.push([f,ms])});
  return {on,timers,store,get playing(){return cls.has('opening-on')},get gone(){return gone}};
 }
