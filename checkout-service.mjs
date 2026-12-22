@@ -267,14 +267,31 @@ export function orderAsShown(o,now=Date.now()){return orderForPhase(o,payPhase(o
 // 時間不確定時（沒有伺服器時間），畫面只往前走：pay → report → closed，不會因為重抓資料又跳回可付款。
 export const PHASE_RANK={server:0,pay:1,report:2,closed:3};
 export function forwardPhase(next,shown){return next!=='server'&&shown&&PHASE_RANK[shown]>PHASE_RANK[next]?shown:next}
+// 訂單進度（Jacky 12/22 採 A）：完成才寫「已…」並打勾，還沒完成一律寫「待…」；state 是 done／current／todo／stop。
+// 逾期、取消、退款：只列出真的完成的步驟，最後一格寫停止原因，不留「待付款」這類字。
+const STEP_TEXT={
+ placed:['訂單成立','Placed','待成立','Not placed'],
+ report:['已回報付款','Payment reported','待回報付款','Report pending'],
+ confirm:['已確認收款','Payment confirmed','待確認收款','Confirm pending'],
+ deliver:['已交貨','Delivered','待交貨','Delivery pending'],
+ listing:['已開賣場','Listing opened','待開賣場','Listing pending'],
+ pay:['已付款','Paid','待付款','Payment pending'],
+ quote:['已聯繫報價','Contacted','待聯繫報價','Quote pending']};
+function stopStep(o){
+ const [zh,en]=o.auto_cancelled?['已自動取消','Cancelled automatically']:o.status==='cancelled'?['已取消','Cancelled']:o.status==='refunded'?['已退款','Refunded']:o.status==='refund_pending'?['退款處理中','Refund in progress']:['付款期限已過','Deadline passed'];
+ return {zh,en,state:'stop'}}
 export function orderSteps(o){if(!o)return null;
  const stopped=!!(o.auto_cancelled||o.expired&&!(o.received>0)||['cancelled','refunded','refund_pending'].includes(o.status));
  const paid=(o.received>0&&o.received>=o.total)||CONFIRMED.includes(o.status),delivered=o.status==='completed';
  const is8591=o.payment_method==='p8591',overseas=isOverseas(o.payment_method);
- const labels=overseas?[['訂單成立','Placed'],['已聯繫報價','Contacted'],['已確認收款','Payment confirmed'],['已交貨','Delivered']]:is8591?[['訂單成立','Placed'],['已開賣場','Listing opened'],['已付款','Paid'],['已交貨','Delivered']]:[['訂單成立','Placed'],['已回報付款','Payment reported'],['已確認收款','Payment confirmed'],['已交貨','Delivered']];
+ const keys=overseas?['placed','quote','confirm','deliver']:is8591?['placed','listing','pay','deliver']:['placed','report','confirm','deliver'];
  const second=overseas?!!o.overseas?.contacted_at||paid:is8591?!!o.p8591?.store_until||paid:!!o.payment_reported||o.received>0||paid;
  const done=[true,second,paid,delivered];const cur=done.indexOf(false);
- return {stopped,steps:labels.map((l,i)=>({zh:l[0],en:l[1],state:done[i]?'done':!stopped&&i===cur?'current':'todo'}))}}
+ const steps=keys.map((k,i)=>{const t=STEP_TEXT[k];let [zh,en]=done[i]?t:t.slice(2);
+  // 店家直接核款、客人沒有按過回報：不寫「已回報付款」。
+  if(k==='report'&&done[i]&&!o.payment_reported)[zh,en]=paid?['已付款','Paid']:['已收到部分款項','Partly paid'];
+  return {zh,en,state:done[i]?'done':i===cur?'current':'todo'}});
+ return {stopped,steps:stopped?[...steps.filter(x=>x.state==='done'),stopStep(o)]:steps}}
 
 // Buyer-facing Taiwan methods: the second cardless bank only appears once configured, and when both cardless
 // banks are open each button names its bank so the buyer (and the owner, when checking) know which account.

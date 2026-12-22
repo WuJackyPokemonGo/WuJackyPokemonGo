@@ -15,7 +15,7 @@ test('海外單狀態、步驟、文字',()=>{
  assert.match(overseasStatus(o)[0],/待 Wu Jacky 聯繫報價/);assert.equal(ownerStatus(o).label,'待聯繫報價（港幣）');
  const c={...o,overseas:{contacted_at:'2026-12-07T01:00:00Z'},hold_until:'2026-12-08T01:00:00Z'};
  assert.match(overseasStatus(c)[0],/已聯繫・請依報價付款（保留至 12\/08 09:00）/);assert.equal(ownerStatus({...c,payment_method:'wise'}).label,'已聯繫・待付款（美元）');
- assert.deepEqual(orderSteps(o).steps.map(s=>s.zh),['訂單成立','已聯繫報價','已確認收款','已交貨']);assert.equal(orderSteps(c).steps[1].state,'done');
+ assert.deepEqual(orderSteps(o).steps.map(s=>s.zh),['訂單成立','待聯繫報價','待確認收款','待交貨']);assert.equal(orderSteps(c).steps[1].state,'done');assert.equal(orderSteps(c).steps[1].zh,'已聯繫報價');
  assert.match(overseasPlaced('tng')[0],/12 小時內透過 LINE 聯繫你，告知令吉的應付金額/);assert.match(overseasPlaced('alipay_cn')[1],/CNY/);
  assert.equal(overseasStatus({...o,status:'arrived_for_check'}),null);
 });

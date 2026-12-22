@@ -1,81 +1,12 @@
 // 付款回報結果不確定、前景自動重查失敗：載入整份 checkout.mjs（真正的 renderOrder 與查詢服務），
-// 只把瀏覽器元件、時間和伺服器回應換成假的。不連網、沒有真實資料。
+// 做法見 checkout-page-harness.mjs。不連網、沒有真實資料。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createCheckoutService} from '../checkout-service.mjs';
 import {createCheckoutHandler} from '../supabase/functions/self-checkout/worker.mjs';
 
-const ID='11111111-1111-4111-8111-111111111111',CODE=ID+'.'+'a'.repeat(64),T0=Date.parse('2026-12-22T04:00:00Z');
-const settle=async()=>{for(let i=0;i<12;i++)await new Promise(r=>setImmediate(r))};
-
-class El{
- constructor(tag='div'){Object.assign(this,{tagName:tag.toUpperCase(),children:[],dataset:{},style:{},hidden:false,disabled:false,value:'',className:'',own:'',on:{},attrs:{}});
-  const set=new Set();this.classList={add:(...c)=>c.forEach(x=>set.add(x)),remove:(...c)=>c.forEach(x=>set.delete(x)),toggle:(c,v)=>v?set.add(c):set.delete(c),contains:c=>set.has(c)}}
- get textContent(){return this.own+this.children.map(c=>c.textContent??String(c)).join('\n')}
- set textContent(v){this.own=String(v??'');this.children=[]}
- append(...c){this.children.push(...c)} replaceChildren(...c){this.own='';this.children=c}
- before(){} after(){} remove(){} focus(){} select(){} scrollIntoView(){} click(){} close(){} showModal(){}
- closest(){return null} querySelector(){return new El()} querySelectorAll(){return []}
- setAttribute(k,v){this.attrs[k]=v} removeAttribute(k){delete this.attrs[k]}
- addEventListener(k,f){(this.on[k]??=[]).push(f)}
- getContext(){return {drawImage(){}}} toBlob(done){done(new Blob(['x'],{type:'image/jpeg'}))}
-}
-const bus=()=>{const on={};return {addEventListener:(k,f)=>(on[k]??=[]).push(f),fire:(k,e={})=>(on[k]??[]).forEach(f=>f(e))}};
-
-async function page({method='bank',lang='zh',member=false}={}){
- const nodes={},$=id=>nodes[id]??=new El();
- const field=(form,names)=>{form.elements={};for(const k of names)form[k]=form.elements[k]=new El('input')};
- field($('paymentForm'),['amount','last_five','paid_date','paid_hour','paid_minute']);
- field($('orderForm'),['line_name','line_id','email','fb_name','note','accepted_terms','p8591_member']);
- const doc=Object.assign(bus(),{body:new El('body'),head:new El('head'),documentElement:new El('html'),visibilityState:'visible',getElementById:$,createElement:t=>new El(t),createTextNode:t=>String(t),querySelector:()=>new El(),querySelectorAll:()=>[]});
- const win=Object.assign(bus(),{scrollTo(){}}),time={now:T0},ticks=[],made=[];
- const create=doc.createElement;doc.createElement=t=>{const e=create(t);made.push(e);return e};
- const FakeDate=class extends Date{constructor(...a){a.length?super(...a):super(time.now)}static now(){return time.now}};
- const server={reported:false,calls:[],lookup:'ok',report:'ok',held:null};
- const order=()=>({id:ID,code:'TEST',payment_method:method,payment_reported:server.reported,received:0,total:100,status:server.cancelled?'cancelled':'pending_review',created_at:new Date(T0-6e5).toISOString(),payment:{bank_account:'ACCOUNT-000',bank_name:'Demo',linepay_id:'ACCOUNT-000'},hold_until:new Date(T0+3e6).toISOString(),report_until:new Date(T0+66e5).toISOString(),items:[]});
- const reply=(status,body)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status});
- const fetcher=async(_,{body,signal})=>{
-  const req=JSON.parse(typeof body==='string'?body:body.get('request'));
-  if(req.action==='config')return reply(200,{data:{enabled:true,allow_guest_checkout:true,payment_methods:['bank','linepay','cardless','cardless2'],terms_zh:'測試',terms_en:'Test',allow_buyer_cancel_unpaid:true}});
-  server.calls.push(req);const mode=server[req.action];
-  if(req.action==='report'&&['ok','lost','unreadable','503'].includes(mode))server.reported=true;
-  const data=order();if(server.held)await new Promise(r=>server.held.push(r));
-  if(mode==='hang')await new Promise((_,no)=>signal.addEventListener('abort',()=>no(signal.reason)));
-  if(['lost','dropped','down'].includes(mode))throw TypeError('network');
-  if(mode==='unreadable')return reply(200,'<html>');
-  if(mode==='503')return reply(503,{error:'unavailable'});
-  if(mode!=='ok')return reply(400,{error:mode});
-  return reply(200,{data});
- };
- const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
- const stubs={'./checkout-service.mjs':{createCheckoutService:o=>createCheckoutService({...o,fetcher})},'./storefront-service.mjs':{loadCurrentCatalog:async()=>[]},
-  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>member?{session:{user:{email:'buyer@example.test'}},token:async()=>'member-token',profile:async()=>({email:'buyer@example.test'})}:{session:null,token:async()=>null}},
-  './form-errors.mjs':{showFieldErrors:(f,errors)=>errors.length>0,watchFieldErrors(){}}};
- const mods=[];let source=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
- for(const m of [...source.matchAll(/^import (\{[^}]+\}) from '([^']+)';$/gm)]){mods.push({...await import(new URL('.'+m[2],import.meta.url)),...stubs[m[2]]});source=source.replace(m[0],`const ${m[1]}=__mods[${mods.length-1}];`)}
- assert.doesNotMatch(source,/^import /m);
- const globals={__mods:mods,document:doc,window:win,location:{search:member?'?order='+ID:'',href:'https://local.test/checkout.html'},localStorage:mem(),sessionStorage:mem(),Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
-  Option:class extends El{},FormData:class{constructor(f){this.f=f}*[Symbol.iterator](){for(const [k,e] of Object.entries(this.f.elements))yield [k,e.value]}},
-  createImageBitmap:async()=>({width:10,height:10}),confirm:()=>true,navigator:{},URL:Object.assign(class extends URL{},{createObjectURL:()=>'blob:x',revokeObjectURL(){}})};
- new Function(...Object.keys(globals),source.replace(/^export /gm,''))(...Object.values(globals));
- await settle();
- if(!member){$('lookupCode').value=CODE;$('lookupForm').onsubmit({preventDefault(){}});await settle()}
- const gate=made.find(e=>e.id==='orderCheck'),retry=gate.children[1];
- const p={$,server,gate,retry,win,doc,time,
-  show:v=>{doc.visibilityState=v;doc.fire('visibilitychange');if(v==='visible')win.fire('focus')},
-  // 畫面上看得到收款帳號或回報表單
-  get account(){return !$('result').hidden&&$('payInfo').textContent.includes('ACCOUNT-000')},
-  get form(){return !$('result').hidden&&!$('paymentForm').hidden},
-  get reported(){return !$('result').hidden&&/人工核對|manual review/.test($('payInfo').textContent)},
-  async fill(){const f=$('paymentForm');f.amount.value='100';if(method==='bank')f.last_five.value='12345';await $('proofInput').onchange({target:{files:[{type:'image/png',name:'a.png'}],value:''}})},
-  send:()=>$('paymentForm').onsubmit({preventDefault(){}}),
-  values:()=>['amount','last_five','paid_date','paid_hour','paid_minute'].map(k=>$('paymentForm')[k].value).join()+'|'+$('proofList').children.length,
-  lookups:()=>server.calls.filter(c=>c.action==='lookup').length-1,reports:()=>server.calls.filter(c=>c.action==='report'),
-  async pass(seconds){for(let i=0;i<seconds;i++){time.now+=1000;ticks[0]();if(i%5===4)await settle()}await settle()}};
- assert(p.account&&p.form&&gate.hidden,'starts on the payment step');
- return p;
-}
+import {ID,CODE,settle,page} from './checkout-page-harness.mjs';
 
 for(const [lang,method] of [['zh','bank'],['en','linepay'],['zh','cardless'],['en','cardless2']])test(`${method} ${lang}: report saved but the answer is lost → rechecked and shown as reported`,async()=>{
  const p=await page({method,lang});await p.fill();p.server.report='lost';p.server.held=[];
