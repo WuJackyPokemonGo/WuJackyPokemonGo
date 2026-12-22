@@ -3,10 +3,12 @@
 import {getLocale,setLocale,bindStaticTranslations,t,productName} from './storefront-locale.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
-import {loadCatalogWithFallback,imageURL,newestInStock} from './storefront-service.mjs';
+import {loadCatalogWithFallback,imageURL,imageFallbackURL,newestInStock} from './storefront-service.mjs';
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
+import {setProductName} from './product-name-wrap.mjs';
 import {heroCountText} from './hero-counts.mjs';
+import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 
 const $=id=>document.getElementById(id);
 const translateStatic=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'});translateStatic();initContactLinks();syncMemberWidth();const track=initAnalytics();
@@ -43,10 +45,12 @@ function renderNewest(){
  for(const p of picks){
   const card=document.createElement('a');card.className='newest-card';card.href='shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale();
   const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');
-  if(url){img.src=url;img.decoding='async'}img.alt='';
-  const name=document.createElement('span');name.className='newest-name';name.textContent=productName(p);
-  const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('私訊詢價'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
-  card.append(img,name,price);grid.append(card);
+  // 第十階段 P1-1：圖片讀不到時最多換一次備用網址，再失敗就換成「商品圖片整理中」，不顯示破圖、不無限重試。
+  const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
+  if(url){img.src=url;img.decoding='async';img.loading='lazy';img.onerror=()=>{const next=imageFallbackURL(path);if(next&&next!==img.src&&!img.dataset.fallback){img.dataset.fallback='1';img.src=next;return}img.onerror=null;img.replaceWith(noImage())}}img.alt='';
+  const name=document.createElement('span');name.className='newest-name';setProductName(name,productName(p));
+  const price=document.createElement('span');price.className='newest-price';price.textContent=p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
+  card.append(url?img:noImage(),name,price);grid.append(card);
  }
 }
 const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'))}}
@@ -79,3 +83,14 @@ fetch(ACTIVITY_FEED_URL).then(r=>r.ok?r.json():null).then(feed=>{
 }).catch(loadBackgroundCount);
 document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]'))track('line_click')});
 track('page_view');track.source?.('home');
+// 第十階段 P0-2：電腦版頁首排成一列；較長的語言或瀏覽器放大後一列放不下時，導覽改到第二列，避免文字互相蓋住。
+const headerWide=window.matchMedia?.('(min-width:900px) and (orientation:landscape)');
+function fitHeader(){
+ const header=document.querySelector('.landing-header'),nav=header?.querySelector('.site-nav');if(!nav)return;
+ header.classList.remove('header-wrap');
+ if(headerWide?.matches&&nav.scrollWidth>nav.clientWidth+1)header.classList.add('header-wrap');
+}
+let fitQueued=false;const queueFit=()=>{if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;fitHeader()})};
+fitHeader();window.addEventListener('resize',queueFit);window.addEventListener('wj-language-change',queueFit);document.fonts?.ready?.then(queueFit);
+// 窄電腦版只顯示信封圖示，滑過時顯示完整信箱。
+document.querySelector('.landing-header .header-email')?.setAttribute('title','Email：'+SHOP_EMAIL_TEXT);

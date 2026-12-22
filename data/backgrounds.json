@@ -7288,9 +7288,10 @@
       "official_sources": [
         "https://pokemongo.com/news/ko-winter-festival-2026"
       ],
-      "notes": [],
+      "notes": [
+        "2026-12-17：移除已不在商品目錄的舊商品連結 28a5eb28（平昌皮卡丘＋四季鹿 2 隻套組，已下架）；保留 WJ-0082、WJ-0083。"
+      ],
       "related_product_ids": [
-        "28a5eb28-d465-41ae-9d80-53e27d61d814",
         "3bc431d6-77f1-4861-bd8e-15afdcbd4823",
         "c8209417-2f52-49bd-8ff4-351972076a84"
       ],
@@ -7317,7 +7318,7 @@
       "end_date": "2026-01-25",
       "verification_note_zh": "2026-12-06逐隻核對原官方：皮卡丘野生／一星團戰、冬季四季鹿一星團戰為機率背景，免費限時調查明列兩款背景；補精確截止，不新增冬季四季鹿野生背景或皮卡丘進化款。",
       "verification_note_en": "December 6, 2026: checked the itemized official wild, one-star raid and research routes, added the exact deadline, and retained the two direct variants plus evolved Winter Sawsbuck. No wild Winter Deerling route or evolved Pikachu variant is added.",
-      "checked_on": "2026-12-06",
+      "checked_on": "2026-12-17",
       "region_en": "South Korea",
       "region_zh": "韓國",
       "reference_ids": [
@@ -19133,10 +19134,12 @@
       ],
       "notes": [
         "2026/7/21～7/27 十週年究極解鎖再度提供隊伍背景；博士助手皮卡丘亦可帶隊伍背景。這是既有圖樣再次發放，不新增重複背景。",
-        "2026-11-06：移除「穿山王 ()」：Serebii形態欄空白，Dittobase未列，eBay及其他平台查無分享實物。依使用者決定刪除。"
+        "2026-11-06：移除「穿山王 ()」：Serebii形態欄空白，Dittobase未列，eBay及其他平台查無分享實物。依使用者決定刪除。",
+        "2026-12-17：串接維羅博士助手皮卡丘單隻款 WJ-0264（紅隊坎德拉）。官方 2026/7/21 博士生日公告寫助手皮卡丘可帶「各隊長的特殊背景」；三隻套組 WJ-0052 維持連三筆隊伍背景。"
       ],
       "related_product_ids": [
-        "58d2177b-dd90-45d8-b94b-350db3c435b4"
+        "58d2177b-dd90-45d8-b94b-350db3c435b4",
+        "aca2f380-8a01-4457-be51-97a911eeb31b"
       ],
       "method_zh": "Triumph Together 全球挑戰解鎖的隊長主題限時調查首次發放；後續團體戰、GO Pass 及週年活動另有再發放，適用寶可夢與獎勵各異。",
       "method_en": "Debuted through unlocked team-leader Timed Research; later raids, GO Pass and anniversary releases have different eligibility.",
@@ -19587,12 +19590,13 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-12-17",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "notes_en": [
-        "The team backgrounds returned July 21–27, 2026 during Ultra Unlock, including Professor Willow’s assistant Pikachu. This is a repeat availability period, not a separate artwork entry."
+        "The team backgrounds returned July 21–27, 2026 during Ultra Unlock, including Professor Willow’s assistant Pikachu. This is a repeat availability period, not a separate artwork entry.",
+        "2026-12-17: Linked the single Professor Willow's Assistant Pikachu product WJ-0264 (Team Valor / Candela). The three-pack WJ-0052 stays linked to all three team backgrounds."
       ],
       "start_date": "2024-08-26",
       "date_note_zh": "2024/8/26 11:23（PDT）解鎖免費隊伍限時調查，同日有附隊伍背景的玩家紀錄。後續重登場另計。",
@@ -19901,10 +19905,12 @@
       ],
       "notes": [
         "2026/7/21～7/27 十週年究極解鎖再度提供隊伍背景；博士助手皮卡丘亦可帶隊伍背景。這是既有圖樣再次發放，不新增重複背景。",
-        "2026-11-06：移除「穿山王 ()」：Serebii形態欄空白，Dittobase未列，eBay及其他平台查無分享實物。依使用者決定刪除。"
+        "2026-11-06：移除「穿山王 ()」：Serebii形態欄空白，Dittobase未列，eBay及其他平台查無分享實物。依使用者決定刪除。",
+        "2026-12-17：串接維羅博士助手皮卡丘單隻款 WJ-0265（黃隊史帕克）。官方 2026/7/21 博士生日公告寫助手皮卡丘可帶「各隊長的特殊背景」；三隻套組 WJ-0052 維持連三筆隊伍背景。"
       ],
       "related_product_ids": [
-        "58d2177b-dd90-45d8-b94b-350db3c435b4"
+        "58d2177b-dd90-45d8-b94b-350db3c435b4",
+        "5cc5b910-ec8b-47ee-b7ab-ebc465f1a2df"
       ],
       "method_zh": "Triumph Together 全球挑戰解鎖的隊長主題限時調查首次發放；後續團體戰、GO Pass 及週年活動另有再發放，適用寶可夢與獎勵各異。",
       "method_en": "Debuted through unlocked team-leader Timed Research; later raids, GO Pass and anniversary releases have different eligibility.",
@@ -20362,12 +20368,13 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-12-17",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "notes_en": [
-        "The team backgrounds returned July 21–27, 2026 during Ultra Unlock, including Professor Willow’s assistant Pikachu. This is a repeat availability period, not a separate artwork entry."
+        "The team backgrounds returned July 21–27, 2026 during Ultra Unlock, including Professor Willow’s assistant Pikachu. This is a repeat availability period, not a separate artwork entry.",
+        "2026-12-17: Linked the single Professor Willow's Assistant Pikachu product WJ-0265 (Team Instinct / Spark). The three-pack WJ-0052 stays linked to all three team backgrounds."
       ],
       "start_date": "2024-08-28",
       "date_note_zh": "2024/8/28 02:33（PDT）解鎖免費隊伍限時調查，同日有附隊伍背景的玩家紀錄。後續重登場另計。",
@@ -20677,10 +20684,12 @@
       "notes": [
         "2026/7/21～7/27 十週年究極解鎖再度提供隊伍背景；博士助手皮卡丘亦可帶隊伍背景。這是既有圖樣再次發放，不新增重複背景。",
         "2026-11-06：移除「穿山王 ()」：Serebii形態欄空白，Dittobase未列，eBay及其他平台查無分享實物。依使用者決定刪除。",
-        "2026/5/26–6/1「布蘭雪的求知之旅」GO Pass 第 30 階再發放布蘭雪配件拉普拉斯，附的是隊伍特殊背景，不是 GO Fest 2026 東京地點背景（社群整理：Serebii、Pokémon GO Hub）。同期芝加哥、哥本哈根的全球活動（史帕克、坎德拉）是否也再發放隊伍背景，本輪沒查，待確認。"
+        "2026/5/26–6/1「布蘭雪的求知之旅」GO Pass 第 30 階再發放布蘭雪配件拉普拉斯，附的是隊伍特殊背景，不是 GO Fest 2026 東京地點背景（社群整理：Serebii、Pokémon GO Hub）。同期芝加哥、哥本哈根的全球活動（史帕克、坎德拉）是否也再發放隊伍背景，本輪沒查，待確認。",
+        "2026-12-17：串接維羅博士助手皮卡丘單隻款 WJ-0263（藍隊布蘭雪）。官方 2026/7/21 博士生日公告寫助手皮卡丘可帶「各隊長的特殊背景」；三隻套組 WJ-0052 維持連三筆隊伍背景。"
       ],
       "related_product_ids": [
-        "58d2177b-dd90-45d8-b94b-350db3c435b4"
+        "58d2177b-dd90-45d8-b94b-350db3c435b4",
+        "bfe1a1c6-4148-4d8c-bcbf-dbbb780fd4a5"
       ],
       "method_zh": "Triumph Together 全球挑戰解鎖的隊長主題限時調查首次發放；後續團體戰、GO Pass 及週年活動另有再發放，適用寶可夢與獎勵各異。",
       "method_en": "Debuted through unlocked team-leader Timed Research; later raids, GO Pass and anniversary releases have different eligibility.",
@@ -21126,13 +21135,14 @@
           "acquisition": "evolution"
         }
       ],
-      "checked_on": "2026-12-02",
+      "checked_on": "2026-12-17",
       "region_en": "Multiple regions",
       "region_zh": "多地／全球活動",
       "verification_scope": "background-and-eligibility",
       "notes_en": [
         "The team backgrounds returned July 21–27, 2026 during Ultra Unlock, including Professor Willow’s assistant Pikachu. This is a repeat availability period, not a separate artwork entry.",
-        "May 26–June 1, 2026: Blanche’s Quest for Knowledge GO Pass rank 30 again awarded Blanche-themed Lapras with the team Special Background, not the GO Fest 2026 Tokyo Location Background (community catalogs: Serebii and Pokémon GO Hub). Whether the same-period global Spark and Candela events also reran their team backgrounds was not checked this round and stays unconfirmed."
+        "May 26–June 1, 2026: Blanche’s Quest for Knowledge GO Pass rank 30 again awarded Blanche-themed Lapras with the team Special Background, not the GO Fest 2026 Tokyo Location Background (community catalogs: Serebii and Pokémon GO Hub). Whether the same-period global Spark and Candela events also reran their team backgrounds was not checked this round and stays unconfirmed.",
+        "2026-12-17: Linked the single Professor Willow's Assistant Pikachu product WJ-0263 (Team Mystic / Blanche). The three-pack WJ-0052 stays linked to all three team backgrounds."
       ],
       "start_date": "2024-08-29",
       "date_note_zh": "2024/8/29 15:03（PDT）解鎖免費隊伍限時調查，同日有附隊伍背景的玩家紀錄。後續重登場另計。",
@@ -26721,7 +26731,7 @@
         {
           "dex": 983,
           "name_en": "Kingambit",
-          "name_zh": "仆刀將軍",
+          "name_zh": "仆斬將軍",
           "variant_id": "kingambit",
           "acquisition": "evolution"
         }
@@ -30709,15 +30719,15 @@
       "related_product_ids": [],
       "year": "2026",
       "year_verified": true,
-      "checked_on": "2026-11-27",
+      "checked_on": "2026-12-17",
       "evidence_reviewed_on": "2026-11-27",
       "background_id": "BG-0287",
       "name_zh": "ANA藍色寶可夢飛機",
       "name_en": "Pokemon Jet Blue",
       "type": "location",
-      "release_state": "upcoming",
+      "release_state": "released",
       "verification": "official-event-confirmed",
-      "verification_scope": "acquisition-confirmed-catalog-preview-unreleased",
+      "verification_scope": "acquisition-confirmed-catalog-preview",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/pokemonjetblue.webp?v=20260816",
       "artwork_status": "catalogued-preview",
       "official_sources": [
@@ -30748,11 +30758,11 @@
         }
       ],
       "notes": [
-        "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對；活動尚未開始，並非玩家實際入手證據，保留即將推出。",
+        "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對。活動已於2026-12-11 12:00（台灣時間；日本時間13:00）開始，圖鑑改為已推出；此圖仍不是玩家實際入手畫面。",
         "遠距參加及遠距捕獲是否能取得地點背景，官方公告未說明，維持待確認。"
       ],
       "notes_en": [
-        "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event has not started; this is not evidence of an actual player acquisition and remains upcoming.",
+        "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event started on 2026-12-11 at 12:00 Taiwan time (13:00 JST), so this entry is released. The image is not evidence of an actual player acquisition.",
         "Remote participation and remote background eligibility are not stated and remain unconfirmed."
       ],
       "search_aliases": [
@@ -30796,11 +30806,11 @@
         "background_ids": [
           "BG-0287"
         ],
-        "uncertainty_zh": "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對；活動尚未開始，並非玩家實際入手證據，保留即將推出。",
-        "uncertainty_en": "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event has not started; this is not evidence of an actual player acquisition and remains upcoming."
+        "uncertainty_zh": "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對。活動已於2026-12-11 12:00（台灣時間；日本時間13:00）開始，圖鑑改為已推出；此圖仍不是玩家實際入手畫面。",
+        "uncertainty_en": "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event started on 2026-12-11 at 12:00 Taiwan time (13:00 JST), so this entry is released. The image is not evidence of an actual player acquisition."
       },
-      "artwork_note_zh": "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對；活動尚未開始，並非玩家實際入手證據，保留即將推出。",
-      "artwork_note_en": "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event has not started; this is not evidence of an actual player acquisition and remains upcoming.",
+      "artwork_note_zh": "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對。活動已於2026-12-11 12:00（台灣時間；日本時間13:00）開始，圖鑑改為已推出；此圖仍不是玩家實際入手畫面。",
+      "artwork_note_en": "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event started on 2026-12-11 at 12:00 Taiwan time (13:00 JST), so this entry is released. The image is not evidence of an actual player acquisition.",
       "evolved_pokemon": [
         {
           "dex": 8,
@@ -30824,10 +30834,43 @@
     },
     {
       "source": "https://pokemongo.com/news/pokemon-champions-celebration-event-2026",
-      "related_product_ids": [],
+      "related_product_ids": [
+        "f0d0022a-6bb5-49bd-873f-d3dc19addba1",
+        "16194e2e-2193-4c14-bf5c-b39316391a76",
+        "e8fc3329-c886-487c-95ae-995862a914d0",
+        "51ef6377-19dd-4d16-bbf0-d2d76baf7db2",
+        "fdb303e1-8ce3-4c16-8985-f8f3c0e71896",
+        "d0a82928-32c5-4103-a108-a9138834517a",
+        "35864f35-03d0-4be9-bf72-b0fa86e0e598",
+        "c01e546e-e3ca-49f9-963b-45b31b00eff8",
+        "b7a3296a-6582-405b-baf6-910a410d4ece",
+        "bdf5dc7a-9158-4f0b-bec9-25c5b1d9a56c",
+        "391353e1-55bd-4801-aedd-c6867a06eae0",
+        "759d5854-32d0-437e-ad9d-61ffd434f2a5",
+        "40b13ed8-2fb1-4851-bfc5-600f0be0a46d",
+        "4f183266-03a6-469c-91d9-2f4c65544b1d",
+        "289625b4-3969-4480-86e2-fb1c0f95ac6f",
+        "974ca0c0-f9a5-4c77-bdfd-cdc0e0819423",
+        "301d0188-0040-4ae6-ab6d-1b8de1a94167",
+        "8f4957ea-86e4-421a-8538-29170d526769",
+        "68e181e6-b1e0-41de-9de1-8fb126b3aee3",
+        "f5df00de-bf90-462f-961f-fe659f588c37",
+        "6be3eb3e-b09f-44ce-aad6-0a4277beb135",
+        "d4620379-2d4b-4449-a370-2526b056e606",
+        "3c3a2d6f-9402-442f-b07b-e63a7cf7f0db",
+        "57531cce-dbc2-4927-a105-9fec9bd90214",
+        "2e512f74-7221-410b-85ae-8aac031e5bd7",
+        "20e177d9-719e-4bea-b7ed-98769b38cf3b",
+        "f7b2f104-514d-466c-8e5d-70b3c7ef1809",
+        "9761ae1e-f936-4952-ad5e-3f18406fa5cb",
+        "8870e855-d9d9-4b07-9277-3cc43439c047",
+        "a0ab71c1-5409-4080-a4f5-d47497dc8a51",
+        "0010baf1-d73b-451e-a989-5aec6e55d2f1",
+        "83088f28-a6a8-42d7-8313-40d88f14c3de"
+      ],
       "year": "2026",
       "year_verified": true,
-      "checked_on": "2026-12-08",
+      "checked_on": "2026-12-17",
       "evidence_reviewed_on": "2026-11-27",
       "background_id": "BG-0288",
       "name_zh": "Pokémon Champions 慶祝活動",
@@ -30944,11 +30987,13 @@
       ],
       "notes": [
         "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對。活動已於2026-12-08 10:00（台灣時間）開始，圖鑑改為已推出；此圖仍不是玩家實際入手畫面。",
-        "背景掉落為機率，並非保證；野外、田野調查與GO通行證未確認為背景取得來源。"
+        "背景掉落為機率，並非保證；野外、田野調查與GO通行證未確認為背景取得來源。",
+        "2026-12-17：串接 32 件冠軍色背商品（單隻、大師球、六種／八種套組）。商品寶可夢都在官方本活動團體戰名單內（一星寶貝龍、火斑喵、涼脊龍；三星雷丘、烈咬陸鯊、轟擂金剛猩；五星八隻傳說）。"
       ],
       "notes_en": [
         "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event started on 2026-12-08 at 10:00 Taiwan time, so this entry is released. The image is not evidence of an actual player acquisition.",
-        "Backgrounds are not guaranteed. Wild encounters, Field Research and GO Pass rewards are not confirmed as background routes."
+        "Backgrounds are not guaranteed. Wild encounters, Field Research and GO Pass rewards are not confirmed as background routes.",
+        "2026-12-17: Linked the 32 Champion Background products (singles, Master Ball, 6- and 8-species sets). Every species is on the official raid list for this event."
       ],
       "search_aliases": [
         "Pokemon Champions",
@@ -31054,10 +31099,13 @@
         "https://pokemongo.com/news/pikachus-indonesia-journey-2026"
       ],
       "catalog_sources": [],
-      "related_product_ids": [],
+      "related_product_ids": [
+        "f4931cdc-67fb-4e97-b984-5d3b8e881991",
+        "46068077-1e3d-4d83-b7bb-c574cb8cc6af"
+      ],
       "year": "2026",
       "year_verified": true,
-      "checked_on": "2026-12-01",
+      "checked_on": "2026-12-17",
       "evidence_reviewed_on": "2026-12-01",
       "type": "location",
       "series": "Other",
@@ -31087,10 +31135,12 @@
       ],
       "evolved_pokemon": [],
       "notes": [
-        "官方確認背景與取得條件，但未確認本次圖樣是否沿用2024雅加達；不套用舊圖、不合併舊活動。蠟染襯衫具體圖案／顏色及可進化形態未公布。"
+        "官方確認背景與取得條件，但未確認本次圖樣是否沿用2024雅加達；不套用舊圖、不合併舊活動。蠟染襯衫具體圖案／顏色及可進化形態未公布。",
+        "2026-12-17：串接 WJ-0382、WJ-0383（蠟染襯衫皮卡丘雅加達背景，一般球／大師球）。商品名稱寫「野外紋樣襯衫」，指同一款官方 batik shirt 皮卡丘。"
       ],
       "notes_en": [
-        "The official notice confirms the background and route, but does not establish whether the 2024 Jakarta artwork is reused. No old artwork is assigned and the events remain separate. The exact batik pattern/color and evolutions are unconfirmed."
+        "The official notice confirms the background and route, but does not establish whether the 2024 Jakarta artwork is reused. No old artwork is assigned and the events remain separate. The exact batik pattern/color and evolutions are unconfirmed.",
+        "2026-12-17: Linked WJ-0382 and WJ-0383 (Batik Shirt Pikachu with the Jakarta background, regular and Master Ball)."
       ],
       "search_aliases": [
         "Batik Pikachu",
@@ -33292,9 +33342,9 @@
   },
   "counts": {
     "catalog-crosschecked": 55,
-    "official-event-confirmed": 222,
+    "official-event-confirmed": 223,
     "catalogued-needs-event-check": 3,
-    "upcoming": 3
+    "upcoming": 2
   },
   "review_counts": {
     "date_details_pending": 4,
