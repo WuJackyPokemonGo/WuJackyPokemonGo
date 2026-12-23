@@ -26,6 +26,10 @@ export const addToCart=(list,id,amount=1)=>list.some(i=>i.id===id)?setCartQty(li
 // 只改還在購物車裡的商品：別的分頁已經移除的，不會因為這裡按加減又跑回來。
 export const setCartQty=(list,id,next)=>list.map(i=>i.id===id?{id,qty:Math.min(99,Math.max(1,next(i.qty)))}:i);
 export const removeFromCart=(list,id)=>list.filter(i=>i.id!==id);
+// 下單成功後只扣掉這張訂單送出的品項和數量；送單期間別的分頁加的商品或數量留著。
+export const removeOrdered=(list,items)=>list.flatMap(i=>{const sent=items.find(x=>x.id===i.id)?.qty??0;return i.qty>sent?[{id:i.id,qty:i.qty-sent}]:[]});
+// 兩份清單的商品和數量是否相同（不看順序）。
+export const sameItems=(a,b)=>a.length===b.length&&a.every(i=>b.some(x=>x.id===i.id&&x.qty===i.qty));
 // 其他分頁改了內容（storage），或這一頁從背景、上一頁快取回來時，重新讀一次。
 export function watchStorage(keys,sync,{win=window,doc=document}={}){
  win.addEventListener('storage',e=>{if(e.key===null||keys.includes(e.key))sync()});
