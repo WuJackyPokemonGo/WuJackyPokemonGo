@@ -302,3 +302,10 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 /* V3 P1-4 鍵盤：Tab 到的元素不會被底部固定的購物車列蓋住；輸入框、下拉選單、摺疊標題也有明顯焦點框 */
 html:has(body.shop-page){scroll-padding-bottom:110px}
 .shop-page :is(input,select,textarea,summary):focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+/* 買了會收到什麼：商品詳情與購物車共用（12/23） */
+.purchase-info{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f7f9fc;color:#24364d}
+.purchase-info[hidden]{display:none}.purchase-info h3{margin:0 0 6px;font-size:15px}
+.purchase-info dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px;margin:0;font-size:14px;line-height:1.55}
+.purchase-info dt{font-weight:700;color:#4d6177}.purchase-info dd{margin:0;overflow-wrap:anywhere}
+.purchase-info dd a{display:inline-block;color:#1c4f8a;font-weight:700;text-underline-offset:3px;padding:4px 0}
+.purchase-info .guide-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px}

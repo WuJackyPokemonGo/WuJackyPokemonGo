@@ -5,6 +5,7 @@ import {PAGE_SIZE,matchesOffer,contactAction} from './catalog-browse.mjs';
 import {initCheckoutEntry} from './checkout-entry.mjs';
 import {itemState,accountNote} from './checkout-service.mjs';
 import {isBundle} from './bundle-info.mjs';
+import {purchaseRows} from './purchase-info.mjs';
 import {localizedDescription} from './description-en.mjs';
 import {buyNowCheck,buyNowStopText,saveBuyNow,BUY_NOW_URL} from './buy-now.mjs';
 import {DEFAULT_MAX_UNITS,maxUnitsFrom,orderUnits} from './order-limits.mjs';
@@ -224,7 +225,16 @@ function renderDetail(p){$('productLinkFallback').hidden=true;$('productLinkStat
  $('addCart').hidden=!!ask;
  actions.querySelector('.qty').hidden=!!ask;
  if(ask)actions.append(contactButton(p,'btn detail-contact'));
- renderDetailBackgrounds(p);paintDetailWatch();$('buyNow').hidden=!canBuyNow(p);}
+ renderDetailBackgrounds(p);paintDetailWatch();$('buyNow').hidden=!canBuyNow(p);paintDetailInfo()}
+// 「買了會收到什麼」：放在購買按鈕下方，不把價格和按鈕往下推。詳情一塊、購物車一塊，共用 purchase-info.mjs。
+let checkoutConfig=null;
+const signedIn=()=>{try{return !!localStorage.getItem('wj_member_session_v1')}catch{return false}};
+function paintPurchaseInfo(id,after,p,buyable){let box=$(id);if(!box){box=el('section',null,'purchase-info');box.id=id;box.setAttribute('aria-labelledby',id+'Title');after.after(box)}
+ const title=el('h3',tr('買了會收到什麼','What you will receive')),list=el('dl');title.id=id+'Title';
+ for(const row of purchaseRows(p,{config:checkoutConfig,signedIn:signedIn(),buyable})){const text=el('dd');if(row.note)text.append(el('strong',getLocale()==='zh'?row.note[0]:row.note[1]),' ');text.append(trf(...row.text));
+  if(row.key==='account'){const a=el('a',tr('註冊／登入','Sign up / Sign in'));a.href='account.html';text.append(' ',a)}list.append(el('dt',tr(...row.label)),text)}
+ const guide=el('a',t('購買須知 ↗'),'guide-link');guide.href=guideHref('#delivery');box.replaceChildren(title,list,guide)}
+function paintDetailInfo(){if(active)paintPurchaseInfo('detailInfo',$('buyNow'),active,canBuyNow(active))}
 function renderDetailBackgrounds(p){const host=$('detailBackgrounds');host.replaceChildren();host.hidden=true;loadBackgroundRecords().then(records=>{if(active!==p)return;const list=backgroundsForProduct(records,p.id);host.replaceChildren();if(!list.length)return;host.append(el('p',tr('出現在這些背景','Featured backgrounds'),'muted'));for(const b of list){const a=el('a',(getLocale()==='zh'?b.name_zh:b.name_en)+'｜'+b.id,'detail-background-link');a.href='backgrounds.html?background='+encodeURIComponent(b.id)+'&lang='+getLocale();host.append(a)}host.hidden=false}).catch(()=>{})}
 function invalidateCopy(){$('manualCopy').hidden=true;$('inquiryText').value='';$('copyStatus').textContent=''}
 let checkoutOpen=false,checkoutEnabled=false,catalogReady=false,checkoutState='loading',maxUnits=DEFAULT_MAX_UNITS; // maxUnits：一筆訂單件數上限，來自結帳設定 max_units（order-limits.mjs）
@@ -234,6 +244,7 @@ function syncOrderMode(){
  $('backupBanner').hidden=!snapshotAt;
  paintOrderState();
  if(active)$('buyNow').hidden=!canBuyNow(active);
+ paintDetailInfo();
  if(!checkoutOpen){
   cartReady=false;
   $('barCheckout').hidden=true;
@@ -246,7 +257,8 @@ function paintOrderState(){const box=$('orderStateNotice');if(!box)return;const 
 // Two-section cart (Jacky 12/08, like eBay): items that can be checked out are paid now; the rest wait in「需要先處理」and stay in the cart.
 function renderCheckoutBox(ok,blocked,units=0){const visible=checkoutOpen&&ok>0,over=visible&&units>maxUnits,show=visible&&!over,link=$('checkoutLink');cartReady=show;$('barCheckout').hidden=!show;$('checkoutBox').hidden=!visible;
  if(show){link.setAttribute('href','checkout.html');link.removeAttribute('aria-disabled');link.removeAttribute('tabindex')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.setAttribute('tabindex','-1')}
- link.classList.toggle('disabled',!show);$('checkoutHint').textContent=over?trf('一筆訂單最多 {n} 件，可結帳的商品目前共 {m} 件，請先減少數量再結帳。','One order can have at most {n} items; {m} are ready now. Lower the quantity before checking out.',{n:maxUnits,m:units}):!show?'':blocked?trf('只結上面 {n} 件；「需要先處理」的商品會留在購物車。','Checks out the {n} item(s) above; items that need attention stay in your cart.',{n:ok}):t('需登入會員，付款方式在下一步選擇。');
+ link.classList.toggle('disabled',!show);$('checkoutHint').textContent=over?trf('一筆訂單最多 {n} 件，可結帳的商品目前共 {m} 件，請先減少數量再結帳。','One order can have at most {n} items; {m} are ready now. Lower the quantity before checking out.',{n:maxUnits,m:units}):!show?'':blocked?trf('只結上面 {n} 件；「需要先處理」的商品會留在購物車。','Checks out the {n} item(s) above; items that need attention stay in your cart.',{n:ok}):t(signedIn()||checkoutConfig?.allow_guest_checkout===true?'付款方式在下一步選擇。':'需登入會員，付款方式在下一步選擇。');
+ if(show)paintPurchaseInfo('cartInfo',$('checkoutHint'),null,true);if($('cartInfo'))$('cartInfo').hidden=!show;
  const lineMode=!checkoutOpen||(!ok&&cart.length>0);if(lineMode!==lastLineMode){$('lineBox').open=lineMode;lastLineMode=lineMode}}
 let lastLineMode=null; // only auto-open/close when the situation changes, so a box the buyer opened stays open while they edit quantities
 function cartFix(p,item,state){const box=el('div',null,'cart-fix'),line=()=>{const a=applyContactLink(el('a','','btn alt cart-fix-line'),p.status==='sold_out'||state==='unavailable'?t('LINE 詢問補貨'):t('LINE 詢問'));return a};
@@ -318,7 +330,7 @@ const setCheckoutOpen=open=>{
  renderCart();
  renderProducts();
 };
-initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);if(catalogReady)renderCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState()}});
+initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();if(catalogReady)renderCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState()}});
 // Keep the visitor's language when hopping to the background atlas.
 function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();
