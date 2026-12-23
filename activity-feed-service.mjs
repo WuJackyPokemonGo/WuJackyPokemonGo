@@ -40,7 +40,7 @@ export function activityTimeLines(event,locale='zh'){
  if(s.open_ended&&!s.end){const start=zonedInstant(s.start,zone),tail=zh?'未定結束日':'no end date announced';return s.rolling_local?{local:(zh?'各地當地時間：':'Each region’s local time: ')+s.start.replace('T',' ')+' → '+tail,taiwan:(zh?'台灣：':'Taiwan: ')+formatZoned(start,'Asia/Taipei')+' → '+tail+' · UTC+08:00'}:{local:formatZoned(start,zone)+' → '+tail+` · ${zone} (${zoneOffset(start,zone)})`,taiwan:(zh?'台灣：':'Taiwan: ')+formatZoned(start,'Asia/Taipei')+' → '+tail+' · UTC+08:00'}}
  const start=zonedInstant(s.start,zone),end=zonedInstant(s.end,zone),candidates=[start,...(s.alternative_starts??[]).map(x=>zonedInstant(x.local,zone))];
  const local=candidates.map(x=>formatZoned(x,zone)).join(zh?' 或 ':' or ')+' → '+formatZoned(end,zone)+` · ${zone} (${zoneOffset(start,zone)})`;
- if(s.rolling_local)return {local:(zh?'各地當地時間：':'Each region’s local time: ')+s.start.replace('T',' ')+' → '+s.end.replace('T',' '),taiwan:(zh?'台灣場：':'Taiwan schedule: ')+formatZoned(start,'Asia/Taipei')+' → '+formatZoned(end,'Asia/Taipei')+' · UTC+08:00'+(zh?'；海外依各地當地時間開始，沒有單一台灣換算時刻。':'; overseas regions start in their own local time, not at one shared Taiwan instant.')};
+ if(s.rolling_local)return {local:(zh?'各地當地時間：':'Each region’s local time: ')+s.start.replace('T',' ')+' → '+s.end.replace('T',' '),taiwan:(zh?'台灣場：':'Taiwan schedule: ')+formatZoned(start,'Asia/Taipei')+' → '+formatZoned(end,'Asia/Taipei')+' · UTC+08:00'+(s.utc_offsets?(zh?'；其他開放時區依各自的當地時間開始。':'; other eligible time zones start at their own local time.'):zh?'；海外依各地當地時間開始，沒有單一台灣換算時刻。':'; overseas regions start in their own local time, not at one shared Taiwan instant.')};
  return {local:(s.reference_local?(zh?`${s.reference_city_zh||'墨西哥城'}時區示例（各地依當地時間）：`:`${s.reference_city_en||'Mexico City'} timezone example (each region follows local time): `):'')+local,taiwan:(s.reference_local?(zh?`台灣換算（${s.reference_city_zh||'墨西哥城'}示例）：`:`Taiwan conversion (${s.reference_city_en||'Mexico City'} example): `):(zh?'台灣：':'Taiwan: '))+candidates.map(x=>formatZoned(x,'Asia/Taipei')).join(zh?' 或 ':' or ')+' → '+formatZoned(end,'Asia/Taipei')+' · UTC+08:00'};
 }
 export function activityWindows(event){
@@ -86,10 +86,16 @@ export const visitorZone=()=>{try{return Intl.DateTimeFormat().resolvedOptions()
 // "rolling": each region starts at the same local wall-clock time.
 // "fixed": one shared instant, written in the event zone. "date": dates only, hours unannounced.
 export function eventTimeKind(event){const s=event.activity.schedule;return s.date_only?'date':s.rolling_local?'rolling':'fixed'}
+// Some makeup events run only in a UTC-offset range (hours). Visitors outside it have no local session.
+export function offsetEligible(event,zone){
+ const s=event.activity.schedule,o=s.utc_offsets;if(!o)return true;
+ const at=zonedInstant(s.start,zone),p=parts(at,zone),hours=(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-at)/3600000;return hours>=o.min&&hours<=o.max;
+}
 // The visitor's own clock, keeping the original schedule as the primary line.
 export function visitorTimeLine(event,zone=visitorZone(),locale='zh'){
  const s=event.activity.schedule,zh=locale==='zh',kind=eventTimeKind(event);
  if(kind==='date'||!s.start)return null;
+ if(!offsetEligible(event,zone))return zh?`你所在地（${zone}）：不在本場開放的時區`:`Your area (${zone}): outside this event’s time zones`;
  if(kind==='rolling')return zh?`你所在地（${zone}）：同樣依當地時間 ${s.start.slice(11)} 開始`:`Your area (${zone}): also starts at ${s.start.slice(11)} local time`;
  const eventZone=s.zone||'Asia/Taipei';if(zone===eventZone||zone==='Asia/Taipei')return null;
  const start=zonedInstant(s.start,eventZone),end=s.end?zonedInstant(s.end,eventZone):null;
@@ -99,7 +105,7 @@ export function visitorTimeLine(event,zone=visitorZone(),locale='zh'){
 }
 // Countdown target is explicit: which moment, and in which clock.
 export function eventCountdown(event,now=Date.now(),zone=visitorZone()){
- const s=event.activity.schedule,kind=eventTimeKind(event);if(kind==='date'||!s.start)return null;
+ const s=event.activity.schedule,kind=eventTimeKind(event);if(kind==='date'||!s.start||!offsetEligible(event,zone))return null;
  const clock=kind==='rolling'?zone:(s.zone||'Asia/Taipei');
  const endClock=s.end_local?zone:clock;
  let start,end;try{start=zonedInstant(s.start,clock);end=s.end?zonedInstant(s.end,endClock):null}catch{return null}

@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-08",
+  "as_of": "2026-12-23",
   "complete": false,
   "sources": [
     "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -372,7 +372,32 @@
     "https://pokemongo.com/zh-Hant/news/winter-holiday-2026",
     "https://pokemongo.com/news/winter-holiday-2026",
     "https://pokemongo.com/news/new-years-2027",
-    "https://www.nwtv.nl/324926/nieuwe-nederlandse-pokemon-go-samenwerking-lijkt-onderweg"
+    "https://www.nwtv.nl/324926/nieuwe-nederlandse-pokemon-go-samenwerking-lijkt-onderweg",
+    "https://pokemongo.com/news/communitydayclassic-treecko-jan-2027",
+    "https://pokemongo.com/zh_Hant/news/communitydayclassic-treecko-jan-2027",
+    "https://pokemongo.com/news/save-the-date-s25",
+    "https://pokemongo.com/news/froslass-super-mega-raid-day-2027",
+    "https://pokemongo.com/zh_Hant/news/froslass-super-mega-raid-day-2027",
+    "https://pokemongo.com/news/communityday-january-2027-charcadet",
+    "https://pokemongo.com/zh_Hant/news/communityday-january-2027-charcadet",
+    "https://pokemongo.com/zh_Hant/news/save-the-date-s25",
+    "https://pokemongo.com/news/gmax-inteleon-returns",
+    "https://pokemongo.com/zh_Hant/news/gmax-inteleon-returns",
+    "https://pokemongo.com/news/winter-marathon-warming-up-2027",
+    "https://pokemongo.com/zh_Hant/news/winter-marathon-warming-up-2027",
+    "https://pokemongo.com/news/gone-fishing-2027",
+    "https://pokemongo.com/zh_Hant/news/gone-fishing-2027",
+    "https://pokemongo.com/en/gotour/kaohsiung",
+    "https://pokemongo.com/zh-Hant/gotour/kaohsiung",
+    "https://pokemongo.com/en/gotour/kaohsiung/gameplay",
+    "https://pokemongo.com/en/gotour/kaohsiung/ultra-night",
+    "https://pokemongo.com/en/gotour/losangeles",
+    "https://pokemongo.com/zh-Hant/gotour/losangeles",
+    "https://pokemongo.com/en/gotour/losangeles/gameplay",
+    "https://pokemongo.com/en/gotour/losangeles/ultra-night",
+    "https://pokemongo.com/en/gotour/global",
+    "https://pokemongo.com/zh-Hant/gotour/global",
+    "https://pokemongo.com/en/gotour"
   ],
   "records": [
     {
@@ -32999,123 +33024,198 @@
     },
     {
       "event_id": "season-25-2027-01-02",
-      "name_zh": "1月經典社群日（2027/01/02）",
-      "name_en": "January Community Day Classic (2027-01-02)",
-      "type": "event",
-      "series": "Other",
-      "series_zh": "其他活動",
+      "name_zh": "木守宮經典社群日",
+      "name_en": "Treecko Community Day Classic",
+      "type": "special",
+      "series": "Community Day",
+      "series_zh": "社群日",
       "year": "2027",
-      "region_zh": "地區待公布",
-      "region_en": "Regions unannounced",
+      "region_zh": "全球",
+      "region_en": "Global",
       "start_date": "2027-01-02",
       "end_date": "2027-01-02",
       "release_state": "upcoming",
       "verification": "official-event-confirmed",
       "image_source": null,
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-12-23",
       "official_sources": [
+        "https://pokemongo.com/news/communitydayclassic-treecko-jan-2027",
+        "https://pokemongo.com/zh_Hant/news/communitydayclassic-treecko-jan-2027",
         "https://pokemongo.com/news/save-the-date-s25"
       ],
       "activity": {
         "id": "season-25-2027-01-02",
-        "kind": "event",
         "schedule": {
-          "date_only": true,
-          "rolling_local": true,
+          "start": "2027-01-02T14:00",
+          "end": "2027-01-02T17:00",
           "zone": "Asia/Taipei",
-          "basis": "confirmed",
-          "start_date": "2027-01-02",
-          "end_date": "2027-01-02"
+          "rolling_local": true,
+          "basis": "confirmed"
         },
-        "conditions_zh": "官方先行公布活動日期。起訖時刻與玩法待正式公告。",
-        "conditions_en": "The official preview lists the date. Event hours and gameplay details await announcement.",
-        "eligible_zh": "寶可夢、服裝、形態及背景獎勵待公布。",
-        "eligible_en": "Pokémon, costumes, forms and background rewards await announcement.",
-        "checked_on": "2026-11-13",
+        "conditions_zh": "主活動為 1/2 當地 14:00–17:00：野外木守宮有機會附特殊背景。付費特殊調查（1.99 美元）明列 3 次附特殊背景的木守宮遭遇；部分田野調查與社群大使報到的限時調查也有。主活動加成：捕捉經驗值 3 倍、薰香 3 小時。\n\n延長到當地 21:00 的項目：誘餌模組持續 1 小時，普通誘餌吸引的木守宮仍有機會附特殊背景；森林蜥蜴在 21:00 前進化，可學會瘋狂植物。",
+        "conditions_en": "Main event: January 2, 14:00–17:00 local time. Wild Treecko may have a Special Background. Paid Special Research (US$1.99) lists three Treecko encounters with a Special Background; some Field Research and Community Ambassador check-in Timed Research offer them too. Main-event bonuses: 3× catch XP and three-hour Incense.\n\nExtended until 21:00 local time: one-hour Lure Modules, with Treecko attracted to regular Lures still able to have a Special Background. Evolve Grovyle before 21:00 to learn Frenzy Plant.",
+        "eligible_zh": "木守宮（有機會遇到異色）。公告只列木守宮的背景遭遇，未另列進化形的直接遭遇。",
+        "eligible_en": "Treecko, possibly Shiny. Only Treecko background encounters are listed; direct encounters with its Evolutions are not.",
+        "background_type": "special",
+        "artwork_status": "pending",
+        "remote_participation": {
+          "basis": "confirmed",
+          "text_zh": "此取得方式需在活動地區進行；不是遠距團體戰。",
+          "text_en": "This acquisition route requires playing in the event region; it is not a remote raid."
+        },
+        "remote_background": {
+          "basis": "confirmed",
+          "text_zh": "背卡來自當地遭遇與調查；不適用遠距團體戰取得。",
+          "text_en": "Backgrounds come from local encounters and research; remote raid background acquisition is not applicable."
+        },
+        "checked_on": "2026-12-23",
         "sources": [
+          "https://pokemongo.com/news/communitydayclassic-treecko-jan-2027",
+          "https://pokemongo.com/zh_Hant/news/communitydayclassic-treecko-jan-2027",
           "https://pokemongo.com/news/save-the-date-s25"
-        ]
-      }
+        ],
+        "uncertainty_zh": "官方寫明有特殊背景，但沒有公布圖樣，也沒有說明是否沿用 2026 年度背景。",
+        "uncertainty_en": "The announcement confirms a Special Background but shows no artwork and does not say whether the 2026 yearly design is reused."
+      },
+      "pokemon": [
+        {
+          "dex": 252,
+          "name_zh": "木守宮",
+          "name_en": "Treecko"
+        }
+      ]
     },
     {
       "event_id": "season-25-2027-01-09",
-      "name_zh": "極致超級團體戰日（2027/01/09）",
-      "name_en": "Super Mega Raid Day (2027-01-09)",
+      "name_zh": "雪妖女極致超級團體戰日",
+      "name_en": "Froslass Super Mega Raid Day",
       "type": "event",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2027",
-      "region_zh": "地區待公布",
-      "region_en": "Regions unannounced",
+      "region_zh": "全球",
+      "region_en": "Global",
       "start_date": "2027-01-09",
       "end_date": "2027-01-09",
       "release_state": "upcoming",
       "verification": "official-event-confirmed",
       "image_source": null,
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-12-23",
       "official_sources": [
+        "https://pokemongo.com/news/froslass-super-mega-raid-day-2027",
+        "https://pokemongo.com/zh_Hant/news/froslass-super-mega-raid-day-2027",
         "https://pokemongo.com/news/save-the-date-s25"
       ],
       "activity": {
         "id": "season-25-2027-01-09",
         "kind": "event",
         "schedule": {
-          "date_only": true,
-          "rolling_local": true,
+          "start": "2027-01-09T14:00",
+          "end": "2027-01-09T17:00",
           "zone": "Asia/Taipei",
-          "basis": "confirmed",
-          "start_date": "2027-01-09",
-          "end_date": "2027-01-09"
+          "rolling_local": true,
+          "basis": "confirmed"
         },
-        "conditions_zh": "官方先行公布活動日期。起訖時刻與玩法待正式公告。",
-        "conditions_en": "The official preview lists the date. Event hours and gameplay details await announcement.",
-        "eligible_zh": "寶可夢、服裝、形態及背景獎勵待公布。",
-        "eligible_en": "Pokémon, costumes, forms and background rewards await announcement.",
-        "checked_on": "2026-11-13",
+        "conditions_zh": "主活動為 1/9 當地 14:00–17:00：超級雪妖女在極致超級團體戰首度登場。捕捉的雪妖女已解鎖超級等級 1，異色機率提高；旋轉道館轉盤最多可領 6 張免費團體戰入場券。限時調查可得特級對戰入場券與黑魯加遭遇。付費入場券（4.99 美元）的加成同樣只在 14:00–17:00。\n\n固定時段，與主活動分開：遠距團體戰每日上限提高到 20 次，為台灣 1/9 08:00 至 1/10 12:00（PST 1/8 16:00 至 1/9 20:00）。全球大挑戰為台灣 1/9 09:00 至 1/10 12:00（PST 1/8 17:00 至 1/9 20:00）；解鎖的加成在台灣 1/12 04:00 至 1/25 04:00 生效。",
+        "conditions_en": "Main event: January 9, 14:00–17:00 local time. Mega Froslass debuts in Super Mega Raids. Froslass caught there have Mega Level 1 unlocked, with increased Shiny odds; Gym Photo Discs award up to six free Raid Passes. Timed Research awards a Premium Battle Pass and a Houndoom encounter. Paid ticket bonuses (US$4.99) also run 14:00–17:00 only.\n\nSeparate fixed windows: the daily Remote Raid limit rises to 20 from January 8 at 16:00 to January 9 at 20:00 PST (Taiwan January 9 at 08:00 to January 10 at 12:00). The Global Challenge runs January 8 at 17:00 to January 9 at 20:00 PST (Taiwan January 9 at 09:00 to January 10 at 12:00); unlocked bonuses apply January 11 at 12:00 to January 24 at 12:00 PST (Taiwan January 12 at 04:00 to January 25 at 04:00).",
+        "eligible_zh": "超級雪妖女為對戰形態，捕捉時為雪妖女；限時調查另有黑魯加。兩者都沒有公告背景獎勵。",
+        "eligible_en": "Mega Froslass is the battle form; the catch is Froslass. Timed Research also offers Houndoom. No background reward is announced for either.",
+        "background_type": "unannounced",
+        "artwork_status": "unannounced",
+        "remote_participation": {
+          "basis": "pending",
+          "text_zh": "公告確認遠距團體戰每日上限提高到 20 次，但沒有直接說明極致超級團體戰能否遠距參加；保留待確認。",
+          "text_en": "The announcement raises the daily Remote Raid limit to 20 but does not explicitly establish remote eligibility for Super Mega Raids; this remains unconfirmed."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未公告背景獎勵，亦未確認遠距取得背景資格。",
+          "text_en": "No background reward or remote background eligibility has been announced."
+        },
+        "checked_on": "2026-12-23",
         "sources": [
+          "https://pokemongo.com/news/froslass-super-mega-raid-day-2027",
+          "https://pokemongo.com/zh_Hant/news/froslass-super-mega-raid-day-2027",
           "https://pokemongo.com/news/save-the-date-s25"
         ]
-      }
+      },
+      "pokemon": [
+        {
+          "dex": 478,
+          "name_zh": "雪妖女",
+          "name_en": "Froslass",
+          "acquisition": "super-mega-raid"
+        },
+        {
+          "dex": 229,
+          "name_zh": "黑魯加",
+          "name_en": "Houndoom",
+          "acquisition": "timed-research"
+        }
+      ]
     },
     {
       "event_id": "season-25-2027-01-16",
-      "name_zh": "1月社群日（2027/01/16）",
-      "name_en": "January Community Day (2027-01-16)",
-      "type": "event",
-      "series": "Other",
-      "series_zh": "其他活動",
+      "name_zh": "炭小侍社群日",
+      "name_en": "Charcadet Community Day",
+      "type": "special",
+      "series": "Community Day",
+      "series_zh": "社群日",
       "year": "2027",
-      "region_zh": "地區待公布",
-      "region_en": "Regions unannounced",
+      "region_zh": "全球",
+      "region_en": "Global",
       "start_date": "2027-01-16",
       "end_date": "2027-01-16",
       "release_state": "upcoming",
       "verification": "official-event-confirmed",
       "image_source": null,
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-12-23",
       "official_sources": [
+        "https://pokemongo.com/news/communityday-january-2027-charcadet",
+        "https://pokemongo.com/zh_Hant/news/communityday-january-2027-charcadet",
         "https://pokemongo.com/news/save-the-date-s25"
       ],
       "activity": {
         "id": "season-25-2027-01-16",
-        "kind": "event",
         "schedule": {
-          "date_only": true,
-          "rolling_local": true,
+          "start": "2027-01-16T14:00",
+          "end": "2027-01-16T17:00",
           "zone": "Asia/Taipei",
-          "basis": "confirmed",
-          "start_date": "2027-01-16",
-          "end_date": "2027-01-16"
+          "rolling_local": true,
+          "basis": "confirmed"
         },
-        "conditions_zh": "官方先行公布活動日期。起訖時刻與玩法待正式公告。",
-        "conditions_en": "The official preview lists the date. Event hours and gameplay details await announcement.",
-        "eligible_zh": "寶可夢、服裝、形態及背景獎勵待公布。",
-        "eligible_en": "Pokémon, costumes, forms and background rewards await announcement.",
-        "checked_on": "2026-11-13",
+        "conditions_zh": "主活動為 1/16 當地 14:00–17:00：野外炭小侍有機會附特殊背景。付費特殊調查（1.99 美元）明列 3 次附特殊背景的炭小侍遭遇；部分田野調查與社群大使報到的限時調查也有。主活動加成：捕捉星星沙子 3 倍、糖果 2 倍、薰香 3 小時；31 級以上捕捉得到糖果 XL 的機率 2 倍。\n\n延長到當地 21:00 的項目：誘餌模組持續 1 小時，普通誘餌吸引的炭小侍仍有機會附特殊背景；特殊交換多 1 次（單日最多 2 次），交換星星沙子減半。期間限定的進化條件與特殊招式也到 21:00：夥伴炭小侍擊敗 3 隻超能力屬性可進化為紅蓮鎧騎（鎧農炮），擊敗 3 隻幽靈屬性可進化為蒼炎刃鬼（悔念劍）。",
+        "conditions_en": "Main event: January 16, 14:00–17:00 local time. Wild Charcadet may have a Special Background. Paid Special Research (US$1.99) lists three Charcadet encounters with a Special Background; some Field Research and Community Ambassador check-in Timed Research offer them too. Main-event bonuses: 3× catch Stardust, 2× catch Candy, three-hour Incense, and 2× Candy XL chance from catches for level 31+.\n\nExtended until 21:00 local time: one-hour Lure Modules, with Charcadet attracted to regular Lures still able to have a Special Background; one extra Special Trade (two per day) and half Stardust for trades. Limited-time Evolution requirements and featured attacks also end at 21:00: with Charcadet as buddy, defeat 3 Psychic types for Armarouge (Armor Cannon) or 3 Ghost types for Ceruledge (Bitter Blade).",
+        "eligible_zh": "炭小侍（有機會遇到異色）。公告只列炭小侍的背景遭遇；紅蓮鎧騎與蒼炎刃鬼由進化取得。",
+        "eligible_en": "Charcadet, possibly Shiny. Only Charcadet background encounters are listed; Armarouge and Ceruledge are obtained by evolving.",
+        "background_type": "special",
+        "artwork_status": "pending",
+        "remote_participation": {
+          "basis": "confirmed",
+          "text_zh": "此取得方式需在活動地區進行；不是遠距團體戰。",
+          "text_en": "This acquisition route requires playing in the event region; it is not a remote raid."
+        },
+        "remote_background": {
+          "basis": "confirmed",
+          "text_zh": "背卡來自當地遭遇與調查；不適用遠距團體戰取得。",
+          "text_en": "Backgrounds come from local encounters and research; remote raid background acquisition is not applicable."
+        },
+        "checked_on": "2026-12-23",
         "sources": [
+          "https://pokemongo.com/news/communityday-january-2027-charcadet",
+          "https://pokemongo.com/zh_Hant/news/communityday-january-2027-charcadet",
           "https://pokemongo.com/news/save-the-date-s25"
-        ]
-      }
+        ],
+        "uncertainty_zh": "官方寫明有特殊背景，但沒有公布圖樣，也沒有說明是否沿用 2026 年度背景。",
+        "uncertainty_en": "The announcement confirms a Special Background but shows no artwork and does not say whether the 2026 yearly design is reused."
+      },
+      "pokemon": [
+        {
+          "dex": 935,
+          "name_zh": "炭小侍",
+          "name_en": "Charcadet"
+        }
+      ]
     },
     {
       "event_id": "season-25-2027-01-23",
@@ -33132,9 +33232,10 @@
       "release_state": "upcoming",
       "verification": "official-event-confirmed",
       "image_source": null,
-      "checked_on": "2026-11-13",
+      "checked_on": "2026-12-23",
       "official_sources": [
-        "https://pokemongo.com/news/save-the-date-s25"
+        "https://pokemongo.com/news/save-the-date-s25",
+        "https://pokemongo.com/zh_Hant/news/save-the-date-s25"
       ],
       "activity": {
         "id": "season-25-2027-01-23",
@@ -33147,14 +33248,30 @@
           "start_date": "2027-01-23",
           "end_date": "2027-01-23"
         },
-        "conditions_zh": "官方先行公布活動日期。起訖時刻與玩法待正式公告。",
-        "conditions_en": "The official preview lists the date. Event hours and gameplay details await announcement.",
-        "eligible_zh": "寶可夢、服裝、形態及背景獎勵待公布。",
-        "eligible_en": "Pokémon, costumes, forms and background rewards await announcement.",
-        "checked_on": "2026-11-13",
+        "conditions_zh": "官方季初預告只列出 1/23 是極巨對戰日。起訖時刻、寶可夢、加成與遠距額度都還沒有官方公告。",
+        "conditions_en": "The official season preview only lists January 23 as a Max Battle Day. Hours, Pokémon, bonuses and remote limits have no official announcement yet.",
+        "eligible_zh": "待官方公布。",
+        "eligible_en": "Awaiting the official announcement.",
+        "background_type": "unannounced",
+        "artwork_status": "unannounced",
+        "remote_participation": {
+          "basis": "pending",
+          "text_zh": "遠距參與資格待官方公告。",
+          "text_en": "Remote eligibility awaits the official announcement."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未公告背景獎勵，亦未確認遠距取得背景資格。",
+          "text_en": "No background reward or remote background eligibility has been announced."
+        },
+        "checked_on": "2026-12-23",
         "sources": [
-          "https://pokemongo.com/news/save-the-date-s25"
-        ]
+          "https://pokemongo.com/news/save-the-date-s25",
+          "https://pokemongo.com/zh_Hant/news/save-the-date-s25",
+          "https://leekduck.com/events/gigantamax-toxtricity-max-battle-day-2027/"
+        ],
+        "uncertainty_zh": "社群網站 LeekDuck 列為超極巨顫弦蠑螈，當地 14:00–17:00。截至 2026/12/23 找不到對應的官方公告，所以寶可夢與時間都待確認。",
+        "uncertainty_en": "The community site LeekDuck lists Gigantamax Toxtricity, 14:00–17:00 local time. No matching official announcement was found as of December 23, 2026, so the Pokémon and hours remain unconfirmed."
       }
     },
     {
@@ -33331,6 +33448,444 @@
           "https://pokemongo.com/news/pokemon-go-summer-splash-2026"
         ]
       }
+    },
+    {
+      "event_id": "gmax-inteleon-returns-2027",
+      "name_zh": "超極巨千面避役極巨對戰（補辦場）",
+      "name_en": "Gigantamax Inteleon Special Max Battle Event (makeup)",
+      "type": "event",
+      "series": "Other",
+      "series_zh": "其他活動",
+      "year": "2027",
+      "region_zh": "GMT+8～GMT+14 時區（含台灣）",
+      "region_en": "GMT+8 to GMT+14 time zones (including Taiwan)",
+      "start_date": "2027-01-17",
+      "end_date": "2027-01-17",
+      "release_state": "upcoming",
+      "verification": "official-event-confirmed",
+      "image_source": null,
+      "checked_on": "2026-12-23",
+      "official_sources": [
+        "https://pokemongo.com/news/gmax-inteleon-returns",
+        "https://pokemongo.com/zh_Hant/news/gmax-inteleon-returns"
+      ],
+      "activity": {
+        "id": "gmax-inteleon-returns-2027",
+        "kind": "event",
+        "schedule": {
+          "start": "2027-01-17T14:00",
+          "end": "2027-01-17T17:00",
+          "zone": "Asia/Taipei",
+          "rolling_local": true,
+          "utc_offsets": {
+            "min": 8,
+            "max": 14
+          },
+          "basis": "confirmed"
+        },
+        "conditions_zh": "只在 GMT+8 至 GMT+14 時區舉辦（含台灣），補償 2026/12/5 活動的技術問題。主活動為 1/17 當地 14:00–17:00：全部能量點提供超極巨對戰，能量點粒子 8 倍，極巨粒子蒐集上限 1,600，特殊交換單日最多 3 次。原本在受影響地區買過入場券的人會自動收到同一張入場券與限時調查；沒有另外販售。\n\n分開的時段：探索粒子 2 倍與四分之一距離為當地 00:00–17:00。遠距團體戰每日上限由 10 次提高到 20 次，為台灣 1/17 08:00–17:00（PST 1/16 16:00 至 1/17 01:00）。",
+        "conditions_en": "Only in time zones GMT+8 to GMT+14 (including Taiwan), making up for technical issues on December 5, 2026. Main event: January 17, 14:00–17:00 local time. All Power Spots host Gigantamax Battles with 8× particles, a 1,600 Max Particle cap and up to three Special Trades that day. Trainers in affected regions who bought the original ticket automatically receive the same ticket and Timed Research; no new tickets are sold.\n\nSeparate windows: 2× exploration particles and quarter distance run 00:00–17:00 local time. The daily Remote Raid limit rises from 10 to 20 from January 16 at 16:00 to January 17 at 01:00 PST (Taiwan January 17, 08:00–17:00).",
+        "eligible_zh": "超極巨千面避役。未公告背景或服裝。",
+        "eligible_en": "Gigantamax Inteleon. No background or costume is announced.",
+        "background_type": "unannounced",
+        "artwork_status": "unannounced",
+        "remote_participation": {
+          "basis": "pending",
+          "text_zh": "公告提高遠距團體戰每日上限，但沒有說明本次極巨對戰能否遠距參加；不以額度加碼代替資格確認。",
+          "text_en": "The announcement raises the daily Remote Raid limit but does not state remote eligibility for these Max Battles; the cap increase alone is not treated as confirmation."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未公告背景獎勵，亦未確認遠距取得背景資格。",
+          "text_en": "No background reward or remote background eligibility has been announced."
+        },
+        "checked_on": "2026-12-23",
+        "sources": [
+          "https://pokemongo.com/news/gmax-inteleon-returns",
+          "https://pokemongo.com/zh_Hant/news/gmax-inteleon-returns",
+          "https://leekduck.com/events/gigantamax-inteleon-max-battle-day-makeup/"
+        ],
+        "uncertainty_zh": "公告沒有提到異色資格是否與 12/5 相同；LeekDuck 寫有機會遇到異色，屬社群資訊。",
+        "uncertainty_en": "The announcement does not mention Shiny eligibility; LeekDuck says a Shiny is possible, which is community information."
+      },
+      "pokemon": [
+        {
+          "dex": 818,
+          "name_zh": "千面避役（超極巨化）",
+          "name_en": "Gigantamax Inteleon",
+          "variant_id": "inteleon-gigantamax"
+        }
+      ]
+    },
+    {
+      "event_id": "winter-marathon-warming-up-2027",
+      "name_zh": "冬季遠足：暖身",
+      "name_en": "Winter Marathon: Warming Up",
+      "type": "event",
+      "series": "Other",
+      "series_zh": "其他活動",
+      "year": "2027",
+      "region_zh": "全球",
+      "region_en": "Global",
+      "start_date": "2027-01-05",
+      "end_date": "2027-01-11",
+      "release_state": "upcoming",
+      "verification": "official-event-confirmed",
+      "image_source": null,
+      "checked_on": "2026-12-23",
+      "official_sources": [
+        "https://pokemongo.com/news/winter-marathon-warming-up-2027",
+        "https://pokemongo.com/zh_Hant/news/winter-marathon-warming-up-2027"
+      ],
+      "activity": {
+        "id": "winter-marathon-warming-up-2027",
+        "kind": "event",
+        "schedule": {
+          "start": "2027-01-05T10:00",
+          "end": "2027-01-11T20:00",
+          "zone": "Asia/Taipei",
+          "rolling_local": true,
+          "basis": "confirmed"
+        },
+        "conditions_zh": "活動為當地 1/5 10:00 至 1/11 20:00。5 公里蛋、野外遭遇與田野調查提供活動主題寶可夢；免費限時調查須在 1/11 20:00 前完成並領獎。GO Pass 已解鎖的獎勵可領到當地 1/13 20:00。官方未公告背景獎勵。",
+        "conditions_en": "Runs January 5 at 10:00 to January 11 at 20:00 local time. 5 km Eggs, wild encounters and Field Research feature event-themed Pokémon. Complete and claim the free Timed Research by January 11 at 20:00. Unlocked GO Pass rewards may be claimed until January 13 at 20:00 local time. No background reward is announced.",
+        "eligible_zh": "異色拳拳蛸首度登場；限時調查可遇見戴著馬拉松遮陽帽的皮卡丘。官方未列背景資格。",
+        "eligible_en": "Shiny Clobbopus debuts; Timed Research offers Pikachu wearing a marathon visor. No background eligibility is listed.",
+        "background_type": "unannounced",
+        "artwork_status": "unannounced",
+        "remote_participation": {
+          "basis": "confirmed",
+          "text_zh": "公告的內容是孵蛋、野外遭遇與調查，沒有列出團體戰。",
+          "text_en": "The announcement lists Eggs, wild encounters and research, with no raids."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未公告背景獎勵，亦未確認遠距取得背景資格。",
+          "text_en": "No background reward or remote background eligibility has been announced."
+        },
+        "checked_on": "2026-12-23",
+        "sources": [
+          "https://pokemongo.com/news/winter-marathon-warming-up-2027",
+          "https://pokemongo.com/zh_Hant/news/winter-marathon-warming-up-2027"
+        ]
+      },
+      "pokemon": [
+        {
+          "dex": 852,
+          "name_zh": "拳拳蛸",
+          "name_en": "Clobbopus"
+        }
+      ]
+    },
+    {
+      "event_id": "gone-fishing-2027",
+      "name_zh": "出門釣魚中",
+      "name_en": "Gone Fishing",
+      "type": "event",
+      "series": "Other",
+      "series_zh": "其他活動",
+      "year": "2027",
+      "region_zh": "全球",
+      "region_en": "Global",
+      "start_date": "2027-01-19",
+      "end_date": "2027-01-25",
+      "release_state": "upcoming",
+      "verification": "official-event-confirmed",
+      "image_source": null,
+      "checked_on": "2026-12-23",
+      "official_sources": [
+        "https://pokemongo.com/news/gone-fishing-2027",
+        "https://pokemongo.com/zh_Hant/news/gone-fishing-2027"
+      ],
+      "activity": {
+        "id": "gone-fishing-2027",
+        "kind": "event",
+        "schedule": {
+          "start": "2027-01-19T10:00",
+          "end": "2027-01-25T20:00",
+          "zone": "Asia/Taipei",
+          "rolling_local": true,
+          "basis": "confirmed"
+        },
+        "conditions_zh": "活動為當地 1/19 10:00 至 1/25 20:00。雨露誘餌模組吸引活動主題寶可夢，1/22 10:00 起再增加種類。GO Pass 已解鎖的獎勵可領到當地 1/27 20:00。官方未公告背景獎勵。",
+        "conditions_en": "Runs January 19 at 10:00 to January 25 at 20:00 local time. Rainy Lure Modules attract event-themed Pokémon, with more species from January 22 at 10:00. Unlocked GO Pass rewards may be claimed until January 27 at 20:00 local time. No background reward is announced.",
+        "eligible_zh": "弱丁魚透過小隊合作首度登場；異色米立龍首度登場，一星團體戰依地區出現不同姿勢（亞太為平挺姿勢）。官方未列背景資格。",
+        "eligible_en": "Wishiwashi debuts through Party Play. Shiny Tatsugiri debuts in one-star raids, with a different form by region (Stretchy Form in Asia-Pacific). No background eligibility is listed.",
+        "background_type": "unannounced",
+        "artwork_status": "unannounced",
+        "remote_participation": {
+          "basis": "inferred",
+          "text_zh": "依一般團體戰規則推定可遠距參戰，本活動未另行明示。",
+          "text_en": "Remote raid participation is inferred from standard raid rules. The event announcement does not address it."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未公告背景獎勵，亦未確認遠距取得背景資格。",
+          "text_en": "No background reward or remote background eligibility has been announced."
+        },
+        "checked_on": "2026-12-23",
+        "sources": [
+          "https://pokemongo.com/news/gone-fishing-2027",
+          "https://pokemongo.com/zh_Hant/news/gone-fishing-2027"
+        ]
+      },
+      "pokemon": [
+        {
+          "dex": 746,
+          "name_zh": "弱丁魚",
+          "name_en": "Wishiwashi"
+        },
+        {
+          "dex": 978,
+          "name_zh": "米立龍",
+          "name_en": "Tatsugiri"
+        }
+      ]
+    },
+    {
+      "event_id": "go-tour-alola-kaohsiung-2027",
+      "name_zh": "GO Tour：阿羅拉地區－高雄",
+      "name_en": "GO Tour: Alola – Kaohsiung",
+      "type": "event",
+      "series": "GO Tour",
+      "series_zh": "GO Tour",
+      "year": "2027",
+      "region_zh": "台灣高雄",
+      "region_en": "Kaohsiung, Taiwan",
+      "start_date": "2027-02-19",
+      "end_date": "2027-02-21",
+      "release_state": "upcoming",
+      "verification": "official-event-confirmed",
+      "image_source": null,
+      "checked_on": "2026-12-23",
+      "official_sources": [
+        "https://pokemongo.com/en/gotour/kaohsiung",
+        "https://pokemongo.com/zh-Hant/gotour/kaohsiung",
+        "https://pokemongo.com/en/gotour/kaohsiung/gameplay",
+        "https://pokemongo.com/en/gotour/kaohsiung/ultra-night"
+      ],
+      "activity": {
+        "id": "go-tour-alola-kaohsiung-2027",
+        "kind": "event",
+        "schedule": {
+          "start": "2027-02-19T09:00",
+          "end": "2027-02-21T17:00",
+          "zone": "Asia/Taipei",
+          "basis": "confirmed",
+          "daily": {
+            "start": "09:00",
+            "end": "17:00",
+            "basis": "confirmed"
+          }
+        },
+        "conditions_zh": "2/19、2/20、2/21 三天，每日 09:00–17:00（台灣時間），地點為愛河灣與駁二藝術特區。每張入場券只含指定的一天；限時調查須在當日 17:00 前於會場完成並領獎。\n\n「究極之夜」另外售票，每日 17:00–19:00（台灣時間），不含在日間入場券內。",
+        "conditions_en": "February 19, 20 and 21, 09:00–17:00 GMT+8 each day, at Love River Bay and Pier-2 Art Center. Each ticket covers one selected day; complete and claim Timed Research at the venue by 17:00 that day.\n\nUltra Night is sold separately, 17:00–19:00 GMT+8 each day, and is not included in the daytime ticket.",
+        "eligible_zh": "屬性：空於五星團體戰與特殊調查登場；入場券的長期調查可遇見異色毒貝比；10 公里蛋可孵出花療環環（異色首度登場）；另有阿羅拉主題扮裝皮卡丘。",
+        "eligible_en": "Type: Null in five-star raids and Special Research; Shiny Poipole through the ticket’s Masterwork Research; Comfey from 10 km Eggs, with its Shiny debut; and Pikachu in Alola-themed costumes.",
+        "background_type": "unannounced",
+        "artwork_status": "unannounced",
+        "remote_participation": {
+          "basis": "confirmed",
+          "text_zh": "現場活動，需持入場券並在指定日期、時間與地點遊玩。",
+          "text_en": "In-person event: a ticket is required, valid only at its date, time and location."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未公告背景獎勵，亦未確認遠距取得背景資格。",
+          "text_en": "No background reward or remote background eligibility has been announced."
+        },
+        "checked_on": "2026-12-23",
+        "sources": [
+          "https://pokemongo.com/en/gotour/kaohsiung",
+          "https://pokemongo.com/zh-Hant/gotour/kaohsiung",
+          "https://pokemongo.com/en/gotour/kaohsiung/gameplay",
+          "https://pokemongo.com/en/gotour/kaohsiung/ultra-night"
+        ],
+        "uncertainty_zh": "官方活動頁目前沒有提到地點背景或特殊背景；過往 GO Tour 有發放，不代表本屆已確認。常見問題頁仍待公布。",
+        "uncertainty_en": "The official pages do not currently mention a Location or Special Background. Past GO Tours offering one does not confirm this year. The FAQ is still pending."
+      },
+      "pokemon": [
+        {
+          "dex": 772,
+          "name_zh": "屬性：空",
+          "name_en": "Type: Null"
+        },
+        {
+          "dex": 803,
+          "name_zh": "毒貝比",
+          "name_en": "Poipole"
+        },
+        {
+          "dex": 764,
+          "name_zh": "花療環環",
+          "name_en": "Comfey"
+        },
+        {
+          "dex": 25,
+          "name_zh": "皮卡丘（阿羅拉主題扮裝）",
+          "name_en": "Pikachu (Alola-themed costumes)"
+        }
+      ]
+    },
+    {
+      "event_id": "go-tour-alola-los-angeles-2027",
+      "name_zh": "GO Tour：阿羅拉地區－洛杉磯",
+      "name_en": "GO Tour: Alola – Los Angeles",
+      "type": "event",
+      "series": "GO Tour",
+      "series_zh": "GO Tour",
+      "year": "2027",
+      "region_zh": "美國加州洛杉磯",
+      "region_en": "Los Angeles, CA, United States",
+      "start_date": "2027-02-19",
+      "end_date": "2027-02-21",
+      "release_state": "upcoming",
+      "verification": "official-event-confirmed",
+      "image_source": null,
+      "checked_on": "2026-12-23",
+      "official_sources": [
+        "https://pokemongo.com/en/gotour/losangeles",
+        "https://pokemongo.com/zh-Hant/gotour/losangeles",
+        "https://pokemongo.com/en/gotour/losangeles/gameplay",
+        "https://pokemongo.com/en/gotour/losangeles/ultra-night"
+      ],
+      "activity": {
+        "id": "go-tour-alola-los-angeles-2027",
+        "kind": "event",
+        "schedule": {
+          "start": "2027-02-19T09:00",
+          "end": "2027-02-21T17:00",
+          "zone": "America/Los_Angeles",
+          "basis": "confirmed",
+          "daily": {
+            "start": "09:00",
+            "end": "17:00",
+            "basis": "confirmed"
+          }
+        },
+        "conditions_zh": "2/19、2/20、2/21 三天，每日當地 09:00–17:00（台灣隔日 01:00–09:00），地點為玫瑰碗體育場與布魯克塞德高爾夫球場。每張入場券只含指定的一天；限時調查須在當日 17:00 前於會場完成並領獎。\n\n「究極之夜」另外售票，每日當地 18:00–20:00（台灣隔日 10:00–12:00），不含在日間入場券內。",
+        "conditions_en": "February 19, 20 and 21, 09:00–17:00 PST (Taiwan 01:00–09:00 the next day) each day, at the Rose Bowl Stadium and Brookside Golf Course. Each ticket covers one selected day; complete and claim Timed Research at the venue by 17:00 that day.\n\nUltra Night is sold separately, 18:00–20:00 PST (Taiwan 10:00–12:00 the next day) each day, and is not included in the daytime ticket.",
+        "eligible_zh": "屬性：空於五星團體戰與特殊調查登場；入場券的長期調查可遇見異色毒貝比；10 公里蛋可孵出花療環環（異色首度登場）；另有阿羅拉主題扮裝皮卡丘。",
+        "eligible_en": "Type: Null in five-star raids and Special Research; Shiny Poipole through the ticket’s Masterwork Research; Comfey from 10 km Eggs, with its Shiny debut; and Pikachu in Alola-themed costumes.",
+        "background_type": "unannounced",
+        "artwork_status": "unannounced",
+        "remote_participation": {
+          "basis": "confirmed",
+          "text_zh": "現場活動，需持入場券並在指定日期、時間與地點遊玩。",
+          "text_en": "In-person event: a ticket is required, valid only at its date, time and location."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方未公告背景獎勵，亦未確認遠距取得背景資格。",
+          "text_en": "No background reward or remote background eligibility has been announced."
+        },
+        "checked_on": "2026-12-23",
+        "sources": [
+          "https://pokemongo.com/en/gotour/losangeles",
+          "https://pokemongo.com/zh-Hant/gotour/losangeles",
+          "https://pokemongo.com/en/gotour/losangeles/gameplay",
+          "https://pokemongo.com/en/gotour/losangeles/ultra-night"
+        ],
+        "uncertainty_zh": "官方活動頁目前沒有提到地點背景或特殊背景；過往 GO Tour 有發放，不代表本屆已確認。",
+        "uncertainty_en": "The official pages do not currently mention a Location or Special Background. Past GO Tours offering one does not confirm this year."
+      },
+      "pokemon": [
+        {
+          "dex": 772,
+          "name_zh": "屬性：空",
+          "name_en": "Type: Null"
+        },
+        {
+          "dex": 803,
+          "name_zh": "毒貝比",
+          "name_en": "Poipole"
+        },
+        {
+          "dex": 764,
+          "name_zh": "花療環環",
+          "name_en": "Comfey"
+        },
+        {
+          "dex": 25,
+          "name_zh": "皮卡丘（阿羅拉主題扮裝）",
+          "name_en": "Pikachu (Alola-themed costumes)"
+        }
+      ]
+    },
+    {
+      "event_id": "go-tour-alola-global-2027",
+      "name_zh": "GO Tour：阿羅拉地區－全球",
+      "name_en": "GO Tour: Alola – Global",
+      "type": "special",
+      "series": "GO Tour",
+      "series_zh": "GO Tour",
+      "year": "2027",
+      "region_zh": "全球",
+      "region_en": "Global",
+      "start_date": "2027-02-27",
+      "end_date": "2027-02-28",
+      "release_state": "upcoming",
+      "verification": "official-event-confirmed",
+      "image_source": null,
+      "checked_on": "2026-12-23",
+      "official_sources": [
+        "https://pokemongo.com/en/gotour/global",
+        "https://pokemongo.com/zh-Hant/gotour/global",
+        "https://pokemongo.com/en/gotour"
+      ],
+      "activity": {
+        "id": "go-tour-alola-global-2027",
+        "schedule": {
+          "start": "2027-02-27T10:00",
+          "end": "2027-02-28T18:00",
+          "zone": "Asia/Taipei",
+          "rolling_local": true,
+          "basis": "confirmed",
+          "daily": {
+            "start": "10:00",
+            "end": "18:00",
+            "basis": "confirmed"
+          }
+        },
+        "conditions_zh": "2/27、2/28 兩天，每日當地 10:00–18:00，免費參加。購買全球入場券（14.99 美元）可進行「太陽或月亮」分歧式限時調查，獎勵包含附特殊背景的索爾迦雷歐或露奈雅拉；調查開放到當地 2/28 17:59。\n\n分開的時段：特殊交換每日最多 6 次、交換星星沙子減半等全員加成為每日 00:00–23:59。遇見屬性：空的免費特殊調查提前在當地 2/22 10:00 開放。",
+        "conditions_en": "February 27 and 28, 10:00–18:00 local time each day, free to play. The global ticket (US$14.99) includes branching “Sun or Moon” Timed Research, with rewards including a Solgaleo or Lunala with a Special Background; it is available until February 28 at 17:59 local time.\n\nSeparate windows: bonuses for all Trainers, including up to six Special Trades per day and half Stardust for trades, run 00:00–23:59 each day. Free Special Research featuring Type: Null opens early on February 22 at 10:00 local time.",
+        "eligible_zh": "附特殊背景：索爾迦雷歐或露奈雅拉（依調查分支）。其他登場寶可夢沒有公告背景。",
+        "eligible_en": "With a Special Background: Solgaleo or Lunala, depending on the research branch. No background is announced for other featured Pokémon.",
+        "background_type": "special",
+        "artwork_status": "pending",
+        "remote_participation": {
+          "basis": "confirmed",
+          "text_zh": "全球活動，可在任何地點遊玩。",
+          "text_en": "Global event, playable from anywhere."
+        },
+        "remote_background": {
+          "basis": "pending",
+          "text_zh": "官方只列出入場券限時調查的背卡。團體戰（含遠距）是否附背卡沒有公告。",
+          "text_en": "Only the ticketed Timed Research is listed with a background. Whether raids, including remote raids, offer one is unannounced."
+        },
+        "checked_on": "2026-12-23",
+        "sources": [
+          "https://pokemongo.com/en/gotour/global",
+          "https://pokemongo.com/zh-Hant/gotour/global",
+          "https://pokemongo.com/en/gotour"
+        ],
+        "uncertainty_zh": "特殊背景的圖樣尚未公布。官方表示會再公布更多資訊。",
+        "uncertainty_en": "The Special Background artwork has not been shown. More details are promised."
+      },
+      "pokemon": [
+        {
+          "dex": 791,
+          "name_zh": "索爾迦雷歐",
+          "name_en": "Solgaleo",
+          "acquisition": "timed-research"
+        },
+        {
+          "dex": 792,
+          "name_zh": "露奈雅拉",
+          "name_en": "Lunala",
+          "acquisition": "timed-research"
+        }
+      ]
     }
   ],
   "coverage_note_zh": "收錄數是活動／圖樣工作紀錄，不是獨立已發放款數。日期採來源當地時間；多次發放與個別款開始日分開說明。尚有來源衝突及個別取得條件待核實。",
