@@ -62,6 +62,7 @@ test('商品詳情：價格庫存下方一行交付說明＋購買須知連到 g
  assert.match(js,/\$\('detailDeliveryText'\)\.textContent=t\('📦 Mini PTC｜透過 LINE 交付｜'\)/);
  assert.doesNotMatch(js,/單隻交換|DELIVERY_TRADE|deliveryText/);
  assert.doesNotMatch(read('storefront-locale.mjs')+read('storefront-translations.mjs'),/單隻交換/);
+ assert.doesNotMatch(read('purchase-info.mjs'),/小時|hours/,'購買按鈕下方的說明也不寫交付時間');
  assert.match(js,/\$\('openBuyGuide'\)\.href=guideHref\('#mini-ptc'\)/);
  const {setLocale,t}=await import('../storefront-locale.mjs');
  for(const zh of ['📦 Mini PTC｜透過 LINE 交付｜','購買須知 ↗','📖 購買須知 ›','購買須知 ›']){
