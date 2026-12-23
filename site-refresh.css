@@ -64,7 +64,6 @@ body.atlas-page .site-nav{margin-top:0;padding:4px 0 2px}
 .ev-thumb img{display:block;width:100%;height:100%;object-fit:contain}
 .ev-placeholder{display:grid;place-content:center;justify-items:center;gap:4px;width:100%;height:100%;background:radial-gradient(ellipse at 30% 20%,#ffe795,#f3c93f 80%);color:#4b370f;text-align:center;padding:6px}
 .ev-placeholder-mark{font:700 20px/1 Georgia,serif;letter-spacing:1px}
-.ev-placeholder-note{font-size:10px;color:#e4dac0;line-height:1.3}
 .ev-text{display:grid;gap:4px;min-width:0}
 .ev-badges{display:flex;flex-wrap:wrap;gap:4px}
 .ev-badge{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.3;background:#efe7d3;color:#4d4433}
@@ -81,7 +80,7 @@ body.atlas-page .site-nav{margin-top:0;padding:4px 0 2px}
 .ev-cue{align-self:center;justify-self:end;white-space:nowrap;font-size:13px;font-weight:800;color:var(--wj-green);padding:7px 10px;border-radius:999px;border:1px solid #cbbf9f;background:var(--wj-paper)}
 .ev-panel{border-top:1px solid var(--wj-line);padding:12px 14px 16px;display:grid;gap:12px;background:var(--wj-paper)}
 .ev-actions{display:flex;flex-wrap:wrap;gap:8px}
-.ev-action{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid #cbbf9f;background:var(--wj-card);color:var(--wj-ink);font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+.ev-action{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #cbbf9f;background:var(--wj-card);color:var(--wj-ink);font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
 .ev-action.primary{background:var(--wj-green);border-color:var(--wj-green);color:#fff}
 .ev-action.quiet{background:transparent}
 .ev-share-status{margin:0;font-size:13px;color:var(--wj-muted)}
@@ -94,6 +93,7 @@ body.atlas-page .site-nav{margin-top:0;padding:4px 0 2px}
 .ev-highlights ul{margin:0;padding-left:20px}
 .ev-kind{font-weight:800;color:var(--wj-gold)}
 .ev-line.strong{font-weight:750}
+.ev-section .ev-when{font-size:18px;font-weight:800;line-height:1.45;color:var(--wj-ink);overflow-wrap:anywhere}
 .ev-note{color:var(--wj-muted);font-size:13px!important}
 .ev-countdown{display:inline-block;margin-top:6px!important;padding:6px 10px;border-radius:8px;background:#e8f1ea;color:#174a33;font-weight:750}
 .ev-countdown:empty{display:none}
