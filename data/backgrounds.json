@@ -15612,7 +15612,8 @@
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/en/news/event-apac-30th-anniversary-2026",
-        "https://pokemongo.com/en/news/event-apac-stamp-rally-2026"
+        "https://pokemongo.com/en/news/event-apac-stamp-rally-2026",
+        "https://pokemongo.com/en/news/event-manila-30th-anniversary-2027"
       ],
       "notes": [
         "跨區集章與各城市實體活動的五章集章為不同取得途徑；以跨區公告更新首次可得日。",
@@ -15653,8 +15654,8 @@
             "basis": "confirmed"
           }
         },
-        "conditions_zh": "馬尼拉SM Mall of Asia周邊實體活動，集滿五枚指定集章可遇見附地點背景的當地款皮卡丘。官方另列實體集章自當地活動開始起持續一個月；本卡狀態依兩天實體活動判定。與9/12起已開放的跨區集章分開，既有菲律賓背景維持已推出。",
-        "conditions_en": "At the Manila event around SM Mall of Asia, collect five designated stamps to encounter the regional Pikachu with a Location Background. The local rally continues for one month from the event start; this card follows the two-day launch. This is separate from the cross-region rally already available since September 12; the existing Philippine background remains released.",
+        "conditions_zh": "馬尼拉 SM Mall of Asia 實體活動。跨區集章（9/12 起已開放）在當地集 1 枚即可遇見附地點背景的皮卡丘；活動期間另有五枚集章，集滿可再遇見一次。五枚集章自活動開始起開放一個月；本卡狀態依兩天實體活動判定，既有菲律賓背景維持已推出。\n\n同場另有兩條免費限時調查、三種超極巨對戰（妙蛙花、噴火龍、水箭龜），1/23 14:00–17:00 暫停，改為超極巨顫弦蠑螈，17:00 恢復。交換星星沙子減半、特殊交換多 2 次。",
+        "conditions_en": "In-person event at SM Mall of Asia, Manila. The cross-region rally (open since September 12) gives a Pikachu with a Location Background for the one local stamp; a separate five-stamp rally during the event gives another encounter. The five-stamp rally stays open for one month from the event start; this card follows the two-day event, and the existing Philippine background remains released.\n\nAlso on site: two free Timed Research tracks and Gigantamax Battles (Venusaur, Charizard, Blastoise). These pause on January 23, 14:00–17:00, for Gigantamax Toxtricity and resume at 17:00. Trades cost half the Stardust, with two extra Special Trades.",
         "eligible_zh": "皮卡丘（紅色爆炸頭）。",
         "eligible_en": "Pikachu (Red Afro).",
         "remote_participation": {
@@ -15667,10 +15668,11 @@
           "text_zh": "限當地遭遇／調查／集章；不適用遠距團體戰取得。",
           "text_en": "Local encounters/research/stamps only; remote raid background acquisition is not applicable."
         },
-        "checked_on": "2026-11-03",
+        "checked_on": "2026-12-23",
         "sources": [
           "https://pokemongo.com/en/news/event-apac-30th-anniversary-2026",
-          "https://pokemongo.com/en/news/event-apac-stamp-rally-2026"
+          "https://pokemongo.com/en/news/event-apac-stamp-rally-2026",
+          "https://pokemongo.com/en/news/event-manila-30th-anniversary-2027"
         ],
         "background_type": "location",
         "artwork_status": "catalogued",
@@ -33235,7 +33237,8 @@
       "checked_on": "2026-12-23",
       "official_sources": [
         "https://pokemongo.com/news/save-the-date-s25",
-        "https://pokemongo.com/zh_Hant/news/save-the-date-s25"
+        "https://pokemongo.com/zh_Hant/news/save-the-date-s25",
+        "https://pokemongo.com/en/news/event-manila-30th-anniversary-2027"
       ],
       "activity": {
         "id": "season-25-2027-01-23",
@@ -33248,10 +33251,10 @@
           "start_date": "2027-01-23",
           "end_date": "2027-01-23"
         },
-        "conditions_zh": "官方季初預告只列出 1/23 是極巨對戰日。起訖時刻、寶可夢、加成與遠距額度都還沒有官方公告。",
-        "conditions_en": "The official season preview only lists January 23 as a Max Battle Day. Hours, Pokémon, bonuses and remote limits have no official announcement yet.",
-        "eligible_zh": "待官方公布。",
-        "eligible_en": "Awaiting the official announcement.",
+        "conditions_zh": "1/23 是官方季初預告的極巨對戰日。官方馬尼拉活動公告寫明，當地 1/23 14:00–17:00 為超極巨顫弦蠑螈；其他地區的專屬公告還沒發布。",
+        "conditions_en": "The official season preview lists January 23 as a Max Battle Day. The official Manila event page states Gigantamax Toxtricity for 14:00–17:00 local time there on January 23; the announcement covering other regions is not out yet.",
+        "eligible_zh": "馬尼拉：超極巨顫弦蠑螈（官方）。其他地區待官方公布。",
+        "eligible_en": "Manila: Gigantamax Toxtricity (official). Other regions await the official announcement.",
         "background_type": "unannounced",
         "artwork_status": "unannounced",
         "remote_participation": {
@@ -33268,10 +33271,11 @@
         "sources": [
           "https://pokemongo.com/news/save-the-date-s25",
           "https://pokemongo.com/zh_Hant/news/save-the-date-s25",
-          "https://leekduck.com/events/gigantamax-toxtricity-max-battle-day-2027/"
+          "https://leekduck.com/events/gigantamax-toxtricity-max-battle-day-2027/",
+          "https://pokemongo.com/en/news/event-manila-30th-anniversary-2027"
         ],
-        "uncertainty_zh": "社群網站 LeekDuck 列為超極巨顫弦蠑螈，當地 14:00–17:00。截至 2026/12/23 找不到對應的官方公告，所以寶可夢與時間都待確認。",
-        "uncertainty_en": "The community site LeekDuck lists Gigantamax Toxtricity, 14:00–17:00 local time. No matching official announcement was found as of December 23, 2026, so the Pokémon and hours remain unconfirmed."
+        "uncertainty_zh": "社群網站 LeekDuck 也列為超極巨顫弦蠑螈、當地 14:00–17:00，和馬尼拉公告相符。全球是否相同、加成與遠距額度仍待確認。",
+        "uncertainty_en": "The community site LeekDuck also lists Gigantamax Toxtricity, 14:00–17:00 local time, matching the Manila page. Whether this applies worldwide, plus bonuses and remote limits, remains unconfirmed."
       }
     },
     {
@@ -33831,7 +33835,8 @@
       "official_sources": [
         "https://pokemongo.com/en/gotour/global",
         "https://pokemongo.com/zh-Hant/gotour/global",
-        "https://pokemongo.com/en/gotour"
+        "https://pokemongo.com/en/gotour",
+        "https://pokemongo.com/en/news/type-null-and-silvally"
       ],
       "activity": {
         "id": "go-tour-alola-global-2027",
@@ -33847,8 +33852,8 @@
             "basis": "confirmed"
           }
         },
-        "conditions_zh": "2/27、2/28 兩天，每日當地 10:00–18:00，免費參加。購買全球入場券（14.99 美元）可進行「太陽或月亮」分歧式限時調查，獎勵包含附特殊背景的索爾迦雷歐或露奈雅拉；調查開放到當地 2/28 17:59。\n\n分開的時段：特殊交換每日最多 6 次、交換星星沙子減半等全員加成為每日 00:00–23:59。遇見屬性：空的免費特殊調查提前在當地 2/22 10:00 開放。",
-        "conditions_en": "February 27 and 28, 10:00–18:00 local time each day, free to play. The global ticket (US$14.99) includes branching “Sun or Moon” Timed Research, with rewards including a Solgaleo or Lunala with a Special Background; it is available until February 28 at 17:59 local time.\n\nSeparate windows: bonuses for all Trainers, including up to six Special Trades per day and half Stardust for trades, run 00:00–23:59 each day. Free Special Research featuring Type: Null opens early on February 22 at 10:00 local time.",
+        "conditions_zh": "2/27、2/28 兩天，每日當地 10:00–18:00，免費參加。購買全球入場券（14.99 美元）可進行「太陽或月亮」分歧式限時調查，獎勵包含附特殊背景的索爾迦雷歐或露奈雅拉；調查開放到當地 2/28 17:59。\n\n分開的時段：特殊交換每日最多 6 次、交換星星沙子減半等全員加成為每日 00:00–23:59。遇見屬性：空的免費特殊調查提前在當地 2/22 10:00 開放。\n\n屬性：空的五星團體戰自 2/22 起會給所有訓練家「記憶碟碎片」，可用來改變銀伴戰獸的屬性。錯過活動也有機會：3/1 10:00 起，等級 33 以上的訓練家可領取遇見屬性：空的特殊調查。",
+        "conditions_en": "February 27 and 28, 10:00–18:00 local time each day, free to play. The global ticket (US$14.99) includes branching “Sun or Moon” Timed Research, with rewards including a Solgaleo or Lunala with a Special Background; it is available until February 28 at 17:59 local time.\n\nSeparate windows: bonuses for all Trainers, including up to six Special Trades per day and half Stardust for trades, run 00:00–23:59 each day. Free Special Research featuring Type: Null opens early on February 22 at 10:00 local time.\n\nFrom February 22, five-star Type: Null raids give every Trainer Memory Shards, used to change Silvally’s type. Missed the event? From March 1 at 10:00 local time, Trainers at Level 33 or higher receive Special Research featuring Type: Null.",
         "eligible_zh": "附特殊背景：索爾迦雷歐或露奈雅拉（依調查分支）。其他登場寶可夢沒有公告背景。",
         "eligible_en": "With a Special Background: Solgaleo or Lunala, depending on the research branch. No background is announced for other featured Pokémon.",
         "background_type": "special",
@@ -33867,7 +33872,8 @@
         "sources": [
           "https://pokemongo.com/en/gotour/global",
           "https://pokemongo.com/zh-Hant/gotour/global",
-          "https://pokemongo.com/en/gotour"
+          "https://pokemongo.com/en/gotour",
+          "https://pokemongo.com/en/news/type-null-and-silvally"
         ],
         "uncertainty_zh": "特殊背景的圖樣尚未公布。官方表示會再公布更多資訊。",
         "uncertainty_en": "The Special Background artwork has not been shown. More details are promised."
