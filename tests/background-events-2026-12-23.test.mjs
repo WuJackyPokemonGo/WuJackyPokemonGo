@@ -14,9 +14,11 @@ test('extended bonuses and remote-limit windows are written separately from the 
  assert.equal(at('2027-01-08T16:00-08:00'),at('2027-01-09T08:00+08:00'));assert.equal(at('2027-01-09T20:00-08:00'),at('2027-01-10T12:00+08:00'));assert.equal(at('2027-01-17T01:00-08:00'),at('2027-01-17T17:00+08:00'));
 });
 test('separate windows render as their own paragraph',()=>{assert.match(readFileSync(new URL('../site-refresh.css',import.meta.url),'utf8'),/\.ev-fact p\{white-space:pre-line\}/)});
-test('January 23 keeps unannounced hours and Pokémon pending',()=>{const e=get('season-25-2027-01-23');
- assert.equal(e.activity.schedule.date_only,true);assert.equal(e.activity.schedule.start,undefined);assert.equal(e.pokemon,undefined);assert.doesNotMatch(e.name_zh+e.activity.conditions_zh+e.activity.eligible_zh,/顫弦蠑螈/);
- assert.match(e.activity.uncertainty_zh,/LeekDuck.*待確認/);assert.ok(e.official_sources.every(u=>u.startsWith('https://pokemongo.com/')));
+test('January 23: Manila is official, the worldwide hours and Pokémon stay pending',()=>{const e=get('season-25-2027-01-23'),m='https://pokemongo.com/en/news/event-manila-30th-anniversary-2027';
+ assert.equal(e.activity.schedule.date_only,true);assert.equal(e.activity.schedule.start,undefined);assert.equal(e.pokemon,undefined);assert.doesNotMatch(e.name_zh,/顫弦蠑螈/);
+ assert.match(e.activity.conditions_zh,/馬尼拉活動公告寫明，當地 1\/23 14:00–17:00 為超極巨顫弦蠑螈；其他地區的專屬公告還沒發布/);assert.match(e.activity.eligible_zh,/其他地區待官方公布/);
+ assert.match(e.activity.uncertainty_zh,/LeekDuck.*待確認/);assert.ok(e.official_sources.every(u=>u.startsWith('https://pokemongo.com/')));assert.ok(e.official_sources.includes(m));
+ const b=data.records.find(r=>r.background_id==='BG-0194');assert.ok(b.official_sources.includes(m));assert.equal(b.release_state,'released');assert.equal(b.activity.schedule.start,'2027-01-23T10:00');assert.equal(b.activity.schedule.end,'2027-01-24T22:00');
 });
 test('makeup event does not promise a local session outside GMT+8 to GMT+14',()=>{const e=get('gmax-inteleon-returns-2027'),now=at('2027-01-16T00:00Z');
  assert.equal(eventScope(e),'regional');
