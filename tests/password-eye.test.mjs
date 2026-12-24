@@ -74,7 +74,8 @@ test('色違保證：購買須知 06 節寫明色違標籤、「含色違」例�
 test('網站不寫付款核對要幾小時（條款第 10 條改為由專人核對）',()=>{
  const files=['checkout.html','checkout-review.html','guide.html','shop.html','index.html','account.html','checkout.mjs','checkout-service.mjs','account.mjs','guide.mjs','storefront.mjs','storefront-locale.mjs','storefront-translations.mjs','checkout-admin-ui.mjs','order-focus.mjs','today-ui.mjs'];
  for(const f of files)assert.doesNotMatch(src(f),/(?:12|24|48) ?小時內(?:完成)?核對|通常(?:可於)? ?12 ?小時|(?:verify|check)[^.<]{0,60}within (?:12|24)|usually within 12/i,f);
- // 後台設定的「預計核對小時」不顯示給客人
+ // 後台設定的「預計核對小時」不顯示給客人，後台說明也要這樣寫
+ assert.match(src('checkout-admin-ui.mjs'),/回報後預計核對小時（1–72，目前不顯示給客人；已回報的訂單保留到你核對完）','report_hold_hours',1,72/);
  for(const f of ['checkout.mjs','checkout-service.mjs','account.mjs','guide.mjs'])assert.doesNotMatch(src(f),/report_hold_hours/,f);
 });
 
