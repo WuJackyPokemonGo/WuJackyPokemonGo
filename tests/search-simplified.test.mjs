@@ -11,7 +11,7 @@ const products=JSON.parse(read('data/catalog-snapshot.json')).products,data=JSON
 const shop=q=>products.filter(p=>searchMatch(p,q)).map(p=>p.id),atlas=q=>data.records.filter(r=>backgroundMatch(r,q)).map(r=>r.background_id);
 
 test('simplified Chinese finds the same products as traditional Chinese',()=>{
- for(const [s,z] of [['色违','色違'],['传说','傳說'],['极巨化','極巨化'],['超极巨化','超極巨化'],['大师球','大師球'],['宝可梦中心','寶可夢中心'],['世界锦标赛','世界錦標賽'],['喷火龙 色违','噴火龍 色違']]){
+ for(const [s,z] of [['色违','色違'],['传说','傳說'],['极巨化','極巨化'],['超极巨化','超極巨化'],['大师球','大師球'],['宝可梦中心','寶可夢中心'],['世界锦标赛','世界錦標賽'],['喷火龙 色违','噴火龍 色違'],['6只套组','6隻套組'],['大师球3只套组','大師球3隻套組']]){
   const want=shop(z);assert.ok(want.length,z);assert.deepEqual(shop(s),want,s);
  }
 });
