@@ -254,17 +254,24 @@ function renderDone(){const box=$('orderDone');if(!box)return;const o=current&&s
  box.hidden=!msg;if(!msg)return;$('orderDoneTitle').textContent=tr(msg[0],msg[2]);$('orderDoneText').textContent=tr(msg[1],msg[3]);$('orderDoneCode').textContent=current?.code?tr('訂單編號：','Order: ')+current.code:'';const links=box.querySelector('.done-links');const mustReport=justDone==='placed'&&(mode==='pay'||mode==='report_only');if(links)links.hidden=mustReport;$('orderDoneMine').hidden=!profile}
 // 下單時頁首那句「依下方資訊付款並回報」：狀態離開可付款後改成中性文字。
 function settlePlacedPrompt(o){if(placedPrompt&&payInfoMode(o)!=='pay'&&!['p8591','overseas'].includes(payInfoMode(o))){placedPrompt=false;tell('訂單狀態已更新，請看下方最新狀態。','Order status updated. See the latest status below.')}}
+function canReportPayment(o){return !!o&&['pay','report_only'].includes(payInfoMode(o))&&o.payment_method!=='p8591'&&!isOverseas(o.payment_method)&&!o.expired&&!o.auto_cancelled&&!o.payment_reported&&!(o.received>=o.total)&&['pending_review','awaiting_payment'].includes(o.status)}
+function jumpToReport(){const form=$('paymentForm');if(!form||form.hidden)return;form.scrollIntoView({behavior:'smooth',block:'start'});const amount=form.amount||form.elements?.amount;amount?.focus?.({preventScroll:true})}
+function renderReportJump(o){const jump=$('reportJump');if(!jump)return;const on=canReportPayment(o);jump.hidden=!on;jump.onclick=on?jumpToReport:null}
 function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderSteps(o);ol.replaceChildren();$('orderStopped').hidden=true;if(!r||payInfoMode(o)==='unknown')return;ol.classList.toggle('stopped',r.stopped);
  ol.setAttribute('role','list');ol.setAttribute('aria-label',tr('訂單進度','Order progress'));
  // 圖示（✓／●／空圈／✕）和讀屏文字都標出狀態，不只靠顏色。
+ // 「待回報付款」看起來像按鈕：可回報時點它會捲到下方表單，避免客人以為不能回報。
+ const jump=canReportPayment(o);
  for(const st of r.steps){const li=n('li',null,'step-'+st.state),dot=n('span',{done:'✓',current:'●',stop:'✕'}[st.state]??'','dot');dot.setAttribute('aria-hidden','true');if(st.state==='current')li.setAttribute('aria-current','step');
-  li.append(dot,n('span',tr(...{done:['已完成：','Completed: '],current:['目前步驟：','Current step: '],todo:['尚未開始：','Not started: '],stop:['已停止：','Stopped: ']}[st.state]),'step-state'),n('span',tr(st.zh,st.en),'label'));ol.append(li)}
+  li.append(dot,n('span',tr(...{done:['已完成：','Completed: '],current:['目前步驟：','Current step: '],todo:['尚未開始：','Not started: '],stop:['已停止：','Stopped: ']}[st.state]),'step-state'),n('span',tr(st.zh,st.en),'label'));
+  if(jump&&st.state==='current'){li.classList.add('step-jump');li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label',tr('前往回報付款','Go to payment report'));li.onclick=jumpToReport;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToReport()}}}
+  ol.append(li)}
  $('orderStopped').hidden=!r.stopped;$('orderStopped').textContent=r.stopped?statusText(o):''}
 function renderOrder(o){
  if(o!==current){revision++;missedChecks=0;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
  renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
- $('paymentForm').hidden=!['pay','report_only'].includes(payInfoMode(o))||o.payment_method==='p8591'||isOverseas(o.payment_method)||o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
+ $('paymentForm').hidden=!canReportPayment(o);renderReportJump(o);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
  if(!$('paymentForm').hidden&&!paidTimeEdited)fillTime();
  $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid;sync();
@@ -289,6 +296,7 @@ function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f
 for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
 for(let m=0;m<60;m++)$('paymentForm').paid_minute.append(new Option(String(m).padStart(2,'0')));
 fillTime();$('paidNow').onclick=fillTime;for(const k of ['paid_date','paid_hour','paid_minute'])$('paymentForm')[k].addEventListener('change',()=>{paidTimeEdited=true});
+if($('reportJump'))$('reportJump').onclick=jumpToReport;
 async function run(fn){if(busy)return;revision++;busy=true;sync();try{await fn()}catch(e){tellError(e)}finally{busy=false;sync();if(queuedCheck){queuedCheck=false;resumeOrder()}}}
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate();sync()};
 applyContactLink($('lineLink'));applyContactLink($('otherLine'));
