@@ -7,10 +7,10 @@ const sub='Pokémon GO 玩家的寶可夢賣場';
 test('phone home page says Pokémon GO right under the headline, in nine languages',()=>{
  assert.match(read('index.html'),new RegExp('一次找齊</span></h1>\\s*<p class="hero-sub hero-what">'+sub+'</p>'));
  assert.match(read('site-refresh.css'),/\.hero-banner \.hero-what\{display:none\}\s*@media\(max-width:600px\)\{\s*\.hero-banner \.hero-what\{display:block/);
- for(const lang of ['zh','en','ja','ko','vi','th','id','es','pt']){setLocale(lang);const out=t(sub);
+ const seen=new Set();for(const lang of ['zh','en','ja','ko','vi','th','id','es','pt']){setLocale(lang);const out=t(sub);seen.add(out);
   assert.match(out,/Pokémon GO/,lang);assert.equal(out===sub,lang==='zh',lang);assert.ok(out.length<=50,lang);
   assert.doesNotMatch(out,/官方|official|公式|공식|chính thức|ทางการ|resmi|oficial|保證|庫存|小時/i,lang)}
- setLocale('zh');
+ assert.equal(seen.size,9,'every language has its own text, no English fallback');setLocale('zh');
 });
 test('phone catalog notice is one line; wording and guide link are unchanged',()=>{
  const css=read('site-refresh.css');
