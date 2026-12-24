@@ -15,6 +15,8 @@ export const MEMBER_ERRORS={
  email:['Email 格式不正確。','The email address is not valid.'],
  captcha:['請先完成驗證。','Please complete the verification first.'],
  session_expired:['登入已過期，請重新登入。','Your session has expired. Please sign in again.'],
+ // 只是暫時連不上登入服務：沒有登出，之後會再試。
+ unavailable:['暫時連不上登入服務，你沒有被登出。請檢查網路後重新整理。','We could not reach the sign-in service. You are still signed in; check your connection and reload.'],
  rate_limited:['操作太頻繁，請稍後再試。','Too many attempts. Please try again later.'],
  unknown:['暫時無法完成，請稍後再試。','Something went wrong. Please try again later.']
 };
@@ -38,7 +40,17 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
   if(!r.ok){const m=JSON.stringify(data);throw new MemberError(r.status===429?'rate_limited':/banned/i.test(m)?'suspended':/already|exists|registered/i.test(m)?'user_exists':/invalid.*(credential|grant|login)/i.test(m)?'invalid_credentials':/password/i.test(m)?'weak_password':/captcha/i.test(m)?'captcha':'unknown')}
   return data}
  const keep=d=>{if(!d.access_token)throw new MemberError('unknown');save({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:now()+((d.expires_in||3600)-60)*1000,user:{id:d.user?.id,email:d.user?.email}});return session};
- async function token(){if(!session)return null;if(now()<session.expires_at)return session.access_token;try{keep(await auth('token?grant_type=refresh_token',{refresh_token:session.refresh_token}));return session.access_token}catch{save(null);throw new MemberError('session_expired')}}
+ // 更新登入憑證。只有登入服務明確拒絕（4xx，且回應是登入服務自己的錯誤格式）才登出；
+ // 斷線、逾時、5xx、太頻繁、看不懂的回應都保留登入，下次再試。過期的憑證一律不拿去用。
+ let refreshing=null;
+ async function renew(){const used=session;let r,data;
+  try{r=await fetcher(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:headers(),body:JSON.stringify({refresh_token:used.refresh_token}),signal:AbortSignal.timeout(20000)});data=await r.json()}catch{throw new MemberError('unavailable')}
+  // 等待期間已登出或換成別的登入：不覆蓋，也不回傳舊的憑證。
+  if(session!==used){if(session&&now()<session.expires_at)return session.access_token;throw new MemberError(session?'unavailable':'session_expired')}
+  if(r.ok&&data?.access_token)return keep(data).access_token;
+  if([400,401,403].includes(r.status)&&(data?.error_code||data?.error||data?.code||data?.msg)){save(null);throw new MemberError('session_expired')}
+  throw new MemberError('unavailable')}
+ async function token(){if(!session)return null;if(now()<session.expires_at)return session.access_token;refreshing??=renew().finally(()=>{refreshing=null});return refreshing}
  async function rest(path,method='GET',body){const tk=await token();if(!tk)throw new MemberError('session_expired');const r=await fetcher(SUPABASE_URL+'/rest/v1/'+path,{method,headers:{...headers(tk),Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(r.status===401){save(null);throw new MemberError('session_expired')}if(!r.ok)throw new MemberError('unknown');return r.json()}
  return {
   get session(){return session},

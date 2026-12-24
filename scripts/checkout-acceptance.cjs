@@ -607,7 +607,7 @@ else (async () => {
     await page.click('#signUpButton'); await page.waitForSelector('#signedIn:not([hidden])');
     assert.doesNotMatch(await page.innerText('#ordersCard'), new RegExp(orderA));
     await page.goto(origin + '/checkout.html?order=' + orderAId + '&lang=zh'); await page.waitForTimeout(1500);
-    assert.equal(await page.isVisible('#result'), false); assert.match(await page.innerText('#message'), /找不到訂單/);
+    assert.equal(await page.isVisible('#result'), false); assert.match(await page.innerText('#message'), /找不到這張訂單/);
     await page.context().close();
   });
   await step('21 管理員重設臨時密碼：A 用臨時密碼登入後必須先改密碼，改完才能下單', async () => {

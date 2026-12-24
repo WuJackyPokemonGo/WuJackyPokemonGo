@@ -183,9 +183,11 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
   let response;const sent=Date.now();const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
   const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok||result.error)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);noteServerTime(result,sent);return result.data}
  function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
- return {call,get serverClock(){return serverClock},get pending(){return pending?structuredClone(pending):null},
+ // 訂單沒成立，或訂單屬於會員帳號（用登入身分查，不需要查詢碼）時清掉，避免同一個分頁的下一個人看到。
+ function forgetCode(){try{session.removeItem(codeKey)}catch{}}
+ return {call,forgetCode,get serverClock(){return serverClock},get pending(){return pending?structuredClone(pending):null},
   async create(payload,captcha){if(!pending){const secret=newLookupSecret(random);pending={payload:structuredClone(payload),secret};session.setItem(key,JSON.stringify(pending));remember(payload.request_id,secret)}
-   try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required','p8591_member'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
+   try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required','p8591_member'].includes(e.code)){session.removeItem(key);pending=null;forgetCode()}throw e}},
   get lastCode(){try{return session.getItem(codeKey)||''}catch{return ''}},
   lookup(code){const {id,secret}=parseLookupCode(code);return call('lookup',{id},secret)},
   report(code,report,files){const {id,secret}=parseLookupCode(code);return callReport({id,report},secret,files)},
