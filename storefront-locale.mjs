@@ -39,6 +39,7 @@ export const labels={
 'Language / 語言':'Language',
 '聯絡方式 / Contact':'Contact',
 '色違與限定背景收藏':'Shiny Pokémon & Limited Backgrounds',
+'Pokémon GO 玩家的寶可夢賣場':'A Pokémon shop for Pokémon GO players',
 '逛商品 →':'Browse products →',
 '🛒 立即線上下單 →':'🛒 Order online →',
 '有問題？LINE 詢問 ↗':'Questions? Ask on LINE ↗',

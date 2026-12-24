@@ -1014,3 +1014,16 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
 }
 /* 商品名稱的短括號（例如「（大師球）」）整組換行，不會只剩「球）」一行（product-name-wrap.mjs，Duet 第 16 題）。 */
 .name-keep{white-space:nowrap}
+/* 手機頁首沒有「POKÉMON GO COLLECTION」小字，改由主標下面一行說明賣場；其他寬度頁首已有，不重複。 */
+.hero-banner .hero-what{display:none}
+@media(max-width:600px){
+ .hero-banner .hero-what{display:block;margin:0 auto;font-size:15px;line-height:1.4;font-weight:700;text-align:center;text-wrap:balance}
+ /* 主標後半句放不下就整句換到下一行，不再超出畫面被裁掉。 */
+ .hero-banner .hero-accent{display:inline-block;max-width:100%;white-space:normal}
+ html[lang|=ko] .hero-banner :is(h1,.hero-what){word-break:keep-all}
+ /* 自助結帳說明收成一行，商品更早出現。說明句仍留給報讀軟體；登入與付款回報在購買須知和結帳頁都有。 */
+ body.shop-page #selfOrderNotice:not([hidden]){position:relative;gap:0 8px;padding:0 10px;border-left-width:4px}
+ body.shop-page #selfOrderNotice strong{line-height:1.25}
+ body.shop-page #selfOrderNotice .notice-guide{min-height:44px;line-height:1.25}
+ body.shop-page #selfOrderNotice span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

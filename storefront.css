@@ -135,7 +135,7 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
     flex-grow: 1;
     padding-inline: clamp(3px, calc(10vw - 29px), 10px);
   }
-  .shop-page .catalog-controls { --pending-notice: 94px; --notice-gap: 8px; }
+  .shop-page .catalog-controls { --pending-notice: 46px; --notice-gap: 8px; }
   body.shop-page .self-order-notice,
   body.shop-page .order-state-notice {
     min-height: var(--pending-notice);

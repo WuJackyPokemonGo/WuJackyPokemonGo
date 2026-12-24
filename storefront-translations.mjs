@@ -34,6 +34,7 @@ const rows = {
  "主要導覽": ["メインナビゲーション","주 메뉴","Điều hướng chính","เมนูหลัก","Navigasi utama","Navegación principal","Navegação principal"],
  "色違與限定背景，": ["色違いと限定背景が、","색이 다른 포켓몬과 한정 배경,","Pokémon Shiny và phông nền giới hạn,","โปเกมอนสีแตกต่างและพื้นหลังจำกัด","Pokémon Shiny dan latar terbatas,","Pokémon variocolor y fondos limitados,","Pokémon brilhantes e fundos limitados,"],
  "一次找齊": ["ここで見つかる","한곳에서 만나보세요","tất cả ở một nơi","ครบในที่เดียว","semua di satu tempat","todo en un solo lugar","tudo em um só lugar"],
+ "Pokémon GO 玩家的寶可夢賣場": ["Pokémon GOプレイヤー向けポケモン販売ショップ", "Pokémon GO 플레이어를 위한 포켓몬 상점", "Cửa hàng Pokémon cho người chơi Pokémon GO", "ร้านโปเกมอนสำหรับผู้เล่น Pokémon GO", "Toko Pokémon untuk pemain Pokémon GO", "Tienda de Pokémon para jugadores de Pokémon GO", "Loja de Pokémon para jogadores de Pokémon GO"],
  "色違與限定背景收藏": ["色違い・限定背景コレクション","색이 다른 포켓몬과 한정 배경 컬렉션","Bộ sưu tập Shiny và phông nền giới hạn","คอลเลกชันสีแตกต่างและพื้นหลังจำกัด","Koleksi Shiny dan latar terbatas","Colección de Pokémon variocolor y fondos limitados","Coleção de Pokémon brilhantes e fundos limitados"],
  "🛒 立即線上下單 →": ["🛒 オンラインで注文 →", "🛒 온라인 주문 →", "🛒 Đặt hàng trực tuyến →", "🛒 สั่งซื้อออนไลน์ →", "🛒 Pesan online →", "🛒 Pedir en línea →", "🛒 Pedir online →"],
  "有問題？LINE 詢問 ↗": ["質問は LINE で ↗", "문의는 LINE으로 ↗", "Có câu hỏi? Hỏi qua LINE ↗", "มีคำถาม? ถามทาง LINE ↗", "Ada pertanyaan? Tanya di LINE ↗", "¿Dudas? Pregunta por LINE ↗", "Dúvidas? Pergunte no LINE ↗"],
