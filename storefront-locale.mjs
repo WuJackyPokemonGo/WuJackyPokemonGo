@@ -1,10 +1,12 @@
-import {additionalLocales, translatedLabel} from './storefront-translations.mjs';
+import {additionalLocales, translatedLabel, singularLabel} from './storefront-translations.mjs';
 
 export const supportedLocales = ['zh', 'en', ...additionalLocales];
 export const localeTag = (value = getLocale()) => value === 'zh' ? 'zh-Hant' : value;
 export const tr = (zh,en,locale=getLocale()) => locale==='zh'?zh:translatedLabel(zh,locale)??en;
+// 帶數量 {n} 的句子：西文、葡文在數量是 1 時用單數。回傳的文字仍保留 {n}。
+export const trCount = (zh,en,n,locale=getLocale()) => (Number(n)===1?singularLabel(zh,locale):undefined)??tr(zh,en,locale);
 // Translate a keyed label, then fill {name} placeholders (keys must not contain the values themselves).
-export const trf = (zh,en,vars={}) => Object.entries(vars).reduce((text,[k,v])=>text.split('{'+k+'}').join(String(v)),tr(zh,en));
+export const trf = (zh,en,vars={}) => Object.entries(vars).reduce((text,[k,v])=>text.split('{'+k+'}').join(String(v)),trCount(zh,en,vars.n));
 const bilingualPage = typeof document !== 'undefined' && !document.getElementById('language')?.querySelector('option[value="ja"]');
 const pageLocale = value => bilingualPage && additionalLocales.includes(value) ? 'en' : value;
 export function resolveLocale(saved,languages=[],fallback='zh-Hant',requested=null){

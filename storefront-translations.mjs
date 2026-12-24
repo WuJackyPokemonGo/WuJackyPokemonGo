@@ -223,4 +223,18 @@ const rows = {
  "這項商品已下架": ["この商品は掲載を終了しました","판매가 종료된 상품입니다","Sản phẩm này đã bị gỡ","สินค้านี้ถูกนำออกแล้ว","Produk ini sudah tidak dijual","Este producto fue retirado","Este produto foi retirado"],
 };
 
+// 數量剛好是 1 時的單數寫法（西文、葡文）。其他語言沒有這個變化，英文在原句處理。
+const singular = {
+ '剩餘 {n} 帳':{es:'Queda {n} cuenta',pt:'Resta {n} conta'},
+ '剩餘 {n} 套':{es:'Queda {n} set',pt:'Resta {n} conjunto'},
+ '🟠 庫存只剩 {n} 帳，你選了 {m}':{es:'🟠 Queda {n}, elegiste {m}',pt:'🟠 Resta {n}, você escolheu {m}'},
+ '🟠 庫存只剩 {n} 套，你選了 {m}':{es:'🟠 Queda {n} set, elegiste {m}',pt:'🟠 Resta {n} conjunto, você escolheu {m}'},
+ '庫存只剩 {n} 件，已停止結帳。請把數量調到 {n} 件以內再按立即購買。':{es:'Solo queda {n}, así que se detuvo el pago. Baja la cantidad a {n} y vuelve a pulsar Comprar ahora.',pt:'Resta só {n}, então o pagamento foi interrompido. Reduza a quantidade para {n} e toque em Comprar agora.'},
+ '{n} 件商品':{es:'{n} producto',pt:'{n} produto'},
+ '{n} 樣商品在售中':{es:'{n} producto a la venta',pt:'{n} produto à venda'},
+ '{n} 樣供貨待確認':{es:'{n} producto por confirmar',pt:'{n} produto a confirmar'},
+ '{n} 樣即將推出':{es:'{n} producto próximamente',pt:'{n} produto em breve'}
+};
+export const singularLabel = (key, locale) => Object.hasOwn(singular,key)?singular[key][locale]:undefined;
+
 export const translatedLabel = (key, locale) => (rows[key]??backgroundLabels[key])?.[additionalLocales.indexOf(locale)];

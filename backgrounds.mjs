@@ -6,7 +6,7 @@ import {localRegionName} from './region-names.mjs';
 import {renderActivityFeed,openActivityEvent,activityFeedVariantState} from './activity-feed-ui.mjs';
 import {detailPokemonRows,detailPokemonSections,pokemonFormLabel} from './backgrounds-detail-service.mjs';
 import {loadPublicBackgroundOverrides,mergeBackgroundOverrides} from './backgrounds-admin-service.mjs';
-import {getLocale,localeTag,setLocale,tr,trf,t,productName,bindStaticTranslations} from './storefront-locale.mjs';
+import {getLocale,localeTag,setLocale,tr,trf,trCount,t,productName,bindStaticTranslations} from './storefront-locale.mjs';
 import {loadCatalogWithFallback,stockLabel} from './storefront-service.mjs';
 import {initContactLinks} from './contact.mjs';
 import {initMenu,labelMenu} from './header-menu.mjs';
@@ -65,9 +65,9 @@ function appendProductSummary(host,row,{detail=false}={}){
   return;
  }
  const counts=backgroundProductSummary(row,products),tag=detail?'p':'span';
- if(counts.onSale)host.append(node(tag,tr('{n} 樣商品在售中',counts.onSale===1?'{n} product on sale':'{n} products on sale').replace('{n}',counts.onSale),'stockhint'));
- if(counts.inquiry)host.append(node(tag,tr('{n} 樣供貨待確認',counts.inquiry===1?'{n} product to confirm':'{n} products to confirm').replace('{n}',counts.inquiry),'stockhint pending'));
- if(counts.comingSoon)host.append(node(tag,tr('{n} 樣即將推出',counts.comingSoon===1?'{n} product coming soon':'{n} products coming soon').replace('{n}',counts.comingSoon),'stockhint pending'));
+ if(counts.onSale)host.append(node(tag,trCount('{n} 樣商品在售中',counts.onSale===1?'{n} product on sale':'{n} products on sale',counts.onSale).replace('{n}',counts.onSale),'stockhint'));
+ if(counts.inquiry)host.append(node(tag,trCount('{n} 樣供貨待確認',counts.inquiry===1?'{n} product to confirm':'{n} products to confirm',counts.inquiry).replace('{n}',counts.inquiry),'stockhint pending'));
+ if(counts.comingSoon)host.append(node(tag,trCount('{n} 樣即將推出',counts.comingSoon===1?'{n} product coming soon':'{n} products coming soon',counts.comingSoon).replace('{n}',counts.comingSoon),'stockhint pending'));
  if(!counts.onSale&&!counts.inquiry&&!counts.comingSoon&&(detail||counts.soldOut))host.append(node(tag,tr('暫無在售商品','No products on sale'),'subtle'));
 }
 

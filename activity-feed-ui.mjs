@@ -57,7 +57,8 @@ function buildPanel(panel,event,ctx){
  // Actions first: every link keeps its own behaviour.
  const actions=el('div',null,'ev-actions');
  if(event.background_ids.length){const a=el('a',tr('查看相關背景','View related backgrounds'),'ev-action primary');a.href=opts.backgroundHref(event.background_ids[0]);if(opts.onBackground)a.onclick=ev=>{ev.preventDefault?.();opts.onBackground(event.background_ids[0],{event})};actions.append(a)}
- if(event.related_product_ids.length){const b=el('button',tr('查看相關商品','View related products'),'ev-action');b.type='button';b.onclick=()=>{const target=panel.querySelector?.('.ev-products');target?.scrollIntoView?.({block:'nearest',behavior:reduceMotion()?'auto':'smooth'});target?.focus?.({preventScroll:true})};actions.append(b)}
+ // 關聯商品確定都不在公開目錄時不放按鈕，避免看起來像還能買；下方仍說明目前沒有上架。
+ if(event.related_product_ids.length&&!(products.state==='ready'&&!products.list.length)){const b=el('button',tr('查看相關商品','View related products'),'ev-action');b.type='button';b.onclick=()=>{const target=panel.querySelector?.('.ev-products');target?.scrollIntoView?.({block:'nearest',behavior:reduceMotion()?'auto':'smooth'});target?.focus?.({preventScroll:true})};actions.append(b)}
  const share=el('button',tr('複製分享連結','Copy share link'),'ev-action');share.type='button';const shareStatus=el('p',null,'ev-share-status');shareStatus.setAttribute('role','status');
  share.onclick=async()=>{const url=opts.shareUrl(event.event_id);try{await navigator.clipboard.writeText(eventTitle(event)+'\n'+url);shareStatus.textContent=tr('已複製活動連結。','Event link copied.')}catch{const input=el('input');input.value=url;input.readOnly=true;input.className='ev-share-input';input.setAttribute('aria-label',tr('活動連結','Event link'));shareStatus.replaceChildren(input);input.focus?.();input.select?.()}};
  actions.append(share);
