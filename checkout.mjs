@@ -274,17 +274,26 @@ function renderDone(){const box=$('orderDone');if(!box)return;const o=current&&s
  box.hidden=!msg;if(!msg)return;$('orderDoneTitle').textContent=tr(msg[0],msg[2]);$('orderDoneText').textContent=tr(msg[1],msg[3]);$('orderDoneCode').textContent=current?.code?tr('訂單編號：','Order: ')+current.code:'';const links=box.querySelector('.done-links');const mustReport=justDone==='placed'&&(mode==='pay'||mode==='report_only');if(links)links.hidden=mustReport;$('orderDoneMine').hidden=!profile}
 // 下單時頁首那句「依下方資訊付款並回報」：狀態離開可付款後改成中性文字。
 function settlePlacedPrompt(o){if(placedPrompt&&payInfoMode(o)!=='pay'&&!['p8591','overseas'].includes(payInfoMode(o))){placedPrompt=false;tell('訂單狀態已更新，請看下方最新狀態。','Order status updated. See the latest status below.')}}
+// 從「我的訂單」或查詢碼打開既有訂單：直接停在訂單與付款資訊，不用先滑過購物車和聯絡資料才看到回報入口。
+function showOrder(){if(!$('result').hidden)$('result').scrollIntoView({block:'start'})}
+function canReportPayment(o){return !!o&&['pay','report_only'].includes(payInfoMode(o))&&o.payment_method!=='p8591'&&!isOverseas(o.payment_method)&&!o.expired&&!o.auto_cancelled&&!o.payment_reported&&!(o.received>=o.total)&&['pending_review','awaiting_payment'].includes(o.status)}
+function jumpToReport(){const form=$('paymentForm');if(!form||form.hidden)return;form.scrollIntoView({behavior:'smooth',block:'start'});const amount=form.amount||form.elements?.amount;amount?.focus?.({preventScroll:true})}
+function renderReportJump(o){const jump=$('reportJump');if(!jump)return;const on=canReportPayment(o);jump.hidden=!on;jump.onclick=on?jumpToReport:null}
 function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderSteps(o);ol.replaceChildren();$('orderStopped').hidden=true;if(!r||payInfoMode(o)==='unknown')return;ol.classList.toggle('stopped',r.stopped);
  ol.setAttribute('role','list');ol.setAttribute('aria-label',tr('訂單進度','Order progress'));
  // 圖示（✓／●／空圈／✕）和讀屏文字都標出狀態，不只靠顏色。
+ // 「待回報付款」看起來像按鈕：可回報時點它會捲到下方表單，避免客人以為不能回報。
+ const jump=canReportPayment(o);
  for(const st of r.steps){const li=n('li',null,'step-'+st.state),dot=n('span',{done:'✓',current:'●',stop:'✕'}[st.state]??'','dot');dot.setAttribute('aria-hidden','true');if(st.state==='current')li.setAttribute('aria-current','step');
-  li.append(dot,n('span',tr(...{done:['已完成：','Completed: '],current:['目前步驟：','Current step: '],todo:['尚未開始：','Not started: '],stop:['已停止：','Stopped: ']}[st.state]),'step-state'),n('span',tr(st.zh,st.en),'label'));ol.append(li)}
+  li.append(dot,n('span',tr(...{done:['已完成：','Completed: '],current:['目前步驟：','Current step: '],todo:['尚未開始：','Not started: '],stop:['已停止：','Stopped: ']}[st.state]),'step-state'),n('span',tr(st.zh,st.en),'label'));
+  if(jump&&st.state==='current'){li.classList.add('step-jump');li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label',tr('前往回報付款','Go to payment report'));li.onclick=jumpToReport;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToReport()}}}
+  ol.append(li)}
  $('orderStopped').hidden=!r.stopped;$('orderStopped').textContent=r.stopped?statusText(o):''}
 function renderOrder(o){
  if(o!==current){revision++;missedChecks=0;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
  renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
- $('paymentForm').hidden=!['pay','report_only'].includes(payInfoMode(o))||o.payment_method==='p8591'||isOverseas(o.payment_method)||o.expired||o.auto_cancelled||o.payment_reported||o.received>=o.total||!['pending_review','awaiting_payment'].includes(o.status);
+ $('paymentForm').hidden=!canReportPayment(o);renderReportJump(o);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
  if(!$('paymentForm').hidden&&!paidTimeEdited)fillTime();
  $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid;sync();
@@ -309,6 +318,7 @@ function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f
 for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
 for(let m=0;m<60;m++)$('paymentForm').paid_minute.append(new Option(String(m).padStart(2,'0')));
 fillTime();$('paidNow').onclick=fillTime;for(const k of ['paid_date','paid_hour','paid_minute'])$('paymentForm')[k].addEventListener('change',()=>{paidTimeEdited=true});
+if($('reportJump'))$('reportJump').onclick=jumpToReport;
 async function run(fn){if(busy)return;revision++;busy=true;sync();try{await fn()}catch(e){tellError(e)}finally{busy=false;sync();if(queuedCheck){queuedCheck=false;resumeOrder()}}}
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate();sync()};
 applyContactLink($('lineLink'));applyContactLink($('otherLine'));
@@ -352,7 +362,7 @@ function rememberSource(){try{sessionStorage.setItem(SOURCE_KEY,buyNow?'buy':'ca
 function orderFromBuyNow(){let v=null;try{v=sessionStorage.getItem(SOURCE_KEY);sessionStorage.removeItem(SOURCE_KEY)}catch{}return v?v==='buy':buyNow}
 function clearOrdered(payload){if(preview)return;if(orderFromBuyNow()){clearBuyNow(sessionStorage);buyItem=null}else cartStore.update(list=>removeOrdered(list,payload.items));loadCart()}
 function submitOrder(payload){run(async()=>{if(!service.pending)rememberSource();submitting=true;renderCart();try{const result=await service.create(payload,captchaToken);clearOrdered(payload);code=profile?'':service.lastCode;justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else if(payInfoMode(shown(result))!=='pay')tell('訂單已成立，請保存查詢碼並確認最新狀態。','Order placed. Save your lookup code and check the latest status.');else{tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');placedPrompt=true}$('result').scrollIntoView({behavior:'smooth'})}finally{submitting=false;loadCart();renderCart();if(service.pending){code=service.lastCode;tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
-$('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null)})};
+$('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null);showOrder()})};
 $('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
 // 付款回報：所有原因都顯示在「送出付款回報」按鈕下方（紅字），欄位本身也標紅；送出中顯示「送出中…」並防止重複按。
 // 付款回報不需要人機驗證：伺服器只在下單時檢查 Turnstile，回報靠查詢碼或會員登入確認是本人。
@@ -411,7 +421,7 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
   const wanted=new URLSearchParams(location.search).get('order');
   if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted))}catch(e){tellError(e)}}
   if(config.enabled&&config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'checkout',callback:token=>{captchaToken=token;sync()},'expired-callback':()=>{captchaToken='';sync()},'error-callback':()=>{captchaToken='';tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');sync()}})};script.onerror=()=>tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');document.head.append(script)}}
- loadCart();booting=false;translate();$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');
+ loadCart();booting=false;translate();$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');if(current)showOrder();
  const guestBlocked=!config.allow_guest_checkout&&!preview&&!profile;
  if(!config.enabled)closeCheckout();else if(guestBlocked){$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}
  else if(earlyGuest){noticeMode('guest');guestView(false);if(!current)$('lookupCard').hidden=false}

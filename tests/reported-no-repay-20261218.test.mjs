@@ -66,7 +66,8 @@ test('V3 P0-1: summary keeps order code, method, order total (not "to pay") and 
  const sum=src.slice(src.indexOf('function renderSummary('));const line=sum.slice(0,sum.indexOf('\n'));
  assert.match(line,/reportedAwaitingCheck\(o\)\)\{lines\.push\(tr\('訂單總額：','Order total: '\)\+money\(o\.total\)\);if\(o\.reported_at\)lines\.push\(tr\('付款回報時間：'/);
  assert.match(src,/function holdLeft\(o\)\{if\(!o\|\|!o\.hold_until\|\|o\.expired\|\|o\.payment_reported/,'countdown hidden once reported');
- assert.match(src,/\$\('paymentForm'\)\.hidden=[^;]*o\.payment_reported/,'report form hidden once reported');
+ assert.match(src,/function canReportPayment\(o\)\{return !!o&&\['pay','report_only'\]\.includes\(payInfoMode\(o\)\)&&o\.payment_method!=='p8591'&&!isOverseas\(o\.payment_method\)&&!o\.expired&&!o\.auto_cancelled&&!o\.payment_reported/,'report form hidden once reported');
+ assert.match(src,/\$\('paymentForm'\)\.hidden=!canReportPayment\(o\)/,'report form follows canReportPayment');
  assert.match(src,/\$\('report'\)\.disabled=busy\|\|o\.payment_reported/,'cannot submit a second report');
  assert.match(src,/if\(reportedAwaitingCheck\(o\)\|\|/,'status line uses the shared reported text');
  assert.doesNotMatch(src,/report_hold_hours\|\|24/,'no 24-hour promise left on the status line');

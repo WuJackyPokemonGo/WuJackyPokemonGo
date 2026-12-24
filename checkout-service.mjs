@@ -328,7 +328,7 @@ export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
 
 // Owner warnings for a payment report (from admin_checkout checks). Each line names the other orders when the receipt repeats.
 export function paymentWarnings(checks){return (Array.isArray(checks)?checks:[]).map(c=>String(c?.message||'')+(Array.isArray(c?.orders)&&c.orders.length?`：${c.orders.join('、')}`:'')).filter(Boolean)}
-const PLACED_PAY=['訂單已成立！','請依下方資訊在期限內付款，付款後回報。','Order placed!','Please pay with the details below before the deadline, then report it.'];
+const PLACED_PAY=['訂單已成立！','請依下方資訊在期限內付款，付款後按「前往回報付款」。','Order placed!','Please pay with the details below before the deadline, then tap “Report payment”.'];
 export function doneMessage(justDone,o,mode){if(!justDone)return null;
  if(justDone==='reported')return ['已收到付款回報！','Wu Jacky 核對收款後就會安排交貨。','Payment report received!','Wu Jacky will arrange delivery after checking the payment.'];
  if(mode==='reported')return ['已收到付款回報',REPORTED_WAIT_TEXT[0],'Payment report received',REPORTED_WAIT_TEXT[1]];
