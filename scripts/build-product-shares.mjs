@@ -18,7 +18,7 @@ export function productSharePage(row){
  if(!productId.test(row.id))throw Error('Invalid product share ID');
  // 預覽標題用中文名稱（台灣客人為主），英文名稱放在說明行
  const title=escapeHtml(row.name||row.name_en),description=escapeHtml([row.name_en&&row.name_en!==row.name?row.name_en:'',SHARE_TAGLINE].filter(Boolean).join('・'));
- const defaultImage=new URL('assets/og/store.jpg?v=20261106',SITE);
+ const defaultImage=new URL('assets/og/store.jpg?v=20261224',SITE);
  const og=ogImages['p/'+row.id]?.source===row.image?ogImages['p/'+row.id]:null;
  const url=new URL(og?og.file+'?v='+og.sig:(row.image||defaultImage),SITE);
  const image=url.protocol==='https:'&&!url.username&&!url.password?url:defaultImage;

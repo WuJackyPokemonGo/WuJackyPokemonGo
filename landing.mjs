@@ -22,9 +22,10 @@ let products=[];
 // Product links should open in the shop. Hero video: muted autoplay loop; still poster when the visitor asks for less motion.
 const video=$('heroVideo');
 if(video){
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ // 減少動態、省流量：都停在封面，不下載影片（index.html 影片後面的小段程式先處理第一次載入）。
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),reduce={get matches(){return motion.matches||!!navigator.connection?.saveData}};
  const apply=()=>{if(reduce.matches){video.removeAttribute('autoplay');video.pause()}else{video.muted=true;video.play?.().catch(()=>{})}};
- apply();reduce.addEventListener?.('change',apply);
+ apply();motion.addEventListener?.('change',apply);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else if(!reduce.matches)video.play?.().catch(()=>{})});
  // Some in-app browsers (Messenger, LINE) ignore loop or pause the video on their own: restart it.
  const resume=()=>{if(!document.hidden&&!reduce.matches&&video.paused)video.play?.().catch(()=>{})};

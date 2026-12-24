@@ -126,7 +126,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
  body.shop-page .main:not(:has(#loadStatus button)) #products:empty{min-height:100vh}
 }
 
-/* ---------- 開場：沿用首頁影片的球，打開、放光、店名亮起，全長 1.9 秒 ---------- */
+/* ---------- 開場：獨立的地球圖（和首頁影片同一顆），打開、放光、店名亮起，全長 1.9 秒 ---------- */
 .opening{display:none}
 .opening-on .opening{--d:min(56vw,300px);position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#060b1c;color:#fff;cursor:pointer}
 /* 第一格只畫底色，球和光下一格才加入，不拖慢首頁主畫面 */
@@ -135,7 +135,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
 .opening-go .opening>*{display:block}
 .opening-stage{position:relative;width:var(--d);height:var(--d);animation:openingIn .4s cubic-bezier(.2,.8,.3,1) both}
 .opening-half{position:absolute;left:0;width:100%;height:50%;overflow:hidden;will-change:transform}
-.opening-half::before{content:'';position:absolute;left:0;width:100%;height:200%;border-radius:50%;background:url(assets/hero/intro.jpg) calc(var(--d)*-.189) calc(var(--d)*-.434)/calc(var(--d)*3.39) auto no-repeat}
+.opening-half::before{content:'';position:absolute;left:0;width:100%;height:200%;border-radius:50%;background:url(assets/hero/opening-ball.webp?v=20261224) center/100% 100% no-repeat}
 .opening-half.top{top:0;animation:openingTop .75s .5s cubic-bezier(.5,0,.2,1) both}
 .opening-half.bottom{bottom:0;animation:openingBottom .75s .5s cubic-bezier(.5,0,.2,1) both}
 .opening-half.bottom::before{top:-100%}
