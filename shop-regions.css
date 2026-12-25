@@ -181,7 +181,7 @@ body.home-page.shop-page #cartDialog .cartitem .actions button{min-width:44px;mi
 @media(max-width:1199px){
  body.shop-page.home-page .header{padding-block:10px}
  body.shop-page.home-page .toprow{gap:6px;align-items:center}
- body.shop-page.home-page .toprow .brand{display:flex;align-items:center;min-height:44px;flex:1 1 0;min-width:0;padding-right:0!important;line-height:1.05;white-space:normal}
+ body.shop-page.home-page .toprow .brand{display:flex;align-items:center;min-height:44px;flex:1 1 0;min-width:min-content;padding-right:0!important;line-height:1.05;white-space:normal}
  body.shop-page.home-page .header-actions .contact-actions{display:contents}
  body.shop-page.home-page .toprow>.header-member{order:2;flex:none;width:44px;min-width:44px!important;padding:0;justify-content:center;overflow:hidden}
  body.shop-page.home-page .toprow>.header-member span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -202,3 +202,29 @@ body.home-page.shop-page #cartDialog .cartitem .actions button{min-width:44px;mi
  body.shop-page.home-page #headerWatch{order:3}
  body.shop-page.home-page .header-actions .contact-actions>.line-link{order:3;flex:none;padding-inline:14px}
 }
+/* 剩下的小按鈕補到 44px；放大字 200% 時不撐寬頁面（12/26） */
+body.home-page.shop-page .offer-filters :is(label,input[type=number]){min-height:44px}
+.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls :is(.region-prev,.region-next,.region-toggle){min-width:44px;min-height:44px}
+.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls .region-dot{min-height:44px}
+@media(max-width:480px){
+ /* 九個圓點自己一排，箭頭和播放鈕在下一排 */
+ .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls{flex-wrap:wrap}
+ .shop-page .region-showcase[data-layout="banner"] .region-dots{order:-1;flex:1 1 100%}
+ .shop-page .region-showcase[data-layout="banner"] .region-dots .region-dot{flex:1 1 0;min-width:24px}
+}
+/* 沒有照片的商品色卡：顏色＋淡淡的球紋＋品名 */
+.tone-neutral{--np-a:#26346b;--np-b:#111a3a}.tone-grass{--np-a:#2c7a45;--np-b:#123f2b}.tone-fire{--np-a:#b3401c;--np-b:#5c1a12}.tone-water{--np-a:#1f66b8;--np-b:#0f2c63}.tone-bug{--np-a:#5f7414;--np-b:#2c3a0c}.tone-electric{--np-a:#8a6100;--np-b:#463000}.tone-fighting{--np-a:#a33a3a;--np-b:#4a1626}.tone-rock{--np-a:#7a6534;--np-b:#3a2e18}.tone-normal{--np-a:#5d6478;--np-b:#2b3040}.tone-ice{--np-a:#1f7a8c;--np-b:#0f3b55}.tone-dragon{--np-a:#4b45c4;--np-b:#1e1a66}.tone-dark{--np-a:#4d4560;--np-b:#1d1828}.tone-psychic{--np-a:#b03a6e;--np-b:#541a44}.tone-steel{--np-a:#4f6b80;--np-b:#22333f}.tone-flying{--np-a:#4a68b0;--np-b:#1f2f66}
+.shop-page .cover.noimage{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 8px;text-align:center;color:#fff;background:linear-gradient(150deg,var(--np-a),var(--np-b))}
+.shop-page .cover.noimage::before{content:"";position:absolute;z-index:-1;right:-18%;bottom:-22%;width:78%;aspect-ratio:1;border-radius:50%;border:2px solid #ffffff24;background:radial-gradient(circle,#ffffff2b 0 9%,transparent 9.6% 15%,#ffffff24 15.6% 17.6%,transparent 18.2%),linear-gradient(transparent 48.8%,#ffffff24 48.8% 51.2%,transparent 51.2%)}
+.shop-page .cover.noimage :is(b,span,small){color:#fff;max-width:100%;overflow-wrap:anywhere}
+.shop-page .cover.noimage .np-title{font-size:clamp(13px,10cqi,24px);line-height:1.25;font-weight:800;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.shop-page .cover.noimage .np-sub{font-size:clamp(12px,6.6cqi,16px);line-height:1.3;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.shop-page .cover.noimage .np-marks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:12px}
+.shop-page .cover.noimage .np-marks i{font-style:normal;font-size:12px;font-weight:700;line-height:1.3;padding:2px 8px;border-radius:99px;border:1px solid #ffffff73;color:#fff}
+.shop-page .cover.noimage .np-marks i:first-child:not(:only-child){border-color:#ffd76a;color:#ffe08a}
+.shop-page .cover.noimage small{font-size:12px;font-weight:500}
+/* 清單小卡：上方留給庫存標籤和愛心，品名、活動各一行靠下 */
+.shop-page .card .cover.noimage{justify-content:flex-end;gap:2px;padding:54px 6px 8px}
+.shop-page .card .cover.noimage :is(.np-title,.np-sub){flex:none;-webkit-line-clamp:1}
+@container (max-width:240px){.shop-page .cover.noimage :is(.np-marks,small){display:none}}
+@container (max-width:80px){.shop-page .cover.noimage .np-title{display:none}}

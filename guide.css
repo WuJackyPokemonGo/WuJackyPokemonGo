@@ -111,6 +111,7 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
  .js .menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #ffffff59;border-radius:10px;background:#ffffff1f;color:#fff;cursor:pointer}
  .js .g-header:not(.menu-open) .g-nav{display:none}
  .js .g-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.js .g-nav a{justify-content:center;white-space:normal;text-align:center}
- .g-top{flex-wrap:nowrap}.g-brand{flex:1 1 0;min-width:0}.g-actions{width:auto;flex:none}.g-line{flex:none}
+ .g-top{flex-wrap:wrap}.g-brand{display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;flex:1 1 0;min-width:min-content}.g-actions{width:auto;max-width:100%;flex:none;flex-wrap:wrap}.g-line{flex:none}
 }
 @media(max-width:560px){.g-brand{font-size:18px}.g-brand small{display:none}.g-actions{gap:6px}.g-actions select{flex:none;width:92px}.g-line{padding:8px;font-size:13px}}
+@media(max-width:374px){.g-actions select{width:74px;padding:6px 4px}}

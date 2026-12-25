@@ -35,7 +35,8 @@ function render(){
  // 讀取失敗不可以說成「沒有訂單」。
  else if(unread)box.append(n('p',tr('暫時讀不到訂單，請重新整理這一頁。','We could not load your orders. Please reload this page.'),'small'));
  else if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
- orders.forEach((o,i)=>{const a=n('a',null,'order-row tone-'+toneOf(o));a.style.setProperty('--i',i);a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),track(o),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)});
+ // 最新的訂單放最上面並標示
+ [...orders].sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).forEach((o,i)=>{const a=n('a',null,'order-row tone-'+toneOf(o)+(i?'':' latest'));if(!i)a.append(n('span',tr('最新訂單','Latest order'),'order-latest'));a.style.setProperty('--i',i);a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),track(o),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)});
 }
 // 有登入時，第一次拿到會員資料前顯示「正在載入」，不要先閃「目前還沒有訂單」（Jacky 12/14）。
 let loaded=false,unread=false;

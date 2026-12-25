@@ -1028,3 +1028,5 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
  body.shop-page #selfOrderNotice .notice-guide{min-height:44px;line-height:1.25}
  body.shop-page #selfOrderNotice span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+/* 頁尾連結放不下時換行（放大字 200%） */
+:is(.footer,footer.wrap) a{white-space:normal;overflow-wrap:anywhere}

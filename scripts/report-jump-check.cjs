@@ -33,6 +33,7 @@ const id='11111111-1111-4111-8111-111111111111',code=id+'.'+'a'.repeat(64);
   const name=`${entry}-${state}-${height}-${lang}`,shot=n=>shots&&page.screenshot({path:path.join(shots,`${name}-${n}.png`)});
   const why=[],want=['pay','report_only'].includes(state),inside=r=>!!r&&r.top>=0&&r.bottom<=height;let at=await view('#reportJump');await shot('首屏');
   const box=await view('#result');if(entry==='placed'){if(!inside(await view('#orderDone')))why.push('剛下單的完成卡不在首屏')}else if(!(box.top>=-1&&box.top<height/2))why.push('訂單資訊不在畫面上方 '+JSON.stringify(box));
+  if(state==='pay'){const t=await view('#holdTimer');if(!inside(t)||!/NT\$ [\d,]+｜/.test(await page.innerText('#holdTimer')))why.push('第一眼看不到金額和期限 '+JSON.stringify(t))}
   if(!want){if(at)why.push('不該出現按鈕');if(await page.locator('.step-jump').count())why.push('不該出現步驟捷徑')}
   else{if(!inside(at))why.push('按鈕不在首屏');
    for(const target of ['#reportJump','.step-jump']){if(!await page.locator(target).count()){why.push('沒有 '+target);continue}

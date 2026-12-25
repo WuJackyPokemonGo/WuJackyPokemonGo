@@ -1,4 +1,5 @@
 import {syncPageMeta} from './page-meta.mjs';
+import {coverTheme,coverIcon} from './cover-theme.mjs';
 import {markEntrance} from './card-entrance.mjs';
 import {BACKGROUNDS_DATA_URL,BACKGROUND_LOCATIONS_URL,WORLD_LAND_URL} from './background-data.mjs';
 import {createAtlasMap} from './backgrounds-map.mjs';
@@ -42,7 +43,7 @@ function backgroundImage(row){return referenceArtwork(row)}
 function coverZoomLabel(row){return trf('放大 {name} 背景圖','Enlarge {name} background',{name:[getLocale()!=='zh'?row.series:row.series_zh||row.series,regionLabel(row)].filter(Boolean).join(' ')})}
 function picture(row,url=backgroundImage(row)){
  const box=node('span',null,'picture');
- const fallback=()=>{box.classList.add('reference-cover',row.type==='special'?'cover-special':'cover-location');box.replaceChildren(node('span','','cover-mark'),node('span',getLocale()!=='zh'?row.series:row.series_zh||row.series,'cover-series'),' ',node('span',regionLabel(row),'cover-region'),node('span',tr('查看收藏詳情 ↗','Explore this entry ↗'),'cover-hint'));const z=box.closest('.cardzoom');if(z)z.setAttribute('aria-label',coverZoomLabel(row))};
+ const fallback=()=>{const theme=coverTheme(row);box.classList.add('reference-cover',row.type==='special'?'cover-special':'cover-location');box.dataset.tone=theme.tone;box.replaceChildren(node('span','','cover-mark'),node('span',getLocale()!=='zh'?row.series:row.series_zh||row.series,'cover-series'),' ',node('span',regionLabel(row),'cover-region'),node('span',tr('查看收藏詳情 ↗','Explore this entry ↗'),'cover-hint'));box.firstChild.append(coverIcon(theme.icon));const z=box.closest('.cardzoom');if(z)z.setAttribute('aria-label',coverZoomLabel(row))};
  if(!url){fallback();return box}const img=node('img');img.src=url;img.alt=title(row);img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=fallback;box.append(img);return box;
 }
 function renderReferences(r){
