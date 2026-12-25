@@ -9,16 +9,18 @@ const uuid=n=>`${String(n).repeat(8)}-1111-4111-8111-111111111111`,CODE='wj_chec
 const payload=n=>({request_id:uuid(n),email:'a@example.test',items:[{id:'p',qty:2,expected_price:100}]});
 const A={id:'A',email:'a@example.test'},B={id:'B',email:'b@example.test'};
 // who：目前登入的人；reply：伺服器怎麼回
-function setup({who=A,session=memory(),reply=()=>Response.json({data:{id:uuid(1)}})}={}){const st={who,reply,token:()=>st.who?'token-'+st.who.id:null},calls=[];
+function setup({who=A,session=memory(),reply=()=>Response.json({data:made(1)})}={}){const st={who,reply,token:()=>st.who?'token-'+st.who.id:null},calls=[];
  const make=()=>createCheckoutService({session,local:memory(),account:()=>st.who,token:async()=>st.token(),
   fetcher:async(_,o)=>{const body=JSON.parse(o.body);calls.push({...body,auth:o.headers.Authorization??null});return st.reply(body)}});
  return {st,calls,session,make,service:make()}}
+// 伺服器回的完整訂單（缺欄位的回應另見 order-tabs-20261225）。
+const made=n=>({id:uuid(n),code:'TEST',status:'pending_review',payment_method:'bank',payment_reported:false,total:200,received:0,hold_until:null,payment:null});
 const offline=()=>{throw TypeError('network')};
 const lost=async(o={})=>{const t=setup({...o,reply:offline});await assert.rejects(t.service.create(payload(1),'c'),{code:'connection'});t.calls.length=0;return t};
 
 test('會員單結果未明，登入失效後重試：不送出，訂單紀錄和查詢碼都留著',async()=>{
  for(const [token,code] of [[()=>null,'signin_again'],[()=>{throw new MemberError('session_expired')},'signin_again'],[()=>{throw new MemberError('unavailable')},'signin_unreachable'],[()=>{throw TypeError('network')},'signin_unreachable']])for(const reloaded of [false,true]){
-  const t=await lost();if(code==='signin_again')t.st.who=null;t.st.token=token;t.st.reply=()=>Response.json({data:{id:uuid(1)}});
+  const t=await lost();if(code==='signin_again')t.st.who=null;t.st.token=token;t.st.reply=()=>Response.json({data:made(1)});
   const s=reloaded?t.make():t.service;await assert.rejects(s.create(payload(1),'c'),{code});
   assert.equal(t.calls.length,0,'不可以送出');assert.ok(t.session.getItem(PENDING));assert.ok(t.session.getItem(CODE).startsWith(uuid(1)));
   if(code==='signin_again')assert.equal(s.pendingAccess,'signin');
@@ -27,7 +29,7 @@ test('會員單結果未明，登入失效後重試：不送出，訂單紀錄�
 test('換成別的帳號：不送出舊單；換回原帳號後用同一個識別碼和內容重試',async()=>{
  const t=await lost(),first=JSON.parse(t.session.getItem(PENDING));t.st.who=B;const other=t.make();
  assert.equal(other.pendingAccess,'other');await assert.rejects(other.create(payload(2),'c'),{code:'other_account'});assert.equal(t.calls.length,0);
- t.st.who=A;t.st.reply=()=>Response.json({data:{id:uuid(1)}});const back=t.make();assert.equal(back.pendingAccess,'ok');await back.create(payload(3),'c');
+ t.st.who=A;t.st.reply=()=>Response.json({data:made(1)});const back=t.make();assert.equal(back.pendingAccess,'ok');await back.create(payload(3),'c');
  assert.equal(t.calls.length,1);assert.deepEqual(t.calls[0].payload,first.payload);assert.equal(t.calls[0].secret,first.secret);assert.equal(t.calls[0].auth,'Bearer token-A');assert.equal(back.pending,null);
 });
 test('頁面是會員、第一次送出時登入已失效：不會變成訪客單，也不留下待確認紀錄',async()=>{
@@ -35,7 +37,7 @@ test('頁面是會員、第一次送出時登入已失效：不會變成訪客�
  await assert.rejects(s.create(payload(1),'c'),{code:'signin_again'});assert.equal(s.pending,null);assert.equal(t.session.m.size,0);
 });
 test('訪客單：之後登入會員再重試，仍以訪客身分送出',async()=>{
- const t=await lost({who:null});t.st.who=A;t.st.reply=()=>Response.json({data:{id:uuid(1)}});const s=t.make();assert.equal(s.pendingAccess,'ok');await s.create(payload(1),'c');
+ const t=await lost({who:null});t.st.who=A;t.st.reply=()=>Response.json({data:made(1)});const s=t.make();assert.equal(s.pendingAccess,'ok');await s.create(payload(1),'c');
  assert.equal(t.calls[0].auth,null);assert.ok(s.lastCode.startsWith(uuid(1)));
 });
 test('伺服器說憑證無效（401）或結果不明（503）：訂單紀錄保留',async()=>{
@@ -52,7 +54,7 @@ test('新訂單被拒絕：上一張訂單的查詢碼放回來；成立後才�
  for(const error of ['price_changed','check_order','terms_changed','closed']){t.st.reply=()=>Response.json({error},{status:409});await assert.rejects(s.create(payload(2),'c'),{code:error});assert.equal(s.lastCode,first);assert.equal(s.returnCode,first);assert.equal(s.pending,null)}
  t.st.reply=offline;await assert.rejects(s.create(payload(2),'c'));assert.ok(s.lastCode.startsWith(uuid(2)));assert.equal(s.returnCode,first,'結果未明時仍能回到上一張');
  const again=t.make();assert.equal(again.returnCode,first,'重新整理後也在');
- t.st.reply=()=>Response.json({data:{id:uuid(2)}});await again.create(payload(9),'c');assert.ok(again.returnCode.startsWith(uuid(2)));assert.ok(![...t.session.m.values()].some(v=>v.includes(uuid(1))),'舊查詢碼要清掉');
+ t.st.reply=()=>Response.json({data:made(2)});await again.create(payload(9),'c');assert.ok(again.returnCode.startsWith(uuid(2)));assert.ok(![...t.session.m.values()].some(v=>v.includes(uuid(1))),'舊查詢碼要清掉');
 });
 test('清查詢碼只清指定的那一張',async()=>{const t=setup({who:null});await t.service.create(payload(1),'c');t.service.forgetCode(uuid(2));assert.ok(t.service.lastCode);t.service.forgetCode(uuid(1));assert.equal(t.service.lastCode,'')});
 test('保存下單當下的顯示資料，不混進送出的內容',async()=>{
