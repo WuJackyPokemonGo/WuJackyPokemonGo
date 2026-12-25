@@ -35,7 +35,7 @@ const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
   assert.deepEqual(y.errs,[]);await x.context().close();await y.context().close()});
  for(const lang of ['zh','en','ja','ko','vi','th','id','es','pt'])await step(`${lang} 標題與說明各只顯示一種語言`,async()=>{const p=await open('after',390,lang);await p.locator('#allProducts summary').click();const n=await p.evaluate(()=>['summary','p'].map(s=>[...document.querySelectorAll('#allProducts '+s+' span')].filter(e=>e.getClientRects().length).length));assert.deepEqual(n,[1,1]);await p.context().close()});
  // 3. 抽 20 件：清單連結 → 商品頁名稱、價格相同
- const rows=[...fs.readFileSync(path.join(AFTER,'shop.html'),'utf8').matchAll(/<li><a href="([^"]+)">([^<]*)<\/a>.*?<b>([^<]*)<\/b>/g)],pick=Array.from({length:20},(_,i)=>rows[Math.floor(i*rows.length/20)]);
+ const rows=[...fs.readFileSync(path.join(AFTER,'shop.html'),'utf8').matchAll(/<li[^>]*><a href="([^"]+)"[^>]*>([^<]*)<\/a>.*?<b>([^<]*)<\/b>/g)],pick=Array.from({length:20},(_,i)=>rows[Math.floor(i*rows.length/20)]);
  const p=await open('after',390);
  await step('抽 20 件：點連結開到正確商品，名稱、價格和快照一致',async()=>{for(const [,href] of pick){const id=new URL(href,'https://x/').searchParams.get('product'),want=snap.products.find(v=>v.id===id);
   await p.goto(webs.after.origin+'/shop.html?lang=zh');await p.waitForSelector('#products .card, #products article');await p.locator('#allProducts summary').click();const li=p.locator(`#allProducts li:has(a[href="${href}"])`);
