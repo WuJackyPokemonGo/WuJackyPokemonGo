@@ -272,7 +272,7 @@ window.addEventListener('online',()=>{if(blocked)resumeOrder()});
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeOrder()});
 const methodName=(v,r)=>tr(...orderMethodName(v,r));
 async function copyText(text,button){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}const label=button.textContent;button.textContent=ok?tr('已複製 ✓','Copied ✓'):tr('請長按複製','Long-press to copy');setTimeout(()=>button.textContent=label,2000)}
-function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row');row.append(n('span',label+'：'+value));if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
+function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row'),text=n('span');text.append(n('span',label+'：','copy-label'),n('b',value,'copy-value'));row.append(text);if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
 function renderPayInfo(o){
  const box=$('payInfo');box.replaceChildren();box.classList.remove('pay-steps');
  const mode=payInfoMode(o);
@@ -286,7 +286,7 @@ function renderPayInfo(o){
  // 海外單：沒有帳號資訊、不用回報；Wu Jacky 透過 LINE 報價（新台幣金額僅供參考）。
  if(isOverseas(o.payment_method)){const t=o.overseas?.contacted_at&&o.hold_until?taipeiShort(o.hold_until):'';
   box.append(n('p',t?tr(`Wu Jacky 已透過 LINE 聯繫你，請依報價付款。保留至 ${t}，逾時未付款會自動取消。`,`Wu Jacky has contacted you on LINE. Please pay the quoted amount by ${t}; unpaid orders are cancelled automatically.`):tr(...overseasPlaced(o.payment_method)),'p8591-placed'),n('p',tr(...OVERSEAS_REFERENCE),'instructions'));return}
- const amountRow=()=>copyRow(tr('應付金額','Amount to pay'),money(due),String(due));
+ const amountRow=()=>{const row=copyRow(tr('應付金額','Amount to pay'),money(due),String(due));row.className+=' amount';return row};
  // 每種台灣付款方式都用 ①②③ 步驟呈現（Jacky 12/07：客人反映找不到銀行）。
  const step=(num,title,...kids)=>{const d=n('div',null,'lp-step'),h=n('p',null,'lp-step-title');h.append(n('span',num,'lp-num'),n('strong',tr(...title)));d.append(h,...kids);return d};
  const list=items=>{const ul=n('ul',null,'lp-shots');for(const s of items)ul.append(n('li',tr(...s)));return ul};
