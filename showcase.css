@@ -222,3 +222,4 @@ body.landing-page .footer{background:#0b1424;color:#d5dcef;border-top:1px solid 
 body.landing-page .footer :is(a,button,summary,.footer-privacy,.footer-privacy .clear){color:#e3e9f8}
 body.landing-page .footer .footer-privacy{color:#d5dcef}
 @media(min-width:901px){body.landing-page .site-nav .nav-member{display:none}}
+@media(max-width:600px){body.landing-page .landing-header .brand,body.landing-page .landing-header .brand .brand-text{white-space:normal;line-height:1.05}} /* 放大字時品牌名可以換行，不被按鈕蓋住 */
