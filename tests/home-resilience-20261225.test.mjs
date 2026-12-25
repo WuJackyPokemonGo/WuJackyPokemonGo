@@ -28,7 +28,7 @@ test('四頁的手機選單都不等主程式，主程式載入後也不會重�
  runInNewContext(codes[0],{document});const {initMenu}=await import('../header-menu.mjs');initMenu(document);
  assert.equal(on.length,1,'綁了兩次，按一下會開了又關');on[0]();assert.ok(cls.has('menu-open'));assert.equal(attr['aria-expanded'],'true');key({key:'Escape'});assert.ok(!cls.has('menu-open'));assert.equal(focused,1);
 });
-test('備援資料：首頁不顯示立即購買，並顯示核對時間',()=>{
- const js=read('landing.mjs');assert.match(js,/buyLabel:p=>p\.price==null\|\|snapshotAt\?t\('查看商品'\):t\('立即購買'\)/);assert.match(js,/snapshotAt=r\.snapshotAt/);assert.match(js,/backup\.hidden=!snapshotAt;backup\.textContent=snapshotAt\?catalogBackupNotice\(snapshotAt\)/);assert.match(home,/id="homeBackup"[^>]*hidden/);
+test('首頁主打按鈕一律是「查看商品」（按了是開商品頁，不是結帳）；備援資料顯示核對時間',()=>{
+ const js=read('landing.mjs');assert.match(js,/buyLabel:\(\)=>t\('查看商品'\)/);assert.doesNotMatch(js,/立即購買/);assert.match(js,/snapshotAt=r\.snapshotAt/);assert.match(js,/backup\.hidden=!snapshotAt;backup\.textContent=snapshotAt\?catalogBackupNotice\(snapshotAt\)/);assert.match(home,/id="homeBackup"[^>]*hidden/);
 });
 test('矮螢幕：封面不再限高裁掉店名',()=>assert.match(read('showcase.css'),/@media\(max-width:600px\) and \(max-height:700px\)\{body\.landing-page \.hero-banner \.hero-frame\{max-height:none\}\}/));
