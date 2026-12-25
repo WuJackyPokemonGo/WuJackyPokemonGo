@@ -1,8 +1,8 @@
 import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
-import {createStoredList,parseCart,setCartQty,removeFromCart,removeOrdered,sameItems,watchStorage} from './cart-store.mjs';
+import {createStoredList,parseCart,setCartQty,removeFromCart,removeOrdered,firstClear,sameItems,watchStorage} from './cart-store.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
 import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow,buyNowStamp} from './buy-now.mjs';
-import {createOrderLock} from './order-lock.mjs';
+import {createOrderLock,personTag} from './order-lock.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
@@ -404,7 +404,8 @@ function confirmEmail(payload){confirmSummary(payload);const d=$('emailConfirm')
 const SOURCE_KEY='wj_checkout_source_v1';
 function rememberSource(){try{sessionStorage.setItem(SOURCE_KEY,buyNow?'buy':'cart')}catch{}}
 function orderFromBuyNow(){let v=null;try{v=sessionStorage.getItem(SOURCE_KEY);sessionStorage.removeItem(SOURCE_KEY)}catch{}return v?v==='buy':buyNow}
-function clearOrdered(payload){if(preview)return;if(orderFromBuyNow()){clearBuyNow(sessionStorage);buyItem=null}else cartStore.update(list=>removeOrdered(list,payload.items));loadCart()}
+function clearOrdered(payload){if(preview)return;if(!firstClear(()=>localStorage,personTag(payload.request_id)))payload={...payload,items:[]};// 已經扣過：購物車不再動，立即購買照常清掉
+ if(orderFromBuyNow()){clearBuyNow(sessionStorage);buyItem=null}else cartStore.update(list=>removeOrdered(list,payload.items));loadCart()}
 // 會員下單成功後，網址換成這張訂單，重新整理或 App 重新載入都會回到訂單。用 replaceState，不多一筆返回紀錄；buy=now 一併拿掉。
 // 訪客沒有登入可以證明身分，查詢碼就是訂單鑰匙，不能放進網址，所以訪客不換。
 function keepOrderURL(id){if(preview||!profile||!id)return;try{const url=new URL(location.href);url.searchParams.delete('buy');url.searchParams.set('order',id);history.replaceState(history.state,'',url)}catch{}}
