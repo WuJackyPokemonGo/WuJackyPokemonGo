@@ -11,7 +11,6 @@ import {DEFAULT_MAX_UNITS,maxUnitsFrom,orderUnits} from './order-limits.mjs';
 import {backgroundsForProduct,loadBackgroundRecords} from './product-backgrounds.mjs';
 import {productShareLink} from './product-link.mjs';
 import {setProductName} from './product-name-wrap.mjs';
-import {initAllProducts} from './all-products.mjs';
 import {tr,trf,t,getLocale,localeTag,setLocale,productName,productDescription,bindStaticTranslations} from './storefront-locale.mjs';
 import {catalogOrderMode} from './catalog-order-mode.mjs';
 import {catalogBackupNotice,orderStateNotice} from './catalog-backup-notice.mjs';
@@ -307,6 +306,7 @@ syncCrossLinks();
 async function loadPreviewCovers(){const waiting=products.filter(p=>!(p.images??[]).length);if(!waiting.length)return;try{const records=await loadBackgroundRecords();for(const p of waiting){const b=backgroundsForProduct(records,p.id).find(x=>x.image);if(b)previewCovers.set(p.id,b)}if(previewCovers.size){renderProducts();if(active&&$('detailDialog').open)renderDetail(active)}}catch{}}
 // Home refresh: events, quick search and deep links share the loaded public catalog.
 window.addEventListener('wj-open-product',e=>{const p=products.find(x=>x.id===e.detail);if(p)openDetail(p)});
+import {initAllProducts} from './all-products.mjs';
 // 頁尾的上架中商品清單：讀到即時目錄才更新；備援資料時維持快照內容和時間。分類與「請洽詢」跟著語言。
 const allProducts=initAllProducts($('allProducts'),{t});allProducts.render();
 window.addEventListener('wj-products-ready',e=>{if(!snapshotAt)allProducts.update(e.detail)});
