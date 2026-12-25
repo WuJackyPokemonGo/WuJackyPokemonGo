@@ -185,8 +185,8 @@ main:has(>#result:not([hidden]))>.layout{order:1}
 @media(hover:hover) and (pointer:fine){.order-row{transition:transform .2s,box-shadow .2s}.order-row:hover{transform:translateY(-3px);box-shadow:0 12px 28px #ffcf4a40}}
 @media(min-width:900px){
  .member-page main>.account-card{max-width:none}
- .member-page main:has(>#signedIn:not([hidden])){display:grid;grid-template-columns:minmax(300px,.8fr) 1.7fr;gap:0 24px;align-items:start}
- .member-page main:has(>#signedIn:not([hidden]))>:is(.page-head,#message){grid-column:1/-1}
+ .member-page main:has(>#ordersCard:not([hidden])){display:grid;grid-template-columns:1.7fr minmax(300px,.8fr);gap:0 24px;align-items:start}
+ .member-page main:has(>#ordersCard:not([hidden]))>:is(.page-head,#message){grid-column:1/-1}
  .member-page main>:is(#signedOut,#forceChange){width:min(620px,100%);margin-inline:auto}
 }
 @media(max-width:720px){.page-head{padding:14px 20px 52px}.page-head::after{width:190px;height:190px;right:-50px;top:-50px;opacity:.22}.pay-steps .copy-label::after{content:"\A";white-space:pre}.pay-steps .copy-value{font-size:1.2rem}.pay-steps .copy{min-width:5em}.member-page header{flex-wrap:wrap;gap:8px 12px}.member-page .head-links{flex:1 1 100%;order:1}.head-nav a{padding:6px 11px;font-size:13px}.pay-steps.bank{padding:14px}.flow{gap:8px;font-size:12.5px;line-height:1.4}}
@@ -233,3 +233,5 @@ footer .head-nav{justify-content:center;margin-bottom:16px}footer .head-nav a{co
 }
 /* 訂單載入中先留高度，載入完不往下推 */
 #orders:has(>.loading){min-height:75vh}
+/* 進場動畫途中也不小於 44px */
+.pw-eye{min-height:46px}
