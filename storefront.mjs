@@ -67,9 +67,11 @@ const offers=el('div',null,'offer-filters'),onlyStock=el('input'),floor=el('inpu
 const stockToggle=el('label'),stockCaption=el('span');
 onlyStock.type='checkbox';
 stockToggle.append(onlyStock,stockCaption);
+let priceTyping=0;const applyPrices=()=>{if(!priceTyping)return;clearTimeout(priceTyping);priceTyping=0;renderProducts()};
 for(const field of [floor,ceiling]){
  field.type='number';field.min='0';field.inputMode='numeric';
- field.oninput=()=>renderProducts();
+ // 數字還沒打完時不提示價格填反、也不清空商品：停 0.6 秒或離開欄位才套用。
+ field.oninput=()=>{clearTimeout(priceTyping);priceTyping=setTimeout(applyPrices,600)};field.onchange=applyPrices;
 }
 onlyStock.onchange=()=>renderProducts();
 offers.append(stockToggle,el('span','NT$'),floor,el('span','–'),ceiling);

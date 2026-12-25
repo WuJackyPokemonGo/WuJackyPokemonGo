@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath} from 'node:url';
 import {MARKER,allProductsHtml,injectAllProducts,checkAllProducts,listedProducts,priceText} from '../scripts/all-products-list.mjs';
+import {imageURL} from '../storefront-service.mjs';import {sortStorefrontManual} from '../product-sort-groups.mjs';import {inGroups,groupOf} from '../all-products.mjs';
 import {stage} from '../scripts/stage-pages.mjs';
 import {LINE_CONTACT_URL} from '../contact.mjs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
@@ -43,7 +44,8 @@ test('repo 的 shop.html 只放標記；打包後的 shop.html 才有清單，�
   stage(fileURLToPath(new URL('..',import.meta.url)),dest);
   const html=readFileSync(join(dest,'shop.html'),'utf8');
   assert.deepEqual(checkAllProducts(html,snapshot),[]);
-  assert.equal(html.replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<\/details>/,MARKER),read('shop.html'),'其他內容不變');
+  const preload=/<link rel="preload" as="image" href="([^"]+)" fetchpriority="high">/;assert.equal(html.match(preload)?.[1],imageURL(sortStorefrontManual([...snapshot.products])[0].images[0].path),'預載推薦排序第一件的商品圖');
+  assert.equal(html.replace(preload,'').replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<!--\/ALL_PRODUCTS--><\/details>/,MARKER),read('shop.html'),'其他內容不變');
   assert.ok(html.indexOf('id="allProducts"')>html.indexOf('<footer'),'放在頁尾，不推動商品');
   for(const p of snapshot.products.filter(p=>p.status==='sold_out'))assert.ok(!html.includes('product='+p.id),p.sku);
  }finally{rmSync(dest,{recursive:true,force:true})}
@@ -72,4 +74,13 @@ test('全部售完：顯示目前沒有上架商品（九種語言），不擋�
 });
 test('主程式接手前，商品連結不能點，也用 Tab 選不到；說明怎麼查看商品',()=>{
  const html=allProductsHtml(snap([P()]));assert.match(html,/\.all-products:not\(\.ready\) li a\{pointer-events:none/);assert.match(html,/<a href="shop\.html\?product=a" tabindex="-1">/);assert.match(html,/class="need-js">[^<]*JavaScript[^<]*@WuJacky/);
+});
+test('依分類收合：每件只出現一次，件數相符，分類名稱九種語言；供貨未知的標「供貨待確認」',()=>{
+ const rows=listedProducts(snapshot.products),groups=inGroups(rows),html=allProductsHtml(snapshot);
+ assert.equal(groups.flatMap(g=>g.rows).length,rows.length);assert.equal(new Set(groups.flatMap(g=>g.rows).map(p=>p.id)).size,rows.length);
+ assert.equal((html.match(/<details data-group=/g)??[]).length,groups.length);assert.doesNotMatch(html,/<details data-group="[^"]*" open/);
+ for(const g of groups)assert.ok(html.includes(`${g.key} (${g.rows.length})</span>`),g.key);
+ assert.equal(groupOf([]),'其他商品');assert.equal(groupOf(['色違','大師球']),'大師球');
+ const names=html.match(/data-group="背景"><summary>(.*?)<\/summary>/)[1];assert.equal([...names.matchAll(/<span lang=/g)].length,9);
+ const pending=rows.filter(p=>p.status==='inquiry_only').length;assert.equal((html.match(/<em>供貨待確認<\/em>/g)??[]).length,pending);assert.doesNotMatch(allProductsHtml(snap([P()])),/<em>/);
 });

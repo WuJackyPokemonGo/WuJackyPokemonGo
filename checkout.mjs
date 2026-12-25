@@ -267,7 +267,9 @@ function renderStale(){const on=missedChecks>0&&!blocked&&!!current&&['pay','rep
  if(staleNote.hidden===on)staleNote.hidden=!on;const text=on?tr('訂單狀態暫時無法確認，已付款請勿再付。','We cannot confirm your order status right now. If you already paid, do not pay again.'):'';if(staleNote.textContent!==text)staleNote.textContent=text;
  for(const b of $('payInfo').querySelectorAll('.copy'))b.disabled=busy||on}
 function renderTimer(){const t=$('holdTimer');if(!t)return;watchPhase();const o=current&&shown(current),left=holdLeft(o)?new Date(o.hold_until)-clock():0;t.hidden=!(left>0);renderReportDeadline(o,left>0);if(!(left>0))return;const s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60,pad=x=>String(x).padStart(2,'0'),left_=(h?h+':'+pad(m):m)+':'+pad(sec);
- t.textContent=tr(`⏱ 請在 ${left_} 內付款（${taipeiShort(o.hold_until)} 前）`,`⏱ Pay within ${left_} (by ${taipeiShort(o.hold_until)}, Taiwan time)`);t.classList.toggle('urgent',s<600)}
+ // 金額和期限放在同一條，第一眼就看得到。8591 用專屬賣場的應付金額；還沒有金額時只寫期限。
+ const due=o.payment_method==='p8591'?o.p8591?.payable:isOverseas(o.payment_method)?null:o.total-(o.received||0),sum=due>0?money(due)+'｜':'';
+ t.textContent=tr(`⏱ ${sum}請在 ${left_} 內付款（${taipeiShort(o.hold_until)} 前）`,`⏱ ${sum}Pay within ${left_} (by ${taipeiShort(o.hold_until)}, Taiwan time)`);t.classList.toggle('urgent',s<600)}
 setInterval(renderTimer,1000);setInterval(renderSummary,30000);
 function resumeOrder(){
  if(document.visibilityState!=='visible'||!current||preview)return;
@@ -325,7 +327,9 @@ let justDone='';
 // V3 P0-1 補修（Dot V3 複驗）：完成卡和頁首通知都依「目前畫面上的訂單狀態」決定文字，
 // 只有還能付款（mode==='pay'）時才出現付款指示；別頁回報後按更新、跨過付款期限或已核款時，不再催付款。
 function renderDone(){const box=$('orderDone');if(!box)return;const o=current&&shown(current),mode=payInfoMode(o),msg=doneMessage(justDone,o,mode);
- box.hidden=!msg;if(!msg)return;$('orderDoneTitle').textContent=tr(msg[0],msg[2]);$('orderDoneText').textContent=tr(msg[1],msg[3]);$('orderDoneCode').textContent=current?.code?tr('訂單編號：','Order: ')+current.code:'';const links=box.querySelector('.done-links');const mustReport=justDone==='placed'&&(mode==='pay'||mode==='report_only');if(links)links.hidden=mustReport;$('orderDoneMine').hidden=!profile}
+ box.hidden=!msg;if(!msg)return;$('orderDoneTitle').textContent=tr(msg[0],msg[2]);$('orderDoneText').textContent=tr(msg[1],msg[3]);$('orderDoneCode').textContent=current?.code?tr('訂單編號：','Order: ')+current.code:'';const links=box.querySelector('.done-links');const mustReport=justDone==='placed'&&(mode==='pay'||mode==='report_only');if(links)links.hidden=mustReport;
+ // 要付款的單：完成提示縮成一行，把位置讓給金額、期限和收款帳號。
+ box.classList.toggle('compact',justDone==='placed'&&mode==='pay'&&mustReport);$('orderDoneMine').hidden=!profile}
 // 下單時頁首那句「依下方資訊付款並回報」：狀態離開可付款後改成中性文字。
 function settlePlacedPrompt(o){if(placedPrompt&&payInfoMode(o)!=='pay'&&!['p8591','overseas'].includes(payInfoMode(o))){placedPrompt=false;tell('訂單狀態已更新，請看下方最新狀態。','Order status updated. See the latest status below.')}}
 // 從「我的訂單」或查詢碼打開既有訂單：直接停在訂單與付款資訊，不用先滑過購物車和聯絡資料才看到回報入口。

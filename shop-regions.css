@@ -139,7 +139,7 @@ body.shop-page #detailStock{color:var(--wj-muted)}
 
 /* ===== 使用體驗調整（12/25）===== */
 /* 選單多了購買須知、購物車、會員：電腦版頁首已有同樣按鈕的頁面不重複放。 */
-@media(min-width:601px){body.shop-page .site-nav :is(.nav-cart,.nav-member){display:none}}
+@media(min-width:1200px){body.shop-page .site-nav :is(.nav-cart,.nav-member){display:none}}
 /* 商品詳情：加入購物車、立即購買都在固定列，任何寬度都看得到。 */
 #detailDialog .actions{flex-wrap:wrap;gap:8px 10px}
 #detailDialog .actions .qty{flex:1 1 100%}
@@ -159,7 +159,7 @@ body.shop-page #detailStock{color:var(--wj-muted)}
 body.home-page.shop-page :is(.product-tag,.stock-badge,.product-media .status,.sku,.price>small,.browse-note,#count,.filters .chip,.collection-link,.card-actions .btn){font-size:max(12px,.75rem)}
 .price-reversed .btn{margin-top:12px;min-height:44px}
 @media(max-width:700px){
- body.home-page.shop-page .toolbar{grid-template-columns:minmax(0,1fr) auto 150px}
+ body.home-page.shop-page .toolbar{grid-template-columns:minmax(0,1fr) auto 160px}
  html[lang^=zh] body.home-page.shop-page .toolbar{grid-template-columns:minmax(0,1fr) auto 126px}
 }
 @media(max-width:374px){html:not([lang^=zh]) body.home-page.shop-page .toolbar{grid-template-columns:auto minmax(0,1fr)}html:not([lang^=zh]) body.home-page.shop-page .toolbar #search{grid-column:1/-1}}
@@ -178,7 +178,7 @@ body.home-page.shop-page :is(.card-actions .card-detail-link,.guide-link,.notice
 body.home-page.shop-page #cartDialog .cartitem .actions button{min-width:44px;min-height:44px}
 @media(min-width:701px){body.home-page.shop-page .catalog-mobile-guide{display:none}}
 /* 手機目錄頁首一列：品牌、會員、購物車、語言、選單；收藏和 LINE 在選單裡。寬度和選單按鈕出現的範圍相同 */
-@media(max-width:600px){
+@media(max-width:1199px){
  body.shop-page.home-page .header{padding-block:10px}
  body.shop-page.home-page .toprow{gap:6px;align-items:center}
  body.shop-page.home-page .toprow .brand{display:flex;align-items:center;min-height:44px;flex:1 1 0;min-width:0;padding-right:0!important;line-height:1.05;white-space:normal}
@@ -188,10 +188,17 @@ body.home-page.shop-page #cartDialog .cartitem .actions button{min-width:44px;mi
  body.shop-page.home-page #headerCart{order:3;min-width:52px;padding-inline:6px}
  body.shop-page.home-page .header-actions .language-control{order:4}
  body.shop-page.home-page .menu-toggle{order:5}
- .js body.shop-page.home-page .header:not(.menu-open) :is(#headerWatch,.contact-actions>.line-link){display:none}
  /* 目錄上方已有同樣的購買須知連結 */
  body.shop-page .main:has(#selfOrderNotice:not([hidden])) .catalog-mobile-guide{display:none}
  body.shop-page.home-page .header-actions>.header-email{order:8}
+}
+/* 600px 以下放不下收藏和 LINE，收進選單；以上直接放在同一排 */
+@media(max-width:600px){
+ .js body.shop-page.home-page .header:not(.menu-open) :is(#headerWatch,.contact-actions>.line-link){display:none}
  body.shop-page.home-page #headerWatch{order:6;flex:1 1 100%}
  body.shop-page.home-page .header-actions .contact-actions>.line-link{order:7;flex:1 1 60%}
+}
+@media(min-width:601px) and (max-width:1199px){
+ body.shop-page.home-page #headerWatch{order:3}
+ body.shop-page.home-page .header-actions .contact-actions>.line-link{order:3;flex:none;padding-inline:14px}
 }

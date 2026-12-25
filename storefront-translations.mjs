@@ -112,6 +112,7 @@ const rows = {
  '可供貨': ['在庫あり','재고 있음','Có hàng','มีสินค้า','Tersedia','Disponible','Disponível'],
  '庫存偏低': ['在庫わずか','재고 부족','Sắp hết hàng','สินค้าเหลือน้อย','Stok terbatas','Pocas unidades','Estoque baixo'],
  '已售罄': ['売り切れ','품절','Hết hàng','สินค้าหมด','Habis','Agotado','Esgotado'],
+ '其他商品': ['その他の商品','기타 상품','Sản phẩm khác','สินค้าอื่น ๆ','Produk lainnya','Otros productos','Outros produtos'],
  '供貨待確認': ['在庫要確認','재고 확인 필요','Cần xác nhận hàng','ต้องตรวจสอบสินค้า','Ketersediaan perlu dikonfirmasi','Disponibilidad por confirmar','Disponibilidade a confirmar'],
  '庫存待確認': ['在庫要確認','재고 확인 필요','Cần xác nhận tồn kho','ต้องตรวจสอบสต็อก','Stok perlu dikonfirmasi','Stock por confirmar','Estoque a confirmar'],
  '即將推出': ['近日登場','출시 예정','Sắp ra mắt','เร็ว ๆ นี้','Segera hadir','Próximamente','Em breve'],

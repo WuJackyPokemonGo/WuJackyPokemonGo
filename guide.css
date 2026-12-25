@@ -104,3 +104,13 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 放大字到 200% 時，選單和按鈕可以換行，不撐寬頁面 */
 .g-actions{flex-wrap:wrap}.g-line,.g-nav a{white-space:normal;max-width:100%}
+/* 手機和平板：頁首一排，導覽收進選單；沒有 JavaScript 時全部展開 */
+.menu-toggle{display:none}
+@media(max-width:999px){
+ .menu-toggle svg path{transform-origin:12px 12px}.menu-open .menu-toggle path:nth-child(1){transform:translateY(5px) rotate(45deg)}.menu-open .menu-toggle path:nth-child(2){opacity:0}.menu-open .menu-toggle path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+ .js .menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #ffffff59;border-radius:10px;background:#ffffff1f;color:#fff;cursor:pointer}
+ .js .g-header:not(.menu-open) .g-nav{display:none}
+ .js .g-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.js .g-nav a{justify-content:center;white-space:normal;text-align:center}
+ .g-top{flex-wrap:nowrap}.g-brand{flex:1 1 0;min-width:0}.g-actions{width:auto;flex:none}.g-line{flex:none}
+}
+@media(max-width:560px){.g-brand{font-size:18px}.g-brand small{display:none}.g-actions{gap:6px}.g-actions select{flex:none;width:92px}.g-line{padding:8px;font-size:13px}}

@@ -103,6 +103,6 @@ fetch(ACTIVITY_FEED_URL).then(r=>r.ok?r.json():null).then(feed=>{
 document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]'))track('line_click')});
 track('page_view');track.source?.('home');
 // 第十階段 P0-2：電腦版頁首排成一列；較長的語言或瀏覽器放大後一列放不下時，導覽改到第二列，避免文字互相蓋住。
-initHeaderFit('(min-width:900px) and (orientation:landscape)');
+initHeaderFit('(min-width:1200px)');
 // 窄電腦版只顯示信封圖示，滑過時顯示完整信箱。
 document.querySelector('.landing-header .header-email')?.setAttribute('title','Email：'+SHOP_EMAIL_TEXT);

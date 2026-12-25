@@ -2,7 +2,7 @@
    動畫只用 transform 和 opacity；減少動態時直接顯示最終畫面。 */
 
 /* ---------- 商品卡片：4:3 外框，依 card-crops.mjs 放大到寶可夢和背景 ---------- */
-.card-frame{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;background:#101a33}
+.card-frame{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(150deg,#eef2fb,#d9e1f2)}
 .card-frame>img,.product-media .card-frame>.cover{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:contain;border-radius:0;background:none}
 .card-frame.is-cropped>img,.product-media .card-frame.is-cropped>img.cover{inset:0 auto auto 0;height:auto;transform-origin:0 0}
 body.shop-page .product-media{padding:0}
@@ -45,9 +45,9 @@ body.shop-page .product-media .status{top:10px;left:10px}
 .spot-pic.is-master::after{display:none}
 .spot-pic .card-marks{left:16px;bottom:16px}.spot-pic .card-marks>span{font-size:16px;min-height:34px;padding:5px 13px}
 
-/* ---------- 手機頁首：收成一到兩排，其餘放進選單 ---------- */
+/* ---------- 手機和平板頁首：收成一排，其餘放進選單（1200px 以上才放得下整排導覽） ---------- */
 .menu-toggle{display:none}
-@media(max-width:600px){
+@media(max-width:1199px){
  body.home-page .header{padding:10px 12px}
  body.home-page .toprow{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
  body.home-page .toprow .brand{flex:1 1 0;min-width:88px;padding-right:0!important;font-size:19px;line-height:1.15;white-space:nowrap}
@@ -58,6 +58,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
  /* 語言：整顆按鈕都是原本的下拉選單，畫面只留地球圖示 */
  body.home-page .header-actions .language-control{position:relative;flex:none;width:44px;height:44px;border:1px solid #ffffff59;border-radius:10px;background:#ffffff1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='1.7' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c5 5.500 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18'/%3E%3C/svg%3E") center/24px no-repeat}
  body.shop-page .header-actions .language-control{border-color:#4b370f66;background-color:#fff8e2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%234b370f' stroke-width='1.7' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c5 5.500 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18'/%3E%3C/svg%3E")}
+ body.home-page .header-actions .language-control>span{display:none}
  body.home-page .header-actions .language-control #language{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;opacity:0;cursor:pointer;font-size:16px}
  body.home-page .language-control:focus-within{outline:3px solid #75a7f5;outline-offset:3px}
  body.home-page .header-actions .contact-actions>.line-link{flex:none;width:auto;min-width:52px!important;min-height:44px;padding:4px 8px;border-radius:10px;font-size:13px}
@@ -81,6 +82,12 @@ body.shop-page .product-media .status{top:10px;left:10px}
  /* 沒有 JavaScript 時不收合，連結全部看得到 */
  .js body.home-page .header:not(.menu-open) .site-nav,.js body.home-page .header:not(.menu-open) .header-email{display:none}
  html:not(.js) .menu-toggle{display:none}
+}
+@media(min-width:601px) and (max-width:1199px){
+ body.home-page .header{padding:10px 20px}
+ body.home-page .toprow .brand{font-size:22px}
+ body.home-page .toprow>.header-member span{max-width:none}
+ body.home-page .header .site-nav{grid-template-columns:repeat(4,1fr)}
 }
 @media(max-width:374px){
  body.home-page .toprow>.header-member span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -222,4 +229,5 @@ body.landing-page .footer{background:#0b1424;color:#d5dcef;border-top:1px solid 
 body.landing-page .footer :is(a,button,summary,.footer-privacy,.footer-privacy .clear){color:#e3e9f8}
 body.landing-page .footer .footer-privacy{color:#d5dcef}
 @media(min-width:901px){body.landing-page .site-nav .nav-member{display:none}}
-@media(max-width:600px){body.landing-page .landing-header .brand,body.landing-page .landing-header .brand .brand-text{white-space:normal;line-height:1.05}} /* 放大字時品牌名可以換行，不被按鈕蓋住 */
+/* 位置不夠時先縮短「會員登入」，再讓品牌名換行（放大字時不被按鈕蓋住） */
+@media(max-width:600px){body.landing-page .landing-header .toprow .brand{flex:1 1 auto;min-width:min-content;line-height:1.05;white-space:normal}body.landing-page .landing-header .toprow>.header-member{flex:0 1000 auto;min-width:44px!important;overflow:hidden}}

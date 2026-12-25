@@ -200,3 +200,22 @@ footer{padding:28px 20px;background:var(--night);color:#d5dcef}
 .member-bar span{min-width:0;overflow-wrap:anywhere}
 input[type=date]:focus-within{outline:3px solid #1d4ed8;outline-offset:3px}
 footer .head-nav{justify-content:center;margin-bottom:16px}footer .head-nav a{color:#fff;text-decoration:none}
+/* 訂單成立後第一眼就看到金額、期限和收款帳號（12/26） */
+.order-done.compact{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 12px;margin:0 0 10px;text-align:left}
+.order-done.compact .done-check{flex:none;width:26px;height:26px;margin:0;font-size:16px;line-height:26px}
+.order-done.compact h3{margin:0;font-size:16px}
+.order-done.compact p{margin:0;font-size:14px}
+.order-done.compact #orderDoneText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#holdTimer{margin:0 0 8px}#reportDeadline{margin:0 0 12px}
+@media(max-width:720px){#result .section-head{margin-bottom:10px}#holdTimer{padding:10px 14px;font-size:1.15rem}#reportDeadline{padding:7px 12px;font-size:13.5px;line-height:1.5}.order-steps{margin-bottom:8px}#reportJump.report-jump{min-height:44px;margin:4px 0 8px;padding-block:8px}}
+/* 會員頁手機和平板：頁首一排，導覽收進選單；沒有 JavaScript 時全部展開 */
+.menu-toggle{display:none}
+@media(max-width:999px){
+ .menu-toggle svg path{transform-origin:12px 12px}.menu-open .menu-toggle path:nth-child(1){transform:translateY(5px) rotate(45deg)}.menu-open .menu-toggle path:nth-child(2){opacity:0}.menu-open .menu-toggle path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+ .js .member-page .menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #ffffff59;border-radius:10px;background:#ffffff1f;color:#fff;cursor:pointer}
+ .js .member-page header{flex-wrap:wrap}
+ .js .member-page header>a{flex:1 1 0;min-width:0}
+ .js .member-page header .head-links{order:9;flex:1 1 100%}
+ .js .member-page header:not(.menu-open) .head-links{display:none}
+ .js .member-page header .head-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));width:100%}.js .member-page header .head-nav a{justify-content:center;white-space:normal;text-align:center}
+}
