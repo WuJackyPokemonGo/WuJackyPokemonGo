@@ -16,8 +16,8 @@ test('查詢碼打開訂單：捲到訂單資訊一次；之後自動重查和�
 test('查不到訂單：不捲動',async()=>{
  const p=await page(),c=count(p);p.server.lookup='not_found';p.$('lookupForm').onsubmit({preventDefault(){}});await settle();assert.equal(c.n,0);
 });
-test('只有兩個入口會捲動：查詢碼、頁面載入時已有訂單；下單流程不變',()=>{
- assert.equal(src.split('showOrder()').length-1,3,'一個定義、兩個呼叫');
+test('只有三個入口會捲動：查詢碼、訪客回到剛才的訂單、頁面載入時已有訂單；下單流程不變',()=>{
+ assert.equal(src.split('showOrder()').length-1,4,'一個定義、三個呼叫');
  assert.match(src,/removeAttribute\('aria-busy'\);if\(current\)showOrder\(\);/);
  const place=src.slice(src.indexOf('function submitOrder('));assert.doesNotMatch(place.slice(0,place.indexOf('\n')),/showOrder/);
 });

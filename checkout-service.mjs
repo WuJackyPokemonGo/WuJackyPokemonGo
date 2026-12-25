@@ -74,6 +74,12 @@ export const CHECKOUT_ERRORS={
  conflict:['資料與上次送出的不同，請用原查詢碼確認訂單。','This differs from what you sent before. Check your original order with its lookup code.'],
  login_required:['請先登入或註冊會員再下單。','Please sign in or sign up before ordering.'],
  session_expired:['登入已過期，請重新登入。','Your session has expired. Please sign in again.'],
+ // 會員下單前先確認登入還有效、而且是同一個帳號；不符合就不送出。
+ signin_again:['登入已失效，這次沒有送出。請重新登入同一個帳號，再回到結帳頁確認。','Your sign-in has expired, so nothing was sent. Sign in to the same account again, then return to checkout.'],
+ other_account:['這筆待確認的訂單是用另一個帳號送出的，這次沒有送出。請改用原本的帳號登入。','The order waiting for confirmation was placed from another account, so nothing was sent. Sign in to that account instead.'],
+ // 舊紀錄查過了，那張訂單沒有成立，也不知道是誰送的：不替客人重送。
+ not_placed:['剛才那張訂單沒有成立，這次也沒有重送。會員請先登入再下單；訪客請核對內容後再按一次「確認下單」。','That order was not placed, and nothing was sent again. If you are a member, sign in before ordering; otherwise check the details and place the order again.'],
+ signin_unreachable:['暫時連不上登入服務，這次沒有送出，你也沒有被登出。請稍後再試。','We could not reach the sign-in service, so nothing was sent. You are still signed in; please try again shortly.'],
  member_missing:['找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.'],
  password_change_required:['請先到會員頁設定新密碼。','Please set a new password on your account page first.'],
  p8591_member:['8591 會員編號只能填數字（No. 後面的數字）。','The 8591 member number must be digits only (the number after "No.").'],
@@ -144,6 +150,7 @@ export const p8591DigitsUnusual=member=>!!member&&p8591DigitsWarning(member)!==n
 // LINE message the owner copies and sends after opening the 8591 listing.
 export function p8591LineMessage(code,until,a,region='tw'){const t=taipeiShort(until),[rz,re]=P8591_REGION_NAME[region==='hk'?'hk':'tw'];
  return [`您好，您的訂單 ${code} 已在 8591 ${rz}開立專屬賣場，應付金額 ${nt(a.payable)}（商品小計 ${nt(a.subtotal)}＋8591 手續費 ${nt(a.fee)}），請於 ${t} 前完成購買，謝謝！`,`Hello, your order ${code} now has a private listing on 8591 (${re}). Amount to pay: ${nt(a.payable)} (product subtotal ${nt(a.subtotal)} + 8591 fee ${nt(a.fee)}). Please complete your purchase before ${t} (Taiwan time). Thank you!`]}
+const REFUSED=['rate_limited','captcha_failed','captcha_required','member_missing','password_change_required'];
 export class CheckoutError extends Error{constructor(code,status){super((CHECKOUT_ERRORS[code]||CHECKOUT_ERRORS.unknown)[0]);this.code=code;this.status=status}}
 export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export function newLookupSecret(random=crypto){return [...random.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,'0')).join('')}
@@ -168,32 +175,83 @@ export function checkoutPayload(values,cart,products,config,requestId){
  const items=cart.map(i=>{const p=products.find(p=>p.id===i.id);if(!Number.isInteger(i.qty)||i.qty<1||i.qty>99||itemState(p,i.qty)!=='ok'||!Number.isSafeInteger(p.price)||p.price<=0)throw new CheckoutError('items');return {id:p.id,qty:i.qty,expected_price:p.price}});
  return {request_id:requestId,line_id,line_name,email,fb_name,note,payment_method:values.payment_method,accepted_terms:true,terms_version:config.terms_version,items,...(p8591_member?{p8591_member,p8591_region:hk?'hk':'tw'}:{})};
 }
-export function createCheckoutService({session,local,fetcher=fetch,random=crypto,token=async()=>null}={}){
- const key='wj_checkout_pending_v1',codeKey='wj_checkout_code_v1';let pending=null;
+// 伺服器說成功，但內容要能顯示付款狀態才算數；缺欄位一律當成結果不明，不能拿來清掉待確認的訂單。
+export function orderComplete(o,id){
+ if(!o||typeof o!=='object'||typeof o.id!=='string'||o.id.toLowerCase()!==String(id).toLowerCase())return false;
+ if(![o.code,o.status,o.payment_method].every(v=>typeof v==='string'&&v)||typeof o.payment_reported!=='boolean'||![o.total,o.received].every(Number.isFinite))return false;
+ if(payInfoMode(o)!=='pay')return true;
+ const p=o.payment;return !!p&&(o.payment_method==='linepay'?!!p.linepay_id:!!p.bank_account)}
+// buyer：頁面上看到的下單身分；account：目前登入的帳號（憑證失效時是 null）；describe：下單當下的商品名稱等顯示資料。
+export function createCheckoutService({session,local,fetcher=fetch,random=crypto,token=async()=>null,account=()=>null,buyer=account,describe=()=>[]}={}){
+ const key='wj_checkout_pending_v1',codeKey='wj_checkout_code_v1',previousKey='wj_checkout_previous_code_v1';let pending=null;
  // B-PAY-CLOCK：最近一次伺服器回應的時間差（伺服器 − 裝置，毫秒）；伺服器沒給 server_time 時為 null。
  let serverClock=null;const noteServerTime=(result,sent)=>{const t=Date.parse(result?.server_time),got=Date.now();if(Number.isFinite(t))serverClock={offset:serverOffset(t,sent,got),at:got}};
  // Lookup codes used to persist in localStorage; they now live only as long as the tab.
  try{local?.removeItem('wj_checkout_last_code_v1')}catch{}
  try{pending=JSON.parse(session.getItem(key)||'null');if(pending){parseLookupCode(pending.payload.request_id+'.'+pending.secret);if(!Array.isArray(pending.payload.items))throw Error('invalid')}}catch{throw new CheckoutError('pending_unreadable')}
- async function call(action,payload={},secret=null,captcha){let response;const sent=Date.now();const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
+ // credential 有給就用它（下單時身分已經確認過），沒給才自己取。
+ async function call(action,payload={},secret=null,captcha,credential){let response;const sent=Date.now();const member=credential===undefined?await token():credential;try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
   const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok||result.error)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);noteServerTime(result,sent);return result.data;
  }
  // Payment reports carry 1-3 screenshots as multipart form data; the server checks the files.
- async function callReport(payload,secret,files=[]){const form=new FormData();form.set('request',JSON.stringify({action:'report',payload,secret}));files.forEach((f,i)=>form.append('proof',f,`proof-${i+1}.${f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'}`));
-  let response;const sent=Date.now();const member=await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
+ async function callReport(payload,secret,files=[],credential){const form=new FormData();form.set('request',JSON.stringify({action:'report',payload,secret}));files.forEach((f,i)=>form.append('proof',f,`proof-${i+1}.${f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'}`));
+  let response;const sent=Date.now();const member=credential??await token();try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,...(member?{Authorization:'Bearer '+member}:{})},body:form,signal:AbortSignal.timeout(60000)})}catch{throw new CheckoutError('connection')}
   const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok||result.error)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);noteServerTime(result,sent);return result.data}
- function remember(id,secret){const code=id+'.'+secret;try{session.setItem(codeKey,code)}catch{}return code}
- return {call,get serverClock(){return serverClock},get pending(){return pending?structuredClone(pending):null},
-  async create(payload,captcha){if(!pending){const secret=newLookupSecret(random);pending={payload:structuredClone(payload),secret};session.setItem(key,JSON.stringify(pending));remember(payload.request_id,secret)}
-   try{const result=await call('create',pending.payload,pending.secret,captcha);session.removeItem(key);pending=null;return result}catch(e){if(['check_order','price_changed','closed','terms_changed','method_unavailable','login_required','p8591_member'].includes(e.code)){session.removeItem(key);pending=null}throw e}},
+ // 訂單內容不完整就丟「結果不明」，由畫面重查，不當成成功也不當成失敗。
+ const whole=(o,id)=>{if(!orderComplete(o,id))throw new CheckoutError('unknown');return o};
+ const stored=k=>{try{return session.getItem(k)||''}catch{return ''}},store=(k,v)=>{try{v?session.setItem(k,v):session.removeItem(k)}catch{}};
+ // 新訂單送出時先把上一張訂單的查詢碼收在旁邊：新訂單成立才丟掉，沒成立就放回來。
+ function remember(id,secret){const code=id+'.'+secret,last=stored(codeKey);if(last&&last!==code)store(previousKey,last);store(codeKey,code)}
+ function restoreCode(){store(codeKey,stored(previousKey));store(previousKey,'')}
+ // 只清這張訂單的查詢碼（已確認訂單在會員帳號裡，或已查不到這張訂單）。
+ function forgetCode(id){for(const k of [codeKey,previousKey])if(stored(k).startsWith(id+'.'))store(k,'')}
+ // 待確認訂單和目前登入的帳號是否相符：'ok'、'signin'（要先登入原帳號）、'other'（登入的是別的帳號）。
+ // 舊版存下的紀錄沒有 owner：有登入就用 Email 比對；沒登入照原本流程送，查詢碼會留著。
+ function accessFor(order,who){const {owner}=order;if(owner===null)return 'ok';
+  if(owner===undefined)return !who||String(who.email||'').toLowerCase()===String(order.payload.email||'').toLowerCase()?'ok':'other';
+  return !who?'signin':who.id===owner?'ok':'other'}
+ // 下單用的憑證：訪客單一律不帶會員憑證；會員單一定要是同一個帳號的有效憑證，否則不送出。
+ async function credentialFor(order){if(order.owner===null)return null;let member;
+  try{member=await token()}catch(e){throw new CheckoutError(e?.code==='session_expired'?'signin_again':'signin_unreachable')}
+  const access=accessFor(order,member?account():null);if(access!=='ok')throw new CheckoutError(access==='signin'?'signin_again':'other_account');
+  return member}
+ // 會員看自己的訂單：沒有有效登入就不送（伺服器只認登入）；憑證被伺服器拒絕時，換一次新憑證再試。
+ async function asMember(send){const used=await token();if(!used)throw new CheckoutError('session_expired');
+  try{return await send(used)}catch(e){if(e?.code!=='session_expired')throw e;const fresh=await token(used);if(!fresh||fresh===used)throw e;return send(fresh)}}
+ // 這張待確認的訂單有結果了：成立就清掉重試紀錄和上一張的查詢碼；沒有成立就放開購物車、把上一張的查詢碼放回來。
+ function settle(placed){session.removeItem(key);pending=null;placed?store(previousKey,''):restoreCode()}
+ // 用原本的識別碼和密鑰查這張待確認的訂單。
+ async function findPending(member){const id=pending.payload.request_id;return whole(await call('lookup',{id},pending.secret,undefined,member),id)}
+ // 舊版留下、沒有記下身分的紀錄：先查，查得到就用那張；確定沒有成立時，Email 對得上的會員才接著送，其他人不送。
+ async function settleUnowned(){if(accessFor(pending,account())!=='ok')throw new CheckoutError('other_account');
+  const member=await token().catch(()=>null);
+  try{const made=await findPending(member);settle(true);return made}catch(e){if(e?.code!=='not_found')throw e}
+  if(member&&account())return null;
+  settle(false);throw new CheckoutError('not_placed')}
+ return {call,forgetCode,get serverClock(){return serverClock},get pending(){return pending?structuredClone(pending):null},
+  get pendingAccess(){return pending?accessFor(pending,account()):null},
+  async create(payload,captcha){if(pending&&pending.owner===undefined){const made=await settleUnowned();if(made)return made}
+   const first=!pending,order=pending??{payload:structuredClone(payload),secret:newLookupSecret(random),owner:buyer()?.id??null,view:describe(payload)};
+   const member=await credentialFor(order);
+   if(!pending){pending=order;session.setItem(key,JSON.stringify(pending));remember(payload.request_id,order.secret)}
+   try{const result=await call('create',pending.payload,pending.secret,captcha,member);
+     // 內容不完整：先查原訂單，查得到完整內容才算成立；查不到就保留原單等重試。
+     const made=orderComplete(result,pending.payload.request_id)?result:await findPending(member).catch(()=>{throw new CheckoutError('unknown')});settle(true);return made}catch(e){
+    // 內容對不上但訂單已經成立（例如送出後改了會員資料）：同一個識別碼查得到就用那張，不讓客人卡在重試。
+    if(e.code==='conflict'){const made=await findPending(member).catch(()=>null);if(made){settle(true);return made}}
+    // 第一次送出就被明確拒絕，代表沒有訂單：放開購物車讓客人修改。之前有結果不明的，仍保留原訂單。
+    if(first&&REFUSED.includes(e.code)||['check_order','price_changed','closed','terms_changed','method_unavailable','login_required','p8591_member'].includes(e.code))settle(false);throw e}},
+  // 這個分頁最近一張已成立訂單的查詢碼；有待確認的新訂單時，是上一張的。
+  get returnCode(){return stored(pending?previousKey:codeKey)},
   get lastCode(){try{return session.getItem(codeKey)||''}catch{return ''}},
-  lookup(code){const {id,secret}=parseLookupCode(code);return call('lookup',{id},secret)},
-  report(code,report,files){const {id,secret}=parseLookupCode(code);return callReport({id,report},secret,files)},
-  cancel(code){const {id,secret}=parseLookupCode(code);return call('cancel',{id},secret)},
+  async lookup(code){const {id,secret}=parseLookupCode(code);return whole(await call('lookup',{id},secret),id)},
+  async report(code,report,files){const {id,secret}=parseLookupCode(code);return whole(await callReport({id,report},secret,files),id)},
+  async cancel(code){const {id,secret}=parseLookupCode(code);return whole(await call('cancel',{id},secret),id)},
   // Signed-in members reach their own orders by id; the server checks ownership.
-  myOrders(){return call('my_orders')},
-  lookupMember(id){return call('lookup',{id})},
-  reportMember(id,report,files){return callReport({id,report},null,files)}
+  async myOrders(){const list=await call('my_orders');if(!Array.isArray(list))throw new CheckoutError('unknown');return list},
+  async lookupMember(id){return whole(await asMember(t=>call('lookup',{id},null,undefined,t)),id)},
+  async cancelMember(id){return whole(await asMember(t=>call('cancel',{id},null,undefined,t)),id)},
+  async reportMember(id,report,files){return whole(await asMember(t=>callReport({id,report},null,files,t)),id)}
  };
 }
 

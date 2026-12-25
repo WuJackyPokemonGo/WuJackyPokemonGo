@@ -19,7 +19,7 @@ test('下單成功才換網址，而且在顯示訂單之前',()=>{
  assert.match(src,/await service\.create\(payload,captchaToken\);.*keepOrderURL\(result\.id\);justDone='placed';renderOrder\(result\)/);
 });
 test('重試原訂單不受付款方式和購物車影響',()=>{
- assert.match(src,/!\(service\?\.pending\|\|\(cartReady\(\)&&taiwan\)\)/);
+ assert.match(src,/\(!service\?\.pending&&\(!cartReady\(\)\|\|!taiwan\)\)/);
 });
 test('登入過期在讀設定之前處理，不會讓整頁載入失敗',()=>{
  const at=src.indexOf('try{await members.token()}catch'),load=src.indexOf("Promise.all([service.call('config')");

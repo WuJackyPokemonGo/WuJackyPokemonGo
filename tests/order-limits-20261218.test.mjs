@@ -32,7 +32,7 @@ test('立即購買：1、10、19、20 可以；21 停止並說明上限；設定
 });
 test('商品目錄購物車：可結帳件數超過上限就不能前往結帳，並顯示上限文字',()=>{
  const js=src('storefront.mjs');
- assert.match(js,/onConfig:c=>\{maxUnits=maxUnitsFrom\(c\);if\(catalogReady\)renderCart\(\)\}/,'讀同一個結帳設定');
+ assert.match(js,/onConfig:c=>\{maxUnits=maxUnitsFrom\(c\);checkoutConfig=c;paintDetailInfo\(\);if\(catalogReady\)renderCart\(\)\}/,'讀同一個結帳設定');
  assert.match(js,/over=visible&&units>maxUnits,show=visible&&!over/);
  assert.match(js,/一筆訂單最多 \{n\} 件，可結帳的商品目前共 \{m\} 件，請先減少數量再結帳。/);
  assert.match(js,/buyNowCheck\(p,amount,checkoutOpen,maxUnits\)/);

@@ -88,9 +88,10 @@ function cleanYearContext(text,offset,token){
  const before=text.slice(0,offset),after=text.slice(offset+token.length);
  return /(?:lv\.?|level|nt\$|\$|ntd)\s*$/iu.test(before)||/^\s*(?:隻|件|帳|款|組|年|月|日|元|%|pokemon\s+set)/iu.test(after);
 }
-let lastTerm,lastCompiled;
+// 簡體查詢會輪流比對原文和繁體寫法，所以記住最近三個。
+const compiledCache=new Map();
 function compileQuery(term){
- if(term===lastTerm)return lastCompiled;
+ if(compiledCache.has(term))return compiledCache.get(term);
  // Keep compact Latin combinations such as BagonMasterBall when a recognized
  // species is immediately before/after a complete specification.
  let text=term;
@@ -126,9 +127,10 @@ function compileQuery(term){
  const second=takeSpecs(species.rest);
  const found=mergeSpecs(first.found,second.found);
  const precise=!!(found.length||dex.length||sku.length||sameAccount||invalid);
- lastTerm=term;
- lastCompiled={term,sku,dex:[...new Set(dex)],species:species.ids,rest:second.rest.trim(),found,sameAccount,precise,invalid,pureNumber};
- return lastCompiled;
+ const compiled={term,sku,dex:[...new Set(dex)],species:species.ids,rest:second.rest.trim(),found,sameAccount,precise,invalid,pureNumber};
+ if(compiledCache.size>2)compiledCache.delete(compiledCache.keys().next().value);
+ compiledCache.set(term,compiled);
+ return compiled;
 }
 
 function declaredDex(p){

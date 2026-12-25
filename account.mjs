@@ -29,13 +29,15 @@ function render(){
  const hasCart=Array.isArray(cart)&&cart.length>0;$('goCheckout').hidden=!hasCart;$('goShop').hidden=hasCart;
  const box=$('orders');box.replaceChildren();
  if(s&&!loaded){dl.append(n('p',tr('正在載入會員資料…','Loading your account…'),'small loading'));box.append(n('p',tr('正在載入訂單…','Loading your orders…'),'small loading'))}
+ // 讀取失敗不可以說成「沒有訂單」。
+ else if(unread)box.append(n('p',tr('暫時讀不到訂單，請重新整理這一頁。','We could not load your orders. Please reload this page.'),'small'));
  else if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
  for(const o of orders){const a=n('a',null,'order-row');a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)}
 }
 // 有登入時，第一次拿到會員資料前顯示「正在載入」，不要先閃「目前還沒有訂單」（Jacky 12/14）。
-let loaded=false;
-async function refresh(){if(!members.session){profile=null;orders=[];loaded=true;return render()}
- try{profile=await members.profile();if(!profile){tell('找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.')}else if(!profile.must_change_password)orders=await checkout.myOrders()}catch(e){tellError(e)}loaded=true;render()}
+let loaded=false,unread=false;
+async function refresh(){unread=false;if(!members.session){profile=null;orders=[];loaded=true;return render()}
+ try{profile=await members.profile();if(!profile){tell('找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.')}else if(!profile.must_change_password)orders=await checkout.myOrders()}catch(e){unread=true;tellError(e)}loaded=true;render()}
 async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){tellError(e)}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 function after(){if(next==='checkout'&&!profile?.must_change_password)location.href='checkout.html'}
 function tab(signUp){$('signInForm').hidden=signUp;$('signUpForm').hidden=!signUp;$('tabSignIn').setAttribute('aria-selected',String(!signUp));$('tabSignUp').setAttribute('aria-selected',String(signUp));$('tabSignIn').className=signUp?'secondary':'';$('tabSignUp').className=signUp?'':'secondary'}

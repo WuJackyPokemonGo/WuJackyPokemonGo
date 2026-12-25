@@ -1,6 +1,10 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
 import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
+import {nt,nextStep,deadlineText,mainAmount,reconcile,actionKind,actionQueue,waitText,REMIND_CHOICES} from './order-focus.mjs';
+import {createOpenOrders} from './open-orders.mjs';
+import {noteBox,noteLine,noteForConfirm,createNotes,fillNotes} from './order-note.mjs';
+import {createReminders,createSound,createAlerts,newsText,SOUND_TEXT,POLL_MS} from './order-alerts.mjs';
 import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -27,8 +31,21 @@ export function launchChecklist(c){
  const items=[[Object.values(methods).some(Boolean),'至少一種付款方式資料完整（'+METHODS.map(([k,n])=>n+(methods[k]?' ✓':' ✗')).join('、')+'）'],[String(c.turnstile_site_key||'').length>=10,'Turnstile 公開 Site Key'],[ok(c.terms_version,c.terms_zh,c.terms_en),'條款中英文與版本']];
  return {methods,items,ready:items.every(i=>i[0])};
 }
-export function initCheckoutAdminUI({client,run,notify,openOrder}){
- let epoch=0,configVersion=null,state='reported',query='';
+// 「現在要處理」清單：今日總覽和訂單管理共用。等待文字帶著起點，之後不用重讀資料就能更新。
+export function actionRows(orders,open,now=Date.now(),notes=null){const rows=actionQueue(orders,now);if(!rows.length)return [el('p','目前沒有要處理的訂單。','muted')];
+ const list=rows.map(r=>{const row=el('div',null,'action-row'+(r.late?' is-late':'')),o=r.order,wait=el('span',`${r.late?'⚠ ':''}${r.basis}${r.text}`,'action-wait');wait.dataset.since=String(now-r.waited);wait.dataset.basis=(r.late?'⚠ ':'')+r.basis;
+  const main=el('div',null,'action-main');main.append(el('span',r.label,'status-pill today-'+r.kind),wait);
+  const info=el('div',null,'action-info');info.append(el('strong',nt(o.total)),el('span',[o.contact?.line_name,o.code,METHOD_NAME[o.payment_method]&&o.payment_method!=='p8591'?METHOD_NAME[o.payment_method]:o.payment_method==='p8591'?orderMethodName('p8591',p8591Region(o))[0]:''].filter(Boolean).join('・')));
+  if(paymentWarnings(o.checks).length)info.append(el('span','付款有可疑處，先對帳','action-late'));
+  if(o.manual)main.append(el('span','手動訂單','status-pill today-other'));if(['money','refund'].includes(r.kind))info.append(el('span',nextStep(o),'action-step'));
+  const b=el('button','處理');b.type='button';b.setAttribute('aria-label',`處理 ${o.code}：${r.label}`);b.onclick=()=>open(o.id);row.append(main,info,b);const line=noteLine(o.customer_note);if(line)row.append(line);return row});
+ if(notes)fillNotes(notes,rows.map((r,i)=>[r.id,list[i],r.order]).filter(x=>x[2].customer_note===undefined),m=>list[0].before(m));return list}
+// 清單上方和下方的提醒：讀不完整要說，不能安靜漏掉。
+export function actionView(data,open,now=Date.now(),notes=null){const missing=data.missing?.action||0,rows=missing&&!actionQueue(data.orders,now).length?[]:actionRows(data.orders,open,now,notes);
+ return [...(data.failed?[el('p','手動訂單和退款讀取失敗，這份清單可能不完整，請按「重新整理」。','note-failed')]:[]),...rows,...(missing?[el('p',`還有 ${missing} 筆沒列出，請到「訂單管理」的自助下單訂單查看。`,'note-failed')]:[])]}
+export function refreshWaits(root,now=Date.now()){for(const w of root.querySelectorAll('.action-wait[data-since]'))w.textContent=w.dataset.basis+waitText(now-Number(w.dataset.since))}
+export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{}}){
+ let epoch=0,configVersion=null,state='reported',query='';const notes=createNotes(client),openOrders=createOpenOrders({client,rpc:(action,payload)=>rpc('admin_checkout',action,payload)});
  async function rpc(fn,action,payload={}){const {data,error}=await client.rpc(fn,{p_action:action,p_payload:payload});if(error)throw error;return data}
  const missing=e=>['PGRST202','42883'].includes(e?.code);
  // ---------- settings ----------
@@ -53,6 +70,31 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
   settingsBody.append(form);
  }
  openSettings.onclick=()=>run(async()=>{const version=epoch;try{const data=await rpc('admin_checkout','settings');if(version===epoch)renderSettings(data)}catch(e){if(missing(e)){settingsBody.replaceChildren(el('p','自助下單資料庫尚未套用（等你同意後才會設定）。','muted'));return}throw e}});
+ // ---------- 提醒（後台開著時） ----------
+ const store=(()=>{try{return window.localStorage}catch{return {getItem:()=>null,setItem(){throw Error('no storage')}}}})();
+ const reminders=createReminders(store),sound=createSound({storage:store,AudioCtx:window.AudioContext||window.webkitAudioContext});
+ const alertBar=el('section',null,'alert-bar');alertBar.setAttribute('aria-label','提醒');
+ const soundBtn=el('button',null,'alt sound-toggle'),checkText=el('span',null,'muted alert-check'),alertNews=el('div',null,'alert-news'),dueBox=el('div',null,'alert-due');soundBtn.type='button';alertNews.setAttribute('role','status');dueBox.setAttribute('role','status');
+ const alertTop=el('div',null,'alert-top');alertTop.append(soundBtn,checkText);alertBar.append(alertTop,alertNews,dueBox);
+ document.getElementById('workspace')?.prepend(alertBar);
+ const showSound=()=>{const st=sound.state;soundBtn.textContent=(st==='off'||st==='unsupported'?'🔕 ':'🔔 ')+SOUND_TEXT[st];soundBtn.setAttribute('aria-pressed',String(st==='on'||st==='blocked'));soundBtn.disabled=st==='unsupported'};
+ soundBtn.onclick=async()=>{const st=sound.state;if(st==='blocked')await sound.unlock();else await sound.set(st==='off');if(sound.state==='on')sound.play();showSound()};
+ document.addEventListener('click',async()=>{if(sound.state==='blocked'){await sound.unlock();showSound()}},true);showSound();
+ const idleText=`後台開著時，每 ${POLL_MS/60e3} 分鐘檢查一次新訂單`;checkText.textContent=idleText;
+ const alerts=createAlerts({doc:document,reminders,sound,fetchList:()=>openOrders.poll(),
+  onCheck:({ok,at})=>{showSound();checkText.textContent=ok?`${idleText}・上次 ${taipeiShort(new Date(at).toISOString()).slice(-5)}`:'剛才檢查失敗，稍後會再試；要馬上看請按「重新整理」';refreshWaits(document)},
+  onNews:news=>{alertNews.replaceChildren();const b=el('button','查看');b.type='button';b.onclick=()=>{alertNews.replaceChildren();run(showToday)};alertNews.append(el('strong','有'+newsText(news)),b)},
+  onDue:list=>{dueBox.replaceChildren(...list.map(r=>{const box=el('div',null,'due-row'),open=el('button','開啟訂單'),later=el('button','1 小時後再提醒','alt'),ok=el('button','知道了','alt');for(const b of [open,later,ok])b.type='button';
+   open.onclick=()=>{alerts.dismiss(r.id);run(()=>openOrder(r.id))};later.onclick=()=>alerts.remind(r.id,r.code,'1h');ok.onclick=()=>alerts.dismiss(r.id);
+   const act=el('div',null,'actions');act.append(open,later,ok);box.append(el('strong',`提醒：${r.code} 的時間到了`),act);return box}))}});
+ // 訂單管理最上方的「現在要處理」。點進訂單管理時讀一次。
+ const actionPanel=el('section',null,'action-panel'),actionList=el('div');actionPanel.append(el('h3','現在要處理'),actionList);
+ const ordersWs=document.getElementById('ordersWorkspace');ordersWs?.querySelector('.bar')?.after(actionPanel);
+ async function loadActions(){const version=epoch;let data;try{data=await openOrders.load()}catch(e){if(version!==epoch)return;actionList.replaceChildren(el('p',missing(e)?'自助下單資料庫尚未套用。':'讀取失敗，請再點一次「訂單管理」。','muted'));if(missing(e))return;throw e}
+  if(version!==epoch)return;alerts.accept(data);actionList.replaceChildren(...actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes))}
+ // 關掉訂單視窗後更新清單；讀取要等上一個動作做完，不搶鎖。
+ if(ordersWs){new MutationObserver(()=>{if(!ordersWs.hidden)loadActions().catch(()=>{})}).observe(ordersWs,{attributes:true,attributeFilter:['hidden']});
+  document.getElementById('orderDetailDialog')?.addEventListener('close',()=>{if(!ordersWs.hidden)loadActions().catch(()=>{})})}
  // ---------- order list ----------
  const panel=el('section',null,'card checkout-panel');panel.append(el('h3','自助下單訂單'),el('p','付款回報只是客人回報；請核對截圖與實際入帳後，在訂單詳情「登錄實際收款」。','muted'));
  const tabs=el('div',null,'actions'),search=document.createElement('input');search.type='search';search.placeholder='WJ 編號、LINE 名稱、LINE ID、Email 或 8591 編號';search.setAttribute('aria-label','搜尋自助訂單');
@@ -61,7 +103,8 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  async function loadList(){const version=epoch;let data;try{data=await rpc('admin_checkout','list',{state,q:query})}catch(e){if(missing(e)){list.replaceChildren(el('p','自助下單資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
   tabs.replaceChildren();for(const [k,label] of STATES){const b=el('button',`${label}（${data.counts[k]??0}）`,k===state?'':'alt');b.type='button';if((k==='reported'||k==='awaiting_store'||k==='awaiting_contact'||k==='to_deliver')&&data.counts[k]>0)b.classList.add('attention');b.onclick=()=>run(async()=>{state=k;await loadList()});tabs.append(b)}
   list.replaceChildren();if(!data.orders.length)list.append(el('p','沒有符合的訂單。','muted'));
-  for(const o of data.orders){const row=el('div',null,'checkout-row');const st=ownerStatus(o);row.append(el('span',st.label,'status-pill tone-'+st.tone),...(paymentWarnings(o.checks).length?[el('span','⚠ 付款待核對','status-pill tone-red')]:[]),...(settlementPill(o.settlement)?[el('span',settlementPill(o.settlement),'status-pill tone-orange settle-pill')]:[]),el('strong',o.code),el('span',`NT$ ${o.total}・${METHOD_NAME[o.payment_method]||o.payment_method}・${o.contact?.line_name||''}`+(o.p8591?.member?`・8591 No. ${o.p8591.member}${p8591DigitsUnusual(o.p8591.member)?'（位數異常）':''}・8591 應付 NT$ ${o.p8591.payable}`:'')),el('small',taipei(o.created_at)+'・'+storeState(o)));const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);list.append(row)}
+  const shown=[];for(const o of data.orders){const row=el('div',null,'checkout-row');const st=ownerStatus(o);row.append(el('span',st.label,'status-pill tone-'+st.tone),...(paymentWarnings(o.checks).length?[el('span','⚠ 付款待核對','status-pill tone-red')]:[]),...(settlementPill(o.settlement)?[el('span',settlementPill(o.settlement),'status-pill tone-orange settle-pill')]:[]),el('strong',o.code),el('span',`NT$ ${o.total}・${METHOD_NAME[o.payment_method]||o.payment_method}・${o.contact?.line_name||''}`+(o.p8591?.member?`・8591 No. ${o.p8591.member}${p8591DigitsUnusual(o.p8591.member)?'（位數異常）':''}・8591 應付 NT$ ${o.p8591.payable}`:'')),el('small',taipei(o.created_at)+'・'+storeState(o)));const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);list.append(row);shown.push([o.id,row])}
+  fillNotes(notes,shown,m=>shown[0][1].before(m));
  }
  load.onclick=()=>run(loadList);search.onchange=()=>run(async()=>{query=search.value.trim();await loadList()});
  function storeState(o){
@@ -91,11 +134,12 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
  const msummary=el('p',null,'muted member-summary'),mlist=el('div',null,'member-cards'),madmins=el('p',null,'muted member-admins');members.append(mtools,msummary,mlist,madmins);
  const customersWs=document.getElementById('customersWorkspace');(customersWs?.querySelector('.bar')??customersWs?.firstChild)?.after(members);
  // 點進「客人名單」就自動讀取（Jacky 12/06）。
- if(customersWs)new MutationObserver(()=>{if(!customersWs.hidden)run(loadMembers)}).observe(customersWs,{attributes:true,attributeFilter:['hidden']});
+ // 只是讀取，不搶鎖：切換頁面的動作還沒結束，走 run 會被擋掉，名單就一直是空的。
+ if(customersWs)new MutationObserver(()=>{if(!customersWs.hidden)loadMembers().catch(()=>mlist.replaceChildren(el('p','會員讀取失敗，請按「重新整理」。','note-failed')))}).observe(customersWs,{attributes:true,attributeFilter:['hidden']});
  let memberRows=[];
  async function loadMembers(){const version=epoch;let rows,admins=[];try{rows=await rpc('admin_members','list',{q:msearch.value.trim()});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return}throw e}if(version!==epoch)return;
   memberRows=rows;msummary.textContent=memberSummary(rows);madmins.textContent=admins.length?`管理員 ${admins.length} 位（只能登入後台）`:'';renderMembers()}
- function renderMembers(){mlist.replaceChildren();const rows=sortMembers(memberRows.filter(m=>!m.is_admin),msort.value);if(!rows.length){mlist.append(el('p','沒有符合的會員。','muted'));return}
+ function renderMembers(){mlist.replaceChildren();const sorted=sortMembers(memberRows.filter(m=>!m.is_admin),msort.value),changed=m=>m.unseen_changes?.length>0,rows=[...sorted.filter(changed),...sorted.filter(m=>!changed(m))];if(!rows.length){mlist.append(el('p','沒有符合的會員。','muted'));return}
   for(const m of rows){const c=memberCard(m),card=el('article',null,'member-card');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','開啟會員：'+c.name);
    const head=el('div',null,'member-card-head'),name=el('strong',c.name,'member-card-name');if(c.original)name.append(el('span',c.original,'member-card-original'));head.append(name);for(const t of c.tags)head.append(el('span',t,'member-tag'+(t==='停權'?' is-red':t==='改名'||t==='改資料'?' is-orange':'')));if(c.amount)head.append(el('span',c.amount,'member-card-amount'));
    card.append(head,el('p',c.line,'member-card-line'));card.onclick=()=>openMember(m);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMember(m)}};mlist.append(card)}}
@@ -143,19 +187,17 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
   d.append(el('h3','臨時密碼（只顯示這一次）'),el('p',m.email),code,copy,el('p','請用 LINE 轉交客人。客人登入後必須先改成自己的新密碼。','muted'),close);document.body.append(d);d.showModal()}
  mload.onclick=()=>run(loadMembers);msearch.onchange=()=>run(loadMembers);msort.onchange=renderMembers;
  // ---------- order detail additions ----------
- // Items with their storefront thumbnail, line totals and the order total.
- async function renderItems(order,body,version){
-  const ids=[...new Set(order.order_items.map(i=>i.product_id).filter(Boolean))],thumbs={};
-  if(ids.length){const {data}=await client.from('product_images').select('product_id,public_path,sort_order').in('product_id',ids).not('public_path','is',null).order('sort_order');if(version!==epoch)return;
-   for(const r of data||[])if(!thumbs[r.product_id])thumbs[r.product_id]=client.storage.from('storefront-thumbnails').getPublicUrl(r.public_path).data.publicUrl}
-  const box=el('div',null,'order-items');
-  for(const i of order.order_items){const row=el('div',null,'order-item'),img=document.createElement('img');img.alt='';img.loading='lazy';if(thumbs[i.product_id])img.src=thumbs[i.product_id];else img.className='no-thumb';
-   const name=el('div',null,'item-name');name.append(el('strong',i.product_name_snapshot),el('small',`NT$ ${i.sale_unit_price_twd} × ${i.quantity}`));row.append(img,name,el('span',`NT$ ${(i.sale_unit_price_twd||0)*i.quantity}`,'item-sum'));box.append(row)}
-  const total=el('div',null,'order-total');total.append(el('span','訂單總額'),el('strong',`NT$ ${order.public_subtotal_twd}`));box.append(total);body.append(box);
- }
+ // 商品精簡列：縮圖、名稱、件數、小計。先畫文字，縮圖讀到再補。
+ function renderItems(order){const pieces=order.order_items.reduce((n,i)=>n+i.quantity,0),box=el('section',null,'line-items');box.append(el('h4',`商品 ${order.order_items.length} 種・共 ${pieces} 件`));
+  for(const i of order.order_items){const row=el('div',null,'line-item'),img=document.createElement('img');img.alt='';img.loading='lazy';img.className='no-thumb';img.dataset.product=i.product_id||'';
+   row.append(img,el('span',i.product_name_snapshot,'line-name'),el('strong',`× ${i.quantity}`,'line-qty'+(i.quantity>1?' is-many':'')),el('span',i.sale_unit_price_twd==null?'待詢價':nt(i.sale_unit_price_twd*i.quantity),'line-sum'));box.append(row)}
+  return box}
+ async function loadThumbs(order,box,version){const ids=[...new Set(order.order_items.map(i=>i.product_id).filter(Boolean))];if(!ids.length)return;
+  const {data}=await client.from('product_images').select('product_id,public_path,sort_order').in('product_id',ids).not('public_path','is',null).order('sort_order');if(version!==epoch)return;const seen=new Set();
+  for(const r of data||[]){if(seen.has(r.product_id))continue;seen.add(r.product_id);for(const img of box.querySelectorAll('img'))if(img.dataset.product===r.product_id){img.src=client.storage.from('storefront-thumbnails').getPublicUrl(r.public_path).data.publicUrl;img.className=''}}}
  // 確認收款視窗（Jacky 12/07）：實收金額預設＝總額，可打數字或算式（350-5），旁邊 −／＋ 短按 1 元、長按連續加減。
  // 少收時選差額算手續費或折讓（預設手續費）；差額 5 元以上再跳一次確認，不到 5 元照實記帳但不吵。
- function payDialog(s,submit){
+ function payDialog(s,note,submit){
   const d=el('dialog',null,'temp-password pay-dialog'),input=document.createElement('input');input.inputMode='text';input.value=String(s.total);input.setAttribute('aria-label','實收金額（NT$）');input.autocomplete='off';
   const minus=el('button','−','alt step'),plus=el('button','＋','alt step'),out=el('p',null,'pay-result'),kindBox=el('fieldset',null,'pay-kind');minus.type=plus.type='button';
   minus.setAttribute('aria-label','少 1 元（長按連續）');plus.setAttribute('aria-label','多 1 元（長按連續）');
@@ -179,51 +221,76 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    if(gap>=SETTLE_NOTICE_MIN&&!confirm(`實收 NT$ ${r.value}，比總額少 NT$ ${gap}，差額記為${name}並進入待交付？`))return;
    d.close();d.remove();submit({received:r.value,...(gap?{diff_kind:kind}:{}),...(r.expr?{expr:r.expr}:{})},gap?`已確認收款 NT$ ${r.value}（${name} NT$ ${gap}），訂單待交付。`:'已確認收款，訂單待交付。')};
   cancel.onclick=()=>{d.close();d.remove()};
-  d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
+  d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),...[noteBox(note)].filter(Boolean),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
   document.body.append(d);d.showModal();show();input.select();
  }
- // The owner's next step as big buttons; every one asks for confirmation first.
- function renderOwnerActions(order,s,body){const st=ownerStatus(s);if(!st.next)return;
-  const bar=el('div',null,'owner-actions'),act=async(action,payload,done)=>{await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload});document.getElementById('orderDetailDialog')?.close();notify(done);await openOrder(order.id,{fresh:true})};
+ // 主要動作固定在視窗底部；取消訂單放在上面的「其他動作」，和確認收款分開。每顆都保留原本的二次確認。
+ function ownerButtons(order,s){const st=ownerStatus(s),kind=actionKind(s),main=[],other=[];if(!st.next)return {main,other};
+  const act=async(action,payload,done)=>{await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload});document.getElementById('orderDetailDialog')?.close();notify(done);await openOrder(order.id,{fresh:true})};
   if(st.next==='pay'){
-   const pay=el('button',`✅ 確認收款 NT$ ${s.total}`,'big-action ok');pay.type='button';
-   pay.onclick=()=>payDialog(s,(payload,done)=>run(()=>act('confirm_payment',payload,done)));bar.append(pay);
-   if(['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0)){const cancel=el('button','✖ 取消訂單','big-action danger');cancel.type='button';
-    cancel.onclick=()=>{const reason=prompt(`取消 ${s.code} 的原因（必填，客人看不到）：`,'');if(reason===null)return;if(reason.trim().length<2){notify('請填寫取消原因（至少 2 個字）。');return}run(()=>act('cancel',{reason:reason.trim()},'訂單已取消，庫存已釋出。'))};bar.append(cancel)}
+   const waiting=['awaiting_store','awaiting_contact'].includes(kind),pay=el('button',`✅ 確認收款 ${nt(s.total)}`,waiting?'alt':'big-action ok');pay.type='button';
+   pay.onclick=()=>payDialog(s,order.customer_note,(payload,done)=>run(()=>act('confirm_payment',payload,done)));(waiting?other:main).push(pay);
+   if(['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0)){const cancel=el('button','✖ 取消訂單','cancel-order');cancel.type='button';
+    cancel.onclick=()=>{const reason=prompt(`取消 ${s.code} 的原因（必填，客人看不到）：`,'');if(reason===null)return;if(reason.trim().length<2){notify('請填寫取消原因（至少 2 個字）。');return}run(()=>act('cancel',{reason:reason.trim()},'訂單已取消，庫存已釋出。'))};other.push(cancel)}
   }
   if(st.next==='deliver'){const done=el('button','📦 完成交付並扣庫存','big-action ok');done.type='button';
-   done.onclick=()=>{if(!confirm(`確定已把 ${s.code} 的商品交給客人？\n按下後會扣除庫存，訂單變成「已完成」。`))return;run(()=>act('complete',{},'已完成交付，庫存已扣除。'))};bar.append(done)}
-  body.append(bar);
+   done.onclick=()=>{if(!confirm(`確定已把 ${s.code} 的商品交給客人？\n按下後會扣除庫存，訂單變成「已完成」。`+noteForConfirm(order.customer_note)))return;run(()=>act('complete',{},'已完成交付，庫存已扣除。'))};main.push(done)}
+  return {main,other};
  }
+ const copyBtn=(label,text,say)=>{const b=el('button',label,'alt copy-btn');b.type='button';b.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}b.textContent=ok?'已複製 ✓':'請長按文字複製';say(ok?`${text} 已複製`:'複製失敗，請長按文字手動複製');setTimeout(()=>{b.textContent=label},2500)};return b};
+ // 「提醒我」：只存在這台裝置，後台開著才會響。
+ function remindBox(s){const box=el('section',null,'remind-box'),row=el('div',null,'remind-row'),state=el('p',null,'remind-state');state.setAttribute('role','status');
+  const draw=()=>{const cur=reminders.get(s.id);row.replaceChildren();for(const [k,label] of REMIND_CHOICES){const b=el('button',label,'alt');b.type='button';b.onclick=()=>{const at=alerts.remind(s.id,s.code,k);if(at==null){state.textContent='這台裝置不能存提醒，沒有設定成功。';return}if(sound.state!=='on')sound.unlock();draw()};row.append(b)}
+   if(cur){const off=el('button','取消提醒','alt');off.type='button';off.onclick=()=>{alerts.dismiss(s.id);draw()};row.append(off)}
+   state.textContent=cur?`會在 ${taipeiShort(new Date(cur.at).toISOString())} 提醒你${sound.state==='off'?'（聲音目前關閉，只會顯示文字）':''}`:'還沒設定提醒'};
+  draw();box.append(el('h4','提醒我'),row,state,el('p','只存在這台裝置，後台開著才會響。關掉後台或手機鎖屏不會響，下次打開後台會補顯示。','muted'));return box}
  // Payment screenshot in a lightbox instead of a new tab.
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
-  clear(){epoch++;settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
+  loadActions,loadOpen:()=>openOrders.load(),memberChanges:async()=>{try{return (await rpc('admin_members','list',{})).filter(m=>!m.is_admin&&m.unseen_changes?.length).length}catch(e){if(missing(e))return 0;throw e}},actionRows:data=>actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes),acceptList:list=>alerts.accept(list),startAlerts(){alerts.start();showSound()},
+  clear(){epoch++;alerts.stop();notes.clear();openOrders.clear();checkText.textContent=idleText;for(const n of [alertNews,dueBox,actionList])n.replaceChildren();settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch;let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
-   const extra=[...actions.querySelectorAll(':scope > button')];if(extra.length){const more=el('details',null,'advanced-tools');more.append(el('summary','進階：部分收款、退款、退回入庫'),...extra);actions.append(more)}
-   const s=data.snapshot,c=s.contact||{},r=data.report;
-   const st=ownerStatus(s),head=el('div',null,'checkout-head');head.append(el('h3',`買家自助下單 ${s.code||''}`),el('span',st.label,'status-pill big tone-'+st.tone));body.append(head);
-   await renderItems(order,body,version);if(version!==epoch)return;
-   const dl=el('dl',null,'checkout-detail');const add=(k,v)=>{if(v){dl.append(el('dt',k),el('dd',v))}};
-   add('LINE ID',c.line_id);add('LINE 名稱',c.line_name);add('Email',c.email);add('FB 名稱',c.fb_name);add('付款方式',s.payment_method==='p8591'?orderMethodName('p8591',p8591Region(s))[0]:METHOD_NAME[s.payment_method]||s.payment_method);if(s.p8591){add('8591 會員編號','No. '+s.p8591.member+(p8591DigitsUnusual(s.p8591.member)?`（${s.p8591.member.length} 位數）`:''));if(s.p8591.payable!=null){add('商品小計',`NT$ ${s.p8591.subtotal}`);add(`8591 手續費（${s.p8591.fee_percent}%，最低 ${s.p8591.min_fee??6} 元，買家負擔）`,`NT$ ${s.p8591.fee}`);add('8591 應付金額',`NT$ ${s.p8591.payable}`)}add('8591 賣場',s.p8591.store_until?`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`:`待開賣場，請於 ${taipei(s.p8591.due_at)} 前開立`)}if(s.overseas)add('海外報價',`${overseasCurrency(s.payment_method)[0]}付款；頁面金額 NT$ ${s.total} 為參考價`+(s.overseas.contacted_at?`。已聯繫（${taipei(s.overseas.contacted_at)}），保留至 ${taipei(s.hold_until)}`:`。請於 ${taipei(s.overseas.due_at)} 前用 LINE 聯繫報價，再按「已聯繫」`));
-   const st2=data.settlement;if(st2&&st2.gap>0){add('實收金額',`NT$ ${st2.received}`+(st2.expr?`（${st2.expr}）`:''));add(`${SETTLE_KIND[st2.kind]||'差額'}（確認收款時記錄）`,`NT$ ${st2.gap}`)}
-   add('會員',data.user_id?'是（已登入下單）':'否（訪客）');
-   add('同意條款',s.terms?`版本 ${s.terms}，${taipei(s.terms_accepted_at)}`:'');
-   if(r){add('回報金額',`NT$ ${r.amount}`);add('回報付款時間',taipei(r.paid_at));add('帳號末五碼',r.last_five);add('8591 訂單編號',r.order_ref);add('回報時間',taipei(data.reported_at))}
-   body.append(dl);
-   const warns=paymentWarnings(data.checks);if(warns.length){const box=el('div',null,'payment-warnings');box.append(el('strong','⚠ 可疑付款提醒（只是提醒，請核對銀行入帳再按確認收款）'));const ul=el('ul');for(const w of warns)ul.append(el('li',w));box.append(ul);dl.before(box)}
-   if(s.p8591&&p8591DigitsUnusual(s.p8591.member))dl.before(el('p',`編號位數異常，請核對：No. ${s.p8591.member} 是 ${s.p8591.member.length} 位數，一般 8591 會員編號是 6–7 位數（客人已按「確認無誤，送出」）。`,'digits-warning'));
-   const open8591=s.p8591&&!s.auto_cancelled&&['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
-   if(open8591&&!s.p8591.store_until){const b=el('button','已開專屬賣場');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 ${regionName(s)}為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場，金額 NT$ ${s.p8591.payable}？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id,{fresh:true});notify('已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。');showLineMessage(opened.code,opened.p8591.store_until,opened.p8591,p8591Region(opened))})};body.append(b)}
-   else if(open8591){const b=el('button','再次複製 LINE 訊息','alt');b.type='button';b.onclick=()=>showLineMessage(s.code,s.p8591.store_until,s.p8591,p8591Region(s));body.append(b)}
-   const openOverseas=s.overseas&&!s.auto_cancelled&&['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0);
-   if(openOverseas&&!s.overseas.contacted_at){const b=el('button','📞 已聯繫（開始保留 24 小時）');b.type='button';b.onclick=()=>{if(!confirm(`確定要為 ${s.code}（${c.line_name||''}）開始 24 小時保留？\n按下後會產生 LINE 報價訊息讓你填金額、複製傳給客人；逾時未付款會自動取消。`))return;run(async()=>{const done=await rpc('admin_checkout','contacted',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id,{fresh:true});notify('已記錄聯繫，保留 24 小時；客人「我的訂單」已同步更新。');showQuoteMessage(done.code||s.code,s.payment_method,done.hold_until)})};body.append(b)}
-   else if(openOverseas&&s.hold_until){const b=el('button','再次複製 LINE 報價訊息','alt');b.type='button';b.onclick=()=>showQuoteMessage(s.code,s.payment_method,s.hold_until);body.append(b)}
-   if(r?.proofs?.length){const box=el('div',null,'proof-thumbs');body.append(el('h4','付款截圖（連結 5 分鐘內有效）'),box);
-    for(const path of r.proofs){const {data:signed,error}=await client.storage.from('payment-proofs').createSignedUrl(path,300);if(version!==epoch)return;if(error||!signed?.signedUrl){box.append(el('p','截圖讀取失敗','muted'));continue}
-     const a=document.createElement('a');a.href=signed.signedUrl;a.target='_blank';a.rel='noopener noreferrer';a.onclick=e=>{e.preventDefault();showProof(signed.signedUrl)};const img=document.createElement('img');img.src=signed.signedUrl;img.alt='付款截圖（點一下放大）';a.append(img);box.append(a)}}
-   renderOwnerActions(order,s,body);
+   const s=data.snapshot,c=s.contact||{},r=data.report,settled=data.settlement,st=ownerStatus(s),raw=[...body.childNodes],tools=[...actions.querySelectorAll(':scope > button')];
+   const live=el('p',null,'sr-only');live.setAttribute('role','status');const say=t=>{live.textContent=t};
+   // 1. 第一屏：狀態與下一步、金額、客人 LINE
+   const focus=el('section',null,'order-focus'),head=el('div',null,'checkout-head'),amount=mainAmount(s,settled),deadline=deadlineText(s);head.append(el('span',st.label,'status-pill big tone-'+st.tone),el('h3',s.code||''));
+   const money=el('div',null,'focus-amount');money.append(el('span',amount.label),el('strong',nt(amount.value)));if(amount.note)money.append(el('small',amount.note));
+   const method=s.payment_method==='p8591'?orderMethodName('p8591',p8591Region(s))[0]:METHOD_NAME[s.payment_method]||s.payment_method;
+   const who=el('div',null,'focus-line');for(const [label,value] of [['LINE 名稱',c.line_name],['LINE ID',c.line_id],...(s.p8591?.member?[['8591 會員編號',s.p8591.member]]:[])]){const row=el('div',null,'focus-who');row.append(el('span',label,'focus-key'),el('strong',value||'客人沒填'));if(value)row.append(copyBtn('複製',String(value),say));who.append(row)}
+   focus.append(head,el('p',nextStep(s,{report:r}),'focus-next'),...[noteBox(order.customer_note)].filter(Boolean));if(deadline)focus.append(el('p',deadline,'focus-deadline'));focus.append(money,who,el('p',method,'focus-method'),live);body.replaceChildren(focus);
+   if(s.p8591&&p8591DigitsUnusual(s.p8591.member))focus.after(el('p',`編號位數異常，請核對：No. ${s.p8591.member} 是 ${s.p8591.member.length} 位數，一般 8591 會員編號是 6–7 位數（客人已按「確認無誤，送出」）。`,'digits-warning'));
+   // 2. 對帳
+   const cmp=reconcile(s,r),warns=paymentWarnings(data.checks),proofs=el('div',null,'proof-thumbs');let warnBox=null;
+   if(r){const box=el('section',null,'reconcile'),nums=el('div',null,'reconcile-nums');box.append(el('h4','對帳'));
+    if(warns.length){warnBox=el('div',null,'payment-warnings');warnBox.tabIndex=-1;warnBox.append(el('strong','⚠ 可疑付款提醒（只是提醒，請核對銀行入帳再按確認收款）'));const ul=el('ul');for(const w of warns)ul.append(el('li',w));warnBox.append(ul);box.append(warnBox)}
+    const pair=el('div',null,'reconcile-pair');for(const [label,value] of [['應收',cmp?.due??s.total],['客人回報',cmp?.reported]]){const d=el('div');d.append(el('span',label),el('strong',value==null?'沒填':nt(value)));pair.append(d)}box.append(pair);
+    if(cmp)box.append(el('p',(cmp.diff?'⚠ ':'✓ ')+cmp.text,'reconcile-diff '+(cmp.diff?'is-off':'is-ok')));
+    const facts=el('dl',null,'reconcile-facts');for(const [k,v,cls] of [['帳號末五碼',r.last_five||'沒填','last-five'],['付款時間',r.paid_at?taipeiShort(r.paid_at):'',''],['回報時間',data.reported_at?taipeiShort(data.reported_at):'',''],['8591 訂單編號',r.order_ref,'']])if(v){const d=el('div',null,cls);d.append(el('dt',k),el('dd',v));facts.append(d)}nums.append(facts);
+    const side=el('div',null,'reconcile-proof');side.append(el('h5','付款截圖'),proofs,el('small','點圖放大，5 分鐘內有效','muted'));if(!r.proofs?.length)proofs.append(el('p','沒有截圖','muted'));const grid=el('div',null,'reconcile-grid');grid.append(nums,side);box.append(grid);body.append(box)}
+   // 3. 商品
+   const items=renderItems(order);body.append(items);
+   // 4. 動作
+   const {main,other}=ownerButtons(order,s),open=['pending_review','awaiting_payment'].includes(s.status)&&!s.auto_cancelled&&!(s.received>0);
+   if(s.p8591&&open&&!s.p8591.store_until){const b=el('button','🏪 已開專屬賣場','big-action ok');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 ${regionName(s)}為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場，金額 NT$ ${s.p8591.payable}？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id,{fresh:true});notify('已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。');showLineMessage(opened.code,opened.p8591.store_until,opened.p8591,p8591Region(opened))})};main.unshift(b)}
+   else if(s.p8591&&open){const b=el('button','再次複製 LINE 訊息','alt');b.type='button';b.onclick=()=>showLineMessage(s.code,s.p8591.store_until,s.p8591,p8591Region(s));other.unshift(b)}
+   if(s.overseas&&open&&!s.overseas.contacted_at){const b=el('button','📞 已聯繫（開始保留 24 小時）','big-action ok');b.type='button';b.onclick=()=>{if(!confirm(`確定要為 ${s.code}（${c.line_name||''}）開始 24 小時保留？\n按下後會產生 LINE 報價訊息讓你填金額、複製傳給客人；逾時未付款會自動取消。`))return;run(async()=>{const done=await rpc('admin_checkout','contacted',{id:order.id});document.getElementById('orderDetailDialog')?.close();await openOrder(order.id,{fresh:true});notify('已記錄聯繫，保留 24 小時；客人「我的訂單」已同步更新。');showQuoteMessage(done.code||s.code,s.payment_method,done.hold_until)})};main.unshift(b)}
+   else if(s.overseas&&open&&s.hold_until){const b=el('button','再次複製 LINE 報價訊息','alt');b.type='button';b.onclick=()=>showQuoteMessage(s.code,s.payment_method,s.hold_until);other.unshift(b)}
+   // 5. 更多資料（預設收合）
+   const more=el('details',null,'order-more'),dl=el('dl',null,'checkout-detail'),add=(k,v)=>{if(v)dl.append(el('dt',k),el('dd',v))};more.append(el('summary','更多資料（會員、Email、條款、進階工具）'),dl);
+   add('下單時間',taipei(s.created_at));add('Email',c.email);add('FB 名稱',c.fb_name);add('會員',data.user_id?'是（已登入下單）':'否（訪客）');add('同意條款',s.terms?`版本 ${s.terms}，${taipei(s.terms_accepted_at)}`:'');
+   if(s.p8591?.payable!=null){add('商品小計',nt(s.p8591.subtotal));add(`8591 手續費（${s.p8591.fee_percent}%，最低 ${s.p8591.min_fee??6} 元，買家負擔）`,nt(s.p8591.fee))}if(s.p8591?.opened_at)add('8591 賣場',`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`);if(s.overseas?.contacted_at)add('海外聯繫',`已聯繫（${taipei(s.overseas.contacted_at)}），保留至 ${taipei(s.hold_until)}`);
+   if(settled&&settled.gap>0){add('實收金額',nt(settled.received)+(settled.expr?`（${settled.expr}）`:''));add(`${SETTLE_KIND[settled.kind]||'差額'}（確認收款時記錄）`,nt(settled.gap))}
+   if(tools.length){const t=el('div',null,'more-tools');t.append(...tools);more.append(el('h4','進階：部分收款、退款、退回入庫'),t)}
+   const old=el('details',null,'raw-order');old.append(el('summary','收退款明細與完整訂單欄位'),...raw);more.append(old);
+   if(s.status==='refund_pending'){const b=el('button','打開退款工具','big-action ok');b.type='button';b.onclick=()=>{more.open=true;more.scrollIntoView({block:'start'});more.querySelector('summary').focus({preventScroll:true})};main.push(b)}
+   if(other.length){const box=el('section',null,'other-actions');box.append(el('h4','其他動作'),...other);body.append(box)}
+   if(st.next||s.status==='refund_pending')body.append(remindBox(s));else if(reminders.get(s.id))alerts.dismiss(s.id);
+   body.append(more);
+   if(main.length){const bar=el('div',null,'owner-actions');if(warns.length&&st.next==='pay'){const w=el('button',`⚠ ${warns.length} 項可疑，先看原因`,'bar-warning');w.type='button';w.onclick=()=>{warnBox?.scrollIntoView({block:'center'});warnBox?.focus({preventScroll:true})};bar.append(w)}bar.append(...main);body.append(bar)}
+   body.classList.remove('is-loading');
+   await Promise.all([loadThumbs(order,items,version),(async()=>{for(const path of r?.proofs||[]){const {data:signed,error}=await client.storage.from('payment-proofs').createSignedUrl(path,300);if(version!==epoch)return;if(error||!signed?.signedUrl){proofs.append(el('p','截圖讀取失敗','muted'));continue}
+    const a=document.createElement('a');a.href=signed.signedUrl;a.target='_blank';a.rel='noopener noreferrer';a.onclick=e=>{e.preventDefault();showProof(signed.signedUrl)};const img=document.createElement('img');img.src=signed.signedUrl;img.alt='付款截圖（點一下放大）';a.append(img);proofs.append(a)}})()]);
   }
  };
 }

@@ -64,7 +64,6 @@ body.atlas-page .site-nav{margin-top:0;padding:4px 0 2px}
 .ev-thumb img{display:block;width:100%;height:100%;object-fit:contain}
 .ev-placeholder{display:grid;place-content:center;justify-items:center;gap:4px;width:100%;height:100%;background:radial-gradient(ellipse at 30% 20%,#ffe795,#f3c93f 80%);color:#4b370f;text-align:center;padding:6px}
 .ev-placeholder-mark{font:700 20px/1 Georgia,serif;letter-spacing:1px}
-.ev-placeholder-note{font-size:10px;color:#e4dac0;line-height:1.3}
 .ev-text{display:grid;gap:4px;min-width:0}
 .ev-badges{display:flex;flex-wrap:wrap;gap:4px}
 .ev-badge{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.3;background:#efe7d3;color:#4d4433}
@@ -81,7 +80,7 @@ body.atlas-page .site-nav{margin-top:0;padding:4px 0 2px}
 .ev-cue{align-self:center;justify-self:end;white-space:nowrap;font-size:13px;font-weight:800;color:var(--wj-green);padding:7px 10px;border-radius:999px;border:1px solid #cbbf9f;background:var(--wj-paper)}
 .ev-panel{border-top:1px solid var(--wj-line);padding:12px 14px 16px;display:grid;gap:12px;background:var(--wj-paper)}
 .ev-actions{display:flex;flex-wrap:wrap;gap:8px}
-.ev-action{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid #cbbf9f;background:var(--wj-card);color:var(--wj-ink);font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+.ev-action{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #cbbf9f;background:var(--wj-card);color:var(--wj-ink);font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
 .ev-action.primary{background:var(--wj-green);border-color:var(--wj-green);color:#fff}
 .ev-action.quiet{background:transparent}
 .ev-share-status{margin:0;font-size:13px;color:var(--wj-muted)}
@@ -94,6 +93,7 @@ body.atlas-page .site-nav{margin-top:0;padding:4px 0 2px}
 .ev-highlights ul{margin:0;padding-left:20px}
 .ev-kind{font-weight:800;color:var(--wj-gold)}
 .ev-line.strong{font-weight:750}
+.ev-section .ev-when{font-size:18px;font-weight:800;line-height:1.45;color:var(--wj-ink);overflow-wrap:anywhere}
 .ev-note{color:var(--wj-muted);font-size:13px!important}
 .ev-countdown{display:inline-block;margin-top:6px!important;padding:6px 10px;border-radius:8px;background:#e8f1ea;color:#174a33;font-weight:750}
 .ev-countdown:empty{display:none}
@@ -532,9 +532,9 @@ body.landing-page .hero-video.hero-banner{padding-bottom:0}
 body.landing-page .hero-banner .hero-inner{padding-bottom:28px}
 body.landing-page .entry-cards{margin-top:0;padding:4px 16px 34px;max-width:none;background:#0b1424;box-shadow:0 0 0 100vmax #0b1424;clip-path:inset(0 -100vmax)}
 @media(max-width:700px){body.landing-page .entry-cards{margin-top:0}}
-/* Entry card art: the Pokémon poster part only, so nothing important is cut off. */
-.entry-pic img{object-position:center top}
-@media(max-width:700px){.entry-pic img{object-position:center top}}
+/* 入口圖是正方形、主體在正中間：手機直條和電腦橫條都從中間裁。 */
+.entry-pic img{object-position:center}
+@media(max-width:700px){.entry-pic img{object-position:center}}
 
 @media(min-width:761px){
   body.landing-page .hero-video.hero-banner{
@@ -1014,3 +1014,16 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
 }
 /* 商品名稱的短括號（例如「（大師球）」）整組換行，不會只剩「球）」一行（product-name-wrap.mjs，Duet 第 16 題）。 */
 .name-keep{white-space:nowrap}
+/* 手機頁首沒有「POKÉMON GO COLLECTION」小字，改由主標下面一行說明賣場；其他寬度頁首已有，不重複。 */
+.hero-banner .hero-what{display:none}
+@media(max-width:600px){
+ .hero-banner .hero-what{display:block;margin:0 auto;font-size:15px;line-height:1.4;font-weight:700;text-align:center;text-wrap:balance}
+ /* 主標後半句放不下就整句換到下一行，不再超出畫面被裁掉。 */
+ .hero-banner .hero-accent{display:inline-block;max-width:100%;white-space:normal}
+ html[lang|=ko] .hero-banner :is(h1,.hero-what){word-break:keep-all}
+ /* 自助結帳說明收成一行，商品更早出現。說明句仍留給報讀軟體；登入與付款回報在購買須知和結帳頁都有。 */
+ body.shop-page #selfOrderNotice:not([hidden]){position:relative;gap:0 8px;padding:0 10px;border-left-width:4px}
+ body.shop-page #selfOrderNotice strong{line-height:1.25}
+ body.shop-page #selfOrderNotice .notice-guide{min-height:44px;line-height:1.25}
+ body.shop-page #selfOrderNotice span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

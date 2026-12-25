@@ -48,8 +48,9 @@ export function createAtlasMap(ui){
    g.setAttribute('aria-label',single?tr('{place}，{n} 筆背景紀錄','{place}, {n} background entries').split('{place}').join(placeName(p)).split('{n}').join(rows):tr('{places} 個地點、{n} 筆背景紀錄，放大查看','{places} places, {n} background entries — zoom in').split('{places}').join(c.members.length).split('{n}').join(rows));
    if(single)g.setAttribute('aria-pressed',String(isSel));
    g.append(svgEl('circle',{r:22,class:'hit'}),svgEl('circle',{r:single?(rows>9?13:11):16,class:'pin'}));
+   // 地名放在數字前面，順序和 aria-label 一致（畫面位置由 x、y 決定，不受影響）
+   if(single&&(isSel||scale()>=4)){const label=svgEl('text',{x:16,y:5,class:'label'});label.textContent=placeName(p);g.append(label,' ')}
    const t=svgEl('text',{'text-anchor':'middle',y:4,class:'count'});t.textContent=String(rows);g.append(t);
-   if(single&&(isSel||scale()>=4)){const label=svgEl('text',{x:16,y:5,class:'label'});label.textContent=placeName(p);g.append(label)}
    const act=()=>{if(moved)return;if(single)select(p.key,{center:false});else fit(c.members)};
    g.addEventListener('click',act);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});
    markers.append(g);
@@ -105,8 +106,10 @@ export function createAtlasMap(ui){
   host.append(acts,entry);
   selectCard(selectedRow,selectedPokemonIndex);
   function renderEntry(r){
-  const zoom=node('button',null,'map-entry-pic');zoom.type='button';zoom.setAttribute('aria-label',tr('放大 {name} 背景圖','Enlarge {name} background').split('{name}').join(ui.titleOf(r)));
-  const url=ui.imageOf(r);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(node('span',tr('圖片暫缺','Image unavailable'),'subtle'));zoom.append(img)}else zoom.append(node('span',tr('圖片暫缺','Image unavailable'),'subtle'));
+  const zoom=node('button',null,'map-entry-pic');zoom.type='button';
+  // 沒有圖片時按鈕裡看得到「圖片暫缺」，名稱也要包含這幾個字。
+  const zoomName=tr('放大 {name} 背景圖','Enlarge {name} background').split('{name}').join(ui.titleOf(r)),noImage=()=>{const text=tr('圖片暫缺','Image unavailable');zoom.setAttribute('aria-label',zoomName+' · '+text);return node('span',text,'subtle')};zoom.setAttribute('aria-label',zoomName);
+  const url=ui.imageOf(r);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(noImage());zoom.append(img)}else zoom.append(noImage());
   zoom.onclick=()=>ui.onZoom(rows,rows.indexOf(r),zoom);
   const info=node('div',null,'map-entry-info');info.append(node('strong',ui.titleOf(r)),node('span',r.background_id+' · '+(r.start_date||r.year||tr('日期待核對','Date to verify')),'subtle'),node('span',tr('活動：','Event: ')+seriesOf(r).replace(/^\d{4} · /,''),'subtle'));
   const mons=[...(r.pokemon??[])];if(mons.length)info.append(node('span',tr('適用寶可夢：','Pokémon: ')+mons.slice(0,6).map(m=>getLocale()==='zh'?m.name_zh||m.name_en:m.name_en).join('、')+(mons.length>6?tr(' 等 {n} 款',' +{more} more').split('{n}').join(mons.length).split('{more}').join(mons.length-6):''),'subtle'));

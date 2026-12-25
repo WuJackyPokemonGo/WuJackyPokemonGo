@@ -1,8 +1,9 @@
 // 註冊、登入、下單表單的欄位錯誤提示，在手機寬度 320／360／390 實際檢查：紅字出現在欄位下方、框變紅、
 // 捲到並聚焦第一個錯誤欄位、文字完整顯示（不被截斷、不出現橫向捲動）。不連 Supabase（全部擋掉），
 // 下單頁用假資料預覽頁 checkout-review.html。Usage: node scripts/form-errors-check.cjs [screenshotDir]
+// 要驗其他版本：ROOT=<目錄>。LINE ID 從 67d60d99 起選填、LINE 名稱必填且排在前面（00e45182），第一個要補的欄位是 LINE 名稱。
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');const assert=require('assert/strict');
-const root=path.resolve(__dirname,'..'),shots=process.argv[2]||null;const results=[];
+const root=path.resolve(process.env.ROOT||path.resolve(__dirname,'..')),shots=process.argv[2]||null;const results=[];
 const step=async(n,f)=>{try{await f();results.push(1);console.log('PASS',n)}catch(e){results.push(0);console.log('FAIL',n,'-',e.message.split('\n')[0])}};
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
 // 每個錯誤訊息：看得到、整段在畫面寬度內、沒有被截斷；頁面沒有橫向捲動
@@ -21,7 +22,7 @@ async function fullyShown(p){return p.evaluate(()=>{const W=document.documentEle
    await p.fill(f+' [name=email]','not-an-email');await p.fill(f+' [name=password]','1234567');await p.fill(f+' [name=password_confirm]','different');
    await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await p.click('#signUpButton');await p.waitForTimeout(600);
    const text=await p.innerText(f);for(const m of ['Email 格式不正確','密碼至少 8 個字元','兩次輸入的密碼不一樣','這一欄必填'])assert.ok(text.includes(m),m);
-   const red=await p.$$eval(f+' .field-invalid',x=>x.map(i=>i.name));assert.deepEqual(red,['email','password','password_confirm','line_id','line_name']);
+   const red=await p.$$eval(f+' .field-invalid',x=>x.map(i=>i.name));assert.deepEqual(red,['email','password','password_confirm','line_name'],'必填欄位標紅，選填的 LINE ID、FB 名稱不標');
    assert.equal(await p.evaluate(()=>document.activeElement?.name),'email');
    assert.ok(await p.evaluate(()=>{const r=document.querySelector('#signUpForm [name=email]').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'first error on screen');
    const s=await fullyShown(p);assert.deepEqual(s.bad,[]);assert.ok(s.scroll,'no sideways scroll');
@@ -31,15 +32,16 @@ async function fullyShown(p){return p.evaluate(()=>{const W=document.documentEle
    await p.goto(origin+'/account.html');await p.click('#tabSignIn').catch(()=>{});await p.click('#signInButton');await p.waitForTimeout(400);
    const text=await p.innerText('#signInForm');assert.ok((text.match(/這一欄必填/g)||[]).length>=2);assert.equal(await p.evaluate(()=>document.activeElement?.name),'email');
    const s=await fullyShown(p);assert.deepEqual(s.bad,[]);assert.ok(s.scroll)});
-  await step(`${width}px 下單：LINE ID 沒填、Email 錯、條款沒勾，紅字＋紅框，捲到第一個並聚焦，不送出`,async()=>{
+  await step(`${width}px 下單：LINE 名稱沒填、Email 錯、條款沒勾，紅字＋紅框，捲到第一個並聚焦，不送出`,async()=>{
    await p.goto(origin+'/checkout-review.html');await p.waitForTimeout(1500);
-   const f='#orderForm';await p.fill(f+' [name=line_id]','');await p.fill(f+' [name=line_name]','測試');await p.fill(f+' [name=email]','bad@');
+   const f='#orderForm';await p.fill(f+' [name=line_id]','');await p.fill(f+' [name=line_name]','');await p.fill(f+' [name=email]','bad@');
    await p.check('input[name=payment_method][value=bank]');
    await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
    await p.waitForFunction(()=>!document.querySelector('#submit').disabled,null,{timeout:10000});await p.click('#submit');await p.waitForTimeout(600);
    const text=await p.innerText(f);for(const m of ['這一欄必填','Email 格式不正確','請先閱讀並勾選同意條款'])assert.ok(text.includes(m),m);
-   assert.equal(await p.evaluate(()=>document.activeElement?.name),'line_id');
-   assert.ok(await p.evaluate(()=>{const r=document.querySelector('#orderForm [name=line_id]').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'first error on screen');
+   assert.equal(await p.evaluate(()=>document.activeElement?.name),'line_name');
+   assert.deepEqual(await p.$$eval(f+' .field-invalid',x=>x.map(i=>i.name)),['line_name','email','accepted_terms'],'只標有問題的欄位，選填的 LINE ID 不標');
+   assert.ok(await p.evaluate(()=>{const r=document.querySelector('#orderForm [name=line_name]').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'first error on screen');
    assert.equal(await p.isVisible('#result'),false,'not sent');
    const s=await fullyShown(p);assert.deepEqual(s.bad,[]);assert.ok(s.scroll,'no sideways scroll');
    if(shots)await p.screenshot({path:path.join(shots,`order-${width}.png`)})});

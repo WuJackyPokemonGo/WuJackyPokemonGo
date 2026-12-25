@@ -4,12 +4,18 @@
 // are intercepted and answered locally, so nothing reaches production.
 //
 // Usage: node scripts/checkout-acceptance.cjs [screenshotDir]
+// The steps run as four parallel groups, each with its own database, server and browser (2 minutes at most).
+// GROUP=order|payment|rules|members runs one group; ROOT=<checkout dir> checks another version of the site.
 const http = require('http'), fs = require('fs'), path = require('path'), {pathToFileURL} = require('url');
 const {chromium, devices} = require('playwright');
 const assert = require('assert/strict');
 
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(process.env.ROOT || path.resolve(__dirname, '..'));
 const shots = process.argv[2] || null;
+// Steps in one group may depend on earlier ones (order 2 -> 2b, 3 -> 4 -> 5 -> 14, 15, 16; members 19 -> 20 -> 21).
+const GROUPS = {order: ['1', '2', '2b', '3', '4', '5', '14', '15', '16'], payment: ['4b', '6', '6a', '7', '8'], rules: ['6b', '9', '10', '11', '12', '13', '17'], members: ['18', '19', '20', '21', '22']};
+const TOTAL = Object.values(GROUPS).flat().length, group = process.env.GROUP || '';
+if (group && !GROUPS[group]) throw new Error('GROUP must be one of ' + Object.keys(GROUPS).join(', '));
 // Local pages (127.0.0.1) use the test project (site-config.mjs); intercept that, never production.
 const PROD = 'https://qhebuuydevjgpjhqeoxm.supabase.co';
 const ADMIN = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -25,11 +31,28 @@ const P = {
 };
 const results = [];
 const step = async (name, fn) => {
+  const number = name.split(' ')[0];
+  if (!Object.values(GROUPS).flat().includes(number)) throw new Error('step not in any group: ' + name);
+  if (!GROUPS[group].includes(number)) return;
   try { await fn(); results.push(['PASS', name]); console.log('PASS', name); }
-  catch (e) { results.push(['FAIL', name, e.message]); console.log('FAIL', name, '-', e.message.split('\n').slice(0, 4).join(' | ')); }
+  catch (e) { results.push(['FAIL', name, e.message]); console.log('FAIL', name, '-', e.message.split('\n').filter(l => l.trim()).slice(0, 14).join(' | ')); }
 };
 
-(async () => {
+// Without GROUP: run every group in its own process and add up the results. A missing step counts as a failure.
+const runAll = async () => {
+  const {spawn} = require('child_process');
+  const runs = await Promise.all(Object.keys(GROUPS).map(name => new Promise(done => {
+    const child = spawn(process.execPath, [__filename, ...process.argv.slice(2)], {env: {...process.env, GROUP: name}, timeout: 120000});
+    let out = ''; child.stdout.on('data', d => out += d); child.stderr.on('data', d => out += d);
+    child.on('close', code => { console.log(`== ${name}\n${out.trimEnd()}`); done({out, code}); });
+  })));
+  const passed = runs.reduce((n, r) => n + (r.out.match(/^PASS /gm) || []).length, 0);
+  console.log(`\nall groups: ${passed}/${TOTAL} passed`);
+  process.exit(passed === TOTAL && runs.every(r => r.code === 0) ? 0 : 1);
+};
+
+if (!group) runAll();
+else (async () => {
   const {PGlite} = await import('@electric-sql/pglite');
   const {createCheckoutHandler} = await import(pathToFileURL(path.join(root, 'supabase/functions/self-checkout/worker.mjs')).href);
   const db = new PGlite();
@@ -70,7 +93,8 @@ const step = async (name, fn) => {
   const adminToken = issue(ADMIN);
   const authApi = {
     getUser: async t => fakeAuth.tokens.has(t) ? {data: {user: {id: fakeAuth.tokens.get(t)}}, error: null} : {data: null, error: {message: 'invalid'}},
-    admin: {updateUserById: async (id, {password}) => { for (const [email, v] of fakeAuth.passwords) if (v.id === id) fakeAuth.passwords.set(email, {...v, password}); return {error: null}; }},
+    // The members function asks for enrolled second factors (13cd0dbf); nobody has one in this run.
+    admin: {mfa: {listFactors: async () => ({data: {factors: []}, error: null})}, updateUserById: async (id, {password}) => { for (const [email, v] of fakeAuth.passwords) if (v.id === id) fakeAuth.passwords.set(email, {...v, password}); return {error: null}; }},
   };
   const asMember = async (uid, sql, args = []) => { await db.exec(`select set_config('request.jwt.claim.sub','${uid}',false)`); await db.exec('set role authenticated'); try { return await q(sql, args); } finally { await db.exec('reset role'); await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`); } };
   // Supabase client stand-in for the Edge Functions: same rpc()/auth contract, backed by the local database.
@@ -111,6 +135,7 @@ const step = async (name, fn) => {
   let pageIp = 0;
   const newPage = async (cart, {lang = 'zh', start = '/checkout.html'} = {}) => {
     const ctx = await browser.newContext({...iphone, locale: lang === 'zh' ? 'zh-TW' : 'en-US', timezoneId: 'Asia/Taipei'});
+    ctx.setDefaultTimeout(10000);
     const ip = '198.51.100.' + (++pageIp);
     await ctx.route(PROD + '/**', async route => {
       const req = route.request(), url = new URL(req.url());
@@ -154,18 +179,28 @@ const step = async (name, fn) => {
       body: "window.turnstile={render:(el,o)=>{setTimeout(()=>o.callback('local-test-token'),50);return 'w1'},reset:()=>{},remove:()=>{}};"}));
     const page = await ctx.newPage();
     page.on('pageerror', e => console.log('  page error:', e.message));
-    await page.goto(origin + '/shop.html');
+    // Seed the cart from a blank page: shop.html saves its own in-memory cart when it finishes loading and could overwrite the seed.
+    await ctx.route(origin + '/__seed', route => route.fulfill({contentType: 'text/html', body: '<!doctype html><title>seed</title>'}));
+    await page.goto(origin + '/__seed');
     await page.evaluate(([c, l]) => { localStorage.setItem('wj_live_inquiry_cart_v1', JSON.stringify(c || [])); localStorage.setItem('wj_store_locale', l); }, [cart, lang]);
     await page.goto(origin + start + (start.includes('?') ? '&' : '?') + 'lang=' + lang);
     return page;
   };
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, name + '.png'), fullPage: true}); };
+  // Other currencies sit under one toggle, then one toggle per currency (975e6d55, 53180ad6).
+  const openOther = async page => {
+    await page.click('#otherCurrencies > summary');
+    for (const group of await page.$$('#currencyGroups > details:not([open]) > summary')) await group.click();
+  };
+  // While an order can still be paid, the deadline is a countdown under the summary (eeceaae3).
+  const payBy = async page => { const text = await page.innerText('#holdTimer'); noAmPm(text); return text; };
+  const PAY_BY = /請在 (59|60):\d{2} 內付款（\d{2}\/\d{2} \d{2}:\d{2} 前）/;
   const fill = async (page, {email = `buyer${Math.random().toString(36).slice(2, 7)}@example.com`, method = 'bank', terms = true, member8591 = '1234567'} = {}) => {
     await page.fill('input[name=line_id]', 'fake-line-id');
     await page.fill('input[name=line_name]', '測試買家');
     await page.fill('input[name=email]', email);
     await page.fill('input[name=fb_name]', '測試 FB');
-    if (!['bank', 'cardless', 'p8591', 'linepay'].includes(method)) await page.click('#otherDetails summary');
+    if (!['bank', 'cardless', 'p8591', 'linepay'].includes(method)) await openOther(page);
     await page.check(`input[name=payment_method][value=${method}]`);
     if (method === 'p8591') await page.fill('input[name=p8591_member]', member8591);
     if (terms) await page.check('input[name=accepted_terms]');
@@ -191,10 +226,12 @@ const step = async (name, fn) => {
   const noAmPm = text => assert.doesNotMatch(text, /上午|下午|\bAM\b|\bPM\b/, '24-hour clock only');
 
   let code, orderId;
+  let sizesChecked = false;
+  const smallTargets = []; // found in step 2, judged in 2b, so a small button does not hide the order flow
   await step('1 條款未勾：按下單會在條款旁顯示紅字、捲過去，不會送出，畫面上沒有任何收款資訊', async () => {
     const page = await newPage([{id: P.normal, qty: 2}]);
     await page.waitForSelector('#items >> text=測試商品 A');
-    assert.equal(await page.evaluate(() => document.querySelector('#otherDetails').open), false, 'overseas list collapsed by default');
+    assert.equal(await page.evaluate(() => document.querySelector('#otherCurrencies').open), false, 'overseas list collapsed by default');
     await fill(page, {terms: false});
     await page.waitForTimeout(400);
     await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000}); await page.click('#submit'); await page.waitForTimeout(500);
@@ -210,51 +247,56 @@ const step = async (name, fn) => {
     await page.waitForSelector('#items >> text=測試商品 A');
     const email = await fill(page);
     await shot(page, '02-form');
-    await page.click('#otherDetails summary');
+    await openOther(page);
     for (const width of [320, 360, 390]) {   // the form itself, with the overseas list open
       await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150);
       await noOverflow(page);
       const tight = await page.$$eval('button, summary, label.method, a.line-button', es => es.filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height < 44)).map(b => (b.id || b.textContent).trim().slice(0, 20)));
-      assert.deepEqual(tight, [], width + 'px form: squeezed or under 44px');
-      const overlap = await page.$$eval('#twMethods label.method, #otherMethods label.method', ls => { const r = ls.map(l => l.getBoundingClientRect()); for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right && r[j].left < r[i].right && r[i].top < r[j].bottom && r[j].top < r[i].bottom) return true; return false; });
+      smallTargets.push(...tight.map(t => `form ${width}px: ${t}`));
+      const overlap = await page.$$eval('#twMethods label.method, #currencyGroups label.method', ls => { if (ls.length < 8) throw new Error('overseas methods not shown'); const r = ls.map(l => l.getBoundingClientRect()); for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right && r[j].left < r[i].right && r[i].top < r[j].bottom && r[j].top < r[i].bottom) return true; return false; });
       assert.equal(overlap, false, width + 'px: method buttons overlap');
       if (shots) await page.screenshot({path: path.join(shots, `02-form-${width}.png`), fullPage: true});
     }
-    await page.click('#otherDetails summary'); await page.setViewportSize({width: 390, height: 844});
+    await page.click('#otherCurrencies > summary'); await page.setViewportSize({width: 390, height: 844});
     await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000});
     await page.click('#submit'); await page.waitForSelector('#emailConfirm[open]');
-    assert.equal(await page.innerText('#emailConfirmValue'), email, 'email shown for confirmation');
+    assert.equal(await page.innerText('#confirmBody .email-row .confirm-value'), email, 'email shown for confirmation');
     await shot(page, '03-email-confirm');
     await page.click('#emailOk');
     await page.waitForFunction(() => document.querySelector('#privateCode')?.value?.includes('.'), null, {timeout: 15000});
     code = await page.inputValue('#privateCode'); orderId = code.split('.')[0];
     const summary = await page.innerText('#orderSummary'), pay = await page.innerText('#payInfo');
     assert.match(summary, /WJ-\d{4}-[A-HJ-NP-Z2-9]{4}/, 'public code'); assert.doesNotMatch(summary, /#\d/, 'no internal order number');
-    assert.match(summary, /1,?000/); assert.match(summary, /待付款（保留至 \d{2}:\d{2}）/); noAmPm(summary);
-    assert.match(pay, /0000012345/); assert.match(pay, /預計交貨時間：1–2 天/);
-    assert.equal(await page.isVisible('#orderForm'), false); assert.match(await page.innerText('#contactSummary'), /fake-line-id[\s\S]*測試買家[\s\S]*@example\.com[\s\S]*測試 FB/);
+    assert.match(pay, /應付金額：NT\$ 1,000/); assert.match(summary, /待付款/); noAmPm(summary);
+    assert.match(await payBy(page), PAY_BY, '60 minutes to pay'); assert.match(await page.innerText('#reportDeadline'), /請於 \d{2}\/\d{2} \d{2}:\d{2} 前在下方回報付款/);
+    assert.match(pay, /0000012345/); // delivery-time notes were removed on purpose (e0b398b0, b3a5c9ab)
+    assert.equal(await page.isVisible('#orderForm'), false); assert.match(await page.innerText('#contactSummary'), /LINE 名稱\s*測試買家\s*LINE ID\s*fake-line-id\s*Email\s*\S+@example\.com\s*FB 名稱\s*測試 FB/);
     assert.equal(await page.isVisible('#cancelOrder'), false, 'buyer cancel hidden by default');
     assert.equal(await held(P.normal), 2);
     const steps = await page.$$eval('.step', s => s.filter(x => x.offsetParent).map(x => x.textContent)); assert.deepEqual(steps, ['01', '02', '03']);
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {origin});
-    await page.click('#payInfo button.copy >> nth=2');
+    await page.click('#payInfo button.copy[aria-label="複製 帳號"]');
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '0000012345', 'account copied');
     await noOverflow(page); await shot(page, '04-order-created');
     for (const width of [320, 360, 375, 390, 430, 1280]) {
       await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150);
       await noOverflow(page);
       const tight = await page.$$eval('button, a.line-button, input, select', es => es.filter(b => b.offsetParent && b.type !== 'checkbox' && b.type !== 'radio' && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().height < 44)).map(b => (b.id || b.name || b.textContent).slice(0, 20)));
-      assert.deepEqual(tight, [], width + 'px: squeezed or under 44px');
+      smallTargets.push(...tight.map(t => `order ${width}px: ${t}`));
     }
+    sizesChecked = true;
     assert.equal(await page.evaluate(() => Object.keys(localStorage).some(k => /\.[a-f0-9]{64}/.test(localStorage.getItem(k) || ''))), false, 'no lookup code in localStorage');
     await page.context().close();
+  });
+  await step('2b 下單頁與訂單頁的按鈕：320–1280 寬文字不擠、高度至少 44px', async () => {
+    assert.ok(sizesChecked, 'step 2 did not reach the size checks'); assert.deepEqual(smallTargets, []);
   });
   await step('3 離開後用查詢碼查回同一筆（新的瀏覽器）；查詢框不會自動帶入', async () => {
     const page = await newPage();
     assert.equal(await page.inputValue('#lookupCode'), '', 'lookup box empty');
     await page.fill('#lookupCode', code); await page.click('#lookup');
     await page.waitForFunction(id => document.querySelector('#privateCode')?.value?.startsWith(id), orderId, {timeout: 15000});
-    assert.match(await page.innerText('#orderSummary'), /1,?000/);
+    assert.match(await page.innerText('#payInfo'), /應付金額：NT\$ 1,000/);
     await page.context().close();
   });
   await step('4 付款回報：未來時間、早於下單各有明確訊息；正確送出後顯示待人工核對且不記為收款', async () => {
@@ -276,7 +318,7 @@ const step = async (name, fn) => {
     await page.click('#report'); await page.waitForTimeout(300);
     if (/和這筆訂單應付/.test(await page.innerText('#reportStatus'))) await page.click('#report'); // amount differs from the total: press again to confirm
     await page.waitForFunction(() => /已回報付款/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
-    assert.match(await page.innerText('#orderSummary'), /已回報付款・待人工核對（24 小時內）/);
+    assert.match(await page.innerText('#orderSummary'), /已回報付款・待人工核對/);
     const stored = await q("select name,metadata from storage.objects where bucket_id='payment-proofs' and name like $1", [orderId + '/%']);
     assert.equal(stored.length, 2, 'two screenshots stored under the order'); assert.ok(stored.every(r => r.name.endsWith('.jpg') && r.metadata.size < 200000), 'resized JPEGs');
     assert.equal((await q('select received_amount_twd n from orders where id=$1', [orderId]))[0].n, 0, 'not counted as received');
@@ -318,7 +360,7 @@ const step = async (name, fn) => {
     for (const [method, check, report] of [
       ['bank', /0000012345/, {last_five: '11111'}],
       ['cardless', /0000067890/, {}],
-      ['linepay', /LINE Pay 由朋友代收。請先加 LINE ID：fake\.collector（名稱：測試代收人）/, {}],
+      ['linepay', /LINE ID：fake\.collector[\s\S]*名稱：測試代收人[\s\S]*應付金額：NT\$ 120/, {}],
     ]) {
       const page = await newPage([{id: P.methods, qty: 1}]);
       await page.waitForSelector('#items >> text=付款方式');
@@ -332,14 +374,16 @@ const step = async (name, fn) => {
       await page.context().close();
     }
   });
-  await step('6a LINE Pay：選擇時顯示朋友代收說明（代收資料來自後台設定）；沒附截圖送不出', async () => {
+  await step('6a LINE Pay：下單前不露出代收資料，下單後才顯示（來自後台設定）並提醒防詐騙；沒附截圖送不出', async () => {
     const page = await newPage([{id: P.methods, qty: 1}]);
     await page.waitForSelector('#items >> text=付款方式');
     await fill(page, {method: 'linepay'});
-    assert.equal(await page.innerText('#methodNote'), 'LINE Pay 由朋友代收。請先加 LINE ID：fake.collector（名稱：測試代收人），加好友後直接轉帳，並提供轉帳截圖與您的 LINE 名稱即可。');
+    // The collector's details moved from the form to the placed order (eeceaae3, 41954139).
+    assert.equal(await page.isVisible('#methodNote'), false); assert.doesNotMatch(await page.content(), /fake\.collector|測試代收人/, 'no collector details before ordering');
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(page); if (shots) { await page.locator('.methods').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, `22-linepay-note-${width}.png`)}); } }
     await submit(page);
-    assert.match(await page.innerText('#orderSummary'), /待付款（保留至 \d{2}:\d{2}）/, '60-minute hold');
+    assert.match(await page.innerText('#payInfo'), /加 LINE 好友[\s\S]*LINE ID：fake\.collector[\s\S]*名稱：測試代收人[\s\S]*防詐騙：請只加本頁顯示的 LINE ID/);
+    assert.match(await payBy(page), PAY_BY, '60-minute hold');
     await page.fill('input[name=amount]', '120'); await page.click('#paidNow'); await page.click('#report'); await page.waitForTimeout(300);
     assert.match(await page.innerText('#reportStatus'), /請附上 1–3 張付款截圖/);
     const r = await callFn({action: 'report', secret: (await page.inputValue('#privateCode')).split('.')[1], payload: {id: (await page.inputValue('#privateCode')).split('.')[0], report: {amount: 120, paid_at: new Date().toISOString()}}});
@@ -350,7 +394,7 @@ const step = async (name, fn) => {
     const page = await newPage([{id: P.methods, qty: 1}]);
     await page.waitForSelector('#items >> text=付款方式');
     await fill(page, {method: 'p8591', member8591: 'No.12a'});
-    assert.equal(await page.isVisible('#p8591Field'), true); assert.match(await page.innerText('#p8591Field'), /8591 會員編號（必填）\s*No\./);
+    assert.equal(await page.isVisible('#p8591Field'), true); assert.match(await page.innerText('#p8591Field'), /8591 台灣區會員編號（必填）\s*No\./);
     await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 10000}); await page.click('#submit'); await page.waitForTimeout(300);
     assert.match(await page.innerText('#p8591Field'), /8591 會員編號只能填數字/, 'red text under the field'); assert.equal(await page.isVisible('#emailConfirm'), false, 'not sent');
     assert.match(await page.innerText('#p8591Amounts'), /商品小計：NT\$ 120\s+8591 手續費（6%，最低 NT\$ 6，由買家負擔）：NT\$ 7\s+8591 應付金額：NT\$ 127/, 'amounts shown before ordering');
@@ -378,8 +422,9 @@ const step = async (name, fn) => {
     await q("update orders set created_at=now()-interval '2 hours' where id=$1", [id8]); await q('select private.checkout_expire_due()');
     assert.equal((await q('select status from orders where id=$1', [id8]))[0].status, 'pending_review', 'not cancelled after 60 minutes');
     await admin('open_store', {id: id8});
-    await page.click('#refreshOrder'); await page.waitForFunction(() => /已開專屬賣場/.test(document.querySelector('#orderSummary').innerText), null, {timeout: 10000});
-    assert.match(await page.innerText('#orderSummary'), /已開專屬賣場（保留至 \d{2}\/\d{2} \d{2}:\d{2}）/); noAmPm(await page.innerText('#orderSummary'));
+    await page.click('#refreshOrder'); await page.waitForFunction(() => /已開專屬賣場/.test(document.querySelector('#payInfo').innerText), null, {timeout: 10000});
+    assert.match(await page.innerText('#payInfo'), /已開專屬賣場（保留至 \d{2}\/\d{2} \d{2}:\d{2}）/); noAmPm(await page.innerText('#payInfo'));
+    assert.match(await payBy(page), /請在 2[34]:\d{2}:\d{2} 內付款/, '24 hours after the listing opens');
     if (shots) { await page.setViewportSize({width: 390, height: 900}); await page.locator('#result').scrollIntoViewIfNeeded(); await page.screenshot({path: path.join(shots, '23-8591-opened-390.png')}); }
     await page.context().close();
   });
@@ -389,19 +434,24 @@ const step = async (name, fn) => {
     await fill(page, {method: 'paypal'}); await page.waitForTimeout(300);
     assert.equal(await page.isVisible('#otherNotice'), true); assert.match(await page.innerText('#otherNotice'), /請先聯繫我們/);
     assert.equal(await page.evaluate(() => document.querySelector('#submit').disabled), true);
-    assert.equal(await page.$eval('#otherLine', a => getComputedStyle(a).backgroundColor), 'rgb(6, 199, 85)');
+    assert.equal(await page.$eval('#otherLine', a => getComputedStyle(a).backgroundColor), 'rgb(5, 132, 58)'); // darker LINE green for contrast (0699a623)
     await noOverflow(page); await shot(page, '08-overseas'); await page.context().close();
     const r = await callFn({action: 'create', captcha: 't', secret: 'e'.repeat(64), payload: apiOrder({payment_method: 'paypal'})});
     assert.equal(r.status, 400); assert.equal(r.body.error, 'method_unavailable');
   });
-  await step('8 保留到期未付款：真的改為已取消、釋放庫存，客人看到「逾時未付款，已自動取消」', async () => {
+  await step('8 付款期限已過仍可回報、庫存保留；回報期限也過：真的改為已取消、釋放庫存，客人看到「已自動取消」', async () => {
     const body = {action: 'create', captcha: 't', secret: 'b'.repeat(64), payload: apiOrder({items: [{id: P.expire, qty: 1, expected_price: 150}]})};
     const r = await callFn(body); assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(await held(P.expire), 1);
-    await q(`update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()-interval '1 minute')::text)) where key=$1`, ['checkout_order:' + body.payload.request_id]);
+    const holdEnded = minutes => q(`update app_settings set value=jsonb_set(value,'{hold_until}',to_jsonb((now()-make_interval(mins=>$2))::text)) where key=$1`, ['checkout_order:' + body.payload.request_id, minutes]);
+    // 60 minutes to pay, then 60 more to report a payment made in time (a2765bf1).
+    await holdEnded(59);
+    const late = await callFn({action: 'lookup', payload: {id: body.payload.request_id}, secret: 'b'.repeat(64)});
+    assert.equal(late.body.data.status, 'pending_review', 'still open while a report is allowed'); assert.equal(late.body.data.pay_closed, true); assert.equal(await held(P.expire), 1, 'stock kept');
+    await holdEnded(61);
     const page = await newPage();
     await page.fill('#lookupCode', body.payload.request_id + '.' + 'b'.repeat(64)); await page.click('#lookup');
-    await page.waitForFunction(() => /自動取消/.test(document.querySelector('#orderSummary')?.innerText || ''), null, {timeout: 10000});
+    await page.waitForFunction(() => /期限內未收到付款回報，已自動取消/.test(document.querySelector('#orderSummary')?.innerText || ''), null, {timeout: 10000});
     assert.equal(await held(P.expire), 0, 'released');
     assert.equal((await q('select status from orders where id=$1', [body.payload.request_id]))[0].status, 'cancelled');
     assert.equal(await page.isVisible('#paymentForm'), false);
@@ -418,12 +468,17 @@ const step = async (name, fn) => {
     assert.equal(tries.filter(t => t.status === 200).length, 1, tries.map(t => t.status).join(','));
     assert.equal(await held(P.last), 1);
   });
-  await step('11 同一位客人最多 2 張未付款訂單', async () => {
+  await step('11 同一位客人的未付款訂單上限：預設 1 張；後台改成 2 張就最多 2 張', async () => {
     const email = 'limit@example.com';
     const a = await callFn({action: 'create', captcha: 't', secret: 'd'.repeat(64), payload: apiOrder({email})});
     const b = await callFn({action: 'create', captcha: 't', secret: 'd'.repeat(64), payload: apiOrder({email})});
     const c = await callFn({action: 'create', captcha: 't', secret: 'd'.repeat(64), payload: apiOrder({email})});
-    assert.deepEqual([a.status, b.status, c.status], [200, 200, 429]);
+    assert.deepEqual([a.status, b.status, c.status], [200, 429, 429], 'default limit is 1 since a2765bf1');
+    await setConfig({max_unpaid_per_buyer: 2});
+    try {
+      const more = []; for (let i = 0; i < 2; i++) more.push((await callFn({action: 'create', captcha: 't', secret: 'd'.repeat(64), payload: apiOrder({email})})).status);
+      assert.deepEqual(more, [200, 429], 'second order allowed, third refused');
+    } finally { await setConfig({max_unpaid_per_buyer: 1}); }
   });
   await step('12 下單途中改價：擋下並請客人重新整理', async () => {
     const page = await newPage([{id: P.reprice, qty: 1}]);
@@ -436,17 +491,27 @@ const step = async (name, fn) => {
     assert.match(await page.innerText('#message'), /價格已更新/);
     await page.context().close();
   });
-  await step('13 詢價商品與未知庫存：清單標出是哪一項、不能下單；移除後就能下單', async () => {
+  await step('13 詢價商品與未知庫存：標出是哪一項、不會被下單、留在購物車；只剩這些時不能下單，直接打 API 也被拒', async () => {
     const page = await newPage([{id: P.inquiry, qty: 1}, {id: P.unknown, qty: 1}, {id: P.methods, qty: 1}]);
     await page.waitForSelector('#items >> text=未知庫存');
-    await fill(page); await page.waitForTimeout(300);
-    assert.equal(await page.evaluate(() => document.querySelector('#submit').disabled), true);
-    const warn = await page.innerText('#cartWarning'); assert.match(warn, /測試商品 詢價/); assert.match(warn, /測試商品 未知庫存/);
-    assert.match(await page.innerText('#items'), /請私訊詢價/);
-    await shot(page, '10-cart-problems');
-    for (let i = 0; i < 2; i++) await page.click('#items .item.problem button.remove >> nth=0');
-    await page.waitForFunction(() => !document.querySelector('#submit').disabled, null, {timeout: 5000});
+    // Since 82a9f855 the items that can be bought are ordered on their own; the others are flagged and stay in the cart.
+    const flagged = await page.$$eval('#items .item.problem', rows => rows.map(r => r.innerText)); assert.equal(flagged.length, 2);
+    for (const name of ['測試商品 詢價', '測試商品 未知庫存']) assert.ok(flagged.some(t => t.includes(name) && /請洽詢（這次不結帳）/.test(t)), name + ' flagged');
+    assert.match(await page.innerText('#items'), /購物車還有 2 項需要先處理，這次不會一起結帳/);
+    await fill(page); await shot(page, '10-cart-problems'); await submit(page);
+    const ordered = (await page.inputValue('#privateCode')).split('.')[0];
+    assert.deepEqual((await q('select product_id,quantity from order_items where order_id=$1', [ordered])).map(r => [r.product_id, r.quantity]), [[P.methods, 1]], 'only the item with a price and stock is ordered');
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')).map(i => i.id)), [P.inquiry, P.unknown], 'the others stay in the cart');
     await page.context().close();
+    const only = await newPage([{id: P.inquiry, qty: 1}, {id: P.unknown, qty: 1}]);
+    await only.waitForSelector('#items >> text=未知庫存'); await fill(only); await only.waitForTimeout(300);
+    assert.equal(await only.evaluate(() => document.querySelector('#submit').disabled), true);
+    assert.match(await only.innerText('#cartWarning'), /沒有可以直接結帳的商品/);
+    await only.context().close();
+    for (const [id, price] of [[P.inquiry, 1], [P.unknown, 400]]) {
+      const r = await callFn({action: 'create', captcha: 't', secret: '9'.repeat(64), payload: apiOrder({items: [{id, qty: 1, expected_price: price}]})});
+      assert.notEqual(r.status, 200, 'server refuses ' + id); assert.equal(await held(id), 0);
+    }
   });
   await step('14 數量不能加超過庫存', async () => {
     const page = await newPage([{id: P.normal, qty: 1}]);
@@ -477,18 +542,21 @@ const step = async (name, fn) => {
     await fill(page); await submit(page);
     const text = await page.innerText('main');
     assert.doesNotMatch(text.replace(/測試[^\n]*|假資料[^\n]*/g, ''), /[一-鿿]/, 'no Chinese outside fake data');
-    assert.match(text, /\d{4}-\d{2}-\d{2} \d{2}:\d{2} \(Taiwan time, UTC\+8\)/); noAmPm(text);
+    assert.match(text, /Pay within \d+:\d{2} \(by \d{2}\/\d{2} \d{2}:\d{2}, Taiwan time\)/); assert.match(text, /report it below by \d{2}\/\d{2} \d{2}:\d{2} \(Taiwan time\)/); noAmPm(text);
     await noOverflow(page); await shot(page, '12-english-order'); await page.context().close();
   });
 
   // ===================== Members (batch 2) =====================
   const memberEmailA = 'member-a@example.com', memberEmailB = 'member-b@example.com', passA = 'member-a-password-1', passB = 'member-b-password-1';
   let orderA;
-  await step('18 預設不開放訪客：未登入只看到「先登入／註冊」，購物清單保留', async () => {
+  await step('18 預設不開放訪客：未登入看得到「先登入／註冊」但不能填資料、不能下單，購物清單保留', async () => {
     await setConfig({allow_guest_checkout: false});
     const page = await newPage([{id: P.methods, qty: 2}]);
     await page.waitForSelector('#signInNotice:not([hidden])');
-    assert.equal(await page.isVisible('#contactCard'), false, 'no order form for guests');
+    // Since 41954139 guests can read the payment methods and terms, but nothing can be filled in or sent.
+    await page.waitForFunction(() => !document.querySelector('#guestPrompt').hidden);
+    assert.deepEqual(await page.evaluate(() => ['line_name', 'line_id', 'email', 'fb_name', 'note', 'accepted_terms', 'p8591_member'].filter(k => !document.querySelector('#orderForm').elements[k].disabled)), [], 'contact fields and terms locked');
+    await page.waitForTimeout(400); assert.equal(await page.evaluate(() => document.querySelector('#submit').disabled), true, 'guests cannot order');
     assert.match(await page.getAttribute('#signInLink', 'href'), /account\.html\?next=checkout/);
     await page.click('#signInLink'); await page.waitForURL(/account\.html/);
     assert.match(await page.evaluate(() => localStorage.getItem('wj_live_inquiry_cart_v1')), /"qty":2/, 'cart kept');
@@ -516,7 +584,9 @@ const step = async (name, fn) => {
     assert.match(await page.innerText('#orders'), new RegExp(orderA));
     // An 8591 order by the same member: "my orders" shows subtotal, 8591 fee and amount to pay.
     const tokenA = [...fakeAuth.tokens].filter(([, id]) => id === fakeAuth.passwords.get(memberEmailA).id).pop()[0];
-    const r8 = await callFn({action: 'create', captcha: 't', secret: 'f'.repeat(64), payload: apiOrder({payment_method: 'p8591', p8591_member: '7654321', items: [{id: P.methods, qty: 1, expected_price: 120}]})}, '192.0.2.150', 'Bearer ' + tokenA);
+    const order8591 = () => callFn({action: 'create', captcha: 't', secret: 'f'.repeat(64), payload: apiOrder({payment_method: 'p8591', p8591_member: '7654321', items: [{id: P.methods, qty: 1, expected_price: 120}]})}, '192.0.2.150', 'Bearer ' + tokenA);
+    assert.equal((await order8591()).status, 429, 'one unpaid order per member by default');
+    await setConfig({max_unpaid_per_buyer: 2}); const r8 = await order8591(); await setConfig({max_unpaid_per_buyer: 1});
     assert.equal(r8.status, 200, JSON.stringify(r8.body));
     await page.reload(); await page.waitForSelector('#orders .order-row');
     assert.match(await page.innerText('#orders'), /商品小計：NT\$ 120｜8591 手續費（6%，最低 NT\$ 6，由買家負擔）：NT\$ 7｜8591 應付金額：NT\$ 127/);
@@ -537,7 +607,7 @@ const step = async (name, fn) => {
     await page.click('#signUpButton'); await page.waitForSelector('#signedIn:not([hidden])');
     assert.doesNotMatch(await page.innerText('#ordersCard'), new RegExp(orderA));
     await page.goto(origin + '/checkout.html?order=' + orderAId + '&lang=zh'); await page.waitForTimeout(1500);
-    assert.equal(await page.isVisible('#result'), false); assert.match(await page.innerText('#message'), /找不到訂單/);
+    assert.equal(await page.isVisible('#result'), false); assert.match(await page.innerText('#message'), /找不到這張訂單/);
     await page.context().close();
   });
   await step('21 管理員重設臨時密碼：A 用臨時密碼登入後必須先改密碼，改完才能下單', async () => {
@@ -575,5 +645,5 @@ const step = async (name, fn) => {
   await browser.close(); server.close();
   const fail = results.filter(r => r[0] === 'FAIL');
   console.log(`\n${results.length - fail.length}/${results.length} passed`);
-  process.exit(fail.length ? 1 : 0);
+  process.exit(fail.length || results.length !== GROUPS[group].length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

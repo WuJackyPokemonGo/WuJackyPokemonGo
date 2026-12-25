@@ -18,7 +18,7 @@ test('商品目錄：自助結帳開放才顯示綠色提示；說明不再叫�
  assert.ok(src.includes("$('selfOrderNotice').hidden=!checkoutOpen"));
  assert.match(src,/const setCheckoutOpen=open=>\{\s*checkoutEnabled=open;\s*syncOrderMode\(\);[^}]*if\(!catalogReady\)return;\s*renderCart\(\)/);
  assert.ok(src.includes('catalogReady=true;syncOrderMode();'));
- assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onConfig:c=>\{maxUnits=maxUnitsFrom\(c\);if\(catalogReady\)renderCart\(\)\},onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\),onState:s=>\{checkoutState=s;paintOrderState\(\)\}\}\)/);
+ assert.match(read('storefront.mjs'),/initCheckoutEntry\(\{onConfig:c=>\{maxUnits=maxUnitsFrom\(c\);checkoutConfig=c;paintDetailInfo\(\);if\(catalogReady\)renderCart\(\)\},onEnabled:\(\)=>setCheckoutOpen\(true\),onDisabled:\(\)=>setCheckoutOpen\(false\),onState:s=>\{checkoutState=s;paintOrderState\(\)\}\}\)/);
 });
 test('立即購買：只給能自助結帳的商品；卡片圖片仍可開商品頁；底部條有「查看購物車」和「前往結帳」',()=>{
  const js=read('storefront.mjs'),html=read('shop.html');
@@ -62,6 +62,7 @@ test('商品詳情：價格庫存下方一行交付說明＋購買須知連到 g
  assert.match(js,/\$\('detailDeliveryText'\)\.textContent=t\('📦 Mini PTC｜透過 LINE 交付｜'\)/);
  assert.doesNotMatch(js,/單隻交換|DELIVERY_TRADE|deliveryText/);
  assert.doesNotMatch(read('storefront-locale.mjs')+read('storefront-translations.mjs'),/單隻交換/);
+ assert.doesNotMatch(read('purchase-info.mjs'),/小時|hours/,'購買按鈕下方的說明也不寫交付時間');
  assert.match(js,/\$\('openBuyGuide'\)\.href=guideHref\('#mini-ptc'\)/);
  const {setLocale,t}=await import('../storefront-locale.mjs');
  for(const zh of ['📦 Mini PTC｜透過 LINE 交付｜','購買須知 ↗','📖 購買須知 ›','購買須知 ›']){
