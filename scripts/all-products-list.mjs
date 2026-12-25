@@ -16,6 +16,8 @@ const TEXT={
  es:['Lista de productos disponibles','Actualizado','hora de Taiwán','El precio y el stock válidos son los de la página del producto.'],
  pt:['Lista de produtos disponíveis','Atualizado','horário de Taiwan','O preço e o estoque válidos são os da página do produto.']
 };
+// 樣式跟著清單一起產生：沒有清單時頁面不多任何東西。購物車列固定在底部時留出空間，標題才點得到。
+const CSS='.all-products{margin-top:14px;font-size:13px}.all-products summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700}.all-products summary::before{content:"▸"}.all-products[open] summary::before{content:"▾"}.all-products summary::-webkit-details-marker{display:none}.all-products ul{list-style:none;margin:8px 0 0;padding:0}.all-products li{display:flex;flex-wrap:wrap;gap:2px 10px;padding:10px 0;border-top:1px solid #e5e7eb;overflow-wrap:anywhere}.all-products li a{white-space:normal;flex:1 1 100%}.all-products li i{font-style:normal}.all-products summary span[lang],.all-products p span[lang]{display:none}html[lang="zh-Hant"] .all-products :is(summary,p) span[lang="zh-Hant"],html[lang="en"] .all-products :is(summary,p) span[lang="en"],html[lang="ja"] .all-products :is(summary,p) span[lang="ja"],html[lang="ko"] .all-products :is(summary,p) span[lang="ko"],html[lang="vi"] .all-products :is(summary,p) span[lang="vi"],html[lang="th"] .all-products :is(summary,p) span[lang="th"],html[lang="id"] .all-products :is(summary,p) span[lang="id"],html[lang="es"] .all-products :is(summary,p) span[lang="es"],html[lang="pt"] .all-products :is(summary,p) span[lang="pt"]{display:inline}.shop-page:has(#cartbar:not([hidden])) .all-products{padding-bottom:calc(96px + env(safe-area-inset-bottom))}';
 // 上架可買與詢價的商品；售完、即將推出不放。
 export const listedProducts=products=>products.filter(p=>LISTED.has(displayStatus(p)));
 export const priceText=p=>p.price>0&&p.status!=='inquiry_only'?'NT$'+p.price.toLocaleString('en-US'):'請洽詢 / Ask';
@@ -29,7 +31,7 @@ export function allProductsHtml(snapshot){
  const rows=listedProducts(snapshot.products),at=taipeiTime(snapshot.generated_at);
  if(!rows.length)throw Error('all-products list would be empty');
  const say=f=>Object.entries(TEXT).map(([lang,t])=>`<span lang="${lang}">${f(t)}</span>`).join('');
- return `<details id="allProducts" class="wrap all-products" data-updated="${esc(snapshot.generated_at)}"><summary>${say(t=>`${t[0]} (${rows.length})`)}</summary><p>${say(t=>`${t[1]}: ${at} (${t[2]}) · ${t[3]}`)}</p><ul>\n${rows.map(row).join('\n')}\n</ul></details>`;
+ return `<style>${CSS}</style><details id="allProducts" class="wrap all-products" data-updated="${esc(snapshot.generated_at)}"><summary>${say(t=>`${t[0]} (${rows.length})`)}</summary><p>${say(t=>`${t[1]}: ${at} (${t[2]}) · ${t[3]}`)}</p><ul>\n${rows.map(row).join('\n')}\n</ul></details>`;
 }
 export function injectAllProducts(html,snapshot){
  if(html.split(MARKER).length!==2)throw Error('shop.html must contain exactly one '+MARKER);

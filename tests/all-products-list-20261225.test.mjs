@@ -20,7 +20,7 @@ test('只列可買與詢價；售完、庫存 0、即將推出不列；沒有價
 });
 test('商品名稱有特殊字元時會跳脫，$ 符號不會被當成取代語法',()=>{
  const html=injectAllProducts('x'+MARKER+'y',snap([P({name:"<b>$&\"'",name_en:'two\nlines'})]));
- assert.ok(html.includes('&lt;b&gt;$&amp;&quot;&#39;'));assert.ok(html.startsWith('x<details')&&html.endsWith('</details>y'));
+ assert.ok(html.includes('&lt;b&gt;$&amp;&quot;&#39;'));assert.ok(html.startsWith('x<style>')&&html.endsWith('</details>y'));
 });
 test('清單和快照不一致會被抓到：改價、改名、少列、多列、時間不同、整份缺少',()=>{
  const s=snap([P(),P({id:'b',name:'乙'})]),html=injectAllProducts(MARKER,s);
@@ -36,7 +36,7 @@ test('repo 的 shop.html 只放標記；打包後的 shop.html 才有清單，�
   stage(fileURLToPath(new URL('..',import.meta.url)),dest);
   const html=readFileSync(join(dest,'shop.html'),'utf8');
   assert.deepEqual(checkAllProducts(html,snapshot),[]);
-  assert.equal(html.replace(/<details id="allProducts"[\s\S]*?<\/details>/,MARKER),read('shop.html'),'其他內容不變');
+  assert.equal(html.replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<\/details>/,MARKER),read('shop.html'),'其他內容不變');
   assert.ok(html.indexOf('id="allProducts"')>html.indexOf('<footer'),'放在頁尾，不推動商品');
   for(const p of snapshot.products.filter(p=>p.status==='sold_out'))assert.ok(!html.includes('product='+p.id),p.sku);
  }finally{rmSync(dest,{recursive:true,force:true})}
