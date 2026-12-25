@@ -43,7 +43,7 @@ function render(){
 // 有登入時，第一次拿到會員資料前顯示「正在載入」，不要先閃「目前還沒有訂單」（Jacky 12/14）。
 let loaded=false,unread=null,turn=0;
 const skeleton=(cls,count)=>{const box=n('div',null,'skeleton');box.setAttribute('aria-hidden','true');for(let i=0;i<count;i++)box.append(n('span',null,cls));return box};
-const UNREAD=['暫時讀不到訂單和會員資料，請按「重試」。','We could not load your orders and details. Please try again.'],UNREAD_ORDERS=['暫時讀不到訂單，請按「重試」。','We could not load your orders. Please try again.'],UNREAD_BUSY=['操作太頻繁，暫時讀不到訂單。請稍等一下再按「重試」。','Too many attempts, so your orders could not be loaded. Wait a moment, then try again.'];
+const UNREAD_OFFLINE=['連線不穩，暫時讀不到訂單。你沒有被登出，請按「重試」。','The connection is unstable, so your orders could not be loaded. You are still signed in. Please try again.'],UNREAD=['暫時讀不到訂單和會員資料，請按「重試」。','We could not load your orders and details. Please try again.'],UNREAD_ORDERS=['暫時讀不到訂單，請按「重試」。','We could not load your orders. Please try again.'],UNREAD_BUSY=['操作太頻繁，暫時讀不到訂單。請稍等一下再按「重試」。','Too many attempts, so your orders could not be loaded. Wait a moment, then try again.'];
 // 先切到載入畫面再讀資料；讀到一半登出或換帳號，舊的結果不寫回畫面。回傳這次的結果有沒有用上。
 async function refresh(){const mine=++turn,stale=()=>mine!==turn;loaded=false;unread=null;profile=null;orders=[];
  if(!members.session){loaded=true;render();return true}
@@ -51,7 +51,7 @@ async function refresh(){const mine=++turn,stale=()=>mine!==turn;loaded=false;un
  try{found=await members.profile();if(stale())return false;if(found&&!found.must_change_password)list=await checkout.myOrders()}catch(e){failed=e}
  if(stale())return false;
  profile=found;orders=list;loaded=true;
- if(failed){if(members.session)unread=failed.code==='rate_limited'?UNREAD_BUSY:found?UNREAD_ORDERS:UNREAD;else tellError(failed)}
+ if(failed){if(members.session)unread=failed.code==='rate_limited'?UNREAD_BUSY:failed.code==='unavailable'?UNREAD_OFFLINE:found?UNREAD_ORDERS:UNREAD;else tellError(failed)}
  else if(!found)tell('找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.');
  render();return true}
 // 重試：讀取中按鈕已經換成占位條，不會連按；讀完把焦點放回重試鈕或標題。
