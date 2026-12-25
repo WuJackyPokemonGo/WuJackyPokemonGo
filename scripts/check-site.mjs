@@ -3,6 +3,7 @@
 // 2026-11-20、11-21 曾有被截斷的 data/backgrounds.json 與 assets/storefront.bundle.js 上線。
 import {readFileSync,readdirSync,existsSync} from 'node:fs';import {spawnSync} from 'node:child_process';import {createHash} from 'node:crypto';
 import {STOREFRONT_CACHE_EPOCH} from './storefront-cache-epoch.mjs';
+import {injectAllProducts,checkAllProducts} from './all-products-list.mjs';
 const root=new URL('../',import.meta.url);const read=p=>readFileSync(new URL(p,root),'utf8');const problems=[];
 // 1. 資料檔都是完整的 JSON
 for(const f of readdirSync(new URL('data/',root)).filter(f=>f.endsWith('.json'))){try{JSON.parse(read('data/'+f))}catch(e){problems.push(`data/${f} 不是完整的 JSON：${e.message.slice(0,120)}`)}}
@@ -19,5 +20,7 @@ for(const page of pages)for(const m of read(page).matchAll(/(?:src|href)="(asset
 if(read('admin.html')!==read('cloud-admin.html'))problems.push('admin.html 與 cloud-admin.html 不一致');
 // 5. 背景圖鑑筆數不能突然大量減少（防止資料被舊版或截斷檔覆蓋）
 let bg={records:[]};try{bg=JSON.parse(read('data/backgrounds.json'))}catch{}if((bg.records?.length??0)<250)problems.push(`data/backgrounds.json 只有 ${bg.records?.length??0} 筆背景，疑似資料遺失`);
+// 6. 商品目錄的「上架中商品清單」能從目前快照產生，而且逐件一致（實際寫入在部署打包時）
+try{const snapshot=JSON.parse(read('data/catalog-snapshot.json'));problems.push(...checkAllProducts(injectAllProducts(read('shop.html'),snapshot),snapshot))}catch(e){problems.push('上架中商品清單無法產生：'+e.message)}
 if(problems.length){console.error('發布前檢查失敗，這次不會部署：\n- '+problems.join('\n- '));process.exit(1)}
 console.log('發布前檢查通過：資料檔 JSON 完整、打包檔語法完整、版本號一致、後台頁面一致、背景 '+bg.records.length+' 筆。');

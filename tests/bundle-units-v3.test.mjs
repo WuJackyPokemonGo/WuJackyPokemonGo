@@ -5,7 +5,7 @@ import {stockLabel} from '../storefront-service.mjs';
 const snap=JSON.parse(fs.readFileSync(new URL('../data/catalog-snapshot.json',import.meta.url)));const items=Array.isArray(snap)?snap:snap.products;
 const bySku=s=>items.find(p=>p.sku===s);
 test('V3 P1-3 套組庫存以「套」計：WJ-0052、WJ-0384 不再顯示「剩 1 帳」',()=>{
- for(const sku of ['WJ-0052','WJ-0384']){const p=bySku(sku);if(!p)continue;assert.ok(isBundle(p),sku);assert.equal(stockLabel(p).text,'剩餘 1 套');assert.equal(stockLabel(p,'en').text,'1 set(s) left');assert.doesNotMatch(stockLabel(p).text,/帳/)}
+ for(const sku of ['WJ-0052','WJ-0384']){const now=bySku(sku);if(!now)continue;/* 單位文字用固定庫存驗，不受實際售完或補貨影響 */const p={...now,status:'available',stock_quantity:1,is_low_stock:true};assert.ok(isBundle(p),sku);assert.equal(stockLabel(p).text,'剩餘 1 套');assert.equal(stockLabel(p,'en').text,'1 set(s) left');assert.doesNotMatch(stockLabel(p).text,/帳/)}
  const single={name:'皮卡丘-倫敦背景',name_en:'Pikachu - London',status:'available',stock_quantity:1,is_low_stock:true};
  assert.equal(isBundle(single),false);assert.equal(stockLabel(single).text,'剩餘 1 帳');
  assert.equal(stockLabel({...single,stock_quantity:9,is_low_stock:false}).text,'庫存：9 帳');
