@@ -50,7 +50,7 @@ syncCrossLinks();
 const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
 const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
 // 主打輪播：最新上架清單的前幾件單品；下方「最新上架」接著排，不重複。按鈕開啟商品頁，在那裡走現有的購買流程。
-const renderSpotlight=$('spotlight')&&createSpotlight($('spotlight'),{url:p=>imageURL(p.images[0].path),fallback:p=>imageFallbackURL(p.images[0].path),noImage,name:p=>productName(p),price:priceText,href:shopHref,buyLabel:p=>p.price==null||snapshotAt?t('查看商品'):t('立即購買'),tags:p=>(p.tags??[]).filter(x=>['色違','背景','大師球','裝扮','超極巨化/極巨化'].includes(x)).map(x=>t(x))});
+const renderSpotlight=$('spotlight')&&createSpotlight($('spotlight'),{url:p=>imageURL(p.images[0].path),fallback:p=>imageFallbackURL(p.images[0].path),noImage,name:p=>productName(p),price:priceText,href:shopHref,buyLabel:()=>t('查看商品'),tags:p=>(p.tags??[]).filter(x=>['色違','背景','大師球','裝扮','超極巨化/極巨化'].includes(x)).map(x=>t(x))});
 // 圖片包進外框：放大或拼貼、反光、大師球和套組標示。
 function dressCard(card,p,path){
  const pic=document.createElement('span'),photo=card.firstChild,marks=cardMarks(p);pic.className='newest-pic'+(isMaster(p)?' is-master':'');photo.replaceWith(pic);

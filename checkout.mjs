@@ -1,8 +1,8 @@
 import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
-import {createStoredList,parseCart,setCartQty,removeFromCart,removeOrdered,sameItems,watchStorage} from './cart-store.mjs';
+import {createStoredList,parseCart,setCartQty,removeFromCart,removeOrdered,firstClear,sameItems,watchStorage} from './cart-store.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
 import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow,buyNowStamp} from './buy-now.mjs';
-import {createOrderLock} from './order-lock.mjs';
+import {createOrderLock,personTag} from './order-lock.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
@@ -331,8 +331,10 @@ function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderStep
   ol.append(li)}
  $('orderStopped').hidden=!r.stopped;$('orderStopped').textContent=r.stopped?statusText(o):''}
 function renderOrder(o){
- if(o!==current){revision++;missedChecks=0;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
- if(profile&&!away)$('memberBar').hidden=false;$('contactCard').classList.remove('put-away');renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
+ // 登入的人已經不是這張會員訂單的主人：切換語言、跨過期限、晚到的回應都會重畫，資料要維持收起。查詢碼開的訂單不受影響。
+ const locked=!!away&&!code;
+ if(o!==current){revision++;missedChecks=0;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);if(locked&&!blocked)setCheck('signin');$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
+ if(!blocked&&!locked){if(profile&&!away)$('memberBar').hidden=false;$('contactCard').classList.remove('put-away')}renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
  $('paymentForm').hidden=!canReportPayment(o);renderReportJump(o);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
@@ -402,7 +404,8 @@ function confirmEmail(payload){confirmSummary(payload);const d=$('emailConfirm')
 const SOURCE_KEY='wj_checkout_source_v1';
 function rememberSource(){try{sessionStorage.setItem(SOURCE_KEY,buyNow?'buy':'cart')}catch{}}
 function orderFromBuyNow(){let v=null;try{v=sessionStorage.getItem(SOURCE_KEY);sessionStorage.removeItem(SOURCE_KEY)}catch{}return v?v==='buy':buyNow}
-function clearOrdered(payload){if(preview)return;if(orderFromBuyNow()){clearBuyNow(sessionStorage);buyItem=null}else cartStore.update(list=>removeOrdered(list,payload.items));loadCart()}
+function clearOrdered(payload){if(preview)return;if(!firstClear(()=>localStorage,personTag(payload.request_id)))payload={...payload,items:[]};// 已經扣過：購物車不再動，立即購買照常清掉
+ if(orderFromBuyNow()){clearBuyNow(sessionStorage);buyItem=null}else cartStore.update(list=>removeOrdered(list,payload.items));loadCart()}
 // 會員下單成功後，網址換成這張訂單，重新整理或 App 重新載入都會回到訂單。用 replaceState，不多一筆返回紀錄；buy=now 一併拿掉。
 // 訪客沒有登入可以證明身分，查詢碼就是訂單鑰匙，不能放進網址，所以訪客不換。
 function keepOrderURL(id){if(preview||!profile||!id)return;try{const url=new URL(location.href);url.searchParams.delete('buy');url.searchParams.set('order',id);history.replaceState(history.state,'',url)}catch{}}
@@ -431,7 +434,7 @@ function submitOrder(payload){run(async()=>{if(!preview&&!service.pending&&!awai
  finally{submitting=false;loadCart();renderCart();if(!preview)service.pending?holdPending():orderLock.release(placed);if(service.pending){code=mine?'':service.lastCode;const [zh,en]=unsure==='connection'?['連線中斷，下單結果未確認。','Connection interrupted. ']:['下單結果尚待確認。',''];mine?tell(zh+'請按「重試原訂單」，不會變成兩張訂單。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Press "Retry the same order"; it will not create a second order. Do not order again or pay until it is confirmed.'):tell(zh+'請保存查詢碼，再按「重試原訂單」。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Save your lookup code, then retry the same order. Do not order again or pay until it is confirmed.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 // 別的分頁登出或換了帳號：收起這一頁原本會員的資料；換回來就恢復。送出、查詢用的憑證另外由 member-service 核對。
 function checkMember(){if(preview||booting||loadFailed||busy||!profile?.user_id)return;
- const id=members.check(),next=id===profile.user_id?'':id||members.storedUser?'other':'out';if(next===away)return;away=next;
+ const id=members.check(),next=id===profile.user_id?'':id||members.storedUser?'other':'out';if(next===away)return;away=next;revision++;/* 還在路上的查詢作廢 */
  for(const d of ['digitsConfirm','emailConfirm'])if(next&&$(d).open)$(d).close();
  const mine=!!current&&!code;$('memberBar').hidden=!!next;
  if(!current||mine)$('contactCard').classList.toggle('put-away',!!next);

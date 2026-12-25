@@ -51,3 +51,16 @@ for(const native of [true,false])test('同一份購物車一次只有一頁能�
  const d=tab();await d.acquire(cart);if(native)locks.held.clear();time.now+=LEFT_MS+1;assert.equal(await tab().acquire(cart),'ok');
 });
 test('localStorage 不能用、也沒有 Web Locks：照常下單，不會卡住',async()=>{const no=()=>{throw Error('blocked')},l=createOrderLock({local:no,session:no,every:()=>1,stop(){}});assert.equal(await l.acquire({key:'cart'}),'ok');l.keep({});l.release()});
+
+test('重試時被說太頻繁：先查原訂單，成立就用那張；確定沒有才放開；查不到結果就保留',async()=>{
+ const run=async replies=>{const sent=[],session=mem(),s=createCheckoutService({session,token:async()=>null,fetcher:async(_,{body})=>{sent.push(JSON.parse(body).action);const [status,b]=replies.shift();return Response.json(b,{status})}});await assert.rejects(s.create(payload,'c'));assert.ok(s.pending);const out=await s.create(payload,'c').catch(e=>e);return {s,sent,out}};
+ const lost=[503,{error:'unavailable'}],limited=[429,{error:'rate_limited'}];
+ const a=await run([lost,limited,[200,{data:whole}]]);assert.equal(a.out.id,ID);assert.equal(a.s.pending,null);assert.deepEqual(a.sent,['create','create','lookup']);
+ const b=await run([lost,limited,[404,{error:'not_found'}]]);assert.equal(b.out.code,'rate_limited');assert.equal(b.s.pending,null,'沒有成立就放開');
+ const c=await run([lost,limited,lost]);assert.equal(c.out.code,'rate_limited');assert.ok(c.s.pending,'不確定就保留');
+});
+test('同一張訂單只扣一次購物車；別張訂單照常扣；不能存就照舊',async()=>{
+ const {firstClear,CLEARED_KEY}=await import('../cart-store.mjs'),s=mem();assert.equal(firstClear(()=>s,'a'),true);assert.equal(firstClear(()=>s,'a'),false);assert.equal(firstClear(()=>s,'b'),true);
+ for(let i=0;i<30;i++)firstClear(()=>s,'n'+i);assert.equal(JSON.parse(s.getItem(CLEARED_KEY)).length,20);assert.equal(firstClear(()=>{throw Error('blocked')},'a'),true);
+});
+test('關掉的分頁留下的提醒保留 2 小時',()=>assert.equal(LEFT_MS,2*60*60*1000));

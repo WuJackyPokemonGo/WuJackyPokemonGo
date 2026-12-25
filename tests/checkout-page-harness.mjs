@@ -23,7 +23,9 @@ class El{
 }
 const bus=()=>{const on={};return {addEventListener:(k,f)=>(on[k]??=[]).push(f),fire:(k,e={})=>(on[k]??[]).forEach(f=>f(e))}};
 
+// 會員登入狀態可以換人：p.signAs('B')、p.signAs(null)、p.signAs('A')。
 export async function page({method='bank',lang='zh',member=false,order:patch=null}={}){
+ const login={now:'A'};
  const nodes={},$=id=>nodes[id]??=new El();
  const field=(form,names)=>{form.elements={};for(const k of names)form[k]=form.elements[k]=new El('input')};
  field($('paymentForm'),['amount','last_five','paid_date','paid_hour','paid_minute']);
@@ -50,7 +52,7 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  };
  const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
  const stubs={'./checkout-service.mjs':{createCheckoutService:o=>createCheckoutService({...o,fetcher})},'./storefront-service.mjs':{loadCurrentCatalog:async()=>[]},
-  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>member?{session:{user:{email:'buyer@example.test'}},token:async()=>'member-token',profile:async()=>({email:'buyer@example.test'})}:{session:null,token:async()=>null}},
+  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>member?{session:{user:{email:'buyer@example.test'}},check:()=>login.now==='A'?'A':null,get storedUser(){return login.now},token:async()=>login.now==='A'?'member-token':null,profile:async()=>({user_id:'A',email:'buyer@example.test'})}:{session:null,token:async()=>null}},
   './form-errors.mjs':{showFieldErrors:(f,errors)=>errors.length>0,watchFieldErrors(){}}};
  const mods=[];let source=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
  for(const m of [...source.matchAll(/^import (\{[^}]+\}) from '([^']+)';$/gm)]){mods.push({...await import(new URL('.'+m[2],import.meta.url)),...stubs[m[2]]});source=source.replace(m[0],`const ${m[1]}=__mods[${mods.length-1}];`)}
@@ -63,6 +65,8 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  if(!member){$('lookupCode').value=CODE;$('lookupForm').onsubmit({preventDefault(){}});await settle()}
  const gate=made.find(e=>e.id==='orderCheck'),retry=gate.children[1];
  const p={$,server,made,gate,retry,win,doc,time,
+  signAs:id=>{login.now=id;win.fire('storage',{key:null})},
+  speak:v=>{$('language').value=v;$('language').onchange()},
   show:v=>{doc.visibilityState=v;doc.fire('visibilitychange');if(v==='visible')win.fire('focus')},
   // 畫面上看得到收款帳號或回報表單
   get account(){return !$('result').hidden&&$('payInfo').textContent.includes('ACCOUNT-000')},
