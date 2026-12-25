@@ -4,7 +4,7 @@ import {loadCurrentCatalog} from './storefront-service.mjs';
 import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow,buyNowStamp} from './buy-now.mjs';
 import {createOrderLock,personTag} from './order-lock.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
-import {applyContactLink} from './contact.mjs';
+import {applyContactLink,LINE_CONTACT_URL} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {createMemberService,MEMBER_SESSION_KEY} from './member-service.mjs';
 import {accountNote} from './checkout-service.mjs';
@@ -189,6 +189,8 @@ let reportUnsure=false;
 let cancelUnsure=false;
 // 這個瀏覽器登入的人還是不是這一頁的會員：''（是）、'out'（已登出）、'other'（換了別人）。
 let away='';
+// openedAs：開頁時登入的人；veiled：忙碌中先收起，等那次操作結束再決定怎麼顯示。
+let openedAs='',veiled=false;
 // 目前遮罩的階段：'sending'（回報送出中）、'loading'（查詢中）、'failed'（查不到）、null（沒有遮）。
 let checkState=null;
 const gate=n('section',null,'card'), notice=n('p'), retry=n('button');
@@ -430,15 +432,20 @@ async function readyToSend(payload){
 function submitOrder(payload){run(async()=>{if(!preview&&!service.pending&&!await readyToSend(payload))return;const mine=memberOrder();let placed=false,unsure='';if(!service.pending)rememberSource();submitting=true;renderCart();try{const result=await service.create(payload,captchaToken);placed=true;clearOrdered(payload);code=mine?'':service.lastCode;if(mine)settleCode(result.id);if(mine)keepOrderURL(result.id);justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else if(payInfoMode(shown(result))!=='pay')mine?tell('訂單已成立，請確認最新狀態；之後可到「我的訂單」再看。','Order placed. Check the latest status; you can open it again from My orders.'):tell('訂單已成立，請保存查詢碼並確認最新狀態。','Order placed. Save your lookup code and check the latest status.');else{mine?tell('下單成功。請依下方資訊付款並回報；之後可到「我的訂單」再看這張訂單。','Order placed. Pay and report below; you can open this order again from My orders.'):tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');placedPrompt=true}$('result').scrollIntoView({behavior:'smooth'})}
  catch(e){if(['signin_again','session_expired'].includes(e?.code))askSignIn('again');else if(e?.code==='other_account')askSignIn('other');
   // 結果不明：用下面那段完整說明，不要被一般錯誤訊息蓋掉。
-  if(service.pending&&['connection','unknown'].includes(e?.code)){unsure=e.code;return}throw e}
+  if(service.pending&&['connection','unknown','rate_limited'].includes(e?.code)){unsure=e.code;return}throw e}
  finally{submitting=false;loadCart();renderCart();if(!preview)service.pending?holdPending():orderLock.release(placed);if(service.pending){code=mine?'':service.lastCode;const [zh,en]=unsure==='connection'?['連線中斷，下單結果未確認。','Connection interrupted. ']:['下單結果尚待確認。',''];mine?tell(zh+'請按「重試原訂單」，不會變成兩張訂單。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Press "Retry the same order"; it will not create a second order. Do not order again or pay until it is confirmed.'):tell(zh+'請保存查詢碼，再按「重試原訂單」。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Save your lookup code, then retry the same order. Do not order again or pay until it is confirmed.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 // 別的分頁登出或換了帳號：收起這一頁原本會員的資料；換回來就恢復。送出、查詢用的憑證另外由 member-service 核對。
-function checkMember(){if(preview||booting||loadFailed||busy||!profile?.user_id)return;
- const id=members.check(),next=id===profile.user_id?'':id||members.storedUser?'other':'out';if(next===away)return;away=next;revision++;/* 還在路上的查詢作廢 */
+// 開頁中先收會員列，載入完會再核對一次；忙碌中先收起，操作結束再核對；商品目錄讀不到時照樣核對。
+function checkMember(){const me=profile?.user_id||(booting||loadFailed?openedAs:'');if(preview||!me)return;
+ if(booting){if(members.storedUser!==me)$('memberBar').hidden=true;return}
+ const id=members.check(),next=id===me?'':id||members.storedUser?'other':'out';
+ if(busy){if(next&&!veiled){veiled=true;$('memberBar').hidden=true;if(!code){$('contactCard').classList.add('put-away');$('result').hidden=true}}return}
+ if(next===away&&!veiled)return;veiled=false;away=next;if(!code)revision++;/* 還在路上的會員查詢作廢；查詢碼開的訂單不受影響 */
  for(const d of ['digitsConfirm','emailConfirm'])if(next&&$(d).open)$(d).close();
  const mine=!!current&&!code;$('memberBar').hidden=!!next;
  if(!current||mine)$('contactCard').classList.toggle('put-away',!!next);
- if(mine)next?setCheck('signin'):resumeOrder();
+ if(loadFailed&&!current)return;
+ if(mine){if(next)setCheck('signin');else{$('result').hidden=blocked;resumeOrder()}}
  else if(!current){if(next)noticeMode(next==='other'?'changed':'again');else $('signInNotice').hidden=true}
  loadCart();renderCart();sync()}
 function askSignIn(mode){if(mode==='again')$('memberBar').hidden=true;noticeMode(mode);$('signInNotice').scrollIntoView({block:'center'})}
@@ -507,10 +514,11 @@ const NOTICE={login:[['自助結帳需要先註冊或登入會員。','Please si
  order:[['登入下單的帳號，就能看到這張訂單。','Sign in to the account that placed this order to see it.'],['登入','Sign in'],'account.html'],
  joined:[['你已經登入會員。重新整理後，就能用會員身分下單。','You are signed in. Reload to order as a member.'],['重新整理','Reload'],null],
  changed:[['登入的帳號已經變更，原本會員的資料已收起，這一頁不會送出訂單。要用目前的帳號下單，請重新整理。','A different account is signed in, so the previous member’s details are hidden and nothing will be sent from this page. Reload to order with the current account.'],['重新整理','Reload'],null],
+ storage:[['這個瀏覽器封鎖了網站資料，所以不能結帳。請允許本站儲存資料後重新整理，或透過官方 LINE 聯絡。','This browser blocks site data, so checkout cannot run. Allow site data for this site and reload, or contact us on official LINE.'],['聯絡官方 LINE','Contact official LINE'],LINE_CONTACT_URL],
  failed:[CHECKOUT_ERRORS.load_failed,['重新整理','Reload'],null]};
-function noticeMode(mode){const [text,button,href]=NOTICE[mode];const p=$('signInText'),a=$('signInLink');[p.dataset.zh,p.dataset.en]=text;[a.dataset.zh,a.dataset.en]=button;a.href=href||location.href;$('signInNotice').classList.toggle('failed',mode==='failed');$('signInNotice').hidden=false;p.textContent=tr(...text);a.textContent=tr(...button)}
+function noticeMode(mode){const [text,button,href]=NOTICE[mode];const p=$('signInText'),a=$('signInLink');[p.dataset.zh,p.dataset.en]=text;[a.dataset.zh,a.dataset.en]=button;a.href=href||location.href;$('signInNotice').classList.toggle('failed',['failed','storage'].includes(mode));$('signInNotice').hidden=false;p.textContent=tr(...text);a.textContent=tr(...button)}
 function earlyLayout(){if(preview)return;members=createMemberService({storage:localStorage});cart=cartStore.read();if(isBuyNowURL(location.search)){const item=readBuyNow(sessionStorage);cart=item?[item]:[]}
- if(members.session){$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+(members.session.user?.email||'')}
+ if(members.session){openedAs=members.session.user?.id||'';$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+(members.session.user?.email||'')}
  else{earlyGuest=true;$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}}
 async function boot(){$('contactCard').classList.add('booting');$('contactCard').setAttribute('aria-busy','true');earlyLayout();translate();try{
  if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}
@@ -538,11 +546,14 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
  else if(earlyGuest){noticeMode('guest');guestView(false);if(!current)$('lookupCard').hidden=false}
  if(pendingBlocked()&&config.enabled){const other=service.pendingAccess==='other';noticeMode(other?'other':'again');tell('有一筆下單結果尚待確認，請先登入原本的帳號。','An order result is pending. Sign in to its account first.')}
  else if(service.pending)tell('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.');
- else if(config.enabled&&!preview&&!profile&&!current&&new URLSearchParams(location.search).get('order'))noticeMode('order');sync();
+ else if(config.enabled&&!preview&&!profile&&!current&&new URLSearchParams(location.search).get('order'))noticeMode('order');sync();checkMember();
 }catch(e){booting=false;$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');
  // V4.2 P1-01：第一次載入失敗時版面留在原位：錯誤寫在原本的狀態區（訪客）或訊息列（會員），購物車列改成「暫時無法載入」，聯絡卡收起、不能下單。
  if(config&&config.enabled===false){if(earlyGuest){$('signInNotice').hidden=true;$('lookupCard').hidden=false}translate();closeCheckout('closed')}
  else{loadFailed=true;$('contactCard').hidden=true;if(earlyGuest){noticeMode('failed');$('lookupCard').hidden=false}translate();if(!earlyGuest)tell(...(new URLSearchParams(location.search).get('order')?ORDER_UNREAD:CHECKOUT_ERRORS.load_failed))}
- $('submit').disabled=true;renderLastOrder()}}
+ $('submit').disabled=true;renderLastOrder();checkMember()}}
 if(!preview){watchStorage([CART_KEY],syncCart,{win:window,doc:document});watchStorage([MEMBER_SESSION_KEY],checkMember,{win:window,doc:document});window.addEventListener('focus',checkMember)}
-boot();
+// 瀏覽器封鎖網站資料時讀不到登入和購物車：直接說明原因，不要停在載入中。
+function storageBlocked(){try{localStorage.getItem(CART_KEY);return false}catch{return true}}
+function explainBlocked(){booting=false;loadFailed=true;$('contactCard').classList.add('put-away');$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');$('memberBar').hidden=true;$('lookupCard').hidden=true;noticeMode('storage');translate();$('submit').disabled=true}
+!preview&&storageBlocked()?explainBlocked():boot();
