@@ -13,7 +13,10 @@
 - 檢查：scripts/check-site.mjs 與打包都會逐件比對快照，不一致就不部署，正式站維持上一版。退回方式：還原這次合併再部署，不需要改資料。
 - 首頁補商店結構化資料（OnlineStore）：店名、網址、客服信箱、官方 LINE。商品目錄不放 ItemList：Google 的輪播格式不支援商品，商品標記也建議只放單一商品頁。
 - 分享頁 p/ 完全沒動，noindex 與中性文字照舊。
-- 檢查：tests/all-products-list-20261225.test.mjs、node scripts/all-products-check.cjs。未驗證：iPhone 真機、LINE 內建瀏覽器、搜尋引擎與 AI 實際收錄、七種語言母語校對。
+- 讀到即時目錄後，清單跟著更新名稱、價格和售完狀態；讀不到就維持快照和它的時間。有價格就顯示價格，規則和詳情頁相同（all-products.mjs，打包和瀏覽器共用）。
+- 分類與「請洽詢」跟著九種語言，沿用既有翻譯。主程式還沒接手時（含關閉 JavaScript）商品連結不能點，另外說明怎麼查看。
+- 全部售完顯示「目前沒有上架商品」，不擋部署；快照損壞仍會擋。新品還沒有分享頁也能部署。套組單位的舊測試改用固定庫存，不再因為實際售完或補貨而擋部署。
+- 檢查：tests/all-products-list-20261225.test.mjs、node scripts/all-products-check.cjs、node scripts/all-products-live-check.cjs。未驗證：iPhone 真機、LINE 內建瀏覽器、搜尋引擎與 AI 實際收錄、七種語言母語校對。
 
 ## 2026-12-24 結帳頁：打開既有訂單時停在訂單資訊（只推分支，未合併、未部署）
 

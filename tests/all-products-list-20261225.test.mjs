@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {readFileSync,readdirSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath} from 'node:url';
 import {MARKER,allProductsHtml,injectAllProducts,checkAllProducts,listedProducts,priceText} from '../scripts/all-products-list.mjs';
 import {stage} from '../scripts/stage-pages.mjs';
@@ -49,7 +49,7 @@ test('repo 的 shop.html 只放標記；打包後的 shop.html 才有清單，�
  }finally{rmSync(dest,{recursive:true,force:true})}
 });
 test('分享頁維持 noindex；商品目錄不放 Google 不支援的商品 ItemList',()=>{
- assert.match(read('p/'+snapshot.products[0].id+'.html'),/noindex,follow/);
+ assert.match(read('p/'+readdirSync(new URL('../p/',import.meta.url)).find(f=>f.endsWith('.html'))),/noindex,follow/);
  assert.doesNotMatch(read('shop.html'),/ItemList|ld\+json/);
 });
 test('首頁商店結構化資料只用頁面上已公開的店名、信箱與官方 LINE',()=>{
@@ -59,4 +59,17 @@ test('首頁商店結構化資料只用頁面上已公開的店名、信箱與�
  assert.deepEqual(d.sameAs,[LINE_CONTACT_URL]);assert.equal(d.contactPoint.url,LINE_CONTACT_URL);
  assert.ok(body.includes('mailto:'+d.email)&&body.includes('data-contact-line'));
  for(const k of ['aggregateRating','review','offers'])assert.ok(!(k in d),k);
+});
+test('供貨待確認但有價格：和詳情頁一樣顯示價格',()=>{
+ const p=P({status:'inquiry_only',price:117,stock_quantity:null});assert.equal(priceText(p),'NT$117');assert.match(allProductsHtml(snap([p])),/<b>NT\$117<\/b>/);
+ assert.match(read('storefront.mjs'),/p\.price/);for(const price of [0,-1,null,1.5])assert.equal(priceText(P({price})),'請洽詢 / Ask');
+});
+test('全部售完：顯示目前沒有上架商品（九種語言），不擋部署；快照損壞仍然擋下',()=>{
+ const s=snap([P({status:'sold_out'}),P({id:'b',stock_quantity:0})]),html=injectAllProducts(MARKER,s);
+ assert.deepEqual(checkAllProducts(html,s),[]);const none=html.match(/<p class="all-products-none">(.*?)<\/p>/)[1];assert.ok(none.includes('目前沒有上架商品'));assert.equal(new Set([...none.matchAll(/<span lang="[^"]+">([^<]+)</g)].map(m=>m[1])).size,9);assert.match(html,/上架中商品清單 \(0\)/);
+ assert.match(allProductsHtml(snap([P()])),/class="all-products-none" hidden/);
+ for(const bad of [snap([]),snap(null),snap([P({name:''})]),snap([P({id:null})]),snap([P(),P()]),snap([P({tags:null})]),snap([P({status:undefined})]),snap([P({price:'100'})]),snap([null]),{products:[P()]}])assert.throws(()=>injectAllProducts(MARKER,bad));
+});
+test('主程式接手前，商品連結不能點，也用 Tab 選不到；說明怎麼查看商品',()=>{
+ const html=allProductsHtml(snap([P()]));assert.match(html,/\.all-products:not\(\.ready\) li a\{pointer-events:none/);assert.match(html,/<a href="shop\.html\?product=a" tabindex="-1">/);assert.match(html,/class="need-js">[^<]*JavaScript[^<]*@WuJacky/);
 });
