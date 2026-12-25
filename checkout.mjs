@@ -194,9 +194,9 @@ function setCheck(state){
  gate.hidden=!blocked;
  $('result').hidden=blocked;
  $('message').hidden=blocked;
- retry.hidden=state!=='failed'&&state!=='signin';retry.className=state==='signin'?'secondary':'';if(profile)$('memberBar').hidden=state==='signin';signIn.hidden=state!=='signin';signIn.textContent=tr('重新登入','Sign in again');
+ retry.hidden=state!=='failed'&&state!=='signin';retry.className=state==='signin'?'secondary':'';signIn.hidden=state!=='signin';signIn.textContent=tr('重新登入','Sign in again');
  retry.textContent=tr('重新查詢','Retry');
- if(state==='signin'){notice.textContent=tr('登入已過期，請重新登入同一個帳號，再回到這一頁。訂單還在；已付款請勿重複付款。','Your sign-in has expired. Sign in to the same account again, then return to this page. Your order is still here; if you already paid, do not pay again.');return}
+ if(state==='signin'){$('memberBar').hidden=true;notice.textContent=tr('登入已過期，請重新登入同一個帳號，再回到這一頁。訂單還在；已付款請勿重複付款。','Your sign-in has expired. Sign in to the same account again, then return to this page. Your order is still here; if you already paid, do not pay again.');return}
  if(state!=='failed'){
   notice.textContent=state==='sending'?tr('付款回報送出中，請勿再次付款。請不要關閉頁面。','Sending your payment report. Please do not pay again. Keep this page open.'):tr('正在確認訂單狀態，請先不要付款。','Checking your order. Please wait before paying.');
   return;
@@ -323,7 +323,7 @@ function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderStep
  $('orderStopped').hidden=!r.stopped;$('orderStopped').textContent=r.stopped?statusText(o):''}
 function renderOrder(o){
  if(o!==current){revision++;missedChecks=0;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
- renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
+ if(profile)$('memberBar').hidden=false;renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
  $('paymentForm').hidden=!canReportPayment(o);renderReportJump(o);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
