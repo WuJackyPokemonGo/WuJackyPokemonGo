@@ -5,6 +5,7 @@ import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 import {MIN_PASSWORD} from './form-errors.mjs';
 export const MEMBERS_ENDPOINT=SUPABASE_URL+'/functions/v1/members';
 const SESSION_KEY='wj_member_session_v1';
+export const MEMBER_SESSION_KEY=SESSION_KEY;
 export const MEMBER_ERRORS={
  invalid_credentials:['Email 或密碼不正確。','The email or password is incorrect.'],
  user_exists:['這個 Email 已經註冊過，請直接登入。','This email is already registered. Please sign in.'],
@@ -40,6 +41,8 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
  // 其他分頁可能已更新憑證、登出或換了帳號。同帳號就接著用新的；已登出或換帳號，這一頁就算登出，不動別人的登入。
  function adopt(){if(!shared||!session)return;let now;try{now=stored()}catch{return}
   if(now?.user?.id===session.user?.id){if(now?.refresh_token!==session.refresh_token)session=now}else session=null}
+ // 現在這個瀏覽器登入的，還是不是這一頁的人：換人或登出就不再用記憶體裡的舊憑證；同一個人重新登入就接著用。
+ function check(){if(session)adopt();else if(last&&shared)try{const s=stored();if(s?.user?.id===last)session=s}catch{}return session?.user?.id??null}
  const headers=(token)=>({apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
  async function auth(path,body,method='POST',token){let r;try{r=await fetcher(SUPABASE_URL+'/auth/v1/'+path,{method,headers:headers(token),body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)})}catch{throw new MemberError('unknown')}
   const data=await r.json().catch(()=>({}));
@@ -57,12 +60,14 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
   if([400,401,403].includes(r.status)&&(data?.error_code||data?.error||data?.code||data?.msg)){save(null);throw new MemberError('session_expired')}
   throw new MemberError('unavailable')}
  // stale：伺服器剛拒絕的憑證（例如在其他分頁登出過）。先看其他分頁有沒有新的登入，沒有才向登入服務更新。
- async function token(stale){if(!session&&last&&shared)try{const s=stored();if(s?.user?.id===last)session=s}catch{}
+ async function token(stale){const had=session;check();if(had&&!session)throw new MemberError('session_expired');
   if(stale&&session?.access_token===stale){adopt();if(session?.access_token===stale)session={...session,expires_at:0}}
   if(!session)return null;if(now()<session.expires_at)return session.access_token;refreshing??=renew().finally(()=>{refreshing=null});return refreshing}
  async function rest(path,method='GET',body){const tk=await token();if(!tk)throw new MemberError('session_expired');const r=await fetcher(SUPABASE_URL+'/rest/v1/'+path,{method,headers:{...headers(tk),Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(r.status===401){adopt();if(session?.access_token===tk)save(null);throw new MemberError('session_expired')}if(!r.ok)throw new MemberError('unknown');return r.json()}
  return {
   get session(){return session},
+  get storedUser(){try{return stored()?.user?.id??null}catch{return null}},
+  check,
   token,
   async signUp(values,captcha){const v=validateSignup(values);if(!captcha)throw new MemberError('captcha');
    const d=await auth('signup',{email:v.email,password:v.password,data:{wj_member:'true',line_id:v.line_id,line_name:v.line_name,fb_name:v.fb_name},gotrue_meta_security:{captcha_token:captcha}});

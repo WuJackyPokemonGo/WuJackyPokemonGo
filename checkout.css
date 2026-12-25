@@ -101,3 +101,6 @@ footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inh
 #contactCard.guest-view #guestPrompt{display:block}
 
 #orderCheck:not([hidden]){display:grid;gap:12px}#orderCheck p{margin:0}#orderCheck a{order:1}#orderCheck button{order:2}
+#orderCheck .check-help{display:none}#orderCheck:is(.check-failed,.check-cancel_unsure,.check-signin) .check-help{display:inline-flex;order:3}
+#contactCard.put-away{display:none}
+#orderCheck .check-help{background:#fff;color:var(--ink);border:1px solid var(--line,#d9d6c8)}

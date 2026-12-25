@@ -33,6 +33,8 @@ export function readBuyNow(store,now=Date.now()){
   if(!v||typeof v.id!=='string'||!Number.isInteger(v.qty)||v.qty<1||!Number.isFinite(v.at)||now-v.at<0||now-v.at>BUY_NOW_MAX_AGE)return null;
   return {id:v.id,qty:v.qty}}catch{return null}
 }
+// 這次立即購買是什麼時候選的：複製出來的分頁會是同一個時間，用來認出是同一次購買。
+export function buyNowStamp(store){try{const v=JSON.parse(store.getItem(BUY_NOW_KEY)||'null');return Number.isFinite(v?.at)?v.at:null}catch{return null}}
 export function updateBuyNow(store,item,now=Date.now()){try{if(item)store.setItem(BUY_NOW_KEY,JSON.stringify({id:item.id,qty:item.qty,at:now}));else store.removeItem(BUY_NOW_KEY)}catch{}}
 export function clearBuyNow(store){try{store.removeItem(BUY_NOW_KEY)}catch{}}
 export const isBuyNowURL=search=>new URLSearchParams(search).get('buy')==='now';
