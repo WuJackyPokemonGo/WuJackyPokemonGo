@@ -35,7 +35,8 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
  let session=null,shared=true;// shared：登入有存進 localStorage，和其他分頁共用
  const stored=()=>JSON.parse(storage.getItem(SESSION_KEY)||'null');
  try{session=stored()}catch{session=null}
- const save=s=>{session=s;try{s?storage.setItem(SESSION_KEY,JSON.stringify(s)):storage.removeItem(SESSION_KEY);shared=true}catch{shared=false}};
+ let last=session?.user?.id;// 這一頁原本登入的帳號：登入失效後，同一個帳號在其他分頁重新登入就接著用
+ const save=s=>{session=s;if(s)last=s.user?.id;try{s?storage.setItem(SESSION_KEY,JSON.stringify(s)):storage.removeItem(SESSION_KEY);shared=true}catch{shared=false}};
  // 其他分頁可能已更新憑證、登出或換了帳號。同帳號就接著用新的；已登出或換帳號，這一頁就算登出，不動別人的登入。
  function adopt(){if(!shared||!session)return;let now;try{now=stored()}catch{return}
   if(now?.user?.id===session.user?.id){if(now?.refresh_token!==session.refresh_token)session=now}else session=null}
@@ -55,7 +56,10 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
   if(r.ok&&data?.access_token)return keep(data).access_token;
   if([400,401,403].includes(r.status)&&(data?.error_code||data?.error||data?.code||data?.msg)){save(null);throw new MemberError('session_expired')}
   throw new MemberError('unavailable')}
- async function token(){if(!session)return null;if(now()<session.expires_at)return session.access_token;refreshing??=renew().finally(()=>{refreshing=null});return refreshing}
+ // stale：伺服器剛拒絕的憑證（例如在其他分頁登出過）。先看其他分頁有沒有新的登入，沒有才向登入服務更新。
+ async function token(stale){if(!session&&last&&shared)try{const s=stored();if(s?.user?.id===last)session=s}catch{}
+  if(stale&&session?.access_token===stale){adopt();if(session?.access_token===stale)session={...session,expires_at:0}}
+  if(!session)return null;if(now()<session.expires_at)return session.access_token;refreshing??=renew().finally(()=>{refreshing=null});return refreshing}
  async function rest(path,method='GET',body){const tk=await token();if(!tk)throw new MemberError('session_expired');const r=await fetcher(SUPABASE_URL+'/rest/v1/'+path,{method,headers:{...headers(tk),Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(r.status===401){adopt();if(session?.access_token===tk)save(null);throw new MemberError('session_expired')}if(!r.ok)throw new MemberError('unknown');return r.json()}
  return {
   get session(){return session},
@@ -65,7 +69,7 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
    // Email confirmation is off for the store: signup returns a session straight away.
    return keep(d.access_token?d:await auth('token?grant_type=password',{email:v.email,password:v.password,gotrue_meta_security:{captcha_token:captcha}}))},
   async signIn(email,password,captcha){if(!captcha)throw new MemberError('captcha');return keep(await auth('token?grant_type=password',{email:String(email).trim().toLowerCase(),password:String(password),gotrue_meta_security:{captcha_token:captcha}}))},
-  async signOut(){const tk=session?.access_token;save(null);if(tk)try{await auth('logout',null,'POST',tk)}catch{}},
+  async signOut(){const tk=session?.access_token;save(null);last=null;if(tk)try{await auth('logout',null,'POST',tk)}catch{}},
   // Always filter by the signed-in user: a store admin's RLS can read every member row, and
   // rows[0] would then be someone else's details (seen 2026-12-04 when an admin signed in on the shop).
   async profile(){const id=session?.user?.id;if(!id)return null;const rows=await rest('customer_accounts?select=user_id,line_id,line_name,email,fb_name,must_change_password&user_id=eq.'+encodeURIComponent(id));return rows.find(r=>r.user_id===id)||null},
