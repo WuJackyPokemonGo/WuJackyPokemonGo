@@ -102,3 +102,5 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
 @media(max-width:374px){.g-brand{font-size:17px}.g-brand small{display:none}.g-actions select{width:96px}.g-actions{gap:6px}.g-nav a{padding:7px 10px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 放大字到 200% 時，選單和按鈕可以換行，不撐寬頁面 */
+.g-actions{flex-wrap:wrap}.g-line,.g-nav a{white-space:normal;max-width:100%}
