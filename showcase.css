@@ -126,6 +126,9 @@ body.shop-page .product-media .status{top:10px;left:10px}
  body.shop-page .main:not(:has(#loadStatus button)) #products:empty{min-height:100vh}
 }
 
+/* 矮螢幕（iPhone SE 等）：封面照 16:9 完整顯示，不再限高裁掉店名；九種語言的購買和 LINE 按鈕仍在第一屏 */
+@media(max-width:600px) and (max-height:700px){body.landing-page .hero-banner .hero-frame{max-height:none}}
+
 /* ---------- 開場：獨立的地球圖（和首頁影片同一顆），打開、放光、店名亮起，全長 1.9 秒 ---------- */
 .opening{display:none}
 .opening-on .opening{--d:min(56vw,300px);position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:#060b1c;color:#fff;cursor:pointer}
@@ -203,3 +206,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
 /* 購物車「清空購物車」：做成看得出來的按鈕，和刪除動作一致的紅色外框 */
 #cartDialog #clearCart{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:12px;padding:10px 16px;border:1.5px solid #b42318;border-radius:10px;background:#fff;color:#b42318;font-size:15px;font-weight:700;text-decoration:none}
 #cartDialog #clearCart:hover{background:#fef3f2}
+
+/* 首頁使用備援資料時的說明（含核對時間） */
+.home-backup{width:min(calc(100% - 28px),1120px);margin:18px auto;padding:12px 16px;border:1px solid #e5c46b;border-radius:12px;background:#fff8dc;color:#3d2f0c;font-size:15px;line-height:1.6}
+.home-backup[hidden]{display:none}

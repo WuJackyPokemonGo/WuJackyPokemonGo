@@ -7,6 +7,7 @@ import {loadCatalogWithFallback,imageURL,imageFallbackURL,newestInStock} from '.
 import {ACTIVITY_FEED_URL,BACKGROUNDS_DATA_URL} from './background-data.mjs';
 import {eventGroup} from './activity-feed-service.mjs';
 import {setProductName} from './product-name-wrap.mjs';
+import {catalogBackupNotice} from './catalog-backup-notice.mjs';
 import {heroCountText} from './hero-counts.mjs';
 import {NEWEST_HOME_COUNT} from './storefront-service.mjs';
 import {cardFrame} from './card-crops.mjs';
@@ -17,14 +18,16 @@ import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 const $=id=>document.getElementById(id);
 const translateStatic=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'});translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
 const updateLanguageHint=()=>{}; // The landing page keeps the header clean; other pages show the one-time language tip.
-let products=[];
+let products=[],snapshotAt=null;// snapshotAt 有值：目前是備援資料，供貨和價格以商品頁為準
 
 // Product links should open in the shop. Hero video: muted autoplay loop; still poster when the visitor asks for less motion.
 const video=$('heroVideo');
 if(video){
  // 減少動態、省流量：都停在封面，不下載影片（index.html 影片後面的小段程式先處理第一次載入）。
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),reduce={get matches(){return motion.matches||!!navigator.connection?.saveData}};
- const apply=()=>{if(reduce.matches){video.removeAttribute('autoplay');video.pause()}else{video.muted=true;video.play?.().catch(()=>{})}};
+ // 影片網址平常由 index.html 的小段程式填入；一開始是減少動態或省流量的人，之後關掉才在這裡補上。
+ const fillVideo=()=>{const missing=[...video.querySelectorAll('source')].filter(s=>!s.getAttribute('src'));if(!missing.length)return;for(const s of missing)s.src=s.dataset.src;video.load()};
+ const apply=()=>{if(reduce.matches){video.removeAttribute('autoplay');video.pause()}else{fillVideo();video.muted=true;video.play?.().catch(()=>{})}};
  apply();motion.addEventListener?.('change',apply);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else if(!reduce.matches)video.play?.().catch(()=>{})});
  // Some in-app browsers (Messenger, LINE) ignore loop or pause the video on their own: restart it.
@@ -47,7 +50,7 @@ syncCrossLinks();
 const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
 const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
 // 主打輪播：最新上架清單的前幾件單品；下方「最新上架」接著排，不重複。按鈕開啟商品頁，在那裡走現有的購買流程。
-const renderSpotlight=$('spotlight')&&createSpotlight($('spotlight'),{url:p=>imageURL(p.images[0].path),fallback:p=>imageFallbackURL(p.images[0].path),noImage,name:p=>productName(p),price:priceText,href:shopHref,buyLabel:p=>p.price==null?t('查看商品'):t('立即購買'),tags:p=>(p.tags??[]).filter(x=>['色違','背景','大師球','裝扮','超極巨化/極巨化'].includes(x)).map(x=>t(x))});
+const renderSpotlight=$('spotlight')&&createSpotlight($('spotlight'),{url:p=>imageURL(p.images[0].path),fallback:p=>imageFallbackURL(p.images[0].path),noImage,name:p=>productName(p),price:priceText,href:shopHref,buyLabel:p=>p.price==null||snapshotAt?t('查看商品'):t('立即購買'),tags:p=>(p.tags??[]).filter(x=>['色違','背景','大師球','裝扮','超極巨化/極巨化'].includes(x)).map(x=>t(x))});
 // 圖片包進外框：放大或拼貼、反光、大師球和套組標示。
 function dressCard(card,p,path){
  const pic=document.createElement('span'),photo=card.firstChild,marks=cardMarks(p);pic.className='newest-pic'+(isMaster(p)?' is-master':'');photo.replaceWith(pic);
@@ -55,6 +58,7 @@ function dressCard(card,p,path){
  if(marks)pic.append(marks);
 }
 function renderNewest(){
+ const backup=$('homeBackup');if(backup){backup.hidden=!snapshotAt;backup.textContent=snapshotAt?catalogBackupNotice(snapshotAt):''}
  const host=$('newestProducts'),grid=$('newestGrid');if(!host||!grid)return;
  const newest=newestInStock(products,NEWEST_HOME_COUNT+SPOTLIGHT_COUNT),spot=renderSpotlight?spotlightPicks(newest):[],picks=newest.filter(p=>spot.length<2||!spot.includes(p)).slice(0,NEWEST_HOME_COUNT);renderSpotlight?.(spot);grid.replaceChildren();host.hidden=picks.length<6;
  for(const p of picks){
@@ -86,7 +90,7 @@ function renderCounters(){
 renderCounters();
 
 window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+getLocale()});
-loadCatalogWithFallback().then(r=>{products=r.products;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))}).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
+loadCatalogWithFallback().then(r=>{products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))}).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
 // Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.
 const setBackgroundCount=n=>{counts.backgrounds=n;if(counts.products!=null)showCounters();renderCounters()};
 const loadBackgroundCount=()=>fetch(BACKGROUNDS_DATA_URL).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.records))setBackgroundCount(d.records.length)}).catch(showCounters);
