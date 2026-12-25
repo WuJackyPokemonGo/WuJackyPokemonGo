@@ -29,7 +29,9 @@ const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(l
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 // Messages are stored as [zh,en] so switching language re-renders them.
 let placedPrompt=false;
-function tell(zh,en=zh){placedPrompt=false;lastMessage=zh?[zh,en]:null;$('message').textContent=zh?tr(zh,en):''}
+// orderMessage：這句話是在會員自己的訂單畫面上說的（可能有應付金額），訂單收起時一起收；其他訊息照常顯示。
+let orderMessage=false;
+function tell(zh,en=zh){placedPrompt=false;lastMessage=zh?[zh,en]:null;orderMessage=!!zh&&!!current&&!code;$('message').textContent=zh?tr(zh,en):'';paintMessage()}
 // 會員沒有查詢碼（訂單綁在帳號上），提到查詢碼的錯誤改用這組說法。
 const MEMBER_ERROR_TEXT={connection:['連線結果未確認，請稍後再試一次；訂單可到「我的訂單」查看。','Connection interrupted. Please try again; your orders are under My orders.'],
  not_found:['找不到這張訂單，請到「我的訂單」確認。','Order not found. Please check My orders.'],
@@ -194,7 +196,9 @@ let openedAs='',veiled=false;
 // 會員資料（訂單、會員列、聯絡卡）只能從這裡打開：換語言、跨過期限、晚到的回應、操作結束都走同一個判斷。
 // 換了人、登出，或忙碌中已經先收起時一律不打開；查詢碼開的訂單不受登入狀態影響，只收會員列。各處可以直接收起，不能直接打開。
 const personGone=()=>veiled||!!away,withheld=()=>personGone()&&(!current||!code);
+const paintMessage=()=>{$('message').hidden=blocked||withheld()&&orderMessage};
 function reveal(back=false){
+ paintMessage();
  if(current)$('result').hidden=blocked||withheld();
  if(withheld())$('contactCard').classList.add('put-away');else if(back||!blocked)$('contactCard').classList.remove('put-away');
  if(personGone())$('memberBar').hidden=true;else if((back||!blocked)&&(profile||(booting||loadFailed)&&members?.session))$('memberBar').hidden=false}
@@ -210,7 +214,7 @@ function setCheck(state){
  checkState=state;blocked=Boolean(state);gate.className='card check-'+(state||'none');
  gate.hidden=!blocked;
  $('result').hidden=blocked||withheld();
- $('message').hidden=blocked;
+ paintMessage();
  retry.hidden=!['failed','signin','cancel_unsure'].includes(state);retry.className=state==='signin'?'secondary':'';signIn.hidden=state!=='signin';signIn.textContent=tr('重新登入','Sign in again');
  retry.textContent=tr('重新查詢','Retry');
  if(state==='signin'){$('memberBar').hidden=true;$('contactCard').classList.add('put-away');notice.textContent=away==='other'?tr('登入的帳號已經變更，這張訂單的內容已收起。請改用原本的帳號登入，再回到這一頁。訂單還在；已付款請勿重複付款。','A different account is signed in, so this order is hidden. Sign in to its own account, then return to this page. Your order is still here; if you already paid, do not pay again.'):tr('登入已過期，請重新登入同一個帳號，再回到這一頁。訂單還在；已付款請勿重複付款。','Your sign-in has expired. Sign in to the same account again, then return to this page. Your order is still here; if you already paid, do not pay again.');return}
@@ -443,7 +447,9 @@ function submitOrder(payload){run(async()=>{if(!preview&&!service.pending&&!awai
  finally{submitting=false;loadCart();renderCart();if(!preview)service.pending?holdPending():orderLock.release(placed);if(service.pending){code=mine?'':service.lastCode;const [zh,en]=unsure==='connection'?['連線中斷，下單結果未確認。','Connection interrupted. ']:['下單結果尚待確認。',''];mine?tell(zh+'請按「重試原訂單」，不會變成兩張訂單。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Press "Retry the same order"; it will not create a second order. Do not order again or pay until it is confirmed.'):tell(zh+'請保存查詢碼，再按「重試原訂單」。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Save your lookup code, then retry the same order. Do not order again or pay until it is confirmed.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
 // 別的分頁登出或換了帳號：收起這一頁原本會員的資料；換回來就恢復。送出、查詢用的憑證另外由 member-service 核對。
 // 開頁中先收會員列，載入完會再核對一次；忙碌中先收起，操作結束再核對；商品目錄讀不到時照樣核對。
-function checkMember(){const me=profile?.user_id||(booting||loadFailed?openedAs:'');if(preview||!me)return;
+function checkMember(){const me=profile?.user_id||(booting||loadFailed?openedAs:'');if(preview)return;
+ // 載入途中登入失效或換了人，載入完這一頁沒有會員資料：當成未登入的頁面打開，不能停在收起的狀態。
+ if(!me){if(veiled&&!busy){veiled=false;reveal(true)}suggestReload();return}
  if(booting){if(members.storedUser!==me){veiled=true;reveal()}return}
  const id=members.check(),next=id===me?'':id||members.storedUser?'other':'out';
  if(busy){if(next&&!veiled){veiled=true;reveal()}return}
@@ -454,6 +460,11 @@ function checkMember(){const me=profile?.user_id||(booting||loadFailed?openedAs:
  if(mine){next?setCheck('signin'):resumeOrder()}
  else if(!current){if(next)noticeMode(next==='other'?'changed':'again');else $('signInNotice').hidden=true}
  loadCart();renderCart();sync()}
+// 開頁時是會員、載入完卻沒有會員資料：這個瀏覽器有人登入，就請客人重新整理；又登出就換回一般說明。
+let reloadHint=false;
+function suggestReload(){if(!openedAs||!config?.enabled||current||service?.pending)return;
+ if(members.storedUser){if(members.storedUser===openedAs||!new URLSearchParams(location.search).get('order')){reloadHint=true;noticeMode('joined')}}
+ else if(reloadHint){reloadHint=false;noticeMode(config.allow_guest_checkout?'guest':'login')}}
 function askSignIn(mode){if(mode==='again')$('memberBar').hidden=true;noticeMode(mode);$('signInNotice').scrollIntoView({block:'center'})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null);showOrder()})};
 // 訪客重新整理後：查詢碼還在這個分頁（sessionStorage，關掉分頁就清除）就給一個按鈕，按了才查詢。不放網址、不放 localStorage，畫面也不顯示查詢碼。
