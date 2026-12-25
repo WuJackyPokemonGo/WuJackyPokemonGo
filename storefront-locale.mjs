@@ -49,6 +49,7 @@ export const labels={
 '① 選購商品':'① Pick items',
 '② 登入結帳':'② Sign in & check out',
 '③ 付款回報':'③ Pay & report payment',
+'買了會收到什麼':'What you will receive','Mini PTC 帳號及密碼；帳號數以商品說明為準。':'Mini PTC account(s) with username and password; the item description shows how many.',
 '24 小時自助結帳，付款後由專人核對交付':'Self-checkout 24/7 — after you pay, we check it and deliver by hand',
 '✅ 支援 24 小時自助結帳':'✅ Self-checkout, 24/7',
 "📦 Mini PTC｜透過 LINE 交付｜":"📦 Mini PTC · Delivered via LINE · ",

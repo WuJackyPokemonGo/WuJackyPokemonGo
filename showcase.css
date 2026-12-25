@@ -210,3 +210,11 @@ body.shop-page .product-media .status{top:10px;left:10px}
 /* 首頁使用備援資料時的說明（含核對時間） */
 .home-backup{width:min(calc(100% - 28px),1120px);margin:18px auto;padding:12px 16px;border:1px solid #e5c46b;border-radius:12px;background:#fff8dc;color:#3d2f0c;font-size:15px;line-height:1.6}
 .home-backup[hidden]{display:none}
+
+/* 首頁：三步驟旁說明買到的是什麼（12/25） */
+.hero-gets{margin:8px 0 0;font-size:13.5px;line-height:1.5;text-align:center;color:#eef2ff}
+.hero-gets strong{margin-right:8px;color:#ffd96a}
+@media(min-width:900px) and (orientation:landscape){body.landing-page .hero-banner .hero-gets{margin:0;text-align:left}}
+/* 最新上架：品名完整顯示，異色／非異色、尺寸、背景不會被切掉；價格對齊卡片底部 */
+#newestGrid .newest-name{display:block;overflow:visible}
+#newestGrid .newest-price{margin-top:auto}

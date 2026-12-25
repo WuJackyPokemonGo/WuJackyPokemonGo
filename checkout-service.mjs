@@ -239,6 +239,8 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
      const made=orderComplete(result,pending.payload.request_id)?result:await findPending(member).catch(()=>{throw new CheckoutError('unknown')});settle(true);return made}catch(e){
     // 內容對不上但訂單已經成立（例如送出後改了會員資料）：同一個識別碼查得到就用那張，不讓客人卡在重試。
     if(e.code==='conflict'){const made=await findPending(member).catch(()=>null);if(made){settle(true);return made}}
+    // 重試時被說太頻繁：原訂單可能早就成立（未付款訂單也會觸發）。查得到就用那張；確定沒有才放開，另一個分頁不用一直等。
+    if(e.code==='rate_limited'&&!first){let gone=false;const made=await findPending(member).catch(x=>{gone=x?.code==='not_found';return null});if(made){settle(true);return made}if(gone)settle(false);throw e}
     // 第一次送出就被明確拒絕，代表沒有訂單：放開購物車讓客人修改。之前有結果不明的，仍保留原訂單。
     if(first&&REFUSED.includes(e.code)||['check_order','price_changed','closed','terms_changed','method_unavailable','login_required','p8591_member'].includes(e.code))settle(false);throw e}},
   // 這個分頁最近一張已成立訂單的查詢碼；有待確認的新訂單時，是上一張的。

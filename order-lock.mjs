@@ -3,7 +3,7 @@
 // 有 Web Locks 就用它：分頁關掉或當掉，瀏覽器會自動放開。沒有的話改用 localStorage 定期報到，停止報到就失效。
 export const LOCK_KEY='wj_checkout_sending_v1';
 const ATTEMPT_KEY='wj_checkout_attempt_v1',PREFIX='wj-order|',GATE='wj-order-gate';
-export const LEFT_MS=10*60*1000,ALIVE_MS=90*1000,DONE_MS=2*60*60*1000;
+export const LEFT_MS=2*60*60*1000,ALIVE_MS=90*1000,DONE_MS=2*60*60*1000;
 // 會員只留一個比對用的短代碼，不放帳號編號。
 export function personTag(id){if(!id)return 'guest';let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36)}
 export function createOrderLock({locks,local,session,now=()=>Date.now(),wait=ms=>new Promise(r=>setTimeout(r,ms)),every=(f,ms)=>setInterval(f,ms),stop=id=>clearInterval(id),random=()=>crypto.randomUUID()}={}){
