@@ -230,4 +230,4 @@ body.landing-page .footer :is(a,button,summary,.footer-privacy,.footer-privacy .
 body.landing-page .footer .footer-privacy{color:#d5dcef}
 @media(min-width:901px){body.landing-page .site-nav .nav-member{display:none}}
 /* 位置不夠時先縮短「會員登入」，再讓品牌名換行（放大字時不被按鈕蓋住） */
-@media(max-width:600px){body.landing-page .landing-header .toprow .brand{flex:1 1 auto;min-width:min-content;line-height:1.05;white-space:normal}body.landing-page .landing-header .toprow>.header-member{flex:0 1000 auto;min-width:44px!important;overflow:hidden}}
+@media(max-width:600px){body.landing-page .landing-header .toprow .brand{flex:1 1 auto;min-width:min-content;line-height:1.05;white-space:normal}body.landing-page .landing-header .toprow>.header-member{flex:1000 1 44px;max-width:max-content;min-width:44px!important;overflow:hidden}}
