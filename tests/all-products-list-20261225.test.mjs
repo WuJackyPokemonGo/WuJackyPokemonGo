@@ -29,6 +29,13 @@ test('清單和快照不一致會被抓到：改價、改名、少列、多列�
  assert.ok(checkAllProducts('<html>',s).length);
  assert.throws(()=>injectAllProducts('no marker',s));assert.throws(()=>allProductsHtml(snap([])));
 });
+test('時間用最後核對時間；沒有或壞掉才退回商品異動時間；一致性檢查也看核對時間',()=>{
+ const s={...snap([P()]),checked_at:'2026-12-25T01:05:00.000Z'},html=allProductsHtml(s);
+ assert.match(html,/最後核對: 2026-12-25 09:05 \(台灣時間\)/);assert.match(html,/Last checked: 2026-12-25 09:05/);assert.doesNotMatch(html,/02:30/);
+ assert.equal((html.match(/2026-12-25 09:05/g)??[]).length,9,'九種語言同一個時間');
+ for(const checked_at of [undefined,null,'壞掉'])assert.match(allProductsHtml({...s,checked_at}),/2026-12-25 02:30/);
+ assert.deepEqual(checkAllProducts(html,s),[]);assert.ok(checkAllProducts(html,{...s,checked_at:'2026-12-25T04:05:00.000Z'}).length);
+});
 test('repo 的 shop.html 只放標記；打包後的 shop.html 才有清單，且和快照逐件一致',()=>{
  assert.equal(read('shop.html').split(MARKER).length,2);assert.doesNotMatch(read('shop.html'),/id="allProducts"/);
  const dest=mkdtempSync(join(tmpdir(),'all-products-'));
