@@ -82,5 +82,5 @@ test('依分類收合：每件只出現一次，件數相符，分類名稱九�
  for(const g of groups)assert.ok(html.includes(`${g.key} (${g.rows.length})</span>`),g.key);
  assert.equal(groupOf([]),'其他商品');assert.equal(groupOf(['色違','大師球']),'大師球');
  const names=html.match(/data-group="背景"><summary>(.*?)<\/summary>/)[1];assert.equal([...names.matchAll(/<span lang=/g)].length,9);
- const pending=rows.filter(p=>p.status==='inquiry_only').length;assert.equal((html.match(/<em>供貨待確認<\/em>/g)??[]).length,pending);assert.doesNotMatch(allProductsHtml(snap([P()])),/<em>/);
+ const pending=rows.filter(p=>p.status==='inquiry_only').length;assert.equal((html.match(/<em>供貨待確認<\/em>/g)??[]).length,pending);assert.equal((html.match(/<li[^>]* data-pending>/g)??[]).length,pending,'換語言時靠這個記號重畫');assert.doesNotMatch(allProductsHtml(snap([P()])),/<em>/);
 });

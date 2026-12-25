@@ -231,3 +231,5 @@ footer .head-nav{justify-content:center;margin-bottom:16px}footer .head-nav a{co
  .order-row.latest .order-track>.current::after{background-image:linear-gradient(90deg,#fff0 30%,#fffd 50%,#fff0 70%),linear-gradient(90deg,#2e7d32,#f2b632);background-size:200% 100%,100% 100%;background-repeat:no-repeat;animation:track-light 2.2s ease-in-out 4}
  @keyframes track-light{from{background-position:180% 0,0 0}to{background-position:-90% 0,0 0}}
 }
+/* 訂單載入中先留高度，載入完不往下推 */
+#orders:has(>.loading){min-height:75vh}

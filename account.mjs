@@ -24,7 +24,7 @@ const relabelEyes=addPasswordToggles(document,shown=>shown?tr('隱藏密碼','Hi
 function translate(){relabelEyes();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.title=locale==='zh'?'Wu Jacky｜會員':'Wu Jacky | Account';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
 function render(){
  const s=members.session,forced=!!profile?.must_change_password;
- $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('ordersCard').hidden=!s||forced;
+ $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced||!loaded;$('ordersCard').hidden=!s||forced;
  const dl=$('profileList');dl.replaceChildren();dl.hidden=editing;$('profileForm').hidden=!editing;$('editProfile').hidden=!profile;$('profileActions').hidden=editing;
  if(profile)for(const [k,zh,en] of [['email','Email','Email'],['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!profile[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',profile[k]))}
  let cart=[];try{cart=JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')||'[]')}catch{}

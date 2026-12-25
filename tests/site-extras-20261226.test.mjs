@@ -41,6 +41,7 @@ test('各語言網址的 canonical 和 sitemap 一致；沒帶語言或亂帶的
 test('會員頁：訂單在個人資料前面，最新的在最上面；光條只在沒有減少動態時出現',()=>{
  const html=read('account.html');assert.ok(html.indexOf('id="ordersCard"')<html.indexOf('id="signedIn"'));
  assert.match(read('account.mjs'),/\[\.\.\.orders\]\.sort\(\(a,b\)=>\(Date\.parse\(b\.created_at\)\|\|0\)-\(Date\.parse\(a\.created_at\)\|\|0\)\)/);
+ assert.match(read('account.mjs'),/\$\('signedIn'\)\.hidden=!s\|\|forced\|\|!loaded/,'個人資料等訂單一起出現，不被往下推');assert.match(read('checkout.css'),/#orders:has\(>\.loading\)\{min-height/);
  const css=read('checkout.css'),at=css.indexOf('animation:track-light');assert.ok(css.lastIndexOf('prefers-reduced-motion:no-preference',at)>css.lastIndexOf('\n}',at));
 });
 test('價格欄：停約 0.6 秒或離開欄位才套用，打到一半不會清空商品',()=>{
