@@ -126,3 +126,38 @@ body.atlas-page .menu-toggle{display:none}
  body.atlas-page #globalEntryMap{min-height:44px}
 }
 @media(max-width:340px){body.atlas-page .top,body.atlas-page .top .nav.header-actions{gap:5px}body.atlas-page .top .brand{font-size:16px}}
+
+/* ---------- 進場與切換（12/25）：商品目錄、圖鑑、地圖共用。只移動位置，不從透明開始，不拖慢第一次畫面 ---------- */
+@keyframes card-in{from{transform:translateY(18px)}}
+@keyframes view-in{from{opacity:.35;transform:translateY(10px)}}
+@keyframes sheet-in{from{opacity:0;transform:translateY(26px) scale(.98)}}
+@keyframes glint{from{opacity:0;transform:translateX(-70%)}25%,70%{opacity:1}to{opacity:0;transform:translateX(70%)}}
+@media(prefers-reduced-motion:no-preference){
+ :is(#products,#backgrounds).cards-in>.card{animation:card-in .42s cubic-bezier(.2,.8,.3,1) both}
+ :is(#products,#backgrounds).cards-in>.card:nth-child(2){animation-delay:.04s}
+ :is(#products,#backgrounds).cards-in>.card:nth-child(3){animation-delay:.08s}
+ :is(#products,#backgrounds).cards-in>.card:nth-child(n+4){animation-delay:.12s}
+ body.atlas-page #mapView:not([hidden]){animation:view-in .35s ease-out both}
+ :is(body.shop-page,body.atlas-page) dialog[open]{animation:sheet-in .28s cubic-bezier(.2,.8,.3,1)}
+ :is(body.shop-page,body.atlas-page) dialog[open]::backdrop{animation:back-in .28s ease-out}
+}
+@keyframes back-in{from{opacity:0}}
+/* 圖鑑卡片：滑鼠移上去浮起、圖上掃過一道金光，和商品卡片一樣 */
+body.atlas-page .cardzoom-wrap{overflow:clip}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body.atlas-page #backgrounds>.card{transition:translate .2s,box-shadow .2s}
+ body.atlas-page #backgrounds>.card:hover{translate:0 -4px;box-shadow:0 14px 34px #ffcf4a40}
+ body.atlas-page .cardzoom-wrap::after{content:"";position:absolute;z-index:1;inset:-30% -60%;pointer-events:none;opacity:0;background:linear-gradient(115deg,#ffe49a00 36%,#ffe49a66 45%,#fff9 50%,#ffc84a66 55%,#ffe49a00 64%)}
+ body.atlas-page .card:hover>.cardzoom-wrap::after{animation:glint 1.1s ease-in-out both}
+}
+/* 圖鑑還留著的米黃色換成同一套深藍金 */
+body.atlas-page .hero h1{font-weight:900}
+body.atlas-page .reference-cover{background:radial-gradient(ellipse 90% 80% at 50% 20%,#2b3f86 0,#152453 55%,#0b1424 100%);color:#eef2ff}
+body.atlas-page .reference-cover:before{border-color:#ffdf7080}
+body.atlas-page .cover-mark{color:var(--gold-btn)}
+body.atlas-page .carddetail{color:#24408a;font-weight:700}
+body.atlas-page dialog{background:#fff;color:var(--wj-ink);border-color:var(--wj-line)}
+body.atlas-page .type-tabs button{color:#24408a}
+body.atlas-page .type-tabs button:hover{background:#eef3ff}
+body.atlas-page .type-tabs button[aria-pressed=true]{background:#152453;color:#fff;box-shadow:inset 0 -3px #f2b632}
+body.atlas-page :is(#sortOrder,#placeFilter){background:#fff;color:var(--wj-ink);border-color:var(--wj-line)}

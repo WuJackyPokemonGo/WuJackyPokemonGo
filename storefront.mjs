@@ -1,3 +1,4 @@
+import {markEntrance} from './card-entrance.mjs';
 import {readCatalogView,catalogViewUrl,detailViewUrl} from './catalog-view-url.mjs';
 import {watchDetailPrice} from './detail-price-bar.mjs';
 import {getSearchSuggestions,applySearchSuggestion} from './search-suggestions.mjs';
@@ -175,7 +176,7 @@ function renderProducts(){
  moreProducts.hidden=true;moreProducts.onclick=null;
  renderActiveFilters();const list=products.filter(p=>matchesOffer(p,offersNow)&&searchMatch(p,$('search').value)&&[...selected].every(t=>tagsFor(p).includes(t)));
  const sort=$('sort').value;if(sort==='newest')sortByFirstPublication(list);if(sort==='manual')sortStorefrontManual(list);if(sort.startsWith('price'))list.sort((a,b)=>a.price==null?b.price==null?0:1:b.price==null?-1:sort==='price-low'?a.price-b.price:b.price-a.price);if(sort==='name')list.sort((a,b)=>productName(a).localeCompare(productName(b),localeTag()));
- $('count').textContent=trCount('{n} 件商品',list.length===1?'{n} product':'{n} products',list.length).replace('{n}',list.length);const box=$('products');box.replaceChildren();
+ $('count').textContent=trCount('{n} 件商品',list.length===1?'{n} product':'{n} products',list.length).replace('{n}',list.length);const box=$('products');box.replaceChildren();markEntrance(box,list.map(p=>p.id));
  if(!list.length){const empty=el('div',null,'empty');empty.append(el('h2',products.length?t('沒有符合的商品'):t('商品陸續整理中')),el('p',products.length?t('試試其他名稱或分類。'):t('新商品會陸續上架，歡迎稍後回來查看。')));if(products.length&&$('search').value.trim()&&!/\s/.test($('search').value.trim()))empty.append(el('p',t('也可以把關鍵字用空格分開搜尋，例如「櫻花 四季鹿」。'),'muted'));appendSearchSuggestions(empty,offersNow,list.length);appendShowAll(empty);const link=applyContactLink(el('a','','line-link'),t('透過官方 LINE 詢問'));empty.append(link);box.append(empty);positionShopRegions();return}
  const appendPage=start=>{
  for(const p of list.slice(start,pageLimit)){

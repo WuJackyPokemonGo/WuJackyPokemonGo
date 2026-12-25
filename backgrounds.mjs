@@ -1,3 +1,4 @@
+import {markEntrance} from './card-entrance.mjs';
 import {BACKGROUNDS_DATA_URL,BACKGROUND_LOCATIONS_URL,WORLD_LAND_URL} from './background-data.mjs';
 import {createAtlasMap} from './backgrounds-map.mjs';
 import {initAnalytics} from './analytics.mjs';
@@ -129,6 +130,7 @@ function render(){
  const pages=Math.max(1,Math.ceil(cards.length/PAGE_SIZE));page=Math.max(1,Math.min(page,pages));
  $('resultCount').replaceChildren(tr('{cards} 張背景卡','{cards} background cards').replace('{cards}',cards.length));if(cards.length<list.length)$('resultCount').append(node('small',tr('部分款式合併顯示','Some variants are grouped on one card'),'result-merged'));
  const grid=$('backgrounds'),had=document.activeElement?.closest?.('#backgrounds [data-bg]'),focusKey=had&&[had.dataset.bg,document.activeElement.classList.contains('cardzoom')?'.cardzoom':'.cardbutton'];grid.replaceChildren();
+ markEntrance(grid,cards.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).map(r=>r.background_id??r.activity_id));
  for(const r of cards.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE))grid.append(r.activity_id?activityCard(r):backgroundCard(r));
  if(!list.length){const empty=node('div',null,'empty');empty.append(node('p',filterBackgroundAnnouncements(data.additional_announced_events??[],filters()).length?tr('尚無符合的已核對圖樣紀錄；可在活動快訊查看公告。','No matching catalog artwork yet; see Event updates for announcements.'):tr('沒有符合的背景，試試其他搜尋或分類。','No matching backgrounds. Try another search or filter.')));if($('state').value!=='all')empty.append(btn(tr('改看全部收錄','Search all entries'),()=>{$('state').value='all';page=1;render()}));empty.append(btn(tr('重設篩選','Reset filters'),reset));grid.append(empty)}
  const prev=btn(tr('上一頁','Previous'),()=>{page--;render();$('resultCount').scrollIntoView({block:'start'})}),next=btn(tr('下一頁','Next'),()=>{page++;render();$('resultCount').scrollIntoView({block:'start'})});prev.disabled=page<=1;next.disabled=page>=pages;$('pagination').replaceChildren(prev,node('span',`${page} / ${pages}`,'subtle'),next);$('pagination').hidden=cards.length<=PAGE_SIZE||view==='map';

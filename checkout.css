@@ -184,12 +184,12 @@ main:has(>#result:not([hidden]))>.layout{order:1}
  .member-page main:has(>#signedIn:not([hidden]))>:is(.page-head,#message){grid-column:1/-1}
  .member-page main>:is(#signedOut,#forceChange){width:min(620px,100%);margin-inline:auto}
 }
-@media(max-width:720px){.page-head{padding:14px 20px 52px}.page-head::after{width:190px;height:190px;right:-50px;top:-50px}.pay-steps .copy-label::after{content:"\A";white-space:pre}.pay-steps .copy-value{font-size:1.2rem}.pay-steps .copy{min-width:5em}.member-page header{flex-wrap:wrap;gap:8px 12px}.member-page .head-links{flex:1 1 100%;order:1}.head-nav a{padding:6px 11px;font-size:13px}.pay-steps.bank{padding:14px}.flow{gap:8px;font-size:12.5px;line-height:1.4}}
+@media(max-width:720px){.page-head{padding:14px 20px 52px}.page-head::after{width:190px;height:190px;right:-50px;top:-50px;opacity:.22}.pay-steps .copy-label::after{content:"\A";white-space:pre}.pay-steps .copy-value{font-size:1.2rem}.pay-steps .copy{min-width:5em}.member-page header{flex-wrap:wrap;gap:8px 12px}.member-page .head-links{flex:1 1 100%;order:1}.head-nav a{padding:6px 11px;font-size:13px}.pay-steps.bank{padding:14px}.flow{gap:8px;font-size:12.5px;line-height:1.4}}
 /* 進場：卡片依序浮上來一次；付款資訊直接顯示，不等動畫 */
 .page-head h1,.page-head .intro,.flow,main>.account-card{animation:rise .45s cubic-bezier(.2,.8,.3,1) both}
 .page-head .intro{animation-delay:.05s}.flow{animation-delay:.1s}
 #orders .order-row{animation:rise .4s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(min(var(--i,0),7)*50ms)}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes rise{from{transform:translateY(16px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 footer{padding:28px 20px;background:var(--night);color:#d5dcef}
 .member-bar span{min-width:0;overflow-wrap:anywhere}

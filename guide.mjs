@@ -56,6 +56,11 @@ if(typeof document!=='undefined'){
   const routes=openRoutes(config);if(routes.length){const h=document.createElement('h3');h.textContent=tr('依付款方式，流程分三種','Three ways to pay, each with its own steps');box.append(h);
    for(const key of routes){const r=PAY_ROUTES[key],card=document.createElement('div');card.className='g-route';card.dataset.route=key;const t=document.createElement('strong');t.textContent=tr(...r.title);const ul=document.createElement('ul');for(const line of r.lines){const li=document.createElement('li');li.textContent=tr(...line);ul.append(li)}card.append(t,ul);box.append(card)}}
  }
+ // 目錄標出正在讀的段落；手機的目錄橫著排，跟著捲到看得到的位置。
+ function spyToc(){const toc=document.querySelector('.g-toc'),links=[...document.querySelectorAll('.g-toc a')],secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));if(!toc||!secs.length)return;let now=-1,queued=false;
+  const mark=()=>{queued=false;const end=innerHeight+scrollY>=document.documentElement.scrollHeight-4;let i=end?secs.length-1:Math.max(0,secs.findLastIndex(s=>s&&s.getBoundingClientRect().top<innerHeight*.3));if(i===now)return;now=i;links.forEach((a,k)=>k===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+   const row=toc.querySelector('ol'),a=links[i];if(row.scrollWidth>row.clientWidth)row.scrollLeft=a.offsetLeft-(row.clientWidth-a.offsetWidth)/2};
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(mark)}},{passive:true});addEventListener('resize',mark);mark()}
  function translate(){
   document.documentElement.lang=locale==='zh'?'zh-Hant':'en';
   document.title=tr('購買須知｜Wu Jacky Pokémon GO','Before you buy | Wu Jacky Pokémon GO');
@@ -66,6 +71,6 @@ if(typeof document!=='undefined'){
  }
  $('language').onchange=e=>{locale=e.target.value==='zh'?'zh':'en';try{localStorage.setItem(GUIDE_LOCALE_KEY,locale)}catch{}const u=new URL(location.href);u.searchParams.set('lang',locale);history.replaceState(history.state,'',u);translate()};
  document.querySelectorAll('[data-contact-line]').forEach(a=>applyContactLink(a));
- translate();
+ translate();spyToc();
  createCheckoutService({session:sessionStorage,local:localStorage}).call('config').then(c=>{config=c&&(c.terms_zh||c.terms_en)?c:null;state=config?'ready':'failed'}).catch(()=>{state='failed'}).finally(()=>{translate();if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}});
 }
