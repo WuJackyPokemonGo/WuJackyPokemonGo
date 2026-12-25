@@ -191,6 +191,13 @@ let cancelUnsure=false;
 let away='';
 // openedAs：開頁時登入的人；veiled：忙碌中先收起，等那次操作結束再決定怎麼顯示。
 let openedAs='',veiled=false;
+// 會員資料（訂單、會員列、聯絡卡）只能從這裡打開：換語言、跨過期限、晚到的回應、操作結束都走同一個判斷。
+// 換了人、登出，或忙碌中已經先收起時一律不打開；查詢碼開的訂單不受登入狀態影響，只收會員列。各處可以直接收起，不能直接打開。
+const personGone=()=>veiled||!!away,withheld=()=>personGone()&&(!current||!code);
+function reveal(back=false){
+ if(current)$('result').hidden=blocked||withheld();
+ if(withheld())$('contactCard').classList.add('put-away');else if(back||!blocked)$('contactCard').classList.remove('put-away');
+ if(personGone())$('memberBar').hidden=true;else if((back||!blocked)&&(profile||(booting||loadFailed)&&members?.session))$('memberBar').hidden=false}
 // 目前遮罩的階段：'sending'（回報送出中）、'loading'（查詢中）、'failed'（查不到）、null（沒有遮）。
 let checkState=null;
 const gate=n('section',null,'card'), notice=n('p'), retry=n('button');
@@ -202,7 +209,7 @@ gate.append(notice,retry,signIn);$('result').before(gate);
 function setCheck(state){
  checkState=state;blocked=Boolean(state);gate.className='card check-'+(state||'none');
  gate.hidden=!blocked;
- $('result').hidden=blocked;
+ $('result').hidden=blocked||withheld();
  $('message').hidden=blocked;
  retry.hidden=!['failed','signin','cancel_unsure'].includes(state);retry.className=state==='signin'?'secondary':'';signIn.hidden=state!=='signin';signIn.textContent=tr('重新登入','Sign in again');
  retry.textContent=tr('重新查詢','Retry');
@@ -335,8 +342,8 @@ function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderStep
 function renderOrder(o){
  // 登入的人已經不是這張會員訂單的主人：切換語言、跨過期限、晚到的回應都會重畫，資料要維持收起。查詢碼開的訂單不受影響。
  const locked=!!away&&!code;
- if(o!==current){revision++;missedChecks=0;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);if(locked&&!blocked)setCheck('signin');$('result').hidden=blocked;$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
- if(!blocked&&!locked){if(profile&&!away)$('memberBar').hidden=false;$('contactCard').classList.remove('put-away')}renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
+ if(o!==current){revision++;missedChecks=0;if(blocked)setCheck(null);syncClock(o);phaseRefresh=Date.now()}current=o;shownPhase=phaseNow(o);shownId=o.id;o=orderForPhase(o,shownPhase);if(locked&&!blocked)setCheck('signin');reveal();$('orderForm').hidden=true;$('contactSummary').hidden=false;$('signInNotice').hidden=true;$('lookupCard').hidden=true;
+ renderContact(o);renderSummary();renderSteps(o);renderDone();renderPayInfo(o);settlePlacedPrompt(o);renderReportFields(o);renderCart();
  $('codeBox').hidden=!code;$('privateCode').value=code;$('privateCode').style.height='auto';$('privateCode').style.height=$('privateCode').scrollHeight+'px';
  $('paymentForm').hidden=!canReportPayment(o);renderReportJump(o);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
@@ -416,7 +423,7 @@ const memberOrder=()=>service.pending&&service.pending.owner!==undefined?service
 // 會員訂單先確認「用會員身分查得到」才清掉查詢碼；查不到就把查詢碼給客人保存，連不上就先留著。
 async function settleCode(id){const kept=service.lastCode||'';if(!kept.startsWith(id+'.'))return;
  try{const o=await service.lookupMember(id);if(o?.id===id)service.forgetCode(id)}
- catch(e){if(e?.code==='not_found'&&current?.id===id&&!code){code=kept;renderOrder(current);tell('這張訂單不在「我的訂單」裡，請保存下方的查詢碼。','This order is not under My orders. Please save the lookup code below.')}}}
+ catch(e){if(e?.code==='not_found'&&current?.id===id&&!code&&!withheld()){code=kept;renderOrder(current);tell('這張訂單不在「我的訂單」裡，請保存下方的查詢碼。','This order is not under My orders. Please save the lookup code below.')}}}
 // 另一個分頁正在送、或結果還沒確認：這一頁不送，請客人回到原本那一頁。
 const ELSEWHERE={busy:['另一個分頁正在送出這份訂單，或結果還沒確認，所以這一頁沒有送出。請回到那個分頁確認，不要重新下單或付款。','Another tab is sending this order or still confirming its result, so nothing was sent from this page. Go back to that tab to check; do not order or pay again.'],
  left:['剛才有一筆下單還沒確認結果，那個分頁已經關閉或離開，所以這次先不送出。會員請到「我的訂單」確認，訪客請用查詢碼或聯絡官方 LINE。確定要另外下一張，請再按一次「確認下單」。','An earlier order was not confirmed before its tab was closed, so nothing was sent this time. Members can check My orders; guests can use the lookup code or contact official LINE. To place a separate order anyway, place the order again.'],
@@ -437,15 +444,14 @@ function submitOrder(payload){run(async()=>{if(!preview&&!service.pending&&!awai
 // 別的分頁登出或換了帳號：收起這一頁原本會員的資料；換回來就恢復。送出、查詢用的憑證另外由 member-service 核對。
 // 開頁中先收會員列，載入完會再核對一次；忙碌中先收起，操作結束再核對；商品目錄讀不到時照樣核對。
 function checkMember(){const me=profile?.user_id||(booting||loadFailed?openedAs:'');if(preview||!me)return;
- if(booting){if(members.storedUser!==me)$('memberBar').hidden=true;return}
+ if(booting){if(members.storedUser!==me){veiled=true;reveal()}return}
  const id=members.check(),next=id===me?'':id||members.storedUser?'other':'out';
- if(busy){if(next&&!veiled){veiled=true;$('memberBar').hidden=true;if(!code){$('contactCard').classList.add('put-away');$('result').hidden=true}}return}
+ if(busy){if(next&&!veiled){veiled=true;reveal()}return}
  if(next===away&&!veiled)return;veiled=false;away=next;if(!code)revision++;/* 還在路上的會員查詢作廢；查詢碼開的訂單不受影響 */
  for(const d of ['digitsConfirm','emailConfirm'])if(next&&$(d).open)$(d).close();
- const mine=!!current&&!code;$('memberBar').hidden=!!next;
- if(!current||mine)$('contactCard').classList.toggle('put-away',!!next);
+ const mine=!!current&&!code;reveal(!next);
  if(loadFailed&&!current)return;
- if(mine){if(next)setCheck('signin');else{$('result').hidden=blocked;resumeOrder()}}
+ if(mine){next?setCheck('signin'):resumeOrder()}
  else if(!current){if(next)noticeMode(next==='other'?'changed':'again');else $('signInNotice').hidden=true}
  loadCart();renderCart();sync()}
 function askSignIn(mode){if(mode==='again')$('memberBar').hidden=true;noticeMode(mode);$('signInNotice').scrollIntoView({block:'center'})}
@@ -534,7 +540,7 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
   if(members.session){try{profile=await members.profile()}catch(e){if(members.session)throw e;profile=null}if(!profile)$('memberBar').hidden=true;
    if(profile?.must_change_password){location.href='account.html?next=checkout';return}
    if(profile){const f=$('orderForm');// 會員下單：聯絡資料鎖定成會員資料（Jacky 12/06），要改到會員頁「編輯資料」。
-   for(const k of ['line_id','line_name','email','fb_name']){f[k].value=profile[k]||'';f[k].readOnly=true;f[k].classList.add('locked')}$('profileLockNote').hidden=false;$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+profile.email}}
+   for(const k of ['line_id','line_name','email','fb_name']){f[k].value=profile[k]||'';f[k].readOnly=true;f[k].classList.add('locked')}$('profileLockNote').hidden=false;reveal();$('memberName').textContent=tr('已登入：','Signed in: ')+profile.email}}
   if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted));service.forgetCode(wanted)}catch(e){['connection','unknown'].includes(e?.code)?tell(...ORDER_UNREAD):tellError(e)}}
   else if(wanted&&!preview)tell('請先登入，再到「我的訂單」查看這張訂單。','Please sign in, then open this order from My orders.');
   if(catalogError){if(!current)throw catalogError;loadFailed=true}
@@ -554,6 +560,6 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
  $('submit').disabled=true;renderLastOrder();checkMember()}}
 if(!preview){watchStorage([CART_KEY],syncCart,{win:window,doc:document});watchStorage([MEMBER_SESSION_KEY],checkMember,{win:window,doc:document});window.addEventListener('focus',checkMember)}
 // 瀏覽器封鎖網站資料時讀不到登入和購物車：直接說明原因，不要停在載入中。
-function storageBlocked(){try{localStorage.getItem(CART_KEY);return false}catch{return true}}
+function storageBlocked(){try{localStorage.getItem(CART_KEY);sessionStorage.getItem(SOURCE_KEY);return false}catch{return true}}
 function explainBlocked(){booting=false;loadFailed=true;$('contactCard').classList.add('put-away');$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');$('memberBar').hidden=true;$('lookupCard').hidden=true;noticeMode('storage');translate();$('submit').disabled=true}
 !preview&&storageBlocked()?explainBlocked():boot();
