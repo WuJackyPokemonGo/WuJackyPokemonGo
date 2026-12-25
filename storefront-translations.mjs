@@ -47,6 +47,8 @@ const rows = {
  "📖 購買須知 ›": ["📖 ご購入前の注意 ›", "📖 구매 안내 ›", "📖 Lưu ý khi mua ›", "📖 ข้อควรรู้ก่อนซื้อ ›", "📖 Info pembelian ›", "📖 Antes de comprar ›", "📖 Antes de comprar ›"],
  "購買須知": ["ご購入前の注意", "구매 안내", "Lưu ý khi mua", "ข้อควรรู้ก่อนซื้อ", "Info pembelian", "Antes de comprar", "Antes de comprar"],
  "最低價比最高價還高，請把兩個價格對調。": ["最低価格が最高価格を上回っています。2つの価格を入れ替えてください。", "최저가가 최고가보다 높습니다. 두 가격을 서로 바꿔 주세요.", "Giá thấp nhất đang cao hơn giá cao nhất. Hãy đổi chỗ hai mức giá.", "ราคาต่ำสุดสูงกว่าราคาสูงสุด กรุณาสลับราคาทั้งสอง", "Harga minimum lebih tinggi dari harga maksimum. Tukar kedua harga.", "El precio mínimo es mayor que el máximo. Intercambia los dos precios.", "O preço mínimo está maior que o máximo. Troque os dois preços."],
+ "結帳頁目前只有中文和英文，下一步會以英文顯示。": ["お支払いページは中国語と英語のみです。次のページは英語で表示されます。", "결제 페이지는 중국어와 영어만 지원합니다. 다음 단계는 영어로 표시됩니다.", "Trang thanh toán chỉ có tiếng Trung và tiếng Anh. Bước tiếp theo sẽ hiển thị bằng tiếng Anh.", "หน้าชำระเงินมีเฉพาะภาษาจีนและอังกฤษ ขั้นตอนถัดไปจะแสดงเป็นภาษาอังกฤษ", "Halaman checkout hanya tersedia dalam bahasa Mandarin dan Inggris. Langkah berikutnya ditampilkan dalam bahasa Inggris.", "La página de pago solo está en chino e inglés. El siguiente paso se mostrará en inglés.", "A página de pagamento só está em chinês e inglês. A próxima etapa será exibida em inglês."],
+ "語言": ["言語", "언어", "Ngôn ngữ", "ภาษา", "Bahasa", "Idioma", "Idioma"],
  "對調價格": ["価格を入れ替える", "가격 바꾸기", "Đổi chỗ hai giá", "สลับราคา", "Tukar harga", "Intercambiar precios", "Trocar os preços"],
  "放大圖片": ["拡大表示", "크게 보기", "Xem ảnh lớn", "ดูภาพขนาดใหญ่", "Perbesar gambar", "Ver más grande", "Ver maior"],
  "購買須知 ›": ["ご購入前の注意 ›", "구매 안내 ›", "Lưu ý khi mua ›", "ข้อควรรู้ก่อนซื้อ ›", "Info pembelian ›", "Antes de comprar ›", "Antes de comprar ›"],

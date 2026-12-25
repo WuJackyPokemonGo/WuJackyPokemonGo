@@ -218,3 +218,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
 /* 最新上架：品名完整顯示，異色／非異色、尺寸、背景不會被切掉；價格對齊卡片底部 */
 #newestGrid .newest-name{display:block;overflow:visible}
 #newestGrid .newest-price{margin-top:auto}
+body.landing-page .footer{background:#0b1424;color:#d5dcef;border-top:1px solid #ffffff1f}
+body.landing-page .footer :is(a,button,summary,.footer-privacy,.footer-privacy .clear){color:#e3e9f8}
+body.landing-page .footer .footer-privacy{color:#d5dcef}
+@media(min-width:901px){body.landing-page .site-nav .nav-member{display:none}}

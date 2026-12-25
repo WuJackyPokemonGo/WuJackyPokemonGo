@@ -1,3 +1,4 @@
+import {syncPageMeta} from './page-meta.mjs';
 import {markEntrance} from './card-entrance.mjs';
 import {BACKGROUNDS_DATA_URL,BACKGROUND_LOCATIONS_URL,WORLD_LAND_URL} from './background-data.mjs';
 import {createAtlasMap} from './backgrounds-map.mjs';
@@ -29,6 +30,7 @@ function translate(){
  document.documentElement.lang=localeTag();
  const label=document.body.classList.contains('map-page')?tr('背景世界地圖','Background world map'):tr('背景收藏圖鑑','Background collection');
  document.title=getLocale()==='zh'?'Wu Jacky Pokémon GO｜'+label:'Wu Jacky Pokémon GO | '+label;
+ syncPageMeta(document.body.classList.contains('map-page')?'map':'atlas',getLocale());
  document.querySelectorAll('[data-zh]').forEach(node=>node.textContent=tr(node.dataset.zh,node.dataset.en));
  document.querySelectorAll('[data-zh-placeholder]').forEach(node=>node.placeholder=tr(node.dataset.zhPlaceholder,node.dataset.enPlaceholder));
 }

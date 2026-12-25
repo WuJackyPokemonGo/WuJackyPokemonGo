@@ -33,7 +33,7 @@ export function stockLabel(p,locale='zh'){
  const count=p.stock_quantity.toLocaleString(locale==='zh'?'zh-TW':locale);
  // 套組以「套」計（V3 P1-3）：WJ-0052 這類一套多帳號的商品不再顯示「剩 1 帳」。
  const set=isBundle(p);
- const template=low?(set?trCount('剩餘 {n} 套','{n} set(s) left',p.stock_quantity,locale):trCount('剩餘 {n} 帳','{n} left',p.stock_quantity,locale)):(set?tr('庫存：{n} 套','In stock: {n} set(s)',locale):tr('庫存：{n} 帳','In stock: {n}',locale));
+ const template=low?(set?trCount('剩餘 {n} 套','{n} set(s) left',p.stock_quantity,locale):trCount('剩餘 {n} 帳','{n} left',p.stock_quantity,locale)):(set?tr('庫存：{n} 套','In stock: {n} set(s)',locale):tr('庫存：{n} 帳','In stock: {n} accounts',locale));
  return {text:template.replace('{n}',count),tone:low?'low':'normal'};
 }
 // Full photo for the detail view. Catalog files that have a light copy keep that copy for cards (imageURL) and the original here.

@@ -1,5 +1,6 @@
 // Home page: intro video, collection counters and entry cards.
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
+import {syncPageMeta} from './page-meta.mjs';
 import {getLocale,setLocale,bindStaticTranslations,t,productName} from './storefront-locale.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
@@ -16,7 +17,7 @@ import {applyShowcaseText} from './showcase-text.mjs';
 import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 
 const $=id=>document.getElementById(id);
-const translateStatic=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'});translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
+const translatePage=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'}),translateStatic=()=>{translatePage();syncPageMeta('home',getLocale())};translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
 const updateLanguageHint=()=>{}; // The landing page keeps the header clean; other pages show the one-time language tip.
 let products=[],snapshotAt=null;// snapshotAt 有值：目前是備援資料，供貨和價格以商品頁為準
 

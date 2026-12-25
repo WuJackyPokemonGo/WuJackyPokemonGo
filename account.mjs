@@ -21,7 +21,7 @@ const toneOf=o=>o.status==='completed'?'done':['cancelled','refunded','refund_pe
 function track(o){const r=orderSteps(o),box=n('span',null,'order-track');box.setAttribute('aria-hidden','true');for(const s of r?.steps||[])box.append(n('span',tr(s.zh,s.en),s.state));return box}
 const methodName=o=>tr(...orderMethodName(o.payment_method,p8591Region(o)));
 const relabelEyes=addPasswordToggles(document,shown=>shown?tr('隱藏密碼','Hide password'):tr('顯示密碼','Show password'));
-function translate(){relabelEyes();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
+function translate(){relabelEyes();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.title=locale==='zh'?'Wu Jacky｜會員':'Wu Jacky | Account';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
 function render(){
  const s=members.session,forced=!!profile?.must_change_password;
  $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('ordersCard').hidden=!s||forced;
