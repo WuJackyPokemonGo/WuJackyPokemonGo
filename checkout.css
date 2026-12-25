@@ -199,3 +199,4 @@ main:has(>#result:not([hidden]))>.layout{order:1}
 footer{padding:28px 20px;background:var(--night);color:#d5dcef}
 .member-bar span{min-width:0;overflow-wrap:anywhere}
 input[type=date]:focus-within{outline:3px solid #1d4ed8;outline-offset:3px}
+footer .head-nav{justify-content:center;margin-bottom:16px}footer .head-nav a{color:#fff;text-decoration:none}

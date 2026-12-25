@@ -11,3 +11,5 @@ export function contactAction(p){
  if(p.status==='inquiry_only'||p.price==null||!Number.isInteger(p.stock_quantity))return 'LINE 詢問';
  return null;
 }
+// 最低價填得比最高價高：不會有任何商品符合，直接說明是價格填反。
+export function pricesReversed({min='',max=''}={}){return String(min).trim()!==''&&String(max).trim()!==''&&Number(min)>Number(max)}

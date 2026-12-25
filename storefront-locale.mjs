@@ -56,7 +56,7 @@ export const labels={
 
 "購買須知 ↗":"Before you buy ↗",
 "📖 購買須知 ›":"📖 Before you buy ›",
-"購買須知 ›":"Before you buy ›",
+"購買須知":"Before you buy","購買須知 ›":"Before you buy ›",
 '登入會員後即可結帳，付款後請回報付款資訊。':'Sign in to check out, then report your payment after you pay.',
 '挑選商品，加入購物車或立即購買。':'Pick items, then add to cart or buy now.',
 '立即購買':'Buy it now','查看商品詳情 ›':'View details ›',"LINE 詢問補貨":"Ask about restock on LINE","LINE 詢問":"Ask on LINE","🔴 已售完":"🔴 Sold out","🔴 暫停供應":"🔴 Currently unavailable","⚪ 需要私訊確認價格或數量":"⚪ Price or quantity needs a quick check with us","這區不會一起結帳，處理好會自動移到上面。":"These are not included in checkout; once fixed they move up automatically.","處理好會自動移到「可以直接結帳」。":"Once fixed, items move to “Ready to check out”.",

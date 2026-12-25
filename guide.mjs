@@ -5,12 +5,18 @@
 import {createCheckoutService,TAIWAN_METHODS,CURRENCY_GROUPS,P8591_HK,PAY_ROUTES,payRoute} from './checkout-service.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {applyContactLink} from './contact.mjs';
+import {NAV_LANGS,navLabel} from './nav-labels.mjs';
 
 export const GUIDE_LOCALE_KEY='wj_store_locale';
 // 只有中文與英文；其他語言先看英文（與結帳頁、會員頁一致）。
 export function guideLocale(search='',saved=null,languages=[]){
  const q=new URLSearchParams(search).get('lang');const pick=v=>typeof v==='string'&&v?(v.toLowerCase().startsWith('zh')?'zh':'en'):null;
  return pick(q)??pick(saved)??pick(languages.find(Boolean))??'zh';
+}
+// 選單、按鈕和回到其他頁的連結維持客人原本的語言（九種）；上面的 guideLocale 只決定內文用中文或英文。
+export function guideChoice(search='',saved=null,languages=[]){
+ const pick=v=>{const s=String(v||'').toLowerCase();return s?(s.startsWith('zh')?'zh':NAV_LANGS.find(l=>l===s.split('-')[0])??'en'):null};
+ return pick(new URLSearchParams(search).get('lang'))??pick(saved)??pick(languages.find(Boolean))??'zh';
 }
 // 條款文字 → {編號: 條文}；編號取每行開頭的「N.」。
 export function parseClauses(text){const out=new Map();for(const raw of String(text||'').split('\n')){const line=raw.trim();const m=line.match(/^(\d+)\.\s*(.*)$/);if(m)out.set(Number(m[1]),m[2])}return out}
@@ -30,7 +36,7 @@ export function openRoutes(config){const keys=new Set((config?.payment_methods||
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
  let saved=null;try{saved=localStorage.getItem(GUIDE_LOCALE_KEY)}catch{}
- let locale=guideLocale(location.search,saved,Array.from(navigator.languages||[]));
+ let locale=guideLocale(location.search,saved,Array.from(navigator.languages||[])),choice=guideChoice(location.search,saved,Array.from(navigator.languages||[]));
  let config=null,state='loading';
  const tr=(zh,en)=>locale==='zh'?zh:en;
  function clauseItem(number,text){const li=document.createElement('li');li.value=number;li.textContent=text;
@@ -65,12 +71,14 @@ if(typeof document!=='undefined'){
   document.documentElement.lang=locale==='zh'?'zh-Hant':'en';
   document.title=tr('購買須知｜Wu Jacky Pokémon GO','Before you buy | Wu Jacky Pokémon GO');
   document.querySelectorAll('[data-zh]').forEach(e=>{e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en});
-  $('language').value=locale;
-  document.querySelectorAll('a[data-keep-lang]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',locale);a.href=u.pathname.split('/').pop()+u.search+u.hash});
+  // 內文是英文、選單是客人的語言時，各自標示語言，讀屏才會唸對。
+  document.querySelectorAll('[data-nav]').forEach(e=>{e.textContent=navLabel(e.dataset.nav,choice);if(choice===locale)e.removeAttribute('lang');else e.lang=choice});
+  $('language').value=choice;
+  document.querySelectorAll('a[data-keep-lang]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',choice);a.href=u.pathname.split('/').pop()+u.search+u.hash});
   renderClauses();renderPayments();
  }
- $('language').onchange=e=>{locale=e.target.value==='zh'?'zh':'en';try{localStorage.setItem(GUIDE_LOCALE_KEY,locale)}catch{}const u=new URL(location.href);u.searchParams.set('lang',locale);history.replaceState(history.state,'',u);translate()};
+ $('language').onchange=e=>{choice=e.target.value;locale=choice==='zh'?'zh':'en';try{localStorage.setItem(GUIDE_LOCALE_KEY,choice)}catch{}const u=new URL(location.href);u.searchParams.set('lang',choice);history.replaceState(history.state,'',u);translate()};
  document.querySelectorAll('[data-contact-line]').forEach(a=>applyContactLink(a));
  translate();spyToc();
- createCheckoutService({session:sessionStorage,local:localStorage}).call('config').then(c=>{config=c&&(c.terms_zh||c.terms_en)?c:null;state=config?'ready':'failed'}).catch(()=>{state='failed'}).finally(()=>{translate();if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}});
+ createCheckoutService({session:sessionStorage,local:localStorage}).call('config').then(c=>{config=c&&(c.terms_zh||c.terms_en)?c:null;state=config?'ready':'failed'}).catch(()=>{state='failed'}).finally(()=>{translate();if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView()}}});
 }

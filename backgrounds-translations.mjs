@@ -149,4 +149,7 @@ export const backgroundLabels = {
  '圖鑑暫時無法載入，請稍後重試。':['図鑑を読み込めませんでした。後でもう一度お試しください。','도감을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.','Không tải được bộ sưu tập. Vui lòng thử lại sau.','โหลดสารานุกรมไม่สำเร็จ โปรดลองอีกครั้งในภายหลัง','Koleksi gagal dimuat. Coba lagi nanti.','No se pudo cargar la colección. Inténtalo más tarde.','Não foi possível carregar a coleção. Tente mais tarde.'],
  '{cards} 張背景卡':['背景カード {cards} 枚','배경 카드 {cards}장','{cards} thẻ hình nền','การ์ดฉากหลัง {cards} ใบ','{cards} kartu latar','{cards} tarjetas de fondo','{cards} cartões de fundo'],
  '部分款式合併顯示':['一部のバリエーションはまとめて表示','일부 형태는 한 카드로 묶어 표시','Một số biến thể được gộp chung','บางแบบแสดงรวมกันในการ์ดเดียว','Beberapa varian digabung dalam satu kartu','Algunas variantes se agrupan en una tarjeta','Algumas variações aparecem agrupadas'],
+ '購買須知':["ご購入前の注意", "구매 안내", "Lưu ý khi mua", "ข้อควรรู้ก่อนซื้อ", "Info pembelian", "Antes de comprar", "Antes de comprar"],
+ '購物車':["カート", "장바구니", "Giỏ hàng", "ตะกร้าสินค้า", "Keranjang", "Carrito", "Carrinho"],
+ '會員登入':["ログイン", "로그인", "Đăng nhập", "เข้าสู่ระบบ", "Masuk", "Iniciar sesión", "Entrar"]
 };

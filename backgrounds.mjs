@@ -362,5 +362,5 @@ load();refreshProducts();
 setInterval(()=>{if(data&&document.visibilityState!=='hidden')renderAnnouncementPreviews()},60000);
 document.addEventListener('visibilitychange',()=>{if(data&&document.visibilityState==='visible')renderAnnouncementPreviews()});
 // Keep the visitor's language when returning to the collection.
-function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
+function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();

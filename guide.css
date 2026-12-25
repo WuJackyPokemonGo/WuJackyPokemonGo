@@ -41,7 +41,7 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
 .g-substeps{margin:4px 0 0;padding-left:1.2em;list-style:disc;display:grid;gap:4px;font-size:14px;line-height:1.75}
 .g-route{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.g-route strong{display:block;margin-bottom:4px}.g-route ul{margin:0;padding-left:1.2em;display:grid;gap:4px;font-size:14px;line-height:1.75}
 /* 頁尾和其他頁面一致：深藍底、淺色字 */
-.g-footer{background:var(--navy);color:#d5dcef;border-top:0;box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax)}.g-footer a{color:#fff}
+.g-footer{background:#0b1430;color:#d5dcef;border-top:0;box-shadow:0 0 0 100vmax #0b1430;clip-path:inset(0 -100vmax)}.g-footer a{color:#fff}
 
 /* ---------- 和首頁、結帳頁同一套外觀（12/25）：深藍標題區；目錄固定在旁邊（手機在上方，可左右滑），標出正在讀的段落 ---------- */
 .g-wrap{width:min(1160px,100%)}

@@ -6,8 +6,8 @@ const single={name:'皮卡丘-測試',name_en:'Pikachu',description:''},set={nam
 test('no delivery time in the box, only a link to the buying guide (12/14 rule)',()=>{const js=read('storefront.mjs'),src=read('purchase-info.mjs');
  for(const p of [single,set,null])for(const buyable of [true,false]){const text=JSON.stringify(purchaseRows(p,{config,buyable}));assert.doesNotMatch(text,/小時|hours?\b|\btime/i)}
  assert.doesNotMatch(src,/terms_zh|小時|key:'time'/);assert.doesNotMatch(js,/deliveryHours/);assert.doesNotMatch(read('storefront-locale.mjs')+read('storefront-translations.mjs'),/小時內交貨/);
- assert.match(js,/tr\('交貨時間請看購買須知 ↗','Delivery times: see Before you buy ↗'\),'guide-link'\);guide\.href=guideHref\('#after-sales'\)/);
- assert.match(read('guide.html'),/id="after-sales"[\s\S]{0,200}data-clauses="11,13,14"/,'the linked section shows the delivery clause');
+ assert.match(js,/tr\('交貨時間請看購買須知 ↗','Delivery times: see Before you buy ↗'\),'guide-link'\);guide\.href=guideHref\('#faq-delivery'\)/);
+ assert.match(read('guide.html'),/<details id="faq-delivery" class="g-faq"><summary data-zh="付款後多久收到？"[\s\S]{0,700}data-clauses="[\d,]*11/,'the linked question shows the delivery clause');
 });
 test('items without a photo: larger badge and a reference-only line',()=>{const css=read('storefront.css'),js=read('storefront.mjs');
  const badge=/\.preview-badge\{([^}]*)\}/.exec(css)[1];assert.ok(Number(/font-size:(\d+)px/.exec(badge)[1])>=13);assert.match(badge,/background:#0b1e38;/,'solid, not see-through');
