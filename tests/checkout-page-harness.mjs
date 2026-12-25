@@ -24,10 +24,14 @@ class El{
 }
 const bus=()=>{const on={};return {addEventListener:(k,f)=>(on[k]??=[]).push(f),fire:(k,e={})=>(on[k]??[]).forEach(f=>f(e))}};
 
+// 和 member-service.mjs 的規則相同：換人或登出就不再用記憶體裡的登入，要憑證會說登入已失效；同一個人回來就接著用。
+function memberStub(login){const mine={user:{id:'A',email:'buyer@example.test'}},gone=()=>Object.assign(Error('session_expired'),{code:'session_expired'});let session=mine;
+ const check=()=>{session=login.now==='A'?mine:null;return session?.user.id??null},token=async()=>{const had=session;check();if(had&&!session)throw gone();return session&&'member-token'};
+ return {get session(){return session},check,token,get storedUser(){return login.now},profile:async()=>{if(!await token())throw gone();return {user_id:'A',email:'buyer@example.test',line_name:'甲會員',line_id:'line-a'}}}}
 // 會員登入狀態可以換人：p.signAs('B')、p.signAs(null)、p.signAs('A')。
-// catalog:false 商品目錄讀不到；storage:false 瀏覽器封鎖網站資料（'session' 只封鎖 sessionStorage）；shop 購物車有一件商品、還沒下單（p.place() 送出）；wanted:false 會員開頁時不指定訂單；held 開頁時先扣住回應。
-export async function page({method='bank',lang='zh',member=false,order:patch=null,catalog=true,storage=true,wanted=member,held=null,shop=false}={}){
- const login={now:'A'};
+// catalog:false 商品目錄讀不到；storage:false 瀏覽器封鎖網站資料（'session' 只封鎖 sessionStorage）；shop 購物車有一件商品、還沒下單（p.place() 送出）；wanted:false 會員開頁時不指定訂單；held 開頁時先扣住訂單回應；configHeld 開頁時先扣住設定（放行後呼叫 p.ready()）；guest:false 不開放訪客；failConfig 設定讀不到。
+export async function page({method='bank',lang='zh',member=false,order:patch=null,catalog=true,storage=true,wanted=member,held=null,shop=false,guest=true,failConfig=false,configHeld=null}={}){
+ const login={now:member?'A':null};
  const nodes={},$=id=>nodes[id]??=new El();
  $('result').hidden=true;$('memberBar').hidden=true;/* 和 checkout.html 一開始的狀態相同 */
  const field=(form,names)=>{form.elements={};for(const k of names)form[k]=form.elements[k]=new El('input')};
@@ -37,13 +41,13 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  const win=Object.assign(bus(),{scrollTo(){}}),time={now:T0},ticks=[],made=[];
  const create=doc.createElement;doc.createElement=t=>{const e=create(t);made.push(e);return e};
  const FakeDate=class extends Date{constructor(...a){a.length?super(...a):super(time.now)}static now(){return time.now}};
- const server={reported:false,calls:[],lookup:'ok',report:'ok',create:'ok',cancel:'ok',held};
+ const server={reported:false,calls:[],lookup:'ok',report:'ok',create:'ok',cancel:'ok',held,configHeld};
  const goods={id:'22222222-2222-4222-8222-222222222222',name:'測試商品',name_en:'Test item',sku:'T-1',price:100,status:'available',stock_quantity:5};
  const order=()=>({id:ID,code:'TEST',payment_method:method,payment_reported:server.reported,received:0,total:100,status:server.cancelled?'cancelled':'pending_review',created_at:new Date(T0-6e5).toISOString(),payment:{bank_account:'ACCOUNT-000',bank_name:'Demo',linepay_id:'ACCOUNT-000'},hold_until:new Date(T0+3e6).toISOString(),report_until:new Date(T0+66e5).toISOString(),items:[],...patch});
  const reply=(status,body)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status});
  const fetcher=async(_,{body,signal})=>{
   const req=JSON.parse(typeof body==='string'?body:body.get('request'));
-  if(req.action==='config')return reply(200,{data:{enabled:true,allow_guest_checkout:true,payment_methods:['bank','linepay','cardless','cardless2',...(shop?[method].filter(m=>!['bank','linepay','cardless','cardless2'].includes(m)):[])],...(shop?{terms_version:'t',max_units:20,turnstile_site_key:'k'}:{}),terms_zh:'測試',terms_en:'Test',allow_buyer_cancel_unpaid:true}});
+  if(req.action==='config'){if(server.configHeld)await new Promise(r=>server.configHeld.push(r));if(failConfig)throw TypeError('network');return reply(200,{data:{enabled:true,allow_guest_checkout:guest,payment_methods:['bank','linepay','cardless','cardless2',...(shop?[method].filter(m=>!['bank','linepay','cardless','cardless2'].includes(m)):[])],...(shop?{terms_version:'t',max_units:20,turnstile_site_key:'k'}:{}),terms_zh:'測試',terms_en:'Test',allow_buyer_cancel_unpaid:true}})}
   server.calls.push(req);const mode=server[req.action];
   if(req.action==='report'&&['ok','lost','unreadable','503'].includes(mode))server.reported=true;
   if(req.action==='create')server.placed=req.payload.request_id;if(req.action==='cancel'&&mode==='ok')server.cancelled=true;
@@ -57,7 +61,7 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  };
  const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
  const stubs={'./checkout-service.mjs':{createCheckoutService:o=>createCheckoutService({...o,fetcher})},'./storefront-service.mjs':{loadCurrentCatalog:async()=>{if(!catalog)throw Error('catalog');return shop?[goods]:[]}},
-  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>member?{session:{user:{id:'A',email:'buyer@example.test'}},check:()=>login.now==='A'?'A':null,get storedUser(){return login.now},token:async()=>login.now==='A'?'member-token':null,profile:async()=>({user_id:'A',email:'buyer@example.test',line_name:'甲會員',line_id:'line-a'})}:{session:null,token:async()=>null}},
+  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>member?memberStub(login):{session:null,check:()=>null,get storedUser(){return login.now},token:async()=>null}},
   './order-lock.mjs':{createOrderLock:o=>createOrderLock({...o,wait:async()=>{},every:()=>1,stop(){}})},
   './form-errors.mjs':{showFieldErrors:(f,errors)=>errors.length>0,watchFieldErrors(){}}};
  const mods=[];let source=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
@@ -75,6 +79,7 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  else if(!member){$('lookupCode').value=CODE;$('lookupForm').onsubmit({preventDefault(){}});await settle()}
  const gate=made.find(e=>e.id==='orderCheck'),retry=gate.children[1];
  const p={$,server,made,gate,retry,win,doc,time,
+  ready:async()=>{await settle();made.find(e=>/turnstile/.test(e.src))?.onload();await settle()},
   signAs:id=>{login.now=id;win.fire('storage',{key:null})},
   speak:v=>{$('language').value=v;$('language').onchange()},
   show:v=>{doc.visibilityState=v;doc.fire('visibilitychange');if(v==='visible')win.fire('focus')},
