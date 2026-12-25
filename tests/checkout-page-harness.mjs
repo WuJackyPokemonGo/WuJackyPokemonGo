@@ -24,7 +24,8 @@ class El{
 const bus=()=>{const on={};return {addEventListener:(k,f)=>(on[k]??=[]).push(f),fire:(k,e={})=>(on[k]??[]).forEach(f=>f(e))}};
 
 // 會員登入狀態可以換人：p.signAs('B')、p.signAs(null)、p.signAs('A')。
-export async function page({method='bank',lang='zh',member=false,order:patch=null}={}){
+// catalog:false 商品目錄讀不到；storage:false 瀏覽器封鎖網站資料；wanted:false 會員開頁時不指定訂單；held 開頁時先扣住回應。
+export async function page({method='bank',lang='zh',member=false,order:patch=null,catalog=true,storage=true,wanted=member,held=null}={}){
  const login={now:'A'};
  const nodes={},$=id=>nodes[id]??=new El();
  const field=(form,names)=>{form.elements={};for(const k of names)form[k]=form.elements[k]=new El('input')};
@@ -34,7 +35,7 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  const win=Object.assign(bus(),{scrollTo(){}}),time={now:T0},ticks=[],made=[];
  const create=doc.createElement;doc.createElement=t=>{const e=create(t);made.push(e);return e};
  const FakeDate=class extends Date{constructor(...a){a.length?super(...a):super(time.now)}static now(){return time.now}};
- const server={reported:false,calls:[],lookup:'ok',report:'ok',held:null};
+ const server={reported:false,calls:[],lookup:'ok',report:'ok',held};
  const order=()=>({id:ID,code:'TEST',payment_method:method,payment_reported:server.reported,received:0,total:100,status:server.cancelled?'cancelled':'pending_review',created_at:new Date(T0-6e5).toISOString(),payment:{bank_account:'ACCOUNT-000',bank_name:'Demo',linepay_id:'ACCOUNT-000'},hold_until:new Date(T0+3e6).toISOString(),report_until:new Date(T0+66e5).toISOString(),items:[],...patch});
  const reply=(status,body)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status});
  const fetcher=async(_,{body,signal})=>{
@@ -51,13 +52,14 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
   return reply(200,{data});
  };
  const mem=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
- const stubs={'./checkout-service.mjs':{createCheckoutService:o=>createCheckoutService({...o,fetcher})},'./storefront-service.mjs':{loadCurrentCatalog:async()=>[]},
-  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>member?{session:{user:{email:'buyer@example.test'}},check:()=>login.now==='A'?'A':null,get storedUser(){return login.now},token:async()=>login.now==='A'?'member-token':null,profile:async()=>({user_id:'A',email:'buyer@example.test'})}:{session:null,token:async()=>null}},
+ const stubs={'./checkout-service.mjs':{createCheckoutService:o=>createCheckoutService({...o,fetcher})},'./storefront-service.mjs':{loadCurrentCatalog:async()=>{if(!catalog)throw Error('catalog');return []}},
+  './storefront-locale.mjs':{getLocale:()=>lang,setLocale(){}},'./contact.mjs':{applyContactLink(){}},'./member-service.mjs':{createMemberService:()=>member?{session:{user:{id:'A',email:'buyer@example.test'}},check:()=>login.now==='A'?'A':null,get storedUser(){return login.now},token:async()=>login.now==='A'?'member-token':null,profile:async()=>({user_id:'A',email:'buyer@example.test'})}:{session:null,token:async()=>null}},
   './form-errors.mjs':{showFieldErrors:(f,errors)=>errors.length>0,watchFieldErrors(){}}};
  const mods=[];let source=readFileSync(new URL('../checkout.mjs',import.meta.url),'utf8');
  for(const m of [...source.matchAll(/^import (\{[^}]+\}) from '([^']+)';$/gm)]){mods.push({...await import(new URL('.'+m[2],import.meta.url)),...stubs[m[2]]});source=source.replace(m[0],`const ${m[1]}=__mods[${mods.length-1}];`)}
  assert.doesNotMatch(source,/^import /m);
- const globals={__mods:mods,document:doc,window:win,location:{search:member?'?order='+ID:'',href:'https://local.test/checkout.html'},localStorage:mem(),sessionStorage:mem(),Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
+ if(!storage)source=source.replace(/\blocalStorage\b/g,"(()=>{throw new DOMException('blocked','SecurityError')})()");
+ const globals={__mods:mods,document:doc,window:win,location:{search:wanted?'?order='+ID:'',href:'https://local.test/checkout.html'},localStorage:mem(),sessionStorage:mem(),Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
   Option:class extends El{},FormData:class{constructor(f){this.f=f}*[Symbol.iterator](){for(const [k,e] of Object.entries(this.f.elements))yield [k,e.value]}},
   createImageBitmap:async()=>({width:10,height:10}),confirm:()=>true,navigator:{},URL:Object.assign(class extends URL{},{createObjectURL:()=>'blob:x',revokeObjectURL(){}})};
  new Function(...Object.keys(globals),source.replace(/^export /gm,''))(...Object.values(globals));
