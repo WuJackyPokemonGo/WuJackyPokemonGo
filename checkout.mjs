@@ -30,7 +30,7 @@ function tell(zh,en=zh){placedPrompt=false;lastMessage=zh?[zh,en]:null;$('messag
 const MEMBER_ERROR_TEXT={connection:['連線結果未確認，請稍後再試一次；訂單可到「我的訂單」查看。','Connection interrupted. Please try again; your orders are under My orders.'],
  not_found:['找不到這張訂單，請到「我的訂單」確認。','Order not found. Please check My orders.'],
  conflict:['資料與上次送出的不同，請到「我的訂單」確認原本的訂單。','This differs from what you sent before. Check your original order under My orders.']};
-function tellError(e){const pair=e&&((profile&&MEMBER_ERROR_TEXT[e.code])||CHECKOUT_ERRORS[e.code]);pair?tell(...pair):tell(...CHECKOUT_ERRORS.unknown)}
+function tellError(e){const pair=e&&((profile&&service?.pending?.owner!==null&&MEMBER_ERROR_TEXT[e.code])||CHECKOUT_ERRORS[e.code]);pair?tell(...pair):tell(...CHECKOUT_ERRORS.unknown)}
 // 24-hour Taiwan time, no seconds and no AM/PM, whatever the phone's locale is.
 function parts(iso){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return p}
 export function formatTaipei(iso,lang){const p=parts(iso);return lang==='zh'?`${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (Taiwan time, UTC+8)`}
@@ -64,20 +64,20 @@ function renderMethods(){
 }
 // 8591: show subtotal, fee and amount to pay before ordering (the server fixes the same numbers).
 const amountLines=a=>{const [zh,en]=p8591AmountLines(a);return (locale==='zh'?zh:en).map(t=>n('p',t))};
-function cartSubtotal(){return cart.reduce((sum,i)=>{const p=products.find(p=>p.id===i.id);return itemState(p,i.qty)==='ok'?sum+p.price*i.qty:sum},0)}
+function cartSubtotal(){const pending=service?.pending;if(pending)return pendingTotal(pending);return cart.reduce((sum,i)=>{const p=products.find(p=>p.id===i.id);return itemState(p,i.qty)==='ok'?sum+p.price*i.qty:sum},0)}
 // V3 P1-3：下單前就列出商品金額、8591 手續費和實際應付總額（與下單後、伺服器同一算式 p8591Amounts）；海外付款仍只給參考說明。
 function renderP8591Preview(){const box=$('p8591Amounts');const a=is8591Choice(method)&&!current&&cartReady()?p8591Amounts(cartSubtotal(),config?.p8591?.fee_percent??6,config?.p8591?.min_fee??6):null;box.hidden=!a;box.replaceChildren(...(a?amountLines(a):[]));renderP8591Check()}
 function renderP8591Check(){const out=$('p8591Check');if(!out)return;const h=is8591Choice(method)?p8591MemberHint($('orderForm').p8591_member.value):null;out.textContent=h?tr(...h.text):'';out.className='p8591-check'+(h?(h.ok?' ok':' warn'):'')}
 $('orderForm').p8591_member.addEventListener('input',renderP8591Check);
 // Two-section cart (Jacky 12/08): only items that can be checked out are ordered; the rest stay in the cart for later.
-const isOk=i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok',okCart=()=>cart.filter(isOk);
+const isOk=i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok',okCart=()=>service?.pending?cart:cart.filter(isOk);// 待確認的訂單內容已固定，不看現在的庫存
 // 客人按加減或移除：購物車先重讀最新內容，只改這一項。立即購買只改這次的商品，不碰購物車。
 function changeCart(change){if(frozen())return;
  if(preview)cart=change(cart);else if(buyNow){cart=change(cart);buyItem=cart[0]||null;updateBuyNow(sessionStorage,buyItem)}else cart=cartStore.update(change);
  renderCart();sync()}
 // 有結果待確認的訂單時，畫面列出那張訂單的商品（重試送出的就是它），不是現在的購物車。
 function loadCart(){if(preview)return;const saved=cartStore.read(),pending=service?.pending;if(buyNow)otherCart=saved;
- cart=pending?pending.payload.items.map(({id,qty})=>({id,qty})):buyNow?(buyItem?[buyItem]:[]):saved}
+ cart=pending?(pendingBlocked()?[]:pending.payload.items.map(({id,qty})=>({id,qty}))):buyNow?(buyItem?[buyItem]:[]):saved}
 // 其他分頁改了購物車：更新畫面和金額。送單中不換；確認畫面開著而內容不同時，關掉並請客人重新確認。
 function syncCart(){if(preview||booting||loadFailed||frozen())return;
  const before=JSON.stringify([cart,otherCart.length]);loadCart();if(JSON.stringify([cart,otherCart.length])===before)return;
@@ -89,9 +89,25 @@ function stillConfirmed(payload){syncCart();if(confirming===payload&&sameItems(p
 function itemLabel(state,p){return {inquiry:tr('請洽詢','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
 let booting=true,loadFailed=false;
 function buyNowBanner(){const b=n('p',null,'held-banner buy-now-banner');const others=otherCart.length;b.append(document.createTextNode(others?tr(`立即購買：這次只結下面這件商品；購物車裡的 ${others} 項保留不變。`,`Buy now: only the item below is in this order; the ${others} item(s) in your cart stay as they are.`):tr('立即購買：這次只結下面這件商品。','Buy now: only the item below is in this order.')));if(others){const a=n('a',tr('改為結帳整個購物車','Check out my whole cart instead'));a.href='checkout.html';b.append(' ',a)}return b}
+// 待確認的訂單不是目前這個帳號送的（或會員還沒登入）：不顯示內容、不能重試，先請對方登入原帳號。
+const pendingBlocked=()=>!!service?.pending&&service.pendingAccess!=='ok';
+const pendingTotal=o=>o.payload.items.reduce((sum,i)=>sum+i.expected_price*i.qty,0);
+// 重試畫面：單價、數量、合計都用訂單送出時保存的內容；現在的供貨狀態和售價另外標示。
+function renderPending(box,order){
+ $('cartWarning')?.setAttribute('hidden','');
+ if(pendingBlocked()){box.append(n('p',tr('有一筆訂單等原帳號確認，登入後才會顯示內容。','An order is waiting for its own account. Sign in to that account to see it.'),'held-banner'));$('total').textContent='';renderP8591Preview();return}
+ box.append(n('p',tr('以下是這張訂單送出時的商品和價格，結果還在等確認。','These are the items and prices from when this order was sent; its result is not confirmed yet.'),'held-banner'));
+ for(const i of order.payload.items){const p=products.find(p=>p.id===i.id),v=order.view?.find(v=>v.id===i.id)||p,row=n('div',null,'item');
+  row.append(n('strong',v?(locale==='zh'?v.name:(v.name_en||v.name)):tr('已下架商品','Unlisted item')),n('small',(v?.sku?v.sku+' · ':'')+money(i.expected_price)+' × '+i.qty));
+  const note=v?.note??accountNote(p);if(note)row.append(n('small',tr(...note),'account-note'));
+  const state=itemState(p,i.qty),now=state==='ok'?tr('可供貨','available'):itemLabel(state,p);
+  row.append(n('p',tr('目前供貨：','Availability now: ')+now+(p?.price>0&&p.price!==i.expected_price?tr(`・目前售價 ${money(p.price)}`,` · Current price ${money(p.price)}`):''),'small stock-now'));
+  box.append(row)}
+ $('total').textContent=tr('原訂單商品合計 ','Total of this order ')+money(pendingTotal(order));renderP8591Preview();
+}
 function renderCart(){
- const box=$('items');box.replaceChildren();if(booting||loadFailed){const rows=Math.max(1,Math.min(cart.length,6));for(let i=0;i<rows;i++){const r=n('div',null,'item loading-row');r.append(n('strong',i?'\u00a0':loadFailed?tr('購物車暫時無法載入','Your cart could not be loaded'):tr('正在載入購物車…','Loading your cart…'),'loading'),n('small','\u00a0'),n('span',null,'loading-qty'));box.append(r)}return}let total=0;const problems=[];
- if(buyNow&&!current&&!service?.pending)box.append(buyNowBanner());
+ const box=$('items');box.replaceChildren();if(booting||loadFailed){const rows=Math.max(1,Math.min(cart.length,6));for(let i=0;i<rows;i++){const r=n('div',null,'item loading-row');r.append(n('strong',i?'\u00a0':loadFailed?tr('購物車暫時無法載入','Your cart could not be loaded'):tr('正在載入購物車…','Loading your cart…'),'loading'),n('small','\u00a0'),n('span',null,'loading-qty'));box.append(r)}return}if(service?.pending){renderPending(box,service.pending);return}let total=0;const problems=[];
+ if(buyNow&&!current)box.append(buyNowBanner());
  const held=cart.filter(i=>!isOk(i));if(held.length&&!current&&!buyNow){const b=n('p',tr('購物車還有 {n} 項需要先處理，這次不會一起結帳，會留在購物車。','{n} cart line(s) need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
  for(const item of [...cart.filter(isOk),...held]){
   const p=products.find(p=>p.id===item.id),state=itemState(p,item.qty),name=p?(locale==='zh'?p.name:(p.name_en||p.name)):tr('已下架商品','Unlisted item');
@@ -123,7 +139,7 @@ function sync(){
  const taiwan=(config?.payment_methods||[]).includes(method==='p8591_hk'?'p8591':method),accepted=$('orderForm').accepted_terms.checked,canOrder=!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
  // 沒勾條款也可以按送出：按下去會在條款旁顯示紅字並捲過去，而不是讓按鈕沒反應
  // 重試待確認的訂單：內容早已確認並固定，不看現在的庫存和付款方式選擇（重新整理後兩者都可能是空的）。
- $('submit').disabled=busy||!canOrder||(!preview&&!captchaToken)||(!service?.pending&&(!cartReady()||!taiwan))||!!current;
+ $('submit').disabled=busy||!canOrder||pendingBlocked()||(!preview&&!captchaToken)||(!service?.pending&&(!cartReady()||!taiwan))||!!current;
  $('buyerFields').disabled=busy||!!service?.pending;
  $('submit').textContent=service?.pending?tr('重試原訂單（資料已保留）','Retry the same order'):tr('確認下單，查看付款資訊','Place order & view payment details');
  if(current){const o=shown(current),open=['pending_review','awaiting_payment'].includes(o.status);$('report').disabled=busy||o.payment_reported||o.expired||!open||!['pay','report_only'].includes(payInfoMode(o));$('cancelOrder').disabled=busy||current.received>0||current.payment_reported||!open}
@@ -368,11 +384,20 @@ function clearOrdered(payload){if(preview)return;if(orderFromBuyNow()){clearBuyN
 // 會員下單成功後，網址換成這張訂單，重新整理或 App 重新載入都會回到訂單。用 replaceState，不多一筆返回紀錄；buy=now 一併拿掉。
 // 訪客沒有登入可以證明身分，查詢碼就是訂單鑰匙，不能放進網址，所以訪客不換。
 function keepOrderURL(id){if(preview||!profile||!id)return;try{const url=new URL(location.href);url.searchParams.delete('buy');url.searchParams.set('order',id);history.replaceState(history.state,'',url)}catch{}}
-function submitOrder(payload){run(async()=>{if(!service.pending)rememberSource();submitting=true;renderCart();try{const result=await service.create(payload,captchaToken);clearOrdered(payload);code=profile?'':service.lastCode;if(profile)service.forgetCode?.();keepOrderURL(result.id);justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else if(payInfoMode(shown(result))!=='pay')profile?tell('訂單已成立，請確認最新狀態；之後可到「我的訂單」再看。','Order placed. Check the latest status; you can open it again from My orders.'):tell('訂單已成立，請保存查詢碼並確認最新狀態。','Order placed. Save your lookup code and check the latest status.');else{profile?tell('下單成功。請依下方資訊付款並回報；之後可到「我的訂單」再看這張訂單。','Order placed. Pay and report below; you can open this order again from My orders.'):tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');placedPrompt=true}$('result').scrollIntoView({behavior:'smooth'})}finally{submitting=false;loadCart();renderCart();if(service.pending){code=profile?'':service.lastCode;profile?tell('下單結果尚待確認。請按「重試原訂單」，不會變成兩張訂單。','The order result is not confirmed. Press "Retry the same order"; it will not create a second order.'):tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
+// 這張訂單算會員的還是訪客的：看送出時的身分，不看現在畫面上有沒有會員資料。
+const memberOrder=()=>service.pending&&service.pending.owner!==undefined?service.pending.owner!==null:!!profile;
+// 會員訂單先確認「用會員身分查得到」才清掉查詢碼；查不到就把查詢碼給客人保存，連不上就先留著。
+async function settleCode(id){const kept=service.lastCode||'';if(!kept.startsWith(id+'.'))return;
+ try{const o=await service.lookupMember(id);if(o?.id===id)service.forgetCode(id)}
+ catch(e){if(e?.code==='not_found'&&current?.id===id&&!code){code=kept;renderOrder(current);tell('這張訂單不在「我的訂單」裡，請保存下方的查詢碼。','This order is not under My orders. Please save the lookup code below.')}}}
+function submitOrder(payload){run(async()=>{const mine=memberOrder();if(!service.pending)rememberSource();submitting=true;renderCart();try{const result=await service.create(payload,captchaToken);clearOrdered(payload);code=mine?'':service.lastCode;if(mine)settleCode(result.id);if(mine)keepOrderURL(result.id);justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else if(payInfoMode(shown(result))!=='pay')mine?tell('訂單已成立，請確認最新狀態；之後可到「我的訂單」再看。','Order placed. Check the latest status; you can open it again from My orders.'):tell('訂單已成立，請保存查詢碼並確認最新狀態。','Order placed. Save your lookup code and check the latest status.');else{mine?tell('下單成功。請依下方資訊付款並回報；之後可到「我的訂單」再看這張訂單。','Order placed. Pay and report below; you can open this order again from My orders.'):tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');placedPrompt=true}$('result').scrollIntoView({behavior:'smooth'})}
+ catch(e){if(['signin_again','session_expired'].includes(e?.code))askSignIn('again');else if(e?.code==='other_account')askSignIn('other');throw e}
+ finally{submitting=false;loadCart();renderCart();if(service.pending){code=mine?'':service.lastCode;mine?tell('下單結果尚待確認。請按「重試原訂單」，不會變成兩張訂單。','The order result is not confirmed. Press "Retry the same order"; it will not create a second order.'):tell('下單結果尚待確認。請保存查詢碼，再按「重試原訂單」。','The order result is not confirmed. Save your lookup code, then retry the same order.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
+function askSignIn(mode){if(mode==='again')$('memberBar').hidden=true;noticeMode(mode);$('signInNotice').scrollIntoView({block:'center'})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null);showOrder()})};
 // 訪客重新整理後：查詢碼還在這個分頁（sessionStorage，關掉分頁就清除）就給一個按鈕，按了才查詢。不放網址、不放 localStorage，畫面也不顯示查詢碼。
-function renderLastOrder(){$('lastOrder').hidden=!(earlyGuest&&!profile&&!current&&!preview&&service&&!service.pending&&service.lastCode)}
-$('openLastOrder').onclick=()=>run(async()=>{const c=service.lastCode;try{const result=await service.lookup(c);code=c;renderOrder(result);tell(null);showOrder()}catch(e){if(['not_found','invalid_code'].includes(e?.code))service.forgetCode();throw e}finally{renderLastOrder()}});
+function renderLastOrder(){$('lastOrder').hidden=!(earlyGuest&&!profile&&!current&&!preview&&service?.returnCode)}
+$('openLastOrder').onclick=()=>run(async()=>{const c=service.returnCode;try{const result=await service.lookup(c);code=c;renderOrder(result);service.pending?tell('這是上一張訂單。另一筆下單結果還沒確認，重新整理這一頁就能回去重試。','This is your previous order. Another order is still unconfirmed; reload this page to go back and retry it.'):tell(null);showOrder()}catch(e){if(['not_found','invalid_code'].includes(e?.code))service.forgetCode(c.split('.')[0]);throw e}finally{renderLastOrder()}});
 $('refreshOrder').onclick=()=>run(async()=>{renderOrder(await (code?service.lookup(code):service.lookupMember(current.id)));tell('已更新訂單狀態。','Order status refreshed.')});
 // 付款回報：所有原因都顯示在「送出付款回報」按鈕下方（紅字），欄位本身也標紅；送出中顯示「送出中…」並防止重複按。
 // 付款回報不需要人機驗證：伺服器只在下單時檢查 Turnstile，回報靠查詢碼或會員登入確認是本人。
@@ -415,6 +440,8 @@ const ORDER_UNREAD=['暫時讀不到這張訂單，訂單沒有消失。請重�
 // V4.2 P1-01：登入提示卡是固定的「狀態區」。訪客可結帳或設定載入失敗時，在同一張卡內換文字，不把卡片收起來，下面的購物車就不會往上跳。
 const NOTICE={login:[['自助結帳需要先註冊或登入會員。','Please sign up or sign in to place an order.'],['登入／註冊','Sign in / Sign up'],'account.html?next=checkout'],
  guest:[['也可以不登入，直接以訪客身分結帳。','You can also check out as a guest without signing in.'],['登入／註冊','Sign in / Sign up'],'account.html?next=checkout'],
+ again:[['請重新登入同一個帳號，再回到這一頁。購物車和還沒確認的訂單都會留著。','Sign in to the same account again, then return to this page. Your cart and any unconfirmed order are kept.'],['重新登入','Sign in again'],'account.html?next=checkout'],
+ other:[['那張訂單是用其他帳號送出的。請登出後改用原本的帳號登入，再回到結帳頁確認；要用目前的帳號下單，請另開新分頁。','That order was placed from another account. Sign out, sign in to that account, then return to checkout. To order with the current account, open a new tab.'],['前往會員頁','Go to account'],'account.html'],
  failed:[CHECKOUT_ERRORS.load_failed,['重新整理','Reload'],null]};
 function noticeMode(mode){const [text,button,href]=NOTICE[mode];const p=$('signInText'),a=$('signInLink');[p.dataset.zh,p.dataset.en]=text;[a.dataset.zh,a.dataset.en]=button;a.href=href||location.href;$('signInNotice').classList.toggle('failed',mode==='failed');$('signInNotice').hidden=false;p.textContent=tr(...text);a.textContent=tr(...button)}
 function earlyLayout(){if(preview)return;members=createMemberService({storage:localStorage});cart=cartStore.read();if(isBuyNowURL(location.search)){const item=readBuyNow(sessionStorage);cart=item?[item]:[]}
@@ -424,7 +451,8 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
  if(preview){$('reviewBanner').hidden=false;const {createPreviewService,previewProducts,previewCart}=await import('./checkout-preview.mjs');products=previewProducts;cart=previewCart;service=createPreviewService();config=await service.call('config');captchaToken='preview'}
  else{// 登入憑證先在這裡更新：伺服器拒絕就照未登入顯示；只是連不上就停在「暫時載入失敗」，不當成未登入，也不讓會員誤用訪客身分下單。
   if(members.session)try{await members.token()}catch(e){if(members.session)throw e;$('memberBar').hidden=true}
-  service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null});const loaded=await Promise.all([service.call('config'),loadCurrentCatalog()]);config=loaded[0];products=loaded[1];
+  service=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members?members.token():null,account:()=>members?.session?.user||null,buyer:()=>profile?{id:profile.user_id}:members?.session?.user||null,
+   describe:payload=>payload.items.map(({id})=>{const p=products.find(p=>p.id===id);return {id,sku:p.sku,name:p.name,name_en:p.name_en,note:accountNote(p)}})});const loaded=await Promise.all([service.call('config'),loadCurrentCatalog()]);config=loaded[0];products=loaded[1];
   if(isBuyNowURL(location.search)){buyNow=true;buyItem=readBuyNow(sessionStorage);buyNowLost=!buyItem}
   loadCart();
   // Signed-in member: prefill from the account; a temporary password must be changed first.
@@ -433,14 +461,15 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
    if(profile){const f=$('orderForm');// 會員下單：聯絡資料鎖定成會員資料（Jacky 12/06），要改到會員頁「編輯資料」。
    for(const k of ['line_id','line_name','email','fb_name']){f[k].value=profile[k]||'';f[k].readOnly=true;f[k].classList.add('locked')}$('profileLockNote').hidden=false;$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+profile.email}}
   const wanted=new URLSearchParams(location.search).get('order');
-  if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted))}catch(e){['connection','unknown'].includes(e?.code)?tell(...ORDER_UNREAD):tellError(e)}}
+  if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted));service.forgetCode(wanted)}catch(e){['connection','unknown'].includes(e?.code)?tell(...ORDER_UNREAD):tellError(e)}}
   else if(wanted&&!preview)tell('請先登入，再到「我的訂單」查看這張訂單。','Please sign in, then open this order from My orders.');
   if(config.enabled&&config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'checkout',callback:token=>{captchaToken=token;sync()},'expired-callback':()=>{captchaToken='';sync()},'error-callback':()=>{captchaToken='';tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');sync()}})};script.onerror=()=>tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');document.head.append(script)}}
  loadCart();booting=false;translate();$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');if(current)showOrder();
  const guestBlocked=!config.allow_guest_checkout&&!preview&&!profile;
  if(!config.enabled)closeCheckout();else if(guestBlocked){$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}
  else if(earlyGuest){noticeMode('guest');guestView(false);if(!current)$('lookupCard').hidden=false}
- if(service.pending)tell('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.');sync();
+ if(pendingBlocked()&&config.enabled){const other=service.pendingAccess==='other';noticeMode(other?'other':'again');tell('有一筆下單結果尚待確認，請先登入原本的帳號。','An order result is pending. Sign in to its account first.')}
+ else if(service.pending)tell('有一筆下單結果尚待確認，請重試原訂單。','An order result is pending. Retry the same order.');sync();
 }catch(e){booting=false;$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');
  // V4.2 P1-01：第一次載入失敗時版面留在原位：錯誤寫在原本的狀態區（訪客）或訊息列（會員），購物車列改成「暫時無法載入」，聯絡卡收起、不能下單。
  if(config&&config.enabled===false){if(earlyGuest){$('signInNotice').hidden=true;$('lookupCard').hidden=false}translate();closeCheckout('closed')}

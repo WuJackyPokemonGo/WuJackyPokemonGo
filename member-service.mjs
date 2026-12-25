@@ -32,8 +32,13 @@ export function validateSignup(v){
  return {email:t('email').toLowerCase(),password:String(v.password),line_id:t('line_id'),line_name:t('line_name'),fb_name:t('fb_name')};
 }
 export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={}){
- let session=null;try{session=JSON.parse(storage.getItem(SESSION_KEY)||'null')}catch{session=null}
- const save=s=>{session=s;try{s?storage.setItem(SESSION_KEY,JSON.stringify(s)):storage.removeItem(SESSION_KEY)}catch{}};
+ let session=null,shared=true;// shared：登入有存進 localStorage，和其他分頁共用
+ const stored=()=>JSON.parse(storage.getItem(SESSION_KEY)||'null');
+ try{session=stored()}catch{session=null}
+ const save=s=>{session=s;try{s?storage.setItem(SESSION_KEY,JSON.stringify(s)):storage.removeItem(SESSION_KEY);shared=true}catch{shared=false}};
+ // 其他分頁可能已更新憑證、登出或換了帳號。同帳號就接著用新的；已登出或換帳號，這一頁就算登出，不動別人的登入。
+ function adopt(){if(!shared||!session)return;let now;try{now=stored()}catch{return}
+  if(now?.user?.id===session.user?.id){if(now?.refresh_token!==session.refresh_token)session=now}else session=null}
  const headers=(token)=>({apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
  async function auth(path,body,method='POST',token){let r;try{r=await fetcher(SUPABASE_URL+'/auth/v1/'+path,{method,headers:headers(token),body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000)})}catch{throw new MemberError('unknown')}
   const data=await r.json().catch(()=>({}));
@@ -43,15 +48,15 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
  // 更新登入憑證。只有登入服務明確拒絕（4xx，且回應是登入服務自己的錯誤格式）才登出；
  // 斷線、逾時、5xx、太頻繁、看不懂的回應都保留登入，下次再試。過期的憑證一律不拿去用。
  let refreshing=null;
- async function renew(){const used=session;let r,data;
+ async function renew(){adopt();if(!session)throw new MemberError('session_expired');if(now()<session.expires_at)return session.access_token;const used=session;let r,data;
   try{r=await fetcher(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:headers(),body:JSON.stringify({refresh_token:used.refresh_token}),signal:AbortSignal.timeout(20000)});data=await r.json()}catch{throw new MemberError('unavailable')}
   // 等待期間已登出或換成別的登入：不覆蓋，也不回傳舊的憑證。
-  if(session!==used){if(session&&now()<session.expires_at)return session.access_token;throw new MemberError(session?'unavailable':'session_expired')}
+  adopt();if(session!==used){if(session&&now()<session.expires_at)return session.access_token;throw new MemberError(session?'unavailable':'session_expired')}
   if(r.ok&&data?.access_token)return keep(data).access_token;
   if([400,401,403].includes(r.status)&&(data?.error_code||data?.error||data?.code||data?.msg)){save(null);throw new MemberError('session_expired')}
   throw new MemberError('unavailable')}
  async function token(){if(!session)return null;if(now()<session.expires_at)return session.access_token;refreshing??=renew().finally(()=>{refreshing=null});return refreshing}
- async function rest(path,method='GET',body){const tk=await token();if(!tk)throw new MemberError('session_expired');const r=await fetcher(SUPABASE_URL+'/rest/v1/'+path,{method,headers:{...headers(tk),Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(r.status===401){save(null);throw new MemberError('session_expired')}if(!r.ok)throw new MemberError('unknown');return r.json()}
+ async function rest(path,method='GET',body){const tk=await token();if(!tk)throw new MemberError('session_expired');const r=await fetcher(SUPABASE_URL+'/rest/v1/'+path,{method,headers:{...headers(tk),Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(r.status===401){adopt();if(session?.access_token===tk)save(null);throw new MemberError('session_expired')}if(!r.ok)throw new MemberError('unknown');return r.json()}
  return {
   get session(){return session},
   token,

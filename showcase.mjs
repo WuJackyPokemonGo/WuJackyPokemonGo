@@ -51,7 +51,7 @@ export function createSpotlight(host,{url,fallback=()=>'',noImage,name,price,hre
  const slides=()=>[...track.children];
  const load=i=>{if(!near)return;const img=slides()[i]?.querySelector('img[data-src]');if(img){img.src=img.dataset.src;img.removeAttribute('data-src')}};
  const mark=i=>{current=i;load(i);load((i+1)%items.length);[...dots.children].forEach((d,n)=>d.setAttribute('aria-current',String(n===i)));slides().forEach((s,n)=>{s.classList.toggle('is-current',n===i);s.inert=n!==i})};
- const go=(i,smooth=true)=>{const n=(i+items.length)%items.length;mark(n);track.scrollTo({left:slides()[n].offsetLeft-track.offsetLeft,behavior:smooth&&!reduce?'smooth':'instant'})};
+ const go=(i,smooth=true)=>{const n=(i+items.length)%items.length;mark(n);track.scrollTo({left:slides()[n].offsetLeft-track.offsetLeft,behavior:smooth&&!calm()?'smooth':'instant'})};
  const stop=()=>{clearTimeout(timer);timer=null};
  const plan=()=>{stop();if(!paused&&!resting&&!doc.hidden&&items.length>1)timer=setTimeout(()=>{go(current+1);plan()},6000)};
  const paint=()=>{toggle.textContent=paused?'▶':'Ⅱ';toggle.setAttribute('aria-label',say(paused?'play':'pause'));track.setAttribute('aria-live',paused?'polite':'off')};
@@ -60,6 +60,8 @@ export function createSpotlight(host,{url,fallback=()=>'',noImage,name,price,hre
  toggle.onclick=()=>{paused=!paused;paint();plan()};
  for(const [on,off] of [['mouseenter','mouseleave'],['focusin','focusout'],['touchstart','touchend'],['touchstart','touchcancel']]){host.addEventListener(on,()=>{resting=true;stop()},{passive:true});host.addEventListener(off,()=>{resting=false;plan()},{passive:true})}
  doc.addEventListener('visibilitychange',plan);
+ // 進站後才開啟減少動態：立刻停下來，要看可以自己按播放。
+ globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(e.matches&&!paused){paused=true;paint();plan()}});
  // 手指滑動後，以停下來的那張為準
  let settle=null;track.addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));if(i!==current&&items[i])mark(i)},120)},{passive:true});
  return function render(list){
