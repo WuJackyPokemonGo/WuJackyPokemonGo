@@ -123,3 +123,26 @@ body.shop-page .region-showcase[data-layout="banner"] .region-slide figcaption {
 .shop-page .region-showcase[hidden] { display: none; }
 /* 搜尋中（V3 P1-1）：結果直接接在搜尋與篩選下面；重複的自助結帳說明先收起，清除搜尋就回來。 */
 body.shop-page.catalog-searching #selfOrderNotice { display: none; }
+
+/* 頁尾可展開的「上架中商品清單」（部署時由 scripts/all-products-list.mjs 產生） */
+.all-products { margin-top: 14px; font-size: 13px; }
+.all-products summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; }
+.all-products summary::before { content: "▸"; }
+.all-products[open] summary::before { content: "▾"; }
+.all-products summary::-webkit-details-marker { display: none; }
+.all-products ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.all-products li { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 10px 0; border-top: 1px solid #e5e7eb; overflow-wrap: anywhere; }
+.all-products li a { white-space: normal; flex: 1 1 100%; }
+.all-products li i { font-style: normal; }
+.all-products summary span[lang], .all-products p span[lang] { display: none; }
+html[lang="zh-Hant"] .all-products :is(summary, p) span[lang="zh-Hant"],
+html[lang="en"] .all-products :is(summary, p) span[lang="en"],
+html[lang="ja"] .all-products :is(summary, p) span[lang="ja"],
+html[lang="ko"] .all-products :is(summary, p) span[lang="ko"],
+html[lang="vi"] .all-products :is(summary, p) span[lang="vi"],
+html[lang="th"] .all-products :is(summary, p) span[lang="th"],
+html[lang="id"] .all-products :is(summary, p) span[lang="id"],
+html[lang="es"] .all-products :is(summary, p) span[lang="es"],
+html[lang="pt"] .all-products :is(summary, p) span[lang="pt"] { display: inline; }
+/* 購物車列固定在畫面底部時，留出空間，清單標題才點得到 */
+.shop-page:has(#cartbar:not([hidden])) .all-products { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

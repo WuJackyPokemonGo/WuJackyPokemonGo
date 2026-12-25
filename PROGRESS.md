@@ -1,3 +1,12 @@
+## 2026-12-25 商品目錄：不開程式也讀得到上架商品（只推分支，未合併、未部署）
+
+- shop.html 頁尾新增可展開的「上架中商品清單」：名稱、價格（沒有價格寫請洽詢）、分類、商品連結、資料更新時間，並註明實際價格與庫存以商品頁為準。售完與即將推出不列。關閉 JavaScript 也能展開。
+- 清單在部署打包時（scripts/stage-pages.mjs）才從 data/catalog-snapshot.json 產生，寫進 _site/shop.html；repo 裡只有一個標記，不用手動維護。沒有改 workflow，快照排程提交的檔案不變。
+- 檢查：scripts/check-site.mjs 與打包都會逐件比對快照，不一致就不部署，正式站維持上一版。退回方式：還原這次合併再部署，不需要改資料。
+- 首頁補商店結構化資料（OnlineStore）：店名、網址、客服信箱、官方 LINE。商品目錄不放 ItemList：Google 的輪播格式不支援商品，商品標記也建議只放單一商品頁。
+- 分享頁 p/ 完全沒動，noindex 與中性文字照舊。
+- 檢查：tests/all-products-list-20261225.test.mjs、node scripts/all-products-check.cjs。未驗證：iPhone 真機、LINE 內建瀏覽器、搜尋引擎與 AI 實際收錄、七種語言母語校對。
+
 ## 2026-12-24 結帳頁：下單後重新整理仍留在訂單
 
 - 會員下單成功後，網址換成 checkout.html?order=訂單 id（history.replaceState，不多返回紀錄；buy=now 一併拿掉）。重新整理、返回再進來、App 重新載入都回到同一張訂單，購物車不變。
