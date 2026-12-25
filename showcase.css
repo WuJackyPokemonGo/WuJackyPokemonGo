@@ -193,7 +193,7 @@ body.shop-page .product-media .status{top:10px;left:10px}
 .spot-price{margin:0;color:#ffdf70;font-size:clamp(28px,4vw,46px);font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}
 .spot-buy{display:inline-flex;align-items:center;justify-content:center;min-height:52px;min-width:200px;padding:12px 28px;border-radius:999px;background:linear-gradient(180deg,#ffe88f,#ffc93d);color:#3d2c08;font-size:18px;font-weight:900;text-decoration:none;box-shadow:0 10px 30px #ffcf4a40}
 .spot-dots{display:flex;justify-content:center;margin-top:-10px}
-.spot-dot{width:32px;height:32px;padding:0;border:0;background:none;display:grid;place-items:center}
+.spot-dot{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
 .spot-dot::before{content:'';width:9px;height:9px;border-radius:9px;background:#ffffff80;transition:transform .2s}
 .spot-dot[aria-current=true]::before{background:#ffdf70;transform:scale(1.5)}
 @media(min-width:761px){.spot-slide{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-inline:max(40px,calc(50% - 510px))}.spotlight{padding:40px 0 30px}}

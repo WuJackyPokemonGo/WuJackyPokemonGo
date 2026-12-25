@@ -368,7 +368,7 @@ document.querySelector('.site-nav .nav-cart')?.addEventListener('click',e=>{if(!
 window.addEventListener('wj-open-product',e=>{const p=products.find(x=>x.id===e.detail);if(p)openDetail(p)});
 import {initAllProducts} from './all-products.mjs';
 // 頁尾的上架中商品清單：讀到即時目錄才更新；備援資料時維持快照內容和時間。分類與「請洽詢」跟著語言。
-const allProducts=initAllProducts($('allProducts'),{t});allProducts.render();
+const allProducts=initAllProducts($('allProducts'),{t,dialog:$('detailDialog'),open:id=>{const p=products.find(x=>x.id===id);if(p)openDetail(p);return !!p}});allProducts.render();
 window.addEventListener('wj-products-ready',e=>{if(!snapshotAt)allProducts.update(e.detail)});
 window.addEventListener('wj-language-change',()=>allProducts.render());
 initHomeRefresh({getProducts:()=>products,productName,stockText:p=>stockLabel(p,getLocale()).text,load});

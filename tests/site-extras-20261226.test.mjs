@@ -41,7 +41,6 @@ test('各語言網址的 canonical 和 sitemap 一致；沒帶語言或亂帶的
 test('會員頁：訂單在個人資料前面，最新的在最上面；光條只在沒有減少動態時出現',()=>{
  const html=read('account.html');assert.ok(html.indexOf('id="ordersCard"')<html.indexOf('id="signedIn"'));
  assert.match(read('account.mjs'),/\[\.\.\.orders\]\.sort\(\(a,b\)=>\(Date\.parse\(b\.created_at\)\|\|0\)-\(Date\.parse\(a\.created_at\)\|\|0\)\)/);
- assert.match(read('account.mjs'),/\$\('signedIn'\)\.hidden=!s\|\|forced\|\|!loaded/,'個人資料等訂單一起出現，不被往下推');assert.match(read('checkout.css'),/#orders:has\(>\.loading\)\{min-height/);
  const css=read('checkout.css'),at=css.indexOf('animation:track-light');assert.ok(css.lastIndexOf('prefers-reduced-motion:no-preference',at)>css.lastIndexOf('\n}',at));
 });
 test('價格欄：停約 0.6 秒或離開欄位才套用，打到一半不會清空商品',()=>{
@@ -50,4 +49,26 @@ test('價格欄：停約 0.6 秒或離開欄位才套用，打到一半不會清
 test('倒數條同一行寫金額和期限，排在進度和付款資料前面',()=>{
  const js=read('checkout.mjs');assert.match(js,/內付款/);assert.match(js,/Pay within/);
  for(const f of ['checkout.html','checkout-review.html']){const h=read(f);assert.ok(h.indexOf('id="holdTimer"')<h.indexOf('id="orderSteps"'),f)}
+});
+
+test('登入後先換載入畫面再讀資料；讀不到時只有一句並可重試；換帳號或登出時舊結果作廢',()=>{
+ const js=read('account.mjs');
+ assert.match(js,/async function refresh\(\)\{const mine=\+\+turn,[\s\S]*?loaded=false;[\s\S]*?\n render\(\);let found=null/);
+ assert.equal(js.match(/then\(\(\)=>\{if\(done\)enter\(\)\}\)/g)?.length,3,'登入、註冊、改密碼');
+ assert.match(js,/async function retry\(\)\{if\(!loaded\)return;/);
+ assert.match(js,/if\(failed\)\{if\(members\.session\)unread=/);
+ const html=read('account.html');assert.equal(html.match(/id="signOut"/g).length,1);assert.ok(html.indexOf('id="signOut"')<html.indexOf('id="ordersCard"'));
+});
+
+test('付款資訊：待付款時編號只留一行、付款方式不重複，其他狀態照舊列出付款方式',()=>{
+ const js=read('checkout.mjs');
+ assert.match(js,/if\(!paying\)lines\.push\(tr\('付款方式：','Payment: '\)/);
+ assert.match(js,/\$\('orderDoneCode'\)\.textContent=current\?\.code&&mode!=='pay'\?/);
+});
+
+test('清單開商品：只攔一般點擊，在同一頁開啟，關閉後焦點回到那一件',()=>{
+ const js=read('all-products.mjs');
+ assert.match(js,/e\.button\|\|e\.ctrlKey\|\|e\.metaKey\|\|e\.shiftKey\|\|e\.altKey\)return/);
+ assert.match(js,/if\(!open\(idOf\(href\)\)\)return;e\.preventDefault\(\)/);
+ assert.match(js,/a\.focus\(\{preventScroll:true\}\)/);
 });

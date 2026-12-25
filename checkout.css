@@ -186,10 +186,10 @@ main:has(>#result:not([hidden]))>.layout{order:1}
 @media(min-width:900px){
  .member-page main>.account-card{max-width:none}
  .member-page main:has(>#ordersCard:not([hidden])){display:grid;grid-template-columns:1.7fr minmax(300px,.8fr);gap:0 24px;align-items:start}
- .member-page main:has(>#ordersCard:not([hidden]))>:is(.page-head,#message){grid-column:1/-1}
+ .member-page main:has(>#ordersCard:not([hidden]))>:is(.page-head,#message,.account-bar){grid-column:1/-1}
  .member-page main>:is(#signedOut,#forceChange){width:min(620px,100%);margin-inline:auto}
 }
-@media(max-width:720px){.page-head{padding:14px 20px 52px}.page-head::after{width:190px;height:190px;right:-50px;top:-50px;opacity:.22}.pay-steps .copy-label::after{content:"\A";white-space:pre}.pay-steps .copy-value{font-size:1.2rem}.pay-steps .copy{min-width:5em}.member-page header{flex-wrap:wrap;gap:8px 12px}.member-page .head-links{flex:1 1 100%;order:1}.head-nav a{padding:6px 11px;font-size:13px}.pay-steps.bank{padding:14px}.flow{gap:8px;font-size:12.5px;line-height:1.4}}
+@media(max-width:720px){.page-head{padding:14px 20px 52px}.page-head::after{width:190px;height:190px;right:-50px;top:-50px;opacity:.22}.pay-steps .copy-value{font-size:1.2rem}.pay-steps .copy{min-width:5em}.member-page header{flex-wrap:wrap;gap:8px 12px}.member-page .head-links{flex:1 1 100%;order:1}.head-nav a{padding:6px 11px;font-size:13px}.pay-steps.bank{padding:14px}.flow{gap:8px;font-size:12.5px;line-height:1.4}}
 /* 進場：卡片依序浮上來一次；付款資訊直接顯示，不等動畫 */
 .page-head h1,.page-head .intro,.flow,main>.account-card{animation:rise .45s cubic-bezier(.2,.8,.3,1) both}
 .page-head .intro{animation-delay:.05s}.flow{animation-delay:.1s}
@@ -202,7 +202,7 @@ input[type=date]:focus-within{outline:3px solid #1d4ed8;outline-offset:3px}
 footer .head-nav{justify-content:center;margin-bottom:16px}footer .head-nav a{color:#fff;text-decoration:none}
 /* 訂單成立後第一眼就看到金額、期限和收款帳號（12/26） */
 .order-done.compact{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:8px 12px;margin:0 0 10px;text-align:left}
-.order-done.compact .done-check{flex:none;width:26px;height:26px;margin:0;font-size:16px;line-height:26px}
+.order-done.compact .done-check{display:grid;place-items:center;flex:none;width:26px;height:26px;margin:0;padding:0;font-size:16px;line-height:1}
 .order-done.compact h3{margin:0;font-size:16px}
 .order-done.compact p{margin:0;font-size:14px}
 .order-done.compact #orderDoneText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -231,7 +231,24 @@ footer .head-nav{justify-content:center;margin-bottom:16px}footer .head-nav a{co
  .order-row.latest .order-track>.current::after{background-image:linear-gradient(90deg,#fff0 30%,#fffd 50%,#fff0 70%),linear-gradient(90deg,#2e7d32,#f2b632);background-size:200% 100%,100% 100%;background-repeat:no-repeat;animation:track-light 2.2s ease-in-out 4}
  @keyframes track-light{from{background-position:180% 0,0 0}to{background-position:-90% 0,0 0}}
 }
-/* 訂單載入中先留高度，載入完不往下推 */
-#orders:has(>.loading){min-height:75vh}
+/* 會員頁：帳號和登出固定在最上面；載入中用灰色占位條撐住高度 */
+.account-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:10px}
+.account-bar span{flex:1 1 0;font-size:14px;min-width:min(100%,9em);overflow-wrap:anywhere}.account-bar button{margin:0;width:auto;min-width:88px;min-height:44px}
+/* 主程式接手前還沒有任何區塊：先把頁尾留在畫面外 */
+.member-page main:not(:has(>section:not([hidden]))){min-height:100vh}
+.skeleton{display:grid;gap:12px;width:100%}#profileList .skeleton{grid-column:1/-1}
+.skeleton span{border-radius:14px;background:#e6eaf3}.sk-order{height:176px}.skeleton .sk-line{height:22px;border-radius:6px}
+@media(prefers-reduced-motion:no-preference){.skeleton span{animation:sk-pulse 1.2s ease-in-out infinite alternate}@keyframes sk-pulse{to{opacity:.55}}}
+@media(max-width:999px){#signedIn.waiting{display:none}}
+#ordersTitle:focus:not(:focus-visible){outline:0}
 /* 進場動畫途中也不小於 44px */
 .pw-eye{min-height:46px}
+/* 要付款的訂單：只留一行編號和狀態，標籤和數字同一行，帳號和金額往上 */
+#orderSummary.brief{margin:0 0 8px;font-size:15px}
+#payInfo:has(.pay-steps){margin-top:0}
+@media(max-width:720px){
+ #payInfo .pay-steps.bank,#payInfo.bank{margin-top:0}
+ .pay-steps.bank{padding:10px 14px}.pay-steps .lp-step{padding:8px 0}.pay-steps .lp-step-title{margin-bottom:2px}.pay-steps .copy-row{padding:3px 0;margin:0}
+ .pay-steps .copy-row.amount .copy-value{display:inline-block;font-size:1.45rem;white-space:nowrap}
+}
+@media(max-width:360px){.pay-steps .copy-value{font-size:1rem;letter-spacing:0}.pay-steps .copy-row{gap:6px}.pay-steps .copy{min-width:0;padding-inline:14px}}

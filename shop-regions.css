@@ -205,12 +205,18 @@ body.home-page.shop-page #cartDialog .cartitem .actions button{min-width:44px;mi
 /* 剩下的小按鈕補到 44px；放大字 200% 時不撐寬頁面（12/26） */
 body.home-page.shop-page .offer-filters :is(label,input[type=number]){min-height:44px}
 .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls :is(.region-prev,.region-next,.region-toggle){min-width:44px;min-height:44px}
-.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls .region-dot{min-height:44px}
-@media(max-width:480px){
- /* 九個圓點自己一排，箭頭和播放鈕在下一排 */
+.shop-page .region-showcase[data-layout="banner"] .region-carousel-controls .region-dot{min-width:44px;min-height:44px}
+@media(max-width:600px){
+ /* 箭頭、九個圓點和播放鈕排成兩列 */
  .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls{flex-wrap:wrap}
- .shop-page .region-showcase[data-layout="banner"] .region-dots{order:-1;flex:1 1 100%}
- .shop-page .region-showcase[data-layout="banner"] .region-dots .region-dot{flex:1 1 0;min-width:24px}
+ .shop-page .region-showcase[data-layout="banner"] .region-dots{display:contents}
+}
+@media(max-width:480px){
+ /* 放大字時購物車列可以換行，「前往結帳」不會被切掉 */
+ body.shop-page .cartbar,body.shop-page .cartbar-actions{flex-wrap:wrap}
+ body.shop-page .cartbar>span{min-width:0;overflow-wrap:anywhere}
+ body.shop-page .cartbar-actions{max-width:100%}
+ body.shop-page .cartbar .btn{flex:1 1 auto;max-width:100%;padding-inline:8px;white-space:normal}
 }
 /* 沒有照片的商品色卡：顏色＋淡淡的球紋＋品名 */
 .tone-neutral{--np-a:#26346b;--np-b:#111a3a}.tone-grass{--np-a:#2c7a45;--np-b:#123f2b}.tone-fire{--np-a:#b3401c;--np-b:#5c1a12}.tone-water{--np-a:#1f66b8;--np-b:#0f2c63}.tone-bug{--np-a:#5f7414;--np-b:#2c3a0c}.tone-electric{--np-a:#8a6100;--np-b:#463000}.tone-fighting{--np-a:#a33a3a;--np-b:#4a1626}.tone-rock{--np-a:#7a6534;--np-b:#3a2e18}.tone-normal{--np-a:#5d6478;--np-b:#2b3040}.tone-ice{--np-a:#1f7a8c;--np-b:#0f3b55}.tone-dragon{--np-a:#4b45c4;--np-b:#1e1a66}.tone-dark{--np-a:#4d4560;--np-b:#1d1828}.tone-psychic{--np-a:#b03a6e;--np-b:#541a44}.tone-steel{--np-a:#4f6b80;--np-b:#22333f}.tone-flying{--np-a:#4a68b0;--np-b:#1f2f66}
