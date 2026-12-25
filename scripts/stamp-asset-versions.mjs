@@ -2,6 +2,7 @@
 // stamped by stamp-storefront-version.mjs). When a file changes, every page that loads it gets a new
 // ?v=, so phones and in-app browsers never keep stale JS/CSS after a deploy. CI checks they stay in sync.
 import {readFileSync,writeFileSync} from 'node:fs';import {createHash} from 'node:crypto';
+// checkout.css、guide.css 直接放進頁面（scripts/inline-page-css.mjs），不用版本號。
 export const VERSIONED_ASSETS={
  'assets/backgrounds.bundle.js':['backgrounds.html','map.html'],
  'assets/landing.bundle.js':['index.html'],
@@ -12,8 +13,6 @@ export const VERSIONED_ASSETS={
  'assets/account.bundle.js':['account.html'],
  // 公開購買須知（12/14）
  'assets/guide.bundle.js':['guide.html'],
- 'guide.css':['guide.html'],
- 'checkout.css':['checkout.html','checkout-review.html','account.html'],
  'site-refresh.css':['index.html','shop.html','backgrounds.html','map.html'],
  'storefront.css':['index.html','shop.html'],
  // 首頁和商品目錄的展示效果（12/22）

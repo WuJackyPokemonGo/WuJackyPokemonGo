@@ -143,6 +143,11 @@ header :focus-visible,.page-head :focus-visible{outline-color:#8ab8ff}
 main{display:flex;flex-direction:column}
 main>:not(.page-head){width:100%}
 main:has(>#result:not([hidden]))>.layout{order:1}
+/* 從連結打開訂單：讀到訂單之前先不顯示購物車，付款資訊出來時畫面才不會往下跳 */
+.order-open .layout{position:relative}
+.order-open .layout:has(.booting){visibility:hidden}
+.order-open .layout:has(.booting)::before{content:"正在載入訂單…";visibility:visible;position:absolute;top:24px;left:0;right:0;text-align:center;color:var(--muted)}
+:lang(en) .order-open .layout:has(.booting)::before{content:"Loading your order…"}
 #orderSummary{font-weight:650}
 /* 付款重點：期限、收款帳號、金額 */
 .hold-timer{padding:14px 16px;border:0;border-radius:14px;background:var(--night) radial-gradient(ellipse 80% 160% at 90% 0,#1b2c66 0,#0b1424 75%);color:var(--gold-btn);font-size:1.3rem;font-weight:850;line-height:1.4}

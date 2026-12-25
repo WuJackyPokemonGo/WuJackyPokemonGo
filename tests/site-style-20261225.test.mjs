@@ -32,3 +32,11 @@ test('付款資訊：標籤和數值分開標示，文字仍是「標籤：值�
 test('我的訂單的時間軸用訂單頁同一份步驟，讀屏不重複唸',()=>{
  const m=read('account.mjs');assert.match(m,/const r=orderSteps\(o\)/);assert.match(m,/box\.setAttribute\('aria-hidden','true'\)/);assert.match(m,/n\('span',statusOf\(o\),'order-status'\)/);
 });
+test('頁面裡的樣式和原始檔一致（改了 css 要重新 build）',async()=>{
+ const {INLINE_CSS,pageCss}=await import('../scripts/inline-page-css.mjs');
+ for(const [page,file] of Object.entries(INLINE_CSS)){const html=read(page);assert(html.includes(`<style data-from="${file}">${pageCss(file)}</style>`),page);assert(!html.includes(`href="${file}`),page)}
+});
+test('從連結打開訂單：讀到之前先不顯示購物車，讀完就恢復',()=>{
+ for(const f of ['checkout.html','checkout-review.html'])assert.match(read(f),/if\(q\.get\('order'\)\)document\.body\.className='order-open'/);
+ assert.match(read('checkout.css'),/\.order-open \.layout:has\(\.booting\)\{visibility:hidden\}/);
+});
