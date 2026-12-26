@@ -1,6 +1,6 @@
 // 後台訂單的重點計算（純函式）：下一步、應收、對帳差額、要處理的清單、已等多久、提醒時間。
 // 只讀後台已經拿得到的欄位；不改狀態、不改金額規則。
-import {ownerStatus,isOverseas,overseasCurrency,taipeiShort,p8591Region,P8591_REGION_NAME} from './checkout-service.mjs';
+import {ownerStatus,CLOCK_METHODS,isOverseas,overseasCurrency,taipeiShort,p8591Region,P8591_REGION_NAME} from './checkout-service.mjs';
 const HOUR=3600e3,OPEN=['pending_review','awaiting_payment'];
 export const nt=v=>'NT$ '+Number(v||0).toLocaleString('en-US');
 const ms=v=>{const t=v?new Date(v).getTime():NaN;return Number.isFinite(t)?t:null};
@@ -35,7 +35,7 @@ export const todoCount=counts=>['reported','to_deliver','awaiting_store','awaiti
 export function nextStep(s,{report=null,now=Date.now()}={}){if(!s)return '';
  const region=P8591_REGION_NAME[p8591Region(s)][0],late=t=>ms(t)!=null&&ms(t)<now;
  if(s.status==='refund_pending')return '退款處理中：實際退款後，請記錄退款。';
- if(s.auto_cancelled)return '逾時未付款，系統已自動取消。不用處理。';
+ if(s.auto_cancelled)return CLOCK_METHODS.includes(s.payment_method)?'期限內沒有付款回報，系統已自動取消。客人說已付款時，請先對帳。':'逾時未付款，系統已自動取消。不用處理。';
  if(s.status==='completed')return '已完成交付，不用處理。';
  if(s.status==='cancelled')return '已取消，不用處理。';
  if(s.status==='refunded')return '已退款，不用處理。';
