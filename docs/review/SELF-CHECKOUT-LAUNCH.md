@@ -33,7 +33,7 @@
 
 ### 4. 套用 SQL（正式專案 → SQL Editor，依序）
 1. `supabase/review/self-checkout.sql`：一次貼上執行，單一交易。建立訂單、會員、付款回報、截圖儲存桶、權限與 RLS。開關預設 `enabled=false`，套完網站還不會開放下單。
-2. `supabase/review/self-checkout-cron.sql`：每 5 分鐘取消逾時未付款訂單。
+2. `supabase/review/self-checkout-cron.sql`：每 5 分鐘檢查一次，取消下單滿 2 小時仍未回報付款的訂單（1 小時內付清、2 小時內回報）。
 3. `supabase/review/self-checkout-rls-check.sql`：只讀，列出 RLS、政策與權限；確認每張表 `rls_enabled` 都是 true，結果截圖給 Claude 核對。
 
 **不要在正式專案跑** `staging-*.sql`（測試專案專用：假資料與替身）。
