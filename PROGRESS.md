@@ -91,6 +91,7 @@
 ## 2026-12-24 首頁換成原創影片與圖片（整合分支，未上線，待 Jacky 確認）
 
 - 開場影片（9 秒）、封面、三張入口圖、兩張分享圖換成原創版；分享頁由產生程式重建，圖片網址都加新版本號。
+- 12/26：開場影片換成金色流光版（intro.mp4、intro-960.mp4、intro.webp、intro.jpg，長度和尺寸不變），網址版本 `?v=20261226`；入口圖和分享圖維持 20261224。
 - 開場的球改用獨立圖檔 assets/hero/opening-ball.webp。首頁封面實際用 assets/hero/intro.webp（同一張圖的輕量版，35KB）；直接用 intro.jpg（71KB）時主畫面會變慢。
 - 入口圖改從中間裁切。減少動態或省流量模式只顯示封面，不下載影片。
 - 檢查：tests/original-art-20261224.test.mjs。未驗證：iPhone 真機、Safari、LINE 內建瀏覽器。
