@@ -28,7 +28,7 @@ test('only cards are cropped; the detail view, gallery and lists keep the full p
  const js=read('storefront.mjs');
  assert.equal(js.split('cardFrame(').length,2);
  assert.match(js,/media\.append\(cover\(p\),status\(p\)\);labelMedia\(media,p\);dressCard\(media,p\)/);
- assert.match(js,/\$\('detailMedia'\)\.replaceChildren\(cover\(p,p\.images\[0\],true\)\)/);
+ assert.match(js,/\$\('detailMedia'\)\.replaceChildren\(cover\(p,first,true\)\)/);
 });
 
 // 真正執行 index.html 的開頭程式

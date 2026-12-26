@@ -81,7 +81,7 @@ test('shop fallback shows the last confirmation time when the snapshot has one',
 test('backup mode shows a banner right under the header with the paused-ordering notice and a LINE link',()=>{
  const html=readFileSync(new URL('../shop.html',import.meta.url),'utf8'),src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
  assert.match(html,/<\/header>\n<div id="backupBanner" class="backup-banner wrap" role="alert" hidden><p id="backupBannerText"><\/p><a class="line-link" data-contact-line/);
- assert.match(src,/showBackupBanner\(\)\{const b=\$\('backupBanner'\)/);assert.equal((src.match(/showBackupBanner\(\)/g)||[]).length,3,'defined, used on load and on language change');
+ assert.match(src,/showBackupBanner\(\)\{const b=\$\('backupBanner'\)/);assert.equal((src.match(/showBackupBanner\(\)/g)||[]).length,4,'defined, used on load, when the wait ends without live data, and on language change');
 });
 
 test('backup notice uses the 24-hour clock in every language',async()=>{const {catalogBackupNotice}=await import('../catalog-backup-notice.mjs');for(const lang of ['zh','en','ja','th'])assert.doesNotMatch(catalogBackupNotice('2026-11-28T11:25:20Z',lang),/上午|下午|\bAM\b|\bPM\b/,lang)});

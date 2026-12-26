@@ -20,7 +20,7 @@ import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 const $=id=>document.getElementById(id);
 const translatePage=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'}),translateStatic=()=>{translatePage();syncPageMeta('home',getLocale())};translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
 const updateLanguageHint=()=>{}; // The landing page keeps the header clean; other pages show the one-time language tip.
-let products=[],snapshotAt=null;// snapshotAt 有值：目前是備援資料，供貨和價格以商品頁為準
+let products=[],snapshotAt=null,catalogWaiting=false;// snapshotAt 有值：目前是備援資料，供貨和價格以商品頁為準
 
 // Product links should open in the shop. Hero video: muted autoplay loop; still poster when the visitor asks for less motion.
 const video=$('heroVideo');
@@ -60,7 +60,7 @@ function dressCard(card,p,path){
  if(marks)pic.append(marks);
 }
 function renderNewest(){
- const backup=$('homeBackup');if(backup){backup.hidden=!snapshotAt;backup.textContent=snapshotAt?catalogBackupNotice(snapshotAt):''}
+ const backup=$('homeBackup');if(backup){backup.hidden=!snapshotAt;backup.textContent=snapshotAt?catalogBackupNotice(snapshotAt,undefined,catalogWaiting):''}
  const host=$('newestProducts'),grid=$('newestGrid');if(!host||!grid)return;
  const newest=newestInStock(products,NEWEST_HOME_COUNT+SPOTLIGHT_COUNT),spot=renderSpotlight?spotlightPicks(newest):[],picks=newest.filter(p=>spot.length<2||!spot.includes(p)).slice(0,NEWEST_HOME_COUNT);renderSpotlight?.(spot);grid.replaceChildren();host.hidden=picks.length<6;
  for(const p of picks){
@@ -97,8 +97,8 @@ function renderCounters(){
 renderCounters();
 
 window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+getLocale()});
-const applyProducts=r=>{products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))};
-loadCatalogWithFallback(fetch,{onBackup:applyProducts}).then(applyProducts).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
+const applyProducts=(r,waiting=false)=>{catalogWaiting=waiting;products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))};
+loadCatalogWithFallback(fetch,{onBackup:r=>applyProducts(r,true)}).then(r=>applyProducts(r)).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
 // Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.
 const setBackgroundCount=n=>{counts.backgrounds=n;if(counts.products!=null)showCounters();renderCounters()};
 const loadBackgroundCount=()=>fetch(BACKGROUNDS_DATA_URL).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.records))setBackgroundCount(d.records.length)}).catch(showCounters);

@@ -18,6 +18,23 @@ const BACKUP={
  es:'No podemos cargar los datos más recientes de los productos; se muestra una copia de respaldo ({date}). Para comprar, contáctanos por LINE.',
  pt:'Não foi possível carregar os dados mais recentes dos produtos; exibimos uma cópia de segurança ({date}). Para comprar, fale conosco pelo LINE.'
 };
+// 還在讀最新資料（只是慢）：先看備份，讀到會自動換上。確定讀不到才用上面那組。
+const BACKUP_WAITING={
+ zh:'連線較慢，先顯示備份（{date}）；最新資料到了會自動更新並恢復下單。',
+ en:'The connection is slow, so a backup copy is shown first ({date}). The page will update by itself and ordering will resume once the latest data arrives.',
+ ja:'接続に時間がかかっているため、先にバックアップを表示しています（{date}）。最新データを取得できしだい自動で更新し、注文できるようになります。',
+ ko:'연결이 느려 백업 내용을 먼저 표시합니다({date}). 최신 정보를 받으면 자동으로 바뀌고 다시 주문할 수 있습니다.',
+ vi:'Kết nối đang chậm nên tạm hiển thị bản sao lưu ({date}). Khi có dữ liệu mới nhất, trang sẽ tự cập nhật và bạn có thể đặt hàng lại.',
+ th:'การเชื่อมต่อช้า จึงแสดงข้อมูลสำรองก่อน ({date}) เมื่อได้ข้อมูลล่าสุด หน้านี้จะอัปเดตเองและสั่งซื้อได้ตามปกติ',
+ id:'Koneksi sedang lambat, jadi salinan cadangan ditampilkan dulu ({date}). Halaman akan diperbarui otomatis dan pemesanan dibuka lagi setelah data terbaru masuk.',
+ es:'La conexión es lenta; primero se muestra una copia de respaldo ({date}). La página se actualizará sola y podrás volver a pedir cuando lleguen los datos más recientes.',
+ pt:'A conexão está lenta; primeiro mostramos uma cópia de segurança ({date}). A página será atualizada sozinha e os pedidos voltarão quando os dados mais recentes chegarem.'
+};
+// 備份裡沒有的商品：可能是剛上架，不能說已下架。waiting＝還在讀，failed＝這次沒讀到。
+const PRODUCT_CHECK={
+ waiting:{zh:'正在確認這項商品的最新資料。',en:'Checking the latest details for this product.',ja:'この商品の最新情報を確認しています。',ko:'이 상품의 최신 정보를 확인하고 있습니다.',vi:'Đang kiểm tra thông tin mới nhất của sản phẩm này.',th:'กำลังตรวจสอบข้อมูลล่าสุดของสินค้านี้',id:'Sedang memeriksa info terbaru produk ini.',es:'Estamos comprobando los datos más recientes de este producto.',pt:'Estamos verificando os dados mais recentes deste produto.'},
+ failed:{zh:'目前無法確認這項商品的最新資料，請稍後再試，或透過 LINE 聯絡。',en:"We can't check the latest details for this product right now. Please try again later or contact us on LINE.",ja:'現在、この商品の最新情報を確認できません。しばらくしてからお試しいただくか、LINEでお問い合わせください。',ko:'지금 이 상품의 최신 정보를 확인할 수 없습니다. 잠시 후 다시 시도하거나 LINE으로 문의해 주세요.',vi:'Hiện chưa kiểm tra được thông tin mới nhất của sản phẩm này. Vui lòng thử lại sau hoặc liên hệ qua LINE.',th:'ขณะนี้ยังตรวจสอบข้อมูลล่าสุดของสินค้านี้ไม่ได้ กรุณาลองใหม่ภายหลังหรือติดต่อทาง LINE',id:'Info terbaru produk ini belum bisa diperiksa. Silakan coba lagi nanti atau hubungi kami via LINE.',es:'Ahora no podemos comprobar los datos más recientes de este producto. Inténtalo más tarde o contáctanos por LINE.',pt:'No momento não conseguimos verificar os dados mais recentes deste produto. Tente mais tarde ou fale conosco pelo LINE.'}
+};
 const ORDER_STATE={
  paused:{
   zh:'目前暫停自助下單，請先透過官方 LINE 洽購。',
@@ -43,10 +60,11 @@ const ORDER_STATE={
  }
 };
 const pick=(table,lang)=>table[lang]??table.en;
-export function catalogBackupNotice(iso,lang=getLocale()){
+export function catalogBackupNotice(iso,lang=getLocale(),waiting=false){
  const date=new Date(iso).toLocaleString(localeTag(lang),{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
- return pick(BACKUP,lang).replaceAll('{date}',date);
+ return pick(waiting?BACKUP_WAITING:BACKUP,lang).replaceAll('{date}',date);
 }
+export function productCheckNotice(waiting,lang=getLocale()){return pick(PRODUCT_CHECK[waiting?'waiting':'failed'],lang)}
 // state: 'paused'（店主關閉）或 'error'（結帳設定讀不到）；其他狀態回傳空字串。
 export function orderStateNotice(state,lang=getLocale()){return ORDER_STATE[state]?pick(ORDER_STATE[state],lang):''}
 export const NOTICE_LANGS=Object.keys(BACKUP);
