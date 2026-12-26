@@ -44,7 +44,7 @@ test('repo 的 shop.html 只放標記；打包後的 shop.html 才有清單，�
   stage(fileURLToPath(new URL('..',import.meta.url)),dest);
   const html=readFileSync(join(dest,'shop.html'),'utf8');
   assert.deepEqual(checkAllProducts(html,snapshot),[]);
-  const preload=/<link rel="preload" as="image" href="([^"]+)" fetchpriority="high">/;assert.equal(html.match(preload)?.[1],imageURL(sortStorefrontManual([...snapshot.products])[0].images[0].path),'預載推薦排序第一件的商品圖');
+  const preload=/<link rel="preload" as="image" href="([^"]+)" fetchpriority="high">/;const first=sortStorefrontManual([...snapshot.products])[0].images?.[0]?.path;assert.equal(html.match(preload)?.[1],first?imageURL(first):undefined,'預載推薦排序第一件的商品圖；第一件還沒有照片就不預載');
   assert.equal(html.replace(preload,'').replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<!--\/ALL_PRODUCTS--><\/details>/,MARKER),read('shop.html'),'其他內容不變');
   assert.ok(html.indexOf('id="allProducts"')>html.indexOf('<footer'),'放在頁尾，不推動商品');
   for(const p of snapshot.products.filter(p=>p.status==='sold_out'))assert.ok(!html.includes('product='+p.id),p.sku);
