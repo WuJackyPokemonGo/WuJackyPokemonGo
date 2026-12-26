@@ -45,20 +45,20 @@ test('repo 的 shop.html 只放標記；打包後的 shop.html 才有清單，�
   const html=readFileSync(join(dest,'shop.html'),'utf8');
   assert.deepEqual(checkAllProducts(html,snapshot),[]);
   const preload=/<link rel="preload" as="image" href="([^"]+)" fetchpriority="high">/;assert.equal(html.match(preload)?.[1],imageURL(sortStorefrontManual([...snapshot.products])[0].images[0].path),'預載推薦排序第一件的商品圖');
-  assert.equal(html.replace(preload,'').replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<!--\/ALL_PRODUCTS--><\/details>/,MARKER),read('shop.html'),'其他內容不變');
+  assert.equal(html.replace(preload,'').replace(/<script type="application\/ld\+json" id="catalogData">[\s\S]*?<\/script>/,'').replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<!--\/ALL_PRODUCTS--><\/details>/,MARKER),read('shop.html'),'其他內容不變');
   assert.ok(html.indexOf('id="allProducts"')>html.indexOf('<footer'),'放在頁尾，不推動商品');
   for(const p of snapshot.products.filter(p=>p.status==='sold_out'))assert.ok(!html.includes('product='+p.id),p.sku);
  }finally{rmSync(dest,{recursive:true,force:true})}
 });
-test('分享頁維持 noindex；商品目錄不放 Google 不支援的商品 ItemList',()=>{
+test('分享頁維持 noindex；商品目錄原始檔不存標示，部署時才從快照產生',()=>{
  assert.match(read('p/'+readdirSync(new URL('../p/',import.meta.url)).find(f=>f.endsWith('.html'))),/noindex,follow/);
  assert.doesNotMatch(read('shop.html'),/ItemList|ld\+json/);
 });
 test('首頁商店結構化資料只用頁面上已公開的店名、信箱與官方 LINE',()=>{
  const home=read('index.html'),blocks=[...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
- assert.equal(blocks.length,1);const d=JSON.parse(blocks[0][1]),body=home.slice(home.indexOf('<body'));
+ assert.equal(blocks.length,2);const d=JSON.parse(blocks[0][1]),body=home.slice(home.indexOf('<body'));
  assert.equal(d['@type'],'OnlineStore');assert.equal(d.name,'Wu Jacky Pokémon GO');assert.equal(d.url,'https://wujacky.com/');
- assert.deepEqual(d.sameAs,[LINE_CONTACT_URL]);assert.equal(d.contactPoint.url,LINE_CONTACT_URL);
+ assert.equal(d.sameAs[0],LINE_CONTACT_URL);assert.equal(d.sameAs.length,3);for(const u of d.sameAs.slice(1))assert.ok(body.includes(`href="${u}"`),u);assert.equal(d.contactPoint.url,LINE_CONTACT_URL);
  assert.ok(body.includes('mailto:'+d.email)&&body.includes('data-contact-line'));
  for(const k of ['aggregateRating','review','offers'])assert.ok(!(k in d),k);
 });
