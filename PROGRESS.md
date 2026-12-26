@@ -454,6 +454,49 @@
 - 測試：本輪禁止執行任何 SQL（含本機），只做非 SQL 測試：新增 tests/checkout-notify-isolation.test.mjs 7 項（文字結構：可重跑、權限、錯誤紀錄、canonical 裡寫通知佇列的函式全在包覆清單、回復）；不含 PGlite 的單元測試 604/604；check-site 通過。
 - 待授權驗收：實際在本機／測試專案執行草稿、模擬通知寫入失敗時取消照常完成、plan cache 在改名後是否立刻使用新外殼（未確認）。
 
+## 2026-12-26 會員中心草稿：訂單編號改用訂單資料關聯（Claude；隔離分支，SQL 未執行、未合併）
+
+- 用訂單編號找會員、最近動態、內部帳號的已收款訂單，三處都改讀 orders.public_code；不再建立用不到的索引。
+- 測試資料改成正式格式，另外新增 tests/member-order-code.test.mjs：用自助下單函式建立訂單再搜尋。
+
+## 2026-12-17 第九階段 A 組 P1：會員中心整合到最新 main、A／T／M 編號、LINE 標籤、Jacky 專用資料不外流（Claude；草稿 PR，SQL 未執行）
+
+- 整合：會員中心 #199～#203（P3 002a989）合併最新 main（含 #197 未付款上限、#198、#200 雙重驗證）；衝突只在 admin.html／cloud-admin.html（取 main）、PROGRESS、bundle 重建。會員模擬腳本的假 JWT 改成合法 base64url（#200 之後 supabase-js 會解析 JWT 判斷 MFA）。
+- A／T／M（Jacky 第九階段批准）：member-numbers.sql 改成三軌獨立序號（A 管理員、T 測試、M 正式會員），各從 000001 起、預設順序 A→T→M、Jacky 本人排 A000001；號碼綁 user_id、改 Email 不變、永久不重用、允許跳號；同時註冊靠 sequence＋每帳號一個有效號碼的唯一索引＋advisory lock。內部分類（private.member_identity）與管理權限（admin_profiles）分開：新增管理員自動記 admin；移除或暫停權限不會變成客戶；改分類只能 Jacky 明確操作（set_kind，要理由、Jacky 本人不能改成客戶、仍有權限的不能改成客戶）；換分類時舊號標「reclassified」作廢、發新軌號碼，舊號一併顯示。測試帳號仍要完整 UID＋完整 Email 相符，不用前綴。未註冊的歷史客戶不建會員。
+- 權限漏洞修正：原本標記測試帳號、改分類、儲存聯絡管道會寫 public.audit_logs（兩位管理員都讀得到，也會進後台備份），改寫 Jacky 專用的 private.owner_audit。
+- LINE：會員頁加「官方 LINE 標籤只用一個：已註冊會員」說明與複製按鈕（只給正式會員）；客戶備註改寫 LINE 原始名稱（「LINE：小明」，不含編號），好友自訂名稱才是「M000001｜小明」。不串 LINE API、不自動綁定。
+- 測試（本機實跑）：非 SQL 測試 614/614＋會員 PGlite 檔中的純 JS 測試 7/7、新增 tests/member-numbers-static.test.mjs 6/6、check-site 通過、member-numbers-check 7/7、customers-autoload-check 12/12、member-contacts-check 11/11（新增「篩選＋排序＋搜尋切頁後保留」）、member-overview-check 12/12、crm-ui-check 10/10。
+- 未執行（第九階段禁止任何 SQL，含本機 PGlite）：tests/member-numbers.test.mjs 已改寫成 A／T／M 9 項、member-contacts／member-overview 的 SQL 測試；PR 的 GitHub CI 會自動跑（未確認結果）。
+- 待 Jacky：M1 Jacky UID、M2 test／test2 完整 Email 與 UID（只在 SQL Editor 填，不進 repo）；Jacky 專用資料不在後台備份內，只靠 Supabase 平台備份（要不要另做 Jacky 專用匯出待決定）。
+
+## 2026-12-17 會員中心 P3：客戶總覽與最近動態（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-overview.sql＋rollback（需先套用 member-numbers.sql、member-contacts.sql）：owner_overview RPC，只有 Jacky 本人（is_store_owner）能呼叫。summary：正式會員、今日新增、今日登入、7／30 天活躍（登入、建立訂單、回報付款）、已消費／未消費、回購、回購率（回購÷已消費）、累積營收（與會員卡同一公式），全部以台北時間計、排除管理員與測試帳號。activity：註冊、最近一次登入、建立訂單、回報付款、確認收款、取消、完成交易、修改會員資料（客人／後台），由新到舊、每頁最多 100 筆，以 cursor 翻頁（同一時間點多筆不漏不重複），可篩客戶、日期範圍、類型，內部帳號要明確要求才列。只讀，不新增任何資料表；新增一個 audit_logs 索引。
+- 後台（Jacky 本人）：會員區多四個分頁「客戶總覽｜客戶名單｜最近動態｜內部帳號」，預設客戶名單；總覽、動態點了才讀（總覽 60 秒內不重讀），不經過 run。動態依台北日期分組、一行一筆（「14:32　M000018　登入網站（最近一次）」），點一筆開會員頁，「載入更多」接續。資料庫還沒套用 P3 時說明原因，不影響名單。內部帳號區從名單底下移成分頁（名單底下留連結）。另一位管理員看不到分頁、不會呼叫 owner_overview。
+- 測試：npm test 810/810（新增 member-overview 8 項：權限、統計定義與台北日界線、排除內部帳號、營收與會員卡一致、動態順序／篩選／翻頁／同時間點、不補造、回復、畫面純函式、前台 bundle 不含 owner_overview）、check-site、新增 scripts/member-overview-check.cjs 12/12（含 320／375／390／430px），customers-autoload-check 12/12、member-numbers-check 7/7（選擇器配合新分頁調整）、member-contacts-check 10/10、crm-ui-check 10/10。checkout-admin-acceptance 3/8 與 main 相同（既有）。
+- 待授權驗收：真實資料的統計數字、正式 audit_logs 筆數與索引效果、last_sign_in_at 在 Token 自動更新時是否不變（未確認）。
+
+## 2026-12-17 會員中心 P2：聯絡管道、LINE 對應、客戶名單篩選排序（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-contacts.sql＋rollback（需先套用 member-numbers.sql）：private.member_contacts（主要聯絡管道 7 選項、LINE 原始／自訂名稱、人工核對狀態與日期、正式 LINE 綁定欄位本輪一律否）、owner_roster RPC（list：最近登入 last_sign_in_at、最近一張單；find_order：訂單編號找會員；save_contact：只改有給的欄位、留 audit）。只有 Jacky 本人。
+- 後台（Jacky 本人）：卡片多一行「聯絡管道・核對・最近登入」；篩選 6 種；排序加最近登入、最近動作、成交次數；搜尋在瀏覽器比對全部欄位（含 LINE 原始／自訂名稱、M 編號），訂單編號 WJ-MMDD-XXXX 由伺服器找；會員頁聯絡管道表單（人工核對要自己勾，不會依同名或相似 Email 自動認定）、客戶備註格式產生／複製／加到最前面（不覆蓋、不重複、500 字上限）、複製 LINE 自訂名稱「M000001｜小明」。不串接 LINE、不改 LINE 名稱、不發訊息。
+- 測試：npm test 802/802（新增 member-contacts 7 項）、check-site、crm-ui-check 10/10、customers-autoload-check 12/12、member-numbers-check 7/7、新增 member-contacts-check 10/10（含 320／375／390／430px）。
+- 待授權驗收：last_sign_in_at 在 Token 自動更新時是否不變（Supabase 行為，正式未確認）；真實資料的篩選數字。
+
+## 2026-12-17 會員中心 P1：永久會員編號、內部帳號、Jacky 本人專用權限（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-numbers.sql＋rollback：private.store_owner（Jacky 本人）、private.internal_accounts／internal_account_emails（測試帳號，UID＋完整 Email 相符才標）、private.member_numbers（M000001，作廢不重用、不能改號刪號）、補號函式（註冊時間→UID）、註冊 trigger（失敗不擋註冊）、owner_members RPC（只有 store_owner 且仍是管理員）。repo 公開，檔內沒有任何真實 UID／Email；Jacky 套用時在 SQL Editor 填。
+- 後台：Jacky 本人看到會員卡編號、會員頁編號＋一鍵複製（編號、「編號｜名稱」）、M 開頭編號搜尋、訂單詳情編號、內部帳號區（管理員、測試帳號、內部帳號已收款訂單、標記表單）。另一位管理員被資料庫拒絕後畫面完全不顯示。測試帳號不計入會員人數。admin_members、前台、會員中心、結帳都沒改。
+- 測試：npm test 795/795（新增 member-numbers 8 項 PGlite、member-owner-ui 5 項）、check-site、crm-ui-check 10/10、customers-autoload-check 12/12、新增 scripts/member-numbers-check.cjs 7/7。
+- 待授權驗收：真實多連線同時註冊、測試專案套用、正式 Jacky 本人與另一位管理員實際登入比對、訂單詳情顯示編號（程式已做，瀏覽器驗收需完整訂單假資料，未跑）。
+
+## 2026-12-17 會員中心 P0：客人名單自動載入（Claude；草稿 PR，未合併、未部署）
+
+- 原因（實測，不是推測）：「客人名單」分頁的 onclick 包在 run() 裡；畫面顯示時 checkout-admin-ui 的 MutationObserver 再呼叫 run(loadMembers)，此時 run 仍上鎖，直接回「上一個動作還在處理中」，會員請求 0 次。crm-ui 的 loaded 快取不是主因（CRM 收在「更多」裡），但會讓 CRM 再次進頁不更新，一併處理。
+- 修正：會員名單自動讀取不經過 run，同一時間只送一次、10 秒內重複切換不重讀；顯示「讀取會員中…」、「最後更新 HH:MM:SS（台北）」、失敗原因＋「重試」；保留「重新整理」、搜尋、排序。舊版名單（全部訂單＋歷史購買）與 Threads CRM 改成展開「更多」才讀，已展開時再次進頁超過 60 秒才重讀。
+- 測試：npm test 782/782（新增 tests/member-autoload.test.mjs 5 項）、check-site 通過、scripts/crm-ui-check.cjs 10/10、新增 scripts/customers-autoload-check.cjs 12/12（main 上重現 0/2）。checkout-admin-acceptance 3/8、customer-page-check 逾時，main 上結果相同（既有過時腳本，未修）。
+- 未做：真實後台登入驗收（需 Jacky 用正式後台點一次）。沒有改 SQL、權限或資料。
+
 ## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
 
 - 依 ChatGPT 12/15 品管報告的驗收結果，Jacky 12/17 同意修。

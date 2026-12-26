@@ -11,6 +11,7 @@ class Node{constructor(tag){this.tagName=tag;this.childNodes=[];this.parent=null
  replaceChildren(...n){for(const c of this.childNodes)c.parent=null;this.childNodes=[];this._text=null;this.append(...n)}
  remove(){if(this.parent){this.parent.childNodes=this.parent.childNodes.filter(c=>c!==this);this.parent=null}}
  _beside(n,at){const p=this.parent;if(!p)return;const add=p._in(n);p.childNodes.splice(p.childNodes.indexOf(this)+at,0,...add)}
+ insertBefore(n,ref){ref.before(n);return n}
  after(...n){this._beside(n,1)} before(...n){this._beside(n,0)}
  setAttribute(k,v){this.attributes[k]=v} getAttribute(k){return this.attributes[k]??null} removeAttribute(k){delete this.attributes[k]}
  addEventListener(k,f){(this.listeners[k]??=[]).push(f)}
