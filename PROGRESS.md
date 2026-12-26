@@ -1,3 +1,11 @@
+## 2026-12-27 後台第二次複驗的低度項目（Claude；分支 claude/friendly-cray-wave3，未合併、未部署，SQL 未執行）
+
+- 收款被客人的新回報擋下時，已輸入的實收金額和差額種類會帶回來（總額沒變才帶）。
+- 已用收款紀錄收足的訂單，改寫「先前已收足」，不再誤寫無法確認金額；讀取失敗仍寫無法確認。
+- 視窗裡看過的訊息，關掉視窗後不再出現在頁面上方；擋下取消後重讀失敗，只給一種說法。
+- 上線步驟補兩點：套 checkout-report-version.sql 前先重新整理後台；退回舊網站但保留新 SQL 時要按「重新載入」。
+- scripts/home-resilience-check.cjs 改成等輪播和影片真的停下再計時，沒有刪檢查。
+
 ## 2026-12-27 商品名與背景複驗補修（Claude；分支 claude/friendly-cray-wave3，未合併、未部署）
 
 - 裝扮日韓官方寫法補 10 件（product-local-names.mjs 的 costumes，連寶可夢一起對）；款式不確定的保留英文。出處見 docs/PRODUCT-NAMES-JA-KO-20261226.md。

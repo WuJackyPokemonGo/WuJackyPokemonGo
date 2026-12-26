@@ -46,6 +46,8 @@ select to_regprocedure('private.checkout_report_until(jsonb)') is not null as pa
 | 7 | member-contacts.sql | 後台客戶名單可以篩選、用訂單編號找得到會員 | member-contacts-rollback.sql |
 | 8 | member-overview.sql | 客戶總覽有數字 | member-overview-rollback.sql |
 
+套第 3 支之前，請店主先重新整理後台頁面（舊畫面還開著的話，客人回報後按按鈕會被擋）。
+
 第 2 和第 4 支要在同一個時段做完，否則沒有「回報太久沒核對」的提醒。
 
 ## SQL 退回
@@ -53,6 +55,7 @@ select to_regprocedure('private.checkout_report_until(jsonb)') is not null as pa
 - 從最後套用的那支往前退，只退到出問題的那支。退回檔都可以重跑。
 - 退會員編號、聯絡管道之前，先匯出資料（語法在退回檔開頭）。退掉後編號不能還原。
 - 訂單和已經送出的通知不會刪。通知隔離的錯誤紀錄表會保留。
+- 反過來，如果退回舊網站、但保留第 3 支 SQL：客人回報後，舊後台只把訂單關掉再開仍會一直被擋，要先按訂單清單的「重新載入」再開。
 - 網站程式不用跟著退，和第一步「SQL 還沒套用」時一樣。
 
 ## 什麼時候要退

@@ -18,7 +18,8 @@ export function createMessages({doc,box,timers=globalThis,Observer=globalThis.Mu
   const lost=!d&&last?.done&&fresh()&&last.shown&&!last.shown.open&&now()-last.at<SEEN_MS;
   if(!d){drop();if(last&&(!last.done||lost)){last.done=true;last.shown=null;unpin();box.classList.add('is-pinned');pin=timers.setTimeout(unpin,last.error?PIN_MS.error:PIN_MS.ok)}return}
   if(copy?.parentNode===d||!fresh())return;
-  drop();const m=copy=doc.createElement('p');m.className='dialog-message notice'+(last.error?' error':'');m.setAttribute('role',last.error?'alert':'status');d.prepend(m);
+  // 改在視窗裡顯示，畫面上方那一則就收掉，關掉視窗才不會又出現一次。
+  drop();unpin();const m=copy=doc.createElement('p');m.className='dialog-message notice'+(last.error?' error':'');m.setAttribute('role',last.error?'alert':'status');d.prepend(m);
   // 先放進空的再寫字，報讀軟體才會唸。
   const text=last.text;last.done=true;last.shown=d;last.at=now();frame(()=>{m.textContent=text})}
  function unpin(){timers.clearTimeout(pin);pin=null;box.classList.remove('is-pinned')}

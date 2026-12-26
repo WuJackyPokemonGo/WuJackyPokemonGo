@@ -48,6 +48,7 @@ test('收款其實先前已成功：寫明先前記的金額、這次沒有更�
  assert.match(paidBefore({received:347,diff_kind:'discount'},{received:350,gap:0},{}),/先前已記錄收款 NT\$ 350，這次沒有更改/);
  assert.match(paidBefore({received:347,diff_kind:'fee'},{received:347,gap:3,kind:'discount'},{}),/NT\$ 347（差額記為折讓 NT\$ 3）/,'金額一樣、差額種類不同也要說');
  for(const none of [null,undefined])assert.equal(paidBefore({received:347,diff_kind:'fee'},none),'已收款，但無法確認記錄的金額，請核對收款紀錄。');
+ assert.equal(paidBefore({received:350},null,{received:350,total:350}),'這張單先前已用收款紀錄收足 NT$ 350，這次沒有更改。','讀到了、已收足');assert.match(paidBefore({received:350},null,{received:100,total:350}),/無法確認/);
 });
 test('連按 Esc 被瀏覽器強制關閉：關了再問，不要關就原樣打開；沒改過就不問',()=>{
  const field={type:'text',value:'舊'},form={querySelectorAll:()=>[field]};let shown=0,closed=0,stopped=0,asked=0,answer=false;const dialog={showModal:()=>shown++,close:()=>closed++};guardForm(dialog,form,()=>{asked++;return answer});

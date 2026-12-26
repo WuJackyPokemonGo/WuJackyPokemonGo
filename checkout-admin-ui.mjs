@@ -48,7 +48,8 @@ export function actionView(data,open,now=Date.now(),notes=null){const missing=da
 export function refreshWaits(root,now=Date.now()){for(const w of root.querySelectorAll('.action-wait[data-since]'))w.textContent=w.dataset.basis+waitText(now-Number(w.dataset.since))}
 // 這次送出的收款和資料庫記錄的不同：回傳說明；相同就回空字串。first＝記錄的 settlement。
 // 讀不到收款紀錄（first 是空的）就不能寫這次輸入的金額：可能是上一次已經記了別的金額。
-export function paidBefore(sent,first){if(!first)return '已收款，但無法確認記錄的金額，請核對收款紀錄。';const kind=x=>x?.gap>0?x.kind:null;
+// 有讀到訂單（snapshot）、沒有一鍵收款紀錄，但已經收足：是用收款紀錄登錄的，照實說，不說「無法確認」。
+export function paidBefore(sent,first,snapshot=null){if(!first&&snapshot?.received>=snapshot?.total)return `這張單先前已用收款紀錄收足 NT$ ${snapshot.received}，這次沒有更改。`;if(!first)return '已收款，但無法確認記錄的金額，請核對收款紀錄。';const kind=x=>x?.gap>0?x.kind:null;
  const same=Number(first.received)===sent.received&&(kind(first)??null)===(sent.diff_kind??null);
  return same?'':`這張單先前已記錄收款 NT$ ${first.received}${kind(first)?`（差額記為${SETTLE_KIND[first.kind]||'差額'} NT$ ${first.gap}）`:''}，這次沒有更改。金額不對的話，請用收款紀錄更正。`}
 export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{}}){
@@ -357,11 +358,12 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
   for(const r of data||[]){if(seen.has(r.product_id))continue;seen.add(r.product_id);for(const img of box.querySelectorAll('img'))if(img.dataset.product===r.product_id){img.src=client.storage.from('storefront-thumbnails').getPublicUrl(r.public_path).data.publicUrl;img.className=''}}}
  // 確認收款視窗（Jacky 12/07）：實收金額預設＝總額，可打數字或算式（350-5），旁邊 −／＋ 短按 1 元、長按連續加減。
  // 少收時選差額算手續費或折讓（預設手續費）；差額 5 元以上再跳一次確認，不到 5 元照實記帳但不吵。
- function payDialog(s,note,submit){
-  const d=el('dialog',null,'temp-password pay-dialog'),input=document.createElement('input');input.inputMode='text';input.value=String(s.total);input.setAttribute('aria-label','實收金額（NT$）');input.autocomplete='off';
+ // draft：上一次被新回報擋下的金額和差額種類，總額沒變才帶回來。
+ function payDialog(s,note,submit,draft=null){
+  const d=el('dialog',null,'temp-password pay-dialog'),input=document.createElement('input');input.inputMode='text';input.value=draft?.text??String(s.total);input.setAttribute('aria-label','實收金額（NT$）');input.autocomplete='off';
   const minus=el('button','−','alt step'),plus=el('button','＋','alt step'),out=el('p',null,'pay-result'),kindBox=el('fieldset',null,'pay-kind');minus.type=plus.type='button';
   minus.setAttribute('aria-label','少 1 元（長按連續）');plus.setAttribute('aria-label','多 1 元（長按連續）');
-  kindBox.append(el('legend','差額算'));let kind='fee';for(const [k,label] of [['fee','手續費'],['discount','折讓（少收給客人）']]){const l=el('label'),r=document.createElement('input');r.type='radio';r.name='settle_kind';r.value=k;r.checked=k===kind;r.onchange=()=>{kind=k;show()};l.append(r,document.createTextNode(' '+label));kindBox.append(l)}
+  kindBox.append(el('legend','差額算'));let kind=draft?.kind??'fee';for(const [k,label] of [['fee','手續費'],['discount','折讓（少收給客人）']]){const l=el('label'),r=document.createElement('input');r.type='radio';r.name='settle_kind';r.value=k;r.checked=k===kind;r.onchange=()=>{kind=k;show()};l.append(r,document.createTextNode(' '+label));kindBox.append(l)}
   const ok=el('button','確認收款','big-action ok'),cancel=el('button','取消','alt');ok.type=cancel.type='button';
   const read=()=>parseReceived(input.value);
   function show(){const r=read();kindBox.hidden=true;ok.disabled=true;out.className='pay-result';
@@ -380,27 +382,27 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
   ok.onclick=()=>{const r=read();if(!r)return;const gap=s.total-r.value,name=SETTLE_KIND[kind];
    if(gap>=SETTLE_NOTICE_MIN&&!confirm(`實收 NT$ ${r.value}，比總額少 NT$ ${gap}，差額記為${name}並進入待交付？`))return;
    // 失敗時視窗留著，金額和差額種類都不用重打；成功才關。
-   submit({received:r.value,...(gap?{diff_kind:kind}:{}),...(r.expr?{expr:r.expr}:{})},gap?`已確認收款 NT$ ${r.value}（${name} NT$ ${gap}），訂單待交付。`:'已確認收款，訂單待交付。',()=>{d.close();d.remove()})};
+   submit({received:r.value,...(gap?{diff_kind:kind}:{}),...(r.expr?{expr:r.expr}:{})},{text:input.value,kind,total:s.total},gap?`已確認收款 NT$ ${r.value}（${name} NT$ ${gap}），訂單待交付。`:'已確認收款，訂單待交付。',()=>{d.close();d.remove()})};
   cancel.onclick=()=>{d.close();d.remove()};
-  d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),...[noteBox(note)].filter(Boolean),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
+  d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),...[noteBox(note)].filter(Boolean),...(draft?[el('p','已保留你剛才輸入的金額，核對回報後再按確認。','muted pay-kept')]:[]),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
   document.body.append(d);d.showModal();show();input.select();
  }
  // 動作已經成功，只是畫面沒更新：要說清楚，不能讓人以為失敗又重按。
- const reopened=(opening,done)=>Promise.resolve(opening).then(ok=>ok!==false,()=>false).then(ok=>{if(!ok)notify(done+' 但畫面更新失敗，請重新開啟訂單確認，不要重按。',true);return ok});
+ const reopened=(opening,done,failed=done+' 但畫面更新失敗，請重新開啟訂單確認，不要重按。')=>Promise.resolve(opening).then(ok=>ok!==false,()=>false).then(ok=>{if(!ok)notify(failed,true);return ok});
  // 前一次其實已經收款成功（只是沒收到回應）時，伺服器不會再改金額；要說清楚記的是哪一個金額。
- async function alreadyPaid(id,payload){let first=null;try{first=(await rpc('admin_checkout','detail',{id})).settlement}catch{}return paidBefore(payload,first)}
+ async function alreadyPaid(id,payload){let now=null;try{now=await rpc('admin_checkout','detail',{id})}catch{}return paidBefore(payload,now?.settlement,now?.snapshot)}
  // 開著訂單的時候客人才回報付款：先帶店主看回報，這次不取消、也不記收款。沒有新回報就回 false。
  const NEW_REPORT={cancel:'客人剛剛回報付款了，所以這張單還沒有取消。請先核對下面的付款回報；看過後仍要取消，再按一次「取消訂單」。',confirm_payment:'客人剛剛回報付款了，所以這次還沒有記收款。請先核對下面的付款回報，再按一次「確認收款」。',complete:'客人剛剛回報付款了，這次沒有變更。請先核對下面的付款回報。'};
  async function newReport(order,s,action,saved){const now=(await rpc('admin_checkout','detail',{id:order.id})).snapshot;if(!now?.payment_reported||(now.reported_at??null)===(s.reported_at??null))return false;
-  if(action!=='cancel')saved?.();document.getElementById('orderDetailDialog')?.close();notify(NEW_REPORT[action],true);await reopened(openOrder(order.id,{fresh:true}),NEW_REPORT[action]);return true}
- const cancelDrafts=new Map();
+  if(action!=='cancel')saved?.();document.getElementById('orderDetailDialog')?.close();notify(NEW_REPORT[action],true);await reopened(openOrder(order.id,{fresh:true}),NEW_REPORT[action],'客人剛剛回報付款了，所以這次沒有變更，但訂單畫面更新失敗。請重新開啟訂單，看過付款回報再決定。');return true}
+ const cancelDrafts=new Map(),payDrafts=new Map();
  // 主要動作固定在視窗底部；取消訂單放在上面的「其他動作」，和確認收款分開。每顆都保留原本的二次確認。
  function ownerButtons(order,s){const st=ownerStatus(s),kind=actionKind(s),main=[],other=[];if(!st.next)return {main,other};
-  const act=async(action,payload,done,saved)=>{try{await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload})}catch(e){if(e?.code==='PT409'&&await newReport(order,s,action,saved))return;throw e}saved?.();
+  const act=async(action,payload,done,saved)=>{try{await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload})}catch(e){if(e?.code==='PT409'&&await newReport(order,s,action,saved))return false;throw e}saved?.();
    if(action==='confirm_payment')done=await alreadyPaid(order.id,payload)||done;document.getElementById('orderDetailDialog')?.close();notify(done);await reopened(openOrder(order.id,{fresh:true}),done)};
   if(st.next==='pay'){
    const waiting=['awaiting_store','awaiting_contact'].includes(kind),pay=el('button',`✅ 確認收款 ${nt(s.total)}`,waiting?'alt':'big-action ok');pay.type='button';
-   pay.onclick=()=>payDialog(s,order.customer_note,(payload,done,saved)=>run(()=>act('confirm_payment',payload,done,saved)));(waiting?other:main).push(pay);
+   pay.onclick=()=>{const kept=payDrafts.get(order.id);payDialog(s,order.customer_note,(payload,typed,done,saved)=>{payDrafts.set(order.id,typed);run(async()=>{let kept=false;try{kept=await act('confirm_payment',payload,done,saved)===false}finally{if(!kept)payDrafts.delete(order.id)}})},kept?.total===s.total?kept:null)};(waiting?other:main).push(pay);
    if(['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0)){const cancel=el('button','✖ 取消訂單','cancel-order');cancel.type='button';
     cancel.onclick=()=>{const reason=prompt(`取消 ${s.code} 的原因（必填，客人看不到）：`,cancelDrafts.get(order.id)??'');if(reason===null)return;cancelDrafts.set(order.id,reason);if(reason.trim().length<2){notify('請填寫取消原因（至少 2 個字）。');return}run(async()=>{if(await newReport(order,s,'cancel'))return;await act('cancel',{reason:reason.trim()},'訂單已取消，庫存已釋出。',()=>cancelDrafts.delete(order.id))})};other.push(cancel)}
   }
@@ -436,7 +438,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
   loadActions,loadOpen:()=>openOrders.load(),orderInfo:id=>known.get(id)??null,findCode:async q=>remember((await rpc('admin_checkout','list',{state:'all',q})).orders),set onOrders(f){onOrders=f},memberChanges:async()=>{try{return (await rpc('admin_members','list',{})).filter(m=>!m.is_admin&&m.unseen_changes?.length).length}catch(e){if(missing(e))return 0;throw e}},actionRows:data=>actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes),acceptList:list=>{remember(list.orders);alerts.accept(list)},startAlerts(){alerts.start();showSound()},
-  clear(){epoch++;alerts.stop();notes.clear();known.clear();cancelDrafts.clear();tabButtons.clear();listTurn++;listStatus.textContent='';state=stateBefore='reported';query=search.value='';resetSubs();memberSeq++;memberLoading=null;memberLoadedAt=0;memberRows=[];shownQ=loadingQ=null;allRows=false;mload.disabled=false;owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';openOrders.clear();checkText.textContent=idleText;for(const n of [alertNews,dueBox,actionList])n.replaceChildren();settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
+  clear(){epoch++;alerts.stop();notes.clear();known.clear();cancelDrafts.clear();payDrafts.clear();tabButtons.clear();listTurn++;listStatus.textContent='';state=stateBefore='reported';query=search.value='';resetSubs();memberSeq++;memberLoading=null;memberLoadedAt=0;memberRows=[];shownQ=loadingQ=null;allRows=false;mload.disabled=false;owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';openOrders.clear();checkText.textContent=idleText;for(const n of [alertNews,dueBox,actionList])n.replaceChildren();settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch,timingData=rpc('admin_checkout_timing','get',{id:order.id}).catch(()=>null);let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
    const s=data.snapshot,c=s.contact||{},r=data.report,settled=data.settlement,st=ownerStatus(s),raw=[...body.childNodes],tools=[...actions.querySelectorAll(':scope > button')];
