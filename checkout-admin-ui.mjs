@@ -1,7 +1,7 @@
 // Owner tools for self checkout: settings, order list, order detail additions and members.
 // Passwords are never stored or shown here except a temporary password, once, right after a reset.
 import {p8591LineMessage,taipeiShort,p8591DigitsUnusual,ownerStatus,paymentWarnings,p8591Region,P8591_REGION_NAME,orderMethodName,OTHER_METHODS,isOverseas,overseasCurrency,parseReceived,SETTLE_NOTICE_MIN,SETTLE_KIND,settlementPill,overseasLineMessage} from './checkout-service.mjs';
-import {timingView,rulesText,taipeiInputToIso,isoToTaipeiInput} from './payment-timing.mjs';
+import {timingView,rulesText,paidInput,secondsOf,isoToTaipeiInput} from './payment-timing.mjs';
 import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd} from './member-roster.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -207,9 +207,10 @@ export function initCheckoutAdminUI({client,run,notify,openOrder}){
    if(!d)return;
    if(d.terms){const more=el('details');more.append(el('summary',`下單當時的條款（版本 ${d.terms.terms_version||''}）`),el('pre',d.terms.terms_zh||''));box.append(more)}
    const l=el('label','銀行入帳時間（台灣時間）'),i=document.createElement('input');i.type='datetime-local';i.value=isoToTaipeiInput(d.timing.verified_paid_at);l.append(i);
-   const save=async paid_at=>{let next;try{next=await rpc('admin_checkout_timing','set_paid_at',{id:order.id,paid_at})}catch(e){if(e?.code==='23514'){notify('入帳時間必須在下單之後，而且不能是未來時間。');return}throw e}if(version===epoch)draw(next);notify(paid_at?'已登錄入帳時間，訂單狀態沒有改變。':'已清除入帳時間。')};
-   const ok=el('button','登錄入帳時間','alt');ok.type='button';ok.onclick=()=>{const iso=taipeiInputToIso(i.value);if(!iso){notify('請選擇完整的日期和時間。');return}run(()=>save(iso))};
-   const row=el('div',null,'timing-form');row.append(l,ok);if(d.timing.verified_paid_at){const clear=el('button','清除','alt');clear.type='button';clear.onclick=()=>run(()=>save(null));row.append(clear)}box.append(row);
+   const sl=el('label','秒（明細有寫才填）'),sec=document.createElement('input');sec.type='text';sec.inputMode='numeric';sec.maxLength=2;sec.value=secondsOf(d.timing);sec.className='timing-seconds';sl.append(sec);
+   const save=async({paid_at,precision})=>{let next;try{next=await rpc('admin_checkout_timing','set_paid_at',{id:order.id,paid_at,...(precision?{precision}:{})})}catch(e){if(e?.code==='23514'){notify('入帳時間必須在下單之後，而且不能是未來時間。');return}throw e}if(version===epoch)draw(next);notify(paid_at?'已登錄入帳時間，訂單狀態沒有改變。':'已清除入帳時間。')};
+   const ok=el('button','登錄入帳時間','alt');ok.type='button';ok.onclick=()=>{const paid=paidInput(i.value,sec.value);if(!paid){notify('請選擇完整的日期和時間；秒數填 0 到 59，沒有就留白。');return}run(()=>save(paid))};
+   const row=el('div',null,'timing-form');row.append(l,sl,ok);if(d.timing.verified_paid_at){const clear=el('button','清除','alt');clear.type='button';clear.onclick=()=>run(()=>save({paid_at:null}));row.append(clear)}box.append(row);
   };
   draw(data);before.before(box);
  }

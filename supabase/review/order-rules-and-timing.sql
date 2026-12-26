@@ -42,18 +42,24 @@ drop trigger if exists checkout_stamp_rules on public.app_settings;
 create trigger checkout_stamp_rules before insert on public.app_settings for each row when (new.key like 'checkout_order:%') execute function private.checkout_stamp_rules();
 
 -- payment：on_time／late／unknown（只看核實的入帳時間）。
+-- 入帳時間有精度：second＝明細有寫到秒；minute＝只到分鐘（沒有註明的一律當 minute）。
+-- 只到分鐘時，實際入帳可能是那一分鐘裡的任何一秒：整段都在期限內才算準時，整段都在期限後才算晚付，期限剛好落在中間就是 unknown（payment_reason＝precision）。
 -- report：in_time＝付款期限內回報；in_grace＝付款期限後、回報期限內；missed＝回報期限過了沒有回報；waiting＝還可以回報；unknown＝沒有原本的期限。
 create or replace function private.checkout_payment_timing(p_id uuid) returns jsonb language sql stable security definer set search_path='' as $$
  with m as(select o.created_at,s.value v,s.value ? 'payment_report' reported,(s.value->>'reported_at')::timestamptz reported_at,
    (s.value#>>'{payment_report,paid_at}')::timestamptz claimed,(s.value#>>'{payment_verified,paid_at}')::timestamptz verified,
+   case when s.value#>>'{payment_verified,precision}'='second' then 'second' else 'minute' end prec,
    -- 舊訂單沒有 rules：還沒回報的 hold_until 仍是原本的期限；回報過的已經被延後，不能拿來判斷。
    case when s.value#>>'{rules,pay_until}' is not null then (s.value#>>'{rules,pay_until}')::timestamptz
     when not (s.value ? 'payment_report') then nullif(s.value->>'hold_until','infinity')::timestamptz end pay_until
   from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text where o.id=p_id),
- t as(select *,pay_until+make_interval(mins=>coalesce((v->>'report_grace_minutes')::int,0)) report_until from m)
+ t as(select *,pay_until+make_interval(mins=>coalesce((v->>'report_grace_minutes')::int,0)) report_until,
+   -- 入帳時間可能的範圍：從 paid_from 起，到 paid_to 之前。
+   date_trunc(prec,verified) paid_from,date_trunc(prec,verified)+('1 '||prec)::interval paid_to from m)
  select case when v->>'payment_method'='p8591' or private.checkout_is_overseas(v->>'payment_method') then jsonb_build_object('applies',false)
-  else jsonb_build_object('applies',true,'pay_until',pay_until,'report_until',report_until,'reported_at',reported_at,'claimed_paid_at',claimed,'verified_paid_at',verified,'verified_at',v#>>'{payment_verified,at}',
-   'payment',case when verified is null or pay_until is null then 'unknown' when verified<=pay_until then 'on_time' else 'late' end,
+  else jsonb_build_object('applies',true,'pay_until',pay_until,'report_until',report_until,'reported_at',reported_at,'claimed_paid_at',claimed,'verified_paid_at',verified,'verified_precision',case when verified is not null then prec end,'verified_at',v#>>'{payment_verified,at}',
+   'payment',case when verified is null or pay_until is null then 'unknown' when paid_to<=pay_until then 'on_time' when paid_from>pay_until then 'late' else 'unknown' end,
+   'payment_reason',case when verified is not null and pay_until is not null and paid_to>pay_until and paid_from<=pay_until then 'precision' end,
    'report',case when pay_until is null then 'unknown' when reported and reported_at<=pay_until then 'in_time' when reported then 'in_grace' when report_until<=now() then 'missed' else 'waiting' end) end
  from t;
 $$;
@@ -61,7 +67,7 @@ revoke all on function private.checkout_payment_timing(uuid) from public,anon,au
 
 -- 後台專用：get＝查看；set_paid_at＝登錄或清除「已核實的入帳時間」。只寫這個欄位和稽核紀錄。
 create or replace function private.admin_checkout_timing(p_action text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare ord public.orders;s public.app_settings;paid timestamptz;
+declare ord public.orders;s public.app_settings;paid timestamptz;prec text;
 begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
  if p_action is null or p_action not in('get','set_paid_at') then raise invalid_parameter_value using message='Unknown action';end if;
@@ -77,11 +83,15 @@ begin
   if s.value->>'payment_method'='p8591' or private.checkout_is_overseas(s.value->>'payment_method') then raise check_violation using message='This order has no site payment deadline';end if;
   if not (p_payload ? 'paid_at') then raise check_violation using message='Payment time is required';end if;
   paid:=(p_payload->>'paid_at')::timestamptz;
-  if paid is not null and (not isfinite(paid) or paid>clock_timestamp()+interval '5 minutes' or paid<date_trunc('minute',ord.created_at)) then raise check_violation using message='Payment time must be between the order time and now';end if;
-  if paid is distinct from (s.value#>>'{payment_verified,paid_at}')::timestamptz then
+  prec:=coalesce(p_payload->>'precision','minute');
+  if prec not in('minute','second') then raise check_violation using message='Unknown payment time precision';end if;
+  if isfinite(paid) then paid:=date_trunc(prec,paid);end if; -- 沒有的精度不留著，免得看起來比明細準
+  if paid is not null and (not isfinite(paid) or paid>clock_timestamp()+interval '5 minutes' or paid<date_trunc(prec,ord.created_at)) then raise check_violation using message='Payment time must be between the order time and now';end if;
+  if paid is distinct from (s.value#>>'{payment_verified,paid_at}')::timestamptz
+   or (paid is not null and prec<>coalesce(s.value#>>'{payment_verified,precision}','minute')) then
    insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_paid_time_recorded',
-    'Bank arrival time checked by owner: '||coalesce(s.value#>>'{payment_verified,paid_at}','none')||' -> '||coalesce(to_jsonb(paid)#>>'{}','none'));
-   update public.app_settings set value=case when paid is null then value-'payment_verified' else value||jsonb_build_object('payment_verified',jsonb_build_object('paid_at',paid,'by',auth.uid(),'at',clock_timestamp())) end where key=s.key;
+    'Bank arrival time checked by owner: '||coalesce(s.value#>>'{payment_verified,paid_at}','none')||' -> '||coalesce((to_jsonb(paid)#>>'{}')||' ('||prec||')','none'));
+   update public.app_settings set value=case when paid is null then value-'payment_verified' else value||jsonb_build_object('payment_verified',jsonb_build_object('paid_at',paid,'precision',prec,'by',auth.uid(),'at',clock_timestamp())) end where key=s.key;
   end if;
  end if;
  return jsonb_build_object('timing',private.checkout_payment_timing(ord.id),'rules',s.value->'rules',
