@@ -48,7 +48,7 @@ const UNREAD_OFFLINE=['連線不穩，暫時讀不到訂單。你沒有被登出
 async function refresh(){const mine=++turn,stale=()=>mine!==turn;loaded=false;unread=null;profile=null;orders=[];
  if(!members.session){loaded=true;render();return true}
  render();let found=null,list=[],failed=null;
- try{found=await members.profile();if(stale())return false;if(found&&!found.must_change_password)list=await checkout.myOrders()}catch(e){failed=e}
+ try{found=await members.profile({timeout:20000});if(stale())return false;if(found&&!found.must_change_password)list=await checkout.myOrders()}catch(e){failed=e}
  if(stale())return false;
  profile=found;orders=list;loaded=true;
  if(failed){if(members.session)unread=failed.code==='rate_limited'?UNREAD_BUSY:failed.code==='unavailable'?UNREAD_OFFLINE:found?UNREAD_ORDERS:UNREAD;else tellError(failed)}
@@ -77,7 +77,8 @@ $('profileForm').onsubmit=e=>{e.preventDefault();const f=$('profileForm');if(inv
 $('signInForm').onsubmit=e=>{e.preventDefault();if(invalid($('signInForm'),'signin'))return;let done=false;run(async()=>{const f=$('signInForm');try{await members.signIn(f.email.value,f.password.value,captchaToken)}finally{resetCaptcha()}f.password.value='';tell('已登入。','Signed in.');done=true}).then(()=>{if(done)enter()})};
 $('signUpForm').onsubmit=e=>{e.preventDefault();if(invalid($('signUpForm'),'signup'))return;let done=false;run(async()=>{const f=$('signUpForm');try{await members.signUp(Object.fromEntries(new FormData(f)),captchaToken)}finally{resetCaptcha()}f.password.value='';f.password_confirm.value='';tell('註冊完成，已登入。','Signed up and signed in.');done=true}).then(()=>{if(done)enter()})};
 $('changeForm').onsubmit=e=>{e.preventDefault();if(invalid($('changeForm'),'change'))return;let done=false;run(async()=>{const f=$('changeForm');await members.changePassword(f.password.value,f.password_confirm.value);f.password.value='';f.password_confirm.value='';tell('新密碼已設定。','Your new password is set.');done=true}).then(()=>{if(done)enter()})};
-$('signOut').onclick=()=>run(async()=>{await members.signOut();turn++;editing=false;profile=null;orders=[];unread=null;loaded=true;tell('已登出。','Signed out.');render()});
+// 先收起訂單和個資（讀到一半的結果也作廢），再等伺服器回應。
+$('signOut').onclick=()=>run(async()=>{turn++;editing=false;profile=null;orders=[];unread=null;loaded=true;$('profileForm').reset();tell('登出中…','Signing out…');const left=members.signOut();render();await left;tell('已登出。','Signed out.');render()});
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate()};
 applyContactLink($('lineLink'));
 // ?tab=signup 直接開註冊頁，不等網路（Jacky 12/14）。

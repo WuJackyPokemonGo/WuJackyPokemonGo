@@ -207,9 +207,10 @@ body.home-page.shop-page .offer-filters :is(label,input[type=number]){min-height
 .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls :is(.region-prev,.region-next,.region-toggle){min-width:44px;min-height:44px}
 .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls .region-dot{min-width:44px;min-height:44px}
 @media(max-width:600px){
- /* 箭頭、九個圓點和播放鈕排成兩列 */
+ /* 九個圓點自己一排，箭頭和播放鈕在下一排 */
  .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls{flex-wrap:wrap}
- .shop-page .region-showcase[data-layout="banner"] .region-dots{display:contents}
+ .shop-page .region-showcase[data-layout="banner"] .region-dots{order:-1;flex:1 1 100%;justify-content:center}
+ .shop-page .region-showcase[data-layout="banner"] .region-carousel-controls .region-dot{flex:1 1 0;min-width:24px;max-width:44px}
 }
 @media(max-width:480px){
  /* 放大字時購物車列可以換行，「前往結帳」不會被切掉 */

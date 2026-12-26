@@ -72,3 +72,20 @@ test('清單開商品：只攔一般點擊，在同一頁開啟，關閉後焦�
  assert.match(js,/if\(!open\(idOf\(href\)\)\)return;e\.preventDefault\(\)/);
  assert.match(js,/a\.focus\(\{preventScroll:true\}\)/);
 });
+
+test('會員資料讀取的時限只在會員頁指定時才有；改資料、改密碼、結帳頁讀取都不帶時限',async()=>{
+ const {createMemberService}=await import('../member-service.mjs');
+ const KEY='wj_member_session_v1',m=new Map([[KEY,JSON.stringify({access_token:'a',refresh_token:'r',expires_at:9e15,user:{id:'u'}})]]),seen=[];
+ let hang=true;
+ const s=createMemberService({storage:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)},fetcher:async(url,o)=>{seen.push([o.method,!!o.signal]);
+  if(hang)return new Promise((_,no)=>{const keep=setTimeout(()=>no(Error('沒有逾時')),3000);o.signal?.addEventListener('abort',()=>{clearTimeout(keep);no(o.signal.reason)})});
+  return new Response(JSON.stringify([{user_id:'u'}]))}});
+ await assert.rejects(s.profile({timeout:30}),e=>e.name==='TimeoutError');assert.ok(s.session,'逾時不登出');
+ hang=false;seen.length=0;await s.profile();await s.updateProfile({line_name:'x'});await s.changePassword('password-1','password-1');
+ assert.deepEqual(seen,[['GET',false],['PATCH',false],['POST',false]]);
+ assert.match(read('account.mjs'),/members\.profile\(\{timeout:20000\}\)/);assert.match(read('checkout.mjs'),/profile=await members\.profile\(\)/);
+});
+
+test('登出先清掉訂單和個資，再等伺服器回應',()=>{
+ assert.match(read('account.mjs'),/run\(async\(\)=>\{turn\+\+;[^}]*profile=null;orders=\[\];[^}]*const left=members\.signOut\(\);render\(\);await left;/);
+});
