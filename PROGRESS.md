@@ -1,3 +1,10 @@
+## 2026-12-26 訂單通知草稿的審查修正（Claude；隔離分支，SQL 未在任何遠端執行）
+
+- payment-grace.sql 整份放進同一個交易；新增 checkout-safety-f1-f3-f4-f5-rollback.sql，本機比對函式內容和權限與套用前相同。
+- 自動取消、即將到期、待核對、待交付四種提醒補上事件名稱和訂單編號（兩份 store-maintenance/worker.mjs 都改，未部署）。
+- 「回報太久沒核對」只由 order-wait-reminders.sql 提醒；F 檔不再另外提醒。order-wait-reminders 兩個檔案照待上線版原樣帶入，沒有修改。
+- 順序：先部署 store-maintenance，再套 SQL。退回時相反。測試：tests/review-fixes-220.test.mjs 11 項。
+
 ## 2026-12-19 第十階段 V3 P0-2 追加：Dot V3 的 8 種套用順序用 F 檔實檔重跑（Duet；草稿 PR #218，未合併、未執行於遠端）
 
 - Dot 用舊 #204（1121b18）測 8 種順序 5 過 3 不過。改用第 2 版隔離＋F 檔實檔（tests/fixtures/checkout-safety-f-6992640.sql，原文未改）在本機 PGlite 重跑，通知佇列故障注入：

@@ -4,7 +4,9 @@
 --    同一筆重複操作不會重複寫；也可撤銷排除（同樣留紀錄）。一般會員不能呼叫（admin 權限檢查）。
 -- F3 自動取消通知 Jacky：checkout_expire_due 取消時寫一筆通知佇列（每筆訂單 1 次），區分付款方式與取消原因。
 -- F4 8591／海外收款截止前提醒：已開賣場或已聯繫、尚未收款、距保留期限 3 小時內，提醒 Jacky 核對一次。
--- F5 付款回報後未核對提醒：回報滿 12 小時提醒一次、滿 20 小時（接近 24 小時）再提醒一次；已核對或已關閉就不再提醒。
+-- F5 付款回報後未核對提醒：改由 order-wait-reminders.sql 統一處理（滿 3 小時提醒，每張訂單每天最多一則），本檔不再另外提醒，避免同一張單通知兩次。
+--    套用本檔時請一併套用 order-wait-reminders.sql，否則不會有「回報太久沒核對」的提醒。
+-- 執行本檔前先部署 store-maintenance，讓它認得 checkout_auto_cancelled、checkout_deadline_soon，否則會顯示成「系統提醒」。
 -- 通知只進 private.notification_outbox，由既有 store-maintenance 依 discord_notify 開關投遞；失敗保留在佇列、依既有規則重試（30 分鐘、最多 3 次）。
 -- 通知內容只有公開單號、LINE 名稱、付款方式、金額與時間，沒有 Email、查詢碼、帳號或截圖。
 -- 既有函式只改 3 處（錨點替換，找不到錨點就中止且不改任何東西；已套用就跳過，可重跑）：
@@ -38,7 +40,7 @@ begin
 end $$;
 revoke all on function private.checkout_notify_cancelled(uuid) from public,anon,authenticated;
 
--- F4、F5：提醒 Jacky。由 checkout_expire_due 在每次排程呼叫；各段以 dedupe_key 確保只寫一次。
+-- F4：提醒 Jacky。由 checkout_expire_due 在每次排程呼叫；以 dedupe_key 確保每張訂單只寫一次。
 create or replace function private.checkout_followup_reminders() returns integer language plpgsql security definer set search_path='' as $$
 declare n integer:=0;r record;
 begin
@@ -55,16 +57,6 @@ begin
    'type','checkout_deadline_soon','code',r.public_code,'method',r.m->>'payment_method','p8591_region',coalesce(r.m#>>'{p8591,region}','tw'),
    'line_name',r.m#>>'{contact,line_name}','minutes_left',greatest(0,floor(extract(epoch from r.until-now())/60))::int,
    'until',to_char(r.until at time zone 'Asia/Taipei','YYYY/MM/DD HH24:MI'))) on conflict(dedupe_key) do nothing;
-  if found then n:=n+1;end if;
- end loop;
- -- F5：已回報、尚未確認收款、訂單仍有效。滿 12 小時一次、滿 20 小時一次；確認收款或取消後就不再符合條件。
- for r in select o.id,o.public_code,s.value m,floor(extract(epoch from now()-(s.value->>'reported_at')::timestamptz)/3600)::int hours
-  from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
-  where coalesce((s.value->>'active')::boolean,false) and o.status in('pending_review','awaiting_payment') and o.received_amount_twd=0
-   and s.value ? 'payment_report' and (s.value->>'reported_at')::timestamptz<=now()-interval '12 hours' loop
-  insert into private.notification_outbox(dedupe_key,payload) values('checkout_report_waiting:'||r.id::text||':'||case when r.hours>=20 then '20' else '12' end,jsonb_build_object(
-   'type','checkout_report_waiting','code',r.public_code,'method',r.m->>'payment_method','p8591_region',coalesce(r.m#>>'{p8591,region}','tw'),
-   'line_name',r.m#>>'{contact,line_name}','hours',r.hours,'stage',case when r.hours>=20 then 20 else 12 end)) on conflict(dedupe_key) do nothing;
   if found then n:=n+1;end if;
  end loop;
  return n;
