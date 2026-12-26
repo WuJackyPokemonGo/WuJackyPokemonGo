@@ -229,11 +229,14 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
   const preview=el('pre',null,'member-note-preview');const refresh=()=>{const t=contactNote(sel.value,handle());preview.textContent=t??'（選擇聯絡管道並填名稱後會產生備註文字）';addBtn.disabled=!t;copyNote.disabled=!t};
   const copyNote=el('button','複製備註文字','alt');copyNote.type='button';copyNote.onclick=async()=>{try{await navigator.clipboard.writeText(preview.textContent);copyNote.textContent='已複製 ✓'}catch{copyNote.textContent='請手動複製'}};
   const addBtn=el('button','加到備註最前面（不覆蓋）','alt');addBtn.type='button';
-  addBtn.onclick=()=>run(async()=>{const t=contactNote(sel.value,handle());const note=prependNote(m.admin_note,t);if(note===String(m.admin_note??'')){notify('備註裡已經有這段，沒有重複加。');return}
+  addBtn.onclick=()=>run(async()=>{const t=contactNote(sel.value,handle());const now=await currentNote(m),note=prependNote(now,t);if(note===String(now??'')){notify('備註裡已經有這段，沒有重複加。');return}
    await rpc('admin_members','update',{user_id:m.user_id,admin_note:note});notify('已加到備註最前面，原本的備註保留。');d.close();d.remove();await loadMembers();const fresh=memberRows.find(x=>x.user_id===m.user_id);if(fresh)openMember(fresh)});
   for(const x of [sel,f.line_original_name,f.line_custom_name])x.addEventListener('input',refresh);
   const copies=el('div',null,'actions member-copy');if(m.member_code)copies.append(copyButton('複製 LINE 自訂名稱',lineFriendName(m.member_code,m)));if(isCustomer(m))copies.append(copyButton(`複製標籤「${LINE_TAG}」`,LINE_TAG));copies.append(copyNote,addBtn);
-  box.append(f,el('h4','客戶備註格式'),preview,copies);refresh();return box}
+  const seen=el('p','備註另一位管理員也看得到。','muted');
+  box.append(f,el('h4','客戶備註格式'),preview,copies,seen);refresh();return box}
+ // 另一位管理員可能剛改過備註：送出前重讀，不用開頁時的舊內容。讀不到這位會員就不送出。
+ async function currentNote(m){const row=(await rpc('admin_members','list',{q:m.email??''})).find(x=>x.user_id===m.user_id);if(!row)throw Error('讀不到這位會員最新的備註，沒有送出。請重新整理會員名單再試。');return row.admin_note}
  // 回傳 true＝名單已更新；false＝查詢途中又查了別的（或登出），這次的結果不用。
  async function loadMembers(){
   const version=epoch,seq=++memberSeq,q=msearch.value.trim(),stale=()=>version!==epoch||seq!==memberSeq;
@@ -246,9 +249,12 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  // 全部讀完、而且還是最新的查詢，才一次換上新資料。
  async function fetchMembers(q,stale){
   const all=!q||owner===true||owner!==false&&(isMemberNoQuery(q)||isOrderCodeQuery(q));let rows,admins=[];
-  try{rows=await rpc('admin_members','list',{q:all?'':q});admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)&&!stale()){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return 'missing'}throw e}if(stale())return false;
+  const list=v=>rpc('admin_members','list',{q:v});
+  try{rows=await list(all?'':q);admins=await rpc('admin_members','admins',{}).catch(()=>[])}catch(e){if(missing(e)&&!stale()){mlist.replaceChildren(el('p','會員資料庫尚未套用。','muted'));return 'missing'}throw e}if(stale())return false;
   // 會員中心 P1：會員編號與帳號分類只有 Jacky 本人讀得到（owner_members）；其他帳號 owner=false，名單照舊。
   const numbers=await ownerNumbers();if(stale())return false;
+  // 先抓了全部、結果不是 Jacky 本人：改用原本的搜尋字重查，不能列出全部會員。
+  if(all&&q&&!numbers){rows=await list(q);if(stale())return false}
   // 會員中心 P2：最近登入、聯絡管道（owner_roster）；訂單編號搜尋。資料庫還沒套用 P2 就照 P1 顯示。
   let roster=null,found=null;const optional=e=>{if(missing(e))return null;throw e};
   if(numbers){roster=await rpc('owner_roster','list').catch(optional);if(stale())return false;
@@ -263,9 +269,9 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  function renderMembers(){mlist.replaceChildren();const q=msearch.value.trim();
   // 名單和搜尋框對不上時不顯示任何會員，避免點到上一次查詢的人
   if(!localSearch(q)&&q!==shownQ){if(loadingQ!==null||shownQ!==null)mlist.append(el('p',loadingQ===q?'查詢中…':q?`按 Enter 查詢「${q}」。`:'按 Enter 顯示全部會員。','muted member-waiting'));return}
-  const base=memberRows.filter(m=>isCustomer(m)&&(!owner||(isOrderCodeQuery(q)?orderUser!=null&&m.user_id===orderUser:memberMatches(m,q)))),sorted=owner?sortMembersOwner(filterMembers(base,mfilter.value),msort.value):sortMembers(base,msort.value);
+  const byNo=isMemberNoQuery(q)?m=>memberNoMatches(m.member_code,q)?0:1:null,base=memberRows.filter(m=>isCustomer(m)&&(!owner||(isOrderCodeQuery(q)?orderUser!=null&&m.user_id===orderUser:memberMatches(m,q)))),sorted=owner?sortMembersOwner(filterMembers(base,mfilter.value),msort.value):sortMembers(base,msort.value);
   // 客人剛改過資料的排前面
-  const changed=m=>m.unseen_changes?.length>0,rows=[...sorted.filter(changed),...sorted.filter(m=>!changed(m))];if(!rows.length){mlist.append(el('p','沒有符合的會員。','muted'));return}
+  const changed=m=>m.unseen_changes?.length>0,rows=[...sorted.filter(changed),...sorted.filter(m=>!changed(m))];if(byNo)rows.sort((a,b)=>byNo(a)-byNo(b));if(!rows.length){mlist.append(el('p','沒有符合的會員。','muted'));return}
   for(const m of rows){const c=memberCard(m),card=el('article',null,'member-card');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','開啟會員：'+c.name);
    const head=el('div',null,'member-card-head'),name=el('strong',c.name,'member-card-name');if(m.member_code)name.prepend(el('span',m.member_code,'member-no'));if(c.original)name.append(el('span',c.original,'member-card-original'));head.append(name);for(const t of c.tags)head.append(el('span',t,'member-tag'+(t==='停權'?' is-red':t==='改名'||t==='改資料'?' is-orange':'')));if(c.amount)head.append(el('span',c.amount,'member-card-amount'));
    card.append(head,el('p',c.line,'member-card-line'));if(owner&&m.primary_channel)card.append(el('p',[channelLabel(m.primary_channel)+(m.verify_status==='manual_verified'?'・已核對':m.primary_channel==='unconfirmed'?'':'・未核對'),m.last_sign_in_at?'最近登入 '+taipeiShort(m.last_sign_in_at):'尚無登入紀錄'].filter(Boolean).join('・'),'member-card-meta'));card.onclick=()=>openMember(m);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMember(m)}};mlist.append(card)}}
@@ -296,7 +302,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
   run(async()=>{const list=await rpc('admin_members','orders',{user_id:m.user_id});orders.replaceChildren();if(!list.length){orders.append(el('p','沒有訂單。','muted'));return}
    for(const o of list){const b=el('button',null,'alt member-order');b.type='button';const st=ownerStatus(o);b.append(el('span',st.label,'status-pill tone-'+st.tone),el('span',`${o.code}・${twd(o.total)}`),el('small',taipeiShort(o.created_at)));b.onclick=()=>{d.close();d.remove();run(()=>openOrder(o.id))};orders.append(b)}})}
  // 後台編輯會員（Jacky 12/11）：備註名／備註只有後台看得到；LINE 名稱／LINE ID／FB 會改到客人的會員資料（舊訂單不變）。
- function editMember(m,page){const d=el('dialog',null,'member-page member-edit');const form=el('form');const inputs={};
+ function editMember(m,page){const d=el('dialog',null,'member-page member-edit');const form=el('form');const inputs={};let noteNow=null;
   form.append(el('h2','編輯 '+memberCard(m).name));
   for(const [k,label,max] of MEMBER_FIELDS){const wrap=el('label',null,'member-edit-field');wrap.append(el('span',label));
    const input=el(k==='admin_note'?'textarea':'input');input.name=k;input.value=m[k]??'';input.maxLength=max*2;if(k==='admin_note')input.rows=3;if(k==='line_name')input.required=true;
@@ -306,7 +312,9 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
   const acts=el('div',null,'actions member-actions');acts.append(save,cancel);form.append(acts);d.append(form);
   form.onsubmit=e=>{e.preventDefault();let payload;try{payload=memberEditPayload(m,Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value])))}catch(err){alert(err.message);return}
    if(!Object.keys(payload).length){d.close();d.remove();return}
-   run(async()=>{save.disabled=true;try{await rpc('admin_members','update',{user_id:m.user_id,...payload})}finally{save.disabled=false}
+   run(async()=>{save.disabled=true;try{
+     if('admin_note' in payload){const now=String(await currentNote(m)??'');if(now!==String(m.admin_note??'')){m.admin_note=now;if(noteNow)noteNow.remove();noteNow=el('p','備註剛被改成：'+(now||'（空白）')+'。你打的內容還在上面，合併後再按一次儲存。','member-status is-error');inputs.admin_note.after(noteNow);inputs.admin_note.focus();return}}
+     await rpc('admin_members','update',{user_id:m.user_id,...payload})}finally{save.disabled=false}
     notify?.('已儲存會員資料。');d.close();d.remove();page.close();page.remove();await loadMembers();const fresh=memberRows.find(x=>x.user_id===m.user_id);if(fresh)openMember(fresh)})};
   document.body.append(d);d.showModal();inputs.admin_nickname.focus()}
  // Shown once; not kept anywhere. Closing the dialog clears it from the page.

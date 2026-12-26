@@ -1,5 +1,6 @@
 -- 回復 checkout-notify-isolation.sql（第 2 版草稿，未在正式或測試環境執行；本機 PGlite 已驗證）。
--- 做法：拆掉外殼，把 *_unsafe 改回原名，權限照外殼的抄回去。函式內容從頭到尾沒被改過，所以改回名稱就是原狀。
+-- 逾時取消先拿掉「逐筆處理」的兩段，回到套用前的內容。
+-- 做法：拆掉外殼，把 *_unsafe 改回原名，權限照外殼的抄回去。除了逾時取消，函式內容沒被改過，所以改回名稱就是原狀。
 -- 第 2 版用 private.checkout_isolation_unwrap()；只套過第 1 版（#204）的資料庫沒有這個函式，改走下面第 1 版的做法。
 -- private.checkout_failures 保留（只是錯誤紀錄，不影響任何功能）；確定不需要再手動 drop。
 -- 可重跑：沒包過的會跳過。
@@ -38,6 +39,13 @@ begin
   revoke all on function private.checkout_notify(text,uuid) from public,anon,authenticated;
  end if;
 end $unwrap$;
+do $each$
+begin
+ if to_regprocedure('private.checkout_expire_each(boolean)') is not null then perform private.checkout_expire_each(false);end if;
+end $each$;
+drop function if exists private.checkout_expire_each(boolean);
+drop function if exists private.checkout_expire_alert(integer);
+drop function if exists private.checkout_overdue(jsonb);
 drop function if exists private.checkout_isolation_wrap();
 drop function if exists private.checkout_isolation_unwrap();
 drop function if exists private.checkout_isolation_assert();

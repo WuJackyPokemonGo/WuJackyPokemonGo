@@ -51,9 +51,9 @@ test('順序 I→F（F 之後沒再跑隔離）：F 蓋掉外殼時 assert 會�
  const bare=await run([iso,F]);
  assert.equal((await status(bare)).checkout_notify_cancelled,'unwrapped','F 重建的函式沒有外殼');
  await assert.rejects(q(bare,'select private.checkout_isolation_assert()'),/checkout_notify_cancelled=unwrapped/,'部署檢查一定看得到');
- // 沒有重包時的實際後果（記錄給 Dot 對照）：自動取消整輪失敗、回 -1（不是靜默 0），逾時單仍待付款，失敗留在 checkout_failures。
- const r=await scenario(bare);assert.equal(r.due,-1);assert.equal(r.expired,'pending_review');assert.equal(r.reported,'pending_review');
- assert.ok((await q(bare,"select count(*)::int n from private.checkout_failures where key='checkout_expire_due'"))[0].n===1);
+ // 沒有重包時的實際後果：那一筆取消不成、仍待付款，失敗留在 checkout_failures（12/26 起逐筆處理，不再整輪失敗）。
+ const r=await scenario(bare);assert.equal(r.due,0);assert.equal(r.expired,'pending_review');assert.equal(r.reported,'pending_review');
+ assert.ok((await q(bare,"select count(*)::int n from private.checkout_failures where key like 'checkout_expire_order:%'"))[0].n===1);
  const fixedDb=await run([iso,Fc]);assert.deepEqual(await status(fixedDb),ALL_OK);assert.deepEqual(await scenario(fixedDb),OK);
  const twice=await run([Fc,iso,Fc,iso,Fc]);assert.deepEqual(await status(twice),ALL_OK);assert.deepEqual(await scenario(twice),OK);
  const noIso=await run([Fc]);assert.equal((await q(noIso,"select to_regprocedure('private.checkout_isolation_wrap()') r"))[0].r,null,'沒有隔離時結尾直接跳過');

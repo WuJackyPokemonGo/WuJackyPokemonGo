@@ -1,3 +1,11 @@
+## 2026-12-26 訂單與會員中心第二次修正（Claude；分支 claude/friendly-cray-orders-fix2，未合併、未部署、SQL 未執行）
+
+- 逾時取消逐筆處理：一筆失敗只跳過那一筆，其他照常；取消前重讀訂單狀態。有失敗時每天最多一則系統提醒，只有筆數。寫在 checkout-notify-isolation.sql，退回檔會還原；套用順序不變。
+- 「確認是期限內付款」的時間精度和改付款時間一致（預設到分鐘），回傳寫明訂單仍是已取消、下一步是重新下單或人工處理。
+- 後台備註送出前重讀最新內容；會員搜尋兼看編號和 LINE ID；非本人的管理員查編號時改用原搜尋字重查。
+- 檢查：scripts/checkout-race-check.mjs（真的多連線，需要本機 PostgreSQL 16，不在 npm test 內）、scripts/member-search-race-check.cjs。
+- 待辦：恢復已取消訂單、逾時排除的後台按鈕，等店主決定。
+
 ## 2026-12-26 第二波整合候選版（Claude；分支 claude/friendly-cray-wave2，未合併、未部署、SQL 未執行）
 
 - 從全站外觀開出，依序合入最新 main、買前摘要、商品標示、訂單與會員中心整合。首頁概念版沒有放進來。

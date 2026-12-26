@@ -93,3 +93,8 @@ test('Jacky 本人的搜尋：LINE 原始／自訂名稱、備註、M 編號都�
  for(const q of ['bobby原名','阿伯','色違','AMY@X','m2','M000002',''])assert.ok(memberMatches(m,q),q);
  for(const q of ['M3','不存在'])assert.ok(!memberMatches(m,q),q);
 });
+
+test('LINE ID 長得像會員編號（a1234、m18）也搜得到；編號比對照舊',()=>{
+ const m={member_code:'M000002',line_id:'a1234'};for(const q of ['a1234','A1234','M2'])assert.ok(memberMatches(m,q),q);for(const q of ['a12345','M3'])assert.ok(!memberMatches(m,q),q);
+ assert.ok(memberMatches({member_code:'M000005',line_id:'m18amy'},'m18'));
+});

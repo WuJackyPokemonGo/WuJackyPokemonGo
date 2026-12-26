@@ -24,6 +24,9 @@ const def=async(db,sig)=>(await q(db,`select pg_get_functiondef('private.${sig}'
 const exists=async(db,sig)=>(await q(db,`select to_regprocedure($1) r`,['private.'+sig]))[0].r!==null;
 const canExec=async(db,role,sig)=>(await q(db,`select has_function_privilege($1,$2,'execute') a`,[role,'private.'+sig]))[0].a;
 const body=d=>d.slice(d.indexOf('$function$'));
+// 逾時取消會插入「逐筆處理」兩段（12/26）；拿掉這兩段後，其餘內容要和原函式一字不差。
+const EACH=/  begin -- checkout-expire-each\n[\s\S]*?continue;end if;\n|  exception when others then\n[\s\S]*?\n  end;\n(?= end loop;)| if failed>0 then [^\n]*\n|failed integer:=0;m jsonb;/g;
+const plain=d=>d.replace(EACH,'');
 
 // 下單、回報、後台：同 payment-grace 測試的假資料流程。
 async function store(db,{discord=true}={}){
@@ -49,7 +52,7 @@ test('正常建立：三個必要函式都包好，F 檔函式不存在就標 ab
  await db.exec(iso);
  assert.deepEqual(await status(db),{checkout_notify:'ok',checkout_8591_reminders:'ok',checkout_notify_cancelled:'absent',checkout_followup_reminders:'absent',checkout_expire_due:'ok'});
  for(const [f,a] of WRAPPED){
-  assert.equal(body(await def(db,`${f}_unsafe(${a})`)),body(before[f]),`${f} 內容原樣保留`);
+  assert.equal(plain(body(await def(db,`${f}_unsafe(${a})`))),body(before[f]),`${f} 內容原樣保留`);
   assert.match(await def(db,`${f}(${a})`),/checkout-notify-isolation:v2 wrapper/);
   for(const r of ['anon','authenticated','service_role'])assert.equal(await canExec(db,r,`${f}_unsafe(${a})`),false,`${r} 不能直接叫 ${f}_unsafe`);
   for(const r of ['anon','authenticated'])assert.equal(await canExec(db,r,`${f}(${a})`),false,`${r} 不能叫 ${f}`);
@@ -139,17 +142,17 @@ test('核心交易失敗不會被當成功：庫存不足、重複回報都照�
  assert.equal((await failures(db)).length,0,'核心錯誤沒有被吞掉當成通知錯誤');
 });
 
-test('自動取消失敗：回 -1、訂單不當成已取消、失敗記下仍逾時的筆數；客人照樣能下單；修好後只取消一次、庫存只釋放一次',async()=>{
+test('單筆取消失敗：只跳過那一筆、不當成已取消、記下失敗；客人照樣能下單；修好後只取消一次、庫存只釋放一次',async()=>{
  const db=await fresh();await db.exec(iso);const s=await store(db);
  const o=s.order();await s.api('create',o);await s.shift(o.request_id,"now()-interval '3 hours'");
  await db.exec(`create function public.t_fail_cancel() returns trigger language plpgsql as $$begin if new.status='cancelled' then raise exception 'cancel blocked (test)';end if;return new;end$$;
   create trigger t_fail_cancel before update on public.orders for each row execute function public.t_fail_cancel();`);
- assert.equal((await q(db,'select private.checkout_expire_due() n'))[0].n,-1,'失敗回 -1，不是 0');
+ assert.equal((await q(db,'select private.checkout_expire_due() n'))[0].n,0,'這筆沒有取消');
  assert.equal((await q(db,'select status from orders where id=$1',[o.request_id]))[0].status,'pending_review','沒有被標成已取消');
  assert.equal((await q(db,"select count(*)::int n from audit_logs where action='checkout_auto_cancelled'"))[0].n,0,'沒有半筆取消紀錄');
- const f=(await failures(db)).find(x=>x.key==='checkout_expire_due');assert.ok(f);assert.equal(f.last_context.overdue_active,1);assert.match(f.last_error,/cancel blocked/);
+ const key='checkout_expire_order:'+o.request_id,f=(await failures(db)).find(x=>x.key===key);assert.ok(f);assert.match(f.last_error,/cancel blocked/);
  // 客人照樣能下單（逾時取消失敗不會連帶讓下單失敗）；下單時會再試一次並累加次數。
- await s.api('create',s.order());assert.ok((await failures(db)).find(x=>x.key==='checkout_expire_due').count>=2);
+ await s.api('create',s.order());assert.ok((await failures(db)).find(x=>x.key===key).count>=2);
  // 庫存保留是即時算的：回報期限一過，這筆就不再佔庫存（不必等取消成功），所以取消失敗不會讓庫存一直卡住。
  assert.equal(await s.held(),1,'只剩第二筆新訂單佔 1 件');
  await db.exec('drop trigger t_fail_cancel on public.orders;');
@@ -178,7 +181,7 @@ test('交易回滾：提醒在取消之後失敗，取消照常成立、提醒�
 test('拆外殼、包回去、回復檔：函式與權限回到原狀；回復檔可重跑',async()=>{
  const db=await fresh();const orig={},acl={};for(const [f,a] of WRAPPED){orig[f]=await def(db,`${f}(${a})`);acl[f]=await canExec(db,'service_role',`${f}(${a})`)}
  await db.exec(iso);await q(db,'select private.checkout_isolation_unwrap()');
- for(const [f,a] of WRAPPED){assert.equal(await def(db,`${f}(${a})`),orig[f],f);assert.equal(await exists(db,`${f}_unsafe(${a})`),false);assert.equal(await canExec(db,'service_role',`${f}(${a})`),acl[f],f+' 權限')}
+ for(const [f,a] of WRAPPED){assert.equal(plain(await def(db,`${f}(${a})`)),orig[f],f);assert.equal(await exists(db,`${f}_unsafe(${a})`),false);assert.equal(await canExec(db,'service_role',`${f}(${a})`),acl[f],f+' 權限')}
  await q(db,'select private.checkout_isolation_wrap()');assert.equal((await status(db)).checkout_notify,'ok');
  await db.exec(rollback);await db.exec(rollback);
  for(const [f,a] of WRAPPED){assert.equal(await def(db,`${f}(${a})`),orig[f],f);assert.equal(await canExec(db,'service_role',`${f}(${a})`),acl[f])}
@@ -199,4 +202,28 @@ test('外殼只攔外殼自己的錯：所有外殼都有標記、只呼叫自�
  }
  assert.match(iso,/^begin;/m);assert.match(iso,/^commit;\s*$/m);
  assert.doesNotMatch(iso,/insert into public\.|update public\.|delete from public\./,'本檔不改任何訂單、設定或商品資料');
+});
+
+test('一筆失敗不影響其他筆；每天最多一則系統提醒，內容沒有客人資料；關閉通知就不發',async()=>{
+ const db=await fresh();await db.exec(iso);const s=await store(db),list=[s.order(),s.order(),s.order()];
+ for(const o of list){await s.api('create',o);await s.shift(o.request_id,"now()-interval '3 hours'")}
+ // 下單時會順便跑一次逾時取消，所以先全部放回未取消，再讓中間那筆固定失敗。
+ for(const o of list){await q(db,"update orders set status='pending_review',cancelled_at=null,cancellation_reason=null where id=$1",[o.request_id]);await q(db,"update app_settings set value=value||'{\"active\":true}'::jsonb where key=$1",['checkout_order:'+o.request_id])}
+ const bad=[...list].map(o=>o.request_id).sort()[1];
+ await db.exec(`create function public.t_fail_one() returns trigger language plpgsql as $$begin if new.status='cancelled' and new.id='${bad}' then raise exception 'one bad order (test)';end if;return new;end$$;
+  create trigger t_fail_one before update on public.orders for each row execute function public.t_fail_one();`);
+ assert.equal((await q(db,'select private.checkout_expire_due() n'))[0].n,2,'另外兩筆照常取消');
+ assert.deepEqual((await q(db,"select id::text from orders where status<>'cancelled'")).map(x=>x.id),[bad]);
+ await q(db,'select private.checkout_expire_due() n');
+ const alerts=await q(db,"select payload from private.notification_outbox where dedupe_key like 'checkout_expire_failed:%'");assert.equal(alerts.length,1,'同一天只有一則');
+ assert.deepEqual(Object.keys(alerts[0].payload).sort(),['code','count','day','type']);assert.equal(alerts[0].payload.count,1);
+ const {discordText}=await import('../supabase/functions/store-maintenance/worker.mjs');const text=discordText(alerts[0].payload);assert.match(text,/逾時自動取消有 1 筆沒有完成/);assert.doesNotMatch(text,/買家|@example|WJ-/);
+ await db.exec("delete from private.notification_outbox;update public.app_settings set value=value||'{\"discord_notify\":false}'::jsonb where key='self_checkout'");
+ await q(db,'select private.checkout_expire_due() n');assert.equal((await q(db,'select count(*)::int n from private.notification_outbox'))[0].n,0);
+});
+test('整輪失敗（例如鎖不到）也會提醒一次，回 -1',async()=>{
+ const db=await fresh();await db.exec(iso);await store(db);
+ await db.exec("create or replace function private.checkout_expire_due_unsafe() returns integer language plpgsql as $$begin raise exception 'whole run failed (test)';end$$;");
+ assert.equal((await q(db,'select private.checkout_expire_due() n'))[0].n,-1);
+ assert.equal((await q(db,"select count(*)::int n from private.notification_outbox where dedupe_key like 'checkout_expire_failed:%'"))[0].n,1);
 });

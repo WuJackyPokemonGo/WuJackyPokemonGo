@@ -14,10 +14,14 @@
 --   4. 逾時取消整輪失敗時只回 0，看不出是「沒有要取消」還是「失敗」
 --      → 改回 -1，並在 checkout_failures 記下失敗當下仍逾時未取消的訂單數（last_context.overdue_active），資料庫也會留 warning。
 --
+--   5.（12/26）逾時取消改成每筆各自處理：一筆失敗只跳過那一筆，其他照常取消；取消前先鎖住並重讀訂單，
+--      已回報付款或還沒到期就跳過。有失敗時寫進 checkout_failures，並且每天最多發一則系統提醒（只有筆數，沒有客人資料）。
+--
 -- 不變的部分：
 --   - 外殼只攔「通知、提醒」與「逾時取消整輪」的錯誤。下單、付款回報、取消等核心動作本身出錯，照樣報錯、整筆回滾，不會當成功。
 --   - 外殼內的錯誤只回滾外殼那一層（子交易），外面已完成的下單、回報照常成立。
 --   - 不複製任何函式內容：外殼呼叫原函式，原函式只改名，所以正式庫和 repo 有差異也會原樣保留。
+--     例外是逾時取消（第 5 點）：在原函式插入兩段，找不到插入位置就整份中止、什麼都不改；退回檔會拿掉這兩段。
 --   - 權限：外殼沿用原函式的執行權限（逐一複製），*_unsafe 只留擁有者，客人、匿名、service_role 都不能直接呼叫。
 --   - 防重複：取消仍是 for update skip locked＋active=false；庫存保留是即時算的（checkout_held），不會重複加回；通知 dedupe_key 唯一。
 --
@@ -71,6 +75,25 @@ begin
 exception when others then return null;
 end $$;
 revoke all on function private.checkout_overdue_active() from public,anon,authenticated;
+
+-- 這張單現在是不是真的逾時（還在保留、沒回報、回報期限已過）。和 checkout_overdue_active 同一個算法。
+create or replace function private.checkout_overdue(m jsonb) returns boolean language sql stable set search_path='' as $$
+ select coalesce(not (m ? 'payment_report') and coalesce((m->>'active')::boolean,false)
+  and (m->>'hold_until')::timestamptz+make_interval(mins=>coalesce((m->>'report_grace_minutes')::int,0))<=now(),false)
+$$;
+revoke all on function private.checkout_overdue(jsonb) from public,anon,authenticated;
+
+-- 逾時取消有失敗時的提醒：台灣時間每天最多一則，只寫筆數。舊版通知程式會顯示成一般「系統提醒」。
+create or replace function private.checkout_expire_alert(p_failed integer) returns void language plpgsql security definer set search_path='' as $$
+declare today text:=to_char(now() at time zone 'Asia/Taipei','YYYY-MM-DD');
+begin
+ if not coalesce((select (value->>'discord_notify')::boolean from public.app_settings where key='self_checkout'),false) then return;end if;
+ insert into private.notification_outbox(dedupe_key,payload) values('checkout_expire_failed:'||today,
+  jsonb_build_object('type','checkout_expire_failed','code','AUTO_CANCEL_FAILED','day',today,'count',p_failed)) on conflict(dedupe_key) do nothing;
+exception when others then
+ raise warning 'checkout_expire_alert failed: % %',sqlstate,sqlerrm;
+end $$;
+revoke all on function private.checkout_expire_alert(integer) from public,anon,authenticated;
 
 -- 要包的函式。required=false 的是 F 檔才有的函式，存在才包。on_fail 是外殼攔到錯誤時的回傳值。
 create or replace function private.checkout_isolation_targets() returns table(fn text,args text,ret text,on_fail text,required boolean)
@@ -133,14 +156,15 @@ begin
  -- checkout-notify-isolation:v2 wrapper（由 private.checkout_isolation_wrap() 產生，勿手改）
  %4$s
 exception when others then
- perform private.checkout_record_failure(concat_ws(':',%5$L%6$s),%5$L,sqlstate,sqlerrm,%7$s);
+ perform private.checkout_record_failure(concat_ws(':',%5$L%6$s),%5$L,sqlstate,sqlerrm,%7$s);%9$s
  raise warning 'checkout-notify-isolation: %% failed: %% %%',%5$L,sqlstate,sqlerrm;
  %8$s
 end $b$$w$,
   t_fn,params,t_ret,
   case when t_ret='void' then format('perform private.%I(%s);',t_fn||'_unsafe',callargs) else format('return private.%I(%s);',t_fn||'_unsafe',callargs) end,
   t_fn,keyparts,ctx,
-  case when t_ret='void' then 'return;' else 'return '||t_on_fail||';' end);
+  case when t_ret='void' then 'return;' else 'return '||t_on_fail||';' end,
+  case when t_fn='checkout_expire_due' then ' perform private.checkout_expire_alert(private.checkout_overdue_active());' else '' end);
 end $mk$;
 revoke all on function private.checkout_isolation_make_wrapper(text,text,text,text,regprocedure) from public,anon,authenticated;
 
@@ -224,6 +248,35 @@ begin
 end $$;
 revoke all on function private.checkout_isolation_unwrap() from public,anon,authenticated;
 
+-- 逾時取消逐筆處理。可重跑：已經改過就跳過。退回檔用同樣的文字拿掉，兩邊要一起改。
+create or replace function private.checkout_expire_each(p_on boolean) returns text language plpgsql set search_path='' as $fn$
+declare target regprocedure:=to_regprocedure('private.checkout_expire_due()');src text;i integer;
+ olds text[]:=array[
+  'declare n integer:=0;r record;',
+  E'  order by o.id for update of o skip locked loop\n',
+  E'  n:=n+1;\n end loop;\n'];
+ news text[]:=array[
+  'declare n integer:=0;r record;failed integer:=0;m jsonb;',
+  E'  order by o.id for update of o skip locked loop\n  begin -- checkout-expire-each\n'
+  ||E'  -- 等到鎖之後重讀：客人可能剛好回報付款，或期限被延後。設定列被別人鎖住就下一輪再處理。\n'
+  ||E'  select value into m from public.app_settings where key=''checkout_order:''||r.id::text for update skip locked;\n'
+  ||E'  if not found or not private.checkout_overdue(m) then continue;end if;\n',
+  E'  n:=n+1;\n  exception when others then\n   failed:=failed+1;perform private.checkout_record_failure(''checkout_expire_order:''||r.id::text,''checkout_expire_due'',sqlstate,sqlerrm);\n   raise warning ''checkout_expire_due: one order failed: % %'',sqlstate,sqlerrm;\n  end;\n end loop;\n if failed>0 then perform private.checkout_expire_alert(failed);end if;\n'];
+begin
+ if private.checkout_isolation_is_wrapper(target) then target:=to_regprocedure('private.checkout_expire_due_unsafe()');end if;
+ if target is null then return 'absent';end if;
+ src:=pg_get_functiondef(target);
+ if (position('checkout-expire-each' in src)>0)=p_on then return 'ok';end if;
+ for i in 1..3 loop
+  if (length(src)-length(replace(src,case when p_on then olds[i] else news[i] end,'')))/length(case when p_on then olds[i] else news[i] end)<>1 then
+   raise exception 'checkout-notify-isolation: anchor % not found in checkout_expire_due',i;end if;
+  src:=replace(src,case when p_on then olds[i] else news[i] end,case when p_on then news[i] else olds[i] end);
+ end loop;
+ execute src;return 'patched';
+end $fn$;
+revoke all on function private.checkout_expire_each(boolean) from public,anon,authenticated;
+
+select private.checkout_expire_each(true);
 select private.checkout_isolation_wrap();
 select private.checkout_isolation_assert();
 

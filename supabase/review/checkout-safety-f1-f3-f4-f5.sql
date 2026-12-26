@@ -66,9 +66,12 @@ revoke all on function private.checkout_followup_reminders() from public,anon,au
 -- F1 後台動作（獨立函式，不改 admin_checkout 本體）：
 --  timeout_status：查某訂單的買家目前 30 天有效逾時次數與排除狀態。
 --  exclude_timeout：只限自動取消的訂單；付款時間必須在該單付款期限（hold_until）之前或當下；原因 2～500 字。
+--    付款時間只到分鐘（和 order-rules-and-timing.sql 一樣，沒有註明精度就當 minute），下單那一分鐘內付款也算數。
+--    只排除計次，訂單仍是已取消：回傳的 next_step 會寫下一步。
 --  restore_timeout：撤銷排除（例如誤按），原因必填。
 create or replace function private.admin_checkout_followup(p_action text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare ord public.orders;s public.app_settings;paid timestamptz;reason text;
+declare ord public.orders;s public.app_settings;paid timestamptz;reason text;prec text;
+ next_step constant text:='訂單仍是已取消，不會自動恢復。請客人重新下單，或由店主人工處理。';
 begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
  select * into ord from public.orders where id=(p_payload->>'id')::uuid for update;
@@ -83,12 +86,14 @@ begin
  reason:=btrim(coalesce(p_payload->>'reason',''));
  if length(reason) not between 2 and 500 then raise check_violation using message='A reason is required';end if;
  if p_action='exclude_timeout' then
-  if s.value ? 'timeout_excluded' then return jsonb_build_object('excluded',s.value->'timeout_excluded','changed',false);end if;
+  if s.value ? 'timeout_excluded' then return jsonb_build_object('excluded',s.value->'timeout_excluded','changed',false,'next_step',next_step);end if;
   begin paid:=(p_payload->>'paid_at')::timestamptz;exception when others then paid:=null;end;
-  if paid is null or paid>(s.value->>'hold_until')::timestamptz or paid<ord.created_at then raise check_violation using message='Payment time must be within the payment deadline';end if;
+  prec:=coalesce(p_payload->>'precision','minute');
+  if prec not in('minute','second') then raise check_violation using message='Unknown payment time precision';end if;
+  if paid is null or not isfinite(paid) or paid>(s.value->>'hold_until')::timestamptz or paid<date_trunc(prec,ord.created_at) then raise check_violation using message='Payment time must be within the payment deadline';end if;
   update public.app_settings set value=value||jsonb_build_object('timeout_excluded',jsonb_build_object('by',auth.uid(),'at',clock_timestamp(),'reason',reason,'paid_at',paid)),updated_at=now() where key=s.key returning * into s;
   insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_timeout_excluded',left(reason,500));
-  return jsonb_build_object('excluded',s.value->'timeout_excluded','changed',true);
+  return jsonb_build_object('excluded',s.value->'timeout_excluded','changed',true,'next_step',next_step);
  end if;
  if not (s.value ? 'timeout_excluded') then return jsonb_build_object('excluded',null,'changed',false);end if;
  update public.app_settings set value=(value-'timeout_excluded')||jsonb_build_object('timeout_exclusion_history',coalesce(value->'timeout_exclusion_history','[]'::jsonb)||jsonb_build_array(value->'timeout_excluded'||jsonb_build_object('restored_by',auth.uid(),'restored_at',clock_timestamp(),'restore_reason',reason))),updated_at=now() where key=s.key;

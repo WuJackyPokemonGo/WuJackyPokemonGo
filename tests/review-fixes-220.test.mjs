@@ -123,3 +123,13 @@ for(const [name,run,notice] of [['repo 版',mainRun,mainNotice],['正式版',pro
  assert.equal(sent.length,2);assert.equal(sent[0],sent[1]);assert.match(sent[0],/WJ-1226-AB2C[\s\S]*\n通知 #41（若收到兩則編號相同，就是同一則）$/);assert.deepEqual(status,['network_unknown','delivered']);
  assert.notEqual(notice(n),notice({...n,id:'42'}));assert.doesNotMatch(notice({id:'1\n@everyone',payload:n.payload}),/\n@everyone/);
 });
+
+test('逾時排除：付款時間只到分鐘也能用（和改付款時間同一套精度）；下單前、期限後照樣拒絕；回傳寫明訂單仍是已取消和下一步',async()=>{
+ const db=await make([iso,F]);await db.exec("select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false)");
+ const add=async()=>{const oid=crypto.randomUUID();await q(db,"insert into orders(id,status,created_at,cancelled_at,cancellation_reason) values($1,'cancelled','2026-12-20 10:15:42+08','2026-12-20 12:20+08','Payment hold expired')",[oid]);
+  await q(db,"insert into app_settings(key,value) values($1,$2)",['checkout_order:'+oid,JSON.stringify({active:false,auto_cancelled:true,auto_cancelled_at:'2026-12-20T12:20:00+08:00',hold_until:'2026-12-20T11:15:42+08:00',payment_method:'bank',region:'tw'})]);return oid};
+ const run=(id,paid_at,extra={})=>q(db,"select private.admin_checkout_followup('exclude_timeout',$1::jsonb) d",[JSON.stringify({id,paid_at,reason:'客人已付款，核對過',...extra})]).then(r=>r[0].d);
+ const r=await run(await add(),'2026-12-20T10:15:00+08:00');assert.equal(r.changed,true);assert.match(r.next_step,/仍是已取消/);assert.match(r.next_step,/重新下單/);assert.match(r.next_step,/人工處理/);
+ const id=await add();await assert.rejects(run(id,'2026-12-20T10:15:00+08:00',{precision:'second'}),/payment deadline/);await assert.rejects(run(id,'2026-12-20T10:14:00+08:00'),/payment deadline/);await assert.rejects(run(id,'2026-12-20T11:16:00+08:00'),/payment deadline/);await assert.rejects(run(id,'2026-12-20T10:20:00+08:00',{precision:'hour'}),/precision/);
+ assert.equal((await run(id,'2026-12-20T10:15:42+08:00',{precision:'second'})).changed,true);assert.equal((await q(db,'select status from orders where id=$1',[id]))[0].status,'cancelled','不會恢復訂單');
+});
