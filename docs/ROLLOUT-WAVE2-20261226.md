@@ -1,0 +1,63 @@
+# 第二波上線順序與退回步驟（2026-12-26 草稿，尚未執行）
+
+分支 `claude/friendly-cray-wave2`：外觀 → 最新 main → 買前摘要 → 商品標示 → 訂單、付款規則、會員中心（含付款期限文字）。
+每一步都要店主同意才做。一次只上一種東西：網站程式、通知程式（Edge Function）、SQL 不在同一個時段上。前一步確認正常再做下一步。
+
+## 上線前
+
+1. 第一波（首頁 → 條款文字 → 商品清單 → 外觀）已經上線並正常。
+2. 先把當時最新的 main 合進本分支，重新打包，`npm test`、下單情境、瀏覽器檢查重跑一次。
+3. 記下目前正式版的 commit，退回時用。
+4. 確認每日備份成功、時間在 24 小時內。
+5. 條款如果同時要換：後台條款內容和條款版本一起換，另外排時段。
+
+## 第一步：網站程式
+
+- 合併到 main 就會自動部署。合併後開首頁、商品目錄、商品詳情、結帳頁、購買須知、會員頁、後台各看一次。
+- SQL 還沒套用也能用：前台沒有未付款筆數設定時不寫數字；後台付款時間顯示「無法判斷」；會員編號、總覽等 Jacky 專用資料會說明尚未啟用或不顯示。
+- 退回：在 main 建立還原 commit（revert），不改寫歷史。資料庫不用動。
+
+## 第二步：通知程式（store-maintenance）
+
+- 先部署，再套下面會寫新通知的 SQL。順序反過來，新提醒會顯示成一般「系統提醒」。
+- 部署後等下一次排程，確認 Discord 通知結尾有編號、每日備份照常。
+- 退回：重新部署上一版。如果 SQL 已經套用，要先退 SQL，等佇列裡的新通知送完再退程式。
+
+## 第三步：SQL
+
+套用前先唯讀確認付款寬限已經在資料庫裡，結果要是 `true`；不是就停，不要往下做：
+
+```sql
+select to_regprocedure('private.checkout_report_until(jsonb)') is not null as payment_grace_ready;
+```
+
+`payment-grace.sql` 紀錄上 12/11 已經套用，不用再套，也不要退回：後面兩支都要靠它。
+
+一支一支套用。每支做完，用測試帳號確認下單、回報、取消和後台訂單正常，再套下一支。檔案都在 `supabase/review/`。
+
+| 順序 | 檔案 | 做完確認 | 退回檔 |
+|---|---|---|---|
+| 1 | checkout-notify-isolation.sql | `select * from private.checkout_isolation_status()` 全部是 ok | checkout-notify-isolation-rollback.sql |
+| 2 | checkout-safety-f1-f3-f4-f5.sql | 狀態仍全部是 ok | checkout-safety-f1-f3-f4-f5-rollback.sql |
+| 3 | order-wait-reminders.sql | 排程 `wj-order-wait-reminders` 剛好一個 | order-wait-reminders-rollback.sql |
+| 4 | order-rules-and-timing.sql | 結帳頁顯示未付款筆數；新訂單的後台付款時間有內容 | order-rules-and-timing-rollback.sql |
+| 5 | member-numbers.sql | 照檔案開頭三步做；身分登記由店主自己填，不存進 repo | member-numbers-rollback.sql |
+| 6 | member-contacts.sql | 後台客戶名單可以篩選、用訂單編號找得到會員 | member-contacts-rollback.sql |
+| 7 | member-overview.sql | 客戶總覽有數字 | member-overview-rollback.sql |
+
+第 2 和第 3 支要在同一個時段做完，否則沒有「回報太久沒核對」的提醒。
+
+## SQL 退回
+
+- 從最後套用的那支往前退，只退到出問題的那支。退回檔都可以重跑。
+- 退會員編號、聯絡管道之前，先匯出資料（語法在退回檔開頭）。退掉後編號不能還原。
+- 訂單和已經送出的通知不會刪。通知隔離的錯誤紀錄表會保留。
+- 網站程式不用跟著退，和第一步「SQL 還沒套用」時一樣。
+
+## 什麼時候要退
+
+下單、回報、取消其中一項失敗；訂單狀態或庫存不對；後台打不開；同一個錯誤連續出現。先退最後做的那一步，再查原因。
+
+## 還沒驗證
+
+正式資料庫與 repo 是否相同、排程實際執行、真的 Discord 訊息、正式後台登入、iPhone 真機、LINE 內建瀏覽器、Safari。
