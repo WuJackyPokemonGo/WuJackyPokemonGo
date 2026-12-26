@@ -51,3 +51,11 @@ test('對外文字不寫核對時限；已回報的訂單保留到確認收款�
  for(const c of [BASE,null])for(const k of ['cancel','summary']){assert.match(ruleText(k,c)[0],/已回報的訂單會保留到本店確認收款或取消訂單/);assert.match(ruleText(k,c)[1],/stay held until we confirm payment or cancel the order/)}
  for(const f of ['guide.html','checkout.html','checkout-service.mjs','order-rules.mjs','account.mjs','checkout.mjs'])assert.doesNotMatch(read(f),/(12|24) ?小時內(核對|完成核對)|(verif|check)[a-z]* [^.]{0,40}within (12|24) hours/i,f);
 });
+test('未付款上限：中英文都寫明已回報、等核對的訂單也算；被擋下時的說明和後台欄位一致',()=>{
+ for(const c of [BASE,{...BASE,max_unpaid_per_buyer:3},null]){const [z,e]=ruleText('limits',c);assert.match(z,/已回報付款、等本店核對的訂單也算在內/);assert.match(e,/reported payment that we have not confirmed yet also count/)}
+ for(const f of ['checkout.html','checkout-review.html']){const h=read(f);assert.match(h,/data-rule="limits" data-zh="[^"]*已回報付款、等本店核對的訂單也算在內[^"]*" data-en="[^"]*reported payment that we have not confirmed yet also count/,f)}
+ const svc=read('checkout-service.mjs').match(/rate_limited:\[.*\]/)[0];assert.match(svc,/已回報的請等本店核對/);assert.match(svc,/if you have reported it, please wait for us to confirm/);
+ assert.match(read('checkout-admin-ui.mjs'),/每位客人同時未付款訂單上限（1–20，已回報待核對的也算）/);
+ // 說明要和資料庫的算法一致：回報過的一律計入
+ assert.match(read('supabase/review/self-checkout.sql'),/select count\(\*\) into pending_count[\s\S]{0,320}s\.value \? 'payment_report' or/);
+});

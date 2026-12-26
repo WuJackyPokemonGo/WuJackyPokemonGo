@@ -25,7 +25,8 @@ const LINES={
  limits({maxUnits,maxUnpaid}){
   const u=maxUnits===null?['每筆訂單的件數設有上限','there is a limit on items per order']:[`每筆訂單最多 ${maxUnits} 件`,`up to ${maxUnits} item${maxUnits===1?'':'s'} per order`];
   const p=maxUnpaid===null?['每位買家同時保有的未付款訂單數也有上限','and a limit on unpaid orders per buyer at a time']:[`每位買家同時最多 ${maxUnpaid} 筆未付款訂單`,`and up to ${maxUnpaid} unpaid order${maxUnpaid===1?'':'s'} per buyer at a time`];
-  return [`下單限制：${u[0]}，${p[0]}（不分付款方式）。`,`Order limits: ${u[1]}, ${p[1]} (any payment method).`]},
+  // 資料庫算上限時，已回報但還沒確認收款的訂單也算（self-checkout.sql 的 pending_count），所以要寫出來。
+  return [`下單限制：${u[0]}，${p[0]}（不分付款方式）；已回報付款、等本店核對的訂單也算在內。`,`Order limits: ${u[1]}, ${p[1]} (any payment method); orders with a reported payment that we have not confirmed yet also count.`]},
  route({hold,report}){if(report===null)return PAY_ROUTES.taiwan.lines[1];
   const [hz,he]=duration(hold),[rz,re]=duration(report);return [`期限：下單後 ${hz}內付清（以實際入帳時間為準），${rz}內在訂單頁回報付款。`,`Deadline: pay in full within ${he} of ordering (the time the money arrives counts) and report it on the order page within ${re}.`]}};
 export const ruleText=(key,config)=>LINES[key](orderRules(config));
