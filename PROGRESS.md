@@ -1,3 +1,11 @@
+## 2026-12-27 後台複驗補修（Claude；未合併、未部署，SQL 未執行）
+
+- 開訂單先開視窗再讀，網路慢時馬上看得到「讀取訂單中…」；送出訂單途中按 Esc 不會關掉表單；看過的錯誤不再重複出現。
+- 收款後讀不到收款紀錄時，不寫這次輸入的金額，改請店主核對收款紀錄。
+- 客人在店主開著訂單時回報付款：按「取消訂單」前會重讀，有新回報就先顯示，不直接取消。
+- 草稿 supabase/review/checkout-report-version.sql（有退回檔）：回報時更新訂單版本時間，舊畫面會被擋；新舊後台、新舊 SQL 都能互相搭配。順序在 F 檔後面，見 docs/ROLLOUT-WAVE2-20261226.md。
+- 檢查：scripts/admin-flow-check.cjs、scripts/checkout-race-check.mjs（PostgreSQL 16 多連線）。
+
 ## 2026-12-26 外語介面校對修正（Claude；分支 claude/friendly-cray-wave3，未合併、未部署）
 
 - 七種外語在進結帳前看到付款期限（checkout-deadline-text.mjs）：數字只用結帳設定的，讀不到就不寫數字；寫明 8591、海外不適用。

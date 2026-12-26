@@ -150,7 +150,7 @@ test('8591 fee on the page matches the server formula: 350 -> 372 (fee 22), boun
 test('after "ready", "opened the 8591 listing" or "contacted" the admin reopens the order from fresh data, not the cached list',async()=>{
  const {readFile}=await import('node:fs/promises');const ui=await readFile(new URL('../checkout-admin-ui.mjs',import.meta.url),'utf8'),ops=await readFile(new URL('../operations-ui.mjs',import.meta.url),'utf8');
  assert.match(ops,/async openOrder\(id,\{fresh=false\}=\{\}\)\{if\(fresh\)await refresh\(\);[^}]*return openDetail\(id,\{reread:!fresh\}\)/);
- assert.equal((ui.match(/openOrder\(order\.id,\{fresh:true\}\)/g)||[]).length,3);
+ assert.equal((ui.match(/openOrder\(order\.id,\{fresh:true\}\)/g)||[]).length,4,'含客人剛回報付款時帶去看回報');
  const admin=await readFile(new URL('../cloud-admin.mjs',import.meta.url),'utf8');assert.match(admin,/openOrder:\(id,options\)=>operationsUI\.openOrder\(id,options\)/,'the admin page passes the fresh option through');
 });
 

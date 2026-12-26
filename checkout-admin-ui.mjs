@@ -46,10 +46,11 @@ export function actionRows(orders,open,now=Date.now(),notes=null){const rows=act
 export function actionView(data,open,now=Date.now(),notes=null){const missing=data.missing?.action||0,rows=missing&&!actionQueue(data.orders,now).length?[]:actionRows(data.orders,open,now,notes);
  return [...(data.failed?[el('p','手動訂單和退款讀取失敗，這份清單可能不完整，請按「重新整理」。','note-failed')]:[]),...rows,...(missing?[el('p',`還有 ${missing} 筆沒列出，請到「訂單管理」的自助下單訂單查看。`,'note-failed')]:[])]}
 export function refreshWaits(root,now=Date.now()){for(const w of root.querySelectorAll('.action-wait[data-since]'))w.textContent=w.dataset.basis+waitText(now-Number(w.dataset.since))}
-// 這次送出的收款和資料庫記錄的不同：回傳說明；相同就回空字串。first＝記錄的 settlement，result＝動作回傳的訂單。
-export function paidBefore(sent,first,result){const kind=x=>x?.gap>0?x.kind:null,total=result?.total,want=sent.diff_kind==='discount'?sent.received:total;
- const same=first?Number(first.received)===sent.received&&(kind(first)??null)===(sent.diff_kind??null):result?.received==null||want==null||Number(result.received)===want;
- return same?'':`這張單先前已記錄收款 NT$ ${first?first.received:result.received}${kind(first)?`（差額記為${SETTLE_KIND[first.kind]||'差額'} NT$ ${first.gap}）`:''}，這次沒有更改。金額不對的話，請用收款紀錄更正。`}
+// 這次送出的收款和資料庫記錄的不同：回傳說明；相同就回空字串。first＝記錄的 settlement。
+// 讀不到收款紀錄（first 是空的）就不能寫這次輸入的金額：可能是上一次已經記了別的金額。
+export function paidBefore(sent,first){if(!first)return '已收款，但無法確認記錄的金額，請核對收款紀錄。';const kind=x=>x?.gap>0?x.kind:null;
+ const same=Number(first.received)===sent.received&&(kind(first)??null)===(sent.diff_kind??null);
+ return same?'':`這張單先前已記錄收款 NT$ ${first.received}${kind(first)?`（差額記為${SETTLE_KIND[first.kind]||'差額'} NT$ ${first.gap}）`:''}，這次沒有更改。金額不對的話，請用收款紀錄更正。`}
 export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{}}){
  // 看過的訂單：WJ 編號和狀態說法，給訂單管理的完整清單用，同一張單只有一種說法。
  const known=new Map(),remember=orders=>{for(const o of orders||[])if(!o.manual)known.set(o.id,{code:o.code,label:ownerStatus(o).label})};
@@ -325,19 +326,19 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
   run(async()=>{const list=await rpc('admin_members','orders',{user_id:m.user_id});orders.replaceChildren();if(!list.length){orders.append(el('p','沒有訂單。','muted'));return}
    for(const o of list){const b=el('button',null,'alt member-order');b.type='button';const st=ownerStatus(o);b.append(el('span',st.label,'status-pill tone-'+st.tone),el('span',`${o.code}・${twd(o.total)}`),el('small',taipeiShort(o.created_at)));b.onclick=()=>{d.close();d.remove();run(()=>openOrder(o.id))};orders.append(b)}})}
  // 後台編輯會員（Jacky 12/11）：備註名／備註只有後台看得到；LINE 名稱／LINE ID／FB 會改到客人的會員資料（舊訂單不變）。
- function editMember(m,page){const d=el('dialog',null,'member-page member-edit');const form=el('form');const inputs={};let noteNow=null;
+ function editMember(m,page){const d=el('dialog',null,'member-page member-edit');const form=el('form');const inputs={};let noteNow=null,saving=false;
   form.append(el('h2','編輯 '+memberCard(m).name));
   for(const [k,label,max] of MEMBER_FIELDS){const wrap=el('label',null,'member-edit-field');wrap.append(el('span',label));
    const input=el(k==='admin_note'?'textarea':'input');input.name=k;input.value=m[k]??'';input.maxLength=max*2;if(k==='admin_note')input.rows=3;if(k==='line_name')input.required=true;
    inputs[k]=input;wrap.append(input);form.append(wrap);
    if(k==='admin_note')form.append(el('p','下面三欄是客人自己的會員資料，改了客人登入也會看到新的；舊訂單上的名字不會變。','muted member-edit-hint'))}
   const save=el('button','儲存');save.type='submit';const cancel=el('button','取消','alt');cancel.type='button';cancel.onclick=()=>{if(!guard.ok())return;d.close();d.remove()};
-  const acts=el('div',null,'actions member-actions');acts.append(save,cancel);form.append(acts);d.append(form);const guard=guardForm(d,form);d.addEventListener('close',()=>d.remove());
+  const acts=el('div',null,'actions member-actions');acts.append(save,cancel);form.append(acts);d.append(form);const guard=guardForm(d,form,undefined,()=>saving);d.addEventListener('close',()=>d.remove());
   form.onsubmit=e=>{e.preventDefault();let payload;try{payload=memberEditPayload(m,Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value])))}catch(err){alert(err.message);return}
    if(!Object.keys(payload).length){d.close();d.remove();return}
-   run(async()=>{save.disabled=true;try{
+   run(async()=>{saving=save.disabled=true;try{
      if('admin_note' in payload){const now=String(await currentNote(m)??'');if(now!==String(m.admin_note??'')){m.admin_note=now;if(noteNow)noteNow.remove();noteNow=el('p','備註剛被改成：'+(now||'（空白）')+'。你打的內容還在上面，合併後再按一次儲存。','member-status is-error');inputs.admin_note.after(noteNow);inputs.admin_note.focus();return}}
-     await rpc('admin_members','update',{user_id:m.user_id,...payload})}finally{save.disabled=false}
+     await rpc('admin_members','update',{user_id:m.user_id,...payload})}finally{saving=save.disabled=false}
     notify?.('已儲存會員資料。');d.close();d.remove();page.close();page.remove();await loadMembers();const fresh=memberRows.find(x=>x.user_id===m.user_id);if(fresh)openMember(fresh)})};
   document.body.append(d);d.showModal();inputs.admin_nickname.focus()}
  // Shown once; not kept anywhere. Closing the dialog clears it from the page.
@@ -387,17 +388,21 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  // 動作已經成功，只是畫面沒更新：要說清楚，不能讓人以為失敗又重按。
  const reopened=(opening,done)=>Promise.resolve(opening).then(ok=>ok!==false,()=>false).then(ok=>{if(!ok)notify(done+' 但畫面更新失敗，請重新開啟訂單確認，不要重按。',true);return ok});
  // 前一次其實已經收款成功（只是沒收到回應）時，伺服器不會再改金額；要說清楚記的是哪一個金額。
- async function alreadyPaid(id,payload,result){let first=null;try{first=(await rpc('admin_checkout','detail',{id})).settlement}catch{}return paidBefore(payload,first,result)}
+ async function alreadyPaid(id,payload){let first=null;try{first=(await rpc('admin_checkout','detail',{id})).settlement}catch{}return paidBefore(payload,first)}
+ // 開著訂單的時候客人才回報付款：先帶店主看回報，這次不取消、也不記收款。沒有新回報就回 false。
+ const NEW_REPORT={cancel:'客人剛剛回報付款了，所以這張單還沒有取消。請先核對下面的付款回報；看過後仍要取消，再按一次「取消訂單」。',confirm_payment:'客人剛剛回報付款了，所以這次還沒有記收款。請先核對下面的付款回報，再按一次「確認收款」。',complete:'客人剛剛回報付款了，這次沒有變更。請先核對下面的付款回報。'};
+ async function newReport(order,s,action,saved){const now=(await rpc('admin_checkout','detail',{id:order.id})).snapshot;if(!now?.payment_reported||(now.reported_at??null)===(s.reported_at??null))return false;
+  if(action!=='cancel')saved?.();document.getElementById('orderDetailDialog')?.close();notify(NEW_REPORT[action],true);await reopened(openOrder(order.id,{fresh:true}),NEW_REPORT[action]);return true}
  const cancelDrafts=new Map();
  // 主要動作固定在視窗底部；取消訂單放在上面的「其他動作」，和確認收款分開。每顆都保留原本的二次確認。
  function ownerButtons(order,s){const st=ownerStatus(s),kind=actionKind(s),main=[],other=[];if(!st.next)return {main,other};
-  const act=async(action,payload,done,saved)=>{const result=await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload});saved?.();
-   if(action==='confirm_payment')done=await alreadyPaid(order.id,payload,result)||done;document.getElementById('orderDetailDialog')?.close();notify(done);await reopened(openOrder(order.id,{fresh:true}),done)};
+  const act=async(action,payload,done,saved)=>{try{await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload})}catch(e){if(e?.code==='PT409'&&await newReport(order,s,action,saved))return;throw e}saved?.();
+   if(action==='confirm_payment')done=await alreadyPaid(order.id,payload)||done;document.getElementById('orderDetailDialog')?.close();notify(done);await reopened(openOrder(order.id,{fresh:true}),done)};
   if(st.next==='pay'){
    const waiting=['awaiting_store','awaiting_contact'].includes(kind),pay=el('button',`✅ 確認收款 ${nt(s.total)}`,waiting?'alt':'big-action ok');pay.type='button';
    pay.onclick=()=>payDialog(s,order.customer_note,(payload,done,saved)=>run(()=>act('confirm_payment',payload,done,saved)));(waiting?other:main).push(pay);
    if(['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0)){const cancel=el('button','✖ 取消訂單','cancel-order');cancel.type='button';
-    cancel.onclick=()=>{const reason=prompt(`取消 ${s.code} 的原因（必填，客人看不到）：`,cancelDrafts.get(order.id)??'');if(reason===null)return;cancelDrafts.set(order.id,reason);if(reason.trim().length<2){notify('請填寫取消原因（至少 2 個字）。');return}run(()=>act('cancel',{reason:reason.trim()},'訂單已取消，庫存已釋出。',()=>cancelDrafts.delete(order.id)))};other.push(cancel)}
+    cancel.onclick=()=>{const reason=prompt(`取消 ${s.code} 的原因（必填，客人看不到）：`,cancelDrafts.get(order.id)??'');if(reason===null)return;cancelDrafts.set(order.id,reason);if(reason.trim().length<2){notify('請填寫取消原因（至少 2 個字）。');return}run(async()=>{if(await newReport(order,s,'cancel'))return;await act('cancel',{reason:reason.trim()},'訂單已取消，庫存已釋出。',()=>cancelDrafts.delete(order.id))})};other.push(cancel)}
   }
   if(st.next==='deliver'){const done=el('button','📦 完成交付並扣庫存','big-action ok');done.type='button';
    done.onclick=()=>{if(!confirm(`確定已把 ${s.code} 的商品交給客人？\n按下後會扣除庫存，訂單變成「已完成」。`+noteForConfirm(order.customer_note)))return;run(()=>act('complete',{},'已完成交付，庫存已扣除。'))};main.push(done)}

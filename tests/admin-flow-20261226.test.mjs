@@ -47,11 +47,17 @@ test('收款其實先前已成功：寫明先前記的金額、這次沒有更�
  assert.equal(paidBefore({received:350},{received:350,gap:0,kind:null},{received:350,total:350}),'');assert.equal(paidBefore({received:347,diff_kind:'fee'},{received:347,gap:3,kind:'fee'},{received:350,total:350}),'');
  assert.match(paidBefore({received:347,diff_kind:'discount'},{received:350,gap:0},{}),/先前已記錄收款 NT\$ 350，這次沒有更改/);
  assert.match(paidBefore({received:347,diff_kind:'fee'},{received:347,gap:3,kind:'discount'},{}),/NT\$ 347（差額記為折讓 NT\$ 3）/,'金額一樣、差額種類不同也要說');
- assert.match(paidBefore({received:347,diff_kind:'discount'},null,{received:350,total:350}),/NT\$ 350/);assert.equal(paidBefore({received:347,diff_kind:'fee'},null,{received:350,total:350}),'');assert.equal(paidBefore({received:350},null,{ok:true}),'');
+ for(const none of [null,undefined])assert.equal(paidBefore({received:347,diff_kind:'fee'},none),'已收款，但無法確認記錄的金額，請核對收款紀錄。');
 });
 test('連按 Esc 被瀏覽器強制關閉：關了再問，不要關就原樣打開；沒改過就不問',()=>{
  const field={type:'text',value:'舊'},form={querySelectorAll:()=>[field]};let shown=0,closed=0,stopped=0,asked=0,answer=false;const dialog={showModal:()=>shown++,close:()=>closed++};guardForm(dialog,form,()=>{asked++;return answer});
  const cancel=()=>dialog.oncancel({target:dialog,cancelable:false,preventDefault(){}}),close=()=>dialog.onclose({target:dialog,stopImmediatePropagation:()=>stopped++});
  cancel();close();assert.deepEqual([asked,shown],[0,0]);field.value='新';cancel();close();assert.deepEqual([asked,shown,stopped],[1,1,1]);close();assert.equal(asked,1,'程式自己關不問');
  answer=true;cancel();close();assert.deepEqual([asked,shown],[2,1]);let blocked=0;dialog.onkeydown({key:'Escape',preventDefault:()=>blocked++});assert.deepEqual([blocked,closed],[1,1]);dialog.onkeydown({key:'Escape',isComposing:true,preventDefault:()=>blocked++});assert.equal(blocked,1,'選字中的 Esc 不管');
+});
+test('送出中按 Esc 一律擋下、不詢問；送完恢復原本的詢問',()=>{
+ const field={type:'text',value:'舊'},form={querySelectorAll:()=>[field]},dialog={shown:0,showModal(){this.shown++},close(){}};let sending=true,asked=0;const g=guardForm(dialog,form,()=>{asked++;return true},()=>sending),key=()=>{let stopped=0;dialog.onkeydown({key:'Escape',preventDefault:()=>stopped++});return stopped};
+ assert.equal(g.ok(),false);assert.equal(key(),1);field.value='新';assert.equal(key(),1);assert.equal(asked,0);
+ dialog.oncancel({target:dialog,cancelable:false});dialog.onclose({target:dialog,stopImmediatePropagation(){}});assert.equal(dialog.shown,1,'被瀏覽器強制關掉也會打開');assert.equal(asked,0);
+ sending=false;assert.equal(g.ok(),true);assert.equal(asked,1);
 });
