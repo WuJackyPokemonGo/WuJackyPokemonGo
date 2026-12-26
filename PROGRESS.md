@@ -24,6 +24,12 @@
 - 12/26：頁尾清單一般點擊在同一頁開商品，關閉後回到原位、焦點回到那一件；清單的 href 和靜態內容不變，新分頁、複製連結照舊。
 - 檢查：tests/site-clarity-20261225.test.mjs、tests/site-extras-20261226.test.mjs、scripts/site-style-check.cjs、scripts/account-list-check.cjs（先打包，用 ROOT= 指定目錄）。未驗證：iPhone 真機、LINE 內建瀏覽器、Safari、七種語言母語校對、正式環境。
 
+## 2026-12-27 商品頁重新整理會跳到頁尾等 4 項（Claude；未合併、未部署）
+
+- 商品是載入後才插入，重新整理時瀏覽器會對齊下方的區塊，把畫面推到頁尾。商品下方的區塊設 overflow-anchor:none；之後在商品下方加新區塊不用另外設。
+- 這個問題只有打包後的頁面看得到（全部商品清單在打包時才加），檢查要用 stage-pages 的輸出：scripts/reload-scroll-check.cjs。
+- 購買須知：問題連結的標題不被固定列蓋住（scripts/guide-anchor-check.cjs）、說明跟著語言換；日文只用「ご購入前の注意」。
+
 ## 2026-12-26 第一波上線前修正：舊頁面配新程式、測試不綁即時商品（未上線）
 
 - 部署前已打開結帳頁的客人載到新程式也能結帳：新增的元素先確認存在再用。

@@ -70,6 +70,7 @@ if(typeof document!=='undefined'){
  function translate(){
   document.documentElement.lang=locale==='zh'?'zh-Hant':'en';
   document.title=tr('購買須知｜Wu Jacky Pokémon GO','Before you buy | Wu Jacky Pokémon GO');
+  document.querySelector('meta[name="description"]')?.setAttribute('content',tr('Wu Jacky Pokémon GO 購買須知：購買流程、Mini PTC 說明、交付方式、付款方式與期限、商品保證、常見問題、售後與退款、完整交易條款與聯絡方式。','Before you buy from Wu Jacky Pokémon GO: how to order, Mini PTC, delivery, payment methods and deadlines, guarantee, FAQ, after-sales and refunds, full terms and contact.'));
   document.querySelectorAll('[data-zh]').forEach(e=>{e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en});
   // 內文是英文、選單是客人的語言時，各自標示語言，讀屏才會唸對。
   document.querySelectorAll('[data-nav]').forEach(e=>{e.textContent=navLabel(e.dataset.nav,choice);if(choice===locale)e.removeAttribute('lang');else e.lang=choice});
