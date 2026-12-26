@@ -384,7 +384,7 @@ export function ownerStatus(s){if(!s)return {label:'',tone:'',next:null};
  if(open&&s.payment_reported)return {label:'付款待確認',tone:'orange',next:'pay'};
  if(open)return {label:'待付款',tone:'yellow',next:'pay'};
  if(['awaiting_payment','paid_awaiting_purchase'].includes(s.status)&&s.received===s.total)return {label:'已收款・待確認交付',tone:'blue',next:'pay'};
- return {label:'處理中',tone:'gray',next:null}}
+ return {label:'收款待處理',tone:'orange',next:null}}
 
 // Owner warnings for a payment report (from admin_checkout checks). Each line names the other orders when the receipt repeats.
 export function paymentWarnings(checks){return (Array.isArray(checks)?checks:[]).map(c=>String(c?.message||'')+(Array.isArray(c?.orders)&&c.orders.length?`：${c.orders.join('、')}`:'')).filter(Boolean)}

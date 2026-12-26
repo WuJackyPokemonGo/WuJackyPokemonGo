@@ -20,7 +20,7 @@ test('退款中、部分收款、收齊未交付、手動待交付都列進去�
  const d=await s.open.load(),by=Object.fromEntries(actionQueue(d.orders).map(r=>[r.code,r]));
  assert.deepEqual(Object.fromEntries(Object.entries(by).map(([k,r])=>[k,r.kind])),{'WJ-1':'refund','WJ-2':'money','WJ-3':'money','#4':'to_deliver','WJ-5':'reported','WJ-7':'to_deliver','#8':'refund'});
  same(d);assert.equal(todoCount(d.counts),7);assert.deepEqual(d.missing,{action:0,waiting:0});assert.deepEqual(s.calls,['all'],'沒有缺就不多抓');
- assert.equal(by['#4'].order.manual,true);assert.equal(by['#4'].order.customer_note,'手動備註');assert.equal(by['WJ-7'].order.manual,undefined);assert.equal(by['WJ-1'].label,'退款待處理');assert.equal(by['WJ-1'].basis,'訂單最後更新後');
+ assert.equal(by['#4'].order.manual,true);assert.equal(by['#4'].order.customer_note,'手動備註');assert.equal(by['WJ-7'].order.manual,undefined);assert.equal(by['WJ-1'].label,'退款處理中');assert.equal(by['WJ-1'].basis,'訂單最後更新後');
  assert.match(nextStep(by['WJ-2'].order),/只收到 NT\$ 300，還差 NT\$ 50/);assert.match(nextStep(by['WJ-3'].order),/款項已收齊/);
  const cards=Object.fromEntries(todayCards(null,d).map(c=>[c.key,c.value]));assert.deepEqual([cards.reported,cards.to_deliver,cards.money,cards.refund],[1,2,2,2]);
  assert.deepEqual(todayQueue(d).filter(o=>!o.needsAction).map(o=>o.code),['WJ-6'],'等客人付款只剩真的在等的');

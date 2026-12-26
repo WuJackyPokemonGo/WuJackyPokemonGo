@@ -27,14 +27,16 @@ export function waitStart(o){const kind=actionKind(o),reported=ms(o?.reported_at
  return {at:created,basis:'下單後'}}
 export function waitText(diff){const m=Math.max(0,Math.floor(diff/60e3));if(m<1)return '剛剛';if(m<60)return `已等 ${m} 分鐘`;const h=Math.floor(m/60);if(h<48)return `已等 ${h} 小時`;const d=Math.floor(h/24),r=h%24;return `已等 ${d} 天${r?` ${r} 小時`:''}`}
 export function actionQueue(orders,now=Date.now()){return (orders||[]).map(o=>{const kind=actionKind(o);if(!kind)return null;const {at,basis}=waitStart(o),waited=at==null?0:Math.max(0,now-at);
-  return {id:o.id,code:o.code,kind,label:ACTION_LABEL[kind],waited,basis,text:at==null?'時間不明':waitText(waited),late:waited>=LATE_HOURS[kind]*HOUR,order:o}}).filter(Boolean)
+  return {id:o.id,code:o.code,kind,label:ownerStatus(o).label||ACTION_LABEL[kind],waited,basis,text:at==null?'時間不明':waitText(waited),late:waited>=LATE_HOURS[kind]*HOUR,order:o}}).filter(Boolean)
  .sort((a,b)=>b.waited-a.waited||String(a.code).localeCompare(String(b.code)))}
 // 分頁標題的件數：和「現在要處理」同一組。
 export const todoCount=counts=>['reported','to_deliver','awaiting_store','awaiting_contact','money','refund'].reduce((n,k)=>n+Number(counts?.[k]||0),0);
+// 收到的錢都退完了，只差改狀態。
+export const refundDone=s=>s?.status==='refund_pending'&&Number(s.received)>0&&Number(s.refunded)>=Number(s.received);
 // 狀態旁的一句白話：現在要做什麼。
 export function nextStep(s,{report=null,now=Date.now()}={}){if(!s)return '';
  const region=P8591_REGION_NAME[p8591Region(s)][0],late=t=>ms(t)!=null&&ms(t)<now;
- if(s.status==='refund_pending')return '退款處理中：實際退款後，請記錄退款。';
+ if(s.status==='refund_pending')return refundDone(s)?'款項已全部退完，請按「標記為已退款」。':s.refunded>0?`已退 ${nt(s.refunded)}，還有 ${nt(s.received-s.refunded)} 沒退。退完後請記錄退款。`:'退款處理中：實際退款後，請記錄退款。';
  if(s.auto_cancelled)return CLOCK_METHODS.includes(s.payment_method)?'期限內沒有付款回報，系統已自動取消。客人說已付款時，請先對帳。':'逾時未付款，系統已自動取消。不用處理。';
  if(s.status==='completed')return '已完成交付，不用處理。';
  if(s.status==='cancelled')return '已取消，不用處理。';

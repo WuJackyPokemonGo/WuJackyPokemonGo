@@ -1,3 +1,11 @@
+## 2026-12-26 後台每天操作（Claude；分支 claude/friendly-cray-admin-flow，未合併、未部署、沒有動 SQL）
+
+- 總覽：報表和訂單分開讀、分開失敗；關掉訂單後的更新不搶鎖。檢查到件數有變就自動更新清單（人在總覽、沒開視窗、沒在打字才更新）。
+- 訊息與提醒：開著視窗時顯示在最上層的視窗裡，沒開就固定在畫面上方（admin-message.mjs）。新的後台動作一律用 notify，不要自己寫訊息列。
+- 訂單詳情沒讀完整就不顯示處理按鈕，只留重試。確認收款、取消失敗時保留填過的內容；沒收到回應時叫人先開訂單確認。
+- 同一張單的狀態只用 ownerStatus 的說法。搜尋有字時先搜全部狀態，兩個搜尋框都能用 WJ 編號。
+- 檢查：tests/admin-flow-20261226.test.mjs、scripts/admin-flow-check.cjs。scripts/admin-notes-check.cjs 原本 6/8 是假資料沒有模擬非本人的會員功能，已補上。
+
 ## 2026-12-26 訂單與會員中心第二次修正（Claude；分支 claude/friendly-cray-orders-fix2，未合併、未部署、SQL 未執行）
 
 - 逾時取消逐筆處理：一筆失敗只跳過那一筆，其他照常；取消前重讀訂單狀態。有失敗時每天最多一則系統提醒，只有筆數。寫在 checkout-notify-isolation.sql，退回檔會還原；套用順序不變。
