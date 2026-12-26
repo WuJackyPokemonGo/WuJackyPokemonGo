@@ -6,7 +6,7 @@ import {PAGE_SIZE,matchesOffer,contactAction,pricesReversed} from './catalog-bro
 import {initPhotoZoom} from './photo-zoom.mjs';
 import {syncPageMeta} from './page-meta.mjs';
 import {noPhotoArt} from './no-photo-art.mjs';
-import {initCheckoutEntry} from './checkout-entry.mjs';
+import {createCheckoutEntry} from './checkout-entry.mjs';
 import {itemState,accountNote} from './checkout-service.mjs';
 import {isBundle} from './bundle-info.mjs';
 import {purchaseRows} from './purchase-info.mjs';
@@ -361,9 +361,11 @@ async function load(){const turn=++loadTurn,mine=()=>turn===loadTurn;catalogRead
 // 備份已經在畫面上，最後還是讀不到最新資料：商品不重畫，只把說明改成確定讀不到。
 function settleCatalog(loaded){catalogWaiting=false;if(loaded.snapshotAt&&catalogReady&&snapshotAt===loaded.snapshotAt)showBackupBanner();else applyCatalog(loaded);recoverEntry()}
 // 出現過備份、或商品整個讀不到：當時的結帳設定也不可靠，最新商品到了就一併重讀，不用再等下一次重試。
-let entryStale=false,entryCheck=null;
-const recheckEntry=()=>entryCheck??=checkEntry().finally(()=>{entryCheck=null});
-function recoverEntry(){if(snapshotAt===null&&entryStale){entryStale=false;recheckEntry()}}
+// 上一次還在路上就等它；等超過 10 秒多半是斷線時卡住的，才另開一次。
+let entryStale=false,entryCheck=null,entryAt=0;
+const readEntry=()=>{entryAt=Date.now();const check=checkEntry().finally(()=>{if(entryCheck===check)entryCheck=null});return entryCheck=check};
+const recheckEntry=()=>entryCheck&&Date.now()-entryAt<10000?entryCheck:readEntry();
+async function recoverEntry(){if(snapshotAt!==null||!entryStale)return;entryStale=false;const waiting=entryCheck;if(await recheckEntry()===false&&waiting&&checkoutState==='error')await recheckEntry()}
 // 自動再試時畫面不動，讀到最新資料才換上。商品恢復後，結帳設定也要能恢復。
 const retry=createCatalogRetry({needed:()=>!reading&&(snapshotAt!==null||catalogFailed||checkoutState==='error'),run:async()=>{
  if(snapshotAt!==null||catalogFailed){const turn=++loadTurn;reading=true;try{const loaded=await loadCatalogWithFallback(fetch);if(turn===loadTurn){catalogFailed=false;settleCatalog(loaded)}}catch{}finally{if(turn===loadTurn)reading=false}}
@@ -374,13 +376,26 @@ function showFirst(rows){if($('search').value.trim()||selected.size||$('sort').v
 // 備份先上、最新資料後到時會跑兩次：第二次換掉商品資料，開著的商品詳情留在原本那一件。
 function applyCatalog(loaded){if(loaded.snapshotAt)entryStale=true;keepCardInView(()=>putCatalog(loaded))}
 // 商品重畫（備份換最新、結帳按鈕出現）時，客人正在看的那張卡留在畫面同一個高度。頁面在最上面時不動。
-function keepCardInView(paint){
- const cards=()=>[...document.querySelectorAll('#products .card')],idOf=c=>c.querySelector('[data-watch-id]')?.dataset.watchId;
- const seen=scrollY>0?cards().map(c=>({id:idOf(c),box:c.getBoundingClientRect()})).filter(x=>x.id&&x.box.bottom>0&&x.box.top<innerHeight):[],first=seen.findIndex(x=>x.box.bottom>=x.box.height*.4),order=first>0?[...seen.slice(first),...seen.slice(0,first)]:seen;
- paint();if(!order.length)return;
- const now=new Map(cards().map(c=>[idOf(c),c])),at=order.find(x=>now.has(x.id));if(!at)return;
- const moved=now.get(at.id).getBoundingClientRect().top-at.box.top;if(Math.abs(moved)>=1)scrollBy({top:moved,behavior:'instant'});
+// 正在捲動時先不補（補了會讓平滑捲動停在半路），記住重畫前的位置，等捲完再補。
+// 用版面位置（offsetTop），不受卡片進場動畫的位移影響。
+const cardSpots=()=>new Map([...document.querySelectorAll('#products .card')].map(c=>{let top=0;for(let n=c;n;n=n.offsetParent)top+=n.offsetTop;return [c.querySelector('[data-watch-id]')?.dataset.watchId,{top,height:c.offsetHeight}]}));
+let scrolling=false,scrollTimer=null,spotsBefore=null,ownY=null; // ownY：這裡自己補的位置，不算客人在捲
+function restoreSpot(before){
+ if(scrollY<=0||!before.size)return;const now=cardSpots(),kept=[...before].filter(([id])=>now.has(id));if(!kept.length)return;
+ const [id,old]=kept.find(([,c])=>c.top+c.height*.6>=scrollY)??kept.at(-1),moved=now.get(id).top-old.top;if(Math.abs(moved)>=1){scrollBy({top:moved,behavior:'instant'});ownY=scrollY}
 }
+function keepCardInView(paint){
+ const before=scrollY>0||scrolling?cardSpots():null;
+ // 重畫到補完為止，關掉瀏覽器自己的位置補償，免得補兩次。
+ if(before)document.documentElement.style.overflowAnchor='none';
+ // 重畫時先撐住高度：清空的那一瞬間頁面變短，瀏覽器會把位置拉回去、也會中斷捲動。
+ const box=$('products');if(before)box.style.minHeight=box.offsetHeight+'px';
+ try{paint()}finally{box.style.minHeight=''}if(!before)return;
+ if(scrolling)spotsBefore??=before;else{restoreSpot(before);requestAnimationFrame(()=>{if(!spotsBefore)document.documentElement.style.overflowAnchor=''})}
+}
+function scrollDone(){clearTimeout(scrollTimer);scrolling=false;const before=spotsBefore;spotsBefore=null;if(before)restoreSpot(before);document.documentElement.style.overflowAnchor=''}
+addEventListener('scroll',()=>{if(ownY!==null&&Math.abs(scrollY-ownY)<1)return;ownY=null;scrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(scrollDone,'onscrollend' in window?1000:200)},{passive:true});
+document.addEventListener('scrollend',e=>{if(e.target===document)scrollDone()});
 function putCatalog(loaded){const statusBox=$('loadStatus'),dialog=$('detailDialog'),focused=document.activeElement?.closest?.('#products .card')?.querySelector('[data-watch-id]')?.dataset.watchId,focusClass=focused&&[...document.activeElement.classList].find(c=>['product-media','product-title','buy-now','card-add','watch-toggle','card-detail-link'].includes(c));
  products=loaded.products;snapshotAt=loaded.snapshotAt;if(!pageCounted){pageCounted=true;track('page_view');track.source('store')}// 已下架的商品只在讀到最新目錄時清掉；備份目錄可能比較舊，不能拿來刪客人的購物車。
  if(!snapshotAt&&cartStore.read().some(i=>!products.some(p=>p.id===i.id)))cartStore.update(list=>list.filter(i=>products.some(p=>p.id===i.id)));watch=watchStore.read();catalogReady=true;syncOrderMode();renderWatchBadge();paintFilterStatus(false);renderFilters();renderProducts();afterFirstPhoto(loadPreviewCovers);refreshCart();$('headerCart').disabled=false;$('headerWatch').disabled=false;
@@ -410,8 +425,8 @@ const setCheckoutOpen=open=>{
  refreshCart();
  keepCardInView(renderProducts);
 };
-const checkEntry=()=>initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()}});
-checkEntry();
+const initCheckoutEntry=createCheckoutEntry(),checkEntry=()=>initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()}});
+readEntry();
 // Keep the visitor's language when hopping to the background atlas.
 function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();

@@ -18,9 +18,14 @@ test('上一次還沒回來就不重複打；失敗後照樣排下一次',async(
  let runs=0,done;const s=setup({run:()=>{runs++;return new Promise((_,no)=>{done=no})}});const first=s.retry.now();await s.retry.now();s.on.online();assert.equal(runs,1);assert.equal(s.timers.list.length,0);done(Error('down'));await first;assert.equal(s.timers.list.length,1);
 });
 test('計時到時已經不需要，就不打',async()=>{let need=true,runs=0;const s=setup({needed:()=>need,run:async()=>{runs++}});s.retry.next();need=false;await s.fire();assert.equal(runs,0)});
-test('結帳設定重讀：較早送出、較晚才失敗的那次不能蓋掉恢復後的結果',async()=>{
- const {initCheckoutEntry}=await import('../checkout-entry.mjs');let fail;const said=[],on=tag=>({delay:0,store:null,onEnabled:()=>said.push(tag+' 開'),onDisabled:()=>said.push(tag+' 關'),onState:s=>said.push(tag+' '+s)});
- const old=initCheckoutEntry({...on('舊'),service:{call:()=>new Promise((_,no)=>{fail=no})}});await new Promise(r=>setTimeout(r));await initCheckoutEntry({...on('新'),service:{call:async()=>({enabled:true})}});fail(Error('timeout'));await old;assert.deepEqual(said,['新 開','新 open']);
+test('結帳設定讀好幾次：成功的先到先用、更晚送出的再覆蓋；失敗不蓋掉成功；較舊的「開」晚到不蓋掉較新的「關」',async()=>{
+ const {createCheckoutEntry}=await import('../checkout-entry.mjs');
+ const page=()=>{const said=[],read=createCheckoutEntry(),jobs=[];return {said,ask(){const job={};jobs.push(job);job.done=read({delay:0,store:null,onEnabled:()=>said.push('開'),onDisabled:()=>said.push('關'),onState:s=>said.push(s),service:{call:()=>new Promise((yes,no)=>{job.yes=yes;job.no=no})}});return job}}};
+ const tick=()=>new Promise(r=>setTimeout(r)),on={enabled:true},off={enabled:false};
+ let p=page(),a=p.ask(),b=p.ask();await tick();a.yes(on);await a.done;assert.deepEqual(p.said,['開','open'],'第一次先到就先用');b.yes(off);await b.done;assert.deepEqual(p.said.slice(2),['關','paused'],'更晚送出的到了再覆蓋');
+ p=page();a=p.ask();b=p.ask();await tick();b.yes(off);await b.done;a.yes(on);await a.done;assert.deepEqual(p.said,['paused'],'較舊的開不蓋掉較新的關');
+ p=page();a=p.ask();b=p.ask();await tick();b.yes(on);await b.done;a.no(Error('timeout'));await a.done;assert.deepEqual(p.said,['開','open']);
+ p=page();a=p.ask();await tick();a.yes(on);await a.done;b=p.ask();await tick();b.no(Error('down'));await b.done;assert.deepEqual(p.said,['開','open'],'重讀失敗，保留已成功的');
 });
 test('只是慢和確定讀不到是兩種說法，九種語言都有；商品還在確認時不說下架',()=>{
  const iso='2026-11-28T11:25:20Z',seen=new Set();
