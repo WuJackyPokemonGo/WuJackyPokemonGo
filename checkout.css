@@ -102,7 +102,7 @@ footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inh
 
 #orderCheck:not([hidden]){display:grid;gap:12px}#orderCheck p{margin:0}#orderCheck a{order:1}#orderCheck button{order:2}
 #orderCheck .check-help{display:none}#orderCheck:is(.check-failed,.check-cancel_unsure,.check-signin) .check-help{display:inline-flex;order:3}
-#contactCard.put-away{display:none}
+#contactCard:is(.put-away,.no-cart){display:none}
 #orderCheck .check-help{background:#fff;color:var(--ink);border:1px solid var(--line,#d9d6c8)}
 
 /* ---------- 和首頁、商品目錄同一套外觀（12/25）：深藍標題區、白色卡片、金色主要按鈕。動畫只用 transform 和 opacity，付款資訊不動 ---------- */
@@ -252,3 +252,5 @@ footer .head-nav{justify-content:center;margin-bottom:16px}footer .head-nav a{co
  .pay-steps .copy-row.amount .copy-value{display:inline-block;font-size:1.45rem;white-space:nowrap}
 }
 @media(max-width:360px){.pay-steps .copy-value{font-size:1rem;letter-spacing:0}.pay-steps .copy-row{gap:6px}.pay-steps .copy{min-width:0;padding-inline:14px}}
+/* 頁尾連結在手機上至少 44px 高，好點 */
+@media (max-width:700px),(pointer:coarse){footer .email-link{display:inline-flex;align-items:center;min-height:44px}}

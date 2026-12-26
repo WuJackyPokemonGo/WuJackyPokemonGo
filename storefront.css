@@ -307,5 +307,7 @@ html:has(body.shop-page){scroll-padding-bottom:110px}
 .purchase-info[hidden]{display:none}.purchase-info h3{margin:0 0 6px;font-size:15px}
 .purchase-info dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px;margin:0;font-size:14px;line-height:1.55}
 .purchase-info dt{font-weight:700;color:#4d6177}.purchase-info dd{margin:0;overflow-wrap:anywhere}
-.purchase-info dd a{display:inline-block;color:#1c4f8a;font-weight:700;text-underline-offset:3px;padding:4px 0}
+.purchase-info dd a{color:#1c4f8a;font-weight:700;text-underline-offset:3px;padding:8px 0;margin-right:6px}
+/* 外語字數多：手機上標題和內容接在同一段，不另佔一欄，區塊才不會太長 */
+@media (max-width:700px){html:not(:lang(zh)) .purchase-info dl{display:block}html:not(:lang(zh)) .purchase-info :is(dt,dd){display:inline}html:not(:lang(zh)) .purchase-info dt{margin-right:6px}html:not(:lang(zh)) .purchase-info dd::after{content:"";display:block;height:6px}}
 .purchase-info .guide-link{white-space:normal;display:inline-flex;align-items:center;min-height:44px;font-size:14px}

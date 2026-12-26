@@ -115,3 +115,5 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
 }
 @media(max-width:560px){.g-brand{font-size:18px}.g-brand small{display:none}.g-actions{gap:6px}.g-actions select{flex:none;width:92px}.g-line{padding:8px;font-size:13px}}
 @media(max-width:374px){.g-actions select{width:74px;padding:6px 4px}}
+/* 頁尾連結在手機上至少 44px 高，好點 */
+@media (max-width:700px),(pointer:coarse){.g-footer a{display:inline-flex;align-items:center;min-height:44px}}
