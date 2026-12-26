@@ -179,6 +179,9 @@ body.atlas-page .map-shell{background:#0a1330;border-color:#2a3a6b}
 body.atlas-page .map-ocean{fill:#0a1330}
 body.atlas-page .map-land{fill:#14224d;stroke:#3a4f8f}
 .map-dots{fill:none;stroke:#7f9ce0;stroke-width:1.9px;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+/* 放大後點距拉開，改用完整陸地輪廓 */
+body.atlas-page .is-near .map-land{fill:#2a3f80;stroke:#7f9ce0}
+.is-near .map-dots{display:none}
 body.atlas-page .map-marker .pin{fill:#24408a;stroke:#a9bdf0;stroke-width:2}
 body.atlas-page .map-marker .count{fill:#fff}
 body.atlas-page .map-marker .label{fill:#fff;stroke:#0a1330}

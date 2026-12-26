@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),size=f=>statSync(new URL('../'+f,import.meta.url)).size;
-const home=read('index.html'),V='?v=20261224',FILM='?v=2026122602',SCENE='?v=20261226';
+const home=read('index.html'),V='?v=20261224',FILM='?v=2026122602',SCENE='?v=2026122602';
 test('首頁影片、封面、入口圖都用新網址；預先載入的封面和影片封面是同一個檔',()=>{
  for(const f of ['landing/card-shop.webp','landing/card-atlas.webp','landing/card-map.webp'])assert.ok(home.includes('assets/'+f+V+'"'),f);
  for(const f of ['hero/globe-480.mp4','hero/globe-720.mp4'])assert.ok(home.includes('assets/'+f+SCENE+'"'),f);assert.ok(!home.includes('hero/intro'),'概念版首頁不下載開場影片');

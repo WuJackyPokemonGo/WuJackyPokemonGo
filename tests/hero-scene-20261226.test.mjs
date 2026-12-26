@@ -20,7 +20,7 @@ test('減少動態、省流量：不啟動動畫，停在靜態排列；中途�
  const f=fake(false);initHeroScene(f.scene,f);assert.ok(f.frames()>0&&f.cards.every(c=>c.style.transform));f.mq.matches=true;const at=f.frames();f.change();assert.equal(f.frames(),at);assert.ok(f.cards.every(c=>!c.style.transform));
 });
 test('素材：雜湊相符、大小在上限內',()=>{
- const want={'globe-480.mp4':['003be6dfe385',300],'globe-720.mp4':['22d59655ae4a',700],'globe.webp':['8df7501db52e',30],'card-1.webp':['444423d68d4e',25],'card-8.webp':['02ae27429172',25]};
+ const want={'globe-480.mp4':['428f2ece24d5',300],'globe-720.mp4':['921e3be235ef',700],'globe.webp':['fad84d19c4b8',30],'card-1.webp':['444423d68d4e',25],'card-8.webp':['02ae27429172',25]};
  for(const [f,[hash,kb]] of Object.entries(want)){assert.equal(createHash('sha256').update(readFileSync(url('assets/hero/'+f))).digest('hex').slice(0,12),hash,f);assert.ok(statSync(url('assets/hero/'+f)).size<=kb*1024,f)}
 });
 test('地圖光點：和陸地輪廓資料一致，沒有手改',()=>{

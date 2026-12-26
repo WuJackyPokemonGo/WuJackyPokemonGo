@@ -31,7 +31,7 @@ export function createAtlasMap(ui){
  const precisionText=p=>({city:tr('座標為城市代表點','Pinned at the city reference point'),site:tr('座標為場館所在城鎮（約略）','Pinned at the venue town (approximate)'),prefecture:tr('座標為縣代表點','Pinned at the prefecture reference point')})[p.place.precision]||'';
  const scale=()=>W/view.w;
  function clampView(){view.w=Math.min(W,Math.max(W/12,view.w));view.h=view.w*H/W;view.x=Math.min(W-view.w,Math.max(0,view.x));view.y=Math.min(H-view.h,Math.max(0,view.y))}
- function applyView(){clampView();svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);svg.style.touchAction=scale()>1.01?'none':'pan-y';ui.zoomOut.disabled=scale()<=1.01;ui.reset.disabled=scale()<=1.01;ui.zoomIn.disabled=scale()>=11.9;drawMarkers()}
+ function applyView(){clampView();svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);svg.classList.toggle('is-near',scale()>=3);svg.style.touchAction=scale()>1.01?'none':'pan-y';ui.zoomOut.disabled=scale()<=1.01;ui.reset.disabled=scale()<=1.01;ui.zoomIn.disabled=scale()>=11.9;drawMarkers()}
  function zoomTo(factor,cx=view.x+view.w/2,cy=view.y+view.h/2){const w=Math.min(W,Math.max(W/12,view.w/factor));view={x:cx-w/2,y:cy-(w*H/W)/2,w,h:w*H/W};applyView()}
  function fit(points){
   const xs=points.map(p=>p.x),ys=points.map(p=>p.y),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
