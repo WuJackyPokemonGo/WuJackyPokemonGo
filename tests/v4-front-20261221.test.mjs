@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {localizedDescription,translateDescriptionLine} from '../description-en.mjs';
 const src=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
-const snap=JSON.parse(src('data/catalog-snapshot.json'));const items=Array.isArray(snap)?snap:snap.products;const sku=s=>items.find(p=>p.sku===s);
+const snap=JSON.parse(src('tests/fixtures/catalog-snapshot.json'));const items=Array.isArray(snap)?snap:snap.products;const sku=s=>items.find(p=>p.sku===s);
 const CJK=/[\u4e00-\u9fff]/;
 test('V4 P1-1 結帳頁 CLS：開頁就排好版面，不先藏聯絡卡、不等網路才插入登入提示',()=>{
  const js=src('checkout.mjs'),css=src('checkout.css');

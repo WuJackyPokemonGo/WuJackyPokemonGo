@@ -50,7 +50,7 @@ test('V4.2 P1-03 圖鑑：放大鈕裡的代用封面不顯示「查看收藏詳
  assert.match(src('site-refresh.css'),/\.cover-mark:before\{content:'WJ';content:'WJ'\/''\}/,'WJ 標誌不給替代文字');
  assert.match(src('backgrounds.mjs'),/function coverZoomLabel\(row\)\{return trf\('放大 \{name\} 背景圖','Enlarge \{name\} background'/);
 });
-const items=JSON.parse(src('data/catalog-snapshot.json')).products,sku=s=>items.find(p=>p.sku===s);
+const items=JSON.parse(src('tests/fixtures/catalog-snapshot.json')).products,sku=s=>items.find(p=>p.sku===s);
 test('V4.2 英文詳情：WJ-0009／0179／0153／0244／0245／0246 不再有中文；全目錄 0 件',async()=>{
  const {localizedDescription}=await import('../description-en.mjs');
  for(const s of ['WJ-0009','WJ-0179','WJ-0153','WJ-0244','WJ-0245','WJ-0246']){const p=sku(s);if(!p)continue;assert.doesNotMatch(localizedDescription(p,'en'),CJK,s)}
