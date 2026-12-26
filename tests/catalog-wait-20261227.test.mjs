@@ -17,6 +17,11 @@ test('頁面在背景不打；回到前景、恢復連線、返回快取各再�
 test('上一次還沒回來就不重複打；失敗後照樣排下一次',async()=>{
  let runs=0,done;const s=setup({run:()=>{runs++;return new Promise((_,no)=>{done=no})}});const first=s.retry.now();await s.retry.now();s.on.online();assert.equal(runs,1);assert.equal(s.timers.list.length,0);done(Error('down'));await first;assert.equal(s.timers.list.length,1);
 });
+test('計時到時已經不需要，就不打',async()=>{let need=true,runs=0;const s=setup({needed:()=>need,run:async()=>{runs++}});s.retry.next();need=false;await s.fire();assert.equal(runs,0)});
+test('結帳設定重讀：較早送出、較晚才失敗的那次不能蓋掉恢復後的結果',async()=>{
+ const {initCheckoutEntry}=await import('../checkout-entry.mjs');let fail;const said=[],on=tag=>({delay:0,store:null,onEnabled:()=>said.push(tag+' 開'),onDisabled:()=>said.push(tag+' 關'),onState:s=>said.push(tag+' '+s)});
+ const old=initCheckoutEntry({...on('舊'),service:{call:()=>new Promise((_,no)=>{fail=no})}});await new Promise(r=>setTimeout(r));await initCheckoutEntry({...on('新'),service:{call:async()=>({enabled:true})}});fail(Error('timeout'));await old;assert.deepEqual(said,['新 開','新 open']);
+});
 test('只是慢和確定讀不到是兩種說法，九種語言都有；商品還在確認時不說下架',()=>{
  const iso='2026-11-28T11:25:20Z',seen=new Set();
  for(const lang of NOTICE_LANGS){const slow=catalogBackupNotice(iso,lang,true);assert.notEqual(slow,catalogBackupNotice(iso,lang));assert.doesNotMatch(slow,/\{date\}|LINE/);seen.add(slow);for(const w of [true,false])seen.add(productCheckNotice(w,lang))}
