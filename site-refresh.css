@@ -923,6 +923,8 @@ body.atlas-page .cardzoom .cover-hint{display:none}
  body.shop-page #activeFilters.keyword-only{display:none}
 }
 
+/* 商品載入後才插入。重新整理時，瀏覽器會對齊當時看得到的內容；商品下方的區塊不拿來對齊，才不會被推到頁尾。 */
+body.shop-page #shopRegions,body.shop-page #allProducts,body.shop-page .footer,body.shop-page #products~*{overflow-anchor:none}
 /* V4.2 P1-02 搜尋結果首屏（Dot V4.1：320～1024 寬搜尋 Champions 看不到價格，1280×550 看不到第一張卡）：
    只在搜尋狀態（body.catalog-searching）改：搜尋框以下才變動，打字時搜尋框本身不會跳。
    1) 只有搜尋字一個條件時，各尺寸都不重複顯示「目前篩選」列（V4 原本只在手機）。

@@ -30,12 +30,12 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
 .g-methods h3{font-size:15px;margin:12px 0 4px}.method-list{margin:0;padding-left:20px;line-height:1.8}
 .clause-note{color:var(--muted);font-size:13px;margin:12px 0 4px}
 .clause-list{margin:0;padding-left:26px;display:grid;gap:8px;font-size:14px;line-height:1.85;color:#33291a}
-.g-faq{border-top:1px solid var(--line);padding:10px 0}.g-faq:first-of-type{border-top:0}
+.g-faq{border-top:1px solid var(--line);padding:10px 0;scroll-margin-top:16px}.g-faq:first-of-type{border-top:0}
 .g-faq summary{cursor:pointer;font-weight:700;line-height:1.7;min-height:32px}
 .email-link{overflow-wrap:anywhere}
 .g-footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px;line-height:1.9}
 @media(max-width:560px){.g-toc ol{columns:1}h1{font-size:24px}.g-sec{padding:14px}.g-brand{font-size:20px}.g-actions{width:100%}.g-actions select{flex:1}.g-line{flex:1;justify-content:center}}
-@media(min-width:769px){.g-sec{scroll-margin-top:130px}}
+@media(min-width:769px){.g-sec,.g-faq{scroll-margin-top:130px}}
 /* iPhone Safari：輸入框字級小於 16px 時聚焦會自動放大頁面。手機寬度下文字輸入一律 16px（不禁止縮放，12/16） */
 @media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
 @media(max-width:700px){#language{font-size:16px!important}}
