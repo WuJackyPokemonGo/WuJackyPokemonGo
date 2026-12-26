@@ -6,6 +6,12 @@
 - 空購物車的結帳頁不顯示聯絡資料、付款方式和條款。手機頁尾連結至少 44px 高。
 - 檢查：tests/buy-summary-20261226.test.mjs、scripts/buy-summary-check.cjs（先打包，ROOT= 指定目錄）。未驗證：iPhone 真機、LINE 內建瀏覽器、Safari、七種語言母語校對、正式環境。
 
+## 2026-12-26 搜尋引擎與 AI 可讀的商品標示（Claude；隔離分支，未合併、未部署）
+
+- 商品目錄部署時加上 schema.org OfferCatalog，和「上架中商品清單」用同一份快照；名稱、連結、價格不一致就停止部署。沒有價格的不寫價格，不寫庫存、評價、星等、銷量。
+- 不標成 Product：Google 的商品標示只支援單一商品的頁面，清單輪播也不含商品，所以不會有 Google 商品版位。
+- 首頁新增 WebSite，商店資料補上頁尾已公開的 Facebook、Instagram。購買須知沒有加 FAQPage：多數答案開頁後才從條款載入，而且 Google 已在 2026 年 5 月停用這項顯示。
+
 ## 2026-12-25 全站外觀統一與使用體驗調整（分支 claude/friendly-cray-site-style，未上線）
 
 - 選單：各頁同一組，加上購買須知和購物車（圖鑑、地圖不放會員）。商品目錄手機頁首改成一列；收藏和 LINE 在選單裡，收起的寬度必須和選單按鈕出現的寬度相同（600px）。
@@ -145,7 +151,6 @@
 - 從「我的訂單」或查詢碼打開訂單，直接停在「訂單與付款資訊」，手機首屏就看得到「前往回報付款」。原本停在頁首購物車。
 - 剛下單、自動重查、換語言時的畫面位置不變。沒有改付款判斷、條款、SQL 或 Edge Function。
 - 檢查：tests/open-order-position.test.mjs、node scripts/report-jump-check.cjs。未驗證：iPhone 真機、LINE 內建瀏覽器。
-
 
 ## 2026-12-24 結帳頁：訂單首屏補上「前往回報付款」
 
@@ -299,6 +304,7 @@
 - 原因：renderPayInfo 只看付款期限（pay_closed）和已取消／已付清，沒有先看 payment_reported。
 - 修正：checkout-service.mjs 新增 reportedAwaitingCheck（已回報、未付清、狀態仍是待付款、方法是轉帳／無卡／LINE Pay）；付款區最先判斷它，成立就只顯示「已收到你的付款回報，Wu Jacky 核對中，請勿再次付款……」，不顯示金額、帳號、步驟和複製鍵。沒有寫核對時限。未回報單的 60＋60 分鐘規則不變。
 - 測試：新增 tests/reported-no-repay-20261218.test.mjs 3 項（含 Dot 的 6 個情境；舊程式跑這支會失敗 1 項）。非 PGlite 747/747、check-site 通過、diff --check 乾淨。PGlite 未跑；瀏覽器實測交給 Dot 複驗。
+
 ## 2026-12-18 第十階段 P1-1：背景圖鑑核對與首頁新品破圖備援（Duet；草稿 PR，疊在 P0-3 草稿上，未合併、未部署）
 
 - BG-0240 社群日 2026：Kingambit 中文名改為「仆斬將軍」。官方繁中名是「仆斬將軍」（Bulbapedia 中文名仆斩将军、gameinfo 繁中頁仆斬將軍），第九階段 #206 寫的「仆刀將軍已正確」是錯的，以皮皮的說法為準。搜尋名單本來就是仆斬將軍。
@@ -317,6 +323,7 @@
 - 組合包帳號說明：商品目錄購物車加上商品說明的 📦 那一行，詳情、購物車、結帳頁、最後確認四處一致。只搬既有文字。快照 355 件中 18 件組合包全部有 📦 行（每隻各 1 帳號 20 行、同一帳號 5 行）。
 - 立即購買、付款時限：沒改。既有測試已涵蓋（buy-now.test.mjs 5 項；pay-clock.test.mjs 7 項：59:59 可付、60:01 只能回報、120:01 關閉、分頁回來重查、裝置時間校正、畫面只往前）。資料庫端 payment-grace.test.mjs 是 PGlite，Jacky 未批准，沒跑。
 - 測試：非 PGlite 744/744 通過（新增 tests/order-limits-20261218.test.mjs 7 項；3 個舊測試改成新程式碼形狀）、check-site 通過、diff --check 乾淨。瀏覽器實測未做（githack 預覽讀不到正式商品與結帳設定）。
+
 ## 2026-12-18 第十階段 P0-2：電腦版首頁重新排版（Duet；草稿 PR，疊在 #214 整合候選上，未合併、未部署）
 
 - 原因：site-refresh.css 在 761px 以上把影片高度限制在 min(40svh,420px) 且 object-fit:cover，地球被裁成中間一條；頁首 2～3 列（約 200px），1280×600、1366×600 看不到「立即線上下單」。
@@ -368,6 +375,7 @@
 - checkout.mjs：?buy=now 只列那一件，數量調整只改本次選擇；下單成功只清本次選擇、不動購物車；選擇失效時顯示說明，不退回整車；提供「改為結帳整個購物車」連結。另補一筆超過 max_units 時的提示。
 - 測試：npm test 782/782（新增 tests/buy-now.test.mjs 5 項，更新 self-order-visibility 1 項）；本機 Playwright（外部請求全攔、Supabase 用假回應）19/19。
 - 未驗：真機、真實下單、會員登入後的完整送單（本機無法送單）。
+
 ## 2026-12-17 B-PAY-CLOCK 結帳頁跟著付款時限切換（Claude；草稿 PR，未合併、未部署）
 
 - 問題（Dot B 組）：結帳頁開著跨過 1 小時付款期限時，帳號與複製鈕仍在；自動取消一律寫「逾時未付款」，但準時付款未回報也會被取消。
@@ -379,11 +387,13 @@
   - 舊後端（沒有 server_time）：用伺服器回傳的 pay_closed／expired 夾住裝置時間；付款／回報期間每 60 秒（分頁顯示時）重抓一次；畫面階段只往前走（pay→report→closed），不會因重抓跳回可付款。
   - 本機 Playwright 假伺服器 34/34：基本流程（新／舊後端）、裝置快／慢 10 分鐘（新／舊後端）、休眠 75 分鐘、重新整理、背景分頁不輪詢、回前景立即檢查。
   - 舊後端剩餘限制：手機快 N 分鐘時，付款資訊約提早 N 分鐘收起（保守）；手機慢時，跨過真實期限後最多約 65 秒才收起。部署 server_time 後兩者都消失。
+
 ## 2026-12-17 B-UNIT-GUARANTEE 顯示修正（Claude；草稿 PR，未合併、未部署）
 
 - 只做不涉及商業決策的顯示：商品說明裡既有的「📦 每隻寶可夢各 1 個帳號／所有寶可夢在同一帳號」原樣帶到結帳頁購物車列與最後確認（附英文）；最後確認明細一律展開，標「N 款・共 M 件」，每列寫 SKU、單價 × 數量、小計；結帳頁「需要先處理」改以「項」計列數，不再和件數混用。
 - 未做（待 Jacky 決策）：分帳套組庫存單位（組／帳）、部分交付與缺件處理、色違保證口徑（等 #184 條款第 3 條生效版本）。
 - 測試：npm test 779/779（新增 tests/unit-display.test.mjs 2 項，更新 2 項舊斷言）；本機 Playwright（checkout-review.html 展示頁，390px）7/7。
+
 ## 2026-12-17 B-PAY-ROUTE 三條付款路線分開說明（Claude；草稿 PR，未合併、未部署）
 
 - 以 claude/guide-payment-flow 草稿（edf2a61，已補 8591 香港區、購買流程分付款方式）為基礎，一般合併最新 main。
@@ -399,6 +409,7 @@
 - 購買流程第 ③ 步拆三種：轉帳／無卡／LINE Pay 在訂單頁回報；8591（台灣區、香港區）在專屬賣場購買、不需網站回報；港幣／人民幣／令吉／美元依官方 LINE 報價付款、截圖傳 LINE、不需網站回報（依 checkout-service.mjs p8591_no_report 與海外流程現況）。
 - FAQ「付款後多久收到？」加導讀「先付款核對（第 10 條）、確認收款後才計交付時間（第 11 條）、8591 與海外依第 9 條」，改引用第 10、11 條原文；導讀不寫時數，時數以正式條款為準。
 - 測試：npm run build、npm test 782/782、check-site 通過；新增 tests/guide-payment-flow-20261216.test.mjs。本機 Playwright（條款與付款設定用模擬資料，非正式條款）320／390px：港幣組出現 8591 香港區、無水平捲動、無 JS 錯誤。正式站與真機未驗收。
+
 ## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
 
 - 依 ChatGPT 12/15 品管報告的驗收結果，Jacky 12/17 同意修。
@@ -473,6 +484,7 @@
 - 修正：新增 scripts/stage-pages.mjs，只複製 git 追蹤檔到 _site/，排除 .github/、docs/、scripts/、supabase/、tests/、PROGRESS.md、README.md、package*.json、.gitignore；deploy job 改上傳 _site。data/ 保留（後台執行時會讀 data/crm-nicknames.txt 等）。
 - 測試：npm ci、check-site、npm test 全過（新增 tests/stage-pages.test.mjs 4 項，含「公開頁面與程式不引用被排除檔案」，已用假引用確認會擋下）。本機架 _site 以 Playwright 開首頁（中英）、商品目錄、購買須知、圖鑑、地圖、會員、結帳、結帳確認、兩個後台、404、zh／ja、分享頁、背景頁、robots、sitemap、favicon、data 檔，同網域 0 個 404、0 個 JS 錯誤。
 - 待驗收：合併後實際部署一次，確認 wujacky.com/PROGRESS.md 變 404、首頁與後台正常。GitHub Actions 上的部署步驟本身只能合併後才會跑。
+
 ## 2026-12-15 #178／#169 合併後正式站驗收（Claude；只讀檢查＋Jacky 手機確認）
 
 - 合併：#178 於 05:24:05Z 合併進 main（merge commit 1577fed5）；#169（head 136e910）、#171、#176 的 head 皆為 main 祖先，已上線。#169 由 GitHub 自動標為已合併；#171、#176 為 draft 未自動關閉，經 Jacky 同意已留言並關閉。#175、#180 仍為獨立草稿未動。
@@ -515,6 +527,7 @@
 - 瀏覽目錄時若即時查詢失敗，沿用本次已讀取的有效快照並顯示備援時間。遇到 429 時依 Retry-After 等待，若超過 3 秒則保留手動重試，缺值預設等 1 秒。未查明正式站限流來源。結帳仍要求版本吻合或即時資料。
 - 品名可用滑鼠、觸控或鍵盤開啟詳情。卡片與詳情依既有庫存提示顯示低庫存，未更動商品資料、可購買條件或付款流程。
 - npm run build、node scripts/check-site.mjs、npm test（730/730）通過。合併其他分支時保留雙方原始碼並重新打包。正式站與實機待驗收。
+
 ## 2026-12-14 分批瀏覽、價格與庫存篩選、詢價（獨立草稿）
 
 - 保留全目錄搜尋、手動排列及售罄例外。先建立 24 張卡，逐批增加 24 張。手機分類預設收合。圖片先設定延遲載入再填網址。
@@ -522,6 +535,7 @@
 - 卡片、詳情、追蹤清單區分一般、詢價、補貨與未開賣。詢價與補貨連到既有官方 LINE，買家仍須自行傳訊。未更動付款、註冊及正式資料。
 - 修正手機詳情關閉換行及重複價格。npm run build、node scripts/check-site.mjs、npm test 733/733 通過。正式環境與手機實機待驗收。
 - 此分支從 #165 合併後的 main 獨立建立。與 #166、#167 整合時保留雙方來源及進度，重建共用打包檔與版本號。
+
 ## 2026-12-14 頁首統一＋320px 語言選單（Claude；草稿 PR，疊在 #169 136e910 上）
 - 依 Jacky 12/14：以 #169 頁首為基礎。背景圖鑑、世界地圖頁首加入官方 LINE、客服信箱，語言選單同首頁版型；不加會員登入（既有測試記載 Jacky 12/07「查資料頁不放會員」）。移除原本藏起來、指向首頁的錯誤「商品目錄」連結。結帳、會員頁維持簡潔版未動。
 - 320px 語言選單：商品目錄手機頁首（≤600px）語言選單獨立一列，追蹤、購物車、LINE 在下一列；背景／地圖 ≤360px 語言選單獨立一列。實測 320/375/390 × 9 語言 × 首頁／目錄／背景／地圖，選單文字全部完整、無超出畫面。
@@ -532,6 +546,7 @@
 - Jacky：這份不要跟 #166、#168 做同一件事。已拿掉：詳情「1 個 Mini PTC 帳號／1–2 天」、商品目錄每批 24 件與「載入更多」、私訊詢價改 LINE 詢價、手機詳情關閉按鈕與重複價格、庫存「個帳號」文案。那些分別由 #168、#166 處理。
 - 留下：首頁主視覺下方最多 8 張有貨、最新上架的商品卡（圖、名稱、價格；名稱跟商品目錄同一套，最多兩行）。電腦版主視覺高度上限 40svh／420px。商品卡只用縮圖（-thumb.webp 或 opt/*-thumb.webp），點開詳情才載原圖。超夢特殊背景原圖縮成 1600px 寬並有縮圖。favicon.ico、robots.txt。手機導覽列換行，320px 主視覺按鈕不再被切掉。
 - 測試：本機 npm test、npm run build、scripts/check-site.mjs。沒有開正式站、沒有改資料庫、沒有用實機。
+
 ## 2026-12-14 公開購買須知 guide.html（Claude；草稿 PR 疊在 #167 上，不動 Supabase、不改條款）
 - 依 Jacky 12/14 派工第三階段。未登入可看，中英兩語（其他語言先顯示英文）；頁首有首頁、商品目錄、購買須知、會員登入、官方 LINE。
 - 12 段：購買流程、Mini PTC、交付、付款方式、付款／回報期限、保證範圍、FAQ、售後退款、官方政策風險、完整條款、關於、聯絡。各段只寫一句已確認的導讀，條文一律即時引用自助結帳設定 terms_zh／terms_en（與結帳頁同一份；第 12 條同樣補客服信箱）。不另存條款副本。
@@ -560,6 +575,7 @@
 - 04～06 核對結果與文案草稿、07～10 規劃：docs/buyer-review-20261214.md（色違保證和名稱矛盾、結帳摘要「1 小時逾時取消」過時、4 件商品寫 24 小時處理，都待 Jacky）。
 - 測試：npm test 730 全過（新增 3 項）；npm run build、scripts/check-site.mjs 通過。Playwright 以正式網址載入本分支檔案截圖看過：375px 首頁（中文、泰文三步驟換行正常）、商品目錄綠框、商品詳情交付說明（中文、英文、單隻交換款）、購買須知視窗（16 條）、1366px 首頁；真機尚未看。
 - 待驗收：手機開首頁看三步驟換行；商品目錄綠框；點商品看交付說明，按「購買須知」看到條款；切英文、泰文看文字長度。
+
 ## 2026-12-14 客服信箱：會員頁、結帳頁（Claude；草稿 PR 待合併，不動 Supabase）
 - 依 Jacky 12/14 派工第二階段 A 方案。顯示 service@WuJacky.com，連結 mailto:service@wujacky.com；官方 LINE 仍排第一，信箱作為一般客服與售後的備用管道。
 - 會員頁：「忘記密碼」「修改 Email」兩處改成「…聯絡官方 LINE @WuJacky，或寫信至 service@WuJacky.com」。
@@ -569,6 +585,7 @@
 - 購買須知／FAQ 的聯絡區放在第三階段 guide.html。
 - 測試：npm run build、npm test 733 全過（新增 tests/service-email-account-checkout.test.mjs）、git diff --check、check-site 通過。Playwright 320／375／390／768／1366／1440px：account、checkout、checkout-review 無水平捲動，信箱連結都在畫面內。
 - 另發現（未修，第四階段處理）：結帳頁語言選單顯示 English 時，靜態文字仍是中文。
+
 ## 2026-12-14 付款期限說明一致（Claude；草稿 PR 待合併，不動後端與條款）
 - 依 Jacky 12/14 派工第五階段。後端付款期限、庫存保留、取消邏輯都沒改，只改前端文字與顯示。
 - 結帳頁、checkout-review 的條款重點第 3 點：「付款前須知：轉帳、無卡存款、LINE Pay 請於下單後 1 小時內付清（以實際入帳時間為準），並於下單後 2 小時內回報付款；2 小時仍未回報會自動取消，已回報的訂單保留到核對完成（8591、海外付款依本店聯繫時間）。」中英文同步。原本寫「1 小時內付款，逾時自動取消」，與 12/11 規則不符。
@@ -576,6 +593,7 @@
 - checkout-preview 的模擬訂單補 report_until（下單後 2 小時），讓預覽也看得到。
 - 沒改：條款重點第 2 點「名稱有色違才保證」（待 Jacky 決定色違保證條款）；正式條款內容（Supabase）。
 - 測試：npm run build、npm test 732 全過（新增 tests/payment-deadline-wording.test.mjs；password-eye 測試的舊摘要字串改新版）、git diff --check、check-site 通過。checkout-review 模擬下單（轉帳）320／390／1366px × 中英：倒數與回報截止都顯示、無水平捲動。
+
 ## 2026-12-14 結帳／會員頁體驗（派工階段四；草稿 PR，未合併）
 - 未登入可看：購物車、付款方式（含 8591 手續費試算）、交易條款；聯絡欄、勾選同意、驗證、送出按鈕在訪客模式隱藏並停用，改顯示「登入會員後才能填寫聯絡資料並下單。登入／註冊 →」（account.html?next=checkout）。仍不開放訪客結帳，未改登入、驗證、付款期限、庫存保留邏輯。
 - 結帳頁初始：載入完成前顯示「正在載入購物車…」，語言先套用避免中英混雜；載入失敗改說「結帳資料暫時載入失敗，請重新整理…」，不再誤報「暫停」。
@@ -585,6 +603,7 @@
 - 測試：npm run build、npm test 734 全過（新增 tests/checkout-account-ux.test.mjs；checkout-pay-simplify 正規式含防詐騙行）、git diff --check、scripts/check-site.mjs 通過。Playwright 320/375/390/768/1366/1440 × 中英，未登入結帳頁無水平溢出、條款 16 條、送出鈕隱藏；?tab=signup 於 320/1366 直接顯示註冊。
 - 待驗收：手機未登入開結帳頁 → 按登入／註冊 → 註冊完回到結帳頁並保留購物車；登入後聯絡欄正常可填、下單正常。
 - 未做（需另提案）：與主站視覺統一（改動大，先不動）。
+
 ## 2026-12-14 自訂 404 頁＋無 JavaScript 聯絡方式（派工階段七；草稿 PR，未合併）
 - 查證：原本沒有 404.html（GitHub Pages 顯示英文預設頁，沒有回網站入口）；關閉 JavaScript 時 LINE 按鈕沒有網址（tests/contact.test.mjs 規定 LINE 網址只由 contact.mjs 集中設定，HTML 不寫死）。
 - 新增 404.html：中英說明、回首頁、商品目錄、客服信箱（連結用根目錄絕對路徑，任何深度都能用；noindex）。購買須知頁（PR #171）合併後再補連結。
@@ -592,10 +611,12 @@
 - 未做：favicon、robots.txt、Sign in 截斷（Cursor PR #169 已處理，避免重複）。320px 語言選單只顯示旗子＋一字，疑似同 #169 範圍（未確認）。
 - 測試：npm run build、npm test 732 全過（新增 tests/site-basics-404.test.mjs）、git diff --check、scripts/check-site.mjs；Playwright 六種寬度關 JS：404 與 shop 無溢出、信箱連結出現。
 - 待驗收：合併部署後開 https://wujacky.com/不存在 看到新 404 頁。
+
 ## 2026-12-14 背景圖鑑桌機「更多篩選」重複（Claude；草稿 PR）
 - 重現：backgrounds.html、map.html 桌機側欄標題「更多篩選」，下方展開按鈕也叫「更多篩選」，畫面出現兩次（手機標題本來隱藏，只有展開按鈕）。
 - 修正：側欄標題改「篩選條件／Filters」，補 7 種語言翻譯；展開按鈕不變。
 - 測試：npm run build、npm test 731 全過（新增 tests/atlas-filter-heading.test.mjs）、git diff --check、check-site；Playwright 390／1366 中文、日文各只出現一次。
+
 ## 2026-12-14 每日用量報表加 Logs 查詢開關（獨立草稿，claude/usage-log-query-toggle，未合併、未部署）
 
 - 新變數 ENABLE_USAGE_LOG_QUERY：未設定或 true 照舊查詢；false 完全不呼叫 Logs API，Discord 照送，寫「圖片流量暫停估算」，不顯示 0 或正常；無法辨識的值視同關閉。圖片巡查、輕量版同步、Discord、其他健康檢查／備份／訂單排程不受影響。
@@ -622,6 +643,7 @@
   5. 拿掉最上面「此處管理正式賣場…」。
 - 測試：npm test 721 過（1 個是 main 既有的 overseas-orders 歷史比對失敗，見 12/12 上一則）；check-site；admin.html＝cloud-admin.html；Playwright 390px 改前／改後截圖。
 - 待驗收：手機登入後台，頁籤滑動、更多／說明點得開，商品排序、分類、批次匯入、備份照常。
+
 ## 2026-12-12 結帳頁改用最新快照（Supabase 流量；PR 待合併）
 - 原本 checkout.mjs 每次開結帳頁都向 Supabase 抓完整目錄（約 315 KB、4 個請求）。改成 loadCurrentCatalog()：快照指紋＝Supabase 現在的指紋才用快照（資料與即時相同），否則抓即時。不使用過期備份（結帳要顯示正確庫存與價格；送出時伺服器本來就會再檢查）。
 - 搭配 PR #158（訂單變動也觸發快照更新），結帳頁多數時候只需一個約 100 bytes 的指紋請求。
@@ -857,6 +879,7 @@
 - 正式站實測（12/06）：#110、#111 已合併；測試單 WJ-1206-6D5Q（NT$100、LINE ID 留空存成「（未填）」、回報 NT$99 後台紅框正常）先保留，新視窗上線後再決定取消或 ✅📦 後補庫存。
 - 回報金額不同「第一次擋、第二次放行」是設計（手續費、合併付款），後台紅框把關；Jacky 未要求改。
 - 測試：npm test 639 全過；npm run build 通過；Playwright 手機寬度預覽模式：視窗內容正確、按「確認無誤，送出」可下單。
+
 ## 2026-12-06 會員下單聯絡資料「伺服器端鎖定」（PR #113 已合併；migration member_contact_lock_20261206 已套用）
 - Jacky：怕有人亂填找不到人。結帳頁的唯讀（#111）只鎖畫面，伺服器原本照網頁送來的資料存訂單，繞過畫面就能改。
 - 改法：self_checkout 會員 create 時，line_id／line_name／email／fb_name 一律用 customer_accounts，網頁送來的不採用；備註照舊。舊訂單不動、不用改前端。
@@ -905,6 +928,7 @@
 - 測試：npm test 全過（新增 tests/line-id-optional.test.mjs：修補檔套在舊版後與 canonical 相同、重跑不改）；正式資料庫 begin…rollback 試套用成功（not null 拿掉、兩個函式都換到新寫法），已還原。
 
 ## 2026-12-05 頁尾加 Facebook（PR 待合併；不動資料庫）
+
 ## 2026-12-06 會員頁密碼欄加 👀 顯示密碼、「還沒有會員？免費註冊 →」（PR #105 已合併；不動資料庫）
 - Jacky 實測時發現：手機打密碼看不到打了什麼。會員頁（account.html）登入、註冊、改密碼共 5 個密碼欄右邊加 👀，按一下顯示（圖示變 🙈）、再按一下藏起來（變回 👀；Jacky 選 A，參考主流「圖示跟狀態換」做法）；送出表單時一律藏回去。
 - 新檔 password-eye.mjs；樣式在 checkout.css（.pw-wrap／.pw-eye）；按鈕有中英文 aria-label（顯示密碼／隱藏密碼）跟著語言切換。
@@ -947,6 +971,7 @@
 - 改為：依手機語言清單順序，第一個網站有支援的語言就用它（zh/en/ja/ko/vi/th/id/es/pt；印尼舊代碼 in 也認得）；都不支援才用英文。網址 ?lang= 與使用者自己選過的語言仍優先。
 - 好處：對外只要貼一條 https://wujacky.com/ 就好。
 - 測試：tests/localization.test.mjs 更新；npm test 625/625；check-site 通過；Playwright 模擬手機語言開 shop.html：ja-JP→日文、ko-KR→韓文、zh-TW→中文、fr-FR→英文、ja-JP 加 ?lang=en→英文。
+
 ## 2026-12-05 報表加「分類銷售」（PR #99 已合併；正式資料庫已套用 migration category_sales_20261205）
 - 參考別家後台的「依分類銷售」。報表明細最上方多一張表：分類、訂單數、件數、佔商品收入、金額。
 - 計算：期間內已完成交付（fulfilled_at，台北日期）訂單的品項；一件商品可在多個分類（正式有 256 件），所以各分類都算、加總會超過 100%（畫面有註明）；沒分類或已刪商品歸「未分類」；未填售價品項以 0 計並提示筆數。
@@ -1047,20 +1072,24 @@
 - Grok 主管：比價看 checked_at，超過 24 小時仍照跑但報告註明備份時間；先讀即時、失敗才讀備份。
 - LINE Worker：最新程式為同一客人 20 秒內訊息合併（舊版 600 秒→60 秒），另有「#我來／#接手」暫停轉發 30 分鐘、「#交給你」恢復；12/03 實測確認線上已是 20 秒合併：測試訊息 13:00:00／04／06 進 Worker，13:00:28 一批 3 則轉給小幫手（200）；線上版本 ID 開頭 fa505fb4，Cloudflare 最後部署約 11/29。f7a1 帳號為真實客人、非測試帳號（測試帳號仍為 f3a9），不加入測試名單。
 - LINE Channel access token：Grok 在聊天與電腦檔案未找到明文；建議有空時重發並立刻貼進 Cloudflare LINE_CHANNEL_ACCESS_TOKEN（可選）。
+
 ## 下單條款改版 2026-12-03（正式已寫入）
 - Jacky 確認中文、同意後，Claude 以 SQL 更新正式 app_settings.self_checkout：terms_version 2026-12-01→2026-12-03，terms_zh／terms_en 第 1（帳號＋密碼）、10（48 小時確認＋7 天）、15（交換到買家帳號，刪面對面 100 公尺）、16（僅限圖鑑已登錄此異色、好朋友 20,000 星塵）條；其他條不變。
 - 驗證：以正式站來源呼叫 self-checkout config，回傳版本 2026-12-03，中英文新句皆在、「100 公尺／100 m」已移除。未截下單頁畫面（條款要放商品進購物車後才顯示）。
 - 注意：改版當下正在填單的客人送出會因版本不符被擋（PT412），重新整理即可。
 - 條款上限修正（12/03，Jacky 同意方案 a）：正式 private.admin_checkout 的 terms_zh／terms_en 上限 2000→4000（migration checkout_terms_limit_4000，只改這兩處數字，權限與 security definer 不變，已查證）。repo 同步改 supabase/review/self-checkout.sql 與後台輸入框上限（checkout-admin-ui.mjs，重建 cloud-admin.bundle.js），新增測試：3500 字可存、4001 字拒絕；改回 2000 時該測試會失敗。npm test 565/565、build 通過。後台程式要合併 main 才上線；資料庫端已生效，未改英文時後台儲存已不會被擋。
+
 ## 待辦清點（2026-12-03 Claude 整理）
 - 已完成：圖片瘦身結案；#59 驗收通過；A9 選 (b)；曼谷皮卡丘「詢價清單」已清除；LINE Channel Secret 11/29 已重發；LINE 客服小幫手已重新開啟（Jacky 回報）；記帳表多算 100 元（Jacky 記得已修，Claude 未查證）。
 - 待 Grok 回覆（Jacky 轉問）：新鮮度看 checked_at 或 generated_at、Supabase 恢復後是否優先讀即時資料、Worker 實際是 20 秒合併或 10 分鐘冷卻、LINE Channel access token 是否曾外露。
 - 待 Jacky 同意：#22 合併（只加測試）、#25 關閉（已併入 #57）、#56 關閉（被 #66 購物車取代且衝突）。#57 CRM、#28 LINE 規則回覆先擱置。
+
 ## 購物車改名＋追蹤清單 v1（2026-12-03，A7，草稿 PR；正式資料未動）
 - 「詢價清單」全站改叫「購物車」（9 國語言、商品分享頁 p/*.html、後台預覽文字、分析報表標籤）；結帳第 1 步改「確認購物車」。localStorage 鍵仍是 `wj_live_inquiry_cart_v1`，客人原本放的東西不會不見。
 - 新增追蹤清單（`watchlist.mjs`，鍵 `wj_watchlist_v1`，最多 200 筆）：商品卡右上愛心、詳情頁按鈕、頁首愛心＋數字；清單內可直接加入購物車，下架商品顯示「已下架」。明講只存在這台裝置。追蹤清單和購物車互不影響。
 - 測試：tests/cart-watchlist.test.mjs 5 項；npm test 557/557；check-site 通過；320／390px 截圖無橫向捲動、愛心 44×44。
 - ~~剩一處「詢價清單」在曼谷皮卡丘商品說明~~ 已處理：12/03 查正式 products 全表 0 筆含「詢價清單」。與 #56、#65 有重疊（#65 改首頁 285 筆），後合併的要 rebase。
+
 ## 本輪已上線（2026-12-02～03）
 - #39 地圖 `>` 修正、#62 「轉帳／匯款」改名＋台灣分組標題、#63 首頁地球回前景自動續播＋計數徽章一起出現、#64 戶名改選填（正式與測試專案已套 SQL，正式開放 bank、cardless、p8591、linepay）。Discord 付款方式名稱要等 store-maintenance 重新部署才會跟著改。
 - #57 CRM 已合併 main 解衝突（568/568），仍是草稿；正式還沒建 crm_* 表。
@@ -1068,11 +1097,13 @@
 - #59 商品資料備份自動更新：Jacky 建 fine-grained 權杖（只限本 repo、Actions 讀寫，2027-12-01 到期）並自己存進 Vault `wj_github_actions_token`；Jacky「開始執行」後正式專案套用 catalog-snapshot-dispatch.sql（cron `wu-jacky-catalog-snapshot` 每 5 分鐘），手動觸發 GitHub 回 204，catalog-snapshot.json checked_at 更新為 2026-12-03 08:12（台北）；#59 已合併 2518df9，部署成功。驗收通過（12/03 Claude 查證）：商品 01:57:16 UTC 異動 → 02:00:22 UTC 出現 Refresh catalog snapshot（約 3 分鐘），cron `wu-jacky-catalog-snapshot` 啟用中。
 - GitHub Variable `USAGE_AVG_IMAGE_KB=40` 已由 Jacky 設好；電腦上的 `image-slim-out` 已於 12/03 刪除（見圖片瘦身段）。
 - A9 網址 404：站內連結、sitemap、README 都用完整路徑；只有網域的地方是來源檢查（應如此）。方案 (a) 另建使用者頁轉址 vs (b) 已等同完成：12/03 Jacky 交由 Claude 決定，選 (b)，不另建轉址頁，C13 結案。
+
 ## 商品資料備份排程漏跑：原因與可靠更新（2026-12-02，分支 fix/catalog-snapshot-reliable-20261202，草稿 PR；未合併、未套用 SQL）
 
 - 原因：GitHub 排程不可靠，整個 repo 的排程都被漏跑（30 分鐘的備份 11/28 起只跑 9 次、全部成功；12/01 16:22 UTC 後所有排程都沒跑）；工作流程未被停用、沒有失敗。讀不到 Supabase 時只是黃色警告，執行仍顯示綠色。
 - 修法：保留排程；新增 supabase/review/catalog-snapshot-dispatch.sql（pg_cron 每 5 分鐘偵測商品／庫存／圖片／公開縮圖／分類／背景變動，等 2 分鐘、最多每 10 分鐘用 workflow_dispatch 叫 GitHub 更新，未被接受會重送；需 Jacky 建 GitHub 權杖存 Vault）；每日分享同步照舊也更新；備份程式讀不到 Supabase 或部署啟動失敗時執行顯示紅色（保留上一份）。
 - 測試：npm test 425/425（新增 5 項）。步驟：docs/review/CATALOG-SNAPSHOT-DISPATCH.md。
+
 ## 正式站圖片瘦身（2026-12-02 晚～12-03 早，已完成刪舊檔）
 - **12/03 11:08 結案**：Jacky 刪除電腦上的 `C:\Users\user\Desktop\slim\image-slim-out`，再搜尋確認已無此資料夾。刪前核對 Google Drive「我的雲端硬碟」有 `image-backup-20261202T124757Z.zip`（315 MB，修改時間 12/02 20:56，與本機備份同名同時間）。資源回收筒是否清空由 Jacky 自行處理。
 - Jacky 用自己 Windows 電腦（Python 3.15.2、pillow 13.0.0）跑 `scripts/image-slim.py`，本人輸入管理員帳密，密碼未經聊天。
@@ -1084,6 +1115,7 @@
 - ~~待 Jacky：GitHub Variable `USAGE_AVG_IMAGE_KB=40`；刪電腦上的 `image-slim-out`~~ 兩項皆已完成；Supabase Usage 的 Storage 數字幾小時後才更新。
 - （前一晚紀錄）刪舊檔還沒做：臨時刪除權限 `tmp_image_slim_admin_delete_20261202` 已加上又移除（storage DELETE 政策數查證為 0）。舊 462 檔仍在、沒有商品使用，不影響網站。
 - 下次接續：重開 PowerShell 設定環境變數 → Claude 加臨時刪除權限 → `py image-slim.py delete --backup-in-drive --login`（遠端操作時剪貼簿未同步，指令要手打）→ Claude 移除權限並查證 → GitHub Variable `USAGE_AVG_IMAGE_KB=40` → 刪電腦上的 `image-slim-out`（Drive 已有備份）。
+
 ## 自助下單正式上線進度（2026-12-02，正式專案）
 - 第 1～7 步已完成：Turnstile 正式網域 widget、3 個 Edge Function Secrets、Auth 設定（密碼最短 8 碼、關閉 Confirm email、Redirect URL）、正式專案套用 `self-checkout.sql` 與 `self-checkout-cron.sql`（先試跑後回滾，再正式套用）、部署 `members` 與 `self-checkout`（verify_jwt=false）、PR #54 合併（ec71d10）、後台自助下單設定已儲存（4 種付款方式、8591 6%／最低 NT$6）。
 - 第 8 步正式站自測通過（Jacky 實測）：註冊會員 → 開啟 `enabled` → 下單 WJ-1202-PD4A（NT$200）→ 付款回報上傳截圖 → 後台點開截圖 → 取消訂單；測完已把 `enabled` 關回 false（資料庫已核對）。
@@ -1093,6 +1125,7 @@
 - `backup-files` 不部署（R2 已取消）。
 - 暫不開 Supabase Auth CAPTCHA：後台登入沒有送驗證碼，開了會無法登入後台；之後另開 PR 修好再開。
 - 待確認：Auth 的 Site URL 是否已從 localhost 改成正式網址。
+
 ## 後台 SKU 排序與數字搜尋（2026-12-02，PR #60 已合併 06584c1，已部署）
 - 商品排序新增「商品編號（小到大／大到小）」：只有 WJ-數字算編號，沒有編號或舊格式一律排最後。
 - 搜尋 187、wj187、WJ-187、wj 0187 都找到 WJ-0187；純數字時結果分「商品編號相符」「圖鑑號相符」兩組，WJ 開頭只找編號；WJ-1870、名稱含 2187 不算 187。
@@ -1513,7 +1546,6 @@ SQL：supabase/production/customer-contacts.sql（新增contacts jsonb；舊cont
 
 使用者授權：查證確認後可直接修改、提交、推送main並部署，不必每次先問。仍維持先查證再寫入、跑測試與build、核對CI／Pages。價格、庫存、銀行資料等使用者才知道的資訊不自行填寫；刪除正式資料或啟用自助下單前仍先說明。
 
-
 ## 第13項最近幾週活動商品補上架：本站部分完成，其餘交GPT（2026-11-06）
 
 逐項核對後台products與前台storefront_catalog，兩邊一致。已上架21件：萬聖節（皮卡丘帽子披肩、禮帽超音蝠、來悲茶贗品／真品分列，圖鑑854）、回歸裝扮（波加曼、隨風球、木木梟、耿鬼、呱呱泡蛙、偶像／硬搖滾皮卡丘）、異色墓仔狗（純色違，照破破舵輪格式不加活動名）、墨西哥背景（耿鬼、夜巡靈、卡拉卡拉、卡拉卡拉LV.1）、墨西哥摔角鷹人、仙台拉普拉斯、FC首爾小火龍。
@@ -1657,7 +1689,6 @@ BG-0191～BG-0194 的中英文活動名稱與皮卡丘名稱補上藍綠／粉�
 
 本輪只查核及更新進度文件；未變更正式商品、價格、庫存、銀行資料或啟用自助下單。
 
-
 ## 最新：使用者確認舊金山名單核對完成，接續第10項（2026-10-28）
 
 使用者明確表示「舊金山核對完成 下一步」。待辦第9項的名單核對正式結案，不再反覆列為未完成；此決議不等於每隻閉幕團戰的機率與官方時段均已核實，既有逐隻來源與不確定說明保留。
@@ -1666,21 +1697,17 @@ BG-0191～BG-0194 的中英文活動名稱與皮卡丘名稱補上藍綠／粉�
 
 來源：https://pokemongo.com/news/get-ready-for-gowildarea-2025 ；https://leekduck.com/events/pokemon-go-wild-area-2025-global/ ；https://pokemongo.com/gowildarea/nagasaki/gameplay 。
 
-
 ## 最新：舊金山四款缺漏與全名單對照（2026-10-28）
 
 BG-0190補差不多娃娃、化石翼龍、大嘴娃、勾魂眼；依保存的PokéXperience物種快照、現場社群回報與PGT玩家持有清單交叉對照。直接遭遇36→40，進化3不變。保存來源42個名稱包含3款進化、兩款皮卡丘共用一個Pikachu標籤；42−3＋1＝40，完整42標籤逐項映射至43款（40直接＋3進化）並保存收據。玩家自填清單並非已目視的遊戲實物截圖；閉幕超級團戰個別時段／機率／官方條件仍未核實，不標保證，method_status保留unconfirmed，BG-0190待辦保持部分完成。巨鉗螳螂、艾路雷朵、暴飛龍回報互相衝突不補；代歐奇希斯有團戰不代表背景資格。飛機兄妹維持移除。其他背景、商品、庫存未修改。詳見docs/SAN-FRANCISCO-REVIEW-2026-10-28.json。
-
 
 ## 最新：肯泰羅補中文品種（2026-10-28）
 
 依官方繁中名稱補4處中文標示：東京與巴西Arraiá為肯泰羅（帕底亞的樣子・水瀾種），芝加哥為火熾種，哥本哈根為鬥戰種。既有variant_id、背景、活動條件及商品不變。僅補名稱；可依中文品種搜尋。命名來源：https://pokemongo.com/news/stunning-styles-2025?hl=zh_Hant 。
 
-
 ## 最新：待辦6／7／8依使用者玩家證據結案（2026-10-28）
 
 使用者提供對話截圖，內含配飾電擊怪附芝加哥城市背景的實物畫面；玩家文字回報三城市配飾獎勵均保證對應城市背景、各活動每帳號1隻。東京拉普拉斯BG-0136及哥本哈根小火馬BG-0141以「使用者提供玩家回報」結案；未取得兩者個別實物截圖，不升格為官方公告認證。芝加哥電擊怪BG-0140補實物佐證及每帳號數量，保留先前現場報導來源。三者調查獎勵與全球GO Pass隊伍背景分開，不將保證／數量套到一般團戰或其他寶可夢；進化款不是額外獎勵。UI調查區補入已審核拉普拉斯與小火馬，移除進化款過時的「原始款待確認」說明。取得條件待核由7降至5，complete仍false；圖鑑紀錄數277不變。剩餘：BG-0072、BG-0190、BG-0238、BG-0276、BG-0277（釜山／球場／夜景依原決議保留）。私人對話與帳號資訊不發布到網站。
-
 
 ## 最新：第5項背景收錄增量核對（2026-10-28）
 
@@ -1690,16 +1717,13 @@ BG-0190補差不多娃娃、化石翼龍、大嘴娃、勾魂眼；依保存的P
 
 PokéXperience僅讀到載入頁，未全量重驗345素材。本輪已完成可讀來源範圍的增量收錄核對，但歷史個別取得條件尚未全部解決，complete保持false。尚待證據7筆：BG-0072、0136、0141、0190、0238、0276、0277；依使用者決議0072／0276／0277保留原狀。沒有新增商品、修改庫存、價格或資料庫。詳見 docs/BACKGROUND-REVIEW-2026-10-28.md 及 docs/background-coverage-review-2026-10-28.json。
 
-
 ## 最新：人工審核決議（2026-10-25）
 
 PokéPark關都皮卡丘依使用者確認移除，保留三神鳥；取得條件待核由8降至7。釜山、球場素材、城市夜景保留原狀；全球曠野2025待稍後處理。東京拉普拉斯與哥本哈根小火馬仍待核；芝加哥電擊怪已收錄且先前已核對，不重複新增。原有舊金山完整名單及38／40／42差異待辦排定2026-10-26續查，飛機兄妹已刪除，不重做。詳見 docs/BACKGROUND-REVIEW-2026-10-25.md 最後決議。
 
-
 ## 最新：手機背景圖鑑雙欄已發布（2026-10-24）
 
 依使用者明確要求，手機700px以下改為一行兩個、圖片在上，中英文名稱完整換行、不使用省略或行數截斷，卡片自動增高；電腦版保留原排版。160/160測試通過，正式站320／390／430px逐一檢查96個名稱皆無截斷、無橫向溢出；英文模式320px亦通過。詳見 docs/mobile-two-column-deployment-2026-10-24.json。
-
 
 ## 最新：已發放背景收錄驗收（2026-10-24）
 
@@ -1707,11 +1731,9 @@ PokéPark關都皮卡丘依使用者確認移除，保留三神鳥；取得條�
 
 新增紀錄0、修正顯示2筆：BG-0264完整金色紋樣取代純底圖；BG-0168同筆並列兩份Clumber Park名錄版本，不另計款數。另澄清頁首計數文案。4筆即將推出及3筆待核素材仍分開。收錄驗收已完成，但8筆取得／素材證據研究仍待核，主資料complete維持false。詳細收據見 docs/BACKGROUND-COVERAGE-ACCEPTANCE-2026-10-24.md 與 docs/background-coverage-acceptance-2026-10-24.json。
 
-
 ## 最新：中斷後續查（2026-10-24）
 
 新增0、刪除0、補充2筆，維持276筆。芝加哥隊長電擊怪的城市背景路線，以現場採訪與調查名錄交叉核對；東京拉普拉斯補調查路線，背景保證條件仍未確認。取得條件待核9降至8筆，日期3筆、素材3筆待核，互有重疊，共8筆紀錄。未冒稱全部完成。詳見 docs/BACKGROUND-RESUME-REVIEW-2026-10-24.md。
-
 
 ## 最新：第三輪剩餘證據核對（2026-10-24）
 
@@ -1743,7 +1765,6 @@ PokéPark關都皮卡丘依使用者確認移除，保留三神鳥；取得條�
   - 第二階段：串接金流，付款成功更新訂單與扣庫存，未付款逾期釋放保留庫存，避免超賣。
   - 第三階段：依商品交付條件評估自動交付；需好友、星塵或約時間交易的商品保留人工流程。
   - 商品可分別設定直接購買或先詢價；沿用既有商品、庫存、中英文搜尋及後台功能。
-
 
 ## 2026-10-24 Ancients Recovered presentation grouping
 

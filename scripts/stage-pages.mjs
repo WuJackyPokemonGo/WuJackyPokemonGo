@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { imageURL } from '../storefront-service.mjs';
 import { sortStorefrontManual } from '../product-sort-groups.mjs';
 import { checkAllProducts, injectAllProducts } from './all-products-list.mjs';
+import { checkCatalogData, injectCatalogData } from './catalog-jsonld.mjs';
 
 export const EXCLUDED_DIRS = ['.github/', 'docs/', 'scripts/', 'supabase/', 'tests/'];
 export const EXCLUDED_FILES = ['PROGRESS.md', 'README.md', 'package.json', 'package-lock.json', '.gitignore'];
@@ -48,8 +49,8 @@ export function preloadFirstPhoto(html, snapshot) {
 // 商品目錄的「上架中商品清單」在這裡從同一批快照產生；和快照不一致就丟錯，這次不部署，正式站維持上一版。
 export function stampAllProducts(root, dest) {
   const snapshot = JSON.parse(readFileSync(join(dest, 'data/catalog-snapshot.json'), 'utf8'));
-  const html = preloadFirstPhoto(injectAllProducts(readFileSync(join(root, 'shop.html'), 'utf8'), snapshot), snapshot);
-  const problems = checkAllProducts(html, snapshot);
+  const html = injectCatalogData(preloadFirstPhoto(injectAllProducts(readFileSync(join(root, 'shop.html'), 'utf8'), snapshot), snapshot), snapshot);
+  const problems = [...checkAllProducts(html, snapshot), ...checkCatalogData(html)];
   if (problems.length) throw new Error('上架中商品清單與快照不一致：\n- ' + problems.join('\n- '));
   writeFileSync(join(dest, 'shop.html'), html);
 }
