@@ -257,8 +257,9 @@ body.landing-page .hero-video.hero-banner{display:block!important;padding:0!impo
 body.landing-page .hero-video.hero-banner .hero-inner{position:relative;z-index:4;display:grid;justify-items:center;width:auto;max-width:760px;margin:0 auto;padding:12px 16px 26px!important;gap:10px;text-align:center}
 @media(min-width:761px){
  .hero-scene{height:clamp(200px,calc(100svh - 400px),560px)}
- .scene-word{top:2%;font-size:min(18vw,calc((100svh - 400px) * .68),380px)}
- .scene-globe{height:70%}
+ /* 地球只壓到字母下緣，J、A 仍認得出來 */
+ .scene-word{top:-1%;font-size:min(18vw,calc((100svh - 400px) * .6),340px)}
+ .scene-globe{height:62%}
  .scene-card{width:clamp(64px,calc((100svh - 400px) * .3),150px)}
  body.landing-page .hero-video.hero-banner h1{font-size:clamp(28px,3vw,44px);text-align:center}
  body.landing-page .hero-video.hero-banner .hero-ctas{display:flex;flex-direction:row;justify-content:center;width:100%;max-width:620px}
@@ -268,3 +269,5 @@ body.landing-page .hero-video.hero-banner .hero-inner{position:relative;z-index:
 }
 /* 很矮的電腦視窗：場景再縮短，購買按鈕留在第一眼 */
 @media(min-width:761px) and (max-height:640px){.hero-scene{height:max(140px,calc(100svh - 400px))}body.landing-page .hero-video.hero-banner h1{font-size:24px}body.landing-page .hero-video.hero-banner .hero-inner{padding-top:4px!important;gap:7px}}
+/* 直放平板：場景跟著寬度縮短，地球仍壓到大字下緣 */
+@media(min-width:761px) and (orientation:portrait){.hero-scene{height:48vw}.scene-globe{height:72%}.scene-card{width:15vw}}
