@@ -1,3 +1,11 @@
+## 2026-12-26 後台每天操作：獨立複驗補修（Claude；分支 claude/friendly-cray-admin-flow2，未合併、未部署、沒有動 SQL）
+
+- 從總覽、待辦、提醒開訂單一律重讀那一筆（operationsService.order），版本號不會是舊的。
+- 確認收款其實先前已成功時，寫明先前記的金額、這次沒有更改（checkout-admin-ui.mjs 的 paidBefore）。
+- 表單送出後馬上關閉，成功訊息改固定在畫面上方。連按 Esc 或手機返回鍵強制關閉時，會先問，不要關就原樣打開。
+- 沒收到回應時分清楚是寫入還是只有讀取（request-state.mjs，新的唯讀 RPC 要加進清單，沒加會當成寫入）；沒對照的錯誤顯示中文和錯誤碼。
+- scripts/admin-flow-check.cjs 的假伺服器會檢查版本號。
+
 ## 2026-12-26 後台每天操作（Claude；分支 claude/friendly-cray-admin-flow，未合併、未部署、沒有動 SQL）
 
 - 總覽：報表和訂單分開讀、分開失敗；關掉訂單後的更新不搶鎖。檢查到件數有變就自動更新清單（人在總覽、沒開視窗、沒在打字才更新）。

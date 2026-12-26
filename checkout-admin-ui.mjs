@@ -46,6 +46,10 @@ export function actionRows(orders,open,now=Date.now(),notes=null){const rows=act
 export function actionView(data,open,now=Date.now(),notes=null){const missing=data.missing?.action||0,rows=missing&&!actionQueue(data.orders,now).length?[]:actionRows(data.orders,open,now,notes);
  return [...(data.failed?[el('p','手動訂單和退款讀取失敗，這份清單可能不完整，請按「重新整理」。','note-failed')]:[]),...rows,...(missing?[el('p',`還有 ${missing} 筆沒列出，請到「訂單管理」的自助下單訂單查看。`,'note-failed')]:[])]}
 export function refreshWaits(root,now=Date.now()){for(const w of root.querySelectorAll('.action-wait[data-since]'))w.textContent=w.dataset.basis+waitText(now-Number(w.dataset.since))}
+// 這次送出的收款和資料庫記錄的不同：回傳說明；相同就回空字串。first＝記錄的 settlement，result＝動作回傳的訂單。
+export function paidBefore(sent,first,result){const kind=x=>x?.gap>0?x.kind:null,total=result?.total,want=sent.diff_kind==='discount'?sent.received:total;
+ const same=first?Number(first.received)===sent.received&&(kind(first)??null)===(sent.diff_kind??null):result?.received==null||want==null||Number(result.received)===want;
+ return same?'':`這張單先前已記錄收款 NT$ ${first?first.received:result.received}${kind(first)?`（差額記為${SETTLE_KIND[first.kind]||'差額'} NT$ ${first.gap}）`:''}，這次沒有更改。金額不對的話，請用收款紀錄更正。`}
 export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{}}){
  // 看過的訂單：WJ 編號和狀態說法，給訂單管理的完整清單用，同一張單只有一種說法。
  const known=new Map(),remember=orders=>{for(const o of orders||[])if(!o.manual)known.set(o.id,{code:o.code,label:ownerStatus(o).label})};
@@ -382,10 +386,13 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  }
  // 動作已經成功，只是畫面沒更新：要說清楚，不能讓人以為失敗又重按。
  const reopened=(opening,done)=>Promise.resolve(opening).then(ok=>ok!==false,()=>false).then(ok=>{if(!ok)notify(done+' 但畫面更新失敗，請重新開啟訂單確認，不要重按。',true);return ok});
+ // 前一次其實已經收款成功（只是沒收到回應）時，伺服器不會再改金額；要說清楚記的是哪一個金額。
+ async function alreadyPaid(id,payload,result){let first=null;try{first=(await rpc('admin_checkout','detail',{id})).settlement}catch{}return paidBefore(payload,first,result)}
  const cancelDrafts=new Map();
  // 主要動作固定在視窗底部；取消訂單放在上面的「其他動作」，和確認收款分開。每顆都保留原本的二次確認。
  function ownerButtons(order,s){const st=ownerStatus(s),kind=actionKind(s),main=[],other=[];if(!st.next)return {main,other};
-  const act=async(action,payload,done,saved)=>{await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload});saved?.();document.getElementById('orderDetailDialog')?.close();notify(done);await reopened(openOrder(order.id,{fresh:true}),done)};
+  const act=async(action,payload,done,saved)=>{const result=await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload});saved?.();
+   if(action==='confirm_payment')done=await alreadyPaid(order.id,payload,result)||done;document.getElementById('orderDetailDialog')?.close();notify(done);await reopened(openOrder(order.id,{fresh:true}),done)};
   if(st.next==='pay'){
    const waiting=['awaiting_store','awaiting_contact'].includes(kind),pay=el('button',`✅ 確認收款 ${nt(s.total)}`,waiting?'alt':'big-action ok');pay.type='button';
    pay.onclick=()=>payDialog(s,order.customer_note,(payload,done,saved)=>run(()=>act('confirm_payment',payload,done,saved)));(waiting?other:main).push(pay);
