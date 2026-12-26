@@ -1,3 +1,8 @@
+## 2026-12-26 第三波整合（Claude；分支 claude/friendly-cray-wave3，未合併、未部署、SQL 未執行）
+
+- 從 wave2 接續：訂單與會員中心第二次修正、後台每天操作、日韓商品名稱。
+- 日韓商品名：換一半會讀不通的整個維持英文，小字放當地寶可夢名（product-local-names.mjs 的 readable）。
+
 ## 2026-12-26 後台每天操作（Claude；分支 claude/friendly-cray-admin-flow，未合併、未部署、沒有動 SQL）
 
 - 總覽：報表和訂單分開讀、分開失敗；關掉訂單後的更新不搶鎖。檢查到件數有變就自動更新清單（人在總覽、沒開視窗、沒在打字才更新）。
@@ -13,6 +18,12 @@
 - 後台備註送出前重讀最新內容；會員搜尋兼看編號和 LINE ID；非本人的管理員查編號時改用原搜尋字重查。
 - 檢查：scripts/checkout-race-check.mjs（真的多連線，需要本機 PostgreSQL 16，不在 npm test 內）、scripts/member-search-race-check.cjs。
 - 待辦：恢復已取消訂單、逾時排除的後台按鈕，等店主決定。
+
+## 2026-12-26 日文、韓文商品名稱（Claude；分支 claude/friendly-cray-product-names，從第二波整合開，未合併、未部署）
+
+- 日文、韓文畫面的商品名換成官方名，英文原名留小字；查不到官方名就保留英文。只改顯示，商品資料、訂單、後台、LINE 文字不變。
+- 對照規則 product-local-names.mjs；出處與對不到的清單 docs/PRODUCT-NAMES-JA-KO-20261226.md。首頁、圖鑑切到日韓文才載入對照表。
+- 順手修正搜尋：日文「ラティオス」裡的オス被當成「公」而找不到；9周年、6匹這類數字被當成圖鑑編號。
 
 ## 2026-12-26 第二波整合候選版（Claude；分支 claude/friendly-cray-wave2，未合併、未部署、SQL 未執行）
 

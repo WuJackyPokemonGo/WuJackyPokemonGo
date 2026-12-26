@@ -3,6 +3,7 @@ import {queryVariants} from './search-simplified.mjs';
 import {REGION_NAMES} from './region-names.mjs';
 import {catalogAssetPath} from './catalog-assets.mjs';
 import {allLocalPokemonNames} from './pokemon-names.mjs';
+import {localProductNames} from './product-local-names.mjs';
 import {OPTIMIZED_THUMBNAILS} from './thumbnail-manifest.mjs';
 import {tr,trCount,t,productName,supportedLocales} from './storefront-locale.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
@@ -70,7 +71,7 @@ export function searchMatch(p,keyword){
  const regions=Object.entries(REGION_NAMES).flatMap(([region,labels])=>(' '+englishWords+' ').includes(' '+region.toLowerCase()+' ')?labels:[]);
  const indiaCostumes=names.some(name=>/\bsaree\b|\bkurta\b|紗麗|庫爾塔/i.test(name??''))?['サリー','クルタ','사리','쿠르타']:[];
  const colors=names.some(name=>/festival of colors|色彩節|灑紅節/i.test(name??''))?['ホーリー祭','色の祭典','홀리 축제']:[];
- const fields=[...names,p.sku,...tags,...localNames,...regions,...indiaCostumes,...colors];
+ const fields=[...names,p.sku,...tags,...localNames,...localProductNames(p),...regions,...indiaCostumes,...colors];
  return queryVariants(term).some(q=>matchesPreciseProductSearch(p,q,fields));
 }
 export function inquiryText(products,cart,note='',locale='zh'){
