@@ -139,8 +139,11 @@ function renderCart(){
  warn.textContent=problems.length&&!okCart().length?(buyNow?tr('庫存不足，這次立即購買已停止結帳，不會改用其他數量或商品。','Not enough stock, so this Buy now was stopped; no other quantity or item is used instead.'):tr('購物車裡沒有可以直接結帳的商品，請回賣場處理或用 LINE 詢問。','Nothing in your cart can be checked out here; go back to the store or ask us on LINE.')):units>limit?tr(`一筆訂單最多 ${limit} 件，目前 ${units} 件，請先減少數量。`,`One order can have at most ${limit} items (now ${units}); please lower the quantity.`):'';warn.hidden=!warn.textContent;
 }
 function maxUnits(){return maxUnitsFrom(config)}
+// 購物車是空的：不顯示聯絡資料、付款方式和條款。有訂單或有待確認的訂單時照常顯示。
+function hideWhenEmpty(){$('contactCard').classList.toggle('no-cart',!cart.length&&!current&&!service?.pending)}
 function cartReady(){return okCart().length>0&&orderUnits(okCart())<=maxUnits()}
 function sync(){
+ if(!booting)hideWhenEmpty();
  document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
  const taiwan=(config?.payment_methods||[]).includes(method==='p8591_hk'?'p8591':method),accepted=$('orderForm').accepted_terms.checked,canOrder=!away&&!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
  // 沒勾條款也可以按送出：按下去會在條款旁顯示紅字並捲過去，而不是讓按鈕沒反應

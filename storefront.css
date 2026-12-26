@@ -307,5 +307,5 @@ html:has(body.shop-page){scroll-padding-bottom:110px}
 .purchase-info[hidden]{display:none}.purchase-info h3{margin:0 0 6px;font-size:15px}
 .purchase-info dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px;margin:0;font-size:14px;line-height:1.55}
 .purchase-info dt{font-weight:700;color:#4d6177}.purchase-info dd{margin:0;overflow-wrap:anywhere}
-.purchase-info dd a{display:inline-block;color:#1c4f8a;font-weight:700;text-underline-offset:3px;padding:4px 0}
+.purchase-info dd a{display:inline-block;color:#1c4f8a;font-weight:700;text-underline-offset:3px;padding:6px 0;margin:-2px 8px -2px 0}
 .purchase-info .guide-link{white-space:normal;display:inline-flex;align-items:center;min-height:44px;font-size:14px}

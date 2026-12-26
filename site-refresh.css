@@ -1030,3 +1030,5 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
 }
 /* 頁尾連結放不下時換行（放大字 200%） */
 :is(.footer,footer.wrap) a{white-space:normal;overflow-wrap:anywhere}
+/* 頁尾連結在手機上至少 44px 高，好點 */
+@media (max-width:700px),(pointer:coarse){:is(.footer-links,footer.wrap,.footer-privacy) :is(a,button,summary){display:inline-flex;align-items:center;min-height:44px}}

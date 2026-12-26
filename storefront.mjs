@@ -253,7 +253,7 @@ const ENGLISH_CHECKOUT='結帳頁目前只有中文和英文，下一步會以�
 function paintPurchaseInfo(id,after,p,buyable){let box=$(id);if(!box){box=el('section',null,'purchase-info');box.id=id;box.setAttribute('aria-labelledby',id+'Title');(after.closest('.actions')??after).after(box)}
  const title=el('h3',tr('買了會收到什麼','What you will receive')),list=el('dl');title.id=id+'Title';
  for(const row of purchaseRows(p,{config:checkoutConfig,signedIn:signedIn(),buyable})){const text=el('dd');if(row.note)text.append(el('strong',getLocale()==='zh'?row.note[0]:row.note[1]),' ');text.append(tr(...row.text));
-  if(row.key==='account'){const a=el('a',tr('註冊／登入','Sign up / Sign in'));a.href='account.html';text.append(' ',a)}list.append(el('dt',tr(...row.label)),text)}
+  if(row.key==='account'){const a=el('a',tr('註冊／登入','Sign up / Sign in'));a.href='account.html';text.append(' ',a)}for(const l of row.links||[]){const a=el('a',tr(...l.text)+' ↗');a.href=guideHref(l.hash);text.append(' ',a)}list.append(el('dt',tr(...row.label)),text)}
  if(buyable&&checkoutInEnglish()&&id==='detailInfo')list.append(el('dt',tr('語言','Language')),el('dd',t(ENGLISH_CHECKOUT)));
  const guide=el('a',tr('交貨時間請看購買須知 ↗','Delivery times: see Before you buy ↗'),'guide-link');guide.href=guideHref('#faq-delivery');box.replaceChildren(title,list,guide)}
 function paintDetailInfo(){if(active)paintPurchaseInfo('detailInfo',$('buyNow'),active,canBuyNow(active))}

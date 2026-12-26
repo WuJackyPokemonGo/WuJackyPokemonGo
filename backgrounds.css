@@ -115,3 +115,4 @@ dialog{background:#fffdf5;color:#493b1d;border:1px solid #decd9f;border-radius:1
 @media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
 /* 上一條被更具體的選擇器蓋過的下拉選單與備註欄：手機寬度下至少 16px（12/16，避免 iPhone 聚焦放大） */
 @media(max-width:700px){#language,.sort-control select,#sort,#sortOrder,#orderNote{font-size:16px!important}}
+.stock-note{grid-column:1/-1;margin:6px 0 0;font-size:13px;line-height:1.6;color:inherit}.stock-note[hidden]{display:none}.stock-note button{min-height:44px;margin-left:8px;padding:8px 14px;border:1px solid #e3bb49;border-radius:10px;background:#ffdf70;color:#3d2c08;font-weight:700;cursor:pointer}

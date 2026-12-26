@@ -100,6 +100,8 @@ export const backgroundLabels = {
  '國家／地區':['国・地域','국가 / 지역','Quốc gia / Khu vực','ประเทศ / ภูมิภาค','Negara / Wilayah','País / Región','País / Região'],
  '年份':['年','연도','Năm','ปี','Tahun','Año','Ano'],
  '只看有在售商品的背景':['販売中の商品がある背景のみ','판매 중인 상품이 있는 배경만','Chỉ xem phông nền có sản phẩm đang bán','แสดงเฉพาะพื้นหลังที่มีสินค้าขาย','Hanya latar dengan produk dijual','Solo fondos con productos a la venta','Só fundos com produtos à venda'],
+ '現在讀不到商品庫存，所以暫時不能篩選。':['在庫を読み込めないため、今は絞り込めません。','지금 상품 재고를 불러올 수 없어 필터를 사용할 수 없습니다.','Hiện không đọc được tồn kho nên chưa thể lọc.','ขณะนี้อ่านสต็อกสินค้าไม่ได้ จึงยังกรองไม่ได้','Stok produk belum bisa dibaca, jadi filter belum dapat dipakai.','Ahora no se puede leer el stock, así que el filtro no está disponible.','Não foi possível ler o estoque agora, então o filtro está desativado.'],
+ '還在讀取商品庫存，讀完就能篩選。':['在庫を読み込み中です。完了すると絞り込めます。','상품 재고를 불러오는 중입니다. 완료되면 필터를 사용할 수 있습니다.','Đang đọc tồn kho; xong là có thể lọc.','กำลังอ่านสต็อกสินค้า เมื่อเสร็จแล้วจะกรองได้','Stok produk masih dimuat; filter aktif setelah selesai.','Aún se está cargando el stock; el filtro se activará al terminar.','O estoque ainda está carregando; o filtro será ativado ao terminar.'],
  '重設篩選':['絞り込みをリセット','필터 초기화','Đặt lại bộ lọc','รีเซ็ตตัวกรอง','Atur ulang filter','Restablecer filtros','Redefinir filtros'],
  '更新商品狀態':['商品状況を更新','상품 상태 새로고침','Cập nhật trạng thái sản phẩm','อัปเดตสถานะสินค้า','Perbarui status produk','Actualizar estado de productos','Atualizar status dos produtos'],
  '探索背景':['背景を探す','배경 둘러보기','Khám phá phông nền','สำรวจพื้นหลัง','Jelajahi latar','Explorar fondos','Explorar fundos'],

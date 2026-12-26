@@ -14,16 +14,17 @@ test('items without a photo: larger badge and a reference-only line',()=>{const 
  assert.match(js,/if\(!p\.images\.length\)\$\('detailGallery'\)\.append\(el\('p',tr\('圖片僅供參考，以名稱及說明為準。'/);
 });
 test('rows follow the product and what the buyer can do now',()=>{
- assert.deepEqual(keys(purchaseRows(single,{config,buyable:true})),['contents','delivery','account']);
- assert.deepEqual(keys(purchaseRows(single,{config,buyable:true,signedIn:true})),['contents','delivery']);
- assert.deepEqual(keys(purchaseRows(single,{config:{...config,allow_guest_checkout:true},buyable:true})),['contents','delivery']);
- assert.deepEqual(keys(purchaseRows(single,{config})),['contents','delivery'],'items that need a LINE inquiry get no checkout line');
+ assert.deepEqual(keys(purchaseRows(single,{config,buyable:true})),['contents','delivery','warranty','risk','random','account']);
+ assert.deepEqual(keys(purchaseRows(single,{config,buyable:true,signedIn:true})),['contents','delivery','warranty','risk','random']);
+ assert.deepEqual(keys(purchaseRows(single,{config:{...config,allow_guest_checkout:true},buyable:true})),['contents','delivery','warranty','risk','random']);
+ assert.deepEqual(keys(purchaseRows(single,{config})),['contents','delivery','warranty','risk','random'],'items that need a LINE inquiry get no checkout line');
  assert.match(row(purchaseRows(single),'contents').text[0],/每件 1 個 Mini PTC 帳號/);
  const s=row(purchaseRows(set),'contents');assert.deepEqual(s.note,['每套交付 8 個帳號（每隻寶可夢各 1 個帳號）','Each set delivers 8 accounts (one per Pokémon)']);assert.doesNotMatch(s.text[0],/每件 1 個/);
  for(const p of [null,{...set,description:''}])assert.match(row(purchaseRows(p),'contents').text[0],/帳號數以商品說明為準/);
+ assert.deepEqual(keys(purchaseRows(null,{config,buyable:true})),['contents','delivery','account'],'cart stays short');
 });
 test('every line exists in all nine languages',()=>{
- const all=[single,set,null].flatMap(p=>purchaseRows(p,{config,buyable:true})).flatMap(r=>[r.label,r.text]).concat([['買了會收到什麼','What you will receive'],['註冊／登入','Sign up / Sign in'],['交貨時間請看購買須知 ↗','Delivery times: see Before you buy ↗'],['圖片僅供參考，以名稱及說明為準。','Images are for reference only; the item name and description prevail.']]);
+ const all=[single,set,null].flatMap(p=>purchaseRows(p,{config,buyable:true})).flatMap(r=>[r.label,r.text,...(r.links||[]).map(l=>l.text)]).concat([['買了會收到什麼','What you will receive'],['註冊／登入','Sign up / Sign in'],['交貨時間請看購買須知 ↗','Delivery times: see Before you buy ↗'],['圖片僅供參考，以名稱及說明為準。','Images are for reference only; the item name and description prevail.']]);
  try{for(const lang of ['ja','ko','vi','th','id','es','pt'])for(const t of all){setLocale(lang);const out=tr(...t);if(t[1]!=='Checkout')assert.notEqual(out,t[1],lang+' '+t[0]);assert.ok(out&&out!==t[0])}
  for(const t of all){setLocale('en');assert.equal(tr(t[0],t[1]),t[1])}}finally{setLocale('zh')}
 });
