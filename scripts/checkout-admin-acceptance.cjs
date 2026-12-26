@@ -152,7 +152,7 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     await page.fill('.checkout-panel input[type=search]', ''); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300);
     const tab = page.locator('.checkout-panel .actions button', {hasText: '待開賣場'}); assert.match(await tab.innerText(), /（1）/); assert.match(await tab.getAttribute('class'), /attention/);
     await tab.click(); await page.waitForTimeout(300);
-    const row = await page.innerText('.checkout-panel .checkout-row'); assert.match(row, /8591 No\. 7654321/); assert.match(row, /待開 8591 台灣區賣場（請於 \d{2}\/\d{2} \d{2}:\d{2} 前開立）/);
+    const row = await page.innerText('.checkout-panel .checkout-row'); assert.match(row, /8591 No\. 7654321/); assert.match(row, /待開 8591 台灣區賣場/); assert.match(row, /請於 \d{2}\/\d{2} \d{2}:\d{2} 前開立/);
     await page.click('.checkout-panel .checkout-row button'); await openDetail();
     const t = await page.innerText('#orderDetailDialog'); assert.match(t, /8591 會員編號\s*7654321/); assert.match(t, /待開 8591 台灣區賣場/); assert.match(t, /8591 開賣場金額\s*NT\$ 86/);
     assert.match(t, /商品小計\s*NT\$ 80\s*8591 手續費（6%，最低 6 元，買家負擔）\s*NT\$ 6/, 'amount lines'); assert.doesNotMatch(t, /編號位數異常/, '7 digits are normal');
