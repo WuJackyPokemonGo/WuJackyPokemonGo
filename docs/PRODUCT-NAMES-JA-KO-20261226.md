@@ -1,6 +1,6 @@
 # 日文、韓文商品名稱：做法、出處、對不到的清單（2026-12-26）
 
-355 件商品：日文全部換好 233 件、韓文 168 件；其餘換了寶可夢名，活動或裝扮名保留英文；6 件（組合包、冠軍色背套組）整個名稱維持英文。
+355 件商品：日文全部換好 232 件、韓文 167 件；其餘換了寶可夢名，活動或裝扮名保留英文；6 件（組合包、冠軍色背套組）整個名稱維持英文。
 
 ## 做法
 
@@ -25,7 +25,7 @@
 | ESA World Space Week | 7 | WJ-0261、WJ-0262、WJ-0259 |
 | Mexico City Día de Muertos 2026 | 6 | WJ-0378、WJ-0379、WJ-0066 |
 | Pokémon Night Out London 2026 | 5 | WJ-0381、WJ-0086、WJ-0085 |
-| th Anniversary Global Research | 4 | WJ-0027、WJ-0277、WJ-0026 |
+| 10th Anniversary Global Research | 4 | WJ-0027、WJ-0277、WJ-0026 |
 | Pokémon Night Out Los Angeles 2026 | 4 | WJ-0042、WJ-0043、WJ-0045 |
 | Batik Shirt | 3 | WJ-0382、WJ-0383、WJ-0040 |
 | Moonlight | 3 | WJ-0037、WJ-0038、WJ-0039 |
@@ -59,6 +59,7 @@
 | Netherlands | 1 | WJ-0260 |
 | No Background | 1 | WJ-0268 |
 | Germany | 1 | WJ-0258 |
+| Pokémon GO | 1 | WJ-0053 |
 | Festival of Colors 2026 India Background | 1 | WJ-0019 |
 | Costumes | 1 | WJ-0019 |
 | Saree | 1 | WJ-0112 |
@@ -107,7 +108,6 @@
 
 | 英文 | 件數 | 商品 |
 |---|---|---|
-| GO | 11 | WJ-0380、WJ-0069、WJ-0068 |
 | Minato | 3 | WJ-0353、WJ-0357、WJ-0358 |
 | Pokémon Pokopia | 3 | WJ-0360、WJ-0361、WJ-0362 |
 | PokéPark KANTO | 3 | WJ-0363、WJ-0364、WJ-0365 |
