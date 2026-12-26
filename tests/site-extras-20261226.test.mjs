@@ -7,7 +7,7 @@ import {coverTheme} from '../cover-theme.mjs';
 import {imageURL} from '../storefront-service.mjs';
 import {preloadFirstPhoto} from '../scripts/stage-pages.mjs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-const products=JSON.parse(read('data/catalog-snapshot.json')).products;
+const products=JSON.parse(read('tests/fixtures/catalog-snapshot.json')).products;
 
 test('沒照片的色卡：單一寶可夢依圖鑑編號上色；套組、特殊地區型態、表上沒有的用中性色',()=>{
  assert.equal(noPhotoTone({name:'妙蛙種子-紫黑',dex_numbers:[1]}),'grass');
