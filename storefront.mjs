@@ -376,26 +376,14 @@ function showFirst(rows){if($('search').value.trim()||selected.size||$('sort').v
 // 備份先上、最新資料後到時會跑兩次：第二次換掉商品資料，開著的商品詳情留在原本那一件。
 function applyCatalog(loaded){if(loaded.snapshotAt)entryStale=true;keepCardInView(()=>putCatalog(loaded))}
 // 商品重畫（備份換最新、結帳按鈕出現）時，客人正在看的那張卡留在畫面同一個高度。頁面在最上面時不動。
-// 正在捲動時先不補（補了會讓平滑捲動停在半路），記住重畫前的位置，等捲完再補。
-// 用版面位置（offsetTop），不受卡片進場動畫的位移影響。
-const cardSpots=()=>new Map([...document.querySelectorAll('#products .card')].map(c=>{let top=0;for(let n=c;n;n=n.offsetParent)top+=n.offsetTop;return [c.querySelector('[data-watch-id]')?.dataset.watchId,{top,height:c.offsetHeight}]}));
-let scrolling=false,scrollTimer=null,spotsBefore=null,ownY=null; // ownY：這裡自己補的位置，不算客人在捲
-function restoreSpot(before){
- if(scrollY<=0||!before.size)return;const now=cardSpots(),kept=[...before].filter(([id])=>now.has(id));if(!kept.length)return;
- const [id,old]=kept.find(([,c])=>c.top+c.height*.6>=scrollY)??kept.at(-1),moved=now.get(id).top-old.top;if(Math.abs(moved)>=1){scrollBy({top:moved,behavior:'instant'});ownY=scrollY}
-}
 function keepCardInView(paint){
- const before=scrollY>0||scrolling?cardSpots():null;
- // 重畫到補完為止，關掉瀏覽器自己的位置補償，免得補兩次。
- if(before)document.documentElement.style.overflowAnchor='none';
- // 重畫時先撐住高度：清空的那一瞬間頁面變短，瀏覽器會把位置拉回去、也會中斷捲動。
- const box=$('products');if(before)box.style.minHeight=box.offsetHeight+'px';
- try{paint()}finally{box.style.minHeight=''}if(!before)return;
- if(scrolling)spotsBefore??=before;else{restoreSpot(before);requestAnimationFrame(()=>{if(!spotsBefore)document.documentElement.style.overflowAnchor=''})}
+ // spot：用版面位置，不受卡片進場動畫的位移影響。
+ const cards=()=>[...document.querySelectorAll('#products .card')],spot=c=>{let y=-scrollY;for(let n=c;n;n=n.offsetParent)y+=n.offsetTop;return y},idOf=c=>c.querySelector('[data-watch-id]')?.dataset.watchId;
+ const seen=scrollY>0?cards().map(c=>({id:idOf(c),top:spot(c),box:c.getBoundingClientRect()})).filter(x=>x.id&&x.box.bottom>0&&x.box.top<innerHeight):[],first=seen.findIndex(x=>x.box.bottom>=x.box.height*.4),order=first>0?[...seen.slice(first),...seen.slice(0,first)]:seen;
+ paint();if(!order.length)return;
+ const now=new Map(cards().map(c=>[idOf(c),c])),at=order.find(x=>now.has(x.id));if(!at)return;
+ const moved=spot(now.get(at.id))-at.top;if(Math.abs(moved)>=1)scrollBy({top:moved,behavior:'instant'});
 }
-function scrollDone(){clearTimeout(scrollTimer);scrolling=false;const before=spotsBefore;spotsBefore=null;if(before)restoreSpot(before);document.documentElement.style.overflowAnchor=''}
-addEventListener('scroll',()=>{if(ownY!==null&&Math.abs(scrollY-ownY)<1)return;ownY=null;scrolling=true;clearTimeout(scrollTimer);scrollTimer=setTimeout(scrollDone,'onscrollend' in window?1000:200)},{passive:true});
-document.addEventListener('scrollend',e=>{if(e.target===document)scrollDone()});
 function putCatalog(loaded){const statusBox=$('loadStatus'),dialog=$('detailDialog'),focused=document.activeElement?.closest?.('#products .card')?.querySelector('[data-watch-id]')?.dataset.watchId,focusClass=focused&&[...document.activeElement.classList].find(c=>['product-media','product-title','buy-now','card-add','watch-toggle','card-detail-link'].includes(c));
  products=loaded.products;snapshotAt=loaded.snapshotAt;if(!pageCounted){pageCounted=true;track('page_view');track.source('store')}// 已下架的商品只在讀到最新目錄時清掉；備份目錄可能比較舊，不能拿來刪客人的購物車。
  if(!snapshotAt&&cartStore.read().some(i=>!products.some(p=>p.id===i.id)))cartStore.update(list=>list.filter(i=>products.some(p=>p.id===i.id)));watch=watchStore.read();catalogReady=true;syncOrderMode();renderWatchBadge();paintFilterStatus(false);renderFilters();renderProducts();afterFirstPhoto(loadPreviewCovers);refreshCart();$('headerCart').disabled=false;$('headerWatch').disabled=false;
