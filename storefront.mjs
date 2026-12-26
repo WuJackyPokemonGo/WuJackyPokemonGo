@@ -13,11 +13,12 @@ import {purchaseRows} from './purchase-info.mjs';
 import {localizedDescription} from './description-en.mjs';
 import {buyNowCheck,buyNowStopText,saveBuyNow,BUY_NOW_URL} from './buy-now.mjs';
 import {orderRules} from './order-rules.mjs';
+import {foreignDeadline} from './checkout-deadline-text.mjs';
 import {DEFAULT_MAX_UNITS,maxUnitsFrom,orderUnits} from './order-limits.mjs';
 import {backgroundsForProduct,loadBackgroundRecords} from './product-backgrounds.mjs';
 import {productShareLink} from './product-link.mjs';
 import {setProductName} from './product-name-wrap.mjs';
-import {tr,trf,trCount,t,getLocale,localeTag,setLocale,productName,productDescription,bindStaticTranslations} from './storefront-locale.mjs';
+import {tr,trNumber,trf,trCount,t,getLocale,localeTag,setLocale,productName,productDescription,bindStaticTranslations} from './storefront-locale.mjs';
 import {displayName,nameNote,useLocalNames} from './product-display-name.mjs';
 import {localProductName,localPokemonHint} from './product-local-names.mjs';
 import {catalogOrderMode} from './catalog-order-mode.mjs';
@@ -258,9 +259,9 @@ const signedIn=()=>{try{return !!localStorage.getItem('wj_member_session_v1')}ca
 const ENGLISH_CHECKOUT='結帳頁目前只有中文和英文，下一步會以英文顯示。',checkoutInEnglish=()=>!['zh','en'].includes(getLocale());
 function paintPurchaseInfo(id,after,p,buyable){let box=$(id);if(!box){box=el('section',null,'purchase-info');box.id=id;box.setAttribute('aria-labelledby',id+'Title');(after.closest('.actions')??after).after(box)}
  const title=el('h3',tr('買了會收到什麼','What you will receive')),list=el('dl');title.id=id+'Title';
- for(const row of purchaseRows(p,{config:checkoutConfig,signedIn:signedIn(),buyable})){const text=el('dd');if(row.note)text.append(el('strong',getLocale()==='zh'?row.note[0]:row.note[1]),' ');text.append(tr(...row.text));
+ for(const row of purchaseRows(p,{config:checkoutConfig,signedIn:signedIn(),buyable})){const text=el('dd');if(row.note)text.append(el('strong',trNumber(row.note)),' ');text.append(tr(...row.text));
   if(row.key==='account'){const a=el('a',tr('註冊／登入','Sign up / Sign in'));a.href='account.html';text.append(' ',a)}for(const l of row.links||[]){const a=el('a',tr(...l.text)+' ↗');a.href=guideHref(l.hash);text.append(' ',a)}list.append(el('dt',tr(...row.label)),text)}
- if(buyable&&checkoutInEnglish()&&id==='detailInfo')list.append(el('dt',tr('語言','Language')),el('dd',t(ENGLISH_CHECKOUT)));
+ if(buyable&&checkoutInEnglish()&&id==='detailInfo')list.append(el('dt',tr('語言','Language')),el('dd',t(ENGLISH_CHECKOUT)+' '+foreignDeadline(checkoutConfig,getLocale())));
  const guide=el('a',tr('交貨時間請看購買須知 ↗','Delivery times: see Before you buy ↗'),'guide-link');guide.href=guideHref('#faq-delivery');box.replaceChildren(title,list,guide)}
 function paintDetailInfo(){if(active)paintPurchaseInfo('detailInfo',$('buyNow'),active,canBuyNow(active))}
 function renderDetailBackgrounds(p){const host=$('detailBackgrounds');host.replaceChildren();host.hidden=true;loadBackgroundRecords().then(records=>{if(active!==p)return;const list=backgroundsForProduct(records,p.id);host.replaceChildren();if(!list.length)return;host.append(el('p',tr('出現在這些背景','Featured backgrounds'),'muted'));for(const b of list){const a=el('a',(getLocale()==='zh'?b.name_zh:b.name_en)+'｜'+b.id,'detail-background-link');a.href='backgrounds.html?background='+encodeURIComponent(b.id)+'&lang='+getLocale();host.append(a)}host.hidden=false}).catch(()=>{})}
@@ -286,7 +287,7 @@ function paintOrderState(){const box=$('orderStateNotice');if(!box)return;const 
 function renderCheckoutBox(ok,blocked,units=0){const visible=checkoutOpen&&ok>0,over=visible&&units>maxUnits,show=visible&&!over,link=$('checkoutLink');cartReady=show;$('barCheckout').hidden=!show;$('checkoutBox').hidden=!visible;
  if(show){link.setAttribute('href','checkout.html');link.removeAttribute('aria-disabled');link.removeAttribute('tabindex')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.setAttribute('tabindex','-1')}
  link.classList.toggle('disabled',!show);$('checkoutHint').textContent=over&&!limitKnown?t('商品件數超過單筆訂單上限，請先減少數量再結帳。'):over?trf('一筆訂單最多 {n} 件，可結帳的商品目前共 {m} 件，請先減少數量再結帳。','One order can have at most {n} items; {m} are ready now. Lower the quantity before checking out.',{n:maxUnits,m:units}):!show?'':blocked?trf('只結上面 {n} 件；「需要先處理」的商品會留在購物車。','Checks out the {n} item(s) above; items that need attention stay in your cart.',{n:ok}):t(signedIn()||checkoutConfig?.allow_guest_checkout===true?'付款方式在下一步選擇。':'需登入會員，付款方式在下一步選擇。');
- if(show&&checkoutInEnglish())$('checkoutHint').append(el('span',' '+t(ENGLISH_CHECKOUT),'checkout-lang'));
+ if(show&&checkoutInEnglish())$('checkoutHint').append(el('span',' '+t(ENGLISH_CHECKOUT)+' '+foreignDeadline(checkoutConfig,getLocale()),'checkout-lang'));
  if(show)paintPurchaseInfo('cartInfo',$('checkoutHint'),null,true);if($('cartInfo'))$('cartInfo').hidden=!show;
  const lineMode=!checkoutOpen||(!ok&&cart.length>0);if(lineMode!==lastLineMode){$('lineBox').open=lineMode;lastLineMode=lineMode}}
 let lastLineMode=null; // only auto-open/close when the situation changes, so a box the buyer opened stays open while they edit quantities
@@ -297,7 +298,7 @@ function cartFix(p,item,state){const box=el('div',null,'cart-fix'),line=()=>{con
  return box}
 function renderCart(){if(!catalogReady)return;invalidateCopy();cart=cartStore.read().filter(i=>products.some(p=>p.id===i.id));const host=$('cartItems');host.after($('cartTotal'),$('checkoutBox'));host.replaceChildren();let total=0,unknown=false,okTotal=0;const okRows=[],laterRows=[];
  const okUnits=checkoutOpen?orderUnits(cart.filter(i=>itemState(products.find(p=>p.id===i.id),i.qty)==='ok')):0;
- for(const item of cart){const p=products.find(p=>p.id===item.id),state=itemState(p,item.qty),ok=state==='ok',row=el('div',null,'cartitem'),detail=el('div',null,'cartitem-info'),actions=el('div',null,'actions');detail.append(setProductName(el('strong'),displayName(p)),...englishLine(p),el('small',money(p.price==null?null:p.price*item.qty),'cartitem-price'));{const note=accountNote(p);if(note)detail.append(el('small',getLocale()==='zh'?note[0]:note[1],'cart-account-note'))}if(!checkoutOpen&&p.status==='sold_out')detail.append(el('small',t('已售罄，請確認能否補貨'),'cart-flag'));
+ for(const item of cart){const p=products.find(p=>p.id===item.id),state=itemState(p,item.qty),ok=state==='ok',row=el('div',null,'cartitem'),detail=el('div',null,'cartitem-info'),actions=el('div',null,'actions');detail.append(setProductName(el('strong'),displayName(p)),...englishLine(p),el('small',money(p.price==null?null:p.price*item.qty),'cartitem-price'));{const note=accountNote(p);if(note)detail.append(el('small',trNumber(note),'cart-account-note'))}if(!checkoutOpen&&p.status==='sold_out')detail.append(el('small',t('已售罄，請確認能否補貨'),'cart-flag'));
   const minus=button('−',()=>changeCart(list=>setCartQty(list,item.id,q=>q-1)),'btn alt');minus.setAttribute('aria-label',t('減少數量')+' · '+displayName(p));minus.disabled=item.qty<=1;const plus=button('＋',()=>changeCart(list=>setCartQty(list,item.id,q=>q+1)),'btn alt');plus.disabled=item.qty>=99||(checkoutOpen&&ok&&((Number.isInteger(p.stock_quantity)&&item.qty>=p.stock_quantity)||okUnits>=maxUnits));plus.setAttribute('aria-label',t('增加數量')+' · '+displayName(p));actions.append(minus,el('span',item.qty,'cart-qty'),plus,button(t('移除'),()=>{track('cart_remove',item.id);changeCart(list=>removeFromCart(list,item.id))},'btn alt'));row.append(detail,actions);
   if(checkoutOpen&&!ok){row.classList.add('cartitem-later');row.append(cartFix(p,item,state));laterRows.push(row)}else{okRows.push(row);if(ok)okTotal+=p.price*item.qty}
   if(p.price==null)unknown=true;else total+=p.price*item.qty}

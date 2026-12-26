@@ -1,3 +1,4 @@
+
 // Nine-region artwork: a light thumbnail entry, expanded on demand into the full original images.
 // The shop banner runs as a carousel at every width.
 const gallery = document.querySelector('.region-showcase');
@@ -17,6 +18,12 @@ if (gallery) {
   const store = {
     get(key) { try { return globalThis.localStorage?.getItem(key) ?? null; } catch { return null; } },
     set(key, value) { try { globalThis.localStorage?.setItem(key, value); } catch {} },
+  };
+  // 這個檔案不載字典：只有兩個按鈕名稱，九種語言直接寫在這裡。
+  const TOGGLE = {
+    en: ['Play slideshow', 'Pause slideshow'], ja: ['スライドショーを再生', 'スライドショーを一時停止'], ko: ['슬라이드쇼 재생', '슬라이드쇼 일시정지'],
+    vi: ['Phát trình chiếu', 'Tạm dừng trình chiếu'], th: ['เล่นสไลด์โชว์', 'หยุดสไลด์โชว์ชั่วคราว'], id: ['Putar slideshow', 'Jeda slideshow'],
+    es: ['Reproducir presentación', 'Pausar presentación'], pt: ['Reproduzir apresentação', 'Pausar apresentação'],
   };
   const INTERVAL = 2750;
   const HOLD_AFTER_INPUT = 8000;
@@ -64,9 +71,11 @@ if (gallery) {
   }
   function updateToggle() {
     toggle.setAttribute('aria-pressed', String(paused));
-    toggle.setAttribute('aria-label', paused ? '播放輪播 / Play slideshow' : '暫停輪播 / Pause slideshow');
+    toggle.setAttribute('aria-label', (TOGGLE[document.documentElement?.lang] ?? ['播放輪播', '暫停輪播'])[paused ? 0 : 1]);
     toggle.textContent = paused ? '▶' : 'Ⅱ';
   }
+  // 換語言後按鈕名稱跟著換。
+  if (globalThis.MutationObserver && document.documentElement) new MutationObserver(updateToggle).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   function setExpanded(open, {remember = true} = {}) {
     expanded = open;
     if (viewer) viewer.hidden = !open;

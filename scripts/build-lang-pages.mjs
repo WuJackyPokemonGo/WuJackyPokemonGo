@@ -6,12 +6,12 @@ export const OG={
  zh:['zh-Hant','zh_TW','Wu Jacky Pokémon GO｜色違與限定背景收藏','瀏覽商品目錄、查背景圖鑑，或在世界地圖按城市探索限定背景。'],
  en:['en','en_US','Wu Jacky Pokémon GO | Shiny & Special Background Collection','Browse the collection, search the background atlas, or explore location backgrounds city by city on the world map.'],
  ja:['ja','ja_JP','Wu Jacky Pokémon GO｜色違い・限定背景コレクション','商品カタログ、背景図鑑、世界地図で都市ごとの限定背景を探せます。'],
- ko:['ko','ko_KR','Wu Jacky Pokémon GO | 이로치·한정 배경 컬렉션','상품 카탈로그와 배경 도감을 보고, 세계 지도에서 도시별 한정 배경을 찾아보세요.'],
+ ko:['ko','ko_KR','Wu Jacky Pokémon GO | 색이 다른 포켓몬·한정 배경 컬렉션','상품 카탈로그와 배경 도감을 보고, 세계 지도에서 도시별 한정 배경을 찾아보세요.'],
  vi:['vi','vi_VN','Wu Jacky Pokémon GO | Bộ sưu tập Shiny & nền đặc biệt','Xem danh mục sản phẩm, tra cứu nền đặc biệt và khám phá nền theo từng thành phố trên bản đồ thế giới.'],
- th:['th','th_TH','Wu Jacky Pokémon GO | คอลเลกชันชายนีและพื้นหลังพิเศษ','ดูแคตตาล็อกสินค้า ค้นหาพื้นหลังพิเศษ และสำรวจพื้นหลังตามเมืองบนแผนที่โลก'],
- id:['id','id_ID','Wu Jacky Pokémon GO | Koleksi Shiny & Latar Spesial','Lihat katalog, cari latar spesial, dan jelajahi latar lokasi per kota di peta dunia.'],
- es:['es','es_ES','Wu Jacky Pokémon GO | Colección de shinies y fondos especiales','Explora el catálogo, busca fondos especiales y descubre fondos de ubicación ciudad por ciudad en el mapa mundial.'],
- pt:['pt','pt_BR','Wu Jacky Pokémon GO | Coleção de shiny e planos de fundo especiais','Veja o catálogo, pesquise planos de fundo especiais e explore fundos de localização por cidade no mapa-múndi.']};
+ th:['th','th_TH','Wu Jacky Pokémon GO | คอลเลกชันโปเกมอนสีแตกต่างและพื้นหลังพิเศษ','ดูแคตตาล็อกสินค้า ค้นหาพื้นหลังพิเศษ และสำรวจพื้นหลังตามเมืองบนแผนที่โลก'],
+ id:['id','id_ID','Wu Jacky Pokémon GO | Koleksi Shiny & Latar Belakang Spesial','Lihat katalog, cari latar belakang spesial, dan jelajahi latar belakang lokasi per kota di peta dunia.'],
+ es:['es','es_ES','Wu Jacky Pokémon GO | Colección de Pokémon variocolor y fondos especiales','Explora el catálogo, busca fondos especiales y descubre fondos de lugar ciudad por ciudad en el mapa mundial.'],
+ pt:['pt','pt_BR','Wu Jacky Pokémon GO | Coleção de Pokémon brilhantes e fundos especiais','Veja o catálogo, pesquise fundos especiais e explore fundos de localidade por cidade no mapa-múndi.']};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const IMAGE='https://wujacky.com/assets/og/store.jpg?v=20261224';
 export function langPage(lang){

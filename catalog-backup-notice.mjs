@@ -32,14 +32,14 @@ const ORDER_STATE={
  },
  error:{
   zh:'結帳功能暫時無法確認，請重新整理頁面再試；也可以透過官方 LINE 洽購。',
-  en:"Checkout couldn't be confirmed right now. Please refresh the page and try again, or contact us on official LINE.",
-  ja:'現在、決済機能を確認できません。ページを再読み込みしてお試しいただくか、公式LINEからお問い合わせください。',
-  ko:'현재 결제 기능을 확인할 수 없습니다. 페이지를 새로고침해 다시 시도하거나 공식 LINE으로 문의해 주세요.',
-  vi:'Hiện chưa xác nhận được chức năng thanh toán. Vui lòng tải lại trang và thử lại, hoặc liên hệ qua LINE chính thức.',
-  th:'ขณะนี้ยังยืนยันระบบชำระเงินไม่ได้ กรุณารีเฟรชหน้าแล้วลองอีกครั้ง หรือติดต่อทาง LINE อย่างเป็นทางการ',
-  id:'Checkout belum bisa dipastikan saat ini. Muat ulang halaman dan coba lagi, atau hubungi kami via LINE resmi.',
-  es:'No pudimos confirmar el pago en este momento. Recarga la página e inténtalo de nuevo, o contáctanos por el LINE oficial.',
-  pt:'Não foi possível confirmar o checkout agora. Recarregue a página e tente novamente, ou fale conosco pelo LINE oficial.'
+  en:"We can't tell right now whether online checkout is available. Please refresh the page and try again, or contact us on official LINE.",
+  ja:'現在、オンライン注文を利用できるか確認できません。ページを再読み込みしてお試しいただくか、公式LINEからお問い合わせください。',
+  ko:'지금 온라인 결제를 이용할 수 있는지 확인할 수 없습니다. 페이지를 새로고침해 다시 시도하거나 공식 LINE으로 문의해 주세요.',
+  vi:'Hiện chưa kiểm tra được có thể thanh toán trên trang hay không. Vui lòng tải lại trang và thử lại, hoặc liên hệ qua LINE chính thức.',
+  th:'ขณะนี้ยังตรวจสอบไม่ได้ว่าสั่งซื้อออนไลน์ได้หรือไม่ กรุณารีเฟรชหน้าแล้วลองอีกครั้ง หรือติดต่อทาง LINE อย่างเป็นทางการ',
+  id:'Saat ini belum bisa dipastikan apakah checkout online tersedia. Muat ulang halaman dan coba lagi, atau hubungi kami via LINE resmi.',
+  es:'Ahora mismo no podemos comprobar si el pago en línea está disponible. Recarga la página e inténtalo de nuevo, o contáctanos por el LINE oficial.',
+  pt:'No momento não conseguimos verificar se o checkout online está disponível. Recarregue a página e tente novamente, ou fale conosco pelo LINE oficial.'
  }
 };
 const pick=(table,lang)=>table[lang]??table.en;

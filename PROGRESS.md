@@ -1,3 +1,10 @@
+## 2026-12-26 外語介面校對修正（Claude；分支 claude/friendly-cray-wave3，未合併、未部署）
+
+- 七種外語在進結帳前看到付款期限（checkout-deadline-text.mjs）：數字只用結帳設定的，讀不到就不寫數字；寫明 8591、海外不適用。
+- 套組給幾個帳號有七語翻譯（storefront-locale.mjs 的 trNumber）。並列符號用 listSeparator，不要直接寫頓號。
+- 用語以 pokemongo.com 各語言頁為準：西文 fondo de lugar、葡文 Fundo de Localidade 與 Gigamax、泰文 พื้นหลัง、印尼文 Latar Belakang、日文 スペシャル背景、韓文 스페셜 배경。官網沒有越南文版。
+- 活動快訊、圖鑑、地圖、首頁的固定句子七語補齊，tests/language-review-20261226.test.mjs 會擋新的漏翻。九種語言仍需母語人士看過。
+
 ## 2026-12-26 第三波整合（Claude；分支 claude/friendly-cray-wave3，未合併、未部署、SQL 未執行）
 
 - 從 wave2 接續：訂單與會員中心第二次修正、後台每天操作、日韓商品名稱。

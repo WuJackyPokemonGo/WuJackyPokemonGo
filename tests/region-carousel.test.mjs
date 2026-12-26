@@ -99,7 +99,7 @@ test('reduced motion starts paused until the visitor presses play, which is reme
   const ui = setup({reduced: true});
   assert.equal(ui.ticking(), false);
   assert.equal(ui.toggle.attributes['aria-pressed'], 'true');
-  assert.equal(ui.toggle.attributes['aria-label'], '播放輪播 / Play slideshow');
+  assert.equal(ui.toggle.attributes['aria-label'], '播放輪播');
   ui.toggle.fire('click');
   assert.equal(ui.ticking(), true);
   assert.equal(ui.saved.wj_region_paused, '0');

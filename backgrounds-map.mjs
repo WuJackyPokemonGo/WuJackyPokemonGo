@@ -1,5 +1,6 @@
 // World map view for the background atlas. Uses the same filtered rows as the list view.
 // Coordinates come from data/background-locations.json (city / venue-town reference points only).
+import {listSeparator} from './storefront-locale.mjs';
 const NS='http://www.w3.org/2000/svg',W=820,H=390;
 export const projectLonLat=(lon,lat)=>[(lon+180)*W/360,(84-lat)*H/142];
 
@@ -112,7 +113,7 @@ export function createAtlasMap(ui){
   const url=ui.imageOf(r);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(noImage());zoom.append(img)}else zoom.append(noImage());
   zoom.onclick=()=>ui.onZoom(rows,rows.indexOf(r),zoom);
   const info=node('div',null,'map-entry-info');info.append(node('strong',ui.titleOf(r)),node('span',r.background_id+' · '+(r.start_date||r.year||tr('日期待核對','Date to verify')),'subtle'),node('span',tr('活動：','Event: ')+seriesOf(r).replace(/^\d{4} · /,''),'subtle'));
-  const mons=[...(r.pokemon??[])];if(mons.length)info.append(node('span',tr('適用寶可夢：','Pokémon: ')+mons.slice(0,6).map(m=>getLocale()==='zh'?m.name_zh||m.name_en:m.name_en).join('、')+(mons.length>6?tr(' 等 {n} 款',' +{more} more').split('{n}').join(mons.length).split('{more}').join(mons.length-6):''),'subtle'));
+  const mons=[...(r.pokemon??[])];if(mons.length)info.append(node('span',tr('適用寶可夢：','Pokémon: ')+mons.slice(0,6).map(m=>getLocale()==='zh'?m.name_zh||m.name_en:m.name_en).join(listSeparator())+(mons.length>6?tr(' 等 {n} 款',' +{more} more').split('{n}').join(mons.length).split('{more}').join(mons.length-6):''),'subtle'));
   const products=ui.productSummary(r);if(products)info.append(node('span',products,'stockhint'));
   const actions=node('div',null,'map-entry-actions'),big=node('button',tr('放大檢視','View larger'),'quiet');big.type='button';big.onclick=()=>ui.onZoom(rows,rows.indexOf(r),big);
   const detail=node('a',tr('背景詳情','Background details'),'quiet');detail.href='backgrounds.html?background='+encodeURIComponent(r.background_id)+'&lang='+getLocale();detail.onclick=e=>{e.preventDefault();ui.onOpenDetail(r)};
