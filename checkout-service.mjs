@@ -15,12 +15,12 @@ export const OTHER_METHODS=CURRENCY_GROUPS.flatMap(([,,,methods])=>methods);
 // 流程比照 8591：保留庫存，Wu Jacky 12 小時內透過 LINE 聯繫報價，按「已聯繫」後保留 24 小時；客人不用回報付款。
 export const isOverseas=v=>OTHER_METHODS.some(m=>m[0]===v);
 // B-PAY-ROUTE（12/17）：三種付款路線分開說，購買須知與最後確認共用同一份文字，避免兩邊說法不同。
-// 只用已公開的規則（1 小時付款、2 小時回報；8591 與海外 12 小時內開賣場／報價、之後保留 24 小時）。
+// 只用已公開的規則（8591 與海外 12 小時內開賣場／報價、之後保留 24 小時）；站內付款的期限讀結帳設定（order-rules.mjs 的 routeLines）。
 // 逾期入帳、重複付款、平台保管與撥款、退款方式等尚待 Jacky 決策，這裡不寫。
 export const PAY_ROUTES={
  taiwan:{title:['新台幣・站內付款（轉帳、無卡存款、LINE Pay）','TWD · pay on this site (bank transfer, cardless deposit, LINE Pay)'],
   lines:[['在哪裡付：只依你的私人訂單頁顯示的收款資訊付款。','Where: only to the payment details on your private order page.'],
-   ['期限：下單後 1 小時內付清（以實際入帳時間為準），2 小時內在訂單頁回報付款。','Deadline: pay in full within 1 hour of ordering (the time the money arrives counts) and report it on the order page within 2 hours.'],
+   ['期限：請在訂單頁顯示的付款期限內付清（以實際入帳時間為準），並在回報期限前回報付款。','Deadline: pay in full by the deadline shown on your order page (the time the money arrives counts) and report it by the report deadline.'],
    ['之後：Wu Jacky 核對收款後，透過官方 LINE 交付。','Then: once Wu Jacky confirms the payment, delivery is through official LINE.']]},
  p8591:{title:['8591（台灣區、香港區）','8591 (Taiwan or Hong Kong)'],
   lines:[['在哪裡付：Wu Jacky 會在 12 小時內於 8591 開立你的專屬賣場，請在該賣場完成購買；金額含 8591 手續費，以結帳頁與訂單頁顯示為準。','Where: Wu Jacky opens a private 8591 listing for you within 12 hours; buy there. The amount includes the 8591 fee, as shown at checkout and on your order page.'],
@@ -70,7 +70,7 @@ export const CHECKOUT_ERRORS={
  not_found:['找不到訂單，請核對完整查詢碼。','Order not found. Check the full lookup code.'],
  captcha_failed:['驗證失敗，請重新驗證。','Verification failed. Please verify again.'],
  captcha_required:['請先完成驗證。','Please complete the verification first.'],
- rate_limited:['你目前有未付款訂單、近期多次逾時未付款，或操作太頻繁。請先完成付款、稍後再試，或透過官方 LINE 聯繫。','You have an unpaid order, several recent unpaid orders, or are going too fast. Pay first, try again later, or contact us on official LINE.'],
+ rate_limited:['你目前有未付款或已回報、等待核對的訂單，或近期多次逾時未付款，或操作太頻繁。未付款的請先完成付款；已回報的請等本店核對，或透過官方 LINE 聯繫。','You have an order that is unpaid or whose reported payment we have not confirmed yet, several recent unpaid orders, or are going too fast. If it is unpaid, please pay first; if you have reported it, please wait for us to confirm, or contact us on official LINE.'],
  conflict:['資料與上次送出的不同，請用原查詢碼確認訂單。','This differs from what you sent before. Check your original order with its lookup code.'],
  login_required:['請先登入或註冊會員再下單。','Please sign in or sign up before ordering.'],
  session_expired:['登入已過期，請重新登入。','Your session has expired. Please sign in again.'],

@@ -1,7 +1,7 @@
 // 付款與回報期限的說法一致：1 小時內付清、2 小時內回報；滿 2 小時仍未回報才自動取消。
 // 防止「保留 1 小時就取消」之類的舊說法再出現。8591、海外的 24 小時規則不受影響。
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {execFileSync} from 'node:child_process';
-import {payRoute} from '../checkout-service.mjs';import {nextStep} from '../order-focus.mjs';
+import {routeLines,ruleText} from '../order-rules.mjs';import {nextStep} from '../order-focus.mjs';
 const root=new URL('../',import.meta.url),read=f=>readFileSync(new URL(f,root),'utf8');
 const ONE='(?:1|１|一|60)\\s*(?:個)?\\s*(?:小時|分鐘)',CANCEL='(?:取消|釋出|失效)';
 const OLD=[
@@ -23,11 +23,12 @@ test('網站、SQL 預設條款、通知程式、說明文件都沒有舊說法'
  assert.ok(files.includes('supabase/review/self-checkout.sql')&&files.includes('checkout.html')&&files.includes('guide.html')&&files.includes('supabase/functions/store-maintenance/worker.mjs'));
  for(const f of files)assert.deepEqual(oldWording(read(f)),[],f);
 });
-test('每個說明期限的地方都寫 1 小時內付清、2 小時內回報（中英文）',()=>{
- const sql=read('supabase/review/self-checkout.sql'),places={條款中文:sql.match(/\n(4\. .*)\n5\. 回報/)[1],付款流程中文:payRoute('bank')?.lines?.map(l=>l[0]).join('')??read('checkout-service.mjs')};
- for(const [k,v] of Object.entries(places)){assert.match(v,/1 小時內付清/,k);assert.match(v,/2 小時內在?[^。]{0,6}回報付款/,k)}
- const en=sql.match(/\n(4\. Bank.*)\n5\. Reported/)[1];assert.match(en,/within 1 hour of ordering/);assert.match(en,/within 2 hours are cancelled automatically/);
- for(const f of ['checkout.html','checkout-review.html','guide.html']){const h=read(f);assert.match(h,/1 小時內付清/,f);assert.match(h,/2 小時仍未回報/,f);assert.match(h,/within 1 hour of ordering/,f);assert.match(h,/within 2 hours are cancelled automatically/,f)}
+test('每個說明期限的地方都寫 1 小時內付清、2 小時內回報（中英文）；沒讀到設定就不寫數字',()=>{
+ const sql=read('supabase/review/self-checkout.sql'),config={hold_minutes:60,report_grace_minutes:60},route=routeLines('taiwan',config);
+ for(const [k,v] of Object.entries({條款:sql.match(/\n(4\. .*)\n5\. 已回報/)[1],付款流程:route.map(l=>l[0]).join(''),結帳摘要:ruleText('summary',config)[0],購買須知:ruleText('pay',config)[0]+ruleText('report',config)[0]})){assert.match(v,/1 小時內付清/,k);assert.match(v,/2 小時內在?[^。]{0,6}回報付款/,k)}
+ const en=sql.match(/\n(4\. Bank.*)\n5\. Reported/)[1];for(const v of [en,ruleText('summary',config)[1],ruleText('pay',config)[1]+ruleText('cancel',config)[1]]){assert.match(v,/within 1 hour of ordering/);assert.match(v,/within 2 hours are cancelled automatically/)}
+ for(const c of [config,null])for(const k of ['pay','report','cancel','summary','route'])for(const t of ruleText(k,c))assert.deepEqual(oldWording(t),[],k);
+ for(const [f,keys] of [['checkout.html',['summary']],['checkout-review.html',['summary']],['guide.html',['pay','report','cancel']]])for(const k of keys)assert.ok(read(f).includes(`data-rule="${k}"`),f+' '+k);
 });
 test('自動取消後：轉帳、無卡、LINE Pay 說「沒收到回報」，不說「未付款」；8591、海外照舊',()=>{
  for(const m of ['bank','cardless','cardless2','linepay'])assert.match(nextStep({auto_cancelled:true,payment_method:m}),/期限內沒有付款回報/);

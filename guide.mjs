@@ -6,6 +6,7 @@ import {createCheckoutService,TAIWAN_METHODS,CURRENCY_GROUPS,P8591_HK,PAY_ROUTES
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {applyContactLink} from './contact.mjs';
 import {NAV_LANGS,navLabel} from './nav-labels.mjs';
+import {applyRules,routeLines} from './order-rules.mjs';
 
 export const GUIDE_LOCALE_KEY='wj_store_locale';
 // 只有中文與英文；其他語言先看英文（與結帳頁、會員頁一致）。
@@ -60,7 +61,7 @@ if(typeof document!=='undefined'){
   for(const [cur,methods] of overseas)add(cur,methods);
   // 三條付款路線分開寫：在哪裡付、期限、要不要在網站回報。
   const routes=openRoutes(config);if(routes.length){const h=document.createElement('h3');h.textContent=tr('依付款方式，流程分三種','Three ways to pay, each with its own steps');box.append(h);
-   for(const key of routes){const r=PAY_ROUTES[key],card=document.createElement('div');card.className='g-route';card.dataset.route=key;const t=document.createElement('strong');t.textContent=tr(...r.title);const ul=document.createElement('ul');for(const line of r.lines){const li=document.createElement('li');li.textContent=tr(...line);ul.append(li)}card.append(t,ul);box.append(card)}}
+   for(const key of routes){const r=PAY_ROUTES[key],card=document.createElement('div');card.className='g-route';card.dataset.route=key;const t=document.createElement('strong');t.textContent=tr(...r.title);const ul=document.createElement('ul');for(const line of routeLines(key,config)){const li=document.createElement('li');li.textContent=tr(...line);ul.append(li)}card.append(t,ul);box.append(card)}}
  }
  // 目錄標出正在讀的段落；手機的目錄橫著排，跟著捲到看得到的位置。
  function spyToc(){const toc=document.querySelector('.g-toc'),links=[...document.querySelectorAll('.g-toc a')],secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));if(!toc||!secs.length)return;let now=-1,queued=false;
@@ -73,6 +74,7 @@ if(typeof document!=='undefined'){
   document.querySelectorAll('[data-zh]').forEach(e=>{e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en});
   // 內文是英文、選單是客人的語言時，各自標示語言，讀屏才會唸對。
   document.querySelectorAll('[data-nav]').forEach(e=>{e.textContent=navLabel(e.dataset.nav,choice);if(choice===locale)e.removeAttribute('lang');else e.lang=choice});
+  applyRules(document,config,locale==='zh');
   $('language').value=choice;
   document.querySelectorAll('a[data-keep-lang]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',choice);a.href=u.pathname.split('/').pop()+u.search+u.hash});
   renderClauses();renderPayments();
