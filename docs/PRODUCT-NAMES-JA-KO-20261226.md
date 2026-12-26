@@ -1,6 +1,6 @@
 # 日文、韓文商品名稱：做法、出處、對不到的清單（2026-12-26）
 
-355 件商品：畫面用當地名稱的日文 302 件、韓文 298 件（其中日文 70 種、韓文 132 種名稱保留英文的活動、球隊、裝扮專有名稱）；日文 53 件、韓文 57 件整個名稱維持英文。
+355 件商品：畫面用當地名稱的日文 306 件、韓文 302 件（其中查不到官方寫法的活動、球隊、裝扮專有名稱保留英文）；日文 49 件、韓文 53 件整個名稱維持英文。
 
 ## 做法
 
@@ -16,6 +16,24 @@
 - 活動、背景、隊伍名：pokemongo.com 的 /ja、/ko 頁面，2026-12-26 逐頁對照。例：Dark Skies＝紫黒の空／자흑의 하늘（/gofestmaxfinale）、Into the Wild＝ワイルドウィーク／와일드 위크（/news/into-the-wild-2026）、Ancients Recovered＝過去の残像／과거의 잔상（/news/go-pass-ancients-recovered-2025）、Pokémon Horizons 活動＝テレビアニメコラボ／애니메이션 콜라보（/news/pokemon-horizons-celebration-event-2026）。
 - 球種、招式、樣子：PokeAPI 的遊戲文字；韓文紀念球用官網寫法 프리미어볼。
 - 性別、尺寸、幾隻一套這類說明是一般用語，不是官方名稱，建議請母語者看過。
+
+## 裝扮官方寫法（2026-12-27 補）
+
+之前寫這些「日韓都查不到」不正確，官網有。同一句英文在不同寶可夢的日韓寫法不同，所以連寶可夢一起對。
+
+| 商品 | 日文 | 韓文 | 官網頁 |
+|---|---|---|---|
+| WJ-0377、WJ-0056 皮卡丘 | ハットとケープ | 해트와 케이프 | /news/halloween-part-1-2026 |
+| WJ-0057 超音蝠 | トップハット | 톱 해트 | 同上 |
+| WJ-0054、WJ-0055 來悲茶 | リボン | 리본 | 同上 |
+| WJ-0058 波加曼、WJ-0059 隨風球 | ハロウィンいたずら飾り | 핼러윈 기념 모자 | 同上 |
+| WJ-0061 木木梟 | ハロウィン衣装 | 핼러윈 의상 | /news/halloween-part-2-2026 |
+| WJ-0062 呱呱泡蛙 | 魔女の帽子 | 마녀모자 | /news/halloween-part-2-2025 |
+| WJ-0008 皮卡丘 | 查不到（日文頁沿用韓文） | 주황색 한복 | /news/pikachu-autumn-picnic-korea-2026 |
+
+- 官網寫法沒有「萬聖節」字樣的，前面加官網活動名用的 ハロウィン／핼러윈。
+- 來悲茶的韓文真品、贗品樣子名查不到，韓文整個名稱維持英文，小字放 데인차。
+- 未確認：WJ-0060 耿鬼（官網只寫「飾りをつけた」「장식을 단」，無法確定是同一款）、WJ-0037～0039 月光皮皮，保留英文。
 
 ## 日文、韓文都查不到，保留英文
 
@@ -33,14 +51,10 @@
 | Pikachu's Indonesia Journey 2026 | 2 | WJ-0382、WJ-0383 |
 | Champion Background Set - Eight Species | 2 | WJ-0368、WJ-0384 |
 | Champion Background Set - Six Species | 2 | WJ-0351、WJ-0350 |
-| Halloween Hat and Capelet | 2 | WJ-0377、WJ-0056 |
 | Mexico Día de Muertos 2026 | 2 | WJ-0064、WJ-0067 |
 | Kurta | 2 | WJ-0115、WJ-0180 |
 | India Festival of Lights 2026 | 2 | WJ-0115、WJ-0112 |
-| Pokémon Halloween Costume | 2 | WJ-0062、WJ-0061 |
 | Taipei Floral Picnic | 2 | WJ-0090、WJ-0117 |
-| Bow | 2 | WJ-0055、WJ-0054 |
-| Halloween Mischief Costume | 2 | WJ-0058、WJ-0059 |
 | Fashion Week | 2 | WJ-0077、WJ-0076 |
 | Road Trip 2025 | 1 | WJ-0179 |
 | City Set | 1 | WJ-0179 |
@@ -73,13 +87,11 @@
 | EXPO 2025 Osaka | 1 | WJ-0002 |
 | LEGO Pokémon 2026 Collaboration | 1 | WJ-0021 |
 | San Diego Comic-Con Málaga 2026 | 1 | WJ-0041 |
-| Orange Hanbok Korea | 1 | WJ-0008 |
 | National Trust 27 Backgrounds | 1 | WJ-0024 |
 | Dynamax Community Special Background | 1 | WJ-0079 |
 | Mega Evolution Paris | 1 | WJ-0006 |
 | NFL Arizona Cardinals 2026 | 1 | WJ-0319 |
 | India Festival of Colors 2026 | 1 | WJ-0180 |
-| Halloween Top Hat | 1 | WJ-0057 |
 | Spooky Festival Costume | 1 | WJ-0060 |
 | Halloween Headband | 1 | WJ-0126 |
 | Kalos Starters | 1 | WJ-0051 |
@@ -98,6 +110,7 @@
 
 | 英文 | 件數 | 商品 |
 |---|---|---|
+| Orange Hanbok Korea | 1 | WJ-0008 |
 | Pyeongchang Winter Festival 2026 | 2 | WJ-0082、WJ-0083 |
 | Yeouido Cherry Blossom Festival 2025 Background | 2 | WJ-0015、WJ-0014 |
 | Snowflake Beanie | 1 | WJ-0082 |

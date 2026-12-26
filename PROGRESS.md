@@ -1,3 +1,10 @@
+## 2026-12-27 商品名與背景複驗補修（Claude；分支 claude/friendly-cray-wave3，未合併、未部署）
+
+- 裝扮日韓官方寫法補 10 件（product-local-names.mjs 的 costumes，連寶可夢一起對）；款式不確定的保留英文。出處見 docs/PRODUCT-NAMES-JA-KO-20261226.md。
+- 圖鑑 BG-0122、0123 改名錄交叉核對；BG-0241～0243 寫明哪些取得方式依名錄。見 docs/BACKGROUND-OFFICIAL-CHECK-20261226.md。
+- 首頁最新上架：日韓名稱維持英文時，下面放當地寶可夢名。
+- 已知未處理：WJ-0105、0140、0147 整串名稱貼到搜尋框找不到（舊行為）。
+
 ## 2026-12-27 慢手機、載入失敗、無障礙（Claude；分支 claude/friendly-cray-wave3，未合併、未部署）
 
 - 圖鑑卡頓：activity-feed-service.mjs 同一時區的時間格式器只建一次。本機 CPU 降 4 倍：打一個字 1469→235 毫秒，切分類 1012→194，每分鐘自動更新 1189→133。

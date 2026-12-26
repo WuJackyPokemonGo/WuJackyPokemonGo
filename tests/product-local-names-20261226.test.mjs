@@ -55,3 +55,8 @@ test('日文「ラティオス」是拉帝歐斯，不會把名字裡的オス�
  assert.ok(searchMatch(latios,'ラティオス'));assert.ok(!searchMatch(latias,'ラティオス'));
  for(const q of ['イーブイ オス','イーブイ（オス）']){assert.ok(searchMatch(male,q),q);assert.ok(!searchMatch(female,q),q)}assert.ok(searchMatch(female,'イーブイ メス'));assert.ok(!searchMatch(male,'イーブイ メス'));
 });
+test('裝扮官方寫法連寶可夢一起對；款式不確定的維持英文',()=>{
+ for(const [sku,ja,ko] of [['WJ-0056','ピカチュウ - ハロウィン ハットとケープ','피카츄 - 핼러윈 해트와 케이프'],['WJ-0377','ピカチュウ - ハロウィン ハットとケープ（XXS・メス）','피카츄 - 핼러윈 해트와 케이프 (XXS, 암컷)'],['WJ-0057','ズバット - ハロウィン トップハット','주뱃 - 핼러윈 톱 해트'],['WJ-0054','ヤバチャ - リボン（がんさくフォルム）',''],['WJ-0055','ヤバチャ - リボン（しんさくフォルム）',''],['WJ-0058','ポッチャマ - ハロウィンいたずら飾り','팽도리 - 핼러윈 기념 모자'],['WJ-0059','フワライド - ハロウィンいたずら飾り','둥실라이드 - 핼러윈 기념 모자'],['WJ-0061','モクロー - ハロウィン衣装','나몰빼미 - 핼러윈 의상'],['WJ-0062','ケロマツ - ハロウィン 魔女の帽子','개구마르 - 핼러윈 마녀모자'],['WJ-0060','','']]){const en=bySku(sku).name_en;assert.equal(local(en,'ja'),ja,sku);assert.equal(local(en,'ko'),ko,sku)}
+ const hanbok=bySku('WJ-0008').name_en;assert.equal(local(hanbok,'ko'),'피카츄 - 주황색 한복');assert.equal(local(hanbok,'ja'),'ピカチュウ - Orange Hanbok Korea');
+ assert.match(local(bySku('WJ-0037').name_en,'ja'),/Moonlight/);assert.match(read('landing.mjs'),/nameNote\(p\);if\(note&&noteLang!=='en'\)/);
+});

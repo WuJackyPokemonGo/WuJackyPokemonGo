@@ -60,6 +60,18 @@ const details=()=>[
  ['$N Evolutions','進化$N種','진화 $N종'],['$N Designs','$N種','$N종'],['$N Special Backgrounds','スペシャル背景$N種','스페셜 배경 $N종'],
  ['$N Master Ball Set','マスターボール $N匹セット','마스터볼 $N마리 세트'],['$N Premier Ball Set','プレミアボール $N匹セット','프리미어볼 $N마리 세트'],
 ];
+// 裝扮：官網同一句英文，不同寶可夢的日韓寫法不一樣（例如 Pokémon Halloween costume），所以要連寶可夢一起對。
+const costumes={
+ 'Pikachu|Halloween Hat and Capelet':['ハロウィン ハットとケープ','핼러윈 해트와 케이프'],
+ 'Zubat|Halloween Top Hat':['ハロウィン トップハット','핼러윈 톱 해트'],
+ 'Sinistea|Bow':['リボン','리본'],
+ 'Piplup|Halloween Mischief Costume':['ハロウィンいたずら飾り','핼러윈 기념 모자'],
+ 'Drifblim|Halloween Mischief Costume':['ハロウィンいたずら飾り','핼러윈 기념 모자'],
+ 'Rowlet|Pokémon Halloween Costume':['ハロウィン衣装','핼러윈 의상'],
+ 'Froakie|Pokémon Halloween Costume':['ハロウィン 魔女の帽子','핼러윈 마녀모자'],
+ 'Pikachu|Orange Hanbok Korea':[null,'주황색 한복'],
+};
+function costume(who,text,lang,i){const [,name,more]=/^(.+?)(?: \(([^()]+)\))?$/.exec(text)??[],out=costumes[who+'|'+name]?.[i];return out?out+(more?paren(lang,more.split(', ').map(x=>detail(x,i)||x).join(lang==='ja'?'・':', ')):''):''}
 const KEEP=/^(XX[SL]|XS|XL|LV\. ?\d+|Lv\. ?\d+)$/;
 const SUFFIX=[[' Special Background',' スペシャル背景',' 스페셜 배경'],[' Location Background',' ロケーション背景',' 로케이션 배경'],[' Background',' 背景',' 배경']];
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -117,7 +129,7 @@ const LOCAL=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 function translate(nameEn,lang){
  const i=INDEX[lang],text=String(nameEn??'').trim();if(i===undefined||!text)return '';
  const key=lang+text;if(cache.has(key))return cache.get(key);
- const out=text.split(' - ').map(x=>segment(x,lang,i)).join(' - '),value=LOCAL.test(out)?out:'';
+ const out=text.split(' - ').map((x,n,all)=>n&&costume(all[0],x,lang,i)||segment(x,lang,i)).join(' - '),value=LOCAL.test(out)?out:'';
  cache.set(key,value);return value;
 }
 // 剩下的英文是活動或裝扮的專有名稱可以留；一般說明（背景、套組、服裝、幾種）只換一半會讀不通。

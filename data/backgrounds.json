@@ -325,7 +325,6 @@
     "https://pokemongo.com/ko/news/ko-baseball-2025",
     "https://pokemongo.com/zh-Hant/news/tw-floral-picnic-2026",
     "https://pokemongo.com/ja/news/observatory_sagamihara",
-    "https://pokemongo.com/gotour/tainan/gameplay",
     "https://pokemongo.com/gotour/losangeles/gameplay",
     "https://pokemongo.com/gotour/global/",
     "https://pokemongo.com/news/get-ready-for-gotour-kalos",
@@ -9564,7 +9563,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0122",
       "name_zh": "GO Tour 2026 台南",
       "release_state": "released",
@@ -9615,8 +9614,8 @@
         "gt26_tainan"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "open_items_zh": "現存官方公告只寫活動與日期；「現場團體戰可取得地點背景」出自已下架的 2026 官方玩法頁，寶可夢名單依名錄。",
-      "open_items_en": "The announcement still online covers the event and dates only. “Location Background from in-person raids” comes from the 2026 official gameplay page, now offline; the Pokémon list follows catalogs.",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景。「現場團體戰可取得地點背景」出自已下架的 2026 官方玩法頁，寶可夢名單依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement, but the official pages still online do not mention this background. “Location Background from in-person raids” comes from the 2026 official gameplay page, now offline; the Pokémon list is cross-checked against catalogs. This is not an official denial.",
       "official_checked_on": "2026-12-26"
     },
     {
@@ -9746,7 +9745,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0123",
       "name_zh": "GO Tour 2026 洛杉磯",
       "release_state": "released",
@@ -9797,8 +9796,8 @@
         "gt26_la"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "open_items_zh": "現存官方公告只寫活動與日期；「現場團體戰可取得地點背景」出自已下架的 2026 官方玩法頁，寶可夢名單依名錄。",
-      "open_items_en": "The announcement still online covers the event and dates only. “Location Background from in-person raids” comes from the 2026 official gameplay page, now offline; the Pokémon list follows catalogs.",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景。「現場團體戰可取得地點背景」出自已下架的 2026 官方玩法頁，寶可夢名單依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement, but the official pages still online do not mention this background. “Location Background from in-person raids” comes from the 2026 official gameplay page, now offline; the Pokémon list is cross-checked against catalogs. This is not an official denial.",
       "official_checked_on": "2026-12-26"
     },
     {
@@ -15814,6 +15813,7 @@
       "name_zh": "城市狩獵 - 布里斯本",
       "release_state": "released",
       "official_sources": [
+        "https://pokemongo.com/en/news/city-safari-brisbane-know-before-you-go",
         "https://www.scopely.com/en/news/pokemon-go-announces-city-safari-events-coming-september-2026"
       ],
       "notes": [],
@@ -27347,7 +27347,9 @@
         "gt26_mega"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "official_checked_on": "2026-12-26"
+      "official_checked_on": "2026-12-26",
+      "open_items_zh": "現存官方公告寫了卡洛斯之路 GO Pass 的路卡利歐；「2/28–3/1 全球超級團體戰機率發放」依名錄，尚無現存官方頁可核對。",
+      "open_items_en": "The announcement still online covers Lucario from the Road to Kalos GO Pass. The February 28–March 1 global Mega Raid chance follows catalogs; no official page still online covers it."
     },
     {
       "name_en": "GO Tour 2026 X",
@@ -27497,7 +27499,9 @@
         "gt26_x"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "official_checked_on": "2026-12-26"
+      "official_checked_on": "2026-12-26",
+      "open_items_zh": "現存官方公告只寫持票特殊調查的哲爾尼亞斯／伊裴爾塔爾會附這款背景；「GOTOURKALOS 代碼調查」與「全球團體戰機率取得」依名錄和同期指南，尚無現存官方頁可核對。",
+      "open_items_en": "The announcements still online give this background only for Xerneas/Yveltal from ticketed Special Research. The GOTOURKALOS code research and global raid routes follow catalogs and contemporary guides; no official page still online covers them."
     },
     {
       "name_en": "GO Tour 2026 Y",
@@ -27647,7 +27651,9 @@
         "gt26_y"
       ],
       "reference_review": "images-compared-2026-10-24",
-      "official_checked_on": "2026-12-26"
+      "official_checked_on": "2026-12-26",
+      "open_items_zh": "現存官方公告只寫持票特殊調查的哲爾尼亞斯／伊裴爾塔爾會附這款背景；「GOTOURKALOS 代碼調查」與「全球團體戰機率取得」依名錄和同期指南，尚無現存官方頁可核對。",
+      "open_items_en": "The announcements still online give this background only for Xerneas/Yveltal from ticketed Special Research. The GOTOURKALOS code research and global raid routes follow catalogs and contemporary guides; no official page still online covers them."
     },
     {
       "name_en": "GO Tour 2026 Gold",
@@ -34016,8 +34022,8 @@
     "catalogued-needs-event-check": "Retained for review; not evidence of release."
   },
   "counts": {
-    "catalog-crosschecked": 68,
-    "official-event-confirmed": 210,
+    "catalog-crosschecked": 70,
+    "official-event-confirmed": 208,
     "catalogued-needs-event-check": 3,
     "upcoming": 2
   },

@@ -2,7 +2,7 @@
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
 import {syncPageMeta} from './page-meta.mjs';
 import {getLocale,setLocale,bindStaticTranslations,t} from './storefront-locale.mjs';
-import {displayName,loadLocalNames} from './product-display-name.mjs';
+import {displayName,loadLocalNames,nameNote} from './product-display-name.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
 import {loadCatalogWithFallback,imageURL,imageFallbackURL,newestInStock} from './storefront-service.mjs';
@@ -69,6 +69,8 @@ function renderNewest(){
   // 第十階段 P1-1：圖片讀不到時最多換一次備用網址，再失敗就換成「商品圖片整理中」，不顯示破圖、不無限重試。
   if(url){img.decoding='async';whenNear(card,()=>{img.src=url});img.onerror=()=>{const next=imageFallbackURL(path);if(next&&next!==img.src&&!img.dataset.fallback){img.dataset.fallback='1';img.src=next;return}img.onerror=null;img.replaceWith(noImage())}}img.alt='';
   const name=document.createElement('span');name.className='newest-name';setProductName(name,displayName(p));
+  // 日文、韓文名稱維持英文時，下面放當地的寶可夢名（和商品目錄一樣）。
+  const [note,noteLang]=nameNote(p);if(note&&noteLang!=='en')name.append(Object.assign(document.createElement('small'),{className:'newest-local',textContent:note,lang:noteLang}));
   const price=document.createElement('span');price.className='newest-price';price.textContent=priceText(p);
   card.append(url?img:noImage(),name,price);dressCard(card,p,path);grid.append(card);
  }
