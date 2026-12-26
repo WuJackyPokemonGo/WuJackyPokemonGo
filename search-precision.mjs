@@ -37,6 +37,7 @@ function takeSpecies(text){
 
 // Parse full phrases (including negatives) before the generic matcher can split Han text
 // or combine separate fields. Latin phrases use boundaries so Male is not part of Female.
+// 日文的オス、メス要單獨成詞：ラティオス（拉帝歐斯）名字裡的オス不是性別。
 const rules=[
  ['ball','nonmaster',/(?<![a-z0-9])(?:non[\s-]*master\s*balls?|not\s+(?:a\s+)?master\s*balls?)(?![a-z0-9])|非大[師师]球(?:種|种)?|非マスターボール/gu],
  ['ball','random',/(?<![a-z0-9])random\s*balls?(?:\s*types?)?(?![a-z0-9])|[隨随][機机]球(?:種|种)?|ランダム(?:な)?ボール/gu],
@@ -51,8 +52,8 @@ const rules=[
  ['size','xxs',/(?<![a-z0-9])xxs(?![a-z0-9])/gu],
  ['size','xl',/(?<![a-z0-9])xl(?![a-z0-9])/gu],
  ['size','xs',/(?<![a-z0-9])xs(?![a-z0-9])/gu],
- ['gender','female',/(?<![a-z0-9])female(?![a-z0-9])|雌性|メス|♀|(?<![\p{Script=Han}a-z0-9])母(?![\p{Script=Han}a-z0-9])/gu],
- ['gender','male',/(?<![a-z0-9])male(?![a-z0-9])|雄性|オス|♂|(?<![\p{Script=Han}a-z0-9])公(?![\p{Script=Han}a-z0-9])/gu],
+ ['gender','female',/(?<![a-z0-9])female(?![a-z0-9])|雌性|(?<![ァ-ヶー])メス(?![ァ-ヶー])|♀|(?<![\p{Script=Han}a-z0-9])母(?![\p{Script=Han}a-z0-9])/gu],
+ ['gender','male',/(?<![a-z0-9])male(?![a-z0-9])|雄性|(?<![ァ-ヶー])オス(?![ァ-ヶー])|♂|(?<![\p{Script=Han}a-z0-9])公(?![\p{Script=Han}a-z0-9])/gu],
 ];
 function takeSpecs(text){
  const found=[];
@@ -86,7 +87,7 @@ function cleanYearContext(text,offset,token){
  // Keep explicitly contextual numerical text (e.g. "Lv. 15", "2026" in an activity,
  // "3 隻"). A standalone number in the supported dex range remains a dex constraint.
  const before=text.slice(0,offset),after=text.slice(offset+token.length);
- return /(?:lv\.?|level|nt\$|\$|ntd)\s*$/iu.test(before)||/^\s*(?:隻|件|帳|款|組|年|月|日|元|%|pokemon\s+set)/iu.test(after);
+ return /(?:lv\.?|level|nt\$|\$|ntd)\s*$/iu.test(before)||/^\s*(?:隻|件|帳|款|組|年|月|日|元|%|匹|種|周年|마리|종|주년|pokemon\s+set)/iu.test(after);
 }
 // 簡體查詢會輪流比對原文和繁體寫法，所以記住最近三個。
 const compiledCache=new Map();

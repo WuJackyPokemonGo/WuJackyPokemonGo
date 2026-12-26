@@ -1,7 +1,8 @@
 // Home page: intro video, collection counters and entry cards.
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
 import {syncPageMeta} from './page-meta.mjs';
-import {getLocale,setLocale,bindStaticTranslations,t,productName} from './storefront-locale.mjs';
+import {getLocale,setLocale,bindStaticTranslations,t} from './storefront-locale.mjs';
+import {displayName,loadLocalNames} from './product-display-name.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
 import {loadCatalogWithFallback,imageURL,imageFallbackURL,newestInStock} from './storefront-service.mjs';
@@ -51,7 +52,7 @@ syncCrossLinks();
 const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
 const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
 // 主打輪播：最新上架清單的前幾件單品；下方「最新上架」接著排，不重複。按鈕開啟商品頁，在那裡走現有的購買流程。
-const renderSpotlight=$('spotlight')&&createSpotlight($('spotlight'),{url:p=>imageURL(p.images[0].path),fallback:p=>imageFallbackURL(p.images[0].path),noImage,name:p=>productName(p),price:priceText,href:shopHref,buyLabel:()=>t('查看商品'),tags:p=>(p.tags??[]).filter(x=>['色違','背景','大師球','裝扮','超極巨化/極巨化'].includes(x)).map(x=>t(x))});
+const renderSpotlight=$('spotlight')&&createSpotlight($('spotlight'),{url:p=>imageURL(p.images[0].path),fallback:p=>imageFallbackURL(p.images[0].path),noImage,name:p=>displayName(p),price:priceText,href:shopHref,buyLabel:()=>t('查看商品'),tags:p=>(p.tags??[]).filter(x=>['色違','背景','大師球','裝扮','超極巨化/極巨化'].includes(x)).map(x=>t(x))});
 // 圖片包進外框：放大或拼貼、反光、大師球和套組標示。
 function dressCard(card,p,path){
  const pic=document.createElement('span'),photo=card.firstChild,marks=cardMarks(p);pic.className='newest-pic'+(isMaster(p)?' is-master':'');photo.replaceWith(pic);
@@ -67,12 +68,15 @@ function renderNewest(){
   const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');
   // 第十階段 P1-1：圖片讀不到時最多換一次備用網址，再失敗就換成「商品圖片整理中」，不顯示破圖、不無限重試。
   if(url){img.decoding='async';whenNear(card,()=>{img.src=url});img.onerror=()=>{const next=imageFallbackURL(path);if(next&&next!==img.src&&!img.dataset.fallback){img.dataset.fallback='1';img.src=next;return}img.onerror=null;img.replaceWith(noImage())}}img.alt='';
-  const name=document.createElement('span');name.className='newest-name';setProductName(name,productName(p));
+  const name=document.createElement('span');name.className='newest-name';setProductName(name,displayName(p));
   const price=document.createElement('span');price.className='newest-price';price.textContent=priceText(p);
   card.append(url?img:noImage(),name,price);dressCard(card,p,path);grid.append(card);
  }
 }
-const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'))}}
+// 日文、韓文：對照表載入後重畫商品名稱。
+const refreshNames=()=>loadLocalNames().then(fresh=>{if(fresh){renderNewest();window.dispatchEvent(new Event('wj-language-change'))}});
+const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'));refreshNames()}}
+refreshNames();
 
 // The badge starts from the numbers stamped into index.html at build time (scripts/stamp-hero-counts.mjs), so it is
 // right on first paint in every language; the live catalog and activity feed only refresh it if something changed.
