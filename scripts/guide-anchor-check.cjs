@@ -1,0 +1,9 @@
+// 購買須知：從連結直接開某一題，標題要看得到、不被固定列蓋住。Usage: node scripts/guide-anchor-check.cjs；ROOT=<目錄>。
+const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');const root=path.resolve(process.env.ROOT||path.resolve(__dirname,'..'));
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json'};
+(async()=>{const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`,b=await chromium.launch();let bad=0,all=0;const html=fs.readFileSync(path.join(root,'guide.html'),'utf8');
+ for(const width of [390,768,1366])for(const lang of ['zh','en'])for(const id of ['faq-change-login','faq-delivery','risk'].filter(id=>html.includes(`id="${id}"`))){all++;const c=await b.newContext({viewport:{width,height:844}});await c.route(u=>!u.href.startsWith(origin),r=>r.abort());const p=await c.newPage();await p.goto(`${origin}/guide.html?lang=${lang}#${id}`);await p.waitForTimeout(700);
+  const x=await p.evaluate(id=>{const e=document.getElementById(id),t=e.querySelector('summary,h2')||e,r=t.getBoundingClientRect(),hit=document.elementFromPoint(r.left+30,r.top+4);return {top:Math.round(r.top),seen:!!hit&&(t.contains(hit)||hit===t||e.contains(hit)),desc:document.querySelector('meta[name=description]').content}},id);
+  const ok=x.seen&&(lang==='zh')===/[\u3400-\u9fff]/.test(x.desc);if(!ok)bad++;console.log(ok?'PASS':'FAIL',width,lang,id,'標題離頂端',x.top);await c.close()}
+ console.log(`\n${all-bad}/${all} passed`);await b.close();server.close();process.exitCode=bad?1:0})();
