@@ -10,6 +10,8 @@ export async function listFiles(client,bucket,root=''){const files=[],folders=[r
 export function supabaseBackupStore(client){const b=()=>client.storage.from('app-backups');return {kind:'supabase',maxBytes:512*1024*1024,
  async ensure(){const r=await client.storage.createBucket('app-backups',{public:false});if(r.error&&!/already exists|Duplicate/i.test(r.error.message??''))throw Error('BACKUP_BUCKET_FAILED')},
  download:p=>b().download(p),upload:(p,blob,o)=>b().upload(p,blob,o),remove:ps=>b().remove(ps),list:(root='')=>listFiles(client,'app-backups',root)}}
+// 每則通知帶自己的編號。對方已收到、但回應遺失時會再送一次，兩則編號相同，看得出是同一則。
+export const noticeText=n=>`${discordText(n.payload)}\n通知 #${String(n.id??'').replace(/\D/g,'')||'—'}（若收到兩則編號相同，就是同一則）`;
 export function discordText(payload){
  const clean=v=>String(v??'').replace(/[\r\n]/g,' ').slice(0,120);
  if(payload.type==='daily'){const a=payload.analytics??{},e=a.events??{},t=payload.tasks??{};return `Wu Jacky 每日摘要｜${clean(payload.day)}（台灣時間）\n瀏覽 ${Number(e.page_view??0)} 次｜匿名工作階段 ${Number(a.sessions??0)}\n商品瀏覽 ${Number(e.product_view??0)} 次｜搜尋無結果 ${Number(e.search_empty??0)} 次\n加入清單 ${Number(e.cart_add??0)} 次｜移除 ${Number(e.cart_remove??0)} 次｜複製詢價 ${Number(e.inquiry_copy??0)} 次\n待處理訂單 ${Number(t.pending_orders??0)} 筆｜低庫存商品 ${Number(t.low_stock??0)} 件\n複製詢價不代表已傳送訊息或成立訂單。`}
@@ -72,7 +74,7 @@ export async function runMaintenance({client,token,fetchImpl=fetch,clock=()=>Dat
    await rpc('complete',{id:job.id,lease:job.lease,manifest_path:path,object_count:manifest.objects.length});backupResult='completed';
   }
  }catch(error){await rpc('fail',{id:job.id,lease:job.lease,code:/^[A-Z_]+$/.test(error.message)?error.message:'BACKUP_FAILED'});backupResult='failed'}}
- for(const n of claim.notifications??[]){let status='failed';if(/^https:\/\/discord\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/.test(claim.webhook??'')){try{const response=await fetchImpl(claim.webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:discordText(n.payload),allowed_mentions:{parse:[]}}),signal:AbortSignal.timeout(10000)});status=response.ok?'delivered':'http_'+response.status}catch{status='network_unknown'}}await rpc('notification_result',{id:n.id,status})}
+ for(const n of claim.notifications??[]){let status='failed';if(/^https:\/\/discord\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/.test(claim.webhook??'')){try{const response=await fetchImpl(claim.webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:noticeText(n),allowed_mentions:{parse:[]}}),signal:AbortSignal.timeout(10000)});status=response.ok?'delivered':'http_'+response.status}catch{status='network_unknown'}}await rpc('notification_result',{id:n.id,status})}
  const retention=await rpc('retention');
  // Listing the whole backup bucket costs egress, so sweep once a day: right after the daily backup completes, or in the 04:00 Taipei slot.
  const taipei=new Date(clock()).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour12:false}),sweep=backupResult==='completed'||taipei<'04:15'&&taipei>='04:00';

@@ -10,10 +10,9 @@
 --
 -- 套用順序：先部署 store-maintenance，讓它認得兩種新訊息（文字見 order-wait-reminders-worker.mjs），再執行這個檔案。
 -- 反過來做，新提醒會被當成不明類型，送出「系統提醒」。
--- 退回方式（不影響訂單和其他通知）：
---  select cron.unschedule('wj-order-wait-reminders');
---  drop function private.checkout_wait_reminders(timestamptz);
---  delete from private.notification_outbox where delivered_at is null and payload->>'type' in('checkout_report_waiting','checkout_delivery_waiting');
+-- 整份是一個交易：中途失敗就完全不套用。可以重跑。
+-- 退回：執行 order-wait-reminders-rollback.sql（不影響訂單和其他通知，可以重跑）。
+begin;
 create or replace function private.checkout_wait_reminders(p_now timestamptz default now()) returns integer
 language plpgsql security definer set search_path='' as $$
 declare n integer:=0;tw timestamp:=p_now at time zone 'Asia/Taipei';
@@ -45,3 +44,12 @@ do $$ begin
   perform cron.schedule('wj-order-wait-reminders','*/30 * * * *','select private.checkout_wait_reminders()');
  end if;
 end $$;
+-- 提交前確認：函式只有資料庫自己能執行；有排程功能時，剛好一個排程。不符就整份不套用。
+do $$ declare n integer;begin
+ if has_function_privilege('anon','private.checkout_wait_reminders(timestamptz)','execute') or has_function_privilege('authenticated','private.checkout_wait_reminders(timestamptz)','execute') then raise exception 'order-wait-reminders: unexpected execute permission';end if;
+ if exists(select 1 from pg_extension where extname='pg_cron') then
+  select count(*) into n from cron.job where jobname='wj-order-wait-reminders';
+  if n<>1 then raise exception 'order-wait-reminders: expected one schedule, found %',n;end if;
+ end if;
+end $$;
+commit;

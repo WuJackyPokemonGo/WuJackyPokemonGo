@@ -1,6 +1,6 @@
 // 舊草稿審查修正：寬限修補整份同進退、F 檔回復檔、訂單提醒文字、待核對提醒只剩一套。本機 PGlite 假資料。
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
-import {discordText as main} from '../supabase/functions/store-maintenance/worker.mjs';import {discordText as production} from '../supabase/production/store-maintenance/worker.mjs';
+import {discordText as main,noticeText as mainNotice,runMaintenance as mainRun} from '../supabase/functions/store-maintenance/worker.mjs';import {discordText as production,noticeText as productionNotice,runMaintenance as productionRun} from '../supabase/production/store-maintenance/worker.mjs';
 import {waitReminderText} from '../supabase/review/order-wait-reminders-worker.mjs';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
 const [fixture,canon,iso,grace,F,Fback,wait]=await Promise.all(['tests/checkout-fixture.sql','supabase/review/self-checkout.sql','supabase/review/checkout-notify-isolation.sql','supabase/review/payment-grace.sql','supabase/review/checkout-safety-f1-f3-f4-f5.sql','supabase/review/checkout-safety-f1-f3-f4-f5-rollback.sql','supabase/review/order-wait-reminders.sql'].map(read));
@@ -82,4 +82,44 @@ test('自動取消、即將到期照常各通知一次，實際寫入的內容�
  await admin('open_store',{id:store});await set(store,{hold_until:new Date(Date.now()+2*3600e3).toISOString()});
  for(let i=0;i<2;i++)await q(db,'select private.checkout_expire_due()');
  for(const [type,id,want] of [['checkout_auto_cancelled',late,/訂單已自動取消 WJ-\d{4}-[A-Z2-9]{4}\n/],['checkout_deadline_soon',store,/即將到期提醒 WJ-\d{4}-[A-Z2-9]{4}\n/]]){const r=await sent(type,id);assert.equal(r.length,1,type);assert.match(production(r[0].payload),want)}
+});
+// 等候提醒：整份同進退、回復檔可重跑。模擬 pg_cron：只做這兩支會用到的三個功能。
+const waitBack=await read('supabase/review/order-wait-reminders-rollback.sql');
+const cron=`create schema cron;create table cron.job(jobid bigserial primary key,jobname text unique,schedule text,command text);
+ create function cron.schedule(n text,s text,c text) returns bigint language sql as $$insert into cron.job(jobname,schedule,command) values(n,s,c) on conflict(jobname) do update set schedule=s,command=c returning jobid$$;
+ create function cron.unschedule(i bigint) returns boolean language sql as $$with d as(delete from cron.job where jobid=i returning 1) select exists(select 1 from d)$$;
+ insert into pg_extension(oid,extname,extowner,extnamespace,extrelocatable,extversion) values(99999,'pg_cron',10,(select oid from pg_namespace where nspname='cron'),false,'1');`;
+async function waitDb(withCron=true){const db=await make(["alter table public.orders add column if not exists received_at timestamptz"]);if(withCron)await db.exec(cron);return db}
+const jobs=db=>q(db,'select jobname,schedule,command from cron.job order by 1');
+test('等候提醒：逐句執行，在任何一句之後中斷，都不留下函式、權限或排程',async()=>{
+ const list=statements(wait);assert.match(list[0],/^\s*begin\s*$/);assert.match(list.at(-1),/^\s*commit\s*$/);const db=await waitDb(),before=await functions(db);
+ for(let stop=1;stop<list.length;stop++){for(const s of list.slice(0,stop))await db.query(s);await assert.rejects(db.query('select 1/0'),/division by zero/);await db.exec('rollback');assert.deepEqual(await functions(db),before,'第 '+stop+' 句後');assert.deepEqual(await jobs(db),[])}
+ await step(db,wait);assert.equal((await jobs(db)).length,1);await step(db,wait);assert.equal((await jobs(db)).length,1,'重跑不會多一個排程');
+ for(const role of ['anon','authenticated'])assert.equal((await q(db,"select has_function_privilege($1,'private.checkout_wait_reminders(timestamptz)','execute') x",[role]))[0].x,false);
+});
+test('等候提醒：排程建立失敗，或權限沒有收乾淨，整份都不套用',async()=>{
+ const db=await waitDb(),before=await functions(db);await db.exec("create or replace function cron.schedule(n text,s text,c text) returns bigint language plpgsql as $$begin raise exception 'cron down';end$$");
+ await assert.rejects(step(db,wait),/cron down/);await db.exec('rollback');assert.deepEqual(await functions(db),before);
+ const other=await waitDb(),clean=await functions(other),revoke='revoke all on function private.checkout_wait_reminders(timestamptz) from public,anon,authenticated;';assert.ok(wait.includes(revoke));
+ await assert.rejects(step(other,wait.replace(revoke,'')),/unexpected execute permission/);await other.exec('rollback');assert.deepEqual(await functions(other),clean);
+});
+for(const withCron of [true,false])test('等候提醒回復檔（'+(withCron?'有':'沒有')+'排程功能）：沒套用過、套用後、重跑、再套再退都可以，只清自己沒送出的通知',async()=>{
+ const db=await waitDb(withCron),before=await functions(db),id=crypto.randomUUID();if(withCron)await q(db,"select cron.schedule('other-job','* * * * *','select 1')");const other=withCron?await jobs(db):null;
+ await step(db,waitBack);assert.deepEqual(await functions(db),before,'沒套用過');
+ await step(db,wait);const add=(key,type,sent)=>q(db,'insert into private.notification_outbox(dedupe_key,payload,delivered_at) values($1,$2,$3)',[key,JSON.stringify({type,code:'WJ-1'}),sent?new Date().toISOString():null]);
+ await add(`checkout_report_waiting:${id}:20261226`,'checkout_report_waiting');await add(`checkout_delivery_waiting:${id}:20261226`,'checkout_delivery_waiting');await add(`checkout_report_waiting:${id}:20261225`,'checkout_report_waiting',true);
+ await add('checkout_order:'+id,'checkout_order');await add('checkout_8591_waiting:'+id,'checkout_8591_waiting');await add('manual-key','checkout_report_waiting');
+ const keep=[`checkout_report_waiting:${id}:20261225`,'checkout_order:'+id,'checkout_8591_waiting:'+id,'manual-key'].sort(),keys=async()=>(await q(db,'select dedupe_key k from private.notification_outbox')).map(r=>r.k).sort();
+ for(let i=0;i<2;i++){await step(db,waitBack);assert.deepEqual(await functions(db),before,'第 '+(i+1)+' 次');assert.deepEqual(await keys(),keep);if(withCron)assert.deepEqual(await jobs(db),other,'別的排程保留')}
+ await step(db,wait);await step(db,waitBack);assert.deepEqual(await functions(db),before);
+ // 回復到一半失敗：維持套用後的樣子
+ await step(db,wait);const applied=await functions(db),list=statements(waitBack);for(const s of list.slice(0,-1))await db.query(s);await assert.rejects(db.query('select 1/0'));await db.exec('rollback');assert.deepEqual(await functions(db),applied);
+});
+for(const [name,run,notice] of [['repo 版',mainRun,mainNotice],['正式版',productionRun,productionNotice]])test('通知編號（'+name+'）：對方收到但回應遺失而重送時，兩則內容和編號都相同；不同通知編號不同',async()=>{
+ const n={id:'41',payload:{type:'checkout_order',code:'WJ-1226-AB2C',amount:80,units:1,method:'bank',line_name:'買家'}},sent=[],status=[];let lost=true;
+ const client={rpc:async(_,a)=>{if(a.p_action==='notification_result')status.push(a.p_payload.status);return {data:a.p_action==='claim'?{notifications:[n],webhook:'https://discord.com/api/webhooks/1/x'}:{}}}};
+ const fetchImpl=async(_,o)=>{sent.push(JSON.parse(o.body).content);if(lost){lost=false;throw new TypeError('lost')}return {ok:true,status:204}},store={list:async()=>[],remove:async()=>({})};
+ for(let i=0;i<2;i++)await run({client,token:'t',fetchImpl,backupStore:store,clock:()=>Date.parse('2026-12-26T06:00:00Z')});
+ assert.equal(sent.length,2);assert.equal(sent[0],sent[1]);assert.match(sent[0],/WJ-1226-AB2C[\s\S]*\n通知 #41（若收到兩則編號相同，就是同一則）$/);assert.deepEqual(status,['network_unknown','delivered']);
+ assert.notEqual(notice(n),notice({...n,id:'42'}));assert.doesNotMatch(notice({id:'1\n@everyone',payload:n.payload}),/\n@everyone/);
 });

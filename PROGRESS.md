@@ -1,3 +1,15 @@
+## 2026-12-26 訂單、付款規則、會員中心整合（Claude；分支 claude/friendly-cray-orders-integration，未合併、未部署、SQL 未執行）
+
+- 從全站外觀開出，依序合入付款文字、訂單提醒與清單、付款規則與核實入帳時間、會員中心。衝突都在原始碼解，打包檔重新產生。
+- 後台：訂單詳情依序是下一步、對帳、付款時間、商品。會員搜尋只顯示和搜尋框相同的結果；查詢中、改字後、失敗時都不顯示會員卡。
+- 等候提醒 SQL 改成一個交易，提交前自我檢查；新增可重跑的回復檔。
+- Discord 通知結尾加編號。對方已收到但回應遺失時仍可能再送一次，兩則編號相同就是同一則。
+- 無法下單的說明補上「可能和其他客人用了同一個網路，請聯絡官方 LINE」。計算規則沒有改。
+- SQL 套用順序：checkout-notify-isolation → checkout-safety-f1-f3-f4-f5 → payment-grace → order-wait-reminders → order-rules-and-timing → member-numbers → member-contacts → member-overview；退回時相反。等候提醒要先部署 store-maintenance。會員編號、聯絡管道回復前要先匯出。
+- 檢查：tests/review-sql-sequence.test.mjs、tests/review-fixes-220.test.mjs、scripts/member-search-race-check.cjs。
+- 待辦：未付款筆數上限在共用網路時的計算方式，之後另外評估。
+- 未驗證：正式資料庫、pg_cron 實際排程、真的 Discord 訊息、iPhone 真機、LINE 內建瀏覽器、Safari。
+
 ## 2026-12-26 付款與回報期限的文字統一（Claude；隔離分支，未合併、未部署）
 
 - Jacky 12/26 決定：轉帳、無卡存款、LINE Pay 在下單後 1 小時內付清、2 小時內回報；滿 2 小時仍未回報才自動取消。程式行為不變。

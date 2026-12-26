@@ -55,6 +55,8 @@ test('未付款上限：中英文都寫明已回報、等核對的訂單也算�
  for(const c of [BASE,{...BASE,max_unpaid_per_buyer:3},null]){const [z,e]=ruleText('limits',c);assert.match(z,/已回報付款、等本店核對的訂單也算在內/);assert.match(e,/reported payment that we have not confirmed yet also count/)}
  for(const f of ['checkout.html','checkout-review.html']){const h=read(f);assert.match(h,/data-rule="limits" data-zh="[^"]*已回報付款、等本店核對的訂單也算在內[^"]*" data-en="[^"]*reported payment that we have not confirmed yet also count/,f)}
  const svc=read('checkout-service.mjs').match(/rate_limited:\[.*\]/)[0];assert.match(svc,/已回報的請等本店核對/);assert.match(svc,/if you have reported it, please wait for us to confirm/);
+ // 同一個網路的其他客人也可能被擋：不能只說「你有未付款訂單」
+ assert.match(svc,/如果都不是，可能是和其他客人用了同一個網路[^']*官方 LINE/);assert.match(svc,/you may be sharing a network with another customer[^"]*official LINE/);assert.doesNotMatch(svc,/你目前有未付款|You have an order/);
  assert.match(read('checkout-admin-ui.mjs'),/每位客人同時未付款訂單上限（1–20，已回報待核對的也算）/);
  // 說明要和資料庫的算法一致：回報過的一律計入
  assert.match(read('supabase/review/self-checkout.sql'),/select count\(\*\) into pending_count[\s\S]{0,320}s\.value \? 'payment_report' or/);
