@@ -12,11 +12,13 @@ export function createMessages({doc,box,timers=globalThis,Observer=globalThis.Mu
  function drop(){copy?.remove();copy=null}
  function place(){const d=top();
   if(reminder&&!reminder.closest('dialog[open]')){reminder.remove();reminder=null}
-  if(!d){drop();if(last&&!last.done){last.done=true;unpin();box.classList.add('is-pinned');pin=timers.setTimeout(unpin,last.error?PIN_MS.error:PIN_MS.ok)}return}
+  // 表單送出成功後馬上關掉：訊息還沒來得及看，改放到畫面上方。
+  const lost=!d&&last?.done&&fresh()&&last.shown&&!last.shown.open;
+  if(!d){drop();if(last&&(!last.done||lost)){last.done=true;last.shown=null;unpin();box.classList.add('is-pinned');pin=timers.setTimeout(unpin,last.error?PIN_MS.error:PIN_MS.ok)}return}
   if(copy?.parentNode===d||!fresh())return;
   drop();const m=copy=doc.createElement('p');m.className='dialog-message notice'+(last.error?' error':'');m.setAttribute('role',last.error?'alert':'status');d.prepend(m);
   // 先放進空的再寫字，報讀軟體才會唸。
-  const text=last.text;last.done=true;frame(()=>{m.textContent=text})}
+  const text=last.text;last.done=true;last.shown=d;frame(()=>{m.textContent=text})}
  function unpin(){timers.clearTimeout(pin);pin=null;box.classList.remove('is-pinned')}
  return {top,
   // 一個動作（run）從開始到結束算同一輪：成功訊息出現後才重新打開的視窗，也要看得到。
@@ -29,5 +31,11 @@ export function createMessages({doc,box,timers=globalThis,Observer=globalThis.Mu
 // 關閉有填寫內容的視窗前先問。回傳 changed() 供關閉按鈕使用。
 export function guardForm(dialog,form,ask=globalThis.confirm){const read=()=>JSON.stringify([...form.querySelectorAll('input,select,textarea')].map(c=>c.type==='checkbox'||c.type==='radio'?c.checked:c.value));let start=read();
  const ok=()=>read()===start||ask('有改過的內容還沒儲存，確定要關閉嗎？');
- dialog.oncancel=e=>{if(e.target===dialog&&!ok())e.preventDefault()};
+ let forced=null;
+ dialog.oncancel=e=>{if(e.target!==dialog)return;
+  // 連按幾次 Esc（或手機返回鍵）時，瀏覽器會直接關掉、不讓網頁擋：先記著，關了再問，不要關就原樣打開。
+  if(e.cancelable===false){forced=read()===start?null:{focus:dialog.ownerDocument?.activeElement};return}
+  if(!ok())e.preventDefault()};
+ dialog.onkeydown=e=>{if(e.key!=='Escape'||e.isComposing||e.defaultPrevented||read()===start)return;e.preventDefault();if(ok())dialog.close()};
+ dialog.onclose=e=>{if(e.target!==dialog||!forced)return;const {focus}=forced;forced=null;if(ok())return;e.stopImmediatePropagation();dialog.showModal();focus?.focus?.()};
  return {reset(){start=read()},ok}}

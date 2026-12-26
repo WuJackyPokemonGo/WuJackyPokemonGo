@@ -1,6 +1,7 @@
 export const ORDER_STATES={pending_review:'待確認',awaiting_payment:'待付款',paid_awaiting_purchase:'已收款待叫貨',ordered_from_supplier:'訂購中',arrived_for_check:'已到貨待驗',completed:'已完成',cancelled:'已取消',refund_pending:'退款處理中',refunded:'已退款'};
 export const CHANNELS={website:'網站',line:'LINE',facebook:'Facebook',threads:'Threads',marketplace_8591:'8591',other:'其他'};
 export const TRANSITIONS={pending_review:['awaiting_payment','cancelled'],awaiting_payment:['paid_awaiting_purchase','cancelled','refund_pending'],paid_awaiting_purchase:['ordered_from_supplier','refund_pending'],ordered_from_supplier:['arrived_for_check','refund_pending'],arrived_for_check:['refund_pending'],completed:['refund_pending'],refund_pending:['refunded'],cancelled:[],refunded:[]};
+const ORDER_FIELDS='id,order_number,channel,status,customer_alias,customer_contact_private,customer_note,public_subtotal_twd,private_adjustments_twd,fee_twd,other_cost_twd,received_amount_twd,refund_amount_twd,received_at,refund_recorded_at,payment_reference_private,supplier_reference_private,refund_reference_private,completed_at,cancellation_reason,refund_resume_status,created_at,updated_at,order_items(id,product_id,product_name_snapshot,quantity,sale_unit_price_twd,unit_cost_snapshot_twd,is_inquiry_price)';
 const checked=({data,error})=>{if(error)throw error;return data};
 export function integer(value,label,{min=0,optional=false}={}){const raw=String(value??'').trim();if(optional&&raw==='')return null;if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw))||Number(raw)<min||Number(raw)>2147483647)throw Error(label+'請填有效整數。');return Number(raw)}
 export function decimal(value,label,{optional=false}={}){const raw=String(value??'').trim();if(optional&&raw==='')return null;if(!/^\d+(?:\.\d{1,2})?$/.test(raw)||Number(raw)>9999999999.99)throw Error(label+'請填非負金額，最多小數兩位。');return raw}
@@ -24,7 +25,9 @@ export function createOperationsService(client,journal,randomUUID=()=>crypto.ran
   async perform(action,payload){if(!actor)throw Error('請先登入。');if(pending)throw Error('上一筆結果尚未確認，請先重試上一筆操作。');if(!ACTIONS.includes(action))throw Error('不支援的操作。');pending={action,payload:structuredClone(payload),request_id:randomUUID(),uncertain:false};return send()},
   retry:send,
   purchases:()=>all('purchase_batches','id,product_id,purchased_at,quantity,unit_cost_twd,extra_cost_twd,supplier_name,source_url,notes_private,created_at,received_at,updated_at,cancelled_at,cancellation_reason','created_at'),
-  orders:()=>all('orders','id,order_number,channel,status,customer_alias,customer_contact_private,customer_note,public_subtotal_twd,private_adjustments_twd,fee_twd,other_cost_twd,received_amount_twd,refund_amount_twd,received_at,refund_recorded_at,payment_reference_private,supplier_reference_private,refund_reference_private,completed_at,cancellation_reason,refund_resume_status,created_at,updated_at,order_items(id,product_id,product_name_snapshot,quantity,sale_unit_price_twd,unit_cost_snapshot_twd,is_inquiry_price)','created_at'),
+  orders:()=>all('orders',ORDER_FIELDS,'created_at'),
+  // 只讀一筆：開訂單時用，版本號一定是最新的。
+  async order(id){return checked(await client.from('orders').select(ORDER_FIELDS).eq('id',id).maybeSingle())},
   async payments(id){const rows=[];for(let offset=0;;offset+=200){const batch=checked(await client.from('order_payments').select('*').eq('order_id',id).order('created_at').order('id').range(offset,offset+199));rows.push(...batch);if(batch.length<200)return rows;if(rows.length>=20000)throw Error('收退款紀錄超過可載入上限。')}},
   async history(id){return checked(await client.from('audit_logs').select('id,action,reason,created_at').eq('entity_type','order').eq('entity_id',id).order('created_at',{ascending:false}).limit(50))}
  };
