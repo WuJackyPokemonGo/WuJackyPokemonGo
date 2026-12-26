@@ -173,3 +173,25 @@ body.atlas-page .reference-cover[data-tone=violet]{background:radial-gradient(el
  .viewer-figure{position:relative;overflow:clip}
  .bg-viewer[open] .viewer-figure::after{content:"";position:absolute;inset:-30% -60%;pointer-events:none;opacity:0;background:linear-gradient(115deg,#ffe49a00 36%,#ffe49a66 45%,#fff9 50%,#ffc84a66 55%,#ffe49a00 64%);animation:glint 1s .15s ease-in-out both}
 }
+
+/* ---------- 世界地圖（概念版）：深色海面、光點陸地，有在售商品的地點亮金色；數字和篩選照舊 ---------- */
+body.atlas-page .map-shell{background:#0a1330;border-color:#2a3a6b}
+body.atlas-page .map-ocean{fill:#0a1330}
+body.atlas-page .map-land{fill:#14224d;stroke:#3a4f8f}
+.map-dots{fill:none;stroke:#7f9ce0;stroke-width:1.9px;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+body.atlas-page .map-marker .pin{fill:#24408a;stroke:#a9bdf0;stroke-width:2}
+body.atlas-page .map-marker .count{fill:#fff}
+body.atlas-page .map-marker .label{fill:#fff;stroke:#0a1330}
+#mapMarkers .glow{pointer-events:none}
+body.atlas-page .map-marker.is-lit .pin{fill:#ffdf70;stroke:#fff6d2;stroke-width:2.5}
+body.atlas-page .map-marker.is-lit .count{fill:#3d2c08}
+body.atlas-page .map-marker.is-selected .pin{fill:#1d6fd1;stroke:#fff;stroke-width:4}
+body.atlas-page .map-marker.is-selected .count{fill:#fff}
+body.atlas-page .map-marker:focus-visible .pin{stroke:#ff9d2e;stroke-width:5}
+body.atlas-page :is(.map-status,.map-credit){color:#d5dcef}
+.map-lit{position:absolute;right:12px;top:10px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid #ffdf70;border-radius:999px;background:#0a1330;color:#ffe9a6;font-size:13px;font-weight:800;cursor:pointer}
+.map-lit i{flex:none;width:12px;height:12px;border-radius:50%;background:#ffdf70;box-shadow:0 0 0 4px #ffc93d4d}
+.map-lit[aria-pressed=true]{background:#ffdf70;color:#3d2c08}
+.map-lit[aria-pressed=true] i{background:#3d2c08}
+.map-lit:disabled{border-color:#7f9ce0;color:#d5dcef;cursor:default}
+@media(max-width:700px){body.atlas-page .map-credit{color:#4b5563}.map-lit{position:static;width:100%;justify-content:center;border-width:1px 0 0;border-radius:0}}

@@ -151,5 +151,6 @@ export const backgroundLabels = {
  '部分款式合併顯示':['一部のバリエーションはまとめて表示','일부 형태는 한 카드로 묶어 표시','Một số biến thể được gộp chung','บางแบบแสดงรวมกันในการ์ดเดียว','Beberapa varian digabung dalam satu kartu','Algunas variantes se agrupan en una tarjeta','Algumas variações aparecem agrupadas'],
  '購買須知':["ご購入前の注意", "구매 안내", "Lưu ý khi mua", "ข้อควรรู้ก่อนซื้อ", "Info pembelian", "Antes de comprar", "Antes de comprar"],
  '購物車':["カート", "장바구니", "Giỏ hàng", "ตะกร้าสินค้า", "Keranjang", "Carrito", "Carrinho"],
- '會員登入':["ログイン", "로그인", "Đăng nhập", "เข้าสู่ระบบ", "Masuk", "Iniciar sesión", "Entrar"]
+ '會員登入':["ログイン", "로그인", "Đăng nhập", "เข้าสู่ระบบ", "Masuk", "Iniciar sesión", "Entrar"],
+ '金色亮點：{n} 個地點有在售商品':["金色の光：販売中の商品がある場所 {n} か所", "금색 불빛: 판매 중인 상품이 있는 장소 {n}곳", "Điểm sáng vàng: {n} nơi có sản phẩm đang bán", "จุดสีทอง: {n} แห่งที่มีสินค้าขาย", "Titik emas: {n} tempat dengan produk dijual", "Luces doradas: {n} lugares con productos a la venta", "Luzes douradas: {n} lugares com produtos à venda"]
 };

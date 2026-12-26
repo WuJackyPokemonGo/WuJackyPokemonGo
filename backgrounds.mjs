@@ -1,7 +1,7 @@
 import {syncPageMeta} from './page-meta.mjs';
 import {coverTheme,coverIcon} from './cover-theme.mjs';
 import {markEntrance} from './card-entrance.mjs';
-import {BACKGROUNDS_DATA_URL,BACKGROUND_LOCATIONS_URL,WORLD_LAND_URL} from './background-data.mjs';
+import {BACKGROUNDS_DATA_URL,BACKGROUND_LOCATIONS_URL,WORLD_LAND_URL,WORLD_DOTS_URL} from './background-data.mjs';
 import {createAtlasMap} from './backgrounds-map.mjs';
 import {initAnalytics} from './analytics.mjs';
 import {localPokemonName} from './pokemon-names.mjs';
@@ -13,7 +13,7 @@ import {getLocale,localeTag,setLocale,tr,trf,trCount,t,productName,bindStaticTra
 import {loadCatalogWithFallback,stockLabel} from './storefront-service.mjs';
 import {initContactLinks} from './contact.mjs';
 import {initMenu,labelMenu} from './header-menu.mjs';
-import {backgroundState,filterBackgrounds,relatedProducts,safeBackgroundImage,safeSource,sortBackgrounds,referenceArtwork,backgroundArtworkGallery,groupBackgroundCards,filterBackgroundAnnouncements,backgroundProductSummary} from './backgrounds-service.mjs';
+import {backgroundState,filterBackgrounds,relatedProducts,safeBackgroundImage,safeSource,sortBackgrounds,referenceArtwork,backgroundArtworkGallery,groupBackgroundCards,filterBackgroundAnnouncements,backgroundProductSummary,productOnSale} from './backgrounds-service.mjs';
 const $=id=>document.getElementById(id),PAGE_SIZE=48;
 let data=null,products=[],stockState='loading',page=1,active=null,referenceData=null,catalogRequest=null,lastStockUpdate=null,referenceRequest=null,currentList=[],view='list',mapApi=null,mapLoading=null,pendingCity=null;
 const track=initAnalytics({background:true});
@@ -139,7 +139,7 @@ function render(){
  const prev=btn(tr('上一頁','Previous'),()=>{page--;render();$('resultCount').scrollIntoView({block:'start'})}),next=btn(tr('下一頁','Next'),()=>{page++;render();$('resultCount').scrollIntoView({block:'start'})});prev.disabled=page<=1;next.disabled=page>=pages;$('pagination').replaceChildren(prev,node('span',`${page} / ${pages}`,'subtle'),next);$('pagination').hidden=cards.length<=PAGE_SIZE||view==='map';
  // Periodic product refreshes rebuild the grid; keep keyboard focus on the same card.
  if(focusKey)[...grid.querySelectorAll('[data-bg]')].find(n=>n.dataset.bg===focusKey[0])?.querySelector(focusKey[1])?.focus({preventScroll:true});
- renderViewState();if(view==='map'&&mapApi?.ready)mapApi.update(list);syncUrl();
+ renderViewState();if(view==='map'&&mapApi?.ready)mapApi.update(list);renderLit();syncUrl();
 }
 function addInfo(text,cls){if(text)$('detailInfo').append(node('p',text,cls))}
 function pokemonItem(p){
@@ -284,6 +284,13 @@ function renderViewState(){
  $('mapView').hidden=view!=='map';$('backgrounds').hidden=view==='map';
  const n=specialCount(),label=tr('全球特殊背景（{n}）','Global special backgrounds ({n})').replace('{n}',n);$('globalEntry').textContent=label;$('globalEntryMap').textContent=label;
 }
+// 地圖上的金色亮點：說明幾個地點有在售商品，按下去就只看這些（和上方「只看有在售商品的背景」是同一個開關）。
+function renderLit(){
+ const b=$('mapLit');if(!b||!mapApi?.ready)return;const n=mapApi.litPlaces(),on=$('stockOnly').checked;
+ b.disabled=stockState!=='ready'||(!n&&!on);b.setAttribute('aria-pressed',String(on));
+ b.lastElementChild.textContent=stockState==='ready'?tr('金色亮點：{n} 個地點有在售商品','Gold lights: {n} places with items on sale').replace('{n}',n):stockState==='error'?tr('商品狀態暫時無法確認','Product status unavailable'):tr('正在確認商品狀態…','Checking products…');
+}
+$('mapLit')?.addEventListener('click',()=>{$('stockOnly').checked=!$('stockOnly').checked;page=1;render()});
 // 背景圖鑑 (backgrounds.html) and 世界地圖 (map.html) are separate pages sharing this script and the URL filters.
 const MAP_PAGE=document.body.classList.contains('map-page');
 function crossPage(target){const u=new URL(location.href);u.searchParams.delete('view');u.searchParams.delete('page');if(target==='list')u.searchParams.delete('city');location.href=(target==='map'?'map.html':'backgrounds.html')+u.search}
@@ -293,11 +300,11 @@ function ensureMap(){
  if(!mapLoading){
   $('mapStatus').textContent=tr('正在載入地圖…','Loading map…');
   const get=url=>fetch(url,{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('map data unavailable');return r.json()});
-  mapLoading=Promise.all([get(BACKGROUND_LOCATIONS_URL),get(WORLD_LAND_URL)]).then(([locations,land])=>{
+  mapLoading=Promise.all([get(BACKGROUND_LOCATIONS_URL),get(WORLD_LAND_URL),get(WORLD_DOTS_URL).catch(()=>null)]).then(([locations,land,dots])=>{
    mapApi??=createAtlasMap({svg:$('worldMap'),markers:$('mapMarkers'),land:$('mapLand'),shell:document.querySelector('.map-shell'),zoomIn:$('mapZoomIn'),zoomOut:$('mapZoomOut'),reset:$('mapReset'),count:$('mapCount'),spotlight:$('mapSpotlight'),placeList:$('placeList'),placeFilter:$('placeFilter'),unmappedNote:$('unmappedNote'),tr,getLocale,
-    titleOf:title,imageOf:r=>referenceArtwork(r,referenceData),onOpenDetail:openDetail,onZoom:(rows,i,opener)=>openViewer(rows,rows[i],opener),onSelect:()=>syncUrl(),
+    titleOf:title,imageOf:r=>referenceArtwork(r,referenceData),onOpenDetail:openDetail,onZoom:(rows,i,opener)=>openViewer(rows,rows[i],opener),onSelect:()=>syncUrl(),onSaleCount:rows=>stockState==='ready'?new Set(rows.flatMap(r=>relatedProducts(r,products).filter(productOnSale).map(p=>p.id))).size:0,
     productSummary:r=>{if(stockState!=='ready')return '';const c=backgroundProductSummary(r,products);return c.onSale?tr('{n} 樣商品在售中','{n} on sale').replace('{n}',c.onSale):''}});
-   mapApi.setData(locations,land.land);$('mapStatus').textContent='';
+   mapApi.setData(locations,land.land,dots?.dots);$('mapStatus').textContent='';
    if(pendingCity){mapApi.update(currentList);mapApi.select(pendingCity,{center:true});pendingCity=null;
     // Phones: a deep-linked city opens the bottom sheet; bring the map to the top so it stays visible above it.
     if(mapApi.selected&&matchMedia('(max-width:780px)').matches)requestAnimationFrame(()=>document.querySelector('.map-shell')?.scrollIntoView({block:'start'}))}

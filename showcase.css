@@ -231,3 +231,40 @@ body.landing-page .footer .footer-privacy{color:#d5dcef}
 @media(min-width:901px){body.landing-page .site-nav .nav-member{display:none}}
 /* 位置不夠時先縮短「會員登入」，再讓品牌名換行（放大字時不被按鈕蓋住） */
 @media(max-width:600px){body.landing-page .landing-header .toprow .brand{flex:1 1 auto;min-width:min-content;line-height:1.05;white-space:normal}body.landing-page .landing-header .toprow>.header-member{flex:1000 1 44px;max-width:max-content;min-width:44px!important;overflow:hidden}}
+
+/* ---------- 首頁分層場景（概念版）：星空 → 後排卡片 → 大字 → 地球 → 前排卡片；購買按鈕在場景下方，不會被蓋住 ---------- */
+body.landing-page .hero-video.hero-banner{display:block!important;padding:0!important;background:#070d1f}
+.hero-scene{position:relative;isolation:isolate;height:clamp(56vw,calc(100svh - 520px),74vw);overflow:visible;pointer-events:none}
+.hero-scene::before{content:'';position:absolute;inset:0;bottom:-120px;z-index:0;
+ background:
+  radial-gradient(1px 1px at 23px 31px,#fff,#fff0),radial-gradient(1px 1px at 131px 97px,#ffffffd9,#fff0),radial-gradient(1.5px 1.5px at 71px 149px,#ffe9a6,#fff0),radial-gradient(1px 1px at 173px 19px,#ffffffb3,#fff0),radial-gradient(1px 1px at 97px 61px,#cfe0ff,#fff0),
+  radial-gradient(ellipse 60% 55% at 50% 52%,#2f4fa8b3 0,#1b2c6a66 45%,#070d1f00 100%);
+ background-size:197px 181px,197px 181px,233px 211px,233px 211px,157px 167px,100% 100%}
+.scene-word{position:absolute;left:50%;top:4%;z-index:2;margin:0;transform:translateX(-50%);font:900 min(18.4vw,300px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;white-space:nowrap;color:#e9b64a;background:linear-gradient(180deg,#ffe9a6 8%,#f2bd4c 48%,#8a5a1c 96%) text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 22px #ffb52e4d)}
+.scene-globe{position:absolute;left:50%;bottom:3%;z-index:2;height:74%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;overflow:hidden;background:#0b2a5c;box-shadow:0 0 0 1px #9cc4ff40,0 0 46px #5b8cff80,0 0 120px #ffb52e40}
+.scene-film{display:block;width:100%;height:100%;object-fit:cover}
+.scene-card{position:absolute;left:50%;top:50%;z-index:3;width:clamp(50px,14.5vw,132px);height:auto;border:2px solid #ffdf70;border-radius:9px;box-shadow:0 10px 24px #000a;will-change:transform}
+/* 靜態排列（減少動態、省流量、關閉 JavaScript）：八張都看得到，不疊到大字中間 */
+.scene-card.c1{transform:translate(-50%,-50%) translate(30vw,38%) rotate(-6deg)}
+.scene-card.c2{transform:translate(-50%,-50%) translate(41vw,18%) rotate(-8deg) scale(.82)}
+.scene-card.c3{z-index:1;opacity:.85;transform:translate(-50%,-50%) translate(34vw,-28%) rotate(-5deg) scale(.62)}
+.scene-card.c4{z-index:1;opacity:.85;transform:translate(-50%,-50%) translate(20vw,-20%) rotate(-3deg) scale(.55)}
+.scene-card.c5{z-index:1;opacity:.85;transform:translate(-50%,-50%) translate(-20vw,-20%) rotate(3deg) scale(.55)}
+.scene-card.c6{z-index:1;opacity:.85;transform:translate(-50%,-50%) translate(-34vw,-28%) rotate(5deg) scale(.62)}
+.scene-card.c7{transform:translate(-50%,-50%) translate(-41vw,18%) rotate(8deg) scale(.82)}
+.scene-card.c8{transform:translate(-50%,-50%) translate(-30vw,38%) rotate(6deg)}
+@media(max-width:760px){body.landing-page .hero-video.hero-banner .hero-ctas-order a.hero-btn.primary{font-size:17px}body.landing-page .hero-video.hero-banner .hero-ctas-order a.hero-btn.line{font-size:15px}}
+body.landing-page .hero-video.hero-banner .hero-inner{position:relative;z-index:4;display:grid;justify-items:center;width:auto;max-width:760px;margin:0 auto;padding:12px 16px 26px!important;gap:10px;text-align:center}
+@media(min-width:761px){
+ .hero-scene{height:clamp(200px,calc(100svh - 400px),560px)}
+ .scene-word{top:2%;font-size:min(18vw,calc((100svh - 400px) * .68),380px)}
+ .scene-globe{height:70%}
+ .scene-card{width:clamp(64px,calc((100svh - 400px) * .3),150px)}
+ body.landing-page .hero-video.hero-banner h1{font-size:clamp(28px,3vw,44px);text-align:center}
+ body.landing-page .hero-video.hero-banner .hero-ctas{display:flex;flex-direction:row;justify-content:center;width:100%;max-width:620px}
+ body.landing-page .hero-video.hero-banner .hero-ctas-order .hero-btn{flex:1 1 260px;width:auto}
+ body.landing-page .hero-video.hero-banner :is(.hero-steps){justify-content:center}
+ body.landing-page .hero-video.hero-banner :is(.hero-gets,.hero-steps-note){text-align:center}
+}
+/* 很矮的電腦視窗：場景再縮短，購買按鈕留在第一眼 */
+@media(min-width:761px) and (max-height:640px){.hero-scene{height:max(140px,calc(100svh - 400px))}body.landing-page .hero-video.hero-banner h1{font-size:24px}body.landing-page .hero-video.hero-banner .hero-inner{padding-top:4px!important;gap:7px}}

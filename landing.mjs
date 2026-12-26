@@ -1,5 +1,6 @@
 // Home page: intro video, collection counters and entry cards.
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
+import {initHeroScene} from './hero-scene.mjs';
 import {syncPageMeta} from './page-meta.mjs';
 import {getLocale,setLocale,bindStaticTranslations,t,productName} from './storefront-locale.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
@@ -41,6 +42,8 @@ if(video){
  document.addEventListener('touchstart',resume,{passive:true});
  setInterval(resume,2000);
 }
+
+initHeroScene(document.querySelector('[data-scene]'));
 
 function syncCrossLinks(){
  for(const a of document.querySelectorAll('a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]')){

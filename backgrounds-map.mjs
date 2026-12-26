@@ -23,7 +23,7 @@ export function clusterPlaces(places,radius){
 }
 
 export function createAtlasMap(ui){
- const {svg,markers,land,shell,tr,getLocale}=ui;
+ const {svg,markers,land,shell,tr,getLocale}=ui,onSale=rows=>ui.onSaleCount?.(rows)||0;
  let locations=null,groups={places:[],unmapped:[],special:[]},view={x:0,y:0,w:W,h:H},selected=null,selectedRow=null,selectedPokemonIndex=0,openSeries=null,drag=null,moved=false,ready=false;
  const svgEl=(name,attrs={})=>{const n=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
@@ -42,10 +42,14 @@ export function createAtlasMap(ui){
  function drawMarkers(){
   if(!ready)return;markers.replaceChildren();
   const ppu=pxPerUnit(),k=1/ppu,chosen=groups.places.find(p=>p.key===selected),clusters=[...clusterPlaces(groups.places.filter(p=>p!==chosen),30/ppu),...(chosen?[{x:chosen.x,y:chosen.y,members:[chosen]}]:[])];
+  // 有在售商品的地點亮起，並畫在最上面
+  for(const c of clusters)c.sale=onSale(c.members.flatMap(p=>p.rows));
+  clusters.sort((a,b)=>!!a.sale-!!b.sale);
+  for(const c of clusters)if(c.sale)markers.append(svgEl('circle',{class:'glow',cx:c.x,cy:c.y,r:(c.members.length>1?38:28)*k,fill:'url(#litGlow)'}));
   for(const c of clusters){
    const rows=c.members.reduce((n,p)=>n+p.rows.length,0),single=c.members.length===1,p=c.members[0],isSel=single&&selected===p.key;
-   const g=svgEl('g',{class:'map-marker'+(single?'':' is-cluster')+(isSel?' is-selected':''),transform:`translate(${c.x} ${c.y}) scale(${k})`,role:'button',tabindex:'0'});
-   g.setAttribute('aria-label',single?tr('{place}，{n} 筆背景紀錄','{place}, {n} background entries').split('{place}').join(placeName(p)).split('{n}').join(rows):tr('{places} 個地點、{n} 筆背景紀錄，放大查看','{places} places, {n} background entries — zoom in').split('{places}').join(c.members.length).split('{n}').join(rows));
+   const g=svgEl('g',{class:'map-marker'+(single?'':' is-cluster')+(isSel?' is-selected':'')+(c.sale?' is-lit':''),transform:`translate(${c.x} ${c.y}) scale(${k})`,role:'button',tabindex:'0'});
+   g.setAttribute('aria-label',(single?tr('{place}，{n} 筆背景紀錄','{place}, {n} background entries').split('{place}').join(placeName(p)).split('{n}').join(rows):tr('{places} 個地點、{n} 筆背景紀錄，放大查看','{places} places, {n} background entries — zoom in').split('{places}').join(c.members.length).split('{n}').join(rows))+(c.sale?' · '+tr('{n} 樣商品在售中','{n} on sale').replace('{n}',c.sale):''));
    if(single)g.setAttribute('aria-pressed',String(isSel));
    g.append(svgEl('circle',{r:22,class:'hit'}),svgEl('circle',{r:single?(rows>9?13:11):16,class:'pin'}));
    // 地名放在數字前面，順序和 aria-label 一致（畫面位置由 x、y 決定，不受影響）
@@ -139,13 +143,14 @@ export function createAtlasMap(ui){
  ui.placeFilter.oninput=renderList;
  if(typeof ResizeObserver==='function')new ResizeObserver(()=>drawMarkers()).observe(shell);
  return {
-  setData(locs,landPath){locations=locs;land.setAttribute('d',landPath||'');ready=true;applyView()},
+  setData(locs,landPath,dotPath){locations=locs;land.setAttribute('d',landPath||'');if(!svg.querySelector('#litGlow')){const glow=svgEl('radialGradient',{id:'litGlow'});for(const [offset,alpha] of [[0,.95],[.4,.5],[1,0]])glow.append(svgEl('stop',{offset,'stop-color':'#ffc93d','stop-opacity':alpha}));land.before(glow)}if(dotPath&&!svg.querySelector('.map-dots'))land.after(svgEl('path',{class:'map-dots',d:dotPath}));ready=true;applyView()},
   get ready(){return ready},
   update(rows,{keepSelection=true}={}){
    groups=groupRowsByPlace(rows,locations);
    if(!keepSelection||!groups.places.some(p=>p.key===selected)){selected=null;selectedRow=null}
    drawMarkers();renderList();renderSpotlight();renderCounts();
   },
+  litPlaces:()=>groups.places.filter(p=>onSale(p.rows)).length,
   select,
   get selected(){return selected},
   counts:()=>({places:groups.places.length,mapped:groups.places.reduce((s,p)=>s+p.rows.length,0),unmapped:groups.unmapped.length,special:groups.special.length}),

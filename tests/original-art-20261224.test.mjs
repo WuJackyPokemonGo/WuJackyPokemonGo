@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),size=f=>statSync(new URL('../'+f,import.meta.url)).size;
-const home=read('index.html'),V='?v=20261224',FILM='?v=2026122602';
+const home=read('index.html'),V='?v=20261224',FILM='?v=2026122602',SCENE='?v=20261226';
 test('首頁影片、封面、入口圖都用新網址；預先載入的封面和影片封面是同一個檔',()=>{
  for(const f of ['landing/card-shop.webp','landing/card-atlas.webp','landing/card-map.webp'])assert.ok(home.includes('assets/'+f+V+'"'),f);
- for(const f of ['hero/intro.mp4','hero/intro-960.mp4'])assert.ok(home.includes('assets/'+f+FILM+'"'),f);assert.doesNotMatch(home,/hero\/intro[^"?]*(?:"|\?v=20261224)/,'舊影片網址');
- const poster=home.match(/poster="([^"]+)"/)[1];assert.equal(poster,'assets/hero/intro.webp'+FILM);
+ for(const f of ['hero/globe-480.mp4','hero/globe-720.mp4'])assert.ok(home.includes('assets/'+f+SCENE+'"'),f);assert.ok(!home.includes('hero/intro'),'概念版首頁不下載開場影片');
+ const poster=home.match(/poster="([^"]+)"/)[1];assert.equal(poster,'assets/hero/globe.webp'+SCENE);
  assert.ok(home.includes(`<link rel="preload" as="image" href="${poster}" fetchpriority="high">`));
- assert.ok(size('assets/hero/intro.webp')<40*1024,'封面是首頁最大的主畫面圖，要輕');
+ assert.ok(size('assets/hero/globe.webp')<30*1024,'封面是首頁最大的主畫面圖，要輕');
 });
 test('開場的球用獨立圖檔，不從封面裁；入口圖從中間裁',()=>{
  const css=read('showcase.css');assert.match(css,/\.opening-half::before\{[^}]*opening-ball\.webp\?v=20261224\) center\/100% 100% no-repeat/);assert.ok(!css.includes('hero/intro.'));
