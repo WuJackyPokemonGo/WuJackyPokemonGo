@@ -92,6 +92,8 @@ export const backgroundLabels = {
  '篩選條件':['絞り込み','필터','Bộ lọc','ตัวกรอง','Filter','Filtros','Filtros'],
  '收錄狀態':['掲載状況','등록 상태','Trạng thái mục','สถานะรายการ','Status entri','Estado del registro','Status do registro'],
  '已推出紀錄':['公開済みの記録','공개된 기록','Mục đã ra mắt','รายการที่เปิดตัวแล้ว','Entri yang sudah rilis','Registros publicados','Registros lançados'],
+ '尚未確認的細項：':['未確認の項目：','아직 확인되지 않은 항목: ','Chưa xác nhận: ','ส่วนที่ยังไม่ยืนยัน: ','Belum terkonfirmasi: ','Aún sin confirmar: ','Ainda não confirmado: '],
+ '核對說明：':['確認方法：','확인 방법: ','Cách đối chiếu: ','วิธีตรวจสอบ: ','Cara verifikasi: ','Cómo se verificó: ','Como foi verificado: '],
  '官方活動已核對':['公式イベント確認済み','공식 이벤트 확인 완료','Đã đối chiếu sự kiện chính thức','ตรวจสอบอีเวนต์ทางการแล้ว','Acara resmi terverifikasi','Evento oficial verificado','Evento oficial verificado'],
  '名錄交叉核對':['資料照合済み','목록 교차 확인 완료','Đã đối chiếu danh mục','ตรวจสอบเทียบกับแคตตาล็อกแล้ว','Dicocokkan dengan katalog','Verificado con catálogos','Conferido com catálogos'],
  '待核對':['確認待ち','확인 대기','Chờ xác minh','รอตรวจสอบ','Menunggu verifikasi','Pendiente de verificar','Aguardando verificação'],

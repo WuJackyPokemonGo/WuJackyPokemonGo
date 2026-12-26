@@ -2,6 +2,7 @@
 
 - 從 wave2 接續：訂單與會員中心第二次修正、後台每天操作、日韓商品名稱。
 - 日韓商品名：換一半會讀不通的整個維持英文，小字放當地寶可夢名（product-local-names.mjs 的 readable）。
+- 圖鑑核對：官方頁有寫背景的，未確認細項寫在 open_items；現存官方頁沒寫到背景的 13 筆改「名錄交叉核對」。官方固定網址（gotour、gowildarea）每年換內容，長期證據優先用 /news/ 公告。詳見 docs/BACKGROUND-OFFICIAL-CHECK-20261226.md。
 
 ## 2026-12-26 後台每天操作（Claude；分支 claude/friendly-cray-admin-flow，未合併、未部署、沒有動 SQL）
 

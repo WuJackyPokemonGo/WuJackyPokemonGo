@@ -1221,7 +1221,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0011",
       "name_zh": "城市狩獵 台南",
       "release_state": "released",
@@ -1308,7 +1308,10 @@
       "reference_ids": [
         "cs24_tainan"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "原官方活動頁已下架，目前只有台南市觀光頁可查；背景依名錄交叉核對。",
+      "open_items_en": "The original official event page is no longer online; only the Tainan city tourism page remains. The background is cross-checked against catalogs.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Air Adventures Surabaya",
@@ -3378,7 +3381,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0034",
       "name_zh": "吹田市",
       "release_state": "released",
@@ -3419,7 +3422,10 @@
       "start_date": "2025-05-09",
       "date_note_zh": "5/9為初次吹田市集章開放日；4/13是EXPO活動，5/29是後續GO Fest期間擴大活動。",
       "date_note_en": "May 9 is the initial Suita rally; April 13 is EXPO, May 29 the later GO Fest expansion.",
-      "method_status": "reviewed"
+      "method_status": "reviewed",
+      "open_items_zh": "官方公告有吹田市集章活動與 2025/5/9 開始日；目前的官方頁沒有列出獎勵內容，背景依名錄交叉核對。",
+      "open_items_en": "The official post covers the Suita stamp rally and its May 9, 2025 start. It does not list the rewards, so the background is cross-checked against catalogs.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Fest 2025 Osaka",
@@ -4600,7 +4606,7 @@
       "date_note_en": "Official on-site schedule: August 9, 2025, 11 a.m.–7 p.m. local time. This is the city GO Truck stop, not the nationwide Timed Research starting seven days earlier; it is not a claim deadline for all previously acquired Field Research."
     },
     {
-      "name_en": "Arizona Diamond Backs",
+      "name_en": "Arizona Diamondbacks",
       "type": "location",
       "dates_source": "August 10th 2025",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/mlb_arizona_chase_field.webp?v=20260816",
@@ -4616,7 +4622,7 @@
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
       "verification": "official-event-confirmed",
       "background_id": "BG-0050",
-      "name_zh": "活動背景－Arizona Diamond Backs",
+      "name_zh": "活動背景－Arizona Diamondbacks",
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/news/mlb-2025"
@@ -4652,7 +4658,11 @@
       "reference_ids": [
         "mlb_arizona_chase_field"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "search_aliases": [
+        "Diamond Backs"
+      ],
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Chicago White Sox",
@@ -5294,7 +5304,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0062",
       "name_zh": "Mega Evolution 巴黎",
       "release_state": "released",
@@ -5342,7 +5352,10 @@
       "reference_ids": [
         "me25_paris1"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Mega Evolution Paris 2",
@@ -5359,7 +5372,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0063",
       "name_zh": "Mega Evolution 巴黎 2",
       "release_state": "released",
@@ -5407,7 +5420,10 @@
       "reference_ids": [
         "me25_paris2"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari Bangkok",
@@ -5553,7 +5569,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0065",
       "name_zh": "城市狩獵 阿姆斯特丹",
       "release_state": "released",
@@ -5647,7 +5663,10 @@
       "date_note_zh": "活動為2025/9/27–28；舊dates_source列9/13–14，與既有正規化日期、同期指南及名錄不符，已修正文字。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
       "date_note_en": "The event ran September 27–28, 2025; the old dates_source said September 13–14, conflicting with the existing normalized dates, contemporary guide and catalogs; corrected. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
       "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。本款集章／逐獎勵背景依同期指南與社群名錄，非原官方逐隻背景保證，未逐隻重驗實拍。原官方valencia-amsterdam-details的3枚章為紙本卡片攤位活動，未寫探險帽伊布背景，不能代替遊戲內8章獎勵證據。",
-      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. This city’s rally/background rewards use contemporary guides and community catalogs, not an itemized official background guarantee or new individual capture-image verification. The official Valencia/Amsterdam details post describes three physical-card stamps at booths, without promising background Eevee; it does not establish the eight in-game rewards."
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. This city’s rally/background rewards use contemporary guides and community catalogs, not an itemized official background guarantee or new individual capture-image verification. The official Valencia/Amsterdam details post describes three physical-card stamps at booths, without promising background Eevee; it does not establish the eight in-game rewards.",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari Valencia",
@@ -5674,7 +5693,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0066",
       "name_zh": "城市狩獵 瓦倫西亞",
       "release_state": "released",
@@ -5768,7 +5787,10 @@
       "date_note_zh": "活動為2025/9/27–28；舊dates_source列9/13–14，與既有正規化日期、同期指南及名錄不符，已修正文字。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
       "date_note_en": "The event ran September 27–28, 2025; the old dates_source said September 13–14, conflicting with the existing normalized dates, contemporary guide and catalogs; corrected. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
       "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。本款集章／逐獎勵背景依同期指南與社群名錄，非原官方逐隻背景保證，未逐隻重驗實拍。原官方valencia-amsterdam-details的3枚章為紙本卡片攤位活動，未寫探險帽伊布背景，不能代替遊戲內8章獎勵證據。",
-      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. This city’s rally/background rewards use contemporary guides and community catalogs, not an itemized official background guarantee or new individual capture-image verification. The official Valencia/Amsterdam details post describes three physical-card stamps at booths, without promising background Eevee; it does not establish the eight in-game rewards."
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. This city’s rally/background rewards use contemporary guides and community catalogs, not an itemized official background guarantee or new individual capture-image verification. The official Valencia/Amsterdam details post describes three physical-card stamps at booths, without promising background Eevee; it does not establish the eight in-game rewards.",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari Cancun",
@@ -6315,7 +6337,7 @@
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/news/stamp-rally-nagasaki",
-        "https://pokemongo.com/gowildarea/nagasaki/gameplay"
+        "https://pokemongo.com/news/get-ready-for-gowildarea-2025"
       ],
       "notes": [],
       "related_product_ids": [
@@ -6389,7 +6411,10 @@
       "reference_review": "images-compared-2026-10-24",
       "evidence_reviewed_on": "2026-10-24",
       "verification_note_zh": "2026-12-05：補公開電龍的原官方8章門檻／個別開始日，及12款惡／妖精限時調查的逐隻門檻與20:00領獎截止（同期指南層級，非本輪逐隻原始畫面）。其餘既有長崎物種／特殊調查判定保留，不把野生、薰香、田野或其他同物種當作新增背景途徑；不重做第07項全球曠野調查專項。",
-      "verification_note_en": "December 5, 2026: added the official public Ampharos threshold/start and itemized twelve Dark/Fairy research encounters using the contemporary guide, without new per-species capture-image verification. Other existing Nagasaki routes remain unchanged; no new background route is inferred from ordinary wild, Incense or Field Research encounters. The separate global research inquiry is not reopened."
+      "verification_note_en": "December 5, 2026: added the official public Ampharos threshold/start and itemized twelve Dark/Fairy research encounters using the contemporary guide, without new per-species capture-image verification. Other existing Nagasaki routes remain unchanged; no new background route is inferred from ordinary wild, Incense or Field Research encounters. The separate global research inquiry is not reopened.",
+      "open_items_zh": "現存官方公告只列出電龍的長崎背景；其餘寶可夢依已下架的 2025 官方玩法頁與名錄。",
+      "open_items_en": "The announcement still online lists the Nagasaki background for Ampharos only; other Pokémon follow the 2025 official gameplay page, now offline, and catalogs.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Taipei Children's Amusement Park",
@@ -6949,7 +6974,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0080",
       "name_zh": "城市狩獵 邁阿密",
       "release_state": "released",
@@ -7042,7 +7067,10 @@
       "date_note_zh": "活動為2025/12/13–14；舊dates_source只列12/14，依原官方補齊兩日。持票日活動時間為當地10:00–18:00；不以實體攤位或紙本蓋章時間取代遊戲時段。",
       "date_note_en": "The event ran December 13–14, 2025; the old dates_source only listed December 14, corrected using the official announcement. Ticketed gameplay runs 10 a.m.–6 p.m. local time; physical-booth and paper-stamp hours are separate.",
       "verification_note_zh": "2026-12-04：釐清遊戲內集章及背景名錄證據，保留探險帽伊布1直接＋8進化。同期指南仍留「依往屆推估、未確認」的伊布探險隊限時調查段，不視為本屆同時存在的已證途徑。原官方確認日期、時段、持票到場與集章取代限時調查；背景逐獎勵仍依社群名錄，未逐隻重驗實拍。",
-      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. Official evidence establishes dates, hours, ticketed attendance and replacement of Timed Research; per-reward background eligibility still uses community catalogs, without new individual capture-image verification."
+      "verification_note_en": "December 4, 2026: separated in-game stamp-rally evidence from background catalogs; retained one direct explorer-hat Eevee and eight Evolutions. The guide’s older Eevee Explorers Timed Research section is explicitly unconfirmed and based on previous events, so it is not a second verified route. Official evidence establishes dates, hours, ticketed attendance and replacement of Timed Research; per-reward background eligibility still uses community catalogs, without new individual capture-image verification.",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari Buenos Aires",
@@ -9541,8 +9569,7 @@
       "name_zh": "GO Tour 2026 台南",
       "release_state": "released",
       "official_sources": [
-        "https://pokemongo.com/gotour/tainan/gameplay",
-        "https://pokemongo.com/gotour/tainan/mega-night"
+        "https://pokemongo.com/en/news/get-ready-for-gotour-kalos"
       ],
       "notes": [
         "2026-11-12：Serebii 列好啦魷，Dittobase 列烏賊王。官方玩法頁將好啦魷列為野外遭遇，地點背景的公告取得途徑為現場團體戰。好啦魷本身的背卡仍缺可核實證據，暫不加入名單。",
@@ -9587,7 +9614,10 @@
       "reference_ids": [
         "gt26_tainan"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "現存官方公告只寫活動與日期；「現場團體戰可取得地點背景」出自已下架的 2026 官方玩法頁，寶可夢名單依名錄。",
+      "open_items_en": "The announcement still online covers the event and dates only. “Location Background from in-person raids” comes from the 2026 official gameplay page, now offline; the Pokémon list follows catalogs.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Tour 2026 Los Angeles",
@@ -9721,8 +9751,7 @@
       "name_zh": "GO Tour 2026 洛杉磯",
       "release_state": "released",
       "official_sources": [
-        "https://pokemongo.com/gotour/losangeles/gameplay",
-        "https://pokemongo.com/gotour/losangeles/mega-night"
+        "https://pokemongo.com/en/news/get-ready-for-gotour-kalos"
       ],
       "notes": [
         "2026-11-12：Serebii 列好啦魷，Dittobase 列烏賊王。官方玩法頁將好啦魷列為野外遭遇，地點背景的公告取得途徑為現場團體戰。好啦魷本身的背卡仍缺可核實證據，暫不加入名單。",
@@ -9767,7 +9796,10 @@
       "reference_ids": [
         "gt26_la"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "現存官方公告只寫活動與日期；「現場團體戰可取得地點背景」出自已下架的 2026 官方玩法頁，寶可夢名單依名錄。",
+      "open_items_en": "The announcement still online covers the event and dates only. “Location Background from in-person raids” comes from the 2026 official gameplay page, now offline; the Pokémon list follows catalogs.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Taipei Floral Picnic 2026",
@@ -10547,7 +10579,10 @@
       "evidence_reviewed_on": "2026-10-28",
       "notes_en": [
         "2026-12-02: public player screenshots added. The guarantee and one-per-account limit remain player-reported, not official text."
-      ]
+      ],
+      "open_items_zh": "現存官方頁只明列公園超級團體戰的超夢帶活動地點背景；其他寶可夢依名錄，隊長配飾款另依玩家回報。",
+      "open_items_en": "The official pages still online give the Location Background to Mewtwo from the park Super Mega Raids only; other Pokémon follow catalogs, and the leader-accessory Pokémon follow player reports.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Fest Tokyo Koto",
@@ -11013,7 +11048,10 @@
       "evidence_reviewed_on": "2026-10-28",
       "notes_en": [
         "2026-12-02: public player screenshots added. The guarantee and one-per-account limit remain player-reported, not official text."
-      ]
+      ],
+      "open_items_zh": "現存官方頁只明列公園超級團體戰的超夢帶活動地點背景；其他寶可夢依名錄，隊長配飾款另依玩家回報。",
+      "open_items_en": "The official pages still online give the Location Background to Mewtwo from the park Super Mega Raids only; other Pokémon follow catalogs, and the leader-accessory Pokémon follow player reports.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Fest 2026 Copenhagen",
@@ -11209,7 +11247,10 @@
       "evidence_reviewed_on": "2026-10-28",
       "notes_en": [
         "2026-12-02: public player screenshots added. The guarantee and one-per-account limit remain player-reported, not official text."
-      ]
+      ],
+      "open_items_zh": "現存官方頁只明列公園超級團體戰的超夢帶活動地點背景；其他寶可夢依名錄，隊長配飾款另依玩家回報。",
+      "open_items_en": "The official pages still online give the Location Background to Mewtwo from the park Super Mega Raids only; other Pokémon follow catalogs, and the leader-accessory Pokémon follow player reports.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Tokyo Swallows",
@@ -11434,7 +11475,12 @@
         "pokecenter_golab",
         "pokemoncentergolab"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "date_note_zh": "2027/8/31 是普通皮卡丘集章活動的期限，不是這款背景的整體結束日。博士助手皮卡丘的 10/7 開始日依名錄，官方頁於 10/9 才公開，未寫開始日。",
+      "date_note_en": "August 31, 2027 is the deadline of the regular Pikachu stamp rally, not an end date for the background itself. The October 7 start for the assistant Pikachu follows catalogs; the official page went online October 9 without a start date.",
+      "open_items_zh": "博士助手皮卡丘的實際開始日。",
+      "open_items_en": "The actual start date for the assistant Pikachu.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Pokemon Center Hiroshima",
@@ -12927,7 +12973,8 @@
       ],
       "notes": [
         "官方7/31更新：延長至12/31；來源總表舊的9/6截止日不採用。",
-        "2026-11-06：依使用者確認，目前背景為草原與教堂景（打開時顯示）；林蔭步道（Serebii、Dittobase仍使用）為先前版本，列於下方。"
+        "2026-11-06：依使用者確認，目前背景為草原與教堂景（打開時顯示）；林蔭步道（Serebii、Dittobase仍使用）為先前版本，列於下方。",
+        "Clumber Park 兩版圖樣的精確切換時間未確認；活動、地點與背景本身均有官方公告。"
       ],
       "start_date": "2026-07-18",
       "end_date": "2026-12-31",
@@ -12991,8 +13038,9 @@
           "source_url": "https://www.serebii.net/pokemongo/backgrounds.shtml"
         }
       ],
-      "artwork_note_zh": "此地點背景曾有素材更新記錄；下方保留不同名錄版本供比較，仍為同一筆 Clumber Park 背景，不另計可收集款數。各版本精確切換時間未確認。",
-      "artwork_note_en": "An asset update has been reported. Both catalog versions are shown below for comparison within this one Clumber Park entry. Their exact switchover time is unconfirmed."
+      "artwork_note_zh": "此地點背景曾有素材更新記錄；下方保留不同名錄版本供比較，仍為同一筆 Clumber Park 背景，不另計可收集款數。",
+      "artwork_note_en": "An asset update has been reported. Both catalog versions are shown below for comparison within this one Clumber Park entry.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "National Trust Dunham Massey",
@@ -15425,7 +15473,8 @@
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/en/news/event-apac-30th-anniversary-2026",
-        "https://pokemongo.com/en/news/event-apac-stamp-rally-2026"
+        "https://pokemongo.com/en/news/event-apac-stamp-rally-2026",
+        "https://pokemongo.com/en/news/event-kuala-lumpur-30th-anniversary-2026"
       ],
       "notes": [
         "跨區集章與各城市實體活動的五章集章為不同取得途徑；以跨區公告更新首次可得日。",
@@ -15452,7 +15501,8 @@
       "reference_ids": [
         "tpc30th_malaysia"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "PokeXciting Taiwan (Pink Afro)",
@@ -15473,7 +15523,8 @@
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/en/news/event-apac-30th-anniversary-2026",
-        "https://pokemongo.com/en/news/event-apac-stamp-rally-2026"
+        "https://pokemongo.com/en/news/event-apac-stamp-rally-2026",
+        "https://pokemongo.com/en/news/event-taipei-30th-anniversary-2026"
       ],
       "notes": [
         "跨區集章與各城市實體活動的五章集章為不同取得途徑；以跨區公告更新首次可得日。",
@@ -15500,7 +15551,8 @@
       "reference_ids": [
         "tpc30th_taiwan"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "PokeXciting Singapore (Blue Afro)",
@@ -15517,16 +15569,17 @@
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
       "verification": "official-event-confirmed",
       "background_id": "BG-0193",
-      "name_zh": "PokéXciting 新加坡（深藍色爆炸頭）",
+      "name_zh": "PokéXciting 新加坡（藍色爆炸頭）",
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/en/news/event-apac-30th-anniversary-2026",
-        "https://pokemongo.com/en/news/event-apac-stamp-rally-2026"
+        "https://pokemongo.com/en/news/event-apac-stamp-rally-2026",
+        "https://pokemongo.com/en/news/event-singapore-30th-anniversary-2026"
       ],
       "notes": [
         "跨區集章與各城市實體活動的五章集章為不同取得途徑；以跨區公告更新首次可得日。",
-        "爆炸頭髮色：深藍色；顏色指皮卡丘裝扮的髮色。",
-        "2026-11-06：商品別名用「藍色／Blue」、背景圖鑑用「深藍色」，兩者指同一款新加坡皮卡丘；加入搜尋別名讓兩種寫法都找得到。官方未公布顏色名稱。"
+        "爆炸頭髮色：藍色；顏色指皮卡丘裝扮的髮色。",
+        "2026-12-26：官方新加坡公告寫「PokéXciting! Pikachu (Blue)」，圖鑑名稱由「深藍色」改為「藍色」；原寫法保留為搜尋別名。"
       ],
       "start_date": "2026-09-12",
       "related_product_ids": [
@@ -15590,8 +15643,10 @@
       },
       "search_aliases": [
         "藍色爆炸頭",
-        "Blue Afro"
-      ]
+        "Blue Afro",
+        "深藍色爆炸頭"
+      ],
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "PokeXciting Philippines (Red Afro)",
@@ -15754,7 +15809,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0196",
       "name_zh": "城市狩獵 - 布里斯本",
       "release_state": "released",
@@ -15840,7 +15895,10 @@
       "reference_ids": [
         "cs26_brisbane"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari - Munich",
@@ -15857,7 +15915,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0197",
       "name_zh": "城市狩獵 - 慕尼黑",
       "release_state": "released",
@@ -15944,7 +16002,10 @@
       "reference_ids": [
         "cs26_munich"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari - Marseille",
@@ -15961,7 +16022,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0198",
       "name_zh": "城市狩獵 - 馬賽",
       "release_state": "released",
@@ -16048,7 +16109,10 @@
       "reference_ids": [
         "cs26_marseille"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari - Lisbon",
@@ -16065,7 +16129,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0199",
       "name_zh": "城市狩獵 - 里斯本",
       "release_state": "released",
@@ -16152,7 +16216,10 @@
       "reference_ids": [
         "cs26_lisbon"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari - Rio de Janeiro",
@@ -16169,7 +16236,7 @@
         }
       ],
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "background_id": "BG-0200",
       "name_zh": "城市狩獵 - 里約熱內盧",
       "release_state": "released",
@@ -16255,7 +16322,10 @@
       "reference_ids": [
         "cs26_rio"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "活動有官方公告；目前仍開放的官方頁面沒有寫到這款背景，背景依名錄交叉核對。這不代表官方否認。",
+      "open_items_en": "The event has an official announcement. The official pages still online do not mention this background, so it is cross-checked against catalogs. This is not an official denial.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "City Safari - Boston",
@@ -17989,8 +18059,8 @@
         "November 8, 2026: Community reports list the ticketed main-day in-person stamps 5–7 as background encounters with Hisuian Sliggoo, mighty Lapras and modern-jacket Machamp, respectively. Cross-checked community records list six background encounters each from Steel and Dragon Timed Research. Spin the designated PokéStops in person and claim by 20:00 JST (19:00 Taiwan).",
         "2026-12-02: the official gameplay page states that ticketed Special Research awards Gigantamax Duraludon with the Location Background (guaranteed). Six-star Max Battles remain a chance. Steel/Dragon Timed Research stays a community record, not an official guarantee."
       ],
-      "date_note_zh": "此地點背景最早自11/03起由長期集章（拉普拉斯）取得；持票曠野週末為11/6–11/8。 GO集章：僅主票券日期10:00–20:00（當地時間）；額外日加購不增加集章。額外日鋼／龍限時調查為不同內容，不能混為背景保證。",
-      "date_note_en": "First obtainable from 2026-11-03 via the ongoing stamp rally (Lapras); the ticketed GO Wild Area weekend is November 6–8. GO Stamp Rally: main ticketed day only, 10:00–20:00 local time. Extra Day add-ons do not add a stamp rally. Repeat Steel-/Dragon-type Timed Research is separate and does not establish background eligibility.",
+      "date_note_zh": "此地點背景最早自11/03起由長期集章（拉普拉斯）取得；持票曠野週末為11/6–11/8。 GO集章：僅主票券日期10:00–20:00（當地時間）；額外日加購不增加集章。額外日鋼／龍限時調查為不同內容，不能混為背景保證。 長期集章的官方公告寫「目前沒有預定結束日」；11/8 只是持票週末的結束日。",
+      "date_note_en": "First obtainable from 2026-11-03 via the ongoing stamp rally (Lapras); the ticketed GO Wild Area weekend is November 6–8. GO Stamp Rally: main ticketed day only, 10:00–20:00 local time. Extra Day add-ons do not add a stamp rally. Repeat Steel-/Dragon-type Timed Research is separate and does not establish background eligibility. The ongoing stamp rally has “no planned end date at this time”; November 8 is only the end of the ticketed weekend.",
       "activity": {
         "id": "wild-area-sendai-2026",
         "schedule": {
@@ -18032,7 +18102,8 @@
         ],
         "background_type": "location",
         "artwork_status": "catalogued"
-      }
+      },
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Wild Area 2026 Mexico City",
@@ -18380,8 +18451,8 @@
         "Checked November 22: PokeXperto explicitly labels the twelve Mexico City Steel/Dragon Timed Research encounters as background rewards; task thresholds agree with GO Hub. Its 18:00 deadline conflicts with the official FAQ, so retain the official 20:00 deadline. This corroborates community route records, not an official guarantee or individual in-game proof; the confirmed encounter roster is unchanged.",
         "2026-12-02: the Steel/Dragon Timed Research twelve and Hisuian Sliggoo are now encounter rows, matching Sendai. Metagross, Bastiodon and Magnezone have Mexico City player reports from @hudsonrunner12. The other nine and Hisuian Sliggoo are community catalogs only (Dittobase, Pokéxperto), not an official guarantee. The November 22 note that the roster was not expanded is superseded by this one."
       ],
-      "date_note_zh": "此地點背景最早自11/02起由長期集章（摔角鷹人）取得；持票曠野週末為11/6–11/8。 GO集章：僅主票券日期10:00–20:00（當地時間）；額外日加購不增加集章。額外日鋼／龍限時調查為不同內容，不能混為背景保證。",
-      "date_note_en": "First obtainable from 2026-11-02 via the ongoing stamp rally (Hawlucha); the ticketed GO Wild Area weekend is November 6–8. GO Stamp Rally: main ticketed day only, 10:00–20:00 local time. Extra Day add-ons do not add a stamp rally. Repeat Steel-/Dragon-type Timed Research is separate and does not establish background eligibility.",
+      "date_note_zh": "此地點背景最早自11/02起由長期集章（摔角鷹人）取得；持票曠野週末為11/6–11/8。 GO集章：僅主票券日期10:00–20:00（當地時間）；額外日加購不增加集章。額外日鋼／龍限時調查為不同內容，不能混為背景保證。 長期集章的官方公告寫「目前沒有預定結束日」；11/8 只是持票週末的結束日。",
+      "date_note_en": "First obtainable from 2026-11-02 via the ongoing stamp rally (Hawlucha); the ticketed GO Wild Area weekend is November 6–8. GO Stamp Rally: main ticketed day only, 10:00–20:00 local time. Extra Day add-ons do not add a stamp rally. Repeat Steel-/Dragon-type Timed Research is separate and does not establish background eligibility. The ongoing stamp rally has “no planned end date at this time”; November 8 is only the end of the ticketed weekend.",
       "activity": {
         "id": "wild-area-mexico-city-2026",
         "schedule": {
@@ -18421,7 +18492,10 @@
         ],
         "background_type": "location",
         "artwork_status": "catalogued"
-      }
+      },
+      "open_items_zh": "限時調查的 12 種獎勵是否帶背景只有社群紀錄，官方玩法頁沒有列出。",
+      "open_items_en": "Whether the 12 Timed Research rewards carry the background is from community records; the official gameplay page does not list it.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Night Out - London",
@@ -18546,7 +18620,11 @@
           "variant_id": "raichu",
           "acquisition": "evolution"
         }
-      ]
+      ],
+      "end_date": "2026-11-10",
+      "open_items_zh": "官方只寫團體戰的皮卡丘與耿鬼帶地點背景；顫弦蠑螈依名錄與站長實物。",
+      "open_items_en": "The announcement gives the Location Background to raid Pikachu and Gengar only; Toxtricity follows catalogs and the owner’s own Pokémon.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Fest 2024 Wormhole",
@@ -23331,7 +23409,10 @@
       "reference_ids": [
         "gf25_shield"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "官方只寫王之盾藏瑪然特團體戰有機會帶特殊背景；藏瑪然特與蒼響各自對應哪張圖樣依名錄。",
+      "open_items_en": "The announcement only says Crowned Shield Zamazenta raids may award a Special Background; which artwork belongs to Zamazenta and which to Zacian follows catalogs.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Fest 2025 Zacian",
@@ -23377,7 +23458,10 @@
       "reference_ids": [
         "gf25_sword"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "官方只寫王之劍蒼響團體戰有機會帶特殊背景；蒼響與藏瑪然特各自對應哪張圖樣依名錄。",
+      "open_items_en": "The announcement only says Crowned Sword Zacian raids may award a Special Background; which artwork belongs to Zacian and which to Zamazenta follows catalogs.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "9th Anniversary",
@@ -25576,7 +25660,10 @@
           "source": "https://leekduck.com/events/dynamax-trails-2026/"
         }
       ],
-      "unconfirmed_pokemon": []
+      "unconfirmed_pokemon": [],
+      "open_items_zh": "2026 年活動用的是否為同一張暗黑蒼穹背景（官方只寫「特殊背景」，同圖依玩家實測）；妙喵的 GO Pass 背景；遠距極巨對戰能否取得背景。",
+      "open_items_en": "Whether the 2026 event reuses the Dark Skies artwork (the announcement only says “Special Background”; player-tested); Sprigatito from GO Pass; whether remote Max Battles award the background.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Tales of Transformation",
@@ -26138,7 +26225,10 @@
         "Tales of Transformation"
       ],
       "verification_note_zh": "2026-11-30依官方三期GO Pass、三場社群日、Z-A慶祝活動及季節頁核對逐款途徑與期限；GO Pass第100級依Bulbapedia。小篤兒野生附背景依官方繁中公告。待確認：花蓓蓓野生附背景；花蓓蓓誘餌附背景；三場社群日付費特殊調查與社群大使限時調查的截止；Z-A各步驟附背景資格、遭遇次數與薰香遭遇。中文名原作「超級進化物語」，保留為搜尋別名。",
-      "verification_note_en": "Checked 2026-11-30 against the three official GO Pass posts, three Community Day posts, the Z-A celebration post and the season page; GO Pass rank 100 is from Bulbapedia. Wild Pikipek background chance is from the official Traditional Chinese post. Unconfirmed: wild background for Flabébé; Lure backgrounds for Flabébé; deadlines for the paid Special Research and Community Ambassador Timed Research; Z-A per-step background eligibility, encounter count and Incense encounters."
+      "verification_note_en": "Checked 2026-11-30 against the three official GO Pass posts, three Community Day posts, the Z-A celebration post and the season page; GO Pass rank 100 is from Bulbapedia. Wild Pikipek background chance is from the official Traditional Chinese post. Unconfirmed: wild background for Flabébé; Lure backgrounds for Flabébé; deadlines for the paid Special Research and Community Ambassador Timed Research; Z-A per-step background eligibility, encounter count and Incense encounters.",
+      "open_items_zh": "花蓓蓓野生與誘餌遭遇是否帶背景（官方只列調查）；付費特殊調查與社群大使限時調查的截止日；「寶可夢傳說 Z-A」限時調查各步驟的背景資格。",
+      "open_items_en": "Whether wild or lure Flabébé carry the background (the announcement lists research only); deadlines for paid Special Research and Community Ambassador Timed Research; per-step background eligibility in the Legends: Z-A Timed Research.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Pokemon Concierge",
@@ -26360,7 +26450,10 @@
       "reference_ids": [
         "gwa25_global"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "open_items_zh": "現存官方公告只明列深入曠野的五星團體戰；11/15–16 全球週末的寶可夢與暗影團體戰依名錄。",
+      "open_items_en": "The announcement still online covers Into the Wild five-star raids only; the November 15–16 Global weekend Pokémon and Shadow Raids follow catalogs.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Pokemon Astronomical Observatory",
@@ -27170,10 +27263,10 @@
       "name_zh": "活動背景－GO Tour 2026 Mega",
       "release_state": "released",
       "official_sources": [
+        "https://pokemongo.com/news/road-to-kalos-event",
+        "https://pokemongo.com/news/get-ready-for-gotour-kalos",
         "https://pokemongo.com/ja/gofest/megafinale",
-        "https://pokemongo.com/gotour/global/",
-        "https://pokemongo.com/gofest/megafinale",
-        "https://pokemongo.com/news/road-to-kalos-event"
+        "https://pokemongo.com/gofest/megafinale"
       ],
       "notes": [
         "相同超級進化主題圖樣亦出現在 2026/8/31～9/6 的 Mega Ascension／Mega Finale 活動；保留為同一背景，活動及可得寶可夢依各次公告。"
@@ -27253,7 +27346,8 @@
       "reference_ids": [
         "gt26_mega"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Tour 2026 X",
@@ -27317,8 +27411,8 @@
       "name_zh": "活動背景－GO Tour 2026 X",
       "release_state": "released",
       "official_sources": [
-        "https://pokemongo.com/gotour/global/",
-        "https://pokemongo.com/news/get-ready-for-gotour-kalos"
+        "https://pokemongo.com/news/get-ready-for-gotour-kalos",
+        "https://pokemongo.com/news/road-to-kalos-event"
       ],
       "notes": [],
       "related_product_ids": [],
@@ -27402,7 +27496,8 @@
       "reference_ids": [
         "gt26_x"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Tour 2026 Y",
@@ -27466,8 +27561,8 @@
       "name_zh": "活動背景－GO Tour 2026 Y",
       "release_state": "released",
       "official_sources": [
-        "https://pokemongo.com/gotour/global/",
-        "https://pokemongo.com/news/get-ready-for-gotour-kalos"
+        "https://pokemongo.com/news/get-ready-for-gotour-kalos",
+        "https://pokemongo.com/news/road-to-kalos-event"
       ],
       "notes": [],
       "related_product_ids": [],
@@ -27551,7 +27646,8 @@
       "reference_ids": [
         "gt26_y"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "GO Tour 2026 Gold",
@@ -29074,8 +29170,8 @@
       ],
       "notes": [],
       "related_product_ids": [],
-      "method_zh": "觀看指定世界賽直播並領取 Twitch Drops 限時調查，可獲得帶專屬特殊背景的巨鍛匠；調查領取與完成期限以直播獎勵規則為準。",
-      "method_en": "Watch qualifying Worlds broadcasts and claim the Twitch Drops Timed Research for Tinkaton with its unique Special Background. Drop and research deadlines follow the broadcast reward rules.",
+      "method_zh": "在官方 Twitch 觀看世界賽直播滿 60 分鐘可取得限時調查，完成後獲得帶專屬特殊背景的巨鍛匠；調查領取與完成期限以直播獎勵規則為準。",
+      "method_en": "Watch the Worlds broadcast on the official Twitch channel for 60 minutes to receive Timed Research for Tinkaton with its unique Special Background. Drop and research deadlines follow the broadcast reward rules.",
       "series": "Other",
       "series_zh": "其他活動",
       "year": "2026",
@@ -29091,7 +29187,8 @@
         "wc26_tinkaton",
         "world_special_blue"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "official_checked_on": "2026-12-26"
     },
     {
       "name_en": "Pokemon Horizons",
@@ -30153,7 +30250,10 @@
         "background_type": "location",
         "artwork_status": "owner-preview-not-released",
         "conditions_basis": "pending"
-      }
+      },
+      "open_items_zh": "確切補給站、集章開放時刻及截止日。",
+      "open_items_en": "The exact PokéStops, the stamp-rally opening time and its closing date.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
@@ -30258,7 +30358,10 @@
         "background_ids": [
           "BG-0283"
         ]
-      }
+      },
+      "open_items_zh": "團體戰與野外遭遇取得背景的機率（官方未公布）。",
+      "open_items_en": "The odds of a background from raids and wild encounters (not published).",
+      "official_checked_on": "2026-12-26"
     },
     {
       "source": "https://pokexperience.com/backgrounds/",
@@ -30278,8 +30381,8 @@
         "gwa26-global"
       ],
       "official_sources": [
-        "https://pokemongo.com/en/gowildarea/global",
-        "https://pokemongo.com/news/into-the-wild-2026"
+        "https://pokemongo.com/news/into-the-wild-2026",
+        "https://pokemongo.com/en/gowildarea/global"
       ],
       "catalog_sources": [
         "https://pokexperience.com/backgrounds/",
@@ -30493,7 +30596,8 @@
         "background_ids": [
           "BG-0284"
         ]
-      }
+      },
+      "official_checked_on": "2026-12-26"
     },
     {
       "source": "https://pokexperience.com/backgrounds/",
@@ -30515,7 +30619,7 @@
         "https://x.com/YhSaru/status/2121572053082153117",
         "https://x.com/hiro_pokemongo/status/2121936607037288912"
       ],
-      "verification": "official-event-confirmed",
+      "verification": "catalog-crosschecked",
       "image_source": "https://pokexperience.com/pokemon-variants/backgrounds/lc_pokelid_gunma.webp?v=20261106",
       "reference_ids": [
         "lc_pokelid_gunma"
@@ -30586,7 +30690,10 @@
         "人孔蓋",
         "吹割瀑布",
         "沼田"
-      ]
+      ],
+      "open_items_zh": "官方有全國人孔蓋集章規則（每兩枚印章可遇見帶該縣背景的皮卡丘），但沒有單獨列出群馬的背景與開放日；這兩項依名錄與玩家實測。",
+      "open_items_en": "The official nationwide Poké Lid rule (a Pikachu with the prefecture background for every two stamps) applies, but Gunma’s own background and opening date are not listed separately; both come from catalogs and player tests.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "source": "https://pokemongo.com/news/duolingo-2026",
@@ -30857,7 +30964,10 @@
           "method_zh": "由本活動帶背景的傑尼龜進化繼承，依現行進化規則推定，非官方列出的直接遭遇。",
           "method_en": "Inherited by evolving the background Squirtle, inferred from current evolution rules; not an officially listed direct encounter."
         }
-      ]
+      ],
+      "open_items_zh": "背景圖樣（目前是名錄的先行圖樣）；遠距參加能否取得背景；限時調查的寶可夢是否帶背景。",
+      "open_items_en": "The background artwork (currently a catalog preview); whether remote raids award the background; whether Timed Research Pokémon carry it.",
+      "official_checked_on": "2026-12-26"
     },
     {
       "source": "https://pokemongo.com/news/pokemon-champions-celebration-event-2026",
@@ -31115,7 +31225,10 @@
         }
       ],
       "artwork_note_zh": "PokéXperience先行圖樣，已與官方活動資格及Serebii名錄交叉核對。活動已於2026-12-08 10:00（台灣時間）開始，圖鑑改為已推出；此圖仍不是玩家實際入手畫面。",
-      "artwork_note_en": "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event started on 2026-12-08 at 10:00 Taiwan time, so this entry is released. The image is not evidence of an actual player acquisition."
+      "artwork_note_en": "Preview artwork from PokéXperience, cross-checked against official event eligibility and Serebii’s catalog. The event started on 2026-12-08 at 10:00 Taiwan time, so this entry is released. The image is not evidence of an actual player acquisition.",
+      "open_items_zh": "調查與 GO 通行證的寶可夢是否帶背景（官方只列團體戰）；背景圖樣（目前是名錄的先行圖樣）。",
+      "open_items_en": "Whether research and GO Pass encounters carry the background (the announcement lists raids only); the background artwork (currently a catalog preview).",
+      "official_checked_on": "2026-12-26"
     },
     {
       "background_id": "BG-0289",
@@ -31213,7 +31326,10 @@
         "sources": [
           "https://pokemongo.com/news/pikachus-indonesia-journey-2026"
         ]
-      }
+      },
+      "open_items_zh": "雅加達背景圖樣；其他團體戰頭目、野生、誘餌、田野與限時調查是否帶背景（官方只列蠟染襯衫皮卡丘團體戰）。",
+      "open_items_en": "The Jakarta background artwork; whether other raid bosses, wild, lure, Field Research or Timed Research encounters carry it (the announcement lists batik-shirt Pikachu raids only).",
+      "official_checked_on": "2026-12-26"
     },
     {
       "background_id": "BG-0290",
@@ -33900,8 +34016,8 @@
     "catalogued-needs-event-check": "Retained for review; not evidence of release."
   },
   "counts": {
-    "catalog-crosschecked": 55,
-    "official-event-confirmed": 223,
+    "catalog-crosschecked": 68,
+    "official-event-confirmed": 210,
     "catalogued-needs-event-check": 3,
     "upcoming": 2
   },
