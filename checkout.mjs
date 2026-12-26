@@ -473,8 +473,9 @@ function suggestReload(){if(!openedAs||!config?.enabled||current||service?.pendi
 function askSignIn(mode){if(mode==='again')$('memberBar').hidden=true;noticeMode(mode);$('signInNotice').scrollIntoView({block:'center'})}
 $('lookupForm').onsubmit=e=>{e.preventDefault();run(async()=>{const c=$('lookupCode').value.trim();const result=await service.lookup(c);code=c;renderOrder(result);tell(null);showOrder()})};
 // 訪客重新整理後：查詢碼還在這個分頁（sessionStorage，關掉分頁就清除）就給一個按鈕，按了才查詢。不放網址、不放 localStorage，畫面也不顯示查詢碼。
-function renderLastOrder(){$('lastOrder').hidden=!(earlyGuest&&!profile&&!current&&!preview&&service?.returnCode)}
-$('openLastOrder').onclick=()=>run(async()=>{const c=service.returnCode;try{const result=await service.lookup(c);code=c;renderOrder(result);service.pending?tell('這是上一張訂單。另一筆下單結果還沒確認，重新整理這一頁就能回去重試。','This is your previous order. Another order is still unconfirmed; reload this page to go back and retry it.'):tell(null);showOrder()}catch(e){if(['not_found','invalid_code'].includes(e?.code))service.forgetCode(c.split('.')[0]);throw e}finally{renderLastOrder()}});
+// 部署前就打開的舊頁面沒有這塊；新增的元素都要先確認存在再用。
+function renderLastOrder(){const box=$('lastOrder');if(box)box.hidden=!(earlyGuest&&!profile&&!current&&!preview&&service?.returnCode)}
+$('openLastOrder')?.addEventListener('click',()=>run(async()=>{const c=service.returnCode;try{const result=await service.lookup(c);code=c;renderOrder(result);service.pending?tell('這是上一張訂單。另一筆下單結果還沒確認，重新整理這一頁就能回去重試。','This is your previous order. Another order is still unconfirmed; reload this page to go back and retry it.'):tell(null);showOrder()}catch(e){if(['not_found','invalid_code'].includes(e?.code))service.forgetCode(c.split('.')[0]);throw e}finally{renderLastOrder()}}));
 $('refreshOrder').onclick=()=>run(async()=>{try{renderOrder(await lookupCurrent(current.id))}catch(e){if(signedOut(e)){setCheck('signin');return}throw e}tell('已更新訂單狀態。','Order status refreshed.')});
 // 付款回報：所有原因都顯示在「送出付款回報」按鈕下方（紅字），欄位本身也標紅；送出中顯示「送出中…」並防止重複按。
 // 付款回報不需要人機驗證：伺服器只在下單時檢查 Turnstile，回報靠查詢碼或會員登入確認是本人。

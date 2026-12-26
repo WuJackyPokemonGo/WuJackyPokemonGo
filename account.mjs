@@ -24,7 +24,7 @@ const relabelEyes=addPasswordToggles(document,shown=>shown?tr('隱藏密碼','Hi
 function translate(){relabelEyes();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.title=locale==='zh'?'Wu Jacky｜會員':'Wu Jacky | Account';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
 function render(){
  const s=members.session,forced=!!profile?.must_change_password;
- $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('signedIn').classList.toggle('waiting',!loaded);$('accountBar').hidden=!s||forced;$('accountEmail').textContent=s?tr('已登入：','Signed in: ')+(s.user?.email||profile?.email||''):'';$('ordersCard').hidden=!s||forced;
+ $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('signedIn').classList.toggle('waiting',!loaded);const bar=$('accountBar'),mail=$('accountEmail');if(bar)bar.hidden=!s||forced;if(mail)mail.textContent=s?tr('已登入：','Signed in: ')+(s.user?.email||profile?.email||''):'';$('ordersCard').hidden=!s||forced;
  const dl=$('profileList');dl.replaceChildren();dl.hidden=editing;$('profileForm').hidden=!editing;$('editProfile').hidden=!profile;$('profileActions').hidden=editing;
  if(profile)for(const [k,zh,en] of [['email','Email','Email'],['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!profile[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',profile[k]))}
  let cart=[];try{cart=JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')||'[]')}catch{}
@@ -55,7 +55,7 @@ async function refresh(){const mine=++turn,stale=()=>mine!==turn;loaded=false;un
  else if(!found)tell('找不到會員資料，請聯絡官方 LINE。','Member profile not found. Please contact official LINE.');
  render();return true}
 // 重試：讀取中按鈕已經換成占位條，不會連按；讀完把焦點放回重試鈕或標題。
-async function retry(){if(!loaded)return;$('ordersTitle').focus({preventScroll:true});if(await refresh()&&members.session)($('retryLoad')||$('ordersTitle')).focus({preventScroll:true})}
+async function retry(){if(!loaded)return;$('ordersTitle')?.focus({preventScroll:true});if(await refresh()&&members.session)($('retryLoad')||$('ordersTitle'))?.focus({preventScroll:true})}
 // 登入、註冊、改密碼成功後：表單先收起來，按鈕恢復，再讀資料。
 async function enter(){if(await refresh()&&members.session)after()}
 async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){tellError(e)}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
