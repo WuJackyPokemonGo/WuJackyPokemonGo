@@ -83,7 +83,7 @@ test('會員資料讀取的時限只在會員頁指定時才有；改資料、�
  await assert.rejects(s.profile({timeout:30}),e=>e.name==='TimeoutError');assert.ok(s.session,'逾時不登出');
  hang=false;seen.length=0;await s.profile();await s.updateProfile({line_name:'x'});await s.changePassword('password-1','password-1');
  assert.deepEqual(seen,[['GET',false],['PATCH',false],['POST',false]]);
- assert.match(read('account.mjs'),/members\.profile\(\{timeout:20000\}\)/);assert.match(read('checkout.mjs'),/profile=await members\.profile\(\)/);
+ assert.match(read('account.mjs'),/members\.profile\(\{timeout:left\(\)\}\)/);assert.match(read('checkout.mjs'),/profile=await members\.profile\(\)/);
 });
 
 test('登出先清掉訂單和個資，再等伺服器回應',()=>{

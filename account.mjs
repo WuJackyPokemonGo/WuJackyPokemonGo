@@ -48,7 +48,9 @@ const UNREAD_OFFLINE=['連線不穩，暫時讀不到訂單。你沒有被登出
 async function refresh(){const mine=++turn,stale=()=>mine!==turn;loaded=false;unread=null;profile=null;orders=[];
  if(!members.session){loaded=true;render();return true}
  render();let found=null,list=[],failed=null;
- try{found=await members.profile({timeout:20000});if(stale())return false;if(found&&!found.must_change_password)list=await checkout.myOrders()}catch(e){failed=e}
+ // 會員資料和訂單共用 20 秒：沒有回應時不會等兩次。
+ const until=Date.now()+20000,left=()=>Math.max(1,until-Date.now());
+ try{found=await members.profile({timeout:left()});if(stale())return false;if(found&&!found.must_change_password)list=await checkout.myOrders({timeout:left()})}catch(e){failed=e}
  if(stale())return false;
  profile=found;orders=list;loaded=true;
  if(failed){if(members.session)unread=failed.code==='rate_limited'?UNREAD_BUSY:failed.code==='unavailable'?UNREAD_OFFLINE:found?UNREAD_ORDERS:UNREAD;else tellError(failed)}

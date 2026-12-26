@@ -120,6 +120,7 @@ const rows = {
  '商品圖片整理中': ['画像準備中','이미지 준비 중','Đang chuẩn bị ảnh','กำลังจัดเตรียมรูป','Gambar segera tersedia','Imagen próximamente','Imagem em breve'],
  '試試以下搜尋詞：': ['次のキーワードで検索してみてください：','다음 검색어로 찾아보세요:','Thử các từ khóa sau:','ลองค้นหาด้วยคำเหล่านี้:','Coba kata kunci berikut:','Prueba estas búsquedas:','Experimente estas buscas:'],
  '清除搜尋，查看全部商品': ['検索をクリアしてすべての商品を見る','검색 초기화 후 전체 상품 보기','Xóa tìm kiếm và xem tất cả sản phẩm','ล้างการค้นหาและดูสินค้าทั้งหมด','Hapus pencarian dan lihat semua produk','Borrar búsqueda y ver todos los productos','Limpar busca e ver todos os produtos'],
+ "商品讀取後才能篩選。": ["商品の読み込み後に絞り込めます。", "상품을 불러온 뒤에 필터를 사용할 수 있습니다.", "Bộ lọc sẽ dùng được sau khi tải xong sản phẩm.", "ใช้ตัวกรองได้เมื่อโหลดสินค้าเสร็จ", "Filter bisa dipakai setelah produk dimuat.", "Los filtros aparecen cuando se cargan los productos.", "Os filtros aparecem quando os produtos carregarem."],
  '沒有符合的商品': ['該当する商品がありません','일치하는 상품이 없습니다','Không có sản phẩm phù hợp','ไม่พบสินค้าที่ตรงกัน','Produk tidak ditemukan','No hay productos que coincidan','Nenhum produto encontrado'],
  '試試其他名稱或分類。': ['別の名前やカテゴリでお試しください。','다른 이름이나 카테고리로 검색해 보세요.','Thử tên hoặc danh mục khác.','ลองใช้ชื่อหรือหมวดหมู่อื่น','Coba nama atau kategori lain.','Prueba con otro nombre o categoría.','Tente outro nome ou categoria.'],
  '商品陸續整理中': ['商品を順次追加予定','상품 추가 예정','Sắp có thêm sản phẩm','จะเพิ่มสินค้าเร็ว ๆ นี้','Produk lain segera hadir','Pronto habrá más productos','Mais produtos em breve'],

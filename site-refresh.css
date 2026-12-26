@@ -616,8 +616,9 @@ body.landing-page .entry-cards{margin-top:0;padding:4px 16px 34px;max-width:none
 @media(max-width:700px){
  #backgroundDialog .dialoghead{display:grid!important;grid-template-columns:1fr;gap:6px}
  #backgroundDialog .dialoghead h2{margin:0;font-size:18px;line-height:1.3;writing-mode:horizontal-tb;word-break:normal}
- #backgroundDialog .dialog-actions{display:grid!important;grid-template-columns:1fr 1.3fr .8fr;gap:6px;width:100%}
- #backgroundDialog .dialog-actions button{min-height:36px;padding:4px 6px;font-size:13px;white-space:nowrap}
+ /* 字放大時按鈕自動換行，關閉鈕不會被切到畫面外。 */
+ #backgroundDialog .dialog-actions{display:flex!important;flex-wrap:wrap;gap:6px;width:100%}
+ #backgroundDialog .dialog-actions button{flex:1 1 auto;max-width:100%;min-height:36px;padding:4px 6px;font-size:13px;white-space:normal}
 }
 
 /* 11/27 owner request: the intro video runs edge to edge (full width), text and buttons underneath. */
@@ -926,6 +927,17 @@ body.atlas-page .cardzoom .cover-hint{display:none}
 
 /* 商品載入後才插入。重新整理時，瀏覽器會對齊當時看得到的內容；商品下方的區塊不拿來對齊，才不會被推到頁尾。 */
 body.shop-page #shopRegions,body.shop-page #allProducts,body.shop-page .footer,body.shop-page #products~*{overflow-anchor:none}
+/* 主程式載不到時的說明（每頁 HTML 內的 wjLoadFailed）。 */
+.load-failed{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0;padding:14px 16px;border:2px solid #e8b83b;border-radius:14px;background:#fff1d6;color:#5a3d00;font-size:15px;line-height:1.6;text-align:left}
+.load-failed p{flex:1 1 100%;margin:0;color:#5a3d00}
+.load-failed :is(button,a){display:inline-flex;align-items:center;width:auto;min-height:44px;margin:0;padding:8px 14px;border:1px solid #8a6217;border-radius:10px;background:#fff;color:#5a3d00;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+/* 橫向手機（很矮的畫面）：詳情購買列排成一列，不蓋掉大半個畫面。 */
+@media(max-height:500px) and (max-width:1024px){
+ body #detailDialog .actions{flex-wrap:nowrap;align-items:center;gap:6px 8px;margin-top:8px;padding-block:6px calc(6px + env(safe-area-inset-bottom))}
+ body #detailDialog .actions .qty{flex:0 0 auto;margin:0}
+ body #detailDialog .actions>.btn{flex:1 1 0;min-width:0;min-height:44px;padding-block:4px}
+ body #detailDialog.price-away .actions .bar-price:not(:empty){flex:0 0 auto;margin:0;font-size:16px}
+}
 /* V4.2 P1-02 搜尋結果首屏（Dot V4.1：320～1024 寬搜尋 Champions 看不到價格，1280×550 看不到第一張卡）：
    只在搜尋狀態（body.catalog-searching）改：搜尋框以下才變動，打字時搜尋框本身不會跳。
    1) 只有搜尋字一個條件時，各尺寸都不重複顯示「目前篩選」列（V4 原本只在手機）。

@@ -29,7 +29,7 @@ export function addFoil(frame,p,doc=document){
 const CROWN='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg>';
 export const isMaster=p=>(p.tags??[]).includes('大師球');
 export function cardMarks(p,doc=document){
- const box=doc.createElement('span'),add=(cls,text,icon='')=>{const m=doc.createElement('span');m.className=cls;m.innerHTML=icon;m.append(text);box.append(m)};box.className='card-marks';
+ const box=doc.createElement('span'),add=(cls,text,icon='')=>{const m=doc.createElement('span');m.className=cls;m.innerHTML=icon;m.append(text,' ');box.append(m)};box.className='card-marks';
  if(isMaster(p))add('mark-master',say('master'),CROWN);
  if(isBundle(p)){const n=bundleCount(p);add('mark-set',Number.isSafeInteger(n)?say('setOf').replace('{n}',n):say('set'))}
  return box.childNodes.length?box:null;

@@ -7,7 +7,7 @@ import {localProductNames} from './product-local-names.mjs';
 import {OPTIMIZED_THUMBNAILS} from './thumbnail-manifest.mjs';
 import {tr,trCount,t,productName,supportedLocales} from './storefront-locale.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
-import {matchingSnapshot,readSnapshot} from './snapshot-version.mjs';
+import {readSnapshot} from './snapshot-version.mjs';
 import {matchesPreciseProductSearch} from './search-precision.mjs';
 import {isBundle} from './bundle-info.mjs';
 export const PUBLIC_STORAGE=SUPABASE_URL+'/storage/v1/object/public/storefront-thumbnails/';
@@ -87,13 +87,25 @@ const validCatalogRows=rows=>Array.isArray(rows)&&rows.every(p=>p&&typeof p.id==
 // 資料庫的 price_is_inquiry 已會給 null；這裡再擋一次，避免售價 0 被顯示成 NT$0 或加進結帳。
 export const listedPrice=v=>Number.isSafeInteger(v)&&v>0?v:null;
 export const withListedPrices=rows=>rows.map(p=>p&&typeof p==='object'&&p.price!==listedPrice(p.price)?{...p,price:listedPrice(p.price)}:p);
-export async function loadCatalogWithFallback(fetcher=fetch){const r=await loadCatalogWithFallbackRaw(fetcher);return {...r,products:withListedPrices(r.products)}}
-async function loadCatalogWithFallbackRaw(fetcher=fetch){
+// 資料庫這麼久沒有任何回應，就先給備份（onBackup）；之後讀到最新資料照樣回傳。
+export const BACKUP_WAIT_MS=3500;
+const usableBackup=d=>!!d&&validCatalogRows(d.products)&&d.products.length>0&&typeof d.generated_at==='string';
+const backupOf=d=>({products:withListedPrices(d.products),snapshotAt:typeof d.checked_at==='string'&&!Number.isNaN(Date.parse(d.checked_at))?d.checked_at:d.generated_at});
+// onFirst(rows)：第一批最新商品先到，其餘還在讀。onBackup({products,snapshotAt})：先看備份，不能下單。兩個都不是最後結果。
+export async function loadCatalogWithFallback(fetcher=fetch,{onFirst,onBackup,waitMs=BACKUP_WAIT_MS}={}){
+ let file=null,quiet=false,ended=false,shown=false,timer=null;
+ const offer=()=>{if(quiet&&!ended&&!shown&&onBackup&&usableBackup(file)){shown=true;onBackup(backupOf(file))}};
+ const alive=()=>{clearTimeout(timer);quiet=false;if(!ended&&onBackup)timer=setTimeout(()=>{quiet=true;offer()},waitMs)};
+ alive();
+ try{const r=await loadCatalogWithFallbackRaw(fetcher,{onLive:alive,onFile:d=>{file=d;offer()},onFirst:rows=>{if(!shown)onFirst?.(withListedPrices(rows))}});return {...r,products:withListedPrices(r.products)}}
+ finally{ended=true;clearTimeout(timer)}
+}
+async function loadCatalogWithFallbackRaw(fetcher,{onLive,onFile,onFirst}){
  // Snapshot first when it is provably current (same fingerprint as Supabase now): normal mode, no backup banner.
- const first=await readSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
+ const first=await readSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher,{onLive,onFile});
  const current=first.current&&first.data;
  if(current&&validCatalogRows(current.products)&&current.products.length)return {products:current.products,snapshotAt:null,source:'snapshot'};
- try{return {products:await loadPublicCatalog(fetcher),snapshotAt:null}}
+ try{return {products:await loadPublicCatalog(fetcher,{expected:first.data?.products?.length,onFirst,onPage:onLive}),snapshotAt:null}}
  catch(error){
   // Reuse a readable backup. Retry transient failures once, respecting server limits.
   let data=first.data;
@@ -102,19 +114,29 @@ async function loadCatalogWithFallbackRaw(fetcher=fetch){
    if(first.retryMs)await new Promise(resolve=>setTimeout(resolve,first.retryMs));
    try{const r=await fetcher(CATALOG_SNAPSHOT_URL,{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(r.ok)data=await r.json()}catch{}
   }
-  if(!data||!validCatalogRows(data.products)||!data.products.length||typeof data.generated_at!=='string')throw error;
-  return {products:data.products,snapshotAt:typeof data.checked_at==='string'&&!Number.isNaN(Date.parse(data.checked_at))?data.checked_at:data.generated_at};
+  if(!usableBackup(data))throw error;
+  return backupOf(data);
  }
 }
 // Checkout: the snapshot only when it is provably current (same fingerprint as Supabase now), otherwise live data.
 // No out-of-date backup here — checkout shows stock and prices the buyer is about to pay for.
 export async function loadCurrentCatalog(fetcher=fetch){return withListedPrices(await loadCurrentCatalogRaw(fetcher))}
 async function loadCurrentCatalogRaw(fetcher=fetch){
- const current=await matchingSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher);
+ const {data,current:fresh}=await readSnapshot(CATALOG_SNAPSHOT_URL,'catalog',fetcher),current=fresh?data:null;
  if(current&&validCatalogRows(current.products)&&current.products.length)return current.products;
- return loadPublicCatalog(fetcher);
+ return loadPublicCatalog(fetcher,{expected:data?.products?.length});
 }
-export async function loadPublicCatalog(fetcher=fetch){const rows=[];for(let offset=0;offset<=20000;offset+=100){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetcher(SUPABASE_URL+'/rest/v1/rpc/storefront_catalog',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_offset:offset,p_limit:100}),signal:controller.signal});if(!response.ok)throw Error('商品資料暫時無法讀取。');const batch=await response.json();if(!Array.isArray(batch)||batch.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!Array.isArray(p.aliases)||!Array.isArray(p.tags)||!Array.isArray(p.images)))throw Error('商品資料格式無效。');rows.push(...batch);if(batch.length<100)return rows;if(rows.length>=20000)throw Error('商品資料超過可載入上限。')}finally{clearTimeout(timer)}}return rows}
+const CATALOG_PAGE=100;
+async function catalogPage(fetcher,offset){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetcher(SUPABASE_URL+'/rest/v1/rpc/storefront_catalog',{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_offset:offset,p_limit:CATALOG_PAGE}),signal:controller.signal});if(!response.ok)throw Error('商品資料暫時無法讀取。');const batch=await response.json();if(!Array.isArray(batch)||batch.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!Array.isArray(p.aliases)||!Array.isArray(p.tags)||!Array.isArray(p.images)))throw Error('商品資料格式無效。');return batch}finally{clearTimeout(timer)}}
+// expected：備份裡有幾件，用來估還要讀幾批，第一批之後一起讀。估少了就接著讀，不滿一批就是最後一批。
+export async function loadPublicCatalog(fetcher=fetch,{expected=0,onFirst,onPage}={}){
+ const rows=await catalogPage(fetcher,0);onPage?.();if(rows.length<CATALOG_PAGE)return rows;onFirst?.([...rows]);
+ for(let next=CATALOG_PAGE;next<=20000;){
+  const count=Math.min(10,Math.max(1,Math.ceil((expected-next)/CATALOG_PAGE)||1));
+  const batches=await Promise.all(Array.from({length:count},(_,i)=>catalogPage(fetcher,next+i*CATALOG_PAGE).then(b=>{onPage?.();return b})));
+  for(const batch of batches){rows.push(...batch);if(batch.length<CATALOG_PAGE)return rows}
+  if(rows.length>=20000)throw Error('商品資料超過可載入上限。');next+=count*CATALOG_PAGE}
+ return rows}
 
 // Newest first by first publication time; rows without one go last. Sorts in place.
 export function sortByFirstPublication(products){

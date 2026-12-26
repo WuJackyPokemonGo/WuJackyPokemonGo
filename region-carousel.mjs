@@ -40,14 +40,21 @@ if (gallery) {
   const count = slides.length;
   // 商品頁：第一張商品圖顯示後才載桌布，不和程式、商品圖搶網路。最多等 8 秒。
   let waiting = gallery.dataset?.wait === 'photo';
-  if (waiting) { const go = () => { if (waiting) { waiting = false; show(current); } }; globalThis.addEventListener?.('wj-first-photo', go); setTimeout(go, 8000); }
+  // 輪播還沒進畫面時也不載、不換圖；捲開就停（不支援 IntersectionObserver 時照舊）。
+  let near = !globalThis.IntersectionObserver;
+  let photoReady = !waiting;
+  const begin = () => { if (waiting && photoReady && near) { waiting = false; show(current); } };
+  if (waiting) { const go = () => { photoReady = true; begin(); }; globalThis.addEventListener?.('wj-first-photo', go); setTimeout(go, 8000); }
+  if (!near) new IntersectionObserver(entries => { near = entries.at(-1).isIntersecting; if (near) begin(); schedule(); }).observe(gallery);
+  // 商品詳情等視窗開著時，後面的輪播不換圖。
+  const covered = () => [...(document.querySelectorAll?.('dialog') ?? [])].some(dialog => dialog.open);
   function load(slide) { if (waiting) return; const img = slide?.querySelector?.('img[data-src]'); if (img?.dataset?.src && !img.src) img.src = img.dataset.src; }
   function loadAll() { slides.forEach(load); }
   function stop() { clearTimeout(timer); timer = undefined; }
   function schedule(delay = INTERVAL) {
     stop();
-    if (expanded && isCarousel() && !paused && !hovering && !focused && !touching && !document.hidden) {
-      timer = setTimeout(() => { show(current + 1); schedule(); }, delay);
+    if (expanded && isCarousel() && !paused && !hovering && !focused && !touching && near && !document.hidden) {
+      timer = setTimeout(() => { if (!covered()) show(current + 1); schedule(); }, delay);
     }
   }
   function show(index, manual = false) {

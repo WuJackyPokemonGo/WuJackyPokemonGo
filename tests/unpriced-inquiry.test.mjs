@@ -14,6 +14,13 @@ test('售價 0 的商品在購物車／結帳是「詢價」狀態，不能結�
 });
 test('商店與結帳兩條讀商品的路都經過售價轉換',async()=>{
  const src=(await import('node:fs')).readFileSync(new URL('../storefront-service.mjs',import.meta.url),'utf8');
- assert.match(src,/export async function loadCatalogWithFallback\(fetcher=fetch\)\{const r=await loadCatalogWithFallbackRaw\(fetcher\);return \{\.\.\.r,products:withListedPrices\(r\.products\)\}\}/);
+ // 每一條路（最新、第一批、先給的備份、最後的備份）都要轉換，直接跑一次。
+ const {loadCatalogWithFallback}=await import('../storefront-service.mjs'),free=i=>({id:'p'+i,name:'A',aliases:[],tags:[],images:[],price:0}),hundred=Array.from({length:100},(_,i)=>free(i)),file={generated_at:'2026-12-01T00:00:00Z',products:[free(1)]},seen=[];
+ const reply=(d,status=200)=>new Response(JSON.stringify(d),{status});
+ const live=async(url,o)=>String(url).startsWith('data/')?reply(file):String(url).endsWith('version')?reply({catalog:'a',overrides:'b'}):reply(JSON.parse(o.body).p_offset?[free(100)]:hundred);
+ seen.push((await loadCatalogWithFallback(live,{onFirst:r=>seen.push(r)})).products);
+ const dead=async url=>String(url).startsWith('data/')?reply(file):new Promise((_,no)=>setTimeout(()=>no(Error('down')),30));
+ seen.push((await loadCatalogWithFallback(dead,{waitMs:5,onBackup:b=>seen.push(b.products)})).products);
+ assert.equal(seen.length,4);for(const rows of seen)assert.ok(rows.length&&rows.every(p=>p.price===null));
  assert.match(src,/export async function loadCurrentCatalog\(fetcher=fetch\)\{return withListedPrices\(await loadCurrentCatalogRaw\(fetcher\)\)\}/);
 });

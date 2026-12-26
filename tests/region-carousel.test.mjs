@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../region-carousel.mjs', import.meta.url), 'utf8');
-function setup({compact = true, reduced = false, stored = {}, open = true, banner = false} = {}) {
+function setup({compact = true, reduced = false, stored = {}, open = true, banner = false, observe = false} = {}) {
   function element(label = '') {
     const handlers = {}, attributes = {'aria-label': label}, classes = new Set();
     return {attributes, classes, handlers, classList: {toggle(name, active) { active ? classes.add(name) : classes.delete(name); }},
@@ -33,10 +33,12 @@ function setup({compact = true, reduced = false, stored = {}, open = true, banne
   const motion = element(); motion.matches = reduced;
   const saved = {wj_region_open: open ? '1' : '0', ...stored};
   const localStorage = {getItem: key => saved[key] ?? null, setItem: (key, value) => { saved[key] = String(value); }};
-  let timer, delay;
-  runInNewContext(source, {document, localStorage, matchMedia: query => query.includes('900px') ? media : motion,
+  let timer, delay, seen;
+  const dialogs = [];
+  document.querySelectorAll = () => dialogs;
+  runInNewContext(source, {...(observe ? {IntersectionObserver: class { constructor(fn) { seen = on => fn([{isIntersecting: on}]); } observe() {} }} : {}),document, localStorage, matchMedia: query => query.includes('900px') ? media : motion,
     setTimeout(fn, ms) { timer = fn; delay = ms; return 1; }, clearTimeout() { timer = undefined; }});
-  return {slides, dots, thumbs, stage, toggle, announcement, prev, next, gallery, document, media, motion, viewer, expand, saved,
+  return {dialogs, view: on => seen(on), slides, dots, thumbs, stage, toggle, announcement, prev, next, gallery, document, media, motion, viewer, expand, saved,
     active: () => slides.findIndex(slide => slide.classes.has('is-active')),
     ticking: () => Boolean(timer), delay: () => delay, tick() { const run = timer; timer = undefined; run?.(); }};
 }
@@ -156,4 +158,16 @@ test('the shop banner opens and autoplays on wide screens despite the old collap
 test('the region carousel was removed from the home page on 2026-11-27 (owner request)', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(!html.includes('region-slide') && !html.includes('region-carousel.mjs'));
+});
+test('輪播沒進畫面不載圖、不換圖；進畫面才開始；商品詳情開著時停住', () => {
+  const ui = setup({banner: true, observe: true}), loaded = () => ui.slides.filter(s => s.image.src).length;
+  assert.equal(ui.ticking(), false);
+  ui.view(false);
+  assert.equal(ui.ticking(), false);
+  ui.view(true);
+  assert.equal(ui.ticking(), true); ui.tick(); assert.equal(ui.active(), 1);
+  const before = loaded(); ui.dialogs.push({open: true}); ui.tick(); ui.tick();
+  assert.equal(ui.active(), 1); assert.equal(loaded(), before); assert.equal(ui.ticking(), true);
+  ui.dialogs.length = 0; ui.tick(); assert.equal(ui.active(), 2);
+  ui.view(false); assert.equal(ui.ticking(), false);
 });

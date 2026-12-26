@@ -190,7 +190,7 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
  try{local?.removeItem('wj_checkout_last_code_v1')}catch{}
  try{pending=JSON.parse(session.getItem(key)||'null');if(pending){parseLookupCode(pending.payload.request_id+'.'+pending.secret);if(!Array.isArray(pending.payload.items))throw Error('invalid')}}catch{throw new CheckoutError('pending_unreadable')}
  // credential 有給就用它（下單時身分已經確認過），沒給才自己取。
- async function call(action,payload={},secret=null,captcha,credential){let response;const sent=Date.now();const member=credential===undefined?await token():credential;try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(20000)})}catch{throw new CheckoutError('connection')}
+ async function call(action,payload={},secret=null,captcha,credential,timeout=20000){let response;const sent=Date.now();const member=credential===undefined?await token():credential;try{response=await fetcher(CHECKOUT_ENDPOINT,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...(member?{Authorization:'Bearer '+member}:{})},body:JSON.stringify({action,payload,secret,captcha}),signal:AbortSignal.timeout(timeout)})}catch{throw new CheckoutError('connection')}
   const result=await response.json().catch(()=>({error:'unknown'}));if(!response.ok||result.error)throw new CheckoutError(CHECKOUT_ERRORS[result.error]?result.error:'unknown',response.status);noteServerTime(result,sent);return result.data;
  }
  // Payment reports carry 1-3 screenshots as multipart form data; the server checks the files.
@@ -250,7 +250,7 @@ export function createCheckoutService({session,local,fetcher=fetch,random=crypto
   async report(code,report,files){const {id,secret}=parseLookupCode(code);return whole(await callReport({id,report},secret,files),id)},
   async cancel(code){const {id,secret}=parseLookupCode(code);return whole(await call('cancel',{id},secret),id)},
   // Signed-in members reach their own orders by id; the server checks ownership.
-  async myOrders(){const list=await call('my_orders');if(!Array.isArray(list))throw new CheckoutError('unknown');return list},
+  async myOrders({timeout}={}){const list=await call('my_orders',{},null,undefined,undefined,timeout);if(!Array.isArray(list))throw new CheckoutError('unknown');return list},
   async lookupMember(id){return whole(await asMember(t=>call('lookup',{id},null,undefined,t)),id)},
   async cancelMember(id){return whole(await asMember(t=>call('cancel',{id},null,undefined,t)),id)},
   async reportMember(id,report,files){return whole(await asMember(t=>callReport({id,report},null,files,t)),id)}

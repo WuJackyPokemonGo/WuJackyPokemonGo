@@ -131,6 +131,10 @@ header :focus-visible,.page-head :focus-visible{outline-color:#8ab8ff}
 .card{border-radius:18px;box-shadow:0 10px 30px #0b14241a}
 .step{background:var(--navy-btn);color:var(--gold-btn)}
 .eyebrow{color:#51596b}
+/* 主程式載不到時的說明（每頁 HTML 內的 wjLoadFailed）。 */
+.load-failed{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0;padding:14px 16px;border:2px solid #e8b83b;border-radius:14px;background:#fff1d6;color:#5a3d00;font-size:15px;line-height:1.6;text-align:left}
+.load-failed p{flex:1 1 100%;margin:0;color:#5a3d00}
+.load-failed :is(button,a){display:inline-flex;align-items:center;width:auto;min-height:44px;margin:0;padding:8px 14px;border:1px solid #8a6217;border-radius:10px;background:#fff;color:#5a3d00;font-weight:700;font-size:15px;overflow-wrap:anywhere}
 #message:not(:empty){position:relative;box-shadow:0 10px 30px #0b14241a}
 .member-bar{padding:10px 16px;border-radius:14px;background:#fff;box-shadow:0 10px 30px #0b14241a}
 /* 主要按鈕和首頁一樣用金色，一頁只有一個 */

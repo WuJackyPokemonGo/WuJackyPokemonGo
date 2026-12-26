@@ -25,7 +25,7 @@ test('published snapshot is valid public catalog data',()=>{
 });
 test('storefront uses the fallback loader and tells customers when showing the backup',()=>{
  const src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
- assert.match(src,/loadCatalogWithFallback\(\)/);assert.match(src,/catalogBackupNotice\(/);
+ assert.match(src,/await loadCatalogWithFallback\(fetch,\{onFirst:/);assert.match(src,/catalogBackupNotice\(/);
 });
 test('catalog backup notice: 9 languages, says live data failed, never says ordering is paused (Jacky 12/14)',async()=>{
  const {catalogBackupNotice,NOTICE_LANGS}=await import('../catalog-backup-notice.mjs');

@@ -1,5 +1,7 @@
 // Event time is separate from artwork release and from product inventory.
-const parts=(date,zone)=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(date)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+// 建立格式器很慢（慢手機上每次重畫會累積到一秒以上），同一個時區只建一次。
+const formatters=new Map(),formatter=zone=>{let f=formatters.get(zone);if(!f)formatters.set(zone,f=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}));return f};
+const parts=(date,zone)=>Object.fromEntries(formatter(zone).formatToParts(new Date(date)).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
 export function zonedInstant(local,zone){
  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local))throw Error('An explicit local date and time is required');
  const [y,m,d,h,min]=local.match(/\d+/g).map(Number),wall=Date.UTC(y,m-1,d,h,min);let value=wall;

@@ -53,7 +53,7 @@ test('watchlist rows: sold out can go to the cart, coming soon cannot, delisted 
 test('watchlist UI is wired with accessible hearts and an honest device-only note',()=>{
  const shop=read('shop.html'),js=read('storefront.mjs');
  assert.match(shop,/id="headerWatch"[^>]*aria-label="查看追蹤清單"/);assert.match(shop,/id="headerWatchCount"/);
- assert.match(shop,/<dialog id="watchDialog">/);assert.match(shop,/追蹤清單只存在這台裝置的瀏覽器，換裝置不會同步。/);
+ assert.match(shop,/<dialog id="watchDialog" aria-labelledby="watchTitle">/);assert.match(shop,/追蹤清單只存在這台裝置的瀏覽器，換裝置不會同步。/);
  assert.doesNotMatch(shop+js,/雲端備份|已同步|cloud backup/i);
  assert.match(js,/t\('從追蹤清單移除：'\):t\('加入追蹤清單：'\)/);assert.match(js,/aria-pressed/);
  assert.ok(shop.indexOf('id="headerWatch"')<shop.indexOf('id="headerCart"'),'heart entry sits beside the cart');

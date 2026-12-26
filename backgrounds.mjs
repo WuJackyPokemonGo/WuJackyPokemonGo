@@ -220,7 +220,11 @@ function loadReferenceDetails(){
    }
   }).catch(()=>{referenceRequest=null});
 }
-function openDetail(r){active=r;$('backgroundLinkStatus').textContent='';$('backgroundLinkText').hidden=true;renderDetail(r);$('backgroundDialog').showModal();compactDetail(r);loadReferenceDetails();track('background_view',r.background_id);const url=new URL(location.href);url.searchParams.set('background',r.background_id);history.replaceState(null,'',url)}
+// 詳情關閉後焦點回到原本的卡片。商品狀態每分鐘更新會重建卡片，原本的按鈕可能已經換成新的。
+let detailOpener=null;
+$('backgroundDialog').addEventListener('close',()=>{const from=detailOpener,at=document.activeElement;detailOpener=null;if(!from||$('bgViewer').open||(at&&at!==document.body&&!$('backgroundDialog').contains(at)))return;
+ const card=[...document.querySelectorAll('#backgrounds [data-bg]')].find(n=>n.dataset.bg===from.id),target=from.node?.isConnected?from.node:card?.querySelector(from.zoom?'.cardzoom':'.cardbutton');target?.focus({preventScroll:true})});
+function openDetail(r){const at=document.activeElement;detailOpener={node:at,id:at?.closest?.('[data-bg]')?.dataset.bg??r.background_id,zoom:!!at?.classList?.contains('cardzoom')};active=r;$('backgroundLinkStatus').textContent='';$('backgroundLinkText').hidden=true;renderDetail(r);$('backgroundDialog').showModal();compactDetail(r);loadReferenceDetails();track('background_view',r.background_id);const url=new URL(location.href);url.searchParams.set('background',r.background_id);history.replaceState(null,'',url)}
 $('copyBackgroundLink').onclick=async()=>{
  const row=active;
  if(!row)return;
@@ -359,12 +363,14 @@ async function load(){
   $('loadStatus').replaceChildren(node('p',tr('圖鑑暫時無法載入，請稍後重試。','The background collection could not be loaded. Please try again.')),btn(tr('重新載入','Retry'),load));
  }
 }
+// 詳情裡的按鈕、連結重畫後，焦點放回同一個位置（同一區的第幾個）。
+function keepDetailFocus(paint){const at=document.activeElement,box=$('backgroundDialog').contains(at)?at.closest('[id]:not(button):not(a)'):null,list=()=>[...box.querySelectorAll('button,a')],i=box?list().indexOf(at):-1,after=at?.classList?.contains('detail-more')?at.previousElementSibling:null;paint();if(!$('backgroundDialog').open||at?.isConnected)return;const next=after?after.nextElementSibling:i>=0?list()[Math.min(i,list().length-1)]:null;(next?.matches?.('button,a')?next:$('backgroundDialog').contains(at)||box||after?$('closeDetail'):null)?.focus({preventScroll:true})}
 async function refreshProducts(){
  if(catalogRequest)return catalogRequest;
  catalogRequest=(async()=>{
   try{const loaded=await loadCatalogWithFallback();products=loaded.products;stockState='ready';lastStockUpdate=loaded.snapshotAt?new Date(loaded.snapshotAt):new Date()}
   catch{products=[];stockState='error'}
-  finally{catalogRequest=null;render();renderStockStatus();if(active)renderDetail(active)}
+  finally{catalogRequest=null;render();renderStockStatus();if(active)keepDetailFocus(()=>renderDetail(active))}
  })();renderStockStatus();return catalogRequest;
 }
 $('refreshStock').onclick=refreshProducts;

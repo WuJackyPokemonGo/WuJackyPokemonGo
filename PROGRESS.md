@@ -1,3 +1,13 @@
+## 2026-12-27 慢手機、載入失敗、無障礙（Claude；分支 claude/friendly-cray-wave3，未合併、未部署）
+
+- 圖鑑卡頓：activity-feed-service.mjs 同一時區的時間格式器只建一次。本機 CPU 降 4 倍：打一個字 1469→235 毫秒，切分類 1012→194，每分鐘自動更新 1189→133。
+- 資料庫 3.5 秒沒有任何回應就先顯示備份並暫停下單，最新資料到了自動換上（storefront-service.mjs 的 onBackup）；結帳頁不用備份。本機模擬 23.1→3.9 秒。
+- 備份較舊時第一批商品先畫，其餘同時讀（onFirst、expected）。
+- 主程式載不到時，頁面內的 wjLoadFailed 顯示原因、重新載入、LINE、Email；LINE 連結直接寫在 HTML，網址要和 contact.mjs 相同（測試會比對）。
+- 商品頁改讀 data/product-backgrounds.json（npm run build 產生，約 69 KB，圖鑑原檔 1.6 MB）。改 backgrounds.json 後一定要重新 build。
+- 九大地區輪播進畫面才載圖，商品詳情開著時停住。會員頁兩次讀取共用 20 秒。
+- 檢查：scripts/slow-network-check.cjs（要用 stage-pages 打包後的目錄）。
+
 ## 2026-12-27 後台複驗補修（Claude；未合併、未部署，SQL 未執行）
 
 - 開訂單先開視窗再讀，網路慢時馬上看得到「讀取訂單中…」；送出訂單途中按 Esc 不會關掉表單；看過的錯誤不再重複出現。

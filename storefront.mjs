@@ -60,7 +60,7 @@ function labelMedia(media,p){
 // 卡片圖片：放大或拼貼、反光、大師球和套組標示。
 function dressCard(media,p){
  const photo=media.querySelector('img.cover');if(photo?.parentElement===media)addFoil(cardFrame(photo,p.images[0].path),p);
- const marks=cardMarks(p);if(marks){media.append(marks);labelMedia(media,p)}media.classList.toggle('is-master',isMaster(p));
+ const marks=cardMarks(p);if(marks){media.append(' ',marks);labelMedia(media,p)}media.classList.toggle('is-master',isMaster(p));
 }
 function replaceCover(old,next,p){
  const media=old.closest('.product-media');
@@ -338,8 +338,24 @@ $('copy').onclick=async()=>{if(!cart.length)return;const text=inquiryText(produc
 let snapshotAt=null;
 // Supabase unreachable: the backup catalogue is shown and ordering is paused; say so at the very top.
 function showBackupBanner(){const b=$('backupBanner');if(!b)return;$('backupBannerText').textContent=catalogBackupNotice(snapshotAt);b.hidden=false}
-async function load(){catalogReady=false;snapshotAt=null;syncOrderMode();const statusBox=$('loadStatus');delete statusBox.dataset.snapshotNotice;$('headerCart').disabled=true;statusBox.hidden=false;statusBox.textContent=t('正在載入商品…');try{const loaded=await loadCatalogWithFallback();products=loaded.products;snapshotAt=loaded.snapshotAt;track('page_view');track.source('store');// 已下架的商品只在讀到最新目錄時清掉；備份目錄可能比較舊，不能拿來刪客人的購物車。
-  if(!snapshotAt&&cartStore.read().some(i=>!products.some(p=>p.id===i.id)))cartStore.update(list=>list.filter(i=>products.some(p=>p.id===i.id)));watch=watchStore.read();catalogReady=true;syncOrderMode();renderWatchBadge();renderFilters();renderProducts();afterFirstPhoto(loadPreviewCovers);renderCart();$('headerCart').disabled=false;$('headerWatch').disabled=false;statusBox.hidden=!snapshotAt;if(snapshotAt){statusBox.dataset.snapshotNotice='1';statusBox.textContent=catalogBackupNotice(snapshotAt);showBackupBanner()}window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}));const linkedProduct=new URL(location.href).searchParams.get('product');const target=products.find(p=>p.id===linkedProduct);if(target&&new URL(location.href).searchParams.get('from')==='bg'){try{sessionStorage.setItem('wj_from_bg','1')}catch{}track('background_referral',target.id)}openCartFromLink();if(target)openDetail(target);else if(linkedProduct){delete statusBox.dataset.snapshotNotice;statusBox.hidden=false;statusBox.textContent=tr('這項商品目前未公開或已下架，請瀏覽其他商品或聯絡我。','This product is unavailable. Browse other products or contact me.')}}catch{catalogReady=false;syncOrderMode();window.dispatchEvent(new Event('wj-products-error'));statusBox.replaceChildren(el('p',t('商品資料暫時無法載入，請稍後重試。')),button(t('重新載入'),load,'btn alt'));$('count').textContent='';$('products').replaceChildren();positionShopRegions()}}
+let loadTurn=0,pageCounted=false;
+async function load(){const turn=++loadTurn,mine=()=>turn===loadTurn;catalogReady=false;snapshotAt=null;syncOrderMode();const statusBox=$('loadStatus');delete statusBox.dataset.snapshotNotice;$('headerCart').disabled=true;statusBox.hidden=false;statusBox.textContent=t('正在載入商品…');
+ try{const loaded=await loadCatalogWithFallback(fetch,{onFirst:rows=>{if(mine())showFirst(rows)},onBackup:backup=>{if(mine())applyCatalog(backup)}});if(!mine())return;
+  // 備份已經在畫面上，最後還是讀不到最新資料：維持原樣，不重畫。
+  if(!(loaded.snapshotAt&&catalogReady&&snapshotAt===loaded.snapshotAt))applyCatalog(loaded)}
+ catch{if(!mine())return;catalogReady=false;syncOrderMode();window.dispatchEvent(new Event('wj-products-error'));statusBox.replaceChildren(el('p',t('商品資料暫時無法載入，請稍後重試。')),button(t('重新載入'),load,'btn alt'));$('count').textContent='';$('products').replaceChildren();moreProducts.hidden=true;paintFilterStatus(true);positionShopRegions()}}
+// 第一批商品先畫出來；件數、篩選、購物車和下單等全部讀完才開。有搜尋或篩選時不先畫，免得結果不完整。
+function showFirst(rows){if($('search').value.trim()||selected.size||$('sort').value!=='manual'||[...new URL(location.href).searchParams.keys()].some(k=>!['lang','product','cart','from'].includes(k)))return;products=rows;renderProducts();$('count').textContent='';moreProducts.hidden=true}
+// 備份先上、最新資料後到時會跑兩次：第二次換掉商品資料，開著的商品詳情留在原本那一件。
+function applyCatalog(loaded){const statusBox=$('loadStatus'),dialog=$('detailDialog'),focused=document.activeElement?.closest?.('#products .card')?.querySelector('[data-watch-id]')?.dataset.watchId,focusClass=focused&&[...document.activeElement.classList].find(c=>['product-media','product-title','buy-now','card-add','watch-toggle','card-detail-link'].includes(c));
+ products=loaded.products;snapshotAt=loaded.snapshotAt;if(!pageCounted){pageCounted=true;track('page_view');track.source('store')}// 已下架的商品只在讀到最新目錄時清掉；備份目錄可能比較舊，不能拿來刪客人的購物車。
+ if(!snapshotAt&&cartStore.read().some(i=>!products.some(p=>p.id===i.id)))cartStore.update(list=>list.filter(i=>products.some(p=>p.id===i.id)));watch=watchStore.read();catalogReady=true;syncOrderMode();renderWatchBadge();paintFilterStatus(false);renderFilters();renderProducts();afterFirstPhoto(loadPreviewCovers);renderCart();$('headerCart').disabled=false;$('headerWatch').disabled=false;
+ if(focusClass)[...document.querySelectorAll('#products [data-watch-id]')].find(n=>n.dataset.watchId===focused)?.closest('.card').querySelector('.'+focusClass)?.focus({preventScroll:true});
+ delete statusBox.dataset.snapshotNotice;statusBox.hidden=!snapshotAt;if(snapshotAt){statusBox.dataset.snapshotNotice='1';statusBox.textContent=catalogBackupNotice(snapshotAt);showBackupBanner()}window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}));if($('watchDialog').open)renderWatch();
+ if(dialog.open&&active){const now=products.find(p=>p.id===active.id);if(now){active=now;renderDetail(now);return}dialog.close()}
+ const linkedProduct=new URL(location.href).searchParams.get('product');const target=products.find(p=>p.id===linkedProduct);if(target&&new URL(location.href).searchParams.get('from')==='bg'){try{sessionStorage.setItem('wj_from_bg','1')}catch{}track('background_referral',target.id)}openCartFromLink();if(target)openDetail(target);else if(linkedProduct){delete statusBox.dataset.snapshotNotice;statusBox.hidden=false;statusBox.textContent=tr('這項商品目前未公開或已下架，請瀏覽其他商品或聯絡我。','This product is unavailable. Browse other products or contact me.')}}
+// 商品讀不到時，篩選欄也要說明，不能只剩空白。
+function paintFilterStatus(failed){let note=$('filterStatus');if(!failed){note?.remove();return}if(!note){note=el('p',null,'muted filter-status');note.id='filterStatus';$('filters').before(note)}note.textContent=tr('商品讀取後才能篩選。','Filters appear once products load.')}
 $('language').value=getLocale();
 $('language').onchange=()=>{setLocale($('language').value);syncCrossLinks();$('catalogMessage').hidden=true;translateStatic();applyShowcaseText();initContactLinks();renderFilters();renderProducts();renderCart();if(active)renderDetail(active);if($('watchDialog').open)renderWatch();if($('loadStatus').dataset.snapshotNotice)$('loadStatus').textContent=catalogBackupNotice(snapshotAt);if(snapshotAt)showBackupBanner();paintOrderState();window.dispatchEvent(new Event('wj-language-change'))};
 load();
@@ -367,7 +383,10 @@ syncCrossLinks();
 // Products still waiting for photos borrow their linked atlas background as a labelled preview.
 // 第一張商品圖先載完，再抓背景資料：兩個一起載會讓客人晚看到商品。最多等 4 秒。
 function afterFirstPhoto(run){const img=document.querySelector('#products img.cover');let done=false;const go=()=>{if(!done){done=true;window.dispatchEvent(new Event('wj-first-photo'));run()}};if(!img||img.complete&&img.src)return go();img.addEventListener('load',go);img.addEventListener('error',go);setTimeout(go,4000)}
-async function loadPreviewCovers(){const waiting=products.filter(p=>!(p.images??[]).length);if(!waiting.length)return;try{const records=await loadBackgroundRecords();for(const p of waiting){const b=backgroundsForProduct(records,p.id).find(x=>x.image);if(b)previewCovers.set(p.id,b)}if(previewCovers.size){renderProducts();if(active&&$('detailDialog').open)renderDetail(active)}}catch{}}
+async function loadPreviewCovers(){const waiting=products.filter(p=>!(p.images??[]).length);if(!waiting.length)return;try{const records=await loadBackgroundRecords(),fresh=new Set();for(const p of waiting){const b=backgroundsForProduct(records,p.id).find(x=>x.image);if(b){if(!previewCovers.has(p.id))fresh.add(p.id);previewCovers.set(p.id,b)}}if(!fresh.size)return;
+ // 只換需要的卡片，不重畫整個目錄。
+ for(const heart of document.querySelectorAll('#products [data-watch-id]')){const id=heart.dataset.watchId,old=fresh.has(id)&&heart.closest('.card')?.querySelector('.product-media .cover'),p=old&&products.find(x=>x.id===id);if(p)replaceCover(old,cover(p),p)}
+ if(active&&fresh.has(active.id)&&$('detailDialog').open)renderDetail(active)}catch{}}
 // Home refresh: events, quick search and deep links share the loaded public catalog.
 // 其他頁選單的「購物車」連到 shop.html?cart=1：商品載入後直接打開購物車，網址同時清乾淨。
 function openCartFromLink(){const u=new URL(location.href);if(u.searchParams.get('cart')!=='1')return;u.searchParams.delete('cart');replaceCatalogUrl(u);openInquiry()}
