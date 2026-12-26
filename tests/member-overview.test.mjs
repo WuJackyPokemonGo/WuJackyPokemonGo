@@ -12,8 +12,8 @@ async function setup(){
  const q=async(s,p=[])=>(await db.query(s,p)).rows;
  await q(`insert into auth.users(id,email) values($1,'owner@test.invalid'),($2,'helper@test.invalid')`,[OWNER,ADMIN2]);await q('insert into admin_profiles values($1)',[ADMIN2]);await q('insert into private.store_owner(user_id) values($1)',[OWNER]);
  const signup=async(email,{at='now()',login=null,line='假會員'}={})=>(await q(`insert into auth.users(email,created_at,last_sign_in_at,raw_user_meta_data) values($1,${at},${login??'null'},jsonb_build_object('wj_member','true','line_name',$2::text)) returning id`,[email,line]))[0].id;
- const order=async(user,{status='completed',amount=500,refund=0,created='now()',completed=null,code='WJ-0000-AAAA'}={})=>{const o=(await q(`insert into orders(status,public_subtotal_twd,refund_amount_twd,created_at,completed_at) values($1::order_status,$2,$3,${created},${completed??'null'}) returning id`,[status,amount,refund]))[0].id;
-  await q(`insert into app_settings(key,value) values('checkout_order:'||$1,jsonb_build_object('user_id',$2::text,'code',$3::text))`,[o,user,code]);return o};
+ const order=async(user,{status='completed',amount=500,refund=0,created='now()',completed=null,code='WJ-0000-'+crypto.randomUUID().slice(0,4).toUpperCase()}={})=>{const o=(await q(`insert into orders(status,public_subtotal_twd,refund_amount_twd,created_at,completed_at,public_code) values($1::order_status,$2,$3,${created},${completed??'null'},$4) returning id`,[status,amount,refund,code]))[0].id;
+  await q(`insert into app_settings(key,value) values('checkout_order:'||$1,jsonb_build_object('user_id',$2::text))`,[o,user]);return o};
  const as=async(u,fn)=>{await db.exec(`select set_config('request.jwt.claim.sub','${u??''}',false)`);await db.exec(u?'set role authenticated':'set role anon');try{return await fn()}finally{await db.exec('reset role')}};
  const call=(u,action,p={})=>as(u,async()=>(await q(`select public.owner_overview($1,$2::jsonb) r`,[action,JSON.stringify(p)]))[0].r);
  return {db,q,signup,order,call,as};

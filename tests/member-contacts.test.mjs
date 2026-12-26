@@ -42,8 +42,8 @@ test('聯絡管道：只改有給的欄位；人工核對要明確勾選；正�
 });
 test('訂單編號找會員；最近一張單時間；刪除會員連帶刪聯絡資料',async()=>{
  const {q,signup,call}=await setup();const m=await signup('a@test.invalid');
- const o=(await q(`insert into orders(status,created_at) values('awaiting_payment','2026-12-10T00:00:00Z') returning id`))[0].id;
- await q(`insert into app_settings(key,value) values('checkout_order:'||$1,jsonb_build_object('user_id',$2::text,'code','WJ-1210-ABCD'))`,[o,m]);
+ const o=(await q(`insert into orders(status,created_at,public_code) values('awaiting_payment','2026-12-10T00:00:00Z','WJ-1210-ABCD') returning id`))[0].id;
+ await q(`insert into app_settings(key,value) values('checkout_order:'||$1,jsonb_build_object('user_id',$2::text))`,[o,m]); // 正式格式：單號只在 orders.public_code
  assert.equal(await call(OWNER,'owner_roster','find_order',{code:' wj-1210-abcd '}),m);
  assert.equal(await call(OWNER,'owner_roster','find_order',{code:'WJ-0000-ZZZZ'}),null);
  assert.equal((await call(OWNER,'owner_roster','list'))[0].last_order_at,'2026-12-10T00:00:00+00:00');

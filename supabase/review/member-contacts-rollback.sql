@@ -4,6 +4,5 @@
 begin;
 drop function if exists public.owner_roster(text,jsonb);
 drop function if exists private.owner_roster(text,jsonb);
-drop index if exists public.app_settings_checkout_code;
 drop table if exists private.member_contacts;
 commit;

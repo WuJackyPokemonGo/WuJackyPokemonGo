@@ -62,12 +62,12 @@ begin
    select 'register' t,coalesce(u.created_at,a.created_at) at_,a.user_id,null::text ref from public.customer_accounts a left join auth.users u on u.id=a.user_id where 'register'=any(kinds)
    union all select 'login',u.last_sign_in_at,a.user_id,null from public.customer_accounts a join auth.users u on u.id=a.user_id where 'login'=any(kinds) and u.last_sign_in_at is not null
    union all select case l.action when 'checkout_created' then 'order_created' when 'checkout_payment_reported' then 'payment_reported' when 'checkout_payment_confirmed' then 'payment_confirmed' else 'cancelled' end,
-     l.created_at,(s.value->>'user_id')::uuid,s.value->>'code'
-    from public.audit_logs l join public.app_settings s on s.key='checkout_order:'||l.entity_id
+     l.created_at,(s.value->>'user_id')::uuid,x.public_code
+    from public.audit_logs l join public.app_settings s on s.key='checkout_order:'||l.entity_id left join public.orders x on x.id::text=l.entity_id
     where l.entity_type='order' and l.action in('checkout_created','checkout_payment_reported','checkout_payment_confirmed','checkout_cancelled','checkout_cancelled_by_owner','checkout_auto_cancelled')
      and s.value->>'user_id' ~ '^[0-9a-f-]{36}$'
      and (case l.action when 'checkout_created' then 'order_created' when 'checkout_payment_reported' then 'payment_reported' when 'checkout_payment_confirmed' then 'payment_confirmed' else 'cancelled' end)=any(kinds)
-   union all select 'completed',x.completed_at,(s.value->>'user_id')::uuid,s.value->>'code' from public.orders x join public.app_settings s on s.key='checkout_order:'||x.id::text
+   union all select 'completed',x.completed_at,(s.value->>'user_id')::uuid,x.public_code from public.orders x join public.app_settings s on s.key='checkout_order:'||x.id::text
     where 'completed'=any(kinds) and x.completed_at is not null and s.value->>'user_id' ~ '^[0-9a-f-]{36}$'
    union all select 'profile_changed',c.changed_at,c.user_id,'member' from private.member_profile_changes c where 'profile_changed'=any(kinds)
    union all select 'profile_changed',l.created_at,l.entity_id::uuid,'owner' from public.audit_logs l where 'profile_changed'=any(kinds) and l.entity_type='customer_account' and l.action='member_admin_edit')

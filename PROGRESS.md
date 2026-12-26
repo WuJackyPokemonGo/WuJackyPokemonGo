@@ -1,3 +1,8 @@
+## 2026-12-26 會員中心草稿：訂單編號改用訂單資料關聯（Claude；隔離分支，SQL 未執行、未合併）
+
+- 用訂單編號找會員、最近動態、內部帳號的已收款訂單，三處都改讀 orders.public_code；不再建立用不到的索引。
+- 測試資料改成正式格式，另外新增 tests/member-order-code.test.mjs：用自助下單函式建立訂單再搜尋。
+
 ## 2026-12-17 第九階段 A 組 P1：會員中心整合到最新 main、A／T／M 編號、LINE 標籤、Jacky 專用資料不外流（Claude；草稿 PR，SQL 未執行）
 
 - 整合：會員中心 #199～#203（P3 002a989）合併最新 main（含 #197 未付款上限、#198、#200 雙重驗證）；衝突只在 admin.html／cloud-admin.html（取 main）、PROGRESS、bundle 重建。會員模擬腳本的假 JWT 改成合法 base64url（#200 之後 supabase-js 會解析 JWT 判斷 MFA）。

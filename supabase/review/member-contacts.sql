@@ -20,8 +20,7 @@ create table if not exists private.member_contacts(
  updated_at timestamptz not null default now(),
  check((verify_status='manual_verified')=(verified_at is not null)));
 revoke all on table private.member_contacts from public,anon,authenticated;
--- 訂單編號搜尋：checkout_order 的 code（只在 owner_roster 內使用）
-create index if not exists app_settings_checkout_code on public.app_settings((value->>'code')) where key like 'checkout_order:%';
+-- 訂單編號只存在 orders.public_code（自助下單時產生，全大寫、不重複），app_settings 的 checkout_order 沒有這個欄位；搜尋時用訂單 ID 關聯。
 
 create or replace function private.owner_roster(p_action text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare r jsonb;uid uuid;before jsonb;ch text;
@@ -38,7 +37,7 @@ begin
  end if;
  if p_action='find_order' then
   -- 訂單編號（自助下單代碼）→ 會員 user_id；找不到回 null。完全相符、不分大小寫。
-  select s.value->>'user_id' into ch from public.app_settings s where s.key like 'checkout_order:%' and upper(s.value->>'code')=upper(btrim(p_payload->>'code')) limit 1;
+  select s.value->>'user_id' into ch from public.orders x join public.app_settings s on s.key='checkout_order:'||x.id::text where x.public_code=upper(btrim(p_payload->>'code')) limit 1;
   return to_jsonb(ch);
  end if;
  if p_action='save_contact' then

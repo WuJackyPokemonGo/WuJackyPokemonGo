@@ -150,8 +150,8 @@ test('內部帳號：列出管理員、測試帳號，以及他們「已收款�
  const t=await signup('qa@test.invalid','2026-01-01T00:00:00Z'),c=await signup('real@test.invalid','2026-01-02T00:00:00Z');
  await q(`select private.mark_test_account($1,'qa@test.invalid','測試',null)`,[t]);
  for(const [u,status,amt] of [[t,'completed',500],[t,'cancelled',300],[c,'completed',800]]){
-  const o=(await q(`insert into orders(status,public_subtotal_twd) values($1::order_status,$2) returning id`,[status,amt]))[0].id;
-  await q(`insert into app_settings(key,value) values('checkout_order:'||$1,jsonb_build_object('user_id',$2::text,'code',$3::text))`,[o,u,'WJ'+amt]);
+  const o=(await q(`insert into orders(status,public_subtotal_twd,public_code) values($1::order_status,$2,$3) returning id`,[status,amt,'WJ'+amt]))[0].id;
+  await q(`insert into app_settings(key,value) values('checkout_order:'||$1,jsonb_build_object('user_id',$2::text))`,[o,u]);
  }
  const n0=(await q('select count(*)::int n from orders'))[0].n;
  const r=await owner(OWNER,'internal');

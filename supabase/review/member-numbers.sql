@@ -277,7 +277,7 @@ begin
     from private.member_identity i left join auth.users x on x.id=i.user_id left join private.member_numbers m on m.user_id=i.user_id and m.retired_at is null where i.kind='test'),
    'test_emails',(select coalesce(jsonb_agg(jsonb_build_object('email',e.email,'note',e.note,'added_at',e.added_at) order by e.added_at),'[]') from private.internal_account_emails e),
    -- 內部帳號曾有的「已收款以上」自助訂單：M4 決策＝真實交易計入、模擬及測試交易排除；系統不自動判斷，列出來給 Jacky 逐筆確認，不刪任何訂單。
-   'paid_orders',(select coalesce(jsonb_agg(jsonb_build_object('order_id',o.id,'code',s.value->>'code','user_id',s.value->>'user_id','kind',private.member_kind((s.value->>'user_id')::uuid),'status',o.status,'created_at',o.created_at,
+   'paid_orders',(select coalesce(jsonb_agg(jsonb_build_object('order_id',o.id,'code',o.public_code,'user_id',s.value->>'user_id','kind',private.member_kind((s.value->>'user_id')::uuid),'status',o.status,'created_at',o.created_at,
      'amount',greatest(0,o.public_subtotal_twd+coalesce(o.private_adjustments_twd,0)-coalesce(o.refund_amount_twd,0))) order by o.created_at desc),'[]')
     from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text
     where s.value->>'user_id' ~ '^[0-9a-f-]{36}$' and private.member_kind((s.value->>'user_id')::uuid)<>'customer'
