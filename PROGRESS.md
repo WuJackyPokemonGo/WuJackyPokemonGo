@@ -12,6 +12,24 @@
 - 不標成 Product：Google 的商品標示只支援單一商品的頁面，清單輪播也不含商品，所以不會有 Google 商品版位。
 - 首頁新增 WebSite，商店資料補上頁尾已公開的 Facebook、Instagram。購買須知沒有加 FAQPage：多數答案開頁後才從條款載入，而且 Google 已在 2026 年 5 月停用這項顯示。
 
+## 2026-12-26 訂單、付款規則、會員中心整合（Claude；分支 claude/friendly-cray-orders-integration，未合併、未部署、SQL 未執行）
+
+- 從全站外觀開出，依序合入付款文字、訂單提醒與清單、付款規則與核實入帳時間、會員中心。衝突都在原始碼解，打包檔重新產生。
+- 後台：訂單詳情依序是下一步、對帳、付款時間、商品。會員搜尋只顯示和搜尋框相同的結果；查詢中、改字後、失敗時都不顯示會員卡。
+- 等候提醒 SQL 改成一個交易，提交前自我檢查；新增可重跑的回復檔。
+- Discord 通知結尾加編號。對方已收到但回應遺失時仍可能再送一次，兩則編號相同就是同一則。
+- 無法下單的說明補上「可能和其他客人用了同一個網路，請聯絡官方 LINE」。計算規則沒有改。
+- SQL 套用順序：checkout-notify-isolation → checkout-safety-f1-f3-f4-f5 → payment-grace → order-wait-reminders → order-rules-and-timing → member-numbers → member-contacts → member-overview；退回時相反。等候提醒要先部署 store-maintenance。會員編號、聯絡管道回復前要先匯出。
+- 檢查：tests/review-sql-sequence.test.mjs、tests/review-fixes-220.test.mjs、scripts/member-search-race-check.cjs。
+- 待辦：未付款筆數上限在共用網路時的計算方式，之後另外評估。
+- 未驗證：正式資料庫、pg_cron 實際排程、真的 Discord 訊息、iPhone 真機、LINE 內建瀏覽器、Safari。
+
+## 2026-12-26 付款與回報期限的文字統一（Claude；隔離分支，未合併、未部署）
+
+- Jacky 12/26 決定：轉帳、無卡存款、LINE Pay 在下單後 1 小時內付清、2 小時內回報；滿 2 小時仍未回報才自動取消。程式行為不變。
+- 改寫：repo 預設條款第 4 條（中英文）、會員頁和後台對自動取消訂單的說明、三份說明文件。結帳頁、購買須知、付款流程原本就是這個說法，沒有改。正式站後台的條款沒有動。
+- 新增 tests/pay-window-wording.test.mjs：全站檢查，防止「保留 1 小時就取消」之類的舊說法再出現；8591、海外的 24 小時規則不受影響。
+
 ## 2026-12-25 全站外觀統一與使用體驗調整（分支 claude/friendly-cray-site-style，未上線）
 
 - 選單：各頁同一組，加上購買須知和購物車（圖鑑、地圖不放會員）。商品目錄手機頁首改成一列；收藏和 LINE 在選單裡，收起的寬度必須和選單按鈕出現的寬度相同（600px）。
@@ -237,6 +255,26 @@
 - 測試：新增 tests/checkout-report-recheck-20261222.test.mjs 25 項，載入整份 checkout.mjs 和真正的 renderOrder，只替換瀏覽器元件、時間和伺服器回應；tests/pay-clock.test.mjs 逐字比對的兩行照新寫法更新。
 - 未處理：訪客返回後自動復原訂單、進度條文字。未驗收：真機退到背景與鎖定手機、BFCache。
 
+## 2026-12-26｜入帳時間保留秒數（Claude；隔離分支，SQL 未執行、未合併）
+- 後台登錄入帳時間可另外填秒數。明細只到分鐘、付款期限又落在同一分鐘時，顯示「無法判斷」並說明原因，不判成準時或晚付。
+- 付款期限顯示到秒。已併入 #232 的下單限制說明修正。
+- 測試：tests/order-rules-and-timing.test.mjs 增加 1 項。
+
+## 2026-12-22｜訂單保留當時設定、付款時間提示（SQL 草稿，未執行、未合併）
+- supabase/review/order-rules-and-timing.sql（回復：同名 -rollback.sql）：新訂單補記下單當時的設定、條款代碼與原本付款期限，舊訂單不補；公開設定多回傳 max_unpaid_per_buyer；後台可登錄核實的入帳時間。
+- 後台訂單詳情新增「付款時間」區塊：準時付款、準時付款但較晚或沒有回報、晚付款、無法判斷。只提醒，不改訂單狀態。資料庫還沒套用時顯示「無法判斷」。
+- 測試 tests/order-rules-and-timing.test.mjs（PGlite 假資料）；和 #220 的 SQL 兩種套用順序結果相同。
+
+## 2026-12-26｜下單限制說明補齊（Claude；隔離分支，未合併）
+- 未付款訂單上限的中英文說明補上「已回報付款、等本店核對的訂單也算在內」，結帳頁、展示頁、被擋下時的訊息和後台欄位名稱一致。只改說明，計算方式不變。
+- 測試：tests/order-rules-20261222.test.mjs 增加 1 項。
+
+## 2026-12-22｜付款期限與下單限制改讀設定（前台草稿，未合併）
+- 新增 order-rules.mjs：購買須知、結帳頁摘要、付款流程說明裡的付款期限、回報期限、每單件數、未付款筆數，都由結帳設定產生。讀不到就用不含數字的說法；能不能付款的判斷不受影響，仍照訂單自己的期限。
+- 已回報的訂單統一寫「保留到本店確認收款或取消訂單」。
+- 未付款筆數要等資料庫的 config 回傳 max_unpaid_per_buyer 才會顯示數字，之前先寫「也有上限」。
+- 測試 tests/order-rules-20261222.test.mjs 6 項；既有 6 個測試檔的比對文字改成新寫法。
+
 ## 2026-12-22 V4.3 小修：商品名稱括號不斷行、翻譯重複鍵（Claude；草稿 PR，疊在 #229 605e670 上，未合併、未部署）
 
 - 商品名稱「（大師球）」在小螢幕斷成「（大師／球）」：新檔 product-name-wrap.mjs 把短括號（7 個中文字以內）包成不換行的 span，用在商品卡、詳情標題、購物車、追蹤清單、首頁新品。文字內容不變；只處理全形括號，英文名稱不變；太長的括號照舊換行，有「・」分段時只保護最後一段。
@@ -409,6 +447,81 @@
 - 購買流程第 ③ 步拆三種：轉帳／無卡／LINE Pay 在訂單頁回報；8591（台灣區、香港區）在專屬賣場購買、不需網站回報；港幣／人民幣／令吉／美元依官方 LINE 報價付款、截圖傳 LINE、不需網站回報（依 checkout-service.mjs p8591_no_report 與海外流程現況）。
 - FAQ「付款後多久收到？」加導讀「先付款核對（第 10 條）、確認收款後才計交付時間（第 11 條）、8591 與海外依第 9 條」，改引用第 10、11 條原文；導讀不寫時數，時數以正式條款為準。
 - 測試：npm run build、npm test 782/782、check-site 通過；新增 tests/guide-payment-flow-20261216.test.mjs。本機 Playwright（條款與付款設定用模擬資料，非正式條款）320／390px：港幣組出現 8591 香港區、無水平捲動、無 JS 錯誤。正式站與真機未驗收。
+
+## 2026-12-26 訂單通知草稿的審查修正（Claude；隔離分支，SQL 未在任何遠端執行）
+
+- payment-grace.sql 整份放進同一個交易；新增 checkout-safety-f1-f3-f4-f5-rollback.sql，本機比對函式內容和權限與套用前相同。
+- 自動取消、即將到期、待核對、待交付四種提醒補上事件名稱和訂單編號（兩份 store-maintenance/worker.mjs 都改，未部署）。
+- 「回報太久沒核對」只由 order-wait-reminders.sql 提醒；F 檔不再另外提醒。order-wait-reminders 兩個檔案照待上線版原樣帶入，沒有修改。
+- 順序：先部署 store-maintenance，再套 SQL。退回時相反。測試：tests/review-fixes-220.test.mjs 11 項。
+
+## 2026-12-19 第十階段 V3 P0-2 追加：Dot V3 的 8 種套用順序用 F 檔實檔重跑（Duet；草稿 PR #218，未合併、未執行於遠端）
+
+- Dot 用舊 #204（1121b18）測 8 種順序 5 過 3 不過。改用第 2 版隔離＋F 檔實檔（tests/fixtures/checkout-safety-f-6992640.sql，原文未改）在本機 PGlite 重跑，通知佇列故障注入：
+  I、I→I、F→I、I→F→I、寬限先→I、F→I→F→I、寬限前基準→I→寬限（第 1 版卡在 anchor 2）：全部通過，逾時單取消、已回報單保留、再跑不重複取消。
+  I→F（F 之後沒再跑隔離）：F 重建的 checkout_notify_cancelled 沒有外殼，assert 會報 unwrapped；不重包時自動取消回 -1（不是靜默 0），逾時單仍待付款，失敗記在 checkout_failures。
+- 建議 F 檔結尾加一行（有隔離就重包並 assert，沒有就跳過）；加上後 I→F、F→I→F→I→F 都通過。F 檔屬另一個工作階段的分支，本 PR 沒改它。
+- 測試：tests/checkout-notify-isolation-f-order.test.mjs 8 項。
+
+## 2026-12-19 第十階段 V3 P0-2：通知隔離第 2 版（Duet；SQL 草稿，未在任何遠端資料庫執行）
+
+- 取代 #204 第 1 版的同名檔案 supabase/review/checkout-notify-isolation.sql（#204 不關、不改，另開草稿 PR）。
+- 修正：外殼帶固定標記，用 checkout_isolation_status()／assert() 判斷是否真的生效，不再用「*_unsafe 存在」就跳過；被 create or replace 蓋掉時重跑本檔會換上新內容並重建外殼。外殼參數名稱照原函式，避免日後 create or replace 被 Postgres 拒絕。
+- payment-grace.sql 開頭先 unwrap、結尾 wrap＋assert（沒套隔離時跳過）；overseas-orders、p8591-region 是已上正式的 migration，檔案不改，重跑時手動拆、包。
+- 逾時取消整輪失敗回 -1，checkout_failures 多記 last_context.overdue_active；外殼權限逐一照抄原函式，*_unsafe 只留擁有者。
+- 回復檔支援第 2 版與第 1 版；保留 checkout_failures 紀錄。
+- 測試（Jacky 12/19 批准的本機 PGlite 假資料）：tests/checkout-notify-isolation.test.mjs 10 項：正常建立、重複套用、兩種套用順序、重貼 canonical 函式／F 檔、通知失敗、付款回報通知失敗、核心錯誤照樣報錯、自動取消失敗、交易回滾、拆包與回復。全套 805/805（含 31 個 PGlite 檔）。
+
+## 2026-12-17 第九階段 P0-1：通知失敗不得卡住取消、下單、付款回報（Claude；草稿 PR，SQL 未執行）
+
+- 核對結果：checkout_expire_due 在同一交易裡取消逾時訂單後呼叫 checkout_8591_reminders，提醒出錯會整筆回滾（庫存不釋放）。而且 checkout_expire_due 也被 self_checkout（下單、我的訂單、付款回報／取消）與 admin_checkout（列表）先呼叫，所以同一個錯誤會讓客人無法下單、無法回報付款、後台列表打不開。checkout_notify（新訂單、付款回報通知）也沒有保護。比 41 號文件 R1 原本寫的範圍大。
+- 草稿 supabase/review/checkout-notify-isolation.sql＋rollback：不改任何函式內容，只把 checkout_notify、checkout_8591_reminders、checkout_expire_due（以及 F 檔的兩個函式，存在才包）改名成 *_unsafe，原名換成「出錯只記錄、不丟錯」的外殼；新增 private.checkout_failures（同類錯誤一列，記次數與最後錯誤）。可重跑；回復只是拆外殼、改回原名。
+- F 檔分支（claude/checkout-safety-f1-f3-f5-1797413609，6992640）同步：已套用 isolation 時改 checkout_expire_due_unsafe，兩者可任意順序套用。
+- 測試：本輪禁止執行任何 SQL（含本機），只做非 SQL 測試：新增 tests/checkout-notify-isolation.test.mjs 7 項（文字結構：可重跑、權限、錯誤紀錄、canonical 裡寫通知佇列的函式全在包覆清單、回復）；不含 PGlite 的單元測試 604/604；check-site 通過。
+- 待授權驗收：實際在本機／測試專案執行草稿、模擬通知寫入失敗時取消照常完成、plan cache 在改名後是否立刻使用新外殼（未確認）。
+
+## 2026-12-26 會員中心草稿：訂單編號改用訂單資料關聯（Claude；隔離分支，SQL 未執行、未合併）
+
+- 用訂單編號找會員、最近動態、內部帳號的已收款訂單，三處都改讀 orders.public_code；不再建立用不到的索引。
+- 測試資料改成正式格式，另外新增 tests/member-order-code.test.mjs：用自助下單函式建立訂單再搜尋。
+
+## 2026-12-17 第九階段 A 組 P1：會員中心整合到最新 main、A／T／M 編號、LINE 標籤、Jacky 專用資料不外流（Claude；草稿 PR，SQL 未執行）
+
+- 整合：會員中心 #199～#203（P3 002a989）合併最新 main（含 #197 未付款上限、#198、#200 雙重驗證）；衝突只在 admin.html／cloud-admin.html（取 main）、PROGRESS、bundle 重建。會員模擬腳本的假 JWT 改成合法 base64url（#200 之後 supabase-js 會解析 JWT 判斷 MFA）。
+- A／T／M（Jacky 第九階段批准）：member-numbers.sql 改成三軌獨立序號（A 管理員、T 測試、M 正式會員），各從 000001 起、預設順序 A→T→M、Jacky 本人排 A000001；號碼綁 user_id、改 Email 不變、永久不重用、允許跳號；同時註冊靠 sequence＋每帳號一個有效號碼的唯一索引＋advisory lock。內部分類（private.member_identity）與管理權限（admin_profiles）分開：新增管理員自動記 admin；移除或暫停權限不會變成客戶；改分類只能 Jacky 明確操作（set_kind，要理由、Jacky 本人不能改成客戶、仍有權限的不能改成客戶）；換分類時舊號標「reclassified」作廢、發新軌號碼，舊號一併顯示。測試帳號仍要完整 UID＋完整 Email 相符，不用前綴。未註冊的歷史客戶不建會員。
+- 權限漏洞修正：原本標記測試帳號、改分類、儲存聯絡管道會寫 public.audit_logs（兩位管理員都讀得到，也會進後台備份），改寫 Jacky 專用的 private.owner_audit。
+- LINE：會員頁加「官方 LINE 標籤只用一個：已註冊會員」說明與複製按鈕（只給正式會員）；客戶備註改寫 LINE 原始名稱（「LINE：小明」，不含編號），好友自訂名稱才是「M000001｜小明」。不串 LINE API、不自動綁定。
+- 測試（本機實跑）：非 SQL 測試 614/614＋會員 PGlite 檔中的純 JS 測試 7/7、新增 tests/member-numbers-static.test.mjs 6/6、check-site 通過、member-numbers-check 7/7、customers-autoload-check 12/12、member-contacts-check 11/11（新增「篩選＋排序＋搜尋切頁後保留」）、member-overview-check 12/12、crm-ui-check 10/10。
+- 未執行（第九階段禁止任何 SQL，含本機 PGlite）：tests/member-numbers.test.mjs 已改寫成 A／T／M 9 項、member-contacts／member-overview 的 SQL 測試；PR 的 GitHub CI 會自動跑（未確認結果）。
+- 待 Jacky：M1 Jacky UID、M2 test／test2 完整 Email 與 UID（只在 SQL Editor 填，不進 repo）；Jacky 專用資料不在後台備份內，只靠 Supabase 平台備份（要不要另做 Jacky 專用匯出待決定）。
+
+## 2026-12-17 會員中心 P3：客戶總覽與最近動態（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-overview.sql＋rollback（需先套用 member-numbers.sql、member-contacts.sql）：owner_overview RPC，只有 Jacky 本人（is_store_owner）能呼叫。summary：正式會員、今日新增、今日登入、7／30 天活躍（登入、建立訂單、回報付款）、已消費／未消費、回購、回購率（回購÷已消費）、累積營收（與會員卡同一公式），全部以台北時間計、排除管理員與測試帳號。activity：註冊、最近一次登入、建立訂單、回報付款、確認收款、取消、完成交易、修改會員資料（客人／後台），由新到舊、每頁最多 100 筆，以 cursor 翻頁（同一時間點多筆不漏不重複），可篩客戶、日期範圍、類型，內部帳號要明確要求才列。只讀，不新增任何資料表；新增一個 audit_logs 索引。
+- 後台（Jacky 本人）：會員區多四個分頁「客戶總覽｜客戶名單｜最近動態｜內部帳號」，預設客戶名單；總覽、動態點了才讀（總覽 60 秒內不重讀），不經過 run。動態依台北日期分組、一行一筆（「14:32　M000018　登入網站（最近一次）」），點一筆開會員頁，「載入更多」接續。資料庫還沒套用 P3 時說明原因，不影響名單。內部帳號區從名單底下移成分頁（名單底下留連結）。另一位管理員看不到分頁、不會呼叫 owner_overview。
+- 測試：npm test 810/810（新增 member-overview 8 項：權限、統計定義與台北日界線、排除內部帳號、營收與會員卡一致、動態順序／篩選／翻頁／同時間點、不補造、回復、畫面純函式、前台 bundle 不含 owner_overview）、check-site、新增 scripts/member-overview-check.cjs 12/12（含 320／375／390／430px），customers-autoload-check 12/12、member-numbers-check 7/7（選擇器配合新分頁調整）、member-contacts-check 10/10、crm-ui-check 10/10。checkout-admin-acceptance 3/8 與 main 相同（既有）。
+- 待授權驗收：真實資料的統計數字、正式 audit_logs 筆數與索引效果、last_sign_in_at 在 Token 自動更新時是否不變（未確認）。
+
+## 2026-12-17 會員中心 P2：聯絡管道、LINE 對應、客戶名單篩選排序（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-contacts.sql＋rollback（需先套用 member-numbers.sql）：private.member_contacts（主要聯絡管道 7 選項、LINE 原始／自訂名稱、人工核對狀態與日期、正式 LINE 綁定欄位本輪一律否）、owner_roster RPC（list：最近登入 last_sign_in_at、最近一張單；find_order：訂單編號找會員；save_contact：只改有給的欄位、留 audit）。只有 Jacky 本人。
+- 後台（Jacky 本人）：卡片多一行「聯絡管道・核對・最近登入」；篩選 6 種；排序加最近登入、最近動作、成交次數；搜尋在瀏覽器比對全部欄位（含 LINE 原始／自訂名稱、M 編號），訂單編號 WJ-MMDD-XXXX 由伺服器找；會員頁聯絡管道表單（人工核對要自己勾，不會依同名或相似 Email 自動認定）、客戶備註格式產生／複製／加到最前面（不覆蓋、不重複、500 字上限）、複製 LINE 自訂名稱「M000001｜小明」。不串接 LINE、不改 LINE 名稱、不發訊息。
+- 測試：npm test 802/802（新增 member-contacts 7 項）、check-site、crm-ui-check 10/10、customers-autoload-check 12/12、member-numbers-check 7/7、新增 member-contacts-check 10/10（含 320／375／390／430px）。
+- 待授權驗收：last_sign_in_at 在 Token 自動更新時是否不變（Supabase 行為，正式未確認）；真實資料的篩選數字。
+
+## 2026-12-17 會員中心 P1：永久會員編號、內部帳號、Jacky 本人專用權限（Claude；草稿 PR，SQL 未執行）
+
+- SQL 草稿 supabase/review/member-numbers.sql＋rollback：private.store_owner（Jacky 本人）、private.internal_accounts／internal_account_emails（測試帳號，UID＋完整 Email 相符才標）、private.member_numbers（M000001，作廢不重用、不能改號刪號）、補號函式（註冊時間→UID）、註冊 trigger（失敗不擋註冊）、owner_members RPC（只有 store_owner 且仍是管理員）。repo 公開，檔內沒有任何真實 UID／Email；Jacky 套用時在 SQL Editor 填。
+- 後台：Jacky 本人看到會員卡編號、會員頁編號＋一鍵複製（編號、「編號｜名稱」）、M 開頭編號搜尋、訂單詳情編號、內部帳號區（管理員、測試帳號、內部帳號已收款訂單、標記表單）。另一位管理員被資料庫拒絕後畫面完全不顯示。測試帳號不計入會員人數。admin_members、前台、會員中心、結帳都沒改。
+- 測試：npm test 795/795（新增 member-numbers 8 項 PGlite、member-owner-ui 5 項）、check-site、crm-ui-check 10/10、customers-autoload-check 12/12、新增 scripts/member-numbers-check.cjs 7/7。
+- 待授權驗收：真實多連線同時註冊、測試專案套用、正式 Jacky 本人與另一位管理員實際登入比對、訂單詳情顯示編號（程式已做，瀏覽器驗收需完整訂單假資料，未跑）。
+
+## 2026-12-17 會員中心 P0：客人名單自動載入（Claude；草稿 PR，未合併、未部署）
+
+- 原因（實測，不是推測）：「客人名單」分頁的 onclick 包在 run() 裡；畫面顯示時 checkout-admin-ui 的 MutationObserver 再呼叫 run(loadMembers)，此時 run 仍上鎖，直接回「上一個動作還在處理中」，會員請求 0 次。crm-ui 的 loaded 快取不是主因（CRM 收在「更多」裡），但會讓 CRM 再次進頁不更新，一併處理。
+- 修正：會員名單自動讀取不經過 run，同一時間只送一次、10 秒內重複切換不重讀；顯示「讀取會員中…」、「最後更新 HH:MM:SS（台北）」、失敗原因＋「重試」；保留「重新整理」、搜尋、排序。舊版名單（全部訂單＋歷史購買）與 Threads CRM 改成展開「更多」才讀，已展開時再次進頁超過 60 秒才重讀。
+- 測試：npm test 782/782（新增 tests/member-autoload.test.mjs 5 項）、check-site 通過、scripts/crm-ui-check.cjs 10/10、新增 scripts/customers-autoload-check.cjs 12/12（main 上重現 0/2）。checkout-admin-acceptance 3/8、customer-page-check 逾時，main 上結果相同（既有過時腳本，未修）。
+- 未做：真實後台登入驗收（需 Jacky 用正式後台點一次）。沒有改 SQL、權限或資料。
 
 ## 2026-12-17 品管報告小錯：頁尾連結、搜尋網址 q（Claude；草稿 PR，未合併、未部署）
 

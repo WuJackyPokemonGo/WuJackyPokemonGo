@@ -58,7 +58,7 @@ test('terms: three key points shown, full terms folded, agreement box highlighte
   assert.match(page,/item name, description or Shiny tag\. See clause 3/);
   assert.doesNotMatch(page,/說明或標籤|description or tags/,'只有色違標籤算保證');
   assert.doesNotMatch(page,/名稱有色違|only when the name says so/);
-  assert.match(page,/>付款前須知：轉帳、無卡存款、LINE Pay 請於下單後 1 小時內付清（以實際入帳時間為準），並於下單後 2 小時內回報付款；2 小時仍未回報會自動取消/);
+  assert.match(page,/>付款前須知：轉帳、無卡存款、LINE Pay 請在訂單頁顯示的付款期限內付清（以實際入帳時間為準），並在回報期限前回報付款；逾時未回報會自動取消/);
   assert.match(page,/<details class="terms-fold"><summary id="termsSummary">查看完整條款<\/summary><ol id="terms" class="terms"><\/ol><\/details>/);
   assert.match(page,/<label class="check terms-accept"><input name="accepted_terms"/);
  }
@@ -75,7 +75,7 @@ test('網站不寫付款核對要幾小時（條款第 10 條改為由專人核�
  const files=['checkout.html','checkout-review.html','guide.html','shop.html','index.html','account.html','checkout.mjs','checkout-service.mjs','account.mjs','guide.mjs','storefront.mjs','storefront-locale.mjs','storefront-translations.mjs','checkout-admin-ui.mjs','order-focus.mjs','today-ui.mjs'];
  for(const f of files)assert.doesNotMatch(src(f),/(?:12|24|48) ?小時內(?:完成)?核對|通常(?:可於)? ?12 ?小時|(?:verify|check)[^.<]{0,60}within (?:12|24)|usually within 12/i,f);
  // 後台設定的「預計核對小時」不顯示給客人，後台說明也要這樣寫
- assert.match(src('checkout-admin-ui.mjs'),/回報後預計核對小時（1–72，目前不顯示給客人；已回報的訂單保留到你核對完）','report_hold_hours',1,72/);
+ assert.match(src('checkout-admin-ui.mjs'),/回報後內部核對參考小時（1–72，不顯示給客人；已回報的訂單保留到你核對完）','report_hold_hours',1,72/);
  for(const f of ['checkout.mjs','checkout-service.mjs','account.mjs','guide.mjs'])assert.doesNotMatch(src(f),/report_hold_hours/,f);
 });
 
