@@ -42,9 +42,9 @@ export function createAtlasMap(ui){
  function drawMarkers(){
   if(!ready)return;markers.replaceChildren();
   const ppu=pxPerUnit(),k=1/ppu,chosen=groups.places.find(p=>p.key===selected),clusters=[...clusterPlaces(groups.places.filter(p=>p!==chosen),30/ppu),...(chosen?[{x:chosen.x,y:chosen.y,members:[chosen]}]:[])];
-  // 有在售商品的地點亮起，並畫在最上面
+  // 有在售商品的地點亮起；聚合圈畫在最上面，數字不會被旁邊的地名蓋住
   for(const c of clusters)c.sale=onSale(c.members.flatMap(p=>p.rows));
-  clusters.sort((a,b)=>!!a.sale-!!b.sale);
+  const top=c=>(c.members.length>1?2:0)+(c.sale?1:0);clusters.sort((a,b)=>top(a)-top(b));
   for(const c of clusters)if(c.sale)markers.append(svgEl('circle',{class:'glow',cx:c.x,cy:c.y,r:(c.members.length>1?38:28)*k,fill:'url(#litGlow)'}));
   for(const c of clusters){
    const rows=c.members.reduce((n,p)=>n+p.rows.length,0),single=c.members.length===1,p=c.members[0],isSel=single&&selected===p.key;
