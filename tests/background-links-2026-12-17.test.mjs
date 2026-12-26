@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 // 2026-12-17 第九階段 C 組：背景圖鑑商品關聯與 ANA 藍色飛機狀態。
 const d=JSON.parse(readFileSync(new URL('../data/backgrounds.json',import.meta.url)));
-const c=JSON.parse(readFileSync(new URL('../data/catalog-snapshot.json',import.meta.url)));
+const c=JSON.parse(readFileSync(new URL('./fixtures/catalog-snapshot.json',import.meta.url)));
 const by=id=>d.records.find(r=>r.background_id===id);
 const sku=s=>c.products.find(p=>p.sku===s)?.id;
 test('Champions background links all 32 Champion Background products, each species on the official raid list',()=>{

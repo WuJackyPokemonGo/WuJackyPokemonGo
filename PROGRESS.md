@@ -54,6 +54,12 @@
 - 12/26：頁尾清單一般點擊在同一頁開商品，關閉後回到原位、焦點回到那一件；清單的 href 和靜態內容不變，新分頁、複製連結照舊。
 - 檢查：tests/site-clarity-20261225.test.mjs、tests/site-extras-20261226.test.mjs、scripts/site-style-check.cjs、scripts/account-list-check.cjs（先打包，用 ROOT= 指定目錄）。未驗證：iPhone 真機、LINE 內建瀏覽器、Safari、七種語言母語校對、正式環境。
 
+## 2026-12-26 第一波上線前修正：舊頁面配新程式、測試不綁即時商品（未上線）
+
+- 部署前已打開結帳頁的客人載到新程式也能結帳：新增的元素先確認存在再用。
+- 後台換圖、改名、下架、改價、新增商品不會再讓 npm test 失敗；綁定商品的測試改讀固定資料，即時備份只檢查網站會不會壞。
+- 退回與再上線的步驟：docs/ROLLBACK-WAVE1-20261226.md。檢查：tests/deployed-html-20261226.test.mjs、tests/live-catalog-20261226.test.mjs、scripts/old-html-check.cjs。
+
 ## 2026-12-25 載入途中登入失效，結帳卡片照常顯示（整合分支，未上線）
 
 - 結帳頁載入途中登入失效、登出或換帳號：載入完聯絡資料、付款方式、條款和送出鍵都在，看不到前一位會員的資料；再登入時會說明要重新整理。

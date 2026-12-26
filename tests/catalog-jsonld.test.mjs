@@ -1,7 +1,7 @@
 // 商品標示（JSON-LD）和頁面上的清單來自同一份快照，部署時一起產生；不寫沒有查證或沒有依據的內容。
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath} from 'node:url';
 import {stampAllProducts} from '../scripts/stage-pages.mjs';import {catalogData,checkCatalogData} from '../scripts/catalog-jsonld.mjs';import {listedProducts} from '../all-products.mjs';import {imageURL} from '../storefront-service.mjs';
-const root=fileURLToPath(new URL('..',import.meta.url)),read=f=>readFileSync(join(root,f),'utf8'),snapshot=JSON.parse(read('data/catalog-snapshot.json'));
+const root=fileURLToPath(new URL('..',import.meta.url)),read=f=>readFileSync(join(root,f),'utf8'),snapshot=JSON.parse(read('tests/fixtures/catalog-snapshot.json'));
 const build=s=>{const dest=mkdtempSync(join(tmpdir(),'jsonld-'));try{mkdirSync(join(dest,'data'));writeFileSync(join(dest,'data/catalog-snapshot.json'),JSON.stringify(s));stampAllProducts(root,dest);return readFileSync(join(dest,'shop.html'),'utf8')}finally{rmSync(dest,{recursive:true,force:true})}};
 const blockOf=html=>html.match(/<script type="application\/ld\+json" id="catalogData">([\s\S]*?)<\/script>/)[1],dataOf=html=>JSON.parse(blockOf(html));
 const page=build(snapshot),data=dataOf(page);

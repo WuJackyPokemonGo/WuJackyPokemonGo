@@ -7,7 +7,7 @@ import {backgroundMatch} from '../backgrounds-service.mjs';
 import {setLocale,trf,trCount} from '../storefront-locale.mjs';
 import {buildActivityFeed} from '../activity-feed-service.mjs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-const products=JSON.parse(read('data/catalog-snapshot.json')).products,data=JSON.parse(read('data/backgrounds.json'));
+const products=JSON.parse(read('tests/fixtures/catalog-snapshot.json')).products,data=JSON.parse(read('data/backgrounds.json'));
 const shop=q=>products.filter(p=>searchMatch(p,q)).map(p=>p.id),atlas=q=>data.records.filter(r=>backgroundMatch(r,q)).map(r=>r.background_id);
 
 test('simplified Chinese finds the same products as traditional Chinese',()=>{

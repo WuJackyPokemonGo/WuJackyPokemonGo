@@ -60,7 +60,7 @@ function renderStats(){const left=$('stats').scrollLeft;$('stats').replaceChildr
 
 // 勾選框不能按的時候，在旁邊說明原因。剛開頁幾秒內通常就讀完，超過 3 秒才顯示，避免畫面跳動。
 let stockSlow=false;setTimeout(()=>{stockSlow=true;paintStockNote()},3000);
-function paintStockNote(){const box=$('stockOnlyNote'),failed=stockState==='error';box.hidden=stockState==='ready'||(!failed&&!stockSlow);box.replaceChildren();if(box.hidden)return;
+function paintStockNote(){const box=$('stockOnlyNote'),failed=stockState==='error';if(!box)return;box.hidden=stockState==='ready'||(!failed&&!stockSlow);box.replaceChildren();if(box.hidden)return;
  box.append(node('span',failed?tr('現在讀不到商品庫存，所以暫時不能篩選。','Product stock is unavailable right now, so this filter is off.'):tr('還在讀取商品庫存，讀完就能篩選。','Still loading product stock. The filter turns on when it is ready.')));
  if(failed){const again=btn(tr('重試','Retry'),refreshProducts);again.disabled=!!catalogRequest;box.append(again)}
 }
