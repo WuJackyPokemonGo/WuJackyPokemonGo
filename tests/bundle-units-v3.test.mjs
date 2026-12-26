@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {isBundle,bundleCount} from '../bundle-info.mjs';
 import {accountNote,p8591Amounts,p8591AmountLines} from '../checkout-service.mjs';
 import {stockLabel} from '../storefront-service.mjs';
-const snap=JSON.parse(fs.readFileSync(new URL('../data/catalog-snapshot.json',import.meta.url)));const items=Array.isArray(snap)?snap:snap.products;
+const snap=JSON.parse(fs.readFileSync(new URL('./fixtures/catalog-snapshot.json',import.meta.url)));const items=Array.isArray(snap)?snap:snap.products;
 const bySku=s=>items.find(p=>p.sku===s);
 test('V3 P1-3 套組庫存以「套」計：WJ-0052、WJ-0384 不再顯示「剩 1 帳」',()=>{
  for(const sku of ['WJ-0052','WJ-0384']){const p=bySku(sku);if(!p)continue;assert.ok(isBundle(p),sku);assert.equal(stockLabel(p).text,'剩餘 1 套');assert.equal(stockLabel(p,'en').text,'1 set(s) left');assert.doesNotMatch(stockLabel(p).text,/帳/)}

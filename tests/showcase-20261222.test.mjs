@@ -20,7 +20,7 @@ test('crops follow the image, not the product: a replaced or unknown photo is sh
 
 test('every crop stays inside its photo',()=>{
  const ids=cropIds();assert.equal(new Set(ids).size,ids.length);assert(ids.length>200);
- const {products}=JSON.parse(read('data/catalog-snapshot.json'));
+ const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json'));
  for(const p of products){const c=cropFor(p.images?.[0]?.path);if(!c)continue;const [x,y,w]=c;assert(x>=0&&y>=0&&w>0&&x+w<=1,p.sku);assert(y<.35,p.sku)}
 });
 
@@ -67,12 +67,12 @@ import {foilTone,spotlightPicks,cardMarks,isMaster} from '../showcase.mjs';
 import {newestInStock} from '../storefront-service.mjs';
 test('foil strength comes only from product tags, never from the name',()=>{
  assert.equal(foilTone(['色違','背景']),'rainbow');assert.equal(foilTone(['背景']),'gold');assert.equal(foilTone(['大師球']),'soft');assert.equal(foilTone(),'soft');
- const {products}=JSON.parse(read('data/catalog-snapshot.json'));
+ const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json'));
  for(const p of products)assert.equal(foilTone(p.tags)==='rainbow',p.tags.includes('色違'),p.sku);
  assert.match(read('storefront.mjs'),/addFoil\(cardFrame\(photo,p\.images\[0\]\.path\),p\)/);
 });
 test('spotlight keeps the newest order, and never shows sold-out, hidden, set or uncropped items',()=>{
- const {products}=JSON.parse(read('data/catalog-snapshot.json')),newest=newestInStock(products,13),picks=spotlightPicks(newest);
+ const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json')),newest=newestInStock(products,13),picks=spotlightPicks(newest);
  assert.equal(picks.length,5);assert.deepEqual(picks,newest.filter(p=>picks.includes(p)));
  for(const p of picks){assert(p.status!=='sold'&&p.stock!==0,p.sku);assert(cropFor(p.images[0].path));assert.doesNotMatch(p.name,/各一|套組/)}
  assert.deepEqual(spotlightPicks([{name:'x',images:[]}]),[]);
@@ -80,7 +80,7 @@ test('spotlight keeps the newest order, and never shows sold-out, hidden, set or
 });
 test('a Master Ball version is marked from its category on every card, in nine languages',()=>{
  const doc={createElement:tag=>({tag,className:'',childNodes:[],set innerHTML(v){this.icon=v},append(...x){this.childNodes.push(...x)}})};
- const {products}=JSON.parse(read('data/catalog-snapshot.json'));
+ const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json'));
  for(const p of products){assert.equal(isMaster(p),p.tags.includes('大師球'));assert.equal(isMaster(p),/大師球/.test(p.name),p.sku);const marks=(cardMarks(p,doc)?.childNodes??[]).map(m=>m.className);assert.equal(marks.includes('mark-master'),isMaster(p),p.sku)}
  const eight=products.find(p=>p.sku==='WJ-0384');assert.deepEqual(cardMarks(eight,doc).childNodes.map(m=>m.childNodes[0]),[say('master'),say('setOf').replace('{n}',8)]);
  assert.equal(cardMarks({name:'皮卡丘',tags:['色違']},doc),null);
@@ -88,7 +88,7 @@ test('a Master Ball version is marked from its category on every card, in nine l
  assert.doesNotMatch(read('showcase.mjs'),/master.*\.(png|webp|jpg)/i);
 });
 test('set photos become tiles that stay inside the photo and keep their proportions',()=>{
- const {products}=JSON.parse(read('data/catalog-snapshot.json')),found=new Set();
+ const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json')),found=new Set();
  for(const p of products){const path=p.images?.[0]?.path,set=setTilesFor(path);if(!set)continue;found.add(p.sku);assert.equal(cropFor(path),null,p.sku);
   const [cols,rows]=set.to;assert(set.cells.length>=cols*rows,p.sku);
   for(const cell of set.cells.slice(0,cols*rows)){const [x,y,w,h]=fitTile(cell,set.to,1);assert(x>=-1e-9&&y>=-1e-9&&x+w<=1+1e-9&&y+h<=1+1e-9,p.sku);assert(Math.abs(w/h-(4/cols)/(3*TILES_HEIGHT/rows))<1e-9,p.sku)}}

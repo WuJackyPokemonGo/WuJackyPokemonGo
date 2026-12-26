@@ -22,7 +22,7 @@ test('太長的括號照舊可以換行，窄卡片不會超出邊界',()=>{
 });
 
 test('目錄每個商品名稱拆開再接回，文字完全不變',()=>{
- const {products}=JSON.parse(read('data/catalog-snapshot.json'));
+ const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json'));
  let groups=0;
  for(const p of products)for(const name of [p.name,p.name_en??'']){
   assert.equal(nameParts(name).map(x=>x.text).join(''),name);
