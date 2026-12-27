@@ -6,6 +6,13 @@
 - 保證範圍的導讀（購買須知 06 節、結帳頁、確認頁）固定用中性句「保證範圍以下方條款為準」，不判斷條款內容；條款原文照後台顯示。網站先上或條款先更新都可以。
 - 購買須知的付款警告加上海外付款例外（向官方 LINE 核對報價），付款規則不變。
 - 檢查：tests/checkout-terms-change-20261227.test.mjs、scripts/checkout-terms-check.cjs。退回步驟：docs/ROLLBACK-WAVE1-20261226.md。未驗證：iPhone 真機、LINE 內建瀏覽器、Safari、正式環境下單、正式後台換版本。
+## 2026-12-27 外觀換回原本的樣子（未上線）
+
+- 首頁：開場影片、封面和分享圖用回原本的檔案；三張入口圖用站內商品照和地圖底圖（assets/landing/card-*.webp 橫圖、card-*-m.webp 手機方圖，固定檔案）；拿掉主打輪播、底部大字、開場動畫和主標下的說明；「最新上架」直接接在第一屏後面。手機兩個大按鈕字至少 16px。
+- 商品目錄、圖鑑、地圖、購買須知：配色回到原本的樣子；site-theme.css 只剩圖鑑和地圖的排版，不要再加顏色。商品圖的閃光效果一起拿掉。
+- 保留：商品圖放大、大師球和「幾隻一組」標示、手機精簡頁首、買了會收到什麼、所有功能修正。
+- assets/hero/intro.webp、opening-ball.webp 只給改版前就開著的頁面用，之後可以刪。
+- 檢查：scripts/home-resilience-check.cjs、scripts/old-html-check.cjs。未驗證：iPhone 真機、LINE 內建瀏覽器、Safari。
 
 ## 2026-12-26 第一波上線前修正：舊頁面配新程式、測試不綁即時商品（未上線）
 
