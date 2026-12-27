@@ -73,3 +73,13 @@ test('全部售完：顯示目前沒有上架商品（九種語言），不擋�
 test('主程式接手前，商品連結不能點，也用 Tab 選不到；說明怎麼查看商品',()=>{
  const html=allProductsHtml(snap([P()]));assert.match(html,/\.all-products:not\(\.ready\) li a\{pointer-events:none/);assert.match(html,/<a href="shop\.html\?product=a" tabindex="-1">/);assert.match(html,/class="need-js">[^<]*JavaScript[^<]*@WuJacky/);
 });
+
+test('頁尾清單：一般點擊在原頁開詳情；另開分頁、中鍵、開不了的商品都照原本的連結走',async()=>{
+ const {initAllProducts}=await import('../all-products.mjs');let click;const opened=[];
+ const list={children:[],addEventListener:(k,f)=>{if(k==='click')click=f},replaceChildren(){}},host={ownerDocument:{},classList:{add(){}},querySelector:()=>list,querySelectorAll:()=>[]};
+ initAllProducts(host,{t:x=>x,open:id=>{opened.push(id);return id!=='gone'}});
+ const fire=(id,o={})=>{let stopped=false;click({button:0,target:{closest:()=>({href:'https://local.test/shop.html?product='+id})},preventDefault(){stopped=true},...o});return stopped};
+ assert.equal(fire('a'),true);assert.equal(fire('gone'),false);for(const o of [{ctrlKey:true},{metaKey:true},{shiftKey:true},{altKey:true},{button:1},{defaultPrevented:true},{target:{closest:()=>null}}])assert.equal(fire('b',o),false);
+ assert.deepEqual(opened,['a','gone']);
+ assert.match(readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8'),/wjListDetail\)\{history\.back\(\);return\}/);
+});

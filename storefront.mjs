@@ -213,7 +213,9 @@ function buyNowStopBox(){let box=$('buyNowStop');if(!box){box=el('p',null,'self-
 function showBuyNowStop(p,check){if(!$('detailDialog').open)openDetail(p);const box=buyNowStopBox();box.textContent=trf(...buyNowStopText(check));box.hidden=false}
 function hideBuyNowStop(){const box=$('buyNowStop');if(box){box.hidden=true;box.textContent=''}}
 function openDetail(p){track('product_view',p.id);active=p;quantity=1;$('quantity').textContent='1';hideBuyNowStop();renderDetail(p);const dialog=$('detailDialog');dialog.classList.remove('price-away');replaceCatalogUrl(detailViewUrl(location.href,p.id));if(!dialog.open)dialog.showModal()}
-$('detailDialog').addEventListener('close',()=>{if(!$('detailDialog').open)replaceCatalogUrl(detailViewUrl(location.href,null))});
+// 從頁尾清單開的詳情多一筆返回紀錄（wjListDetail）：關閉時退回那一筆，不留多餘的紀錄；按瀏覽器返回則只關詳情。
+$('detailDialog').addEventListener('close',()=>{if($('detailDialog').open)return;if(history.state?.wjListDetail){history.back();return}replaceCatalogUrl(detailViewUrl(location.href,null))});
+window.addEventListener('popstate',()=>{const id=new URL(location.href).searchParams.get('product'),p=id&&products.find(x=>x.id===id),dialog=$('detailDialog');if(p){if(!dialog.open||active!==p)openDetail(p)}else if(dialog.open)dialog.close()});
 // 手機詳情：上方價格捲出畫面後，底部購買列才顯示價格（Dot P2，12/16）；價格還看得到時不重複顯示。沒有價格就不顯示。
 watchDetailPrice($('detailDialog'),$('detailPrice'));
 // 商品詳情固定一行交付說明（Jacky 12/14 定案）：所有商品一律 Mini PTC 交付；交換需求依交易條款第 15、16 條，不從商品說明判斷。
@@ -340,7 +342,10 @@ async function loadPreviewCovers(){const waiting=products.filter(p=>!(p.images??
 window.addEventListener('wj-open-product',e=>{const p=products.find(x=>x.id===e.detail);if(p)openDetail(p)});
 import {initAllProducts} from './all-products.mjs';
 // 頁尾的上架中商品清單：讀到即時目錄才更新；備援資料時維持快照內容和時間。分類與「請洽詢」跟著語言。
-const allProducts=initAllProducts($('allProducts'),{t});allProducts.render();
+function openFromList(id,link){const p=catalogReady&&products.find(x=>x.id===id);if(!p)return false;link.focus({preventScroll:true});try{history.pushState({...history.state,wjListDetail:true},'')}catch{}openDetail(p);return true}
+const allProducts=initAllProducts($('allProducts'),{t,open:openFromList});allProducts.render();
+// 清單的展開狀態跟著這一筆瀏覽紀錄：離開再返回、重新整理都維持展開。
+{const box=$('allProducts');if(box){if(history.state?.wjListOpen)box.open=true;box.addEventListener('toggle',()=>{if(!!history.state?.wjListOpen!==box.open)try{history.replaceState({...history.state,wjListOpen:box.open},'')}catch{}})}}
 window.addEventListener('wj-products-ready',e=>{if(!snapshotAt)allProducts.update(e.detail)});
 window.addEventListener('wj-language-change',()=>allProducts.render());
 initHomeRefresh({getProducts:()=>products,productName,stockText:p=>stockLabel(p,getLocale()).text,load});

@@ -8,12 +8,16 @@ export const listedProducts=products=>products.filter(p=>LISTED.has(displayStatu
 export const priceText=p=>listedPrice(p.price)?'NT$'+p.price.toLocaleString('en-US'):'請洽詢 / Ask';
 export const productHref=p=>'shop.html?product='+encodeURIComponent(p.id);
 export const taipeiTime=iso=>new Date(Date.parse(iso)+8*3600*1000).toISOString().slice(0,16).replace('T',' ');
-export function initAllProducts(host,{t,now=()=>new Date()}={}){
+// open(id,連結)：在原頁開商品詳情，開得了回傳 true；開不了就照一般連結走。
+export function initAllProducts(host,{t,now=()=>new Date(),open=()=>false}={}){
  if(!host)return {render(){},update(){}};
  const doc=host.ownerDocument,list=host.querySelector('ul'),el=(tag,text)=>{const e=doc.createElement(tag);e.textContent=text;return e};
  // 一開始的內容就是頁面裡的快照清單
  let rows=[...list.children].map(li=>({href:li.querySelector('a').getAttribute('href'),name:li.querySelector('a').textContent,name_en:li.querySelector('span')?.textContent||'',price:li.querySelector('b').textContent,ask:li.hasAttribute('data-ask'),tags:(li.querySelector('i')?.textContent||'').split('、').filter(Boolean)}));
  const swap=(selector,pattern,value)=>{for(const s of host.querySelectorAll(selector))s.textContent=s.textContent.replace(pattern,value)};
+ // 只接一般點擊；另開分頁、新視窗和爬蟲都還是用 href。
+ list.addEventListener?.('click',e=>{const a=e.target.closest?.('a');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(open(new URL(a.href).searchParams.get('product'),a))e.preventDefault()});
  function render(){list.replaceChildren(...rows.map(r=>{const li=doc.createElement('li'),a=el('a',r.name);a.setAttribute('href',r.href);li.append(a);
    if(r.name_en&&r.name_en!==r.name){const en=el('span',r.name_en);en.setAttribute('lang','en');li.append(en)}
    li.append(el('b',r.ask?t('請洽詢'):r.price));if(r.tags.length)li.append(el('i',r.tags.map(x=>t(x)).join('、')));return li}));
