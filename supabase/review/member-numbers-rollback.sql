@@ -6,6 +6,8 @@
 --   select user_id,private.member_code(prefix,member_no),retired_reason from private.member_numbers order by prefix,member_no;
 -- 不影響：customer_accounts、admin_profiles（管理權限）、訂單、admin_members、self_checkout、前台。第九階段起本功能不寫 audit_logs（改寫 private.owner_audit，會一起刪除）。
 begin;
+-- 會鎖到會員相關資料表。等不到鎖就整份退回，不讓會員註冊、改資料一起等；請在人少的時候執行，逾時就稍後再試。
+set local lock_timeout='5s';
 drop trigger if exists member_number_on_signup on public.customer_accounts;
 drop trigger if exists member_identity_on_admin on public.admin_profiles;
 drop function if exists public.owner_members(text,jsonb);

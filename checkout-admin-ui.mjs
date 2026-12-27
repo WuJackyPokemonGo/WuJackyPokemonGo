@@ -352,14 +352,20 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
   d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),...[noteBox(note)].filter(Boolean),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
   document.body.append(d);d.showModal();show();input.select();
  }
+ // 開著訂單的時候客人才回報付款：先帶店主看回報，這次不取消、也不記收款。沒有新回報就回 false。
+ // 資料庫另外有 checkout-report-version.sql 擋住同時送出的情況；沒套用時，這裡先擋大部分。
+ const NEW_REPORT={cancel:'客人剛剛回報付款了，所以這張單還沒有取消。請先核對付款回報；看過後仍要取消，再按一次「取消訂單」。',confirm_payment:'客人剛剛回報付款了，所以這次還沒有記收款。請先核對付款回報，再按一次「確認收款」。',complete:'客人剛剛回報付款了，這次沒有變更。請先核對付款回報。'};
+ async function newReport(order,s,action){const now=(await rpc('admin_checkout','detail',{id:order.id})).snapshot;if(!now?.payment_reported||(now.reported_at??null)===(s.reported_at??null))return false;
+  let say=NEW_REPORT[action];document.getElementById('orderDetailDialog')?.close();try{await openOrder(order.id,{fresh:true})}catch{say='客人剛剛回報付款了，所以這次沒有變更，但訂單畫面更新失敗。請重新開啟訂單，看過付款回報再決定。'}
+  notify(say,true);globalThis.alert?.(say);return true}
  // 主要動作固定在視窗底部；取消訂單放在上面的「其他動作」，和確認收款分開。每顆都保留原本的二次確認。
  function ownerButtons(order,s){const st=ownerStatus(s),kind=actionKind(s),main=[],other=[];if(!st.next)return {main,other};
-  const act=async(action,payload,done)=>{await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload});document.getElementById('orderDetailDialog')?.close();notify(done);await openOrder(order.id,{fresh:true})};
+  const act=async(action,payload,done)=>{try{await rpc('admin_checkout',action,{id:order.id,version:order.updated_at,...payload})}catch(e){if(e?.code==='PT409'&&await newReport(order,s,action))return;throw e}document.getElementById('orderDetailDialog')?.close();notify(done);await openOrder(order.id,{fresh:true})};
   if(st.next==='pay'){
    const waiting=['awaiting_store','awaiting_contact'].includes(kind),pay=el('button',`✅ 確認收款 ${nt(s.total)}`,waiting?'alt':'big-action ok');pay.type='button';
    pay.onclick=()=>payDialog(s,order.customer_note,(payload,done)=>run(()=>act('confirm_payment',payload,done)));(waiting?other:main).push(pay);
    if(['pending_review','awaiting_payment'].includes(s.status)&&!(s.received>0)){const cancel=el('button','✖ 取消訂單','cancel-order');cancel.type='button';
-    cancel.onclick=()=>{const reason=prompt(`取消 ${s.code} 的原因（必填，客人看不到）：`,'');if(reason===null)return;if(reason.trim().length<2){notify('請填寫取消原因（至少 2 個字）。');return}run(()=>act('cancel',{reason:reason.trim()},'訂單已取消，庫存已釋出。'))};other.push(cancel)}
+    cancel.onclick=()=>{const reason=prompt(`取消 ${s.code} 的原因（必填，客人看不到）：`,'');if(reason===null)return;if(reason.trim().length<2){notify('請填寫取消原因（至少 2 個字）。');return}run(async()=>{if(!await newReport(order,s,'cancel'))await act('cancel',{reason:reason.trim()},'訂單已取消，庫存已釋出。')})};other.push(cancel)}
   }
   if(st.next==='deliver'){const done=el('button','📦 完成交付並扣庫存','big-action ok');done.type='button';
    done.onclick=()=>{if(!confirm(`確定已把 ${s.code} 的商品交給客人？\n按下後會扣除庫存，訂單變成「已完成」。`+noteForConfirm(order.customer_note)))return;run(()=>act('complete',{},'已完成交付，庫存已扣除。'))};main.push(done)}
@@ -376,14 +382,17 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  // data＝null：資料庫還沒套用或讀取失敗，照樣顯示「無法判斷」。
  function renderTiming(order,s,data,version){
   if(s.p8591||s.overseas)return null;
-  const box=el('div'),draw=d=>{
+  const box=el('div'),draw=(d,note)=>{
    const v=timingView(d?.timing);box.replaceChildren();if(!v)return;box.className='payment-timing timing-'+v.tone;
-   box.append(el('strong',v.title));const ul=el('ul');for(const line of v.lines)ul.append(el('li',line));if(d)ul.append(el('li','下單當時的設定：'+rulesText(d.rules)));box.append(ul);
+   box.append(el('strong',v.title));const ul=el('ul');for(const line of v.lines)ul.append(el('li',line));if(d)ul.append(el('li','下單當時的設定：'+rulesText(d.rules)));box.append(ul);if(note){const n=el('p',note,'timing-note');n.setAttribute('role','alert');box.append(n)}
    if(!d?.timing)return;
    if(d.terms){const more=el('details');more.append(el('summary',`下單當時的條款（版本 ${d.terms.terms_version||''}）`),el('pre',d.terms.terms_zh||''));box.append(more)}
    const l=el('label','銀行入帳時間（台灣時間）'),i=document.createElement('input');i.type='datetime-local';i.value=isoToTaipeiInput(d.timing.verified_paid_at);l.append(i);
    const sl=el('label','秒（明細有寫才填）'),sec=document.createElement('input');sec.type='text';sec.inputMode='numeric';sec.maxLength=2;sec.value=secondsOf(d.timing);sec.className='timing-seconds';sl.append(sec);
-   const save=async({paid_at,precision})=>{let next;try{next=await rpc('admin_checkout_timing','set_paid_at',{id:order.id,paid_at,...(precision?{precision}:{})})}catch(e){if(e?.code==='23514'){notify('入帳時間必須在下單之後，而且不能是未來時間。');return}throw e}if(version===epoch)draw(next);notify(paid_at?'已登錄入帳時間，訂單狀態沒有改變。':'已清除入帳時間。')};
+   const save=async({paid_at,precision})=>{let next;try{next=await rpc('admin_checkout_timing','set_paid_at',{id:order.id,version:d.paid_version??null,paid_at,...(precision?{precision}:{})})}catch(e){
+     // 別的畫面先改過：不覆蓋，換成最新內容讓店主核對。最新內容也讀不到，就照一般錯誤請店主重新載入。
+     if(e?.code==='PT409'){const now=await rpc('admin_checkout_timing','get',{id:order.id}).catch(()=>null);if(!now)throw e;const say='入帳時間已在別的畫面改過，這次沒有變更。下面是最新內容，請核對後再決定。';if(version===epoch)draw(now,say);notify(say,true);return}
+     if(e?.code==='23514'){notify('入帳時間必須在下單之後，而且不能是未來時間。');return}throw e}if(version===epoch)draw(next);notify(paid_at?'已登錄入帳時間，訂單狀態沒有改變。':'已清除入帳時間。')};
    const ok=el('button','登錄入帳時間','alt');ok.type='button';ok.onclick=()=>{const paid=paidInput(i.value,sec.value);if(!paid){notify('請選擇完整的日期和時間；秒數填 0 到 59，沒有就留白。');return}run(()=>save(paid))};
    const row=el('div',null,'timing-form');row.append(l,sl,ok);if(d.timing.verified_paid_at){const clear=el('button','清除','alt');clear.type='button';clear.onclick=()=>run(()=>save({paid_at:null}));row.append(clear)}box.append(row);
   };
