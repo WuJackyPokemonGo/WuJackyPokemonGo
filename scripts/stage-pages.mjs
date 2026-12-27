@@ -3,9 +3,10 @@
 // 只複製 git 追蹤中的檔案，所以 node_modules、.env 等未追蹤檔永遠不會上傳。
 // 用法：node scripts/stage-pages.mjs [輸出資料夾，預設 _site]
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkAllProducts, injectAllProducts } from './all-products-list.mjs';
 
 export const EXCLUDED_DIRS = ['.github/', 'docs/', 'scripts/', 'supabase/', 'tests/'];
 export const EXCLUDED_FILES = ['PROGRESS.md', 'README.md', 'package.json', 'package-lock.json', '.gitignore'];
@@ -29,7 +30,17 @@ export function stage(root, dest) {
     mkdirSync(dirname(target), { recursive: true });
     cpSync(join(root, file), target);
   }
+  stampAllProducts(root, dest);
   return files;
+}
+
+// 商品目錄的「上架中商品清單」在這裡從同一批快照產生；和快照不一致就丟錯，這次不部署，正式站維持上一版。
+export function stampAllProducts(root, dest) {
+  const snapshot = JSON.parse(readFileSync(join(dest, 'data/catalog-snapshot.json'), 'utf8'));
+  const html = injectAllProducts(readFileSync(join(root, 'shop.html'), 'utf8'), snapshot);
+  const problems = checkAllProducts(html, snapshot);
+  if (problems.length) throw new Error('上架中商品清單與快照不一致：\n- ' + problems.join('\n- '));
+  writeFileSync(join(dest, 'shop.html'), html);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

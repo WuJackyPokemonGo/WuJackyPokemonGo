@@ -1,0 +1,7 @@
+// 重新整理不會跳到頁尾；購買須知的問題連結不被固定列蓋住；說明跟著語言換。畫面檢查：scripts/reload-scroll-check.cjs（用 stage-pages 打包後的目錄）。
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {translatedLabel} from '../storefront-translations.mjs';
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+test('商品下方的區塊不拿來對齊捲動位置，商品本身照常',()=>{const m=read('site-refresh.css').match(/([^{}]*)\{overflow-anchor:none\}/);assert.ok(m);for(const x of ['#shopRegions','#allProducts','.footer','#products~*'])assert.ok(m[1].includes(x),x);assert.doesNotMatch(m[1],/#products[,\s]*$|(^|,)\s*(html|body)\s*(,|$)/)});
+test('常見問題的連結和段落留一樣的頂部距離',()=>{const css=read('guide.css').replace(/\/\*[\s\S]*?\*\//g,'');for(const m of css.matchAll(/([^{}]*)\{[^{}]*scroll-margin-top:(\d+)px[^{}]*\}/g))if(/\.g-sec/.test(m[1])&&m[2]!=='16')assert.match(m[1],/\.g-faq/,m[0]);assert.match(css,/\.g-faq\{[^}]*scroll-margin-top:16px/)});
+test('購買須知換英文時，搜尋與分享用的說明也換；中文和 HTML 相同',()=>{const js=read('guide.mjs'),m=js.match(/meta\[name="description"\]'\)\?\.setAttribute\('content',tr\('([^']+)','([^']+)'\)\)/);assert.ok(m);assert.equal(m[1],read('guide.html').match(/<meta name="description" content="([^"]+)"/)[1]);assert.doesNotMatch(m[2],/[\u3400-\u9fff]/)});
+test('日文「購買須知」只有一種叫法',()=>{assert.ok(translatedLabel('交貨時間請看購買須知 ↗','ja').includes(translatedLabel('購買須知 ↗','ja').replace(' ↗','')));assert.doesNotMatch(read('storefront-translations.mjs'),/購入ガイド/)});
