@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {queryVariants} from '../search-simplified.mjs';
+import {queryVariants,searchVariants} from '../search-simplified.mjs';
 import {searchMatch,stockLabel} from '../storefront-service.mjs';
 import {backgroundMatch} from '../backgrounds-service.mjs';
 import {setLocale,trf,trCount} from '../storefront-locale.mjs';
@@ -55,4 +55,11 @@ test('an event whose linked products are all off the catalog offers no product b
  assert.match(src,/related_product_ids\.length&&!\(products\.state==='ready'&&!products\.list\.length\)/);
  const bangkok=buildActivityFeed(data).events.find(e=>e.background_ids.includes('BG-0279'));
  assert.ok(bangkok.related_product_ids.length,'連結紀錄保留');
+});
+test('暗空、暗黑蒼穹（含簡體）和紫黑找到同一批商品，其他搜尋不變',()=>{
+ for(const [q,z] of [['暗空','紫黑'],['暗黑蒼穹','紫黑'],['暗黑苍穹','紫黑'],['暗空背景','紫黑背景'],['皮卡丘 暗空','皮卡丘 紫黑'],['暗空 大師球','紫黑 大師球']]){
+  const want=shop(z);assert.ok(want.length,z);assert.deepEqual(shop(q),want,q);
+ }
+ for(const q of ['紫黑','暗','皮卡丘'])assert.deepEqual(searchVariants(q),[q]);
+ assert.ok(atlas('暗黑蒼穹').includes('BG-0235'));
 });
