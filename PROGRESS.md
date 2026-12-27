@@ -227,6 +227,13 @@
 - 測試：npm test 782/782（新增 tests/member-autoload.test.mjs 5 項）、check-site 通過、scripts/crm-ui-check.cjs 10/10、新增 scripts/customers-autoload-check.cjs 12/12（main 上重現 0/2）。checkout-admin-acceptance 3/8、customer-page-check 逾時，main 上結果相同（既有過時腳本，未修）。
 - 未做：真實後台登入驗收（需 Jacky 用正式後台點一次）。沒有改 SQL、權限或資料。
 
+## 2026-12-27 送單時付款方式剛被關掉（Claude；分支 claude/friendly-cray-buy-summary-v2，未合併、未部署）
+
+- 送單被拒絕，因為付款方式剛關掉或剛改成限會員：重讀公開設定並重畫選項，請客人改選或登入；不代選、不自動重送，購物車、聯絡資料和勾選都留著。
+- 重讀時條款版本也換了，就走原本換條款的流程（取消勾選）。讀不到設定時畫面不動，照原本的錯誤說明。
+- 暫停下單本來就不會卡住（重新開放後直接再送即可），沒有改。
+- 檢查：tests/checkout-method-off-20261227.test.mjs、scripts/checkout-terms-check.cjs。
+
 ## 2026-12-27 買前摘要與使用體驗功能（v2 分支，外觀照正式站，未上線）
 
 - 商品詳情多三行：保固、風險、圖片與隨機條件，連到購買須知對應段落；購買須知多一題「可以改密碼或 Email 嗎？」；結帳頁多一行帳號風險。條款第 2、3、4、13、14 條改了要一起核對。
