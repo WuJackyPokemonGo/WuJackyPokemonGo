@@ -417,6 +417,6 @@ function openFromList(id,link){const p=catalogReady&&products.find(x=>x.id===id)
 const allProducts=initAllProducts($('allProducts'),{t,open:openFromList});allProducts.render();
 // 清單的展開狀態跟著這一筆瀏覽紀錄：離開再返回、重新整理都維持展開。
 {const box=$('allProducts');if(box){if(history.state?.wjListOpen)box.open=true;box.addEventListener('toggle',()=>{if(!!history.state?.wjListOpen!==box.open)try{history.replaceState({...history.state,wjListOpen:box.open},'')}catch{}})}}
-window.addEventListener('wj-products-ready',e=>{if(!snapshotAt)allProducts.update(e.detail)});
+window.addEventListener('wj-products-ready',e=>allProducts.update(e.detail,snapshotAt));
 window.addEventListener('wj-language-change',()=>allProducts.render());
 initHomeRefresh({getProducts:()=>products,productName:displayName,stockText:p=>stockLabel(p,getLocale()).text,load});

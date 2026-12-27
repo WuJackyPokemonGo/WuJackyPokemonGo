@@ -19,7 +19,7 @@ export function publicStockFields(supply,quantity,threshold=3){
  return {status,stock_quantity,is_low_stock};
 }
 export function displayStatus(p){
- if(p.status!=='available')return p.status;
+ if(!['available','low_stock'].includes(p.status))return p.status;
  const tone=stockLabel(p).tone;
  return tone==='low'?'low_stock':tone==='sold'?'sold_out':p.status;
 }
