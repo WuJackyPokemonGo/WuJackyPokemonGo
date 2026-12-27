@@ -65,9 +65,11 @@ create or replace function private.checkout_payment_timing(p_id uuid) returns js
 $$;
 revoke all on function private.checkout_payment_timing(uuid) from public,anon,authenticated;
 
--- 後台專用：get＝查看；set_paid_at＝登錄或清除「已核實的入帳時間」。只寫這個欄位和稽核紀錄。
+-- 後台專用：get＝查看；set_paid_at＝登錄或清除「已核實的入帳時間」。只寫這個欄位、它的版本和稽核紀錄。
+-- paid_version：每次登錄或清除加 1（清除後也留著）。寫入時要帶讀到的版本，鎖住之後比對；舊畫面送來的收到 PT409，不會蓋掉新值。
+-- 要寫的內容和現在完全一樣（例如沒收到回應而重送）就不寫，直接回傳最新內容。
 create or replace function private.admin_checkout_timing(p_action text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare ord public.orders;s public.app_settings;paid timestamptz;prec text;
+declare ord public.orders;s public.app_settings;paid timestamptz;prec text;ver int;
 begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
  if p_action is null or p_action not in('get','set_paid_at') then raise invalid_parameter_value using message='Unknown action';end if;
@@ -79,6 +81,7 @@ begin
   select * into s from public.app_settings where key='checkout_order:'||ord.id::text for update;
  end if;
  if ord.id is null or s.key is null then raise no_data_found;end if;
+ ver:=coalesce((s.value->>'payment_verified_version')::int,0);
  if p_action='set_paid_at' then
   if s.value->>'payment_method'='p8591' or private.checkout_is_overseas(s.value->>'payment_method') then raise check_violation using message='This order has no site payment deadline';end if;
   if not (p_payload ? 'paid_at') then raise check_violation using message='Payment time is required';end if;
@@ -89,12 +92,14 @@ begin
   if paid is not null and (not isfinite(paid) or paid>clock_timestamp()+interval '5 minutes' or paid<date_trunc(prec,ord.created_at)) then raise check_violation using message='Payment time must be between the order time and now';end if;
   if paid is distinct from (s.value#>>'{payment_verified,paid_at}')::timestamptz
    or (paid is not null and prec<>coalesce(s.value#>>'{payment_verified,precision}','minute')) then
+   if (p_payload->>'version')::int is distinct from ver then raise sqlstate 'PT409' using message='Payment time changed on another screen';end if;
+   ver:=ver+1;
    insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason) values(auth.uid(),'order',ord.id::text,'checkout_paid_time_recorded',
     'Bank arrival time checked by owner: '||coalesce(s.value#>>'{payment_verified,paid_at}','none')||' -> '||coalesce((to_jsonb(paid)#>>'{}')||' ('||prec||')','none'));
-   update public.app_settings set value=case when paid is null then value-'payment_verified' else value||jsonb_build_object('payment_verified',jsonb_build_object('paid_at',paid,'precision',prec,'by',auth.uid(),'at',clock_timestamp())) end where key=s.key;
+   update public.app_settings set value=case when paid is null then value-'payment_verified' else value||jsonb_build_object('payment_verified',jsonb_build_object('paid_at',paid,'precision',prec,'by',auth.uid(),'at',clock_timestamp())) end||jsonb_build_object('payment_verified_version',ver) where key=s.key;
   end if;
  end if;
- return jsonb_build_object('timing',private.checkout_payment_timing(ord.id),'rules',s.value->'rules',
+ return jsonb_build_object('paid_version',ver,'timing',private.checkout_payment_timing(ord.id),'rules',s.value->'rules',
   'terms',(select t.value from public.app_settings t where t.key='checkout_terms:'||(s.value#>>'{rules,terms_hash}')));
 end $$;
 revoke all on function private.admin_checkout_timing(text,jsonb) from public,anon;

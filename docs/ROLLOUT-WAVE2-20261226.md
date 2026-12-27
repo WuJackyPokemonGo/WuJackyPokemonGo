@@ -48,6 +48,8 @@ select to_regprocedure('private.checkout_report_until(jsonb)') is not null as pa
 
 套第 3 支之前，請店主先重新整理後台頁面（舊畫面還開著的話，客人回報後按按鈕會被擋）。
 
+第 6、7 支會短暫鎖住會員資料，請在人少的時候執行；等不到鎖（5 秒）會整份退回，稍後再試即可。
+
 第 2 和第 4 支要在同一個時段做完，否則沒有「回報太久沒核對」的提醒。
 
 ## SQL 退回

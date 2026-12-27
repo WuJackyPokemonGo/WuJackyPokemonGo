@@ -1,5 +1,5 @@
 -- 回復 order-rules-and-timing.sql（草稿，尚未執行）。
--- 移除觸發器、兩個後台函式和公開設定多出的欄位。已經記在訂單上的 rules、payment_verified 和條款存檔都保留：
+-- 移除觸發器、兩個後台函式和公開設定多出的欄位。已經記在訂單上的 rules、payment_verified（和它的版本）和條款存檔都保留：
 -- 其他功能不讀這些欄位，留著才不會遺失紀錄。可重跑。
 begin;
 set local lock_timeout='5s';

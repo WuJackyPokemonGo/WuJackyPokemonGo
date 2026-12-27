@@ -9,7 +9,9 @@ async function setup({patch=true}={}){
  const q=async(s,a=[])=>(await db.query(s,a)).rows;
  const api=async(action,payload={})=>{if(action==='report'){const path=payload.id+'/'+crypto.randomUUID()+'.jpg';await q("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);payload={...payload,report:{...payload.report,proofs:[path]}}}return (await q('select private.self_checkout($1,$2::jsonb,$3) d',[action,JSON.stringify(payload),'a'.repeat(64)]))[0].d};
  const admin=async(action,p={})=>(await q('select private.admin_checkout($1,$2::jsonb) d',[action,JSON.stringify(p)]))[0].d;
- const timing=async(action,p)=>(await q('select private.admin_checkout_timing($1,$2::jsonb) d',[action,JSON.stringify(p)]))[0].d;
+ const call=async(action,p)=>(await q('select private.admin_checkout_timing($1,$2::jsonb) d',[action,JSON.stringify(p)]))[0].d;
+ // 沒寫版本就先讀最新的，等於店主剛開啟畫面。舊畫面的情況另外測。
+ const timing=async(action,p)=>call(action,action==='set_paid_at'&&!('version' in p)?{...p,version:(await call('get',{id:p.id})).paid_version}:p);
  await q("insert into products(id,sku,name_zh) values($1,'T','時間測試')",[pid]);await q('insert into inventory_balances values($1,90,now())',[pid]);
  await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`);
  const save=async over=>{const s=await admin('settings');return admin('save_settings',{version:s.version,config:{...s.config,enabled:true,allow_guest_checkout:true,turnstile_site_key:'test_public_key_12345',max_unpaid_per_buyer:3,payment_methods:{...s.config.payment_methods,bank:{bank_name:'測試',bank_code:'004',bank_account:'0000012345',account_name:'測試'},p8591:{enabled:true,fee_percent:6,min_fee:6}},...over}})};
@@ -21,7 +23,7 @@ async function setup({patch=true}={}){
  const meta=async id=>(await q("select value v from app_settings where key='checkout_order:'||$1::text",[id]))[0].v;
  const ago=min=>new Date(Date.now()-min*60e3).toISOString();
  const report=(id,paid)=>api('report',{id,report:{amount:80,last_five:'12345',paid_at:paid}});
- return {db,q,api,admin,timing,save,create,age,meta,ago,report};
+ return {db,q,api,admin,call,timing,save,create,age,meta,ago,report};
 }
 test('付款時間判斷（D4）',async t=>{
  const {q,api,timing,create,age,meta,ago,report,db}=await setup();
@@ -104,4 +106,16 @@ test('入帳秒數：填了就保留；只到分鐘而期限落在同一分鐘�
  const n=async()=>(await q("select count(*)::int n from audit_logs where entity_id=$1 and action='checkout_paid_time_recorded'",[id]))[0].n,n0=await n();
  await set(at('11:00:00'),'second');assert.equal(await n(),n0+1);assert.equal((await set(at('11:00:00'),'second')).payment,'on_time');assert.equal(await n(),n0+1,'內容相同不重複記');
  await assert.rejects(set(at('10:00:29'),'second'),/between the order time and now/);await set(at('10:00:00'),'minute');await assert.rejects(set(at('11:00:00'),'hour'),/precision/);
+});
+test('兩個舊畫面登錄入帳時間：後送的不能蓋掉或清除新值；重讀後才可以',async()=>{
+ const {q,call,create,age,meta,ago}=await setup(),id=await create();await age(id,20);
+ const log=async()=>(await q("select count(*)::int n from audit_logs where entity_id=$1 and action='checkout_paid_time_recorded'",[id]))[0].n,at=async()=>Date.parse((await meta(id)).payment_verified?.paid_at),min=v=>Math.floor(Date.parse(v)/60e3)*60e3;
+ const seen=(await call('get',{id})).paid_version;assert.equal(seen,0);const a=ago(10),b=ago(5),stale={code:'PT409'};
+ const one=await call('set_paid_at',{id,version:seen,paid_at:a});assert.equal(one.paid_version,1);assert.equal((await call('get',{id})).paid_version,1);
+ await assert.rejects(call('set_paid_at',{id,version:seen,paid_at:b}),stale);await assert.rejects(call('set_paid_at',{id,version:seen,paid_at:null}),stale);await assert.rejects(call('set_paid_at',{id,paid_at:b}),stale,'沒帶版本也不能寫');
+ assert.equal(await at(),min(a));assert.equal(await log(),1);
+ assert.equal((await call('set_paid_at',{id,version:seen,paid_at:a})).paid_version,1,'同一內容重送：不再寫，回最新內容');assert.equal(await log(),1);
+ const cleared=await call('set_paid_at',{id,version:1,paid_at:null});assert.equal(cleared.paid_version,2);assert.equal((await meta(id)).payment_verified,undefined);
+ for(const old of [0,1])await assert.rejects(call('set_paid_at',{id,version:old,paid_at:b}),stale,'清除後又變成空的，更早的畫面仍然算舊');
+ assert.equal((await call('set_paid_at',{id,version:2,paid_at:b})).paid_version,3);assert.equal(await at(),min(b));assert.equal(await log(),3);
 });

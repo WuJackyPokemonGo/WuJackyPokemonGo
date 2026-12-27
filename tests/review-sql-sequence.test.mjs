@@ -57,3 +57,6 @@ test('回報後版本時間會更新：舊畫面不能取消或確認收款，�
   const seen=await version(),path=id+'/'+crypto.randomUUID()+'.jpg';await q("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[path]);await api('report',{id,report:{amount:80,last_five:'12345',paid_at:new Date().toISOString(),proofs:[path]}});
   await assert.rejects(()=>admin(action,{id,version:seen,...more}),/Order changed/);assert.equal((await admin(action,{id,version:await version(),...more})).status,end)}
 });
+test('會鎖到會員資料表的 SQL：動任何東西之前先設等鎖上限，逾時整份退回',async()=>{
+ for(const f of ['member-numbers','member-numbers-rollback','member-contacts','member-contacts-rollback']){const lines=(await read(R+f+'.sql')).split('\n').filter(l=>l.trim()&&!l.startsWith('--'));assert.equal(lines[0],'begin;',f);assert.equal(lines[1],"set local lock_timeout='5s';",f)}
+});

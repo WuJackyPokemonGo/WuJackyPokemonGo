@@ -1,3 +1,9 @@
+## 2026-12-27 完整訂單清單的狀態標籤（Claude；分支 claude/friendly-cray-wave3，未合併、未部署）
+
+- 自助訂單的狀態說法只在「這批清單讀完後才讀到，而且版本、狀態、收退款金額都相同」時才用；否則照清單自己的狀態。WJ 編號一直留著。
+- 按清單的「重新載入」會一併重讀自助訂單；打開訂單讀到的最新狀態也會更新清單。
+- 第二波的入帳時間版本、回報版本保護、等鎖上限已併入。檢查：tests/admin-order-focus.test.mjs、scripts/admin-flow-check.cjs、scripts/checkout-race-check.mjs。
+
 ## 2026-12-27 備份期間與恢復（Claude；分支 claude/friendly-cray-wave3，未合併、未部署）
 
 - 先看備份時：開著的新品詳情不關、不說下架，改說正在確認；最新資料到了才判斷。
@@ -83,6 +89,13 @@
 - 日文、韓文畫面的商品名換成官方名，英文原名留小字；查不到官方名就保留英文。只改顯示，商品資料、訂單、後台、LINE 文字不變。
 - 對照規則 product-local-names.mjs；出處與對不到的清單 docs/PRODUCT-NAMES-JA-KO-20261226.md。首頁、圖鑑切到日韓文才載入對照表。
 - 順手修正搜尋：日文「ラティオス」裡的オス被當成「公」而找不到；9周年、6匹這類數字被當成圖鑑編號。
+
+## 2026-12-27 第二波：後台舊畫面不能蓋掉新資料（Claude；分支 claude/friendly-cray-wave2，未合併、未部署、SQL 未執行）
+
+- 入帳時間：讀取時帶版本（paid_version），登錄和清除都在鎖內比對；落後就拒絕（PT409），畫面換成最新內容並說明。同一內容重送不重複寫。
+- 客人剛回報付款的單：checkout-report-version.sql 從第三波提前到這一波，第 3 支套用。後台開訂單一律重讀那一筆；取消前先重讀，有新回報就停下來請店主先核對。
+- member-numbers、member-contacts 和它們的退回檔：等鎖最多 5 秒，逾時整份退回。
+- 上線順序更新在 docs/ROLLOUT-WAVE2-20261226.md（八支）。未驗證：正式資料庫、正式後台登入、真機。
 
 ## 2026-12-26 第二波整合候選版（Claude；分支 claude/friendly-cray-wave2，未合併、未部署、SQL 未執行）
 

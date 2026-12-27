@@ -7,6 +7,8 @@
 -- - 客戶備註（member_admin_notes.note）不在這裡改；後台「產生備註文字」只在前面加一段，不覆蓋原內容（經既有 admin_members('update')）。
 -- - 最近登入取 auth.users.last_sign_in_at（Supabase 只在登入時更新，Token 自動更新不會更新它【未在正式確認】）。
 begin;
+-- 會鎖到會員相關資料表。等不到鎖就整份退回，不讓會員註冊、改資料一起等；請在人少的時候執行，逾時就稍後再試。
+set local lock_timeout='5s';
 
 create table if not exists private.member_contacts(
  user_id uuid primary key references public.customer_accounts(user_id) on delete cascade,
