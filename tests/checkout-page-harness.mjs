@@ -30,7 +30,7 @@ function memberStub(login){const mine={user:{id:'A',email:'buyer@example.test'}}
  return {get session(){return session},check,token,get storedUser(){return login.now},profile:async()=>{if(!await token())throw gone();return {user_id:'A',email:'buyer@example.test',line_name:'甲會員',line_id:'line-a'}}}}
 // 會員登入狀態可以換人：p.signAs('B')、p.signAs(null)、p.signAs('A')。
 // catalog:false 商品目錄讀不到；storage:false 瀏覽器封鎖網站資料（'session' 只封鎖 sessionStorage）；shop 購物車有一件商品、還沒下單（p.place() 送出）；wanted:false 會員開頁時不指定訂單；held 開頁時先扣住訂單回應；configHeld 開頁時先扣住設定（放行後呼叫 p.ready()）；guest:false 不開放訪客；failConfig 設定讀不到。
-export async function page({method='bank',lang='zh',member=false,order:patch=null,catalog=true,storage=true,wanted=member,held=null,shop=false,guest=true,failConfig=false,configHeld=null}={}){
+export async function page({method='bank',lang='zh',member=false,order:patch=null,catalog=true,storage=true,wanted=member,held=null,shop=false,guest=true,failConfig=false,configHeld=null,pending=null}={}){
  const login={now:member?'A':null};
  const nodes={},$=id=>nodes[id]??=new El();
  $('result').hidden=true;$('memberBar').hidden=true;/* 和 checkout.html 一開始的狀態相同 */
@@ -47,7 +47,7 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  const reply=(status,body)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status});
  const fetcher=async(_,{body,signal})=>{
   const req=JSON.parse(typeof body==='string'?body:body.get('request'));
-  if(req.action==='config'){if(server.configHeld)await new Promise(r=>server.configHeld.push(r));if(failConfig||server.config==='down')throw TypeError('network');return reply(200,{data:{enabled:true,allow_guest_checkout:guest,payment_methods:['bank','linepay','cardless','cardless2',...(shop?[method].filter(m=>!['bank','linepay','cardless','cardless2'].includes(m)):[])],...(shop?{terms_version:'t',max_units:20,turnstile_site_key:'k'}:{}),terms_zh:'測試',terms_en:'Test',allow_buyer_cancel_unpaid:true,...server.config}})}
+  if(req.action==='config'){if(server.configHeld)await new Promise(r=>server.configHeld.push(r));if(failConfig||server.config==='down')throw TypeError('network');return reply(200,{data:{enabled:true,allow_guest_checkout:guest,payment_methods:['bank','linepay','cardless','cardless2',...(shop?[method==='p8591_hk'?'p8591':method].filter(m=>!['bank','linepay','cardless','cardless2'].includes(m)):[])],...(shop?{terms_version:'t',max_units:20,turnstile_site_key:'k'}:{}),terms_zh:'測試',terms_en:'Test',allow_buyer_cancel_unpaid:true,...server.config}})}
   // server.terms：後台目前的條款版本；設了就和正式伺服器一樣，版本不同的訂單一律拒絕。
   server.calls.push(req);const mode=req.action==='create'&&server.terms&&req.payload.terms_version!==server.terms?'terms_changed':server[req.action];
   if(req.action==='report'&&['ok','lost','unreadable','503'].includes(mode))server.reported=true;
@@ -71,7 +71,8 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  if(storage!==true)source=source.replace(storage==='session'?/\bsessionStorage\b/g:/\blocalStorage\b/g,"(()=>{throw new DOMException('blocked','SecurityError')})()");
  const local=mem();if(shop)local.setItem('wj_live_inquiry_cart_v1',JSON.stringify([{id:goods.id,qty:1}]));
  let verified=null;win.turnstile={render:(_,o)=>{verified=o.callback;verified('t');return 'w'},reset(){setImmediate(()=>verified?.('t'))}};// 重設後會自己再驗證一次，和正式元件相同
- const globals={__mods:mods,document:doc,window:win,location:{search:wanted?'?order='+ID:'',href:'https://local.test/checkout.html'},localStorage:local,sessionStorage:mem(),history:{state:null,replaceState(){}},Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
+ const tab=mem();if(pending)tab.setItem('wj_checkout_pending_v1',JSON.stringify(pending));// 重新整理前留下、結果還沒確認的訂單
+ const globals={__mods:mods,document:doc,window:win,location:{search:wanted?'?order='+ID:'',href:'https://local.test/checkout.html'},localStorage:local,sessionStorage:tab,history:{state:null,replaceState(){}},Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
   Option:class extends El{},FormData:class{constructor(f){this.f=f}*[Symbol.iterator](){for(const [k,e] of Object.entries(this.f.elements))yield [k,e.value]}},
   createImageBitmap:async()=>({width:10,height:10}),confirm:()=>true,navigator:{},URL:Object.assign(class extends URL{},{createObjectURL:()=>'blob:x',revokeObjectURL(){}})};
  new Function(...Object.keys(globals),source.replace(/^export /gm,''))(...Object.values(globals));
