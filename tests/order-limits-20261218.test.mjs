@@ -32,7 +32,7 @@ test('立即購買：1、10、19、20 可以；21 停止並說明上限；設定
 });
 test('商品目錄購物車：可結帳件數超過上限就不能前往結帳，並顯示上限文字',()=>{
  const js=src('storefront.mjs');
- assert.match(js,/onConfig:c=>\{maxUnits=maxUnitsFrom\(c\);checkoutConfig=c;paintDetailInfo\(\);limitKnown=orderRules\(c\)\.maxUnits!==null;if\(catalogReady\)renderCart\(\)\}/,'讀同一個結帳設定');
+ assert.match(js,/onConfig:c=>\{maxUnits=maxUnitsFrom\(c\);checkoutConfig=c;paintDetailInfo\(\);limitKnown=orderRules\(c\)\.maxUnits!==null;if\(catalogReady\)refreshCart\(\)\}/,'讀同一個結帳設定');
  assert.match(js,/over=visible&&units>maxUnits,show=visible&&!over/);
  assert.match(js,/一筆訂單最多 \{n\} 件，可結帳的商品目前共 \{m\} 件，請先減少數量再結帳。/);
  assert.match(js,/buyNowCheck\(p,amount,checkoutOpen,maxUnits,limitKnown\)/);
@@ -55,7 +55,7 @@ test('資料庫：下單時用同一規則（數量加總 > max_units 就拒絕�
 test('P0-3（5）組合包帳號說明：商品目錄購物車也顯示 📦 那一行，和詳情、結帳頁一致',()=>{
  const js=src('storefront.mjs');
  assert.match(js,/import \{itemState,accountNote\} from '\.\/checkout-service\.mjs'/);
- assert.match(js,/const note=accountNote\(p\);if\(note\)detail\.append\(el\('small',getLocale\(\)==='zh'\?note\[0\]:note\[1\],'cart-account-note'\)\)/);
+ assert.match(js,/const note=accountNote\(p\);if\(note\)detail\.append\(el\('small',trNumber\(note\),'cart-account-note'\)\)/);
  assert.match(src('checkout.mjs'),/const note=accountNote\(p\);if\(note\)row\.append/);
  assert.match(src('storefront.css'),/\.cart-account-note\{/);
 });

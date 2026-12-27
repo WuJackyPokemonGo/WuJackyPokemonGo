@@ -14,6 +14,8 @@ export const VERSIONED_ASSETS={
  'assets/guide.bundle.js':['guide.html'],
  'guide.css':['guide.html'],
  'checkout.css':['checkout.html','checkout-review.html','account.html'],
+ // 日文、韓文商品名稱對照表，切到這兩種語言才載入
+ 'assets/product-names.bundle.js':['index.html','backgrounds.html','map.html'],
  'site-refresh.css':['index.html','shop.html','backgrounds.html','map.html'],
  'storefront.css':['index.html','shop.html'],
  // 首頁和商品目錄的展示效果（12/22）

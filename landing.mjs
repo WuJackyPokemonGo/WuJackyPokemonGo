@@ -1,7 +1,8 @@
 // Home page: intro video, collection counters and entry cards.
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
 import {syncPageMeta} from './page-meta.mjs';
-import {getLocale,setLocale,bindStaticTranslations,t,productName} from './storefront-locale.mjs';
+import {getLocale,setLocale,bindStaticTranslations,t} from './storefront-locale.mjs';
+import {displayName,loadLocalNames,nameNote} from './product-display-name.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
 import {loadCatalogWithFallback,imageURL,imageFallbackURL,newestInStock} from './storefront-service.mjs';
@@ -18,7 +19,7 @@ import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 const $=id=>document.getElementById(id);
 const translatePage=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'}),translateStatic=()=>{translatePage();syncPageMeta('home',getLocale())};translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
 const updateLanguageHint=()=>{}; // The landing page keeps the header clean; other pages show the one-time language tip.
-let products=[],snapshotAt=null;// snapshotAt 有值：目前是備援資料，供貨和價格以商品頁為準
+let products=[],snapshotAt=null,catalogWaiting=false;// snapshotAt 有值：目前是備援資料，供貨和價格以商品頁為準
 
 // Product links should open in the shop. Hero video: muted autoplay loop; still poster when the visitor asks for less motion.
 const video=$('heroVideo');
@@ -56,7 +57,7 @@ function dressCard(card,p,path){
  if(marks)pic.append(marks);
 }
 function renderNewest(){
- const backup=$('homeBackup');if(backup){backup.hidden=!snapshotAt;backup.textContent=snapshotAt?catalogBackupNotice(snapshotAt):''}
+ const backup=$('homeBackup');if(backup){backup.hidden=!snapshotAt;backup.textContent=snapshotAt?catalogBackupNotice(snapshotAt,undefined,catalogWaiting):''}
  const host=$('newestProducts'),grid=$('newestGrid');if(!host||!grid)return;
  const picks=newestInStock(products);grid.replaceChildren();host.hidden=picks.length<6;
  for(const p of picks){
@@ -64,12 +65,17 @@ function renderNewest(){
   const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');
   // 第十階段 P1-1：圖片讀不到時最多換一次備用網址，再失敗就換成「商品圖片整理中」，不顯示破圖、不無限重試。
   if(url){img.decoding='async';whenNear(card,()=>{img.src=url});img.onerror=()=>{const next=imageFallbackURL(path);if(next&&next!==img.src&&!img.dataset.fallback){img.dataset.fallback='1';img.src=next;return}img.onerror=null;img.replaceWith(noImage())}}img.alt='';
-  const name=document.createElement('span');name.className='newest-name';setProductName(name,productName(p));
+  const name=document.createElement('span');name.className='newest-name';setProductName(name,displayName(p));
+  // 日文、韓文名稱維持英文時，下面放當地的寶可夢名（和商品目錄一樣）。
+  const [note,noteLang]=nameNote(p);if(note&&noteLang!=='en')name.append(Object.assign(document.createElement('small'),{className:'newest-local',textContent:note,lang:noteLang}));
   const price=document.createElement('span');price.className='newest-price';price.textContent=priceText(p);
   card.append(url?img:noImage(),name,price);dressCard(card,p,path);grid.append(card);
  }
 }
-const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'))}}
+// 日文、韓文：對照表載入後重畫商品名稱。
+const refreshNames=()=>loadLocalNames().then(fresh=>{if(fresh){renderNewest();window.dispatchEvent(new Event('wj-language-change'))}});
+const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'));refreshNames()}}
+refreshNames();
 
 // The badge starts from the numbers stamped into index.html at build time (scripts/stamp-hero-counts.mjs), so it is
 // right on first paint in every language; the live catalog and activity feed only refresh it if something changed.
@@ -88,7 +94,8 @@ function renderCounters(){
 renderCounters();
 
 window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+getLocale()});
-loadCatalogWithFallback().then(r=>{products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))}).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
+const applyProducts=(r,waiting=false)=>{catalogWaiting=waiting;products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))};
+loadCatalogWithFallback(fetch,{onBackup:r=>applyProducts(r,true)}).then(r=>applyProducts(r)).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
 // Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.
 const setBackgroundCount=n=>{counts.backgrounds=n;if(counts.products!=null)showCounters();renderCounters()};
 const loadBackgroundCount=()=>fetch(BACKGROUNDS_DATA_URL).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d?.records))setBackgroundCount(d.records.length)}).catch(showCounters);

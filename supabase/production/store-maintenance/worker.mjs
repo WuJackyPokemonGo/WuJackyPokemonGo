@@ -31,6 +31,7 @@ export function discordText(payload){
  if(payload.type==='refund_task')return `Wu Jacky：訂單 #${clean(payload.order_number)} 進入退款處理，請到後台確認。`;
  if(payload.type==='low_stock')return `Wu Jacky 低庫存提醒：${clean(payload.product)}，請核對供貨。`;
  if(payload.type==='stock_recovered')return `Wu Jacky 庫存已恢復：${clean(payload.product)}。`;
+ if(payload.type==='checkout_expire_failed')return `Wu Jacky 逾時自動取消有 ${Number(payload.count??0)||'幾'} 筆沒有完成｜${clean(payload.day)}\n系統每 5 分鐘會再試；請到後台查看逾時未付款的訂單。`;
  return `Wu Jacky 系統提醒：${clean(payload.code||'TASK_FAILED')}｜${clean(payload.day)}，請到後台查看排程狀態。`;
 }
 export async function runMaintenance({client,token,fetchImpl=fetch,clock=()=>Date.now()}){
