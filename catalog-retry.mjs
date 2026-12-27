@@ -12,3 +12,15 @@ export function createCatalogRetry({needed,run,doc=document,win=window,timers=gl
  win.addEventListener('online',shortly);win.addEventListener('pageshow',e=>{if(e.persisted)shortly()});
  return {next,now};
 }
+// 有限次的退避重試：結帳設定讀到過、最近一次卻失敗時用。每次等久一點，次數用完就停；
+// 恢復連線、回到畫面、返回快取，或呼叫 again() 時重新算次數。頁面在背景時不排。
+export function createBackoff({needed,run,onChange=()=>{},doc=document,win=window,timers=globalThis,random=Math.random,waits=[2000,5000,15000,30000,60000]}){
+ let timer=null,busy=false,tries=0;
+ const stop=()=>{timers.clearTimeout(timer);timer=null};
+ const plan=()=>{if(timer||busy||doc.hidden||tries>=waits.length||!needed())return;const ms=waits[tries];timer=timers.setTimeout(due,ms*(1+random()*.25))};
+ async function due(){timer=null;if(doc.hidden||!needed())return;tries++;busy=true;try{await run()}catch{}finally{busy=false;plan();onChange()}}
+ const again=()=>{tries=0;stop();plan();onChange()};
+ doc.addEventListener('visibilitychange',()=>doc.hidden?stop():again());
+ win.addEventListener('online',again);win.addEventListener('pageshow',e=>{if(e.persisted)again()});
+ return {next:plan,again,done:()=>!busy&&tries>=waits.length};
+}

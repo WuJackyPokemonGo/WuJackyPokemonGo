@@ -1,6 +1,6 @@
 // 備份期間與恢復（JHQ-1225-114）。畫面操作另見 scripts/catalog-wait-check.cjs。
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createCatalogRetry} from '../catalog-retry.mjs';
+import {createCatalogRetry,createBackoff} from '../catalog-retry.mjs';
 import {catalogBackupNotice,productCheckNotice,NOTICE_LANGS} from '../catalog-backup-notice.mjs';
 const setup=({needed=()=>true,run=async()=>{},random=()=>.5}={})=>{
  const on={},target={addEventListener:(k,f)=>{on[k]=f}},doc={...target,hidden:false},timers={list:[],setTimeout(f,ms){const x={f,ms};this.list.push(x);return x},clearTimeout(x){this.list=this.list.filter(y=>y!==x)}};
@@ -32,4 +32,20 @@ test('只是慢和確定讀不到是兩種說法，九種語言都有；商品�
  for(const lang of NOTICE_LANGS){const slow=catalogBackupNotice(iso,lang,true);assert.notEqual(slow,catalogBackupNotice(iso,lang));assert.doesNotMatch(slow,/\{date\}|LINE/);seen.add(slow);for(const w of [true,false])seen.add(productCheckNotice(w,lang))}
  assert.equal(seen.size,27);assert.match(catalogBackupNotice(iso,'zh',true),/^連線較慢，先顯示備份（.+）；最新資料到了會自動更新並恢復下單。$/);assert.match(productCheckNotice(true,'zh'),/正在確認.*最新資料/);
  for(const w of [true,false])assert.doesNotMatch(productCheckNotice(w,'zh')+productCheckNotice(w,'en'),/下架|未公開|unavailable/);
+});
+test('結帳設定重讀失敗：保留最後成功的值，同時記得還要再確認；只有更晚送出的成功才取消',async()=>{
+ const {createCheckoutEntry}=await import('../checkout-entry.mjs'),tick=()=>new Promise(r=>setTimeout(r));
+ const page=()=>{const said=[],read=createCheckoutEntry(),p={said,behind:null,ask(){const job={};job.done=read({delay:0,store:null,onEnabled:()=>said.push('開'),onDisabled:()=>said.push('關'),onBehind:v=>{p.behind=v},service:{call:()=>new Promise((yes,no)=>{job.yes=yes;job.no=no})}});return job}};return p};
+ for(const [first,second,said] of [[true,false,['開','關']],[false,true,['開']]]){const p=page();let a=p.ask();await tick();a.yes({enabled:first});await a.done;assert.equal(p.behind,false);
+  const b=p.ask(),c=p.ask();await tick();c.no(Error('503'));await c.done;assert.equal(p.behind,true);b.yes({enabled:first});await b.done;assert.equal(p.behind,true,'較早送出、晚到的成功，不取消「需要再確認」');
+  a=p.ask();await tick();a.yes({enabled:second});await a.done;assert.equal(p.behind,false);assert.deepEqual(p.said,said)}
+ const p=page(),a=p.ask(),b=p.ask();await tick();b.yes({enabled:false});await b.done;a.no(Error('late'));await a.done;assert.equal(p.behind,false,'較舊的失敗晚到，不算');
+ const q=page(),x=q.ask();await tick();x.no(Error('down'));await x.done;assert.equal(q.behind,false,'從沒讀到過，由每 60 秒的重試處理');
+});
+test('退避重試：次數有限、越等越久、成功就停；恢復連線重新算；頁面在背景不打',async()=>{
+ const on={},target={addEventListener:(k,f)=>{on[k]=f}},doc={...target,hidden:false},timers={list:[],setTimeout(f,ms){const x={f,ms};this.list.push(x);return x},clearTimeout(x){this.list=this.list.filter(y=>y!==x)}};
+ let need=true,runs=0;const r=createBackoff({needed:()=>need,run:async()=>{runs++;throw Error('503')},doc,win:target,timers,random:()=>0}),waits=[],go=async()=>{while(timers.list.length){const x=timers.list.shift();waits.push(x.ms);await x.f()}};
+ r.next();r.next();assert.equal(timers.list.length,1,'不會疊兩個');await go();assert.deepEqual(waits,[2000,5000,15000,30000,60000]);assert.equal(runs,5);assert.equal(r.done(),true);r.next();assert.equal(timers.list.length,0,'用完就停');
+ on.online();assert.equal(r.done(),false);doc.hidden=true;on.visibilitychange();assert.equal(timers.list.length,0);r.next();assert.equal(timers.list.length,0);doc.hidden=false;on.visibilitychange();assert.equal(timers.list.length,1);
+ need=false;await go();assert.equal(runs,5,'已經不需要就不打');
 });

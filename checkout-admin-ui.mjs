@@ -52,9 +52,16 @@ export function refreshWaits(root,now=Date.now()){for(const w of root.querySelec
 export function paidBefore(sent,first,snapshot=null){if(!first&&snapshot?.received>=snapshot?.total)return `這張單先前已用收款紀錄收足 NT$ ${snapshot.received}，這次沒有更改。`;if(!first)return '已收款，但無法確認記錄的金額，請核對收款紀錄。';const kind=x=>x?.gap>0?x.kind:null;
  const same=Number(first.received)===sent.received&&(kind(first)??null)===(sent.diff_kind??null);
  return same?'':`這張單先前已記錄收款 NT$ ${first.received}${kind(first)?`（差額記為${SETTLE_KIND[first.kind]||'差額'} NT$ ${first.gap}）`:''}，這次沒有更改。金額不對的話，請用收款紀錄更正。`}
-export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{}}){
+export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{},orderRows={turn:()=>0,version:()=>undefined}}){
  // 看過的訂單：WJ 編號和狀態說法，給訂單管理的完整清單用，同一張單只有一種說法。
- const known=new Map(),remember=orders=>{for(const o of orders||[])if(!o.manual)known.set(o.id,{code:o.code,label:ownerStatus(o).label})};
+ // 完整訂單清單要用的 WJ 編號和狀態說法。編號不會變，一直留著；狀態說法會過期：
+ // 只有「這批清單讀完之後才讀到」，而且版本、狀態、收退款金額都和清單那一筆相同時才用，否則清單照自己的狀態顯示。
+ const known=new Map(),remember=(orders,turn,version)=>{for(const o of orders||[]){if(o.manual)continue;const old=known.get(o.id);
+  if(turn!==orderRows.turn()){if(!old)known.set(o.id,{code:o.code});continue}
+  known.set(o.id,{code:o.code,label:ownerStatus(o).label,turn,version:version??orderRows.version(o.id),status:o.status,received:Number(o.received||0),refunded:Number(o.refunded||0)})}};
+ const orderInfo=o=>{const k=known.get(o?.id);if(!k)return null;
+  const same=k.label&&k.turn===orderRows.turn()&&k.version!==undefined&&k.version===o.updated_at&&k.status===o.status&&k.received===Number(o.received_amount_twd||0)&&k.refunded===Number(o.refund_amount_twd||0);return {code:k.code,label:same?k.label:null}};
+ const readTurn=new WeakMap(),loadOpen=async()=>{const turn=orderRows.turn(),list=await openOrders.load();readTurn.set(list,turn);return list};
  let epoch=0,configVersion=null,state='reported',stateBefore='reported',query='',onOrders=()=>{};const notes=createNotes(client),openOrders=createOpenOrders({client,rpc:(action,payload)=>rpc('admin_checkout',action,payload)});
  async function rpc(fn,action,payload={}){const {data,error}=await client.rpc(fn,{p_action:action,p_payload:payload});if(error)throw error;return data}
  const missing=e=>['PGRST202','42883'].includes(e?.code);
@@ -106,8 +113,8 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  // 訂單管理最上方的「現在要處理」。點進訂單管理時讀一次。
  const actionPanel=el('section',null,'action-panel'),actionList=el('div');actionPanel.append(el('h3','現在要處理'),actionList);
  const ordersWs=document.getElementById('ordersWorkspace');ordersWs?.querySelector('.bar')?.after(actionPanel);
- async function loadActions(){const version=epoch;let data;try{data=await openOrders.load()}catch(e){if(version!==epoch)return;actionList.replaceChildren(el('p',missing(e)?'自助下單資料庫尚未套用。':'讀取失敗，請再點一次「訂單管理」。','muted'));if(missing(e))return;throw e}
-  if(version!==epoch)return;alerts.accept(data);remember(data.orders);onOrders();actionList.replaceChildren(...actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes))}
+ async function loadActions(){const version=epoch;let data;try{data=await loadOpen()}catch(e){if(version!==epoch)return;actionList.replaceChildren(el('p',missing(e)?'自助下單資料庫尚未套用。':'讀取失敗，請再點一次「訂單管理」。','muted'));if(missing(e))return;throw e}
+  if(version!==epoch)return;alerts.accept(data);remember(data.orders,readTurn.get(data));onOrders();actionList.replaceChildren(...actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes))}
  // 關掉訂單視窗後更新清單；讀取要等上一個動作做完，不搶鎖。
  if(ordersWs){new MutationObserver(()=>{if(!ordersWs.hidden)loadActions().catch(()=>{})}).observe(ordersWs,{attributes:true,attributeFilter:['hidden']});
   document.getElementById('orderDetailDialog')?.addEventListener('close',()=>{if(!ordersWs.hidden)loadActions().catch(()=>{})})}
@@ -118,10 +125,10 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  const load=el('button','讀取自助訂單');load.type='button';const list=el('div');panel.append(load,tabs,search,listStatus,list);
  document.getElementById('ordersWorkspace')?.append(panel);
  // 不經過 run：打完字直接點分頁時，搜尋框的 change 會先觸發，不能讓它把按鈕鎖住、吃掉那一下。晚到的舊結果丟棄。
- async function loadList(){const version=epoch,mine=++listTurn,stale=()=>version!==epoch||mine!==listTurn;let data;listStatus.className='muted list-status';listStatus.textContent='讀取中…';markTab();
+ async function loadList(){const version=epoch,turn=orderRows.turn(),mine=++listTurn,stale=()=>version!==epoch||mine!==listTurn;let data;listStatus.className='muted list-status';listStatus.textContent='讀取中…';markTab();
   try{data=await rpc('admin_checkout','list',{state,q:query})}catch(e){if(stale())return;list.replaceChildren();if(missing(e)){listStatus.textContent='';list.append(el('p','自助下單資料庫尚未套用。','muted'));return}
    listStatus.className='note-failed list-status';listStatus.textContent='自助訂單讀取失敗。';const again=el('button','重試','alt');again.type='button';again.onclick=()=>loadList();list.append(again);return}
-  if(stale())return;listStatus.textContent=query?`搜尋「${query}」・${STATE_NAME[state]}`:'';remember(data.orders);
+  if(stale())return;listStatus.textContent=query?`搜尋「${query}」・${STATE_NAME[state]}`:'';remember(data.orders,turn);onOrders();
   if(!tabButtons.size)for(const [k] of STATES){const b=el('button');b.type='button';b.onclick=()=>{setQuery();state=k;return loadList()};tabButtons.set(k,b);tabs.append(b)}
   for(const [k,label] of STATES){const b=tabButtons.get(k);b.textContent=`${label}（${data.counts[k]??0}）`;b.dataset.count=data.counts[k]??0}markTab();
   list.replaceChildren();if(!data.orders.length)list.append(el('p','沒有符合的訂單。','muted'));
@@ -421,14 +428,17 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  // data＝null：資料庫還沒套用或讀取失敗，照樣顯示「無法判斷」。
  function renderTiming(order,s,data,version){
   if(s.p8591||s.overseas)return null;
-  const box=el('div'),draw=d=>{
+  const box=el('div'),draw=(d,note)=>{
    const v=timingView(d?.timing);box.replaceChildren();if(!v)return;box.className='payment-timing timing-'+v.tone;
-   box.append(el('strong',v.title));const ul=el('ul');for(const line of v.lines)ul.append(el('li',line));if(d)ul.append(el('li','下單當時的設定：'+rulesText(d.rules)));box.append(ul);
+   box.append(el('strong',v.title));const ul=el('ul');for(const line of v.lines)ul.append(el('li',line));if(d)ul.append(el('li','下單當時的設定：'+rulesText(d.rules)));box.append(ul);if(note){const n=el('p',note,'timing-note');n.setAttribute('role','alert');box.append(n)}
    if(!d?.timing)return;
    if(d.terms){const more=el('details');more.append(el('summary',`下單當時的條款（版本 ${d.terms.terms_version||''}）`),el('pre',d.terms.terms_zh||''));box.append(more)}
    const l=el('label','銀行入帳時間（台灣時間）'),i=document.createElement('input');i.type='datetime-local';i.value=isoToTaipeiInput(d.timing.verified_paid_at);l.append(i);
    const sl=el('label','秒（明細有寫才填）'),sec=document.createElement('input');sec.type='text';sec.inputMode='numeric';sec.maxLength=2;sec.value=secondsOf(d.timing);sec.className='timing-seconds';sl.append(sec);
-   const save=async({paid_at,precision})=>{let next;try{next=await rpc('admin_checkout_timing','set_paid_at',{id:order.id,paid_at,...(precision?{precision}:{})})}catch(e){if(e?.code==='23514'){notify('入帳時間必須在下單之後，而且不能是未來時間。');return}throw e}if(version===epoch)draw(next);notify(paid_at?'已登錄入帳時間，訂單狀態沒有改變。':'已清除入帳時間。')};
+   const save=async({paid_at,precision})=>{let next;try{next=await rpc('admin_checkout_timing','set_paid_at',{id:order.id,version:d.paid_version??null,paid_at,...(precision?{precision}:{})})}catch(e){
+     // 別的畫面先改過：不覆蓋，換成最新內容讓店主核對。最新內容也讀不到，就照一般錯誤請店主重新載入。
+     if(e?.code==='PT409'){const now=await rpc('admin_checkout_timing','get',{id:order.id}).catch(()=>null);if(!now)throw e;const say='入帳時間已在別的畫面改過，這次沒有變更。下面是最新內容，請核對後再決定。';if(version===epoch)draw(now,say);notify(say,true);return}
+     if(e?.code==='23514'){notify('入帳時間必須在下單之後，而且不能是未來時間。');return}throw e}if(version===epoch)draw(next);notify(paid_at?'已登錄入帳時間，訂單狀態沒有改變。':'已清除入帳時間。')};
    const ok=el('button','登錄入帳時間','alt');ok.type='button';ok.onclick=()=>{const paid=paidInput(i.value,sec.value);if(!paid){notify('請選擇完整的日期和時間；秒數填 0 到 59，沒有就留白。');return}run(()=>save(paid))};
    const row=el('div',null,'timing-form');row.append(l,sl,ok);if(d.timing.verified_paid_at){const clear=el('button','清除','alt');clear.type='button';clear.onclick=()=>run(()=>save({paid_at:null}));row.append(clear)}box.append(row);
   };
@@ -437,10 +447,11 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  // Payment screenshot in a lightbox instead of a new tab.
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
-  loadActions,loadOpen:()=>openOrders.load(),orderInfo:id=>known.get(id)??null,findCode:async q=>remember((await rpc('admin_checkout','list',{state:'all',q})).orders),set onOrders(f){onOrders=f},memberChanges:async()=>{try{return (await rpc('admin_members','list',{})).filter(m=>!m.is_admin&&m.unseen_changes?.length).length}catch(e){if(missing(e))return 0;throw e}},actionRows:data=>actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes),acceptList:list=>{remember(list.orders);alerts.accept(list)},startAlerts(){alerts.start();showSound()},
+  loadActions,loadOpen,orderInfo,findCode:async q=>{const turn=orderRows.turn();remember((await rpc('admin_checkout','list',{state:'all',q})).orders,turn)},set onOrders(f){onOrders=f},memberChanges:async()=>{try{return (await rpc('admin_members','list',{})).filter(m=>!m.is_admin&&m.unseen_changes?.length).length}catch(e){if(missing(e))return 0;throw e}},actionRows:data=>actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes),acceptList:list=>{remember(list.orders,readTurn.get(list));alerts.accept(list)},startAlerts(){alerts.start();showSound()},
   clear(){epoch++;alerts.stop();notes.clear();known.clear();cancelDrafts.clear();payDrafts.clear();tabButtons.clear();listTurn++;listStatus.textContent='';state=stateBefore='reported';query=search.value='';resetSubs();memberSeq++;memberLoading=null;memberLoadedAt=0;memberRows=[];shownQ=loadingQ=null;allRows=false;mload.disabled=false;owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';openOrders.clear();checkText.textContent=idleText;for(const n of [alertNews,dueBox,actionList])n.replaceChildren();settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
-  async extendOrder(order,body,actions){const version=epoch,timingData=rpc('admin_checkout_timing','get',{id:order.id}).catch(()=>null);let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
+  async extendOrder(order,body,actions){const version=epoch,turn=orderRows.turn(),timingData=rpc('admin_checkout_timing','get',{id:order.id}).catch(()=>null);let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
+   remember([data.snapshot],turn,order.updated_at);onOrders();
    const s=data.snapshot,c=s.contact||{},r=data.report,settled=data.settlement,st=ownerStatus(s),raw=[...body.childNodes],tools=[...actions.querySelectorAll(':scope > button')];
    const live=el('p',null,'sr-only');live.setAttribute('role','status');const say=t=>{live.textContent=t};
    // 1. 第一屏：狀態與下一步、金額、客人 LINE

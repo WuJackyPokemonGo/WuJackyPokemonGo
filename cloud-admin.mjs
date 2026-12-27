@@ -28,7 +28,7 @@ $('rememberDevice').checked=rememberDevice;
 const journal={getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value),removeItem:key=>sessionStorage.removeItem(key)};
 const service=createAdminService(client,undefined,journal),catalog=createCatalogService(client);
 const messages=createMessages({doc:document,box:$('message')});
-const operationsUI=initOperationsUI({client,journal,run,notify,getProducts:()=>products,refreshProducts:refresh,orderInfo:id=>checkoutUI.orderInfo(id),findCode:code=>checkoutUI.findCode(code),extendOrder:async(...args)=>{await financeUI.extendOrder(...args);await checkoutUI.extendOrder(...args)},extendPurchase:(...args)=>financeUI.extendPurchase(...args)});
+const operationsUI=initOperationsUI({client,journal,run,notify,getProducts:()=>products,refreshProducts:refresh,orderInfo:o=>checkoutUI.orderInfo(o),onReload:()=>checkoutUI.loadActions().catch(()=>{}),findCode:code=>checkoutUI.findCode(code),extendOrder:async(...args)=>{await financeUI.extendOrder(...args);await checkoutUI.extendOrder(...args)},extendPurchase:(...args)=>financeUI.extendPurchase(...args)});
 const financeUI=initFinanceUI({client,run,notify,operations:operationsUI,getProducts:()=>products});
 const todayUI=initTodayUI({client,run,openOrder:id=>operationsUI.openOrder(id),loadList:()=>checkoutUI.loadOpen(),memberChanges:()=>checkoutUI.memberChanges(),showCustomers:()=>$('tabCustomers').click(),actionRows:list=>checkoutUI.actionRows(list),onList:list=>checkoutUI.acceptList(list)});
 $('tabToday').onclick=()=>run(async()=>{operationsUI.showView('today');await todayUI.load()});
@@ -37,7 +37,7 @@ $('orderDetailDialog')?.addEventListener('close',()=>{if(operationsUI.currentVie
 // 背景更新不搶鎖、不動訊息列：正在處理時先記著，放開後補讀一次。讀不到會寫在總覽裡。
 let todayWaiting=false;
 function refreshToday(){if(locked){todayWaiting=true;return}todayWaiting=false;todayUI.load({members:false}).catch(()=>{})}
-const checkoutUI=initCheckoutAdminUI({client,run,notify,openOrder:(id,options)=>operationsUI.openOrder(id,options),showToday:async()=>{operationsUI.showView('today');await todayUI.load()},messages,
+const checkoutUI=initCheckoutAdminUI({client,orderRows:operationsUI.orderRows,run,notify,openOrder:(id,options)=>operationsUI.openOrder(id,options),showToday:async()=>{operationsUI.showView('today');await todayUI.load()},messages,
  // 檢查到清單有變：人在總覽、沒開視窗、沒在打字才更新。
  onListChange:()=>{if(operationsUI.currentView()==='today'&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))refreshToday()}});
 checkoutUI.onOrders=()=>operationsUI.renderOrders();

@@ -22,7 +22,7 @@ import {tr,trNumber,trf,trCount,t,getLocale,localeTag,setLocale,productName,prod
 import {displayName,nameNote,useLocalNames} from './product-display-name.mjs';
 import {localProductName,localPokemonHint} from './product-local-names.mjs';
 import {catalogOrderMode} from './catalog-order-mode.mjs';
-import {createCatalogRetry} from './catalog-retry.mjs';
+import {createCatalogRetry,createBackoff} from './catalog-retry.mjs';
 import {catalogBackupNotice,orderStateNotice,productCheckNotice} from './catalog-backup-notice.mjs';
 import {applyContactLink,initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
@@ -271,7 +271,7 @@ function paintPurchaseInfo(id,after,p,buyable){let box=$(id);if(!box){box=el('se
 function paintDetailInfo(){if(active)paintPurchaseInfo('detailInfo',$('buyNow'),active,canBuyNow(active))}
 function renderDetailBackgrounds(p){const host=$('detailBackgrounds');host.replaceChildren();host.hidden=true;loadBackgroundRecords().then(records=>{if(active!==p)return;const list=backgroundsForProduct(records,p.id);host.replaceChildren();if(!list.length)return;host.append(el('p',tr('出現在這些背景','Featured backgrounds'),'muted'));for(const b of list){const a=el('a',(getLocale()==='zh'?b.name_zh:b.name_en)+'｜'+b.id,'detail-background-link');a.href='backgrounds.html?background='+encodeURIComponent(b.id)+'&lang='+getLocale();host.append(a)}host.hidden=false}).catch(()=>{})}
 function invalidateCopy(){$('manualCopy').hidden=true;$('inquiryText').value='';$('copyStatus').textContent=''}
-let checkoutOpen=false,checkoutEnabled=false,catalogReady=false,checkoutState='loading',maxUnits=DEFAULT_MAX_UNITS,limitKnown=false; // limitKnown：上限是不是真的從設定讀到，沒讀到就不顯示數字； maxUnits：一筆訂單件數上限，來自結帳設定 max_units（order-limits.mjs）
+let checkoutOpen=false,checkoutEnabled=false,catalogReady=false,checkoutState='loading',entryBehind=false,maxUnits=DEFAULT_MAX_UNITS,limitKnown=false; // limitKnown：上限是不是真的從設定讀到，沒讀到就不顯示數字； maxUnits：一筆訂單件數上限，來自結帳設定 max_units（order-limits.mjs）
 function syncOrderMode(){
  checkoutOpen=catalogOrderMode(checkoutEnabled,catalogReady,snapshotAt);
  $('selfOrderNotice').hidden=!checkoutOpen;
@@ -287,7 +287,7 @@ function syncOrderMode(){
  }
 }
 // 店主暫停／結帳設定讀不到：只在即時商品資料正常時顯示；備份模式只顯示備份橫幅，避免兩種訊息並存。
-function paintOrderState(){const box=$('orderStateNotice');if(!box)return;const text=catalogReady&&snapshotAt===null&&!checkoutOpen?orderStateNotice(checkoutState):'';box.textContent=text;box.hidden=!text}
+function paintOrderState(){const box=$('orderStateNotice');if(!box)return;const live=catalogReady&&snapshotAt===null,state=!live?'':entryBehind&&!entryRetry.done()?'checking':checkoutOpen?'':entryBehind?'error':checkoutState,text=orderStateNotice(state);if(box.hidden===!text&&box.textContent===text)return;keepCardInView(()=>{box.textContent=text;box.hidden=!text})}
 // Two-section cart (Jacky 12/08, like eBay): items that can be checked out are paid now; the rest wait in「需要先處理」and stay in the cart.
 function renderCheckoutBox(ok,blocked,units=0){const visible=checkoutOpen&&ok>0,over=visible&&units>maxUnits,show=visible&&!over,link=$('checkoutLink');cartReady=show;$('barCheckout').hidden=!show;$('checkoutBox').hidden=!visible;
  if(show){link.setAttribute('href','checkout.html');link.removeAttribute('aria-disabled');link.removeAttribute('tabindex')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.setAttribute('tabindex','-1')}
@@ -365,7 +365,9 @@ function settleCatalog(loaded){catalogWaiting=false;if(loaded.snapshotAt&&catalo
 let entryStale=false,entryCheck=null,entryAt=0;
 const readEntry=()=>{entryAt=Date.now();const check=checkEntry().finally(()=>{if(entryCheck===check)entryCheck=null});return entryCheck=check};
 const recheckEntry=()=>entryCheck&&Date.now()-entryAt<10000?entryCheck:readEntry();
-async function recoverEntry(){if(snapshotAt!==null||!entryStale)return;entryStale=false;const waiting=entryCheck;if(await recheckEntry()===false&&waiting&&checkoutState==='error')await recheckEntry()}
+async function recoverEntry(){if(snapshotAt!==null||!entryStale)return;entryStale=false;entryRetry.again();const waiting=entryCheck;if(await recheckEntry()===false&&waiting&&checkoutState==='error')await recheckEntry()}
+// 結帳設定讀到過、最近一次重讀卻失敗：值先留著，自己再試幾次。備份或商品讀不到時不試，恢復後會一併重讀。
+const entryRetry=createBackoff({needed:()=>entryBehind&&snapshotAt===null&&!catalogFailed,run:()=>recheckEntry(),onChange:()=>paintOrderState()});
 // 自動再試時畫面不動，讀到最新資料才換上。商品恢復後，結帳設定也要能恢復。
 const retry=createCatalogRetry({needed:()=>!reading&&(snapshotAt!==null||catalogFailed||checkoutState==='error'),run:async()=>{
  if(snapshotAt!==null||catalogFailed){const turn=++loadTurn;reading=true;try{const loaded=await loadCatalogWithFallback(fetch);if(turn===loadTurn){catalogFailed=false;settleCatalog(loaded)}}catch{}finally{if(turn===loadTurn)reading=false}}
@@ -413,7 +415,7 @@ const setCheckoutOpen=open=>{
  refreshCart();
  keepCardInView(renderProducts);
 };
-const initCheckoutEntry=createCheckoutEntry(),checkEntry=()=>initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()}});
+const initCheckoutEntry=createCheckoutEntry(),checkEntry=()=>initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()},onBehind:v=>{entryBehind=v;entryRetry.next();paintOrderState()}});
 readEntry();
 // Keep the visitor's language when hopping to the background atlas.
 function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}

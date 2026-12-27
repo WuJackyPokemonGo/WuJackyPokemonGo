@@ -36,6 +36,17 @@ const PRODUCT_CHECK={
  failed:{zh:'目前無法確認這項商品的最新資料，請稍後再試，或透過 LINE 聯絡。',en:"We can't check the latest details for this product right now. Please try again later or contact us on LINE.",ja:'現在、この商品の最新情報を確認できません。しばらくしてからお試しいただくか、LINEでお問い合わせください。',ko:'지금 이 상품의 최신 정보를 확인할 수 없습니다. 잠시 후 다시 시도하거나 LINE으로 문의해 주세요.',vi:'Hiện chưa kiểm tra được thông tin mới nhất của sản phẩm này. Vui lòng thử lại sau hoặc liên hệ qua LINE.',th:'ขณะนี้ยังตรวจสอบข้อมูลล่าสุดของสินค้านี้ไม่ได้ กรุณาลองใหม่ภายหลังหรือติดต่อทาง LINE',id:'Info terbaru produk ini belum bisa diperiksa. Silakan coba lagi nanti atau hubungi kami via LINE.',es:'Ahora no podemos comprobar los datos más recientes de este producto. Inténtalo más tarde o contáctanos por LINE.',pt:'No momento não conseguimos verificar os dados mais recentes deste produto. Tente mais tarde ou fale conosco pelo LINE.'}
 };
 const ORDER_STATE={
+ checking:{
+  zh:'正在重新確認目前能不能自助下單，請稍候。',
+  en:'Checking again whether online checkout is available. Please wait a moment.',
+  ja:'オンライン注文を利用できるか、もう一度確認しています。少々お待ちください。',
+  ko:'온라인 결제를 이용할 수 있는지 다시 확인하고 있습니다. 잠시만 기다려 주세요.',
+  vi:'Đang kiểm tra lại xem có thể thanh toán trên trang hay không. Vui lòng chờ một chút.',
+  th:'กำลังตรวจสอบอีกครั้งว่าสั่งซื้อออนไลน์ได้หรือไม่ กรุณารอสักครู่',
+  id:'Sedang memeriksa lagi apakah checkout online tersedia. Mohon tunggu sebentar.',
+  es:'Estamos comprobando de nuevo si el pago en línea está disponible. Espera un momento.',
+  pt:'Estamos verificando novamente se o checkout online está disponível. Aguarde um momento.'
+ },
  paused:{
   zh:'目前暫停自助下單，請先透過官方 LINE 洽購。',
   en:'Self-service checkout is paused. Please contact us on official LINE.',
@@ -65,6 +76,6 @@ export function catalogBackupNotice(iso,lang=getLocale(),waiting=false){
  return pick(waiting?BACKUP_WAITING:BACKUP,lang).replaceAll('{date}',date);
 }
 export function productCheckNotice(waiting,lang=getLocale()){return pick(PRODUCT_CHECK[waiting?'waiting':'failed'],lang)}
-// state: 'paused'（店主關閉）或 'error'（結帳設定讀不到）；其他狀態回傳空字串。
+// state: 'paused'（店主關閉）、'error'（結帳設定讀不到）或 'checking'（重讀失敗，正在再試）；其他狀態回傳空字串。
 export function orderStateNotice(state,lang=getLocale()){return ORDER_STATE[state]?pick(ORDER_STATE[state],lang):''}
 export const NOTICE_LANGS=Object.keys(BACKUP);

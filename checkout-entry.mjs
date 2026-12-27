@@ -12,10 +12,11 @@ export function rememberedCheckoutOpen(store,now=Date.now()){
 function remember(store,open,now){try{if(open)store?.setItem(CHECKOUT_OPEN_KEY,JSON.stringify({open:true,at:now}));else store?.removeItem(CHECKOUT_OPEN_KEY)}catch{}}
 // 同一頁可能讀好幾次（恢復連線後會重讀），用 page 記住順序：
 // 成功的結果，只要沒有「更晚送出、而且已成功」的，就立刻套用；失敗不蓋掉任何成功的結果。
-// sent：送出幾次；ok：已套用的是第幾次；on：畫面目前是不是已開放結帳。
-export function createCheckoutEntry(){const page={sent:0,ok:0,on:false};return options=>readEntry(page,options)}
+// sent：送出幾次；ok：已套用的是第幾次；failed：失敗的是第幾次；on：畫面目前是不是已開放結帳。
+// 讀到過，但之後送出的那次失敗：值先留著，用 onBehind(true) 請呼叫端再試；只有更晚送出的成功才會取消。
+export function createCheckoutEntry(){const page={sent:0,ok:0,failed:0,on:false};return options=>readEntry(page,options)}
 export const initCheckoutEntry=options=>createCheckoutEntry()(options);
-async function readEntry(page,{service=null,delay=null,store=globalThis.localStorage,now=Date.now,onEnabled=()=>{},onDisabled=()=>{},onState=()=>{},onConfig=()=>{}}={}){
+async function readEntry(page,{service=null,delay=null,store=globalThis.localStorage,now=Date.now,onEnabled=()=>{},onDisabled=()=>{},onState=()=>{},onConfig=()=>{},onBehind=()=>{}}={}){
  const turn=++page.sent,assumed=!page.ok&&rememberedCheckoutOpen(store,now());
  const show=open=>{if(open===page.on)return;page.on=open;if(open)onEnabled();else onDisabled()};
  if(assumed)show(true);
@@ -29,11 +30,14 @@ async function readEntry(page,{service=null,delay=null,store=globalThis.localSto
   // 讀得到設定且明確 enabled=false 才算店主暫停；其他（讀不到、格式不對）都算載入失敗，文案不說「暫停」。
   state=open?'open':config&&config.enabled===false?'paused':'error';
  }catch{open=false}
- if(state==='error'?page.ok||turn!==page.sent:turn<page.ok)return page.on;
+ if(state==='error')page.failed=Math.max(page.failed,turn);
+ const behind=()=>onBehind(page.ok>0&&page.failed>page.ok);
+ if(state==='error'?page.ok||turn!==page.sent:turn<page.ok){behind();return page.on}
  if(state!=='error')page.ok=turn;
  if(config)onConfig(config);
  remember(store,open,now());
  show(open);
  onState(state);
+ behind();
  return open;
 }

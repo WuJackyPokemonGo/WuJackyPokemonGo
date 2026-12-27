@@ -44,10 +44,10 @@ test('order state notice separates owner pause from load failure in 9 languages'
  assert.equal(orderStateNotice('paused','zh'),'目前暫停自助下單，請先透過官方 LINE 洽購。');
  assert.match(orderStateNotice('error','zh'),/暫時無法確認/);assert.doesNotMatch(orderStateNotice('error','zh'),/暫停/);
  assert.equal(orderStateNotice('open','zh'),'');assert.equal(orderStateNotice('loading','zh'),'');
- for(const lang of NOTICE_LANGS){assert.ok(orderStateNotice('paused',lang));assert.ok(orderStateNotice('error',lang));assert.notEqual(orderStateNotice('paused',lang),orderStateNotice('error',lang))}
+ for(const lang of NOTICE_LANGS){assert.ok(orderStateNotice('paused',lang));assert.ok(orderStateNotice('error',lang));assert.equal(new Set(['paused','error','checking'].map(k=>orderStateNotice(k,lang))).size,3);assert.notEqual(orderStateNotice('paused',lang),orderStateNotice('error',lang))}
  const src=readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8');
  // 備份模式或結帳開啟時不顯示暫停／失敗訊息，避免「支援自助結帳」與「暫停」並存。
- assert.match(src,/catalogReady&&snapshotAt===null&&!checkoutOpen\?orderStateNotice\(checkoutState\):''/);
+ assert.match(src,/live=catalogReady&&snapshotAt===null,state=!live\?'':entryBehind&&!entryRetry\.done\(\)\?'checking':checkoutOpen\?'':entryBehind\?'error':checkoutState,/);
 });
 
 test('background atlas keeps working when Supabase refuses: overrides and product links fall back',async()=>{

@@ -31,6 +31,8 @@
 --   只經 private.owner_members；另一位管理員、測試帳號、會員、訪客呼叫都會被資料庫拒絕（不是只靠前端隱藏）。
 -- - 不改 admin_members、self_checkout、storefront 任何回傳內容；不改訂單與會員的關聯；與 8591 會員編號無關。
 begin;
+-- 會鎖到會員相關資料表。等不到鎖就整份退回，不讓會員註冊、改資料一起等；請在人少的時候執行，逾時就稍後再試。
+set local lock_timeout='5s';
 
 -- Jacky 本人（一列）。只能在 SQL Editor 寫入（沒有任何 RPC 可以改它）。
 create table if not exists private.store_owner(
