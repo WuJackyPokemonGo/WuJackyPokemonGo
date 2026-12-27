@@ -4,7 +4,7 @@ import {getSearchSuggestions,applySearchSuggestion} from './search-suggestions.m
 import {PAGE_SIZE,matchesOffer,contactAction,pricesReversed} from './catalog-browse.mjs';
 import {initPhotoZoom} from './photo-zoom.mjs';
 import {syncPageMeta} from './page-meta.mjs';
-import {initCheckoutEntry} from './checkout-entry.mjs';
+import {createCheckoutEntry} from './checkout-entry.mjs';
 import {itemState,accountNote} from './checkout-service.mjs';
 import {isBundle} from './bundle-info.mjs';
 import {purchaseRows} from './purchase-info.mjs';
@@ -20,7 +20,7 @@ import {tr,trNumber,trf,trCount,t,getLocale,localeTag,setLocale,productName,prod
 import {displayName,nameNote,useLocalNames} from './product-display-name.mjs';
 import {localProductName,localPokemonHint} from './product-local-names.mjs';
 import {catalogOrderMode} from './catalog-order-mode.mjs';
-import {createCatalogRetry} from './catalog-retry.mjs';
+import {createCatalogRetry,createBackoff} from './catalog-retry.mjs';
 import {catalogBackupNotice,orderStateNotice,productCheckNotice} from './catalog-backup-notice.mjs';
 import {applyContactLink,initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
@@ -271,7 +271,7 @@ function paintPurchaseInfo(id,after,p,buyable){let box=$(id);if(!box){box=el('se
 function paintDetailInfo(){if(active)paintPurchaseInfo('detailInfo',$('buyNow'),active,canBuyNow(active))}
 function renderDetailBackgrounds(p){const host=$('detailBackgrounds');host.replaceChildren();host.hidden=true;loadBackgroundRecords().then(records=>{if(active!==p)return;const list=backgroundsForProduct(records,p.id);host.replaceChildren();if(!list.length)return;host.append(el('p',tr('出現在這些背景','Featured backgrounds'),'muted'));for(const b of list){const a=el('a',(getLocale()==='zh'?b.name_zh:b.name_en)+'｜'+b.id,'detail-background-link');a.href='backgrounds.html?background='+encodeURIComponent(b.id)+'&lang='+getLocale();host.append(a)}host.hidden=false}).catch(()=>{})}
 function invalidateCopy(){$('manualCopy').hidden=true;$('inquiryText').value='';$('copyStatus').textContent=''}
-let checkoutOpen=false,checkoutEnabled=false,catalogReady=false,checkoutState='loading',maxUnits=DEFAULT_MAX_UNITS,limitKnown=false; // limitKnown：上限是不是真的從設定讀到，沒讀到就不顯示數字； maxUnits：一筆訂單件數上限，來自結帳設定 max_units（order-limits.mjs）
+let checkoutOpen=false,checkoutEnabled=false,catalogReady=false,checkoutState='loading',entryBehind=false,maxUnits=DEFAULT_MAX_UNITS,limitKnown=false; // limitKnown：上限是不是真的從設定讀到，沒讀到就不顯示數字； maxUnits：一筆訂單件數上限，來自結帳設定 max_units（order-limits.mjs）
 function syncOrderMode(){
  checkoutOpen=catalogOrderMode(checkoutEnabled,catalogReady,snapshotAt);
  $('selfOrderNotice').hidden=!checkoutOpen;
@@ -287,7 +287,8 @@ function syncOrderMode(){
  }
 }
 // 店主暫停／結帳設定讀不到：只在即時商品資料正常時顯示；備份模式只顯示備份橫幅，避免兩種訊息並存。
-function paintOrderState(){const box=$('orderStateNotice');if(!box)return;const text=catalogReady&&snapshotAt===null&&!checkoutOpen?orderStateNotice(checkoutState):'';box.textContent=text;box.hidden=!text}
+// 原本就能買時，背景重讀設定不說話：和「支援 24 小時自助結帳」不衝突，商品也不會往下移。不能買時才說正在確認。
+function paintOrderState(){const box=$('orderStateNotice');if(!box)return;const live=catalogReady&&snapshotAt===null,state=!live||checkoutOpen?'':!entryBehind?checkoutState:entryRetry.done()?'error':'checking',text=orderStateNotice(state);if(box.hidden===!text&&box.textContent===text)return;keepCardInView(()=>{box.textContent=text;box.hidden=!text})}
 // Two-section cart (Jacky 12/08, like eBay): items that can be checked out are paid now; the rest wait in「需要先處理」and stay in the cart.
 function renderCheckoutBox(ok,blocked,units=0){const visible=checkoutOpen&&ok>0,over=visible&&units>maxUnits,show=visible&&!over,link=$('checkoutLink');cartReady=show;$('barCheckout').hidden=!show;$('checkoutBox').hidden=!visible;
  if(show){link.setAttribute('href','checkout.html');link.removeAttribute('aria-disabled');link.removeAttribute('tabindex')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.setAttribute('tabindex','-1')}
@@ -356,24 +357,42 @@ function paintProductCheck(){let note=$('detailChecking');const show=!!active&&s
 let loadTurn=0,pageCounted=false,catalogWaiting=false,catalogFailed=false,reading=false;
 async function load(){const turn=++loadTurn,mine=()=>turn===loadTurn;catalogReady=false;catalogFailed=false;catalogWaiting=reading=true;snapshotAt=null;syncOrderMode();const statusBox=$('loadStatus');delete statusBox.dataset.snapshotNotice;$('headerCart').disabled=true;statusBox.hidden=false;statusBox.textContent=t('正在載入商品…');
  try{const loaded=await loadCatalogWithFallback(fetch,{onFirst:rows=>{if(mine())showFirst(rows)},onBackup:backup=>{if(mine())applyCatalog(backup)}});if(!mine())return;settleCatalog(loaded)}
- catch{if(!mine())return;catalogReady=false;catalogWaiting=false;catalogFailed=true;products=[];syncOrderMode();window.dispatchEvent(new Event('wj-products-error'));statusBox.replaceChildren(el('p',t('商品資料暫時無法載入，請稍後重試。')),button(t('重新載入'),load,'btn alt'));$('count').textContent='';$('products').replaceChildren();moreProducts.hidden=true;paintFilterStatus(true);positionShopRegions()}
+ catch{if(!mine())return;catalogReady=false;catalogWaiting=false;catalogFailed=entryStale=true;products=[];syncOrderMode();window.dispatchEvent(new Event('wj-products-error'));statusBox.replaceChildren(el('p',t('商品資料暫時無法載入，請稍後重試。')),button(t('重新載入'),load,'btn alt'));$('count').textContent='';$('products').replaceChildren();moreProducts.hidden=true;paintFilterStatus(true);positionShopRegions()}
  finally{if(mine()){reading=false;retry.next()}}}
 // 備份已經在畫面上，最後還是讀不到最新資料：商品不重畫，只把說明改成確定讀不到。
-function settleCatalog(loaded){catalogWaiting=false;if(loaded.snapshotAt&&catalogReady&&snapshotAt===loaded.snapshotAt)showBackupBanner();else applyCatalog(loaded)}
+function settleCatalog(loaded){catalogWaiting=false;if(loaded.snapshotAt&&catalogReady&&snapshotAt===loaded.snapshotAt)showBackupBanner();else applyCatalog(loaded);recoverEntry()}
+// 出現過備份、或商品整個讀不到：當時的結帳設定也不可靠，最新商品到了就一併重讀，不用再等下一次重試。
+// 上一次還在路上就等它；等超過 10 秒多半是斷線時卡住的，才另開一次。
+let entryStale=false,entryCheck=null,entryAt=0;
+const readEntry=()=>{entryAt=Date.now();const check=checkEntry().finally(()=>{if(entryCheck===check)entryCheck=null});return entryCheck=check};
+const recheckEntry=()=>entryCheck&&Date.now()-entryAt<10000?entryCheck:readEntry();
+async function recoverEntry(){if(snapshotAt!==null||!entryStale)return;entryStale=false;entryRetry.again();const waiting=entryCheck;if(await recheckEntry()===false&&waiting&&checkoutState==='error')await recheckEntry()}
+// 結帳設定讀到過、最近一次重讀卻失敗：值先留著，自己再試幾次；都失敗就改成每 5～10 分鐘試一次。備份或商品讀不到時不試，恢復後會一併重讀。
+const entryRetry=createBackoff({needed:()=>entryBehind&&snapshotAt===null&&!catalogFailed,run:()=>recheckEntry(),onChange:()=>paintOrderState()});
 // 自動再試時畫面不動，讀到最新資料才換上。商品恢復後，結帳設定也要能恢復。
 const retry=createCatalogRetry({needed:()=>!reading&&(snapshotAt!==null||catalogFailed||checkoutState==='error'),run:async()=>{
  if(snapshotAt!==null||catalogFailed){const turn=++loadTurn;reading=true;try{const loaded=await loadCatalogWithFallback(fetch);if(turn===loadTurn){catalogFailed=false;settleCatalog(loaded)}}catch{}finally{if(turn===loadTurn)reading=false}}
- if(checkoutState==='error')await checkEntry()}});
+ if(checkoutState==='error'||entryCheck)await recheckEntry()}});
 $('backupReload')?.addEventListener('click',async e=>{const again=e.currentTarget;again.disabled=true;again.textContent=t('正在載入商品…');try{await retry.now()}finally{again.disabled=false;again.textContent=t('重新載入')}});
 // 第一批商品先畫出來；件數、篩選、購物車和下單等全部讀完才開。有搜尋或篩選時不先畫，免得結果不完整。
 function showFirst(rows){if($('search').value.trim()||selected.size||$('sort').value!=='manual'||[...new URL(location.href).searchParams.keys()].some(k=>!['lang','product','cart','from'].includes(k)))return;products=rows;renderProducts();$('count').textContent='';moreProducts.hidden=true}
 // 備份先上、最新資料後到時會跑兩次：第二次換掉商品資料，開著的商品詳情留在原本那一件。
-function applyCatalog(loaded){const statusBox=$('loadStatus'),dialog=$('detailDialog'),focused=document.activeElement?.closest?.('#products .card')?.querySelector('[data-watch-id]')?.dataset.watchId,focusClass=focused&&[...document.activeElement.classList].find(c=>['product-media','product-title','buy-now','card-add','watch-toggle','card-detail-link'].includes(c));
+function applyCatalog(loaded){if(loaded.snapshotAt)entryStale=true;keepCardInView(()=>putCatalog(loaded))}
+// 商品重畫（備份換最新、結帳按鈕出現）時，客人正在看的那張卡留在畫面同一個高度。頁面在最上面時不動。
+function keepCardInView(paint){
+ // spot：用版面位置，不受卡片進場動畫的位移影響。
+ const cards=()=>[...document.querySelectorAll('#products .card')],spot=c=>{let y=-scrollY;for(let n=c;n;n=n.offsetParent)y+=n.offsetTop;return y},idOf=c=>c.querySelector('[data-watch-id]')?.dataset.watchId;
+ const seen=scrollY>0?cards().map(c=>({id:idOf(c),top:spot(c),box:c.getBoundingClientRect()})).filter(x=>x.id&&x.box.bottom>0&&x.box.top<innerHeight):[],first=seen.findIndex(x=>x.box.bottom>=x.box.height*.4),order=first>0?[...seen.slice(first),...seen.slice(0,first)]:seen;
+ paint();if(!order.length)return;
+ const now=new Map(cards().map(c=>[idOf(c),c])),at=order.find(x=>now.has(x.id));if(!at)return;
+ const moved=spot(now.get(at.id))-at.top;if(Math.abs(moved)>=1)scrollBy({top:moved,behavior:'instant'});
+}
+function putCatalog(loaded){const statusBox=$('loadStatus'),dialog=$('detailDialog'),focused=document.activeElement?.closest?.('#products .card')?.querySelector('[data-watch-id]')?.dataset.watchId,focusClass=focused&&[...document.activeElement.classList].find(c=>['product-media','product-title','buy-now','card-add','watch-toggle','card-detail-link'].includes(c));
  products=loaded.products;snapshotAt=loaded.snapshotAt;if(!pageCounted){pageCounted=true;track('page_view');track.source('store')}// 已下架的商品只在讀到最新目錄時清掉；備份目錄可能比較舊，不能拿來刪客人的購物車。
  if(!snapshotAt&&cartStore.read().some(i=>!products.some(p=>p.id===i.id)))cartStore.update(list=>list.filter(i=>products.some(p=>p.id===i.id)));watch=watchStore.read();catalogReady=true;syncOrderMode();renderWatchBadge();paintFilterStatus(false);renderFilters();renderProducts();afterFirstPhoto(loadPreviewCovers);refreshCart();$('headerCart').disabled=false;$('headerWatch').disabled=false;
  if(focusClass)[...document.querySelectorAll('#products [data-watch-id]')].find(n=>n.dataset.watchId===focused)?.closest('.card').querySelector('.'+focusClass)?.focus({preventScroll:true});
  delete statusBox.dataset.snapshotNotice;statusBox.hidden=!snapshotAt;if(snapshotAt)showBackupBanner();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}));if($('watchDialog').open)renderWatch();
- if(dialog.open&&active){const now=products.find(p=>p.id===active.id);if(now){active=now;renderDetail(now,true);return}if(snapshotAt)return;dialog.close()}
+ if(dialog.open&&active){const now=products.find(p=>p.id===active.id);if(now){active=now;renderDetail(now,true);return}if(snapshotAt){renderDetail(active,true);return}dialog.close()}
  const linkedProduct=new URL(location.href).searchParams.get('product');const target=products.find(p=>p.id===linkedProduct);if(target&&new URL(location.href).searchParams.get('from')==='bg'){try{sessionStorage.setItem('wj_from_bg','1')}catch{}track('background_referral',target.id)}if(target){if(!document.querySelector('dialog[open]'))openDetail(target)}else if(linkedProduct&&!snapshotAt){delete statusBox.dataset.snapshotNotice;statusBox.hidden=false;statusBox.textContent=tr('這項商品目前未公開或已下架，請瀏覽其他商品或聯絡我。','This product is unavailable. Browse other products or contact me.')}}
 // 商品讀不到時，篩選欄也要說明，不能只剩空白。
 function paintFilterStatus(failed){let note=$('filterStatus');if(!failed){note?.remove();return}if(!note){note=el('p',null,'muted filter-status');note.id='filterStatus';$('filters').before(note)}note.textContent=tr('商品讀取後才能篩選。','Filters appear once products load.')}
@@ -395,10 +414,10 @@ const setCheckoutOpen=open=>{
  // Never save an empty cart while the catalog and persisted cart are loading.
  if(!catalogReady)return;
  refreshCart();
- renderProducts();
+ keepCardInView(renderProducts);
 };
-const checkEntry=()=>initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()}});
-checkEntry();
+const initCheckoutEntry=createCheckoutEntry(),checkEntry=()=>initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()},onBehind:v=>{entryBehind=v;entryRetry.next();paintOrderState()}});
+readEntry();
 // Keep the visitor's language when hopping to the background atlas.
 function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();
