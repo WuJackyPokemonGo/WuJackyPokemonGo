@@ -1,3 +1,4 @@
+import {syncPageMeta} from './page-meta.mjs';
 import {BACKGROUNDS_DATA_URL,BACKGROUND_LOCATIONS_URL,WORLD_LAND_URL} from './background-data.mjs';
 import {createAtlasMap} from './backgrounds-map.mjs';
 import {initAnalytics} from './analytics.mjs';
@@ -28,6 +29,7 @@ function translate(){
  document.documentElement.lang=localeTag();
  const label=document.body.classList.contains('map-page')?tr('背景世界地圖','Background world map'):tr('背景收藏圖鑑','Background collection');
  document.title=getLocale()==='zh'?'Wu Jacky Pokémon GO｜'+label:'Wu Jacky Pokémon GO | '+label;
+ syncPageMeta(document.body.classList.contains('map-page')?'map':'atlas',getLocale());
  document.querySelectorAll('[data-zh]').forEach(node=>node.textContent=tr(node.dataset.zh,node.dataset.en));
  document.querySelectorAll('[data-zh-placeholder]').forEach(node=>node.placeholder=tr(node.dataset.zhPlaceholder,node.dataset.enPlaceholder));
 }
@@ -54,10 +56,16 @@ function renderReferences(r){
 function filters(){return{query:$('bgSearch').value,type:$('type').value,series:$('series').value,region:$('region').value,year:$('year').value,state:$('state').value,includeExactUpcoming:true,stockOnly:$('stockOnly').checked&&stockState==='ready',products}}
 function renderStats(){const left=$('stats').scrollLeft;$('stats').replaceChildren();for(const[value,label,state]of [[data.records.length,tr('全部紀錄','All entries'),'all'],[data.records.filter(r=>backgroundState(r)==='verified').length,tr('已推出','Released'),'verified'],[data.records.filter(r=>backgroundState(r)==='upcoming').length,tr('即將推出','Upcoming'),'upcoming'],[data.records.filter(r=>backgroundState(r)==='pending').length,tr('待核對','Pending'),'pending']]){const box=btn('',()=>{$('state').value=state;page=1;render()});box.className='stat';box.setAttribute('aria-pressed',String($('state').value===state));box.append(node('strong',String(value)),node('span',label));$('stats').append(box)}$('stats').scrollLeft=left}
 
+// 勾選框不能按的時候，在旁邊說明原因。剛開頁幾秒內通常就讀完，超過 3 秒才顯示，避免畫面跳動。
+let stockSlow=false;setTimeout(()=>{stockSlow=true;paintStockNote()},3000);
+function paintStockNote(){const box=$('stockOnlyNote'),failed=stockState==='error';if(!box)return;box.hidden=stockState==='ready'||(!failed&&!stockSlow);box.replaceChildren();if(box.hidden)return;
+ box.append(node('span',failed?tr('現在讀不到商品庫存，所以暫時不能篩選。','Product stock is unavailable right now, so this filter is off.'):tr('還在讀取商品庫存，讀完就能篩選。','Still loading product stock. The filter turns on when it is ready.')));
+ if(failed){const again=btn(tr('重試','Retry'),refreshProducts);again.disabled=!!catalogRequest;box.append(again)}
+}
 function renderStockStatus(){
  const time=lastStockUpdate?new Intl.DateTimeFormat(getLocale()!=='zh'?'en-GB':'zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}).format(lastStockUpdate):'';
  $('stockStatus').textContent=stockState==='loading'?tr('正在確認相關商品狀態…','Checking related products…'):stockState==='error'?tr('商品狀態暫時無法確認，請按更新重試。','Product status is unavailable. Refresh to retry.'):trf('商品狀態已同步 · {time}（台灣時間）；每分鐘自動更新。','Product status updated at {time} (Taiwan time); refreshes every minute.',{time});
- $('stockOnly').disabled=stockState!=='ready';$('refreshStock').disabled=!!catalogRequest;
+ $('stockOnly').disabled=stockState!=='ready';paintStockNote();$('refreshStock').disabled=!!catalogRequest;
 }
 function appendProductSummary(host,row,{detail=false}={}){
  if(stockState!=='ready'){
@@ -360,5 +368,5 @@ load();refreshProducts();
 setInterval(()=>{if(data&&document.visibilityState!=='hidden')renderAnnouncementPreviews()},60000);
 document.addEventListener('visibilitychange',()=>{if(data&&document.visibilityState==='visible')renderAnnouncementPreviews()});
 // Keep the visitor's language when returning to the collection.
-function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
+function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();

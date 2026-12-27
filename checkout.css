@@ -102,6 +102,7 @@ footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inh
 
 #orderCheck:not([hidden]){display:grid;gap:12px}#orderCheck p{margin:0}#orderCheck a{order:1}#orderCheck button{order:2}
 #orderCheck .check-help{display:none}#orderCheck:is(.check-failed,.check-cancel_unsure,.check-signin) .check-help{display:inline-flex;order:3}
-#contactCard.put-away{display:none}
+#contactCard:is(.put-away,.no-cart){display:none}
 #orderCheck .check-help{background:#fff;color:var(--ink);border:1px solid var(--line,#d9d6c8)}
 .terms-notice{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#fff6dc;border:1px solid #f0c75e;font-size:15px;line-height:1.55}.terms-notice[hidden]{display:none}.terms-notice p{margin:0;overflow-wrap:anywhere}.terms-notice button{margin-top:10px;min-height:44px}
+.order-latest{justify-self:start;font-size:12px;font-weight:700}

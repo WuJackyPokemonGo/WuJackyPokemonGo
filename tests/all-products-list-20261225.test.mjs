@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {imageURL} from '../storefront-service.mjs';import {sortStorefrontManual} from '../product-sort-groups.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath} from 'node:url';
@@ -11,12 +12,12 @@ const P=(o={})=>({id:'a',sku:'A',name:'甲',name_en:'Alpha',tags:['色違'],pric
 const snap=products=>({generated_at:'2026-12-24T18:30:00.000Z',products});
 
 test('只列可買與詢價；售完、庫存 0、即將推出不列；沒有價格寫請洽詢',()=>{
- const products=[P(),P({id:'b',status:'inquiry_only',price:null,stock_quantity:null}),P({id:'c',status:'sold_out'}),P({id:'d',stock_quantity:0}),P({id:'e',status:'coming_soon'}),P({id:'f',status:'low_stock',price:null})];
+ const products=[P(),P({id:'b',status:'inquiry_only',price:null,stock_quantity:null}),P({id:'c',status:'sold_out'}),P({id:'d',stock_quantity:0}),P({id:'e',status:'coming_soon'}),P({id:'f',status:'low_stock',price:null}),P({id:'g',status:'low_stock',stock_quantity:0})];
  assert.deepEqual(listedProducts(products).map(p=>p.id),['a','b','f']);
  assert.deepEqual(listedProducts(products).map(priceText),['NT$1,200','請洽詢 / Ask','請洽詢 / Ask']);
  const html=allProductsHtml(snap(products));
  assert.match(html,/2026-12-25 02:30/,'台灣時間');assert.match(html,/實際價格與庫存以商品頁為準/);
- assert.doesNotMatch(html,/product=[cde]"/);
+ assert.doesNotMatch(html,/product=[cdeg]"/);
 });
 test('商品名稱有特殊字元時會跳脫，$ 符號不會被當成取代語法',()=>{
  const html=injectAllProducts('x'+MARKER+'y',snap([P({name:"<b>$&\"'",name_en:'two\nlines'})]));
@@ -43,7 +44,8 @@ test('repo 的 shop.html 只放標記；打包後的 shop.html 才有清單，�
   stage(fileURLToPath(new URL('..',import.meta.url)),dest);
   const html=readFileSync(join(dest,'shop.html'),'utf8');
   assert.deepEqual(checkAllProducts(html,snapshot),[]);
-  assert.equal(html.replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<\/details>/,MARKER),read('shop.html'),'其他內容不變');
+  const preload=/<link rel="preload" as="image" href="([^"]+)" fetchpriority="high">/;const first=sortStorefrontManual([...snapshot.products])[0].images?.[0]?.path;assert.equal(html.match(preload)?.[1],first?imageURL(first):undefined,'預載推薦排序第一件的商品圖；第一件還沒有照片就不預載');
+  assert.equal(html.replace(preload,'').replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<\/details>/,MARKER),read('shop.html'),'其他內容不變');
   assert.ok(html.indexOf('id="allProducts"')>html.indexOf('<footer'),'放在頁尾，不推動商品');
   for(const p of snapshot.products.filter(p=>p.status==='sold_out'))assert.ok(!html.includes('product='+p.id),p.sku);
  }finally{rmSync(dest,{recursive:true,force:true})}
@@ -82,4 +84,16 @@ test('頁尾清單：一般點擊在原頁開詳情；另開分頁、中鍵、�
  assert.equal(fire('a'),true);assert.equal(fire('gone'),false);for(const o of [{ctrlKey:true},{metaKey:true},{shiftKey:true},{altKey:true},{button:1},{defaultPrevented:true},{target:{closest:()=>null}}])assert.equal(fire('b',o),false);
  assert.deepEqual(opened,['a','gone']);
  assert.match(readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8'),/wjListDetail\)\{history\.back\(\);return\}/);
+});
+test('供貨未知的商品標「供貨待確認」，換語言重畫也靠同一個記號',()=>{
+ const pending=listedProducts(snapshot.products).filter(p=>p.status==='inquiry_only').length,html=allProductsHtml(snapshot);
+ assert.equal((html.match(/<em>供貨待確認<\/em>/g)??[]).length,pending);assert.equal((html.match(/<li[^>]* data-pending>/g)??[]).length,pending);assert.doesNotMatch(allProductsHtml(snap([P()])),/<em>/);
+});
+test('備份也更新清單，時間用備份的核對時間；即時目錄用現在；數量 0 的庫存偏低算售完',async()=>{
+ const {displayStatus}=await import('../storefront-service.mjs');assert.equal(displayStatus({status:'low_stock',stock_quantity:0}),'sold_out');assert.equal(displayStatus({status:'low_stock',stock_quantity:null}),'low_stock');
+ const {initAllProducts}=await import('../all-products.mjs'),node=()=>({textContent:'2026-01-01 00:00',children:[],classList:{add(){}},append(){},setAttribute(){},replaceChildren(...c){this.children=c}}),time=node(),list=node(),none=node();
+ const host={dataset:{},classList:{add(){}},ownerDocument:{createElement:node},querySelector:q=>q==='ul'?list:none,querySelectorAll:q=>q.includes('time')?[time]:[]};
+ const all=initAllProducts(host,{t:x=>x,now:()=>new Date('2026-12-27T00:00:00Z')});all.update([P(),P({id:'z',status:'low_stock',stock_quantity:0})],'2026-12-01T03:04:05.000Z');
+ assert.equal(time.textContent,'2026-12-01 11:04');assert.equal(host.dataset.checked,'2026-12-01T03:04:05.000Z');assert.equal(list.children.length,1);all.update([P()],null);assert.equal(time.textContent,'2026-12-27 08:00');
+ assert.match(readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8'),/'wj-products-ready',e=>allProducts\.update\(e\.detail,snapshotAt\)/);
 });

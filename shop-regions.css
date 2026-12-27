@@ -121,3 +121,16 @@ body.shop-page .region-showcase[data-layout="banner"] .region-slide figcaption {
 .shop-page .region-showcase[hidden] { display: none; }
 /* 搜尋中（V3 P1-1）：結果直接接在搜尋與篩選下面；重複的自助結帳說明先收起，清除搜尋就回來。 */
 body.shop-page.catalog-searching #selfOrderNotice { display: none; }
+/* 商品詳情圖片放大 */
+#detailMedia:has(img.cover){cursor:zoom-in}
+.detail-zoom{display:grid;place-items:center;position:relative;z-index:1;width:44px;height:44px;margin:-54px 10px 20px auto;padding:0;border:0;border-radius:50%;background:#0009;color:#fff;font-size:20px;line-height:1}
+.detail-zoom[hidden]{display:none}
+.photo-zoom{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#000e;overflow:hidden}
+.photo-zoom::backdrop{background:#000c}
+.photo-zoom-close{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2;min-height:44px}
+.photo-zoom-stage{width:100%;height:100%;padding:0;border:0;background:none;display:grid;overflow:auto;cursor:zoom-in;place-items:center}
+.photo-zoom-stage img{width:100%;height:100dvh;object-fit:contain}
+.photo-zoom.is-big .photo-zoom-stage{cursor:zoom-out;place-items:start}
+.photo-zoom.is-big .photo-zoom-stage img{width:200vw;height:200dvh}
+.price-reversed .btn{margin-top:12px;min-height:44px}
+.checkout-lang{display:block;margin-top:4px;font-weight:700}

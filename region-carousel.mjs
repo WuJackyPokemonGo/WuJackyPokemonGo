@@ -31,7 +31,10 @@ if (gallery) {
   let timer;
   let start;
   const count = slides.length;
-  function load(slide) { const img = slide?.querySelector?.('img[data-src]'); if (img?.dataset?.src && !img.src) img.src = img.dataset.src; }
+  // 商品頁：第一張商品圖顯示後才載桌布，不和程式、商品圖搶網路。最多等 8 秒。
+  let waiting = gallery.dataset?.wait === 'photo';
+  if (waiting) { const go = () => { if (waiting) { waiting = false; show(current); } }; globalThis.addEventListener?.('wj-first-photo', go); setTimeout(go, 8000); }
+  function load(slide) { if (waiting) return; const img = slide?.querySelector?.('img[data-src]'); if (img?.dataset?.src && !img.src) img.src = img.dataset.src; }
   function loadAll() { slides.forEach(load); }
   function stop() { clearTimeout(timer); timer = undefined; }
   function schedule(delay = INTERVAL) {
