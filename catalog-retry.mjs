@@ -24,3 +24,9 @@ export function createBackoff({needed,run,onChange=()=>{},doc=document,win=windo
  win.addEventListener('online',again);win.addEventListener('pageshow',e=>{if(e.persisted)again()});
  return {next:plan,again,done:()=>ended};
 }
+// 回到前景、恢復連線、返回快取：資料放太久（needed 說了算）就重讀一次。三個事件常一起來，合成一次。平常不排時間、不輪詢。
+export function createReturnCheck({needed,run,doc=document,win=window,timers=globalThis,wait=300}){
+ let timer=null;
+ const check=()=>{if(doc.hidden||timer!==null)return;timer=timers.setTimeout(()=>{timer=null;if(!doc.hidden&&needed())run()},wait)};
+ doc.addEventListener('visibilitychange',check);win.addEventListener('online',check);win.addEventListener('pageshow',e=>{if(e.persisted)check()});
+}

@@ -1,6 +1,6 @@
 // 備份期間與恢復（JHQ-1225-114）。畫面操作另見 scripts/catalog-wait-check.cjs。
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createCatalogRetry,createBackoff} from '../catalog-retry.mjs';
+import {createCatalogRetry,createBackoff,createReturnCheck} from '../catalog-retry.mjs';
 import {catalogBackupNotice,productCheckNotice,NOTICE_LANGS} from '../catalog-backup-notice.mjs';
 const setup=({needed=()=>true,run=async()=>{},random=()=>.5}={})=>{
  const on={},target={addEventListener:(k,f)=>{on[k]=f}},doc={...target,hidden:false},timers={list:[],setTimeout(f,ms){const x={f,ms};this.list.push(x);return x},clearTimeout(x){this.list=this.list.filter(y=>y!==x)}};
@@ -52,4 +52,11 @@ test('退避重試：次數有限、越等越久、成功就停；恢復連線�
  {const late=createBackoff({needed:()=>true,run:async()=>{},doc:{hidden:false,addEventListener(){}},win:{addEventListener(){}},timers,random:()=>.99,waits:[]});late.next();const ms=timers.list.pop().ms;assert.ok(ms>300000&&ms<=600000,ms)}
  on.online();assert.equal(r.done(),false);doc.hidden=true;on.visibilitychange();assert.equal(timers.list.length,0);r.next();assert.equal(timers.list.length,0);doc.hidden=false;on.visibilitychange();assert.equal(timers.list.length,1);
  need=false;await go();assert.equal(runs,6,'已經不需要就不打');
+});
+test('回到頁面的重讀：三個事件合成一次；不需要、還在背景、不是返回快取時不讀；平常不排時間',()=>{
+ const on={},add=(k,f)=>{on[k]=f},doc={addEventListener:add,hidden:false},list=[],timers={setTimeout:f=>list.push(f)};let need=true,runs=0;
+ createReturnCheck({needed:()=>need,run:()=>{runs++},doc,win:{addEventListener:add},timers});assert.equal(list.length,0,'平常不排');
+ on.visibilitychange();on.online();on.pageshow({persisted:true});assert.equal(list.length,1);list.shift()();assert.equal(runs,1);
+ need=false;on.online();list.shift()();assert.equal(runs,1);need=true;on.pageshow({persisted:false});assert.equal(list.length,0);doc.hidden=true;on.visibilitychange();on.online();assert.equal(list.length,0,'背景不排');
+ doc.hidden=false;on.visibilitychange();doc.hidden=true;list.shift()();assert.equal(runs,1,'又切走就不讀');doc.hidden=false;on.visibilitychange();list.shift()();assert.equal(runs,2);
 });
