@@ -361,12 +361,13 @@ async function load(){const turn=++loadTurn,mine=()=>turn===loadTurn;catalogRead
  finally{if(mine()){reading=false;retry.next()}}}
 // 備份已經在畫面上，最後還是讀不到最新資料：商品不重畫，只把說明改成確定讀不到。
 function settleCatalog(loaded){catalogWaiting=false;if(loaded.snapshotAt&&catalogReady&&snapshotAt===loaded.snapshotAt)showBackupBanner();else applyCatalog(loaded);recoverEntry()}
-// 出現過備份、或商品整個讀不到：當時的結帳設定也不可靠，最新商品到了就一併重讀，不用再等下一次重試。
-// 上一次還在路上就等它；等超過 10 秒多半是斷線時卡住的，才另開一次。
+// 出現過備份、或商品整個讀不到：當時的結帳設定也不可靠，最新商品到了就另送一次重讀。
+// 恢復前送出、還在路上的那次帶的可能是舊值，不能當成答案；它晚到時由 checkout-entry 的順序規則擋掉。
+// 恢復後的重試（recheckEntry）才沿用還在路上的那次；等超過 10 秒多半是卡住的，另開一次。
 let entryStale=false,entryCheck=null,entryAt=0;
 const readEntry=()=>{entryAt=Date.now();const check=checkEntry().finally(()=>{if(entryCheck===check)entryCheck=null});return entryCheck=check};
 const recheckEntry=()=>entryCheck&&Date.now()-entryAt<10000?entryCheck:readEntry();
-async function recoverEntry(){if(snapshotAt!==null||!entryStale)return;entryStale=false;entryRetry.again();const waiting=entryCheck;if(await recheckEntry()===false&&waiting&&checkoutState==='error')await recheckEntry()}
+function recoverEntry(){if(snapshotAt!==null||!entryStale)return;entryStale=false;entryRetry.again();readEntry()}
 // 結帳設定讀到過、最近一次重讀卻失敗：值先留著，自己再試幾次；都失敗就改成每 5～10 分鐘試一次。備份或商品讀不到時不試，恢復後會一併重讀。
 const entryRetry=createBackoff({needed:()=>entryBehind&&snapshotAt===null&&!catalogFailed,run:()=>recheckEntry(),onChange:()=>paintOrderState()});
 // 自動再試時畫面不動，讀到最新資料才換上。商品恢復後，結帳設定也要能恢復。
