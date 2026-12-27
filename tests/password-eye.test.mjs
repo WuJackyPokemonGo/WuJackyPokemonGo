@@ -54,23 +54,12 @@ test('terms: three key points shown, full terms folded, agreement box highlighte
   assert.match(page,/<ul class="terms-key"><li[^>]*>買到的是什麼：單隻商品每件交付 1 個 Mini PTC 帳號[^<]*每套交付的帳號數以商品明細為準/);
   assert.match(page,/data-en="What you get: Each single-Pokémon item includes one Mini PTC account[^"]+number of accounts per bundle/);
   assert.doesNotMatch(page,/每件\s*=\s*1 個俱樂部|each item = 1 Pokémon Trainer Club/i);
-  assert.match(page,/>保證什麼：商品名稱或說明明列的條件均有保證。色違（Shiny）、百（Hundo）及特殊尺寸（XXL／XXS）的認定請見完整條款第 3 條/);
-  assert.match(page,/item name or description\. See clause 3/);
-  assert.match(page,/data-tag-zh="保證什麼：商品名稱、說明或色違標籤明列的條件均有保證/,'條款有寫時才用');
-  assert.match(page,/data-tag-en="[^"]*item name, description or Shiny tag\. See clause 3/);
-  assert.doesNotMatch(page,/說明或標籤|description or tags/,'只有色違標籤算保證');
-  assert.doesNotMatch(page,/名稱有色違|only when the name says so/);
+  assert.match(page,/<li data-zh="保證範圍以下方條款為準。" data-en="[^"]+">保證範圍以下方條款為準。</);
   assert.match(page,/>付款前須知：轉帳、無卡存款、LINE Pay 請於下單後 1 小時內付清（以實際入帳時間為準），並於下單後 2 小時內回報付款；2 小時仍未回報會自動取消/);
   assert.match(page,/<details class="terms-fold"><summary id="termsSummary">查看完整條款<\/summary><ol id="terms" class="terms"><\/ol><\/details>/);
   assert.match(page,/<label class="check terms-accept"><input name="accepted_terms"/);
  }
  assert.match(cm,/\$\('termsSummary'\)\.textContent=tr\(`查看完整條款（共 \$\{lines\.length\} 條）`/);
-});
-
-test('色違保證：購買須知 06 節寫明色違標籤、「含色違」例外，其他標籤不算（條款第 3 條有寫才顯示）',()=>{
- const g=src('guide.html');
- assert.match(g,/data-tag-zh="有「色違」標籤的單隻商品和套組都保證為異色；說明標「含色違」的，只保證逐隻標明的那幾隻。其他標籤不算異色保證/);
- assert.match(g,/with the Shiny tag is guaranteed shiny; if the description says &quot;includes shiny&quot;, only the Pokémon marked individually are\. Other tags are not a shiny guarantee/);
 });
 
 test('網站不寫付款核對要幾小時（條款第 10 條改為由專人核對）',()=>{

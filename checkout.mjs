@@ -11,7 +11,6 @@ import {accountNote} from './checkout-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 import {PAY_ROUTES,payRoute} from './checkout-service.mjs';
 import {maxUnitsFrom,orderUnits} from './order-limits.mjs';
-import {paintGuarantee} from './terms-guarantee.mjs';
 let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
@@ -49,12 +48,12 @@ function translate(){
  $('message').textContent=lastMessage?tr(...lastMessage):'';
 }
 // 條款（Jacky 12/06）：上方固定露出 3 條重點，完整條款收在「查看完整條款（共 N 條）」裡。
-function renderTerms(){const box=$('terms');box.replaceChildren();paintGuarantee(document,config&&!termsWait()&&(locale==='zh'?config.terms_zh:config.terms_en),locale==='zh');renderTermsNotice();
+function renderTerms(){const box=$('terms');box.replaceChildren();renderTermsNotice();
  if(termsWait()){$('termsSummary').textContent=tr('查看完整條款（等待最新版本）','View full terms (waiting for the latest version)');return}
  if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);lines.forEach((line,i)=>{const li=n('li',line.replace(/^\d+\.\s*/,''));if(clauseNeedsShopEmail(line,i,lines.length)){li.append(document.createTextNode(locale==='zh'?' 聯絡信箱：':' Contact: '));const a=document.createElement('a');a.className='email-link';a.href=SHOP_EMAIL_HREF;a.textContent=SHOP_EMAIL_TEXT;li.append(a)}box.append(li)});$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
 // 開頁後後台換了條款版本：送單會被拒絕（terms_changed）。重讀設定、換成新條款、取消勾選，讀到新版本才開放重送。
 // 不代勾、不自動重送；購物車、聯絡資料和付款方式都留著。termsState：''、loading、offline（讀不到）、same（還是舊版）、updated。
-let termsState='',termsNotice=null,termsKept=false,methodLost=false,rejectedTerms='';
+let termsState='',termsNotice=null,termsKept=false,methodLost=false,rejectedTerms='',sameTimes=0;
 const termsWait=()=>['loading','offline','same'].includes(termsState);
 const methodOpen=()=>(config?.payment_methods||[]).includes(method==='p8591_hk'?'p8591':method);
 const TERMS_NOTICE={loading:['條款已更新，正在讀取最新版本…','The terms were updated. Loading the latest version…'],
@@ -64,12 +63,14 @@ const TERMS_NOTICE={loading:['條款已更新，正在讀取最新版本…','Th
  login:['條款已更新，這次沒有下單。現在需要登入會員才能下單，請先登入或註冊。','The terms were updated, so no order was placed. Ordering now requires an account. Please sign in or sign up first.']};
 // 「資料都還在」只有這張單是在這次開頁填的才能說；重新整理後表單可能是空的。
 const TERMS_KEPT=['購物車和已填的資料都還在。','Your cart and details are still here.'],TERMS_CHECK=['請先確認聯絡資料和付款方式。','Check your contact details and payment method first.'];
+// 同一次開頁第二次以後仍讀到舊版：不要讓客人一直重試。
+const TERMS_STUCK=['仍無法下單請聯絡官方 LINE。','If you still cannot order, please contact us on LINE.'];
 const METHOD_LOST=['這個付款方式目前不開放，請改選。','This payment method is not available now. Please choose another.'];
 function renderTermsNotice(){if(!termsNotice){if(!termsState)return;
   termsNotice=n('div',null,'terms-notice');termsNotice.setAttribute('role','status');const text=n('p'),lost=n('p',null,'flag'),again=n('button',null,'secondary');again.type='button';again.onclick=()=>run(()=>refreshTerms(rejectedTerms,termsKept,true));termsNotice.append(text,lost,again);
   ($('terms').closest('details')||$('terms')).after(termsNotice)}
  const [text,lost,again]=termsNotice.children;termsNotice.hidden=!termsState&&!methodLost;text.hidden=!termsState;
- if(termsState){const more=['loading','login'].includes(termsState)?null:termsKept?TERMS_KEPT:TERMS_CHECK;text.textContent=tr(...TERMS_NOTICE[termsState])+(more?tr(more[0],' '+more[1]):'')}
+ if(termsState){const more=['loading','login'].includes(termsState)?null:termsKept?TERMS_KEPT:TERMS_CHECK;text.textContent=tr(...TERMS_NOTICE[termsState])+(more?tr(more[0],' '+more[1]):'')+(termsState==='same'&&sameTimes>1?tr(TERMS_STUCK[0],' '+TERMS_STUCK[1]):'')}
  lost.hidden=!methodLost;lost.textContent=methodLost?tr(...METHOD_LOST):'';again.textContent=tr('重新載入條款','Reload terms');again.hidden=!['offline','same'].includes(termsState)}
 // 勾選框只在換條款時才鎖、讀到才開；未登入的訪客另外由 guestView 鎖住，不在 sync() 動它。
 function setTerms(state){termsState=state;$('orderForm').accepted_terms.disabled=termsWait();renderTerms();sync()}
@@ -78,7 +79,7 @@ async function refreshTerms(rejected,kept,byHand=false){rejectedTerms=rejected;t
  // 設定是公開資料，不帶會員憑證：登入剛好失效也讀得到條款。
  const next=await service.call('config',{},null,undefined,null).catch(()=>null);
  if(!next?.terms_version||!next.terms_zh||!next.terms_en){setTerms('offline');return}
- if(next.terms_version===rejected&&!byHand){setTerms('same');return}
+ if(next.terms_version===rejected&&!byHand){sameTimes++;setTerms('same');return}
  config=next;const login=config.enabled&&!config.allow_guest_checkout&&!preview&&!profile;
  if(method&&!methodOpen()){method='';methodLost=!login}
  setTerms(login?'login':'updated');renderMethods();renderCart();const fold=$('terms').closest('details');if(fold)fold.open=true;
