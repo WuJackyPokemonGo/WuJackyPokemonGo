@@ -532,8 +532,8 @@ body.landing-page .hero-video.hero-banner{padding-bottom:0}
 body.landing-page .hero-banner .hero-inner{padding-bottom:28px}
 body.landing-page .entry-cards{margin-top:0;padding:4px 16px 34px;max-width:none;background:#0b1424;box-shadow:0 0 0 100vmax #0b1424;clip-path:inset(0 -100vmax)}
 @media(max-width:700px){body.landing-page .entry-cards{margin-top:0}}
-/* 入口圖是正方形、主體在正中間：手機直條和電腦橫條都從中間裁。 */
-.entry-pic img{object-position:center}
+/* 入口圖：電腦用橫圖、手機用方圖（card-*-m.webp），都從中間裁。 */
+.entry-pic picture{display:contents}.entry-pic img{object-position:center}
 @media(max-width:700px){.entry-pic img{object-position:center}}
 
 @media(min-width:761px){
@@ -604,10 +604,6 @@ body.landing-page .entry-cards{margin-top:0;padding:4px 16px 34px;max-width:none
   .hero-banner .hero-scroll{
     display:none;
   }
-}
-/* 16px "Browse products →" fits from 350px up. Narrower phones use 13px so the arrow stays inside the pill. */
-@media(max-width:349px){
-  .hero-banner .hero-btn{font-size:13px}
 }
 /* Background detail window: long lists fold to a preview. */
 #backgroundDialog .is-folded{max-height:var(--fold,260px);overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
@@ -713,7 +709,7 @@ body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:nor
  .hero-banner .hero-inner{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0;justify-items:stretch}
  .hero-ctas,.hero-ctas-order,.hero-banner .hero-ctas,.hero-steps{width:100%;max-width:100%;min-width:0}
  .hero-ctas,.hero-ctas-order,.hero-banner .hero-ctas{flex-direction:column;align-items:stretch}
- body.landing-page .hero-banner .hero-ctas-order a.hero-btn{flex:none;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:12px;line-height:1.25;min-height:46px;padding-inline:8px}
+ body.landing-page .hero-banner .hero-ctas-order a.hero-btn{flex:none;align-self:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:16px;line-height:1.25;white-space:normal;min-height:46px;padding-inline:8px}
  .hero-steps{flex-wrap:wrap;justify-content:center}
  .hero-steps li{max-width:100%}
  .card-actions.card-actions-duo,body.home-page .card-actions.card-actions-duo{grid-template-columns:1fr}
@@ -1014,13 +1010,10 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
 }
 /* 商品名稱的短括號（例如「（大師球）」）整組換行，不會只剩「球）」一行（product-name-wrap.mjs，Duet 第 16 題）。 */
 .name-keep{white-space:nowrap}
-/* 手機頁首沒有「POKÉMON GO COLLECTION」小字，改由主標下面一行說明賣場；其他寬度頁首已有，不重複。 */
-.hero-banner .hero-what{display:none}
 @media(max-width:600px){
- .hero-banner .hero-what{display:block;margin:0 auto;font-size:15px;line-height:1.4;font-weight:700;text-align:center;text-wrap:balance}
  /* 主標後半句放不下就整句換到下一行，不再超出畫面被裁掉。 */
  .hero-banner .hero-accent{display:inline-block;max-width:100%;white-space:normal}
- html[lang|=ko] .hero-banner :is(h1,.hero-what){word-break:keep-all}
+ html[lang|=ko] .hero-banner h1{word-break:keep-all}
  /* 自助結帳說明收成一行，商品更早出現。說明句仍留給報讀軟體；登入與付款回報在購買須知和結帳頁都有。 */
  body.shop-page #selfOrderNotice:not([hidden]){position:relative;gap:0 8px;padding:0 10px;border-left-width:4px}
  body.shop-page #selfOrderNotice strong{line-height:1.25}

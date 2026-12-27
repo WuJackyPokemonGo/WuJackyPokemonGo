@@ -22,7 +22,7 @@ import {initHomeRefresh} from './home-refresh.mjs';
 import './region-carousel.mjs';
 import {sortStorefrontManual} from './product-sort-groups.mjs';
 import {cardFrame} from './card-crops.mjs';
-import {initMenu,initHeaderFit,addFoil,cardMarks,isMaster} from './showcase.mjs';
+import {initMenu,initHeaderFit,cardMarks,isMaster} from './showcase.mjs';
 import {applyShowcaseText} from './showcase-text.mjs';
 import {WATCHLIST_KEY,readWatchlist,isWatched,toggleWatch,removeWatch,watchRow} from './watchlist.mjs';
 import {createStoredList,parseCart,addToCart,setCartQty,removeFromCart,watchStorage} from './cart-store.mjs';
@@ -44,7 +44,7 @@ function labelMedia(media,p){
 }
 // 卡片圖片：放大或拼貼、反光、大師球和套組標示。
 function dressCard(media,p){
- const photo=media.querySelector('img.cover');if(photo?.parentElement===media)addFoil(cardFrame(photo,p.images[0].path),p);
+ const photo=media.querySelector('img.cover');if(photo?.parentElement===media)cardFrame(photo,p.images[0].path);
  const marks=cardMarks(p);if(marks){media.append(marks);labelMedia(media,p)}media.classList.toggle('is-master',isMaster(p));
 }
 function replaceCover(old,next,p){

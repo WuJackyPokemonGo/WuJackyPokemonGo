@@ -42,4 +42,4 @@ test('商品目錄只透過共用存取改購物車；重畫不寫回；備份�
  assert.match(render,/^function renderCart\(\)\{if\(!catalogReady\)return;invalidateCopy\(\);cart=cartStore\.read\(\)/);assert.doesNotMatch(render,/cartStore\.update|item\.qty=[^=]/);
  assert.match(js,/if\(!snapshotAt&&cartStore\.read\(\)\.some/);assert.match(js,/watchStorage\(\[CART_KEY,WATCHLIST_KEY\]/);
 });
-test('配色版：購物車底列是深藍，不是咖啡色',()=>assert.match(read('site-theme.css'),/body\.home-page\.shop-page \.cartbar\{background:var\(--night\)\}/));
+test('原本配色：購物車底列是咖啡色，不再被改成深藍',()=>assert.doesNotMatch(read('site-theme.css'),/cartbar|--night|--navy/));
