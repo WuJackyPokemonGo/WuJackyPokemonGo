@@ -86,19 +86,19 @@ test('聲音：預設關，瀏覽器沒准許就說清楚',async()=>{
  const s=createSound({storage:fakeStorage(),AudioCtx:Ctx});assert.equal(s.state,'off');assert.equal(s.play(),false);await s.set(true);assert.equal(s.state,'blocked');assert.equal(s.play(),false);Ctx.allow=true;await s.unlock();assert.equal(s.state,'on');assert.ok(s.play());assert.ok(Ctx.n>0);await s.set(false);assert.equal(s.state,'off');assert.equal(createSound({storage:fakeStorage()}).state,'unsupported');
 });
 // 用真正的 extendOrder 畫出訂單詳情，檢查順序和按鈕。
-async function render(snapshot,{report=null,checks=[],settlement=null,user_id=null,received=0}={}){
+async function render(snapshot,{report=null,checks=[],settlement=null,user_id=null,received=0,rpc=null,openOrder=()=>{},act=null}={}){
  const doc=fakeDocument(['workspace','ordersWorkspace','settingsWorkspace','customersWorkspace','orderDetailDialog']);const old={};const g={document:doc,window:{localStorage:fakeStorage()},MutationObserver:class{observe(){}},Option:class{constructor(){return doc.createElement('option')}}};
  for(const k in g){old[k]=Object.getOwnPropertyDescriptor(globalThis,k);Object.defineProperty(globalThis,k,{value:g[k],configurable:true,writable:true})}
- try{const {initCheckoutAdminUI}=await import('../checkout-admin-ui.mjs');const calls=[],q=new Proxy({},{get:(_,k)=>k==='then'?r=>r({data:[]}):()=>q});
-  const client={rpc:async(fn,a)=>{calls.push([a.p_action,a.p_payload]);return {data:{snapshot,report,reported_at:iso(1),checks,settlement,user_id}}},from:()=>q,storage:{from:()=>({createSignedUrl:async p=>({data:{signedUrl:'signed:'+p}})})}};
-  const ui=initCheckoutAdminUI({client,run:f=>f(),notify(){},openOrder(){}});const body=doc.createElement('div'),actions=doc.createElement('div');body.append(Object.assign(doc.createElement('p'),{textContent:'狀態：原始欄位'}));
+ try{const {initCheckoutAdminUI}=await import('../checkout-admin-ui.mjs');const calls=[],said=[],q=new Proxy({},{get:(_,k)=>k==='then'?r=>r({data:[]}):()=>q});
+  const client={rpc:async(fn,a)=>{const own=rpc?.(fn,a);if(own)return own;if(fn==='admin_checkout_timing')return {data:{timing:{applies:true,payment:'late',report:'in_time',pay_until:iso(2),verified_paid_at:iso(1),verified_precision:'second'},rules:{hold_minutes:60},terms:null}};calls.push([a.p_action,a.p_payload]);return {data:{snapshot,report,reported_at:iso(1),checks,settlement,user_id}}},from:()=>q,storage:{from:()=>({createSignedUrl:async p=>({data:{signedUrl:'signed:'+p}})})}};
+  const ui=initCheckoutAdminUI({client,run:f=>f(),notify:t=>said.push(t),openOrder});const body=doc.createElement('div'),actions=doc.createElement('div');body.append(Object.assign(doc.createElement('p'),{textContent:'狀態：原始欄位'}));
   for(const t of ['編輯資料／品項','變更處理狀態','記錄一筆收款']){const b=doc.createElement('button');b.textContent=t;actions.append(b)}
-  await ui.extendOrder({id:'o1',status:snapshot.status,updated_at:'v1',customer_note:'',order_items:[{product_id:'p',product_name_snapshot:'甲',quantity:3,sale_unit_price_twd:100},{product_id:'q',product_name_snapshot:'乙',quantity:1,sale_unit_price_twd:50}]},body,actions);return {body,calls}
+  await ui.extendOrder({id:'o1',status:snapshot.status,updated_at:'v1',customer_note:'',order_items:[{product_id:'p',product_name_snapshot:'甲',quantity:3,sale_unit_price_twd:100},{product_id:'q',product_name_snapshot:'乙',quantity:1,sale_unit_price_twd:50}]},body,actions);await act?.(body,said);return {body,calls,said}
  }finally{for(const k in g){if(old[k])Object.defineProperty(globalThis,k,old[k]);else delete globalThis[k]}}}
 const names=b=>b.children.map(c=>c.className||c.tagName),btns=n=>n?n.querySelectorAll('button').map(b=>b.textContent):[];
 test('版面順序：重點、對帳、商品、其他動作、提醒、更多資料、底部主要動作',async()=>{
  const {body}=await render({...base,payment_reported:true},{report:{amount:310,paid_at:iso(1),last_five:'12345',proofs:['x.jpg']},checks:[{message:'金額不同'}]});
- assert.deepEqual(names(body),['order-focus','reconcile','line-items','other-actions','remind-box','order-more','owner-actions']);
+ assert.deepEqual(names(body),['order-focus','reconcile','payment-timing timing-late','line-items','other-actions','remind-box','order-more','owner-actions']);
  const focus=body.children[0].textContent;for(const t of ['付款待確認','客人說付了，但金額不同','應收金額','NT$ 350','測試客人','test_line'])assert.ok(focus.includes(t),t);
  const rec=body.querySelector('.reconcile');assert.match(rec.textContent,/客人少回報 NT\$ 40/);assert.ok(rec.querySelector('.reconcile-diff').has('is-off'));assert.equal(rec.querySelector('.last-five').textContent,'帳號末五碼12345');assert.equal(rec.querySelectorAll('img').length,1);
  assert.deepEqual(btns(body.querySelector('.owner-actions')),['⚠ 1 項可疑，先看原因','✅ 確認收款 NT$ 350'],'可疑提醒在確認收款上方');
@@ -113,7 +113,7 @@ test('8591：開賣場是主要動作，位數異常不收合；海外同樣',as
  const done=await render({...base,payment_method:'p8591',p8591:{...p8591,store_until:iso(-3)}});assert.deepEqual(btns(done.body.querySelector('.owner-actions')),['✅ 確認收款 NT$ 350']);assert.ok(btns(done.body.querySelector('.other-actions')).includes('再次複製 LINE 訊息'));
 });
 test('已結束的訂單沒有動作和提醒；待交付只有交付；退款中可打開工具',async()=>{
- for(const x of [{status:'completed',received:350},{status:'cancelled'},{status:'cancelled',auto_cancelled:true},{status:'refunded',received:350,refunded:350}]){const {body}=await render({...base,...x});assert.deepEqual(names(body),['order-focus','line-items','order-more'],JSON.stringify(x))}
+ for(const x of [{status:'completed',received:350},{status:'cancelled'},{status:'cancelled',auto_cancelled:true},{status:'refunded',received:350,refunded:350}]){const {body}=await render({...base,...x});assert.deepEqual(names(body),['order-focus','payment-timing timing-late','line-items','order-more'],JSON.stringify(x))}
  assert.deepEqual(btns((await render({...base,status:'arrived_for_check',received:350})).body.querySelector('.owner-actions')),['📦 完成交付並扣庫存']);
  assert.deepEqual(btns((await render({...base,status:'refund_pending',received:350})).body.querySelector('.owner-actions')),['打開退款工具']);
 });
@@ -135,4 +135,32 @@ test('草稿 SQL：3／12 小時門檻、一天一則、夜間不送、不含個
  await db.exec(`update public.app_settings set value='{"discord_notify":false}' where key='self_checkout'`);assert.equal(await run('2026-12-24T03:00:00Z'),0);
  await db.exec('set role authenticated');await assert.rejects(db.query('select private.checkout_wait_reminders()'),/permission denied/);await db.close();
  assert.match(waitReminderText({type:'checkout_report_waiting',code:'WJ-1',hours:4}),/WJ-1\n客人回報付款已 4 小時/);assert.match(waitReminderText({type:'checkout_delivery_waiting',code:'WJ-1',hours:13}),/待交付/);assert.equal(waitReminderText({type:'x'}),null);
+});
+// 舊畫面：入帳時間被別的畫面改過、客人剛回報付款。
+const wait=()=>new Promise(r=>setTimeout(r,5)),press=async(body,text)=>{body.querySelectorAll('button').find(b=>b.textContent.includes(text)).onclick();await wait()};
+test('入帳時間被別的畫面改過：不覆蓋，換成最新內容並說明',async()=>{
+ const T=(paid_version,verified_paid_at)=>({paid_version,timing:{applies:true,payment:'on_time',report:'in_time',pay_until:iso(2),verified_paid_at,verified_precision:'second'},rules:{},terms:null});
+ for(const text of ['登錄入帳時間','清除']){const sent=[];let reads=0;
+  const {body,said}=await render({...base,payment_reported:true},{rpc:(fn,a)=>{if(fn!=='admin_checkout_timing')return;if(a.p_action==='get')return {data:reads++?T(5,'2026-12-22T02:51:06Z'):T(4,'2026-12-22T02:46:56Z')};sent.push(a.p_payload);return {error:{code:'PT409',message:'Payment time changed on another screen'}}},
+   act:async body=>press(body.querySelector('.payment-timing'),text)});
+  assert.deepEqual(sent.map(p=>p.version),[4],'帶讀到的版本，只送一次');const t=body.querySelector('.payment-timing');assert.match(t.textContent,/10:51:06/);assert.doesNotMatch(t.textContent,/10:46:56/);assert.match(t.querySelector('.timing-note').textContent,/別的畫面改過，這次沒有變更/);assert.match(said.join(),/沒有變更/);assert.doesNotMatch(said.join(),/已登錄|已清除/)}
+});
+test('入帳時間被擋下後重畫：店主填的日期和秒數還在，最新值寫在上方；送出期間欄位鎖住',async()=>{
+ const T=(paid_version,verified_paid_at)=>({paid_version,timing:{applies:true,payment:'on_time',report:'in_time',pay_until:iso(2),verified_paid_at,verified_precision:'second'},rules:{},terms:null});
+ for(const text of ['登錄入帳時間','清除'])for(const typed of [true,false]){const sent=[];let reads=0,during=null,box;const fields=()=>[...box.querySelectorAll('input'),...box.querySelectorAll('button')];
+  await render({...base,payment_reported:true},{rpc:(fn,a)=>{if(fn!=='admin_checkout_timing')return;if(a.p_action==='get')return {data:reads++?T(5,'2026-12-22T02:51:06Z'):T(4,'2026-12-22T02:46:56Z')};sent.push(a.p_payload);during=fields().map(x=>x.disabled);return {error:{code:'PT409',message:'changed'}}},
+   act:async body=>{box=body.querySelector('.payment-timing');const [day,sec]=box.querySelectorAll('input');if(typed){day.value='2026-12-22T10:33';sec.value='21'}await press(box,text)}});
+  assert.equal(during.length,4);assert.ok(during.every(x=>x===true),'送出期間鎖住');assert.ok(fields().every(x=>!x.disabled),'結束後可以再填');
+  const [day,sec]=box.querySelectorAll('input');assert.deepEqual([day.value,sec.value],typed?['2026-12-22T10:33','21']:['2026-12-22T10:51','06'],'沒改過的才換成最新值');assert.match(box.textContent,/10:51:06/);assert.equal(/還留在欄位裡/.test(box.textContent),typed)}
+ // 其他錯誤：不重畫，填的內容和按鈕都還在
+ let box;await render({...base,payment_reported:true},{rpc:(fn,a)=>fn!=='admin_checkout_timing'?undefined:a.p_action==='get'?{data:T(4,'2026-12-22T02:46:56Z')}:{error:{code:'23514',message:'x'}},act:async body=>{box=body.querySelector('.payment-timing');box.querySelectorAll('input')[0].value='2026-12-22T10:33';await press(box,'登錄入帳時間')}});
+ assert.equal(box.querySelectorAll('input')[0].value,'2026-12-22T10:33');assert.ok(!box.querySelectorAll('input')[0].disabled);
+});
+test('開著訂單時客人才回報付款：按取消會先停下來看回報',async()=>{
+ const old={prompt:globalThis.prompt,alert:globalThis.alert},alerts=[];globalThis.prompt=()=>'客人不要了';globalThis.alert=t=>alerts.push(t);
+ try{for(const late of [false,true]){let reads=0;const writes=[],opened=[];
+   await render({...base,payment_reported:false,reported_at:null},{openOrder:async(...a)=>{opened.push(a)},rpc:(fn,a)=>{if(fn!=='admin_checkout')return;if(a.p_action==='detail')return {data:{snapshot:++reads>(late?2:1)?{...base,payment_reported:true,reported_at:iso(0)}:{...base,payment_reported:false,reported_at:null}}};writes.push(a.p_action);return {error:{code:'PT409',message:'Order changed'}}},act:body=>press(body,'取消訂單')});
+   assert.deepEqual(writes,late?['cancel']:[],late?'剛好同時：資料庫擋下':'先重讀，看到新回報就不送');assert.deepEqual(opened,[['o1',{fresh:true}]]);assert.match(alerts.pop(),/剛剛回報付款了，所以這張單還沒有取消/)}
+  const writes=[];await render({...base,payment_reported:false,reported_at:null},{rpc:(fn,a)=>{if(fn==='admin_checkout'&&a.p_action==='cancel'){writes.push(a.p_payload);return {data:{}}}},act:body=>press(body,'取消訂單')});assert.equal(writes.length,1,'沒有新回報就照常取消');assert.equal(writes[0].version,'v1');assert.equal(alerts.length,0);
+ }finally{Object.assign(globalThis,old)}
 });
