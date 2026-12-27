@@ -26,7 +26,7 @@ test('減少動態或省流量：在影片開始下載前就關掉自動播放',
 });
 test('分享圖：所有頁面都換成新網址，沒有殘留舊版',()=>{
  let n=0;for(const dir of ['.','bg','p','zh','en','ja','ko','es','vi','id','th','pt']){let list=[];try{list=readdirSync(new URL('../'+dir+'/',import.meta.url))}catch{}
-  for(const f of list.filter(f=>f.endsWith('.html')))for(const m of read(dir+'/'+f).matchAll(/assets\/og\/(?:store|backgrounds)\.jpg([^"'<\s]*)/g)){assert.equal(m[1],V,dir+'/'+f);n++}}
+  for(const f of list.filter(f=>f.endsWith('.html')))for(const m of read(dir+'/'+f).matchAll(/assets\/og\/(store|backgrounds)\.jpg([^"'<\s]*)/g)){assert.equal(m[2],m[1]==='store'?'?v=2026122702':V,dir+'/'+f);n++}}
  assert.ok(n>200,String(n));
 });
 test('開場影片：換檔就要換網址版本',()=>{
