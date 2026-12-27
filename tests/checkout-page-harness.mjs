@@ -47,8 +47,9 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  const reply=(status,body)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status});
  const fetcher=async(_,{body,signal})=>{
   const req=JSON.parse(typeof body==='string'?body:body.get('request'));
-  if(req.action==='config'){if(server.configHeld)await new Promise(r=>server.configHeld.push(r));if(failConfig)throw TypeError('network');return reply(200,{data:{enabled:true,allow_guest_checkout:guest,payment_methods:['bank','linepay','cardless','cardless2',...(shop?[method].filter(m=>!['bank','linepay','cardless','cardless2'].includes(m)):[])],...(shop?{terms_version:'t',max_units:20,turnstile_site_key:'k'}:{}),terms_zh:'測試',terms_en:'Test',allow_buyer_cancel_unpaid:true}})}
-  server.calls.push(req);const mode=server[req.action];
+  if(req.action==='config'){if(server.configHeld)await new Promise(r=>server.configHeld.push(r));if(failConfig||server.config==='down')throw TypeError('network');return reply(200,{data:{enabled:true,allow_guest_checkout:guest,payment_methods:['bank','linepay','cardless','cardless2',...(shop?[method].filter(m=>!['bank','linepay','cardless','cardless2'].includes(m)):[])],...(shop?{terms_version:'t',max_units:20,turnstile_site_key:'k'}:{}),terms_zh:'測試',terms_en:'Test',allow_buyer_cancel_unpaid:true,...server.config}})}
+  // server.terms：後台目前的條款版本；設了就和正式伺服器一樣，版本不同的訂單一律拒絕。
+  server.calls.push(req);const mode=req.action==='create'&&server.terms&&req.payload.terms_version!==server.terms?'terms_changed':server[req.action];
   if(req.action==='report'&&['ok','lost','unreadable','503'].includes(mode))server.reported=true;
   if(req.action==='create')server.placed=req.payload.request_id;if(req.action==='cancel'&&mode==='ok')server.cancelled=true;
   const data=order();if(server.placed)data.id=server.placed;if(server.held)await new Promise(r=>server.held.push(r));
@@ -69,7 +70,7 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  assert.doesNotMatch(source,/^import /m);
  if(storage!==true)source=source.replace(storage==='session'?/\bsessionStorage\b/g:/\blocalStorage\b/g,"(()=>{throw new DOMException('blocked','SecurityError')})()");
  const local=mem();if(shop)local.setItem('wj_live_inquiry_cart_v1',JSON.stringify([{id:goods.id,qty:1}]));
- win.turnstile={render:(_,o)=>{o.callback('t');return 'w'},reset(){}};
+ let verified=null;win.turnstile={render:(_,o)=>{verified=o.callback;verified('t');return 'w'},reset(){setImmediate(()=>verified?.('t'))}};// 重設後會自己再驗證一次，和正式元件相同
  const globals={__mods:mods,document:doc,window:win,location:{search:wanted?'?order='+ID:'',href:'https://local.test/checkout.html'},localStorage:local,sessionStorage:mem(),history:{state:null,replaceState(){}},Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
   Option:class extends El{},FormData:class{constructor(f){this.f=f}*[Symbol.iterator](){for(const [k,e] of Object.entries(this.f.elements))yield [k,e.value]}},
   createImageBitmap:async()=>({width:10,height:10}),confirm:()=>true,navigator:{},URL:Object.assign(class extends URL{},{createObjectURL:()=>'blob:x',revokeObjectURL(){}})};

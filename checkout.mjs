@@ -11,6 +11,7 @@ import {accountNote} from './checkout-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 import {PAY_ROUTES,payRoute} from './checkout-service.mjs';
 import {maxUnitsFrom,orderUnits} from './order-limits.mjs';
+import {paintGuarantee} from './terms-guarantee.mjs';
 let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
@@ -48,7 +49,32 @@ function translate(){
  $('message').textContent=lastMessage?tr(...lastMessage):'';
 }
 // 條款（Jacky 12/06）：上方固定露出 3 條重點，完整條款收在「查看完整條款（共 N 條）」裡。
-function renderTerms(){const box=$('terms');box.replaceChildren();if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);lines.forEach((line,i)=>{const li=n('li',line.replace(/^\d+\.\s*/,''));if(clauseNeedsShopEmail(line,i,lines.length)){li.append(document.createTextNode(locale==='zh'?' 聯絡信箱：':' Contact: '));const a=document.createElement('a');a.className='email-link';a.href=SHOP_EMAIL_HREF;a.textContent=SHOP_EMAIL_TEXT;li.append(a)}box.append(li)});$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
+function renderTerms(){const box=$('terms');box.replaceChildren();paintGuarantee(document,config&&!termsWait()&&(locale==='zh'?config.terms_zh:config.terms_en),locale==='zh');renderTermsNotice();
+ if(termsWait()){$('termsSummary').textContent=tr('查看完整條款（等待最新版本）','View full terms (waiting for the latest version)');return}
+ if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);lines.forEach((line,i)=>{const li=n('li',line.replace(/^\d+\.\s*/,''));if(clauseNeedsShopEmail(line,i,lines.length)){li.append(document.createTextNode(locale==='zh'?' 聯絡信箱：':' Contact: '));const a=document.createElement('a');a.className='email-link';a.href=SHOP_EMAIL_HREF;a.textContent=SHOP_EMAIL_TEXT;li.append(a)}box.append(li)});$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
+// 開頁後後台換了條款版本：送單會被拒絕（terms_changed）。重讀設定、換成新條款、取消勾選，讀到新版本才開放重送。
+// 不代勾、不自動重送；購物車、聯絡資料和付款方式都留著。termsState：''、loading、offline（讀不到）、same（還是舊版）、updated。
+let termsState='',termsNotice=null;
+const termsWait=()=>['loading','offline','same'].includes(termsState);
+const TERMS_NOTICE={loading:['條款已更新，正在讀取最新版本…','The terms were updated. Loading the latest version…'],
+ offline:['條款已更新，但現在讀不到最新版本，所以這次沒有下單。請按「重新載入條款」；購物車和已填的資料都還在。','The terms were updated, but the latest version could not load, so no order was placed. Press "Reload terms"; your cart and details are still here.'],
+ same:['條款已更新，但讀到的還是舊版本，所以這次沒有下單。請稍後按「重新載入條款」；還是一樣的話，請重新整理頁面或聯絡官方 LINE。','The terms were updated, but the old version was returned, so no order was placed. Press "Reload terms" in a moment; if it stays the same, reload the page or contact official LINE.'],
+ updated:['條款已更新，這次沒有下單。請閱讀上方的新條款並重新勾選同意，再按「確認下單」；購物車和已填的資料都還在。','The terms were updated, so no order was placed. Read the new terms above, tick the box again, then place the order; your cart and details are still here.']};
+function renderTermsNotice(){if(!termsNotice){if(!termsState)return;
+  termsNotice=n('div',null,'terms-notice');termsNotice.setAttribute('role','status');const text=n('p'),again=n('button',null,'secondary');again.type='button';again.onclick=()=>run(()=>refreshTerms(rejectedTerms));termsNotice.append(text,again);
+  ($('terms').closest('details')||$('terms')).after(termsNotice)}
+ const [text,again]=termsNotice.children;termsNotice.hidden=!termsState;if(!termsState)return;text.textContent=tr(...TERMS_NOTICE[termsState]);again.textContent=tr('重新載入條款','Reload terms');again.hidden=!['offline','same'].includes(termsState)}
+let rejectedTerms='';
+// 勾選框只在換條款時才鎖、讀到才開；未登入的訪客另外由 guestView 鎖住，不在 sync() 動它。
+function setTerms(state){termsState=state;$('orderForm').accepted_terms.disabled=termsWait();renderTerms();sync()}
+async function refreshTerms(rejected){rejectedTerms=rejected;$('orderForm').accepted_terms.checked=false;tell('');setTerms('loading');termsNotice.scrollIntoView({block:'center'});
+ // 設定是公開資料，不帶會員憑證：登入剛好失效也讀得到條款。
+ const next=await service.call('config',{},null,undefined,null).catch(()=>null);
+ if(!next?.terms_version||!next.terms_zh||!next.terms_en){setTerms('offline');return}
+ if(next.terms_version===rejected){setTerms('same');return}
+ config=next;setTerms('updated');renderMethods();renderCart();const fold=$('terms').closest('details');if(fold)fold.open=true;
+ if(!config.enabled)closeCheckout();else if(!config.allow_guest_checkout&&!preview&&!profile){noticeMode('login');guestView(true)}
+ termsNotice.scrollIntoView({block:'center'})}
 function methodCard(value,label,group,available){const l=n('label',null,'method'+(available?'':' off'));const i=document.createElement('input');i.type='radio';i.name='payment_method';i.value=value;i.disabled=!available;i.checked=method===value;i.onchange=()=>{method=value;renderMethods();sync()};l.append(i,n('span',label));if(group)l.append(n('small',group));if(!available)l.append(n('small',tr('暫不開放','Not available')));return l}
 function renderMethods(){
  const tw=$('twMethods'),groups=$('currencyGroups'),field=$('p8591Field'),amounts=$('p8591Amounts');
@@ -142,11 +168,12 @@ function maxUnits(){return maxUnitsFrom(config)}
 function cartReady(){return okCart().length>0&&orderUnits(okCart())<=maxUnits()}
 function sync(){
  document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
- const taiwan=(config?.payment_methods||[]).includes(method==='p8591_hk'?'p8591':method),accepted=$('orderForm').accepted_terms.checked,canOrder=!away&&!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
+ const taiwan=(config?.payment_methods||[]).includes(method==='p8591_hk'?'p8591':method),accepted=$('orderForm').accepted_terms.checked,canOrder=!termsWait()&&!away&&!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
  // 沒勾條款也可以按送出：按下去會在條款旁顯示紅字並捲過去，而不是讓按鈕沒反應
  // 重試待確認的訂單：內容早已確認並固定，不看現在的庫存和付款方式選擇（重新整理後兩者都可能是空的）。
  $('submit').disabled=busy||!canOrder||pendingBlocked()||(!preview&&!captchaToken)||(!service?.pending&&(!cartReady()||!taiwan))||!!current;
  $('buyerFields').disabled=busy||!!service?.pending;
+ if(termsState==='updated'&&accepted){termsState='';renderTermsNotice()}
  $('submit').textContent=service?.pending?tr('重試原訂單（資料已保留）','Retry the same order'):tr('確認下單，查看付款資訊','Place order & view payment details');
  if(current){const o=shown(current),open=['pending_review','awaiting_payment'].includes(o.status);$('report').disabled=busy||o.payment_reported||o.expired||!open||!['pay','report_only'].includes(payInfoMode(o));$('cancelOrder').disabled=busy||current.received>0||current.payment_reported||!open}
  renderStale();renderLastOrder();
@@ -440,11 +467,12 @@ async function readyToSend(payload){
  if(got!=='ok'){tell(...ELSEWHERE[got]);$('message').scrollIntoView({block:'center'});return false}
  loadCart();if(sameItems(payload.items,okCart()))return true;
  orderLock.release();renderCart();askAgain();return false}
-function submitOrder(payload){run(async()=>{if(!preview&&!service.pending&&!await readyToSend(payload))return;const mine=memberOrder();let placed=false,unsure='';if(!service.pending)rememberSource();submitting=true;renderCart();try{const result=await service.create(payload,captchaToken);placed=true;clearOrdered(payload);code=mine?'':service.lastCode;if(mine)settleCode(result.id);if(mine)keepOrderURL(result.id);justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else if(payInfoMode(shown(result))!=='pay')mine?tell('訂單已成立，請確認最新狀態；之後可到「我的訂單」再看。','Order placed. Check the latest status; you can open it again from My orders.'):tell('訂單已成立，請保存查詢碼並確認最新狀態。','Order placed. Save your lookup code and check the latest status.');else{mine?tell('下單成功。請依下方資訊付款並回報；之後可到「我的訂單」再看這張訂單。','Order placed. Pay and report below; you can open this order again from My orders.'):tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');placedPrompt=true}$('result').scrollIntoView({behavior:'smooth'})}
+function submitOrder(payload){run(async()=>{if(!preview&&!service.pending&&!await readyToSend(payload))return;const mine=memberOrder();let placed=false,unsure='',oldTerms='';if(!service.pending)rememberSource();submitting=true;renderCart();try{const result=await service.create(payload,captchaToken);placed=true;clearOrdered(payload);code=mine?'':service.lastCode;if(mine)settleCode(result.id);if(mine)keepOrderURL(result.id);justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else if(payInfoMode(shown(result))!=='pay')mine?tell('訂單已成立，請確認最新狀態；之後可到「我的訂單」再看。','Order placed. Check the latest status; you can open it again from My orders.'):tell('訂單已成立，請保存查詢碼並確認最新狀態。','Order placed. Save your lookup code and check the latest status.');else{mine?tell('下單成功。請依下方資訊付款並回報；之後可到「我的訂單」再看這張訂單。','Order placed. Pay and report below; you can open this order again from My orders.'):tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');placedPrompt=true}$('result').scrollIntoView({behavior:'smooth'})}
  catch(e){if(['signin_again','session_expired'].includes(e?.code))askSignIn('again');else if(e?.code==='other_account')askSignIn('other');
   // 結果不明：用下面那段完整說明，不要被一般錯誤訊息蓋掉。
-  if(service.pending&&['connection','unknown','rate_limited'].includes(e?.code)){unsure=e.code;return}throw e}
- finally{submitting=false;loadCart();renderCart();if(!preview)service.pending?holdPending():orderLock.release(placed);if(service.pending){code=mine?'':service.lastCode;const [zh,en]=unsure==='connection'?['連線中斷，下單結果未確認。','Connection interrupted. ']:['下單結果尚待確認。',''];mine?tell(zh+'請按「重試原訂單」，不會變成兩張訂單。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Press "Retry the same order"; it will not create a second order. Do not order again or pay until it is confirmed.'):tell(zh+'請保存查詢碼，再按「重試原訂單」。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Save your lookup code, then retry the same order. Do not order again or pay until it is confirmed.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}})}
+  if(service.pending&&['connection','unknown','rate_limited'].includes(e?.code)){unsure=e.code;return}if(e?.code!=='terms_changed')throw e;oldTerms=payload.terms_version}
+ finally{submitting=false;loadCart();renderCart();if(!preview)service.pending?holdPending():orderLock.release(placed);if(service.pending){code=mine?'':service.lastCode;const [zh,en]=unsure==='connection'?['連線中斷，下單結果未確認。','Connection interrupted. ']:['下單結果尚待確認。',''];mine?tell(zh+'請按「重試原訂單」，不會變成兩張訂單。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Press "Retry the same order"; it will not create a second order. Do not order again or pay until it is confirmed.'):tell(zh+'請保存查詢碼，再按「重試原訂單」。確認前請不要重新下單或付款。',en+'The order result is not confirmed. Save your lookup code, then retry the same order. Do not order again or pay until it is confirmed.')}if(widget!==null){window.turnstile?.reset(widget);captchaToken=''}}
+ if(oldTerms)await refreshTerms(oldTerms)})}
 // 別的分頁登出或換了帳號：收起這一頁原本會員的資料；換回來就恢復。送出、查詢用的憑證另外由 member-service 核對。
 // 開頁中先收會員列，載入完會再核對一次；忙碌中先收起，操作結束再核對；商品目錄讀不到時照樣核對。
 function checkMember(){const me=profile?.user_id||(booting||loadFailed?openedAs:'');if(preview)return;

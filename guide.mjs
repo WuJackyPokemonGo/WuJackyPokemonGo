@@ -5,6 +5,7 @@
 import {createCheckoutService,TAIWAN_METHODS,CURRENCY_GROUPS,P8591_HK,PAY_ROUTES,payRoute} from './checkout-service.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {applyContactLink} from './contact.mjs';
+import {paintGuarantee} from './terms-guarantee.mjs';
 
 export const GUIDE_LOCALE_KEY='wj_store_locale';
 // 只有中文與英文；其他語言先看英文（與結帳頁、會員頁一致）。
@@ -62,7 +63,7 @@ if(typeof document!=='undefined'){
   document.querySelectorAll('[data-zh]').forEach(e=>{e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en});
   $('language').value=locale;
   document.querySelectorAll('a[data-keep-lang]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',locale);a.href=u.pathname.split('/').pop()+u.search+u.hash});
-  renderClauses();renderPayments();
+  paintGuarantee(document,config&&(locale==='zh'?config.terms_zh:config.terms_en),locale==='zh');renderClauses();renderPayments();
  }
  $('language').onchange=e=>{locale=e.target.value==='zh'?'zh':'en';try{localStorage.setItem(GUIDE_LOCALE_KEY,locale)}catch{}const u=new URL(location.href);u.searchParams.set('lang',locale);history.replaceState(history.state,'',u);translate()};
  document.querySelectorAll('[data-contact-line]').forEach(a=>applyContactLink(a));
