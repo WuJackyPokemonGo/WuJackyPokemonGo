@@ -17,7 +17,9 @@ export function initOperationsUI({client,journal,run,notify,getProducts,refreshP
  function showView(name){view=name;for(const v of ['today','catalog','backgrounds','purchases','orders','customers','reports','analytics','settings']){$(v+'Workspace').hidden=v!==name;const t=$('tab'+v[0].toUpperCase()+v.slice(1));if(t){t.classList.toggle('is-current',v===name);if(v===name){t.setAttribute('aria-current','page');t.scrollIntoView?.({block:'nearest',inline:'nearest'})}else t.removeAttribute('aria-current')}}}
  // 同時有好幾次讀取時，用送出的順序（readSeq）決定：較晚送出的已經成功，就不收較早送出、晚到的；較晚的失敗時，較早的照收，不會一直空白。
  async function loadPurchases(){const version=epoch,seq=++readSeq;const rows=await service.purchases();if(version!==epoch||seq<purchasesSeq)return;purchasesSeq=seq;purchases=rows;renderPurchases()}
- // singles：打開訂單時單筆重讀的結果；比這批清單晚送出的，保留單筆那份。
+ // singles：打開訂單時單筆重讀的結果；比這批清單晚送出的，保留單筆那份，連同它原本的批次（turn），狀態說法才對得上。
+ // 比它晚送出的清單到了就刪掉，改用新批次，舊的狀態說法跟著失效。
+ const turnOf=id=>singles.get(id)?.turn??rowsTurn;
  async function loadOrders(){const version=epoch,seq=++readSeq;const rows=await service.orders();if(version!==epoch||seq<ordersSeq)return;ordersSeq=seq;for(const [id,one] of singles)if(one.seq<seq)singles.delete(id);
   const left=new Map(singles);orders=rows.map(o=>{const one=left.get(o.id);left.delete(o.id);return one?one.row:o});orders.unshift(...[...left.values()].map(one=>one.row));rowsTurn++;renderOrders()}
  async function refresh(){await Promise.all([loadPurchases(),loadOrders(),refreshProducts()])}
@@ -33,7 +35,7 @@ export function initOperationsUI({client,journal,run,notify,getProducts,refreshP
  if(!$('orderDetailDialog').open)$('orderDetailDialog').showModal();try{
  if(reread||!o){const seq=++readSeq;let row=await service.order(id);if(stale())return false;if(!row)throw Error('找不到這筆訂單，請重新載入清單再試。');const at=orders.findIndex(x=>x.id===id);
   // 這次單筆讀取之後才送出的整批清單已經到了：用清單那份，不倒退。
-  if(seq<ordersSeq&&at>=0)row=orders[at];else{singles.set(id,{seq,row});if(at<0)orders.unshift(row);else orders[at]=row}o=row;renderOrders();$('orderDetailTitle').textContent=`訂單 #${o.order_number}`}
+  if(seq<ordersSeq&&at>=0)row=orders[at];else{singles.set(id,{seq,row,turn:turnOf(id)});if(at<0)orders.unshift(row);else orders[at]=row}o=row;renderOrders();$('orderDetailTitle').textContent=`訂單 #${o.order_number}`}
  for(const [name,value] of [['狀態',ORDER_STATES[o.status]],['客戶',o.customer_alias],['聯絡資料',o.customer_contact_private||'未填寫'],['交易管道',CHANNELS[o.channel]],['商品小計（不含待詢價項目）',money(o.public_subtotal_twd)],['平台手續費',money(o.fee_twd)],['實際收款',money(o.received_amount_twd)],['收款時間',when(o.received_at)],['收款備註',o.payment_reference_private||'未記錄'],['已退款金額',money(o.refund_amount_twd)],['退款時間',when(o.refund_recorded_at)],['退款參考',o.refund_reference_private||'未記錄'],['供應商訂購參考',o.supplier_reference_private||'未記錄'],['訂單備註',o.customer_note||'無'],['取消／退款原因',o.cancellation_reason||'無']])body.append(el('p',name+'：'+value,'order-detail-line'));
  body.append(el('h3','品項快照'));for(const i of o.order_items)body.append(el('p',`${i.product_name_snapshot} × ${i.quantity}｜每件售價 ${money(i.sale_unit_price_twd)}`));
  const actions=$('orderDetailActions');actions.replaceChildren();if(['pending_review','awaiting_payment'].includes(o.status)&&o.received_amount_twd===0)actions.append(btn('編輯資料／品項',()=>openOrder(o)));if(TRANSITIONS[o.status]?.length)actions.append(btn('變更處理狀態',()=>showAction('transition_order',o)));if(o.status==='arrived_for_check')actions.append(btn('完成交付並扣庫存',()=>showAction('complete_order',o)));if(['completed','refund_pending','refunded'].includes(o.status))actions.append(btn('商品實際退回入庫',()=>showAction('return_stock',o)));
@@ -59,7 +61,7 @@ export function initOperationsUI({client,journal,run,notify,getProducts,refreshP
  for(const [id,name] of Object.entries(CHANNELS))$('orderChannel').append(option(id,name));for(const [id,name] of Object.entries(ORDER_STATES))$('orderStatusFilter').append(option(id,name));
  return {perform:mutate,showView,
  // 手上這份清單的批次和每一筆的版本：自助訂單的狀態說法要對得上才用。
- orderRows:{turn:()=>rowsTurn,versions:()=>new Map(orders.map(o=>[o.id,o.updated_at]))},
+ orderRows:{turn:turnOf,turns:()=>new Map(orders.map(o=>[o.id,turnOf(o.id)])),versions:()=>new Map(orders.map(o=>[o.id,o.updated_at]))},
  service,loadOrderRows:()=>service.orders(),
  // Used by the self-checkout panel to jump to an order's full detail (payments, delivery, history).
  async openOrder(id,{fresh=false}={}){if(fresh)await refresh();if(!STAY_VIEWS.includes(view))showView('orders');return openDetail(id,{reread:!fresh})},canCloseOrder:()=>!orderGuard||orderGuard.ok(),renderOrders,currentView:()=>view,attach(id){epoch++;service.attach(id);sync()},sync,clear(){epoch++;service.attach(null);purchases=[];orders=[];singles.clear();editing=null;currentAction=null;lastDetail=null;for(const id of ['purchaseList','orderList','orderDetailBody','orderDetailActions','orderHistory','orderItemRows'])$(id).replaceChildren();$('purchaseForm').reset();$('orderForm').reset();$('operationForm').reset();$('operationPending').hidden=true;showView('catalog')},refresh};

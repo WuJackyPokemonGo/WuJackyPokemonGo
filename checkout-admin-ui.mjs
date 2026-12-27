@@ -52,18 +52,19 @@ export function refreshWaits(root,now=Date.now()){for(const w of root.querySelec
 export function paidBefore(sent,first,snapshot=null){if(!first&&snapshot?.received>=snapshot?.total)return `這張單先前已用收款紀錄收足 NT$ ${snapshot.received}，這次沒有更改。`;if(!first)return '已收款，但無法確認記錄的金額，請核對收款紀錄。';const kind=x=>x?.gap>0?x.kind:null;
  const same=Number(first.received)===sent.received&&(kind(first)??null)===(sent.diff_kind??null);
  return same?'':`這張單先前已記錄收款 NT$ ${first.received}${kind(first)?`（差額記為${SETTLE_KIND[first.kind]||'差額'} NT$ ${first.gap}）`:''}，這次沒有更改。金額不對的話，請用收款紀錄更正。`}
-export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{},orderRows={turn:()=>0,versions:()=>new Map()}}){
+export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{},orderRows={turn:()=>0,turns:()=>new Map(),versions:()=>new Map()}}){
  // 看過的訂單：WJ 編號和狀態說法，給訂單管理的完整清單用，同一張單只有一種說法。
  // 完整訂單清單要用的 WJ 編號和狀態說法。編號不會變，一直留著；狀態說法會過期：
  // 只有「這批清單讀完之後才讀到」，而且版本、狀態、收退款金額都和清單那一筆相同時才用，否則清單照自己的狀態顯示。
+ // 批次是每一筆各自的：清單晚到時，被保留的單筆列維持原本的批次（見 operations-ui 的 singles）。
  // 送出讀取時就記下批次、先後順序和各筆版本（ticket）；回應到達時才取的話，晚到的舊回應會配上新版本，把標籤蓋回舊狀態。
- let readSeq=0;const ticket=()=>({turn:orderRows.turn(),seq:++readSeq,versions:orderRows.versions()});
- const known=new Map(),remember=(orders,read={})=>{for(const o of orders||[]){if(o.manual)continue;const old=known.get(o.id);
+ let readSeq=0;const ticket=()=>({turn:orderRows.turn(),turns:orderRows.turns(),seq:++readSeq,versions:orderRows.versions()});
+ const known=new Map(),remember=(orders,read={})=>{for(const o of orders||[]){if(o.manual)continue;const old=known.get(o.id),turn=read.turns?.get(o.id)??read.turn;
   // 較早開始讀的回應不蓋掉較新的
-  if(read.turn!==orderRows.turn()||old?.seq>read.seq){if(!old)known.set(o.id,{code:o.code});continue}
-  known.set(o.id,{code:o.code,label:ownerStatus(o).label,turn:read.turn,seq:read.seq,version:read.versions.get(o.id),status:o.status,received:Number(o.received||0),refunded:Number(o.refunded||0)})}};
+  if(turn!==orderRows.turn(o.id)||old?.seq>read.seq){if(!old)known.set(o.id,{code:o.code});continue}
+  known.set(o.id,{code:o.code,label:ownerStatus(o).label,turn,seq:read.seq,version:read.versions.get(o.id),status:o.status,received:Number(o.received||0),refunded:Number(o.refunded||0)})}};
  const orderInfo=o=>{const k=known.get(o?.id);if(!k)return null;
-  const same=k.label&&k.turn===orderRows.turn()&&k.version!==undefined&&k.version===o.updated_at&&k.status===o.status&&k.received===Number(o.received_amount_twd||0)&&k.refunded===Number(o.refund_amount_twd||0);return {code:k.code,label:same?k.label:null}};
+  const same=k.label&&k.turn===orderRows.turn(o.id)&&k.version!==undefined&&k.version===o.updated_at&&k.status===o.status&&k.received===Number(o.received_amount_twd||0)&&k.refunded===Number(o.refund_amount_twd||0);return {code:k.code,label:same?k.label:null}};
  const readOf=new WeakMap(),loadOpen=async()=>{const read=ticket(),list=await openOrders.load();readOf.set(list,read);return list};
  let epoch=0,configVersion=null,state='reported',stateBefore='reported',query='',onOrders=()=>{};const notes=createNotes(client),openOrders=createOpenOrders({client,rpc:(action,payload)=>rpc('admin_checkout',action,payload)});
  async function rpc(fn,action,payload={}){const {data,error}=await client.rpc(fn,{p_action:action,p_payload:payload});if(error)throw error;return data}
