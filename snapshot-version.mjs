@@ -16,11 +16,12 @@ export function liveSnapshotVersion(fetcher=fetch,now=Date.now()){
 }
 const isVersion=v=>typeof v==='string'&&/^[0-9a-f]{32}$/.test(v);
 // Keep the first response for browsing fallback. Checkout only sees verified matches.
-export async function readSnapshot(url,kind,fetcher=fetch){
- const [live,result]=await Promise.all([liveSnapshotVersion(fetcher),(async()=>{
+// onLive：資料庫有回應；onFile：備份檔讀到了。兩個不用等對方。
+export async function readSnapshot(url,kind,fetcher=fetch,{onLive,onFile}={}){
+ const [live,result]=await Promise.all([liveSnapshotVersion(fetcher).then(v=>{if(v)onLive?.();return v}),(async()=>{
   try{
    const r=await fetcher(url,{cache:'no-cache',signal:AbortSignal.timeout(8000)});
-   if(r.ok)return {data:await r.json()};
+   if(r.ok){const data=await r.json();onFile?.(data);return {data}}
    if(r.status===429){
     const value=r.headers?.get?.('Retry-After')?.trim();
     const ms=!value?1000:/^\d+$/.test(value)?Number(value)*1000:Date.parse(value)-Date.now();

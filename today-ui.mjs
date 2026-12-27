@@ -1,6 +1,6 @@
 // 今日總覽: the admin's landing page. What needs doing now and today's money, readable on a phone.
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
-import {isOverseas,orderMethodName} from './checkout-service.mjs';
+import {isOverseas,orderMethodName,ownerStatus} from './checkout-service.mjs';
 import {actionKind} from './order-focus.mjs';
 const money=v=>'NT$ '+Number(v||0).toLocaleString('en-US');
 const METHOD={bank:'轉帳／匯款',cardless:'無卡存款',cardless2:'無卡存款（第二家）',p8591:'8591',linepay:'LINE Pay'};
@@ -20,12 +20,12 @@ export function todayCards(report,list){const t=report?.tasks||{},s=report?.summ
   {key:'receipts',label:'今日實際收款',value:money(s.receipts_twd),attention:false},
   {key:'low_stock',label:'低庫存商品',value:t.low_stock??0,attention:false}];
 }
+const REPORT_CARDS=['sales','receipts','low_stock'];
 // Orders the owner should act on, most urgent first.
 // Jacky 12/07：平常只看總覽，所以所有還沒結束的單都列出來（已完成、已取消、逾時取消不列）。
 const RANK={reported:0,to_deliver:1,awaiting_store:2,awaiting_contact:3,contacted:4,store_open:5,awaiting:6,other:7};
-const STATE_LABEL={reported:'付款待確認',to_deliver:'已付款・待交付',awaiting_store:'待開 8591 賣場',awaiting_contact:'待聯繫報價',contacted:'已聯繫・待客人付款',store_open:'已開賣場・待客人付款',awaiting:'待客人付款',other:'其他（請開啟查看）'};
 export function todayQueue(list){return (list?.orders||[]).map(o=>({...o,queue:o.state==='other'&&o.status==='arrived_for_check'?'to_deliver':o.state})).filter(o=>o.queue in RANK)
- .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:STATE_LABEL[o.queue],queue:o.queue,needsAction:actionKind(o)!=null}))}
+ .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:ownerStatus(o).label,queue:o.queue,needsAction:actionKind(o)!=null}))}
 export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()=>0,showCustomers=()=>{},actionRows=()=>[],onList=()=>{}}){
  const box=document.getElementById('todayWorkspace');if(!box)return {load:async()=>{},clear(){}};
  const cards=el('div',null,'metrics today-cards'),todo=el('div'),queue=el('div'),changed=el('div'),date=el('p',null,'muted'),refresh=el('button','↻ 重新整理','alt');refresh.type='button';
@@ -38,15 +38,23 @@ export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()
   if(mine!==memberTurn)return;changed.replaceChildren();if(n>0){const b=el('button',`${n} 位客人改了資料，去看看 →`,'alt member-changes');b.type='button';b.onclick=()=>showCustomers();changed.append(b)}}
  const call=async(fn,args)=>{const {data,error}=await client.rpc(fn,args);if(error)throw error;return data};
  async function load({members=true}={}){if(members)loadChanges();const version=++epoch,day=taipeiDate();date.textContent=`台灣時間 ${day}`;
-  const [report,list]=await Promise.all([call('admin_business_query',{p_action:'report',p_payload:{from:day,to:day}}),loadList().catch(()=>null)]);
-  if(version!==epoch)return;
-  cards.replaceChildren(...todayCards(report,list).map(c=>{const d=el('div',null,'metric'+(c.attention?' attention':''));d.append(el('small',c.label),el('strong',String(c.value)));return d}));
-  if(list)onList(list);todo.replaceChildren(...(list?actionRows(list):[el('p','自助訂單讀取失敗，請按「重新整理」。','muted')]));
+  // 報表和訂單分開讀、分開失敗：銷售數字讀不到，訂單照常處理。undefined＝還在讀，null＝讀取失敗。
+  let report,list;const draw=()=>cards.replaceChildren(...todayCards(report,list).map(c=>{const from=REPORT_CARDS.includes(c.key)?report:list,d=el('div',null,'metric'+(c.attention?' attention':''));d.append(el('small',c.label),el('strong',from===undefined?'讀取中…':from===null?'讀取失敗':String(c.value)));return d}));
+  const get=f=>f().then(v=>v??{},()=>null);if(!cards.childNodes?.length)draw();
+  await Promise.all([get(()=>call('admin_business_query',{p_action:'report',p_payload:{from:day,to:day}})).then(v=>{if(version!==epoch)return;report=v;if(list!==undefined)draw()}),
+   get(async()=>loadList()).then(v=>{if(version!==epoch)return;list=v;draw();drawOrders(v)})]);
+  if(version!==epoch)return;if(!report&&!list)throw Error('今日總覽讀取失敗，請按「重新整理」。')}
+ function drawOrders(list){
+  const at=box.contains?.(document.activeElement)?document.activeElement.dataset?.order:null;
+  if(list)onList(list);todo.replaceChildren(...(list?actionRows(list):[el('p','自助訂單讀取失敗，請按「重新整理」。','note-failed')]));
+  if(!list){queue.replaceChildren(el('p','讀取失敗，請按「重新整理」。','note-failed'));return}
   const rows=todayQueue(list).filter(o=>!o.needsAction);queue.replaceChildren();
   if(list?.missing?.waiting)queue.append(el('p',`還有 ${list.missing.waiting} 筆沒列出，請到「訂單管理」的自助下單訂單查看。`,'note-failed'));
-  if(!rows.length){if(!list?.missing?.waiting)queue.append(el('p','沒有等客人付款的訂單。','muted'));return}
+  if(!rows.length&&!list?.missing?.waiting)queue.append(el('p','沒有等客人付款的訂單。','muted'));
   for(const o of rows){const row=el('div',null,'checkout-row');row.append(el('span',o.label,'status-pill today-'+o.queue),el('strong',o.code),el('span',`${money(o.total)}・${o.method}${o.name?'・'+o.name:''}`));
-   const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);queue.append(row)}
+   const b=el('button','開啟訂單','alt');b.type='button';b.dataset.order=o.id;b.onclick=()=>run(()=>openOrder(o.id));row.append(b);queue.append(row)}
+  // 自動更新時，用鍵盤停在某張單的人不會被丟回頁首。
+  if(at)[...box.querySelectorAll('button[data-order]')].find(b=>b.dataset.order===at)?.focus({preventScroll:true});
  }
  refresh.onclick=()=>run(()=>load());
  return {load,clear(){epoch++;memberTurn++;changed.replaceChildren();cards.replaceChildren();todo.replaceChildren();queue.replaceChildren()}};

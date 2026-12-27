@@ -157,10 +157,37 @@ test('入帳時間被擋下後重畫：店主填的日期和秒數還在，最�
  assert.equal(box.querySelectorAll('input')[0].value,'2026-12-22T10:33');assert.ok(!box.querySelectorAll('input')[0].disabled);
 });
 test('開著訂單時客人才回報付款：按取消會先停下來看回報',async()=>{
- const old={prompt:globalThis.prompt,alert:globalThis.alert},alerts=[];globalThis.prompt=()=>'客人不要了';globalThis.alert=t=>alerts.push(t);
+ const old={prompt:globalThis.prompt};globalThis.prompt=()=>'客人不要了';
  try{for(const late of [false,true]){let reads=0;const writes=[],opened=[];
-   await render({...base,payment_reported:false,reported_at:null},{openOrder:async(...a)=>{opened.push(a)},rpc:(fn,a)=>{if(fn!=='admin_checkout')return;if(a.p_action==='detail')return {data:{snapshot:++reads>(late?2:1)?{...base,payment_reported:true,reported_at:iso(0)}:{...base,payment_reported:false,reported_at:null}}};writes.push(a.p_action);return {error:{code:'PT409',message:'Order changed'}}},act:body=>press(body,'取消訂單')});
-   assert.deepEqual(writes,late?['cancel']:[],late?'剛好同時：資料庫擋下':'先重讀，看到新回報就不送');assert.deepEqual(opened,[['o1',{fresh:true}]]);assert.match(alerts.pop(),/剛剛回報付款了，所以這張單還沒有取消/)}
-  const writes=[];await render({...base,payment_reported:false,reported_at:null},{rpc:(fn,a)=>{if(fn==='admin_checkout'&&a.p_action==='cancel'){writes.push(a.p_payload);return {data:{}}}},act:body=>press(body,'取消訂單')});assert.equal(writes.length,1,'沒有新回報就照常取消');assert.equal(writes[0].version,'v1');assert.equal(alerts.length,0);
+   const {said}=await render({...base,payment_reported:false,reported_at:null},{openOrder:async(...a)=>{opened.push(a)},rpc:(fn,a)=>{if(fn!=='admin_checkout')return;if(a.p_action==='detail')return {data:{snapshot:++reads>(late?2:1)?{...base,payment_reported:true,reported_at:iso(0)}:{...base,payment_reported:false,reported_at:null}}};writes.push(a.p_action);return {error:{code:'PT409',message:'Order changed'}}},act:body=>press(body,'取消訂單')});
+   assert.deepEqual(writes,late?['cancel']:[],late?'剛好同時：資料庫擋下':'先重讀，看到新回報就不送');assert.deepEqual(opened,[['o1',{fresh:true}]]);assert.match(said.join(),/剛剛回報付款了，所以這張單還沒有取消/)}
+  const writes=[];await render({...base,payment_reported:false,reported_at:null},{rpc:(fn,a)=>{if(fn==='admin_checkout'&&a.p_action==='cancel'){writes.push(a.p_payload);return {data:{}}}},act:body=>press(body,'取消訂單')});assert.equal(writes.length,1,'沒有新回報就照常取消');assert.equal(writes[0].version,'v1');
  }finally{Object.assign(globalThis,old)}
+});
+// 完整訂單清單的狀態：用真正的兩個模組，假的資料庫。
+test('完整訂單清單的狀態跟著最新資料：另一台改成待交付、已取消、剛回報，都不會停在「待付款」；WJ 編號留著',async()=>{
+ const html=await readFile(new URL('../cloud-admin.html',import.meta.url),'utf8'),doc=fakeDocument([...new Set([...html.matchAll(/\bid="([\w-]+)"/g)].map(m=>m[1]))]),old={},g={document:doc,window:{localStorage:fakeStorage()},MutationObserver:class{observe(){}},Option:class{constructor(){return doc.createElement('option')}}};
+ for(const k in g){old[k]=Object.getOwnPropertyDescriptor(globalThis,k);Object.defineProperty(globalThis,k,{value:g[k],configurable:true,writable:true})}
+ try{const {initCheckoutAdminUI}=await import('../checkout-admin-ui.mjs'),{initOperationsUI}=await import('../operations-ui.mjs');
+  const row={id:'o1',order_number:101,channel:'website',status:'pending_review',customer_alias:'測試',public_subtotal_twd:350,received_amount_twd:0,refund_amount_twd:0,created_at:iso(1),updated_at:'v1',order_items:[]};let reported=false,down=false,slow=null;
+  const snap=()=>({id:'o1',code:'WJ-1227-DEMO',status:row.status,total:350,received:row.received_amount_twd,refunded:0,payment_method:'bank',payment_reported:reported,created_at:row.created_at});
+  const table=t=>{let one=false;const q=new Proxy({},{get:(_,k)=>k==='then'?r=>r({data:t==='orders'?one?{...row}:[{...row}]:one?null:[]}):()=>{if(/ingle$/.test(k))one=true;return q}});return q};
+  const client={from:table,rpc:async(fn,a)=>{if(fn!=='admin_checkout')return {data:[]};if(down)return {error:{message:'down'}};const data={counts:{all:1},orders:[snap()]};if(slow)await slow;return {data:a.p_action==='detail'?{snapshot:data.orders[0]}:data}},storage:{from:()=>({})}};
+  let ui;const run=f=>f(),ops=initOperationsUI({client,journal:fakeStorage(),run,notify(){},getProducts:()=>[],refreshProducts:async()=>{},orderInfo:o=>ui.orderInfo(o),findCode:c=>ui.findCode(c),onReload:()=>ui.loadActions().catch(()=>{}),extendOrder:(...a)=>ui.extendOrder(...a)});
+  ui=initCheckoutAdminUI({client,run,notify(){},openOrder(){},orderRows:ops.orderRows});ui.onOrders=()=>ops.renderOrders();
+  const reload=async()=>{doc.getElementById('reloadOrders').onclick();await wait()},text=()=>doc.getElementById('orderList').textContent;doc.getElementById('orderSearch').value='';doc.getElementById('orderStatusFilter').value='';
+  await reload();assert.match(text(),/WJ-1227-DEMO.*待付款/);await ui.findCode('WJ-1227-DEMO');assert.match(text(),/待付款/);
+  Object.assign(row,{status:'arrived_for_check',received_amount_twd:350,updated_at:'v2'});down=true;await reload();assert.match(text(),/WJ-1227-DEMO/,'編號留著');assert.match(text(),/已到貨待驗/,'讀不到自助訂單時照清單自己的狀態');assert.doesNotMatch(text(),/待付款/);
+  down=false;await reload();assert.match(text(),/已付款・待交付/);
+  Object.assign(row,{status:'cancelled',received_amount_twd:0,updated_at:'v3'});doc.getElementById('orderStatusFilter').value='cancelled';await reload();assert.match(text(),/共 1 筆訂單.*已取消/);assert.doesNotMatch(text(),/待付款|待交付/);doc.getElementById('orderStatusFilter').value='';
+  // 回報只改附加資料：重新載入時一併重讀
+  Object.assign(row,{status:'pending_review',updated_at:'v4'});await reload();assert.match(text(),/待付款/);reported=true;await reload();assert.match(text(),/付款待確認/);
+  // 早送晚到的舊清單不能蓋掉
+  reported=false;let free;slow=new Promise(r=>{free=r});const late=ui.findCode('WJ-1227-DEMO');slow=null;reported=true;await reload();free();await late;ops.renderOrders();assert.match(text(),/付款待確認/);
+  // 清單沒有重新載入：舊回應在路上時打開訂單讀到較新的狀態，晚到的舊回應（送出時還沒回報）不能蓋回「待付款」
+  reported=false;row.updated_at='v5';await reload();assert.match(text(),/待付款/);let go;slow=new Promise(r=>{go=r});const old2=ui.findCode('WJ-1227-DEMO');slow=null;await wait();
+  reported=true;row.updated_at='v6';await ops.openOrder('o1');await wait();assert.match(text(),/付款待確認/,'打開訂單後的最新狀態');go();await old2;ops.renderOrders();assert.match(text(),/付款待確認/,'晚到的舊回應蓋掉了新狀態');
+  // 先送出、但打開訂單那次沒讀到狀態：舊回應帶的是送出當時的版本，對不上就不用
+  reported=false;row.updated_at='v7';await reload();slow=new Promise(r=>{go=r});const old3=ui.findCode('WJ-1227-DEMO');slow=null;await wait();reported=true;row.updated_at='v8';down=true;await ops.openOrder('o1').catch(()=>{});down=false;go();await old3;ops.renderOrders();assert.doesNotMatch(text(),/待付款/,'版本要用送出時的');
+ }finally{for(const k in g){if(old[k])Object.defineProperty(globalThis,k,old[k]);else delete globalThis[k]}}
 });

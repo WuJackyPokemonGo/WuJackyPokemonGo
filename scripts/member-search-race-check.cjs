@@ -8,13 +8,14 @@ const server = http.createServer((q, r) => fs.readFile(path.join(root, decodeURI
 const USER = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', aud: 'authenticated', role: 'authenticated', email: 'owner@example.test', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const SESSION = { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, role: 'authenticated', exp: 4102444800 })}.c2ln`, refresh_token: 'fake', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, user: USER };
-const MEMBERS = [['m1', 'Amy'], ['m2', 'Bob']].map(([user_id, n]) => ({ user_id, email: n.toLowerCase() + '@example.test', line_name: '假會員 ' + n, created_at: '2026-12-01T02:00:00Z', orders: 1, paid_orders: 0, paid_total: 0 }));
+const MEMBERS = [['m1', 'Amy'], ['m2', 'Bob']].map(([user_id, n]) => ({ user_id, email: n.toLowerCase() + '@example.test', line_name: '假會員 ' + n, line_id: n === 'Bob' ? 'a1234' : 'm18amy', admin_note: '原本的備註', created_at: '2026-12-01T02:00:00Z', orders: 1, paid_orders: 0, paid_total: 0 }));
 const ORDERS = { 'WJ-1210-ABCD': 'm2', 'WJ-1210-BCDE': 'm1' }, A = 'WJ-1210-ABCD', B = 'WJ-1210-BCDE';
 const results = [], step = async (name, fn) => { try { await fn(); results.push(1); console.log('PASS', name); } catch (e) { results.push(0); console.log('FAIL', name, '-', e.message.split('\n')[0]); } };
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch(), base = `http://127.0.0.1:${server.address().port}`;
-  async function open({ owner = true } = {}) {
+  async function open({ owner = true, failFirst = false } = {}) {
+    const rows = structuredClone(MEMBERS), updates = [];
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(), slow = {}, fail = new Set(), log = [];
     await page.addInitScript(s => { localStorage.setItem('wj_admin_auth', s); localStorage.setItem('wj_admin_remember', 'true'); }, JSON.stringify(SESSION));
     await page.route(u => !u.href.startsWith(base), async route => {
@@ -24,17 +25,19 @@ const results = [], step = async (name, fn) => { try { await fn(); results.push(
       if (key) { log.push(rpc + ':' + key); if (slow[key]) await new Promise(r => setTimeout(r, slow[key])); if (fail.has(key)) return json({ code: 'XX000', message: 'fake' }, 500); }
       if (url.pathname === '/auth/v1/user') return json(USER);
       if (rpc === 'store_admin_status') return json(true);
-      if (rpc === 'admin_members') return json(act === 'list' ? MEMBERS.filter(m => !key || m.line_name.includes(key)) : []);
+      if (rpc === 'admin_members' && act === 'list' && failFirst) return json({ code: 'XX000', message: 'fake' }, 500);
+      if (rpc === 'admin_members' && act === 'update') { updates.push(body.p_payload); Object.assign(rows.find(m => m.user_id === body.p_payload.user_id), body.p_payload); return json({}); }
+      if (rpc === 'admin_members') return json(act === 'list' ? rows.filter(m => !key || (m.line_name + m.email).includes(key)) : []);
       if (rpc?.startsWith('owner_') && !owner) return json({ code: '42501', message: 'insufficient_privilege' }, 403);
       if (rpc === 'owner_members') return json({ rows: MEMBERS.map((m, i) => ({ user_id: m.user_id, code: 'M00000' + (i + 1), kind: 'customer' })) });
-      if (rpc === 'owner_roster') return json(act === 'find_order' ? ORDERS[key] ?? null : []);
+      if (rpc === 'owner_roster') return json(act === 'find_order' ? ORDERS[key] ?? null : rows.map(m => ({ user_id: m.user_id, primary_channel: 'official_line', line_original_name: '原名' + m.user_id, verify_status: 'unverified' })));
       return json(rpc ? null : []);
     });
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto(base + '/cloud-admin.html'); await page.waitForFunction(() => document.getElementById('todayWorkspace')?.hidden === false && !document.getElementById('tabCustomers').disabled);
-    await page.click('#tabCustomers'); await page.waitForFunction(() => document.querySelectorAll('.member-card').length === 2);
+    await page.click('#tabCustomers'); await page.waitForFunction(f => f ? document.querySelector('.member-status.is-error') : document.querySelectorAll('.member-card').length === 2, failFirst || null);
     const box = page.locator('#memberSearch');
-    return { page, slow, fail, log, errors, box, search: async q => { await box.fill(q); await box.press('Enter'); }, names: () => page.locator('.member-card-name').allTextContents(), done: async () => { if (errors.length) throw Error(errors[0]); await page.context().close(); } };
+    return { page, recover: () => { failFirst = false; }, rows, updates, slow, fail, log, errors, box, search: async q => { await box.fill(q); await box.press('Enter'); }, names: () => page.locator('.member-card-name').allTextContents(), done: async () => { if (errors.length) throw Error(errors[0]); await page.context().close(); } };
   }
   const only = async (t, who) => { const n = await t.names(); if (n.length !== 1 || !n[0].includes(who)) throw Error(`應只有 ${who}，實際 ${JSON.stringify(n)}`); };
   const none = async (t, when) => { const n = await t.names(); if (n.length) throw Error(`${when}還看得到 ${JSON.stringify(n)}`); };
@@ -63,6 +66,22 @@ const results = [], step = async (name, fn) => { try { await fn(); results.push(
   await step('名字搜尋：本人在手上的名單直接找；其他管理員問資料庫，一樣不會顯示舊結果', async () => {
     const t = await open(); await t.box.fill('Bob'); await only(t, 'Bob'); await t.done();
     const u = await open({ owner: false }); u.slow.Bob = 1000; await u.search('Bob'); await u.page.waitForTimeout(100); await none(u, '查詢中'); await u.search('Amy'); await u.page.waitForSelector('.member-card'); await only(u, 'Amy'); await u.page.waitForTimeout(1300); await only(u, 'Amy'); await u.done();
+  });
+  await step('第一次讀取失敗、不是本人：查不存在的訂單編號，不會列出全部會員', async () => {
+    const t = await open({ owner: false, failFirst: true }); t.recover(); await t.search('WJ-1299-ZZZZ'); await t.page.waitForFunction(() => /最後更新/.test(document.querySelector('.member-status')?.textContent || '')); await none(t, '查不存在的編號'); await t.done();
+  });
+  await step('LINE ID 長得像會員編號（a1234、m18）也搜得到；編號相符的排前面', async () => {
+    const t = await open(); await t.search('a1234'); await t.page.waitForSelector('.member-card'); await only(t, 'Bob'); await t.search('m18'); await t.page.waitForTimeout(200); await only(t, 'Amy'); await t.search('M2'); await t.page.waitForTimeout(200); await only(t, 'Bob'); await t.done();
+  });
+  const openBob = async t => { await t.page.locator('.member-card', { hasText: 'Bob' }).click(); await t.page.waitForSelector('dialog.member-page'); };
+  await step('加到備註最前面：別人剛寫的備註留著；旁邊寫明另一位管理員也看得到', async () => {
+    const t = await open(); await openBob(t); t.rows[1].admin_note = '另一位剛寫的\n原本的備註'; if (!/另一位管理員也看得到/.test(await t.page.locator('.member-contact').innerText())) throw Error('沒有註明'); await t.page.click('text=加到備註最前面');
+    for (let i = 0; i < 30 && !t.updates.length; i++) await t.page.waitForTimeout(100); const n = t.updates[0]?.admin_note || ''; if (!/^✨[\s\S]*另一位剛寫的\n原本的備註$/.test(n)) throw Error('備註被蓋掉：' + JSON.stringify(n)); await t.done();
+  });
+  await step('編輯會員的備註：存檔前發現別人改過，先不送出並顯示最新內容；合併後再存', async () => {
+    const t = await open(); await openBob(t); await t.page.click('text=編輯資料'); t.rows[1].admin_note = '另一位剛寫的'; await t.page.fill('.member-edit [name=admin_note]', '我打的'); await t.page.click('.member-edit button[type=submit]');
+    await t.page.waitForSelector('.member-edit .is-error'); if (t.updates.length) throw Error('直接蓋掉了'); if (!/另一位剛寫的/.test(await t.page.locator('.member-edit').innerText())) throw Error('沒顯示最新內容'); if (await t.page.inputValue('.member-edit [name=admin_note]') !== '我打的') throw Error('打的字不見');
+    await t.page.fill('.member-edit [name=admin_note]', '合併'); await t.page.click('.member-edit button[type=submit]'); for (let i = 0; i < 30 && !t.updates.length; i++) await t.page.waitForTimeout(100); if (t.updates[0]?.admin_note !== '合併') throw Error('沒存成'); await t.done();
   });
   await browser.close(); server.close(); console.log(`${results.filter(Boolean).length}/${results.length} passed`); process.exit(results.every(Boolean) ? 0 : 1);
 })();

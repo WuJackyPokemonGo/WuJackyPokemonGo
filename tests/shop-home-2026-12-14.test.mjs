@@ -49,7 +49,7 @@ test('product cards use the webp thumb; the detail view keeps the full catalog p
  assert.ok(existsSync(new URL('../'+thumb,import.meta.url)));
  assert.ok(statSync(new URL('../'+thumb,import.meta.url)).size<100*1024);
  const src=read('storefront.mjs');
- assert.match(src,/cover\(p,p\.images\[0\],true\)/);
+ assert.match(src,/cover\(p,first,true\)/);
  assert.match(src,/cover\(p,image,false\)/);
  assert.match(src,/media\.append\(cover\(p\),status\(p\)\)/);
 });
@@ -69,7 +69,7 @@ test('home keeps the shorter desktop hero, favicon and a crawlable robots file',
 
 test('home newest cards show the shop product name, clamped to two lines',()=>{
  const js=read('landing.mjs'),css=read('site-refresh.css');
- assert.match(js,/name\.className='newest-name';setProductName\(name,productName\(p\)\)/);
+ assert.match(js,/name\.className='newest-name';setProductName\(name,displayName\(p\)\)/);
  assert.match(css,/\.newest-name\{[^}]*-webkit-line-clamp:2/);
  assert.match(css,/\.newest-name\{[^}]*overflow:hidden/);
  const item={name:'皮卡丘（野外紋樣襯衫）-印尼之旅2026',name_en:"Batik Shirt Pikachu - Pikachu's Indonesia Journey 2026"};

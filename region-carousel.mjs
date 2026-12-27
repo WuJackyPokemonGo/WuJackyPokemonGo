@@ -1,3 +1,4 @@
+
 // Nine-region artwork: a light thumbnail entry, expanded on demand into the full original images.
 // The shop banner runs as a carousel at every width.
 const gallery = document.querySelector('.region-showcase');
@@ -18,6 +19,12 @@ if (gallery) {
     get(key) { try { return globalThis.localStorage?.getItem(key) ?? null; } catch { return null; } },
     set(key, value) { try { globalThis.localStorage?.setItem(key, value); } catch {} },
   };
+  // 這個檔案不載字典：只有兩個按鈕名稱，九種語言直接寫在這裡。
+  const TOGGLE = {
+    en: ['Play slideshow', 'Pause slideshow'], ja: ['スライドショーを再生', 'スライドショーを一時停止'], ko: ['슬라이드쇼 재생', '슬라이드쇼 일시정지'],
+    vi: ['Phát trình chiếu', 'Tạm dừng trình chiếu'], th: ['เล่นสไลด์โชว์', 'หยุดสไลด์โชว์ชั่วคราว'], id: ['Putar slideshow', 'Jeda slideshow'],
+    es: ['Reproducir presentación', 'Pausar presentación'], pt: ['Reproduzir apresentação', 'Pausar apresentação'],
+  };
   const INTERVAL = 2750;
   const HOLD_AFTER_INPUT = 8000;
   let current = 0;
@@ -33,14 +40,21 @@ if (gallery) {
   const count = slides.length;
   // 商品頁：第一張商品圖顯示後才載桌布，不和程式、商品圖搶網路。最多等 8 秒。
   let waiting = gallery.dataset?.wait === 'photo';
-  if (waiting) { const go = () => { if (waiting) { waiting = false; show(current); } }; globalThis.addEventListener?.('wj-first-photo', go); setTimeout(go, 8000); }
+  // 輪播還沒進畫面時也不載、不換圖；捲開就停（不支援 IntersectionObserver 時照舊）。
+  let near = !globalThis.IntersectionObserver;
+  let photoReady = !waiting;
+  const begin = () => { if (waiting && photoReady && near) { waiting = false; show(current); } };
+  if (waiting) { const go = () => { photoReady = true; begin(); }; globalThis.addEventListener?.('wj-first-photo', go); setTimeout(go, 8000); }
+  if (!near) new IntersectionObserver(entries => { near = entries.at(-1).isIntersecting; if (near) begin(); schedule(); }).observe(gallery);
+  // 商品詳情等視窗開著時，後面的輪播不換圖。
+  const covered = () => [...(document.querySelectorAll?.('dialog') ?? [])].some(dialog => dialog.open);
   function load(slide) { if (waiting) return; const img = slide?.querySelector?.('img[data-src]'); if (img?.dataset?.src && !img.src) img.src = img.dataset.src; }
   function loadAll() { slides.forEach(load); }
   function stop() { clearTimeout(timer); timer = undefined; }
   function schedule(delay = INTERVAL) {
     stop();
-    if (expanded && isCarousel() && !paused && !hovering && !focused && !touching && !document.hidden) {
-      timer = setTimeout(() => { show(current + 1); schedule(); }, delay);
+    if (expanded && isCarousel() && !paused && !hovering && !focused && !touching && near && !document.hidden) {
+      timer = setTimeout(() => { if (!covered()) show(current + 1); schedule(); }, delay);
     }
   }
   function show(index, manual = false) {
@@ -64,9 +78,11 @@ if (gallery) {
   }
   function updateToggle() {
     toggle.setAttribute('aria-pressed', String(paused));
-    toggle.setAttribute('aria-label', paused ? '播放輪播 / Play slideshow' : '暫停輪播 / Pause slideshow');
+    toggle.setAttribute('aria-label', (TOGGLE[document.documentElement?.lang] ?? ['播放輪播', '暫停輪播'])[paused ? 0 : 1]);
     toggle.textContent = paused ? '▶' : 'Ⅱ';
   }
+  // 換語言後按鈕名稱跟著換。
+  if (globalThis.MutationObserver && document.documentElement) new MutationObserver(updateToggle).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   function setExpanded(open, {remember = true} = {}) {
     expanded = open;
     if (viewer) viewer.hidden = !open;

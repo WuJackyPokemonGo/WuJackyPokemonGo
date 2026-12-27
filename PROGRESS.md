@@ -1,3 +1,98 @@
+## 2026-12-27 完整訂單清單的狀態標籤（Claude；分支 claude/friendly-cray-wave3-v2，未合併、未部署）
+
+- 自助訂單的狀態說法只在「這批清單讀完後才讀到，而且版本、狀態、收退款金額都相同」時才用；否則照清單自己的狀態。WJ 編號一直留著。
+- 每次讀取在送出時就記下順序和版本；較早開始讀、晚到的回應不蓋掉較新的狀態。
+- 訂單清單和進貨清單同時讀好幾次時，也照送出的順序收；較晚的失敗時，較早的照收。打開訂單單筆讀到的較新資料，不會被較舊的整批清單蓋回。
+- 保留單筆資料時，「付款待確認」「已付款・待交付」這類狀態說法也一起保留；真正較新的清單到了才失效。
+- 按清單的「重新載入」會一併重讀自助訂單；打開訂單讀到的最新狀態也會更新清單。
+- 第二波的入帳時間版本、回報版本保護、等鎖上限已併入。檢查：tests/admin-order-focus.test.mjs、scripts/admin-flow-check.cjs、scripts/checkout-race-check.mjs。
+
+## 2026-12-27 備份期間與恢復（Claude；分支 claude/friendly-cray-wave3-v2，未合併、未部署）
+
+- 先看備份時：開著的新品詳情不關、不說下架，改說正在確認；最新資料到了才判斷。
+- 客人在 LINE 區寫備註或手動複製時，不自動收起、焦點不跳；複製文字用新資料重算。
+- 目錄沒讀完就搜尋，說還在載入，不說 0 件。
+- 只是慢和確定讀不到分成兩種說法（九種語言），首頁相同。
+- 讀不到之後會自己再試：回到前景、恢復連線、每 60～75 秒一次，都有隨機延遲，頁面在背景時不打；橫幅加「重新載入」。結帳設定當時也讀不到的話，一併重讀。
+- 多圖商品換資料後留在正在看的那張。
+- 檢查：scripts/catalog-wait-check.cjs（ROOT 要用打包目錄）、tests/catalog-wait-20261227.test.mjs。
+
+## 2026-12-27 後台第二次複驗的低度項目（Claude；分支 claude/friendly-cray-wave3-v2，未合併、未部署，SQL 未執行）
+
+- 收款被客人的新回報擋下時，已輸入的實收金額和差額種類會帶回來（總額沒變才帶）。
+- 已用收款紀錄收足的訂單，改寫「先前已收足」，不再誤寫無法確認金額；讀取失敗仍寫無法確認。
+- 視窗裡看過的訊息，關掉視窗後不再出現在頁面上方；擋下取消後重讀失敗，只給一種說法。
+- 上線步驟補兩點：套 checkout-report-version.sql 前先重新整理後台；退回舊網站但保留新 SQL 時要按「重新載入」。
+- scripts/home-resilience-check.cjs 改成等輪播和影片真的停下再計時，沒有刪檢查。
+
+## 2026-12-27 商品名與背景複驗補修（Claude；分支 claude/friendly-cray-wave3-v2，未合併、未部署）
+
+- 裝扮日韓官方寫法補 10 件（product-local-names.mjs 的 costumes，連寶可夢一起對）；款式不確定的保留英文。出處見 docs/PRODUCT-NAMES-JA-KO-20261226.md。
+- 圖鑑 BG-0122、0123 改名錄交叉核對；BG-0241～0243 寫明哪些取得方式依名錄。見 docs/BACKGROUND-OFFICIAL-CHECK-20261226.md。
+- 首頁最新上架：日韓名稱維持英文時，下面放當地寶可夢名。
+- 已知未處理：WJ-0105、0140、0147 整串名稱貼到搜尋框找不到（舊行為）。
+
+## 2026-12-27 慢手機、載入失敗、無障礙（Claude；分支 claude/friendly-cray-wave3-v2，未合併、未部署）
+
+- 圖鑑卡頓：activity-feed-service.mjs 同一時區的時間格式器只建一次。本機 CPU 降 4 倍：打一個字 1469→235 毫秒，切分類 1012→194，每分鐘自動更新 1189→133。
+- 資料庫 3.5 秒沒有任何回應就先顯示備份並暫停下單，最新資料到了自動換上（storefront-service.mjs 的 onBackup）；結帳頁不用備份。本機模擬 23.1→3.9 秒。
+- 備份較舊時第一批商品先畫，其餘同時讀（onFirst、expected）。
+- 主程式載不到時，頁面內的 wjLoadFailed 顯示原因、重新載入、LINE、Email；LINE 連結直接寫在 HTML，網址要和 contact.mjs 相同（測試會比對）。
+- 商品頁改讀 data/product-backgrounds.json（npm run build 產生，約 69 KB，圖鑑原檔 1.6 MB）。改 backgrounds.json 後一定要重新 build。
+- 九大地區輪播進畫面才載圖，商品詳情開著時停住。會員頁兩次讀取共用 20 秒。
+- 檢查：scripts/slow-network-check.cjs（要用 stage-pages 打包後的目錄）。
+
+## 2026-12-27 後台複驗補修（Claude；未合併、未部署，SQL 未執行）
+
+- 開訂單先開視窗再讀，網路慢時馬上看得到「讀取訂單中…」；送出訂單途中按 Esc 不會關掉表單；看過的錯誤不再重複出現。
+- 收款後讀不到收款紀錄時，不寫這次輸入的金額，改請店主核對收款紀錄。
+- 客人在店主開著訂單時回報付款：按「取消訂單」前會重讀，有新回報就先顯示，不直接取消。
+- 草稿 supabase/review/checkout-report-version.sql（有退回檔）：回報時更新訂單版本時間，舊畫面會被擋；新舊後台、新舊 SQL 都能互相搭配。順序在 F 檔後面，見 docs/ROLLOUT-WAVE2-20261226.md。
+- 檢查：scripts/admin-flow-check.cjs、scripts/checkout-race-check.mjs（PostgreSQL 16 多連線）。
+
+## 2026-12-26 外語介面校對修正（Claude；分支 claude/friendly-cray-wave3-v2，未合併、未部署）
+
+- 七種外語在進結帳前看到付款期限（checkout-deadline-text.mjs）：數字只用結帳設定的，讀不到就不寫數字；寫明 8591、海外不適用。
+- 套組給幾個帳號有七語翻譯（storefront-locale.mjs 的 trNumber）。並列符號用 listSeparator，不要直接寫頓號。
+- 用語以 pokemongo.com 各語言頁為準：西文 fondo de lugar、葡文 Fundo de Localidade 與 Gigamax、泰文 พื้นหลัง、印尼文 Latar Belakang、日文 スペシャル背景、韓文 스페셜 배경。官網沒有越南文版。
+- 活動快訊、圖鑑、地圖、首頁的固定句子七語補齊，tests/language-review-20261226.test.mjs 會擋新的漏翻。九種語言仍需母語人士看過。
+
+## 2026-12-26 第三波整合（Claude；分支 claude/friendly-cray-wave3-v2，未合併、未部署、SQL 未執行）
+
+- 從 wave2 接續：訂單與會員中心第二次修正、後台每天操作、日韓商品名稱。
+- 日韓商品名：換一半會讀不通的整個維持英文，小字放當地寶可夢名（product-local-names.mjs 的 readable）。
+- 圖鑑核對：官方頁有寫背景的，未確認細項寫在 open_items；現存官方頁沒寫到背景的 13 筆改「名錄交叉核對」。官方固定網址（gotour、gowildarea）每年換內容，長期證據優先用 /news/ 公告。詳見 docs/BACKGROUND-OFFICIAL-CHECK-20261226.md。
+
+## 2026-12-26 後台每天操作：獨立複驗補修（Claude；分支 claude/friendly-cray-admin-flow2，未合併、未部署、沒有動 SQL）
+
+- 從總覽、待辦、提醒開訂單一律重讀那一筆（operationsService.order），版本號不會是舊的。
+- 確認收款其實先前已成功時，寫明先前記的金額、這次沒有更改（checkout-admin-ui.mjs 的 paidBefore）。
+- 表單送出後馬上關閉，成功訊息改固定在畫面上方。連按 Esc 或手機返回鍵強制關閉時，會先問，不要關就原樣打開。
+- 沒收到回應時分清楚是寫入還是只有讀取（request-state.mjs，新的唯讀 RPC 要加進清單，沒加會當成寫入）；沒對照的錯誤顯示中文和錯誤碼。
+- scripts/admin-flow-check.cjs 的假伺服器會檢查版本號。
+
+## 2026-12-26 後台每天操作（Claude；分支 claude/friendly-cray-admin-flow，未合併、未部署、沒有動 SQL）
+
+- 總覽：報表和訂單分開讀、分開失敗；關掉訂單後的更新不搶鎖。檢查到件數有變就自動更新清單（人在總覽、沒開視窗、沒在打字才更新）。
+- 訊息與提醒：開著視窗時顯示在最上層的視窗裡，沒開就固定在畫面上方（admin-message.mjs）。新的後台動作一律用 notify，不要自己寫訊息列。
+- 訂單詳情沒讀完整就不顯示處理按鈕，只留重試。確認收款、取消失敗時保留填過的內容；沒收到回應時叫人先開訂單確認。
+- 同一張單的狀態只用 ownerStatus 的說法。搜尋有字時先搜全部狀態，兩個搜尋框都能用 WJ 編號。
+- 檢查：tests/admin-flow-20261226.test.mjs、scripts/admin-flow-check.cjs。scripts/admin-notes-check.cjs 原本 6/8 是假資料沒有模擬非本人的會員功能，已補上。
+
+## 2026-12-26 訂單與會員中心第二次修正（Claude；分支 claude/friendly-cray-orders-fix2，未合併、未部署、SQL 未執行）
+
+- 逾時取消逐筆處理：一筆失敗只跳過那一筆，其他照常；取消前重讀訂單狀態。有失敗時每天最多一則系統提醒，只有筆數。寫在 checkout-notify-isolation.sql，退回檔會還原；套用順序不變。
+- 「確認是期限內付款」的時間精度和改付款時間一致（預設到分鐘），回傳寫明訂單仍是已取消、下一步是重新下單或人工處理。
+- 後台備註送出前重讀最新內容；會員搜尋兼看編號和 LINE ID；非本人的管理員查編號時改用原搜尋字重查。
+- 檢查：scripts/checkout-race-check.mjs（真的多連線，需要本機 PostgreSQL 16，不在 npm test 內）、scripts/member-search-race-check.cjs。
+- 待辦：恢復已取消訂單、逾時排除的後台按鈕，等店主決定。
+
+## 2026-12-26 日文、韓文商品名稱（Claude；分支 claude/friendly-cray-product-names，從第二波整合開，未合併、未部署）
+
+- 日文、韓文畫面的商品名換成官方名，英文原名留小字；查不到官方名就保留英文。只改顯示，商品資料、訂單、後台、LINE 文字不變。
+- 對照規則 product-local-names.mjs；出處與對不到的清單 docs/PRODUCT-NAMES-JA-KO-20261226.md。首頁、圖鑑切到日韓文才載入對照表。
+- 順手修正搜尋：日文「ラティオス」裡的オス被當成「公」而找不到；9周年、6匹這類數字被當成圖鑑編號。
+
 ## 2026-12-27 第二波：後台舊畫面不能蓋掉新資料（Claude；分支 claude/friendly-cray-wave2-v2，未合併、未部署、SQL 未執行）
 
 - 入帳時間：讀取時帶版本（paid_version），登錄和清除都在鎖內比對；落後就拒絕（PT409），畫面換成最新內容並說明。同一內容重送不重複寫。

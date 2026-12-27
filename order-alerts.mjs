@@ -32,8 +32,8 @@ export function createSound({storage,AudioCtx}){let ctx=null,on=false;try{on=sto
  }}
 export const SOUND_TEXT={off:'聲音：關',on:'聲音：開',blocked:'聲音已開，要點一下畫面才會響',unsupported:'這個瀏覽器不支援聲音'};
 // fetchList：只抓「付款待確認」和還要動手的單，資料量小；件數規則和總覽相同（open-orders.mjs）。
-export function createAlerts({fetchList,reminders,sound,doc,timers=globalThis,now=()=>Date.now(),onNews=()=>{},onDue=()=>{},onCheck=()=>{}}){
- const baseTitle=doc.title;let running=false,epoch=0,base=null,pollTimer=null,remindTimer=null,lastPoll=0,busy=false,shown=new Set();
+export function createAlerts({fetchList,reminders,sound,doc,timers=globalThis,now=()=>Date.now(),onNews=()=>{},onDue=()=>{},onCheck=()=>{},onChange=()=>{}}){
+ const baseTitle=doc.title;let running=false,epoch=0,base=null,seen=null,pollTimer=null,remindTimer=null,lastPoll=0,busy=false,shown=new Set();
  const setTitle=n=>{doc.title=n>0?`(${n}) ${baseTitle}`:baseTitle};
  const clear=()=>{timers.clearTimeout(pollTimer);timers.clearTimeout(remindTimer);pollTimer=remindTimer=null};
  const schedulePoll=()=>{timers.clearTimeout(pollTimer);pollTimer=null;if(!running||doc.hidden)return;pollTimer=timers.setTimeout(poll,Math.max(0,lastPoll+POLL_MS-now()))};
@@ -41,17 +41,17 @@ export function createAlerts({fetchList,reminders,sound,doc,timers=globalThis,no
   try{const list=await fetchList();if(version===epoch)accept(list,true)}catch(error){if(version===epoch)onCheck({ok:false,at:now(),error})}
   finally{busy=false;if(version===epoch)schedulePoll()}}
  // 自己開頁面讀到的清單也拿來當基準，避免 Jacky 剛看過的單又響一次。
- function accept(list,ring=false){if(!running||!list?.counts)return;const after=snapshotOf(list),news=pollDiff(base,after);base=after;setTitle(todoCount(list.counts));onCheck({ok:true,at:now()});
-  if(ring&&(news.orders||news.reports)){sound.play();onNews(news,list)}}
+ function accept(list,ring=false){if(!running||!list?.counts)return;const after=snapshotOf(list),news=pollDiff(base,after),counts=JSON.stringify(list.counts),changed=seen!==null&&seen!==counts;base=after;seen=counts;setTitle(todoCount(list.counts));onCheck({ok:true,at:now()});
+  if(ring&&(news.orders||news.reports)){sound.play();onNews(news,list)}if(ring&&changed)onChange()}
  function checkReminders(){timers.clearTimeout(remindTimer);remindTimer=null;if(!running)return;const due=reminders.due(now()),fresh=due.filter(r=>!shown.has(r.id+':'+r.at));
-  if(fresh.length){for(const r of fresh)shown.add(r.id+':'+r.at);sound.play()}onDue(due);
+  if(fresh.length){for(const r of fresh)shown.add(r.id+':'+r.at);sound.play()}onDue(due,fresh);
   // setTimeout 太長會溢位，最多先排 1 小時再重算。
   const next=reminders.next();if(next!=null&&next>now())remindTimer=timers.setTimeout(checkReminders,Math.min(HOUR_MS,next-now()))}
  const onVisible=()=>{if(!running)return;if(doc.hidden){timers.clearTimeout(pollTimer);pollTimer=null;return}checkReminders();schedulePoll()};
  doc.addEventListener('visibilitychange',onVisible);
  return {
-  start(){if(running)return;running=true;epoch++;base=null;lastPoll=now();shown=new Set();schedulePoll();checkReminders()},
-  stop(){running=false;epoch++;base=null;busy=false;clear();setTitle(0)},
+  start(){if(running)return;running=true;epoch++;base=seen=null;lastPoll=now();shown=new Set();schedulePoll();checkReminders()},
+  stop(){running=false;epoch++;base=seen=null;busy=false;clear();setTitle(0)},
   accept:list=>accept(list,false),get running(){return running},
   remind(id,code,choice){const at=remindAt(choice,now()),saved=reminders.set(id,code,at);checkReminders();return saved?at:null},
   dismiss(id){reminders.remove(id);checkReminders()},checkReminders}

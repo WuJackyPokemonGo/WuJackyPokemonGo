@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {LINE_CONTACT_URL} from '../contact.mjs';
 import {readFileSync} from 'node:fs';
 import {SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT,clauseNeedsShopEmail} from '../shop-email.mjs';
 
@@ -19,7 +20,7 @@ test('contact area and footer show the shop email, and LINE links stay as they w
   assert.equal(html.includes(`<span>${link}</span>`),true,page+' footer');
   assert.match(html,/data-contact-label="官方 LINE ↗"/);
   assert.match(html,/data-contact-label="LINE @WuJacky ↗"/);
-  assert.equal((html.match(/href="https:\/\/lin\.ee|href="https:\/\/line\.me/g)||[]).length,0,page+' still has no hardcoded LINE url');
+  assert.deepEqual([...new Set(html.match(/href="https:\/\/(?:lin\.ee|line\.me)[^"]*"/g))],['href="'+LINE_CONTACT_URL+'"'],page+' LINE links all use the one confirmed address');
  }
  for(const page of ['backgrounds.html','map.html']){
   const html=read(page);

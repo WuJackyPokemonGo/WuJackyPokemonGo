@@ -9,6 +9,14 @@ export const trCount = (zh,en,n,locale=getLocale()) => (Number(n)===1?singularLa
 export const trf = (zh,en,vars={}) => Object.entries(vars).reduce((text,[k,v])=>text.split('{'+k+'}').join(String(v)),trCount(zh,en,vars.n));
 const bilingualPage = typeof document !== 'undefined' && !document.getElementById('language')?.querySelector('option[value="ja"]');
 const pageLocale = value => bilingualPage && additionalLocales.includes(value) ? 'en' : value;
+// 句子裡已經填好數字（例如「每套交付 4 個帳號」）時，用 {n} 的版本找翻譯。開頭的 📦 保留。
+export function trNumber([zh,en],locale=getLocale()){
+ const icon=/^📦\s*/.exec(zh)?.[0]??'',text=zh.slice(icon.length);if(locale==='zh')return zh;
+ const exact=translatedLabel(text,locale);if(exact)return icon+exact;
+ for(const m of text.matchAll(/\d+/g)){const found=translatedLabel(text.slice(0,m.index)+'{n}'+text.slice(m.index+m[0].length),locale);if(found)return icon+found.split('{n}').join(m[0])}
+ return en}
+// 並列用的符號：中文、日文用頓號，其他語言用逗號。
+export const listSeparator=(locale=getLocale())=>['zh','ja'].includes(locale)?'、':', ';
 export function resolveLocale(saved,languages=[],fallback='zh-Hant',requested=null){
  if(supportedLocales.includes(requested))return requested;
  if(supportedLocales.includes(saved))return saved;
@@ -50,7 +58,7 @@ export const labels={
 '② 登入結帳':'② Sign in & check out',
 '③ 付款回報':'③ Pay & report payment',
 '買了會收到什麼':'What you will receive','Mini PTC 帳號及密碼；帳號數以商品說明為準。':'Mini PTC account(s) with username and password; the item description shows how many.',
-'24 小時自助結帳，付款後由專人核對交付':'Self-checkout 24/7 — after you pay, we check it and deliver by hand',
+'24 小時自助結帳，付款後由專人核對交付':'Self-checkout 24/7 — after you pay, we check it and deliver on LINE',
 '✅ 支援 24 小時自助結帳':'✅ Self-checkout, 24/7',
 "📦 Mini PTC｜透過 LINE 交付｜":"📦 Mini PTC · Delivered via LINE · ",
 

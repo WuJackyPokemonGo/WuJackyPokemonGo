@@ -33,11 +33,11 @@ test('目錄每個商品名稱拆開再接回，文字完全不變',()=>{
 
 test('商品卡、詳情、購物車、追蹤清單、首頁新品都使用 setProductName，樣式設為不換行',()=>{
  const shop=read('storefront.mjs');
- assert.match(shop,/title=setProductName\(button\('',\(\)=>openDetail\(p\),'product-title'\),productName\(p\)\)/);
- assert.match(shop,/setProductName\(\$\('detailName'\),productName\(p\)\)/);
- assert.match(shop,/detail\.append\(setProductName\(el\('strong'\),productName\(p\)\)/);
- assert.match(shop,/info\.append\(setProductName\(el\('strong'\),productName\(p\)\)\)/);
- assert.match(read('landing.mjs'),/setProductName\(name,productName\(p\)\)/);
+ assert.match(shop,/title=setProductName\(button\('',\(\)=>openDetail\(p\),'product-title'\),displayName\(p\)\)/);
+ assert.match(shop,/setProductName\(\$\('detailName'\),displayName\(p\)\)/);
+ assert.match(shop,/detail\.append\(setProductName\(el\('strong'\),displayName\(p\)\)/);
+ assert.match(shop,/info\.append\(setProductName\(el\('strong'\),displayName\(p\)\),/);
+ assert.match(read('landing.mjs'),/setProductName\(name,displayName\(p\)\)/);
  assert.match(read('site-refresh.css'),/^\.name-keep\{white-space:nowrap\}$/m);
  for(const page of ['shop.html','index.html'])assert.match(read(page),/site-refresh\.css/);
 });

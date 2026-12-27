@@ -1,6 +1,7 @@
 // 商品目錄頁尾「上架中商品清單」：部署打包（scripts/all-products-list.mjs）和瀏覽器共用同一套規則。
 // 瀏覽器這邊：依目前語言顯示分類和「請洽詢」；讀到即時目錄或備份後更新名稱、價格和售完狀態（和商品詳情同一份），都讀不到就維持頁面裡的清單和時間。
 import {displayStatus,listedPrice} from './storefront-service.mjs';
+import {listSeparator} from './storefront-locale.mjs';
 const LISTED=new Set(['available','low_stock','inquiry_only']);
 // 上架可買與詢價的商品；售完、即將推出不放。
 export const listedProducts=products=>products.filter(p=>LISTED.has(displayStatus(p)));
@@ -21,7 +22,7 @@ export function initAllProducts(host,{t,now=()=>new Date(),open=()=>false}={}){
   if(open(new URL(a.href).searchParams.get('product'),a))e.preventDefault()});
  function render(){list.replaceChildren(...rows.map(r=>{const li=doc.createElement('li'),a=el('a',r.name);a.setAttribute('href',r.href);li.append(a);
    if(r.name_en&&r.name_en!==r.name){const en=el('span',r.name_en);en.setAttribute('lang','en');li.append(en)}
-   li.append(el('b',r.ask?t('請洽詢'):r.price));if(r.pending)li.append(el('em',t(PENDING)));if(r.tags.length)li.append(el('i',r.tags.map(x=>t(x)).join('、')));return li}));
+   li.append(el('b',r.ask?t('請洽詢'):r.price));if(r.pending)li.append(el('em',t(PENDING)));if(r.tags.length)li.append(el('i',r.tags.map(x=>t(x)).join(listSeparator())));return li}));
   // 連結要由主程式開啟商品；主程式準備好之前不能點，避免重新載入後又回到頁首。
   host.classList.add('ready')}
  // checkedAt：備份的核對時間；即時目錄不傳，用現在。

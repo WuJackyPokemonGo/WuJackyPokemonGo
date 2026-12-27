@@ -26,7 +26,7 @@ const FIELD_LABELS={line_name:'LINE 名稱',line_id:'LINE ID',fb_name:'FB'};
 // 一筆修改紀錄 → 「LINE 名稱：舊 → 新」，只列有變的欄位。
 export function changeLines(c){const out=[];for(const [k,label] of Object.entries(FIELD_LABELS)){const a=c?.before?.[k]??'',b=c?.after?.[k]??'';if(a!==b)out.push(`${label}：${a||'（空白）'} → ${b||'（空白）'}`)}return out}
 // 後台編輯會員（Jacky 12/11）：只送改過的欄位；空白＝清掉（LINE 名稱除外）。長度跟資料庫限制一致。
-export const MEMBER_FIELDS=[['admin_nickname','備註名（只有你看得到）',50],['admin_note','備註（只有你看得到）',500],['line_name','LINE 名稱',100],['line_id','LINE ID',100],['fb_name','FB 名稱',100]];
+export const MEMBER_FIELDS=[['admin_nickname','備註名（客人看不到，另一位管理員看得到）',50],['admin_note','備註（客人看不到，另一位管理員看得到）',500],['line_name','LINE 名稱',100],['line_id','LINE ID',100],['fb_name','FB 名稱',100]];
 export function memberEditPayload(m,form){const out={};
  for(const [k,label,max] of MEMBER_FIELDS){const v=String(form[k]??'').trim(),was=String(m[k]??'').trim();
   if(k==='line_name'&&!v)throw new Error('LINE 名稱不能空白。');
@@ -85,7 +85,8 @@ export function sortMembersOwner(rows=[],mode='recent'){const by={login:(a,b)=>t
 export const isOrderCodeQuery=q=>/^WJ-\d{4}-[A-Z2-9]{4}$/i.test(String(q??'').trim());
 // Jacky 本人的搜尋在瀏覽器比對（名單一次讀全部）：名字、Email、LINE ID、FB、備註名、備註、LINE 原始／自訂名稱、M 編號。
 export function memberMatches(m,q){const s=String(q??'').trim().toLowerCase();if(!s)return true;
- if(isMemberNoQuery(s))return memberNoMatches(m.member_code,s);
+ // 像 a1234、m18 的字也可能是 LINE ID：編號或一般欄位任一相符就列出。
+ if(isMemberNoQuery(s)&&memberNoMatches(m.member_code,s))return true;
  return [m.line_name,m.email,m.line_id,m.fb_name,m.admin_nickname,m.admin_note,m.line_original_name,m.line_custom_name,m.member_code].some(v=>String(v??'').toLowerCase().includes(s))}
 // 會員中心 P3（12/17）：客戶總覽與最近動態（只有 Jacky 本人；資料庫 owner_overview 把關）。
 export const ACTIVITY_TYPES=[['register','註冊'],['login','登入網站（最近一次）'],['order_created','建立訂單'],['payment_reported','回報付款'],['payment_confirmed','確認收款'],['cancelled','取消訂單'],['completed','完成交易'],['profile_changed','修改會員資料']];
