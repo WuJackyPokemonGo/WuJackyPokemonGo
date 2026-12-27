@@ -669,10 +669,13 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 /* C+A 配色（Jacky 12/08）：金色立體＝主要動作；白底咖啡框＝加入購物車；米色金邊提示框 */
 .btn.buy-now,body.home-page .card-actions .buy-now{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}
 body.home-page .card-actions .buy-now~.card-add{background:#fff;border:2px solid #4b370f;color:#4b370f}
-/* 字放大到放不下時兩顆按鈕上下排；一般字級維持一列。 */
-.cartbar-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex-shrink:0;max-width:80%}
+/* 件數先折行，還是放不下時兩顆按鈕才上下排；放得下就維持一列。 */
+.cartbar-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:0 1 auto}
+#cartCount{flex:1 1 0}
 /* 結帳列跟著字變高時，頁尾多留空間，最後一項才不會被蓋住；一般字級算出來仍是原本的 23px。 */
 @media(max-width:700px){body.shop-page:has(#cartbar:not([hidden])) .footer{padding-bottom:max(23px,calc(6em - 49px))}}
+/* 印尼文按鈕最長，窄螢幕會排成兩排，頁尾再多留一些。 */
+@media(max-width:900px){body.shop-page:has(#cartbar:not([hidden])):lang(id) .footer{padding-bottom:max(60px,calc(6em - 49px))}}
 .cartbar .cartbar-checkout,body.home-page .cartbar .cartbar-checkout{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}
 .cartbar-checkout[hidden]{display:none}
 #buyNow{margin-top:10px}#buyNow[hidden]{display:none}
