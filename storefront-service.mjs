@@ -1,9 +1,10 @@
 import {normalizeSearchText} from './search-text.mjs';
+import {queryVariants} from './search-simplified.mjs';
 import {REGION_NAMES} from './region-names.mjs';
 import {catalogAssetPath} from './catalog-assets.mjs';
 import {allLocalPokemonNames} from './pokemon-names.mjs';
 import {OPTIMIZED_THUMBNAILS} from './thumbnail-manifest.mjs';
-import {tr,t,productName,supportedLocales} from './storefront-locale.mjs';
+import {tr,trCount,t,productName,supportedLocales} from './storefront-locale.mjs';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './site-config.mjs';
 import {matchingSnapshot,readSnapshot} from './snapshot-version.mjs';
 import {matchesPreciseProductSearch} from './search-precision.mjs';
@@ -32,7 +33,7 @@ export function stockLabel(p,locale='zh'){
  const count=p.stock_quantity.toLocaleString(locale==='zh'?'zh-TW':locale);
  // 套組以「套」計（V3 P1-3）：WJ-0052 這類一套多帳號的商品不再顯示「剩 1 帳」。
  const set=isBundle(p);
- const template=low?(set?tr('剩餘 {n} 套','{n} set(s) left',locale):tr('剩餘 {n} 帳','{n} left',locale)):(set?tr('庫存：{n} 套','In stock: {n} set(s)',locale):tr('庫存：{n} 帳','In stock: {n}',locale));
+ const template=low?(set?trCount('剩餘 {n} 套','{n} set(s) left',p.stock_quantity,locale):trCount('剩餘 {n} 帳','{n} left',p.stock_quantity,locale)):(set?tr('庫存：{n} 套','In stock: {n} set(s)',locale):tr('庫存：{n} 帳','In stock: {n}',locale));
  return {text:template.replace('{n}',count),tone:low?'low':'normal'};
 }
 // Full photo for the detail view. Catalog files that have a light copy keep that copy for cards (imageURL) and the original here.
@@ -69,7 +70,8 @@ export function searchMatch(p,keyword){
  const regions=Object.entries(REGION_NAMES).flatMap(([region,labels])=>(' '+englishWords+' ').includes(' '+region.toLowerCase()+' ')?labels:[]);
  const indiaCostumes=names.some(name=>/\bsaree\b|\bkurta\b|紗麗|庫爾塔/i.test(name??''))?['サリー','クルタ','사리','쿠르타']:[];
  const colors=names.some(name=>/festival of colors|色彩節|灑紅節/i.test(name??''))?['ホーリー祭','色の祭典','홀리 축제']:[];
- return matchesPreciseProductSearch(p,term,[...names,p.sku,...tags,...localNames,...regions,...indiaCostumes,...colors]);
+ const fields=[...names,p.sku,...tags,...localNames,...regions,...indiaCostumes,...colors];
+ return queryVariants(term).some(q=>matchesPreciseProductSearch(p,q,fields));
 }
 export function inquiryText(products,cart,note='',locale='zh'){
  const lines=[tr('Wu Jacky Pokémon GO 購物清單','Wu Jacky Pokémon GO — '+t('購物車',locale),locale),tr('（此購物清單不代表訂單成立）','(This cart list is not a confirmed order.)',locale),''];let total=0,unknown=false;

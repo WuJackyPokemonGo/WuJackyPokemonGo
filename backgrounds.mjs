@@ -6,9 +6,10 @@ import {localRegionName} from './region-names.mjs';
 import {renderActivityFeed,openActivityEvent,activityFeedVariantState} from './activity-feed-ui.mjs';
 import {detailPokemonRows,detailPokemonSections,pokemonFormLabel} from './backgrounds-detail-service.mjs';
 import {loadPublicBackgroundOverrides,mergeBackgroundOverrides} from './backgrounds-admin-service.mjs';
-import {getLocale,localeTag,setLocale,tr,trf,t,productName,bindStaticTranslations} from './storefront-locale.mjs';
+import {getLocale,localeTag,setLocale,tr,trf,trCount,t,productName,bindStaticTranslations} from './storefront-locale.mjs';
 import {loadCatalogWithFallback,stockLabel} from './storefront-service.mjs';
 import {initContactLinks} from './contact.mjs';
+import {initMenu,labelMenu} from './header-menu.mjs';
 import {backgroundState,filterBackgrounds,relatedProducts,safeBackgroundImage,safeSource,sortBackgrounds,referenceArtwork,backgroundArtworkGallery,groupBackgroundCards,filterBackgroundAnnouncements,backgroundProductSummary} from './backgrounds-service.mjs';
 const $=id=>document.getElementById(id),PAGE_SIZE=48;
 let data=null,products=[],stockState='loading',page=1,active=null,referenceData=null,catalogRequest=null,lastStockUpdate=null,referenceRequest=null,currentList=[],view='list',mapApi=null,mapLoading=null,pendingCity=null;
@@ -20,10 +21,10 @@ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.
 function btn(text,fn){const n=node('button',text);n.type='button';n.onclick=fn;return n}
 const translateStatic=bindStaticTranslations();
 // 頁首與首頁、商品目錄一致（12/14）：官方 LINE、客服信箱；查資料頁不放會員（Jacky 12/07）。
-queueMicrotask(initContactLinks);
+queueMicrotask(initContactLinks);initMenu();
 document.addEventListener('click',e=>{if(e.target.closest?.('a[data-contact-line]'))track('line_click')});
 function translate(){
- translateStatic();initContactLinks();
+ translateStatic();initContactLinks();labelMenu();
  document.documentElement.lang=localeTag();
  const label=document.body.classList.contains('map-page')?tr('背景世界地圖','Background world map'):tr('背景收藏圖鑑','Background collection');
  document.title=getLocale()==='zh'?'Wu Jacky Pokémon GO｜'+label:'Wu Jacky Pokémon GO | '+label;
@@ -51,7 +52,7 @@ function renderReferences(r){
 }
 
 function filters(){return{query:$('bgSearch').value,type:$('type').value,series:$('series').value,region:$('region').value,year:$('year').value,state:$('state').value,includeExactUpcoming:true,stockOnly:$('stockOnly').checked&&stockState==='ready',products}}
-function renderStats(){$('stats').replaceChildren();for(const[value,label,state]of [[data.records.length,tr('全部紀錄','All entries'),'all'],[data.records.filter(r=>backgroundState(r)==='verified').length,tr('已推出','Released'),'verified'],[data.records.filter(r=>backgroundState(r)==='upcoming').length,tr('即將推出','Upcoming'),'upcoming'],[data.records.filter(r=>backgroundState(r)==='pending').length,tr('待核對','Pending'),'pending']]){const box=btn('',()=>{$('state').value=state;page=1;render()});box.className='stat';box.setAttribute('aria-pressed',String($('state').value===state));box.append(node('strong',String(value)),node('span',label));$('stats').append(box)}}
+function renderStats(){const left=$('stats').scrollLeft;$('stats').replaceChildren();for(const[value,label,state]of [[data.records.length,tr('全部紀錄','All entries'),'all'],[data.records.filter(r=>backgroundState(r)==='verified').length,tr('已推出','Released'),'verified'],[data.records.filter(r=>backgroundState(r)==='upcoming').length,tr('即將推出','Upcoming'),'upcoming'],[data.records.filter(r=>backgroundState(r)==='pending').length,tr('待核對','Pending'),'pending']]){const box=btn('',()=>{$('state').value=state;page=1;render()});box.className='stat';box.setAttribute('aria-pressed',String($('state').value===state));box.append(node('strong',String(value)),node('span',label));$('stats').append(box)}$('stats').scrollLeft=left}
 
 function renderStockStatus(){
  const time=lastStockUpdate?new Intl.DateTimeFormat(getLocale()!=='zh'?'en-GB':'zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}).format(lastStockUpdate):'';
@@ -64,9 +65,9 @@ function appendProductSummary(host,row,{detail=false}={}){
   return;
  }
  const counts=backgroundProductSummary(row,products),tag=detail?'p':'span';
- if(counts.onSale)host.append(node(tag,tr('{n} 樣商品在售中',counts.onSale===1?'{n} product on sale':'{n} products on sale').replace('{n}',counts.onSale),'stockhint'));
- if(counts.inquiry)host.append(node(tag,tr('{n} 樣供貨待確認',counts.inquiry===1?'{n} product to confirm':'{n} products to confirm').replace('{n}',counts.inquiry),'stockhint pending'));
- if(counts.comingSoon)host.append(node(tag,tr('{n} 樣即將推出',counts.comingSoon===1?'{n} product coming soon':'{n} products coming soon').replace('{n}',counts.comingSoon),'stockhint pending'));
+ if(counts.onSale)host.append(node(tag,trCount('{n} 樣商品在售中',counts.onSale===1?'{n} product on sale':'{n} products on sale',counts.onSale).replace('{n}',counts.onSale),'stockhint'));
+ if(counts.inquiry)host.append(node(tag,trCount('{n} 樣供貨待確認',counts.inquiry===1?'{n} product to confirm':'{n} products to confirm',counts.inquiry).replace('{n}',counts.inquiry),'stockhint pending'));
+ if(counts.comingSoon)host.append(node(tag,trCount('{n} 樣即將推出',counts.comingSoon===1?'{n} product coming soon':'{n} products coming soon',counts.comingSoon).replace('{n}',counts.comingSoon),'stockhint pending'));
  if(!counts.onSale&&!counts.inquiry&&!counts.comingSoon&&(detail||counts.soldOut))host.append(node(tag,tr('暫無在售商品','No products on sale'),'subtle'));
 }
 

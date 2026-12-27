@@ -15,7 +15,7 @@ const groups = {
 test('pending links preserve effective overrides and repo defaults on application and retry', async () => {
   const db = new PGlite();
   try {
-    const products = JSON.parse(read('data/catalog-snapshot.json')).products;
+    const products = JSON.parse(read('tests/fixtures/catalog-snapshot.json')).products;
     const byNumber = new Map(products.map(p => [Number(p.sku?.slice(3)),p]));
     const records = JSON.parse(read('data/backgrounds.json')).records;
     const defaults = id => records.find(r => r.background_id === id).related_product_ids;

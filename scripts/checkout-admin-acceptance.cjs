@@ -9,7 +9,7 @@ const assert = require('assert/strict');
 const root = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
 const ADMIN = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const results = [];
-const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]); console.log('PASS', name); } catch (e) { results.push(['FAIL', name]); console.log('FAIL', name, '-', e.message.split('\n')[0]); } };
+const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]); console.log('PASS', name); } catch (e) { results.push(['FAIL', name]); console.log('FAIL', name, '-', e.message.split('\n').slice(0, 12).join(' | ').slice(0, 900)); } };
 
 (async () => {
   const {PGlite} = await import('@electric-sql/pglite');
@@ -17,6 +17,11 @@ const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]
   const db = new PGlite();
   await db.exec(fs.readFileSync(path.join(root, 'tests/checkout-fixture.sql'), 'utf8'));
   await db.exec(fs.readFileSync(path.join(root, 'supabase/review/self-checkout.sql'), 'utf8'));
+  // 確認收款要用的收款表和金額同步函式，取自 repo 裡測試專案與正式版的 SQL。
+  const piece = (file, from, to) => { const t = fs.readFileSync(path.join(root, file), 'utf8'), i = t.indexOf(from); assert.ok(i >= 0, from); return t.slice(i, t.indexOf(to, i) + to.length); };
+  await db.exec('alter table orders add column if not exists received_at timestamptz; alter table orders add column if not exists refund_recorded_at timestamptz; alter table orders add column if not exists payment_reference_private text; alter table orders add column if not exists refund_reference_private text; alter table orders add column if not exists fee_twd int default 0; alter table orders add column if not exists fulfilled_by uuid');
+  await db.exec(piece('supabase/review/staging-admin-orders.sql', 'create table public.order_payments', ');'));
+  await db.exec(piece('supabase/production/finance.sql', 'create or replace function private.sync_order_money', '$$;'));
   const q = async (s, a = []) => (await db.query(s, a)).rows;
   await db.exec(`select set_config('request.jwt.claim.sub','${ADMIN}',false)`);
   const admin = async (fn, action, payload = {}) => (await q(`select private.${fn}($1,$2::jsonb) data`, [action, JSON.stringify(payload)]))[0].data;
@@ -38,7 +43,7 @@ const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]
   const fakeAuth = new Map([['admin.tok.en', ADMIN]]);
   const passwords = new Map();
   const members = createMembersHandler({origins: ['http://x'], client: {
-    auth: {getUser: async t => fakeAuth.has(t) ? {data: {user: {id: fakeAuth.get(t)}}, error: null} : {data: null, error: {}}, admin: {updateUserById: async (id, {password}) => { passwords.set(id, password); return {error: null}; }}},
+    auth: {getUser: async t => fakeAuth.has(t) ? {data: {user: {id: fakeAuth.get(t)}}, error: null} : {data: null, error: {}}, admin: {mfa: {listFactors: async () => ({data: {factors: []}, error: null})}, updateUserById: async (id, {password}) => { passwords.set(id, password); return {error: null}; }}},
     rpc: async (n, a) => { try { return {data: (await q('select private.member_password_mark($1,$2,$3) data', [a.p_action, a.p_actor, a.p_user]))[0].data}; } catch (e) { return {error: {code: e.code}}; } }}});
   const styles = fs.readFileSync(path.join(root, 'admin.html'), 'utf8').match(/<style>[\s\S]*?<\/style>/)[0];
   const harness = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}</head><body>
@@ -47,9 +52,11 @@ const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]
 <script type="module">
 import {initCheckoutAdminUI} from '/checkout-admin-ui.mjs';
 const post=async(url,body)=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return r.json()};
-const client={rpc:async(fn,a)=>post('/rpc',{fn,action:a.p_action,payload:a.p_payload}),
+// 只重現後台用到的三種 orders／圖片查詢；條件字串原樣送到本機伺服器核對。
+const from=t=>{const q={t};const b=new Proxy({},{get:(_,k)=>k==='then'?(ok,no)=>post('/table',q).then(ok,no):(...a)=>{if(k==='or')q.or=a[0];if(k==='in')q.ids=a[1];return b}});return b};
+const client={from,rpc:async(fn,a)=>post('/rpc',{fn,action:a.p_action,payload:a.p_payload}),
  functions:{invoke:async(name,{body})=>post('/fn/'+name,body)},
- storage:{from:b=>({createSignedUrl:async(p,ttl)=>({data:{signedUrl:'/signed?path='+encodeURIComponent(p)+'&ttl='+ttl},error:null})})}};
+ storage:{from:b=>({getPublicUrl:p=>({data:{publicUrl:'/signed?path='+p}}),createSignedUrl:async(p,ttl)=>({data:{signedUrl:'/signed?path='+encodeURIComponent(p)+'&ttl='+ttl},error:null})})}};
 let busy=false;const run=async fn=>{if(busy)return;busy=true;try{await fn()}catch(e){document.getElementById('note').textContent='錯誤：'+(e.message||e.code)}finally{busy=false}};
 const notify=m=>document.getElementById('note').textContent=m;
 let ui;
@@ -64,7 +71,13 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
       if (req.url === '/harness.html') return send(200, harness, 'text/html');
       if (req.url === '/rpc') { if (!['admin_checkout', 'admin_members'].includes(body.fn)) return send(200, {data: null, error: {code: 'PGRST202'}}); try { return send(200, {data: await admin(body.fn, body.action, body.payload), error: null}); } catch (e) { return send(200, {data: null, error: {code: e.code, message: e.message}}); } }
       if (req.url === '/fn/members') { const r = await members(new Request('http://x/members', {method: 'POST', headers: {origin: 'http://x', authorization: 'Bearer admin.tok.en'}, body: JSON.stringify(body)})); const j = await r.json(); return send(200, r.ok ? {data: j, error: null} : {data: null, error: {message: j.error}}); }
-      if (req.url === '/order') { const [o] = await q('select * from orders where id=$1', [body.id]); o.order_items = await q('select * from order_items where order_id=$1', [body.id]); return send(200, o); }
+      if (req.url === '/table') {
+        if (body.t === 'product_images') return send(200, {data: [], error: null});
+        assert.equal(body.t, 'orders'); if (body.ids) return send(200, {data: await q('select id,customer_note from orders where id=any($1)', [body.ids]), error: null});
+        assert.equal(body.or, 'status.in.(paid_awaiting_purchase,ordered_from_supplier,arrived_for_check,refund_pending),and(status.in.(pending_review,awaiting_payment),received_amount_twd.gt.0)');
+        return send(200, {data: await q("select * from orders where status in('paid_awaiting_purchase','ordered_from_supplier','arrived_for_check','refund_pending') or (status in('pending_review','awaiting_payment') and received_amount_twd>0)"), error: null}); }
+      if (req.url === '/order') { const [{o}] = await q('select to_jsonb(x) o from orders x where id=$1', [body.id]); // 保留微秒，和正式 API 一樣，版本比對才會相同
+        o.order_items = await q('select * from order_items where order_id=$1', [body.id]); return send(200, o); }
       if (req.url.startsWith('/signed')) return send(200, png, 'image/png');
       const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
       if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(404, '');
@@ -74,9 +87,11 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
-  const actx = await browser.newContext({viewport: {width: 375, height: 900}, locale: 'zh-TW', timezoneId: 'Asia/Taipei'}); const page = await actx.newPage();
+  const actx = await browser.newContext({viewport: {width: 375, height: 900}, locale: 'zh-TW', timezoneId: 'Asia/Taipei'}); const page = await actx.newPage(); page.setDefaultTimeout(8000);
   page.on('dialog', d => d.accept());
   await actx.grantPermissions(['clipboard-read', 'clipboard-write'], {origin: base}); await page.goto(base + '/harness.html'); await page.waitForFunction(() => window.ready);
+  // 會員、條款、8591 明細收在「更多資料」裡，先展開再讀。
+  const openDetail = async () => { await page.waitForSelector('#orderDetailDialog[open] .order-focus'); await page.waitForTimeout(200); await page.click('#orderDetailDialog .order-more > summary'); await page.waitForSelector('#orderDetailDialog .checkout-detail'); };
   const noOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'horizontal scroll');
 
   await step('A1 設定：讀取、開啟前檢查清單、儲存付款方式與開關', async () => {
@@ -102,7 +117,7 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
   });
   await step('A3 訂單列表：已回報待核款醒目顯示數量、可用小寫 WJ 編號搜尋', async () => {
     await page.click('text=讀取自助訂單'); await page.waitForSelector('.checkout-row');
-    const tab = page.locator('.checkout-panel .actions button', {hasText: '已回報待核款'}); assert.match(await tab.innerText(), /（1）/); assert.match(await tab.getAttribute('class'), /attention/);
+    const tab = page.locator('.checkout-panel .actions button', {hasText: '付款待確認'}); assert.match(await tab.innerText(), /（1）/); assert.match(await tab.getAttribute('class'), /attention/);
     assert.match(await page.innerText('.checkout-panel'), new RegExp(reported.code));
     await page.click('.checkout-panel .actions button:has-text("全部自助訂單")'); await page.waitForTimeout(200);
     await page.fill('.checkout-panel input[type=search]', waiting.code.toLowerCase()); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300);
@@ -111,56 +126,68 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
   });
   await step('A4 訂單詳情：聯絡資料、付款方式、回報、截圖（5 分鐘連結）、同意條款時間', async () => {
     await page.fill('.checkout-panel input[type=search]', reported.code); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300);
-    await page.click('.checkout-panel .checkout-row button'); await page.waitForSelector('#orderDetailDialog[open] .checkout-detail');
+    await page.click('.checkout-panel .checkout-row button'); await openDetail();
     const t = await page.innerText('#orderDetailDialog');
-    for (const re of [/LINE ID\s*id-回報客人/, /Email\s*回報客人@example\.com/, /付款方式\s*台幣轉帳/, /回報金額\s*NT\$ 80/, /帳號末五碼\s*12345/, /同意條款\s*版本 2026-12-01，\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}（台灣時間）/]) assert.match(t, re);
+    for (const re of [/LINE ID\s*id-回報客人/, /Email\s*回報客人@example\.com/, /轉帳／匯款/, /客人回報\s*NT\$ 80/, /帳號末五碼\s*12345/, /同意條款\s*版本 2026-12-01，\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}（台灣時間）/]) assert.match(t, re);
     const src = await page.getAttribute('.proof-thumbs img', 'src'); assert.match(src, /ttl=300/); assert.match(src, new RegExp(reported.id));
-    assert.match(t, /已核對收款與成本，標記待人工交付/);
+    assert.match(t, /✅ 確認收款 NT\$ 80/);
     if (shots) await page.screenshot({path: path.join(shots, 'A4-detail-375.png'), fullPage: true});
     await page.click('#orderDetailDialog >> text=關閉');
   });
   await step('A5 會員：列表沒有密碼、查看會員訂單、重設臨時密碼只顯示一次', async () => {
-    await page.click('text=讀取會員'); await page.waitForSelector('.members-panel .checkout-row');
-    const t = await page.innerText('.members-panel'); assert.match(t, /會員甲（member-line）/); assert.match(t, /member@example\.com/); assert.doesNotMatch(t, /密碼：|password/i);
-    await page.click('.members-panel button:has-text("查看訂單")'); await page.waitForSelector(`.members-panel button:has-text("${mine.code}")`);
-    await page.click('.members-panel button:has-text("重設臨時密碼")'); await page.waitForSelector('dialog.temp-password[open]');
+    await page.click('.members-panel button:has-text("重新整理")'); await page.waitForSelector('.member-card');
+    const t = await page.innerText('.members-panel'); assert.match(t, /會員甲/); assert.doesNotMatch(t, /密碼：|password/i);
+    await page.click('.member-card'); await page.waitForSelector(`dialog.member-page button:has-text("${mine.code}")`); assert.match(await page.innerText('dialog.member-page'), /member@example\.com[\s\S]*member-line/);
+    await page.click('dialog.member-page button:has-text("重設臨時密碼")'); await page.waitForSelector('dialog.temp-password[open]');
     const shown = await page.innerText('dialog.temp-password code'); assert.equal(shown.length, 14); assert.equal(passwords.get(memberId), shown, 'the shown password is what Auth received');
     assert.equal((await q('select must_change_password m from customer_accounts where user_id=$1', [memberId]))[0].m, true);
     assert.equal(JSON.stringify(await q('select * from audit_logs')).includes(shown), false, 'not stored');
     if (shots) await page.screenshot({path: path.join(shots, 'A5-temp-password-375.png')});
     await page.click('dialog.temp-password >> text=關閉'); assert.equal(await page.$('dialog.temp-password'), null, 'removed from the page');
     assert.equal((await page.content()).includes(shown), false, 'gone after closing');
-    assert.match(await page.innerText('.members-panel'), /待客人改密碼/);
+    await page.click('.member-card'); await page.waitForSelector('dialog.member-page'); assert.match(await page.innerText('dialog.member-page'), /待客人改成新密碼/); await page.click('dialog.member-page >> text=關閉');
   });
   await step('A7 8591：待開賣場醒目、詳情有會員編號；按「已開專屬賣場」開始 24 小時並跳出可複製的 LINE 訊息；客人同步看到', async () => {
     const o8 = await api('create', {...order('八五九一客人'), payment_method: 'p8591', p8591_member: '7654321'}, 'd'.repeat(64));
     await page.fill('.checkout-panel input[type=search]', ''); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300);
     const tab = page.locator('.checkout-panel .actions button', {hasText: '待開賣場'}); assert.match(await tab.innerText(), /（1）/); assert.match(await tab.getAttribute('class'), /attention/);
     await tab.click(); await page.waitForTimeout(300);
-    const row = await page.innerText('.checkout-panel .checkout-row'); assert.match(row, /8591 No\. 7654321/); assert.match(row, /待開賣場（請於 \d{2}\/\d{2} \d{2}:\d{2} 前開立）/);
-    await page.click('.checkout-panel .checkout-row button'); await page.waitForSelector('#orderDetailDialog[open] .checkout-detail');
-    const t = await page.innerText('#orderDetailDialog'); assert.match(t, /8591 會員編號\s*No\. 7654321/); assert.match(t, /8591 賣場\s*待開賣場/);
-    assert.match(t, /商品小計\s*NT\$ 80\s*8591 手續費（6%，最低 6 元，買家負擔）\s*NT\$ 6\s*8591 應付金額\s*NT\$ 86/, 'three amount lines'); assert.doesNotMatch(t, /編號位數異常/, '7 digits are normal');
+    const row = await page.innerText('.checkout-panel .checkout-row'); assert.match(row, /8591 No\. 7654321/); assert.match(row, /待開 8591 台灣區賣場（請於 \d{2}\/\d{2} \d{2}:\d{2} 前開立）/);
+    await page.click('.checkout-panel .checkout-row button'); await openDetail();
+    const t = await page.innerText('#orderDetailDialog'); assert.match(t, /8591 會員編號\s*7654321/); assert.match(t, /待開 8591 台灣區賣場/); assert.match(t, /8591 開賣場金額\s*NT\$ 86/);
+    assert.match(t, /商品小計\s*NT\$ 80\s*8591 手續費（6%，最低 6 元，買家負擔）\s*NT\$ 6/, 'amount lines'); assert.doesNotMatch(t, /編號位數異常/, '7 digits are normal');
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow();
       const narrow = await page.$$eval('#orderDetailDialog .checkout-detail dd', ds => ds.filter(d => d.getBoundingClientRect().width < 110).map(d => d.textContent.slice(0, 12))); assert.deepEqual(narrow, [], width + 'px: values squeezed');
       if (shots) await page.screenshot({path: path.join(shots, `A7-8591-detail-${width}.png`)}); }
     await page.click('#orderDetailDialog button:has-text("已開專屬賣場")'); await page.waitForSelector('dialog.line-message[open]');
     const until = (await api('lookup', {id: o8.id}, 'd'.repeat(64))).p8591.store_until; assert.ok(Math.abs(new Date(until) - Date.now() - 24 * 3600e3) < 60e3, '24-hour hold');
     assert.match(await page.innerText('dialog.line-message .line-amount'), /^8591 開立金額：NT\$ 86（商品小計 NT\$ 80＋8591 手續費 NT\$ 6）$/);
-    const msg = await page.innerText('dialog.line-message'); assert.match(msg, new RegExp(`您好，您的訂單 ${o8.code} 已在 8591 開立專屬賣場，應付金額 NT\\$ 86（商品小計 NT\\$ 80＋8591 手續費 NT\\$ 6），請於 \\d{2}/\\d{2} \\d{2}:\\d{2} 前完成購買，謝謝！`)); assert.match(msg, new RegExp(`Hello, your order ${o8.code} now has a private listing on 8591`));
+    const msg = await page.innerText('dialog.line-message'); assert.match(msg, new RegExp(`您好，您的訂單 ${o8.code} 已在 8591 台灣區開立專屬賣場，應付金額 NT\\$ 86（商品小計 NT\\$ 80＋8591 手續費 NT\\$ 6），請於 \\d{2}/\\d{2} \\d{2}:\\d{2} 前完成購買，謝謝！`)); assert.match(msg, new RegExp(`Hello, your order ${o8.code} now has a private listing on (?:the )?8591`));
     await page.click('dialog.line-message button:has-text("複製中文訊息")'); assert.match(await page.evaluate(() => navigator.clipboard.readText()), new RegExp('^您好，您的訂單 ' + o8.code));
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); if (shots) await page.screenshot({path: path.join(shots, `A7-8591-line-message-${width}.png`)}); }
-    await page.click('dialog.line-message >> text=關閉'); assert.match(await page.innerText('#orderDetailDialog'), /8591 賣場\s*已開/);
+    await page.click('dialog.line-message >> text=關閉'); assert.match(await page.innerText('#orderDetailDialog'), /已開 8591 台灣區賣場/);
     await page.click('#orderDetailDialog >> text=關閉'); await page.setViewportSize({width: 375, height: 900});
   });
   await step('A8 8591 編號位數異常（5 位數）：清單與詳情都標示「編號位數異常，請核對」', async () => {
     const odd = await api('create', {...order('位數客人'), payment_method: 'p8591', p8591_member: '12345'}, 'e'.repeat(64));
     await page.fill('.checkout-panel input[type=search]', odd.code); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300);
     assert.match(await page.innerText('.checkout-panel .checkout-row'), /8591 No\. 12345（位數異常）/);
-    await page.click('.checkout-panel .checkout-row button'); await page.waitForSelector('#orderDetailDialog[open] .checkout-detail');
+    await page.click('.checkout-panel .checkout-row button'); await openDetail();
     assert.match(await page.innerText('#orderDetailDialog .digits-warning'), /^編號位數異常，請核對：No\. 12345 是 5 位數/);
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(150); await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, `A8-8591-digits-${width}.png`)}); }
     await page.click('#orderDetailDialog >> text=關閉'); await page.setViewportSize({width: 375, height: 900});
+  });
+  await step('A9 備註、確認收款、完成交付：畫面操作對真正的 SQL，金額、狀態、庫存都正確', async () => {
+    const o = await api('create', {...order('備註客人'), note: '晚上八點後再聯絡 <b>謝謝</b>'}, 'f'.repeat(64)), stock = async () => (await q('select quantity_on_hand n from inventory_balances where product_id=$1', [pid]))[0].n, before = await stock();
+    const row = async () => (await q('select status,received_amount_twd r from orders where id=$1', [o.id]))[0];
+    await page.click('.checkout-panel .actions button:has-text("全部自助訂單")'); await page.waitForTimeout(300);
+    await page.fill('.checkout-panel input[type=search]', o.code); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300);
+    assert.match(await page.innerText('.checkout-panel .checkout-row .row-note'), /備註：晚上八點後再聯絡 <b>謝謝<\/b>/);
+    await page.click('.checkout-panel .checkout-row button'); await openDetail(); assert.equal(await page.innerText('#orderDetailDialog .note-text'), '晚上八點後再聯絡 <b>謝謝</b>');
+    await page.click('#orderDetailDialog button:has-text("確認收款 NT$ 80")'); assert.match(await page.innerText('.pay-dialog .note-text'), /晚上八點後/); await page.click('.pay-dialog >> button:text-is("確認收款")');
+    await page.waitForSelector('#orderDetailDialog button:has-text("完成交付並扣庫存")'); assert.deepEqual(await row(), {status: 'arrived_for_check', r: 80}); assert.equal(await stock(), before);
+    await page.click('#orderDetailDialog button:has-text("完成交付並扣庫存")'); await page.waitForFunction(() => /已完成/.test(document.querySelector('#orderDetailDialog .order-focus')?.textContent || '')); assert.equal((await row()).status, 'completed'); assert.equal(await stock(), before - 1);
+    await page.click('#orderDetailDialog >> text=關閉');
   });
   await step('A6 桌機 1280px：無橫向捲動', async () => { await page.setViewportSize({width: 1280, height: 900}); await page.waitForTimeout(150); await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, 'A6-admin-1280.png'), fullPage: true}); });
 

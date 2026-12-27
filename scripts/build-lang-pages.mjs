@@ -13,7 +13,7 @@ export const OG={
  es:['es','es_ES','Wu Jacky Pokémon GO | Colección de shinies y fondos especiales','Explora el catálogo, busca fondos especiales y descubre fondos de ubicación ciudad por ciudad en el mapa mundial.'],
  pt:['pt','pt_BR','Wu Jacky Pokémon GO | Coleção de shiny e planos de fundo especiais','Veja o catálogo, pesquise planos de fundo especiais e explore fundos de localização por cidade no mapa-múndi.']};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const IMAGE='https://wujacky.com/assets/og/store.jpg?v=20261106';
+const IMAGE='https://wujacky.com/assets/og/store.jpg?v=20261224';
 export function langPage(lang){
  if(!LANGS.includes(lang))throw Error('Unsupported language');
  const [html,locale,title,desc]=OG[lang],t=esc(title),d=esc(desc);

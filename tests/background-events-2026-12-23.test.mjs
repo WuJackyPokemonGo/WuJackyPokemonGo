@@ -14,9 +14,12 @@ test('extended bonuses and remote-limit windows are written separately from the 
  assert.equal(at('2027-01-08T16:00-08:00'),at('2027-01-09T08:00+08:00'));assert.equal(at('2027-01-09T20:00-08:00'),at('2027-01-10T12:00+08:00'));assert.equal(at('2027-01-17T01:00-08:00'),at('2027-01-17T17:00+08:00'));
 });
 test('separate windows render as their own paragraph',()=>{assert.match(readFileSync(new URL('../site-refresh.css',import.meta.url),'utf8'),/\.ev-fact p\{white-space:pre-line\}/)});
-test('January 23 keeps unannounced hours and Pokémon pending',()=>{const e=get('season-25-2027-01-23');
- assert.equal(e.activity.schedule.date_only,true);assert.equal(e.activity.schedule.start,undefined);assert.equal(e.pokemon,undefined);assert.doesNotMatch(e.name_zh+e.activity.conditions_zh+e.activity.eligible_zh,/顫弦蠑螈/);
- assert.match(e.activity.uncertainty_zh,/LeekDuck.*待確認/);assert.ok(e.official_sources.every(u=>u.startsWith('https://pokemongo.com/')));
+test('January 23 stays unconfirmed after the official page dropped its Toxtricity line',()=>{const e=get('season-25-2027-01-23'),m='https://pokemongo.com/en/news/event-manila-30th-anniversary-2027';
+ assert.equal(e.activity.schedule.date_only,true);assert.equal(e.activity.schedule.start,undefined);assert.equal(e.pokemon,undefined);
+ for(const t of [e.name_zh,e.activity.conditions_zh,e.activity.eligible_zh])assert.doesNotMatch(t,/顫弦蠑螈|14:00/);for(const t of [e.activity.conditions_en,e.activity.eligible_en])assert.doesNotMatch(t,/Toxtricity|14:00/);
+ assert.match(e.activity.uncertainty_zh,/LeekDuck.*已刪除.*待確認/);assert.ok(!e.official_sources.includes(m));assert.ok(e.official_sources.every(u=>u.startsWith('https://pokemongo.com/')));
+ const b=data.records.find(r=>r.background_id==='BG-0194');assert.ok(b.official_sources.includes(m));assert.equal(b.release_state,'released');assert.doesNotMatch(b.activity.conditions_zh+b.activity.conditions_en,/顫弦蠑螈|Toxtricity/);
+ assert.equal(b.activity.schedule.start,'2027-01-23T10:00');assert.equal(b.activity.schedule.end,'2027-01-24T22:00');
 });
 test('makeup event does not promise a local session outside GMT+8 to GMT+14',()=>{const e=get('gmax-inteleon-returns-2027'),now=at('2027-01-16T00:00Z');
  assert.equal(eventScope(e),'regional');
@@ -34,8 +37,8 @@ test('GO Tour: three separate events with their own zones and sessions',()=>{
 });
 test('announced backgrounds without artwork stay unlinked, and nothing is tied to products',()=>{const feed=buildActivityFeed(data);
  for(const id of ['season-25-2027-01-02','season-25-2027-01-16','go-tour-alola-global-2027']){const e=feed.events.find(x=>x.event_id===id);assert.equal(e.activity.background_type,'special');assert.equal(e.activity.artwork_status,'pending');assert.deepEqual(e.background_ids,[]);assert.equal(eventBackgroundState(e,feed),'unlinked')}
- const added=events.filter(e=>e.checked_on==='2026-12-23');assert.equal(added.length,10);
- for(const e of added){assert.equal(e.activity.checked_on,'2026-12-23');assert.ok(e.official_sources.length&&e.activity.sources.length);for(const f of ['conditions','eligible'])assert.ok(e.activity[f+'_zh']&&e.activity[f+'_en']);assert.equal(e.related_product_ids,undefined)}
+ const added=events.filter(e=>e.checked_on>='2026-12-23');assert.equal(added.length,10);
+ for(const e of added){assert.equal(e.activity.checked_on,e.checked_on);assert.ok(e.official_sources.length&&e.activity.sources.length);for(const f of ['conditions','eligible'])assert.ok(e.activity[f+'_zh']&&e.activity[f+'_en']);assert.equal(e.related_product_ids,undefined)}
 });
 test('no finished event is still shown as upcoming',()=>{const now=at('2026-12-23T01:00Z');
  for(const e of events)if(e.end_date&&e.end_date<'2026-12-22')assert.equal(activityState(e,now).status,'ended',e.event_id);

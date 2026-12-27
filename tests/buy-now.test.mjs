@@ -43,9 +43,9 @@ test('B-CART: storefront buy now no longer merges into the cart or jumps to a wh
 });
 test('B-CART: checkout in buy-now mode orders only that line and leaves the saved cart alone',()=>{
  const js=src('checkout.mjs');
- assert.match(js,/if\(isBuyNowURL\(location\.search\)\)\{buyNow=true;const item=readBuyNow\(sessionStorage\);otherCart=cart;cart=item\?\[item\]:\[\];buyNowLost=!item\}/);
- assert.match(js,/function saveCart\(\)\{if\(buyNow\)\{updateBuyNow\(sessionStorage,cart\[0\]\|\|null\);return\}/);
- assert.match(js,/if\(buyNow\)\{clearBuyNow\(sessionStorage\);cart=\[\]\}else if\(!preview\)\{cart=cart\.filter/);
+ assert.match(js,/if\(isBuyNowURL\(location\.search\)\)\{buyNow=true;buyItem=readBuyNow\(sessionStorage\);buyNowLost=!buyItem\}/);
+ assert.match(js,/else if\(buyNow\)\{cart=change\(cart\);buyItem=cart\[0\]\|\|null;updateBuyNow\(sessionStorage,buyItem\)\}else cart=cartStore\.update\(change\)/);
+ assert.match(js,/if\(orderFromBuyNow\(\)\)\{clearBuyNow\(sessionStorage\);buyItem=null\}else cartStore\.update\(list=>removeOrdered/);
  assert.match(js,/改為結帳整個購物車/);
  assert.match(js,/庫存不足，這次立即購買已停止結帳/);
 });

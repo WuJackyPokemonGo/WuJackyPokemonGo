@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {accountNote,ACCOUNT_NOTES} from '../checkout-service.mjs';
-const snap=JSON.parse(readFileSync(new URL('../data/catalog-snapshot.json',import.meta.url),'utf8')).products;
+const snap=JSON.parse(readFileSync(new URL('./fixtures/catalog-snapshot.json',import.meta.url),'utf8')).products;
 
 test('B-UNIT-GUARANTEE: the account line in the product description is carried as-is, with English',()=>{
  assert.deepEqual(accountNote({description:'套組含…\n\n📦 每隻寶可夢各 1 個帳號'}),['📦 每隻寶可夢各 1 個帳號','📦 One account per Pokémon']);

@@ -19,7 +19,7 @@ test('讀不到資料時說「載入失敗」，只有店家關閉才說「暫�
  assert.match(CHECKOUT_ERRORS.load_failed[0],/載入失敗.*重新整理/);
  // V4.2：載入失敗不再收起版面，錯誤寫在原本的狀態卡（訪客）或訊息列（會員）；只有店家關閉才走 closeCheckout('closed')
  assert.match(read('checkout.mjs'),/if\(config&&config\.enabled===false\)\{[^}]*\}translate\(\);closeCheckout\('closed'\)\}/);
- assert.match(read('checkout.mjs'),/else\{loadFailed=true;\$\('contactCard'\)\.hidden=true;if\(earlyGuest\)\{noticeMode\('failed'\);[^}]*\}translate\(\);if\(!earlyGuest\)tell\(\.\.\.CHECKOUT_ERRORS\.load_failed\)\}/);
+ assert.match(read('checkout.mjs'),/else\{loadFailed=true;\$\('contactCard'\)\.hidden=true;if\(earlyGuest\)\{noticeMode\('failed'\);[^}]*\}translate\(\);if\(!earlyGuest\)tell\(\.\.\.\(new URLSearchParams\(location\.search\)\.get\('order'\)\?ORDER_UNREAD:CHECKOUT_ERRORS\.load_failed\)\)\}/);
 });
 test('LINE Pay 防詐提醒：只依本頁 LINE ID 付款',async()=>{
  const {LINEPAY_TEXT}=await import('../checkout-service.mjs');

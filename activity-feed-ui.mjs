@@ -1,5 +1,6 @@
 import {getLocale,tr,trf} from './storefront-locale.mjs';
 import {zonedInstant,activityState,sortActivityEvents,activityTimeLines,activityWindows,activityEarlyAccess,formatZoned,buildActivityFeed,eventPokemon,eventBackgroundState,visitorZone,eventTimeKind,visitorTimeLine,eventCountdown,formatDuration,eventGroup,eventDateLabel,eventScope} from './activity-feed-service.mjs';
+import {eventTimeText,sameClockNow,sourceLabels} from './activity-time-text.mjs';
 
 // One renderer for the home page and the background atlas. Rows are always rendered for
 // every event (cheap, keeps deep links and counts stable); panel bodies are built lazily.
@@ -14,7 +15,7 @@ const reduceMotion=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduc
 const compact=()=>!!globalThis.matchMedia?.('(max-width: 700px)')?.matches;
 const eventTitle=e=>pick(e.activity,'title')||(getLocale()!=='zh'?e.name_en:e.name_zh)||e.name_zh||e.name_en||e.event_id;
 const statusName=s=>({in_progress:tr('進行中','In progress'),upcoming:tr('即將開始','Starting soon'),ended:tr('已結束','Ended'),time_unknown:tr('開始時刻待確認','Start time unresolved')})[s];
-const bgStateName=s=>({released:tr('背景已推出','Background released'),upcoming:tr('背景即將推出','Background upcoming'),pending:tr('背景待核對','Background unverified'),unlinked:tr('背景未連結圖鑑','Background not linked yet'),none:tr('未公布背景','No background announced')})[s];
+const bgStateName=s=>({released:tr('背景已推出','Background released'),upcoming:tr('背景即將推出','Background upcoming'),pending:tr('背景待核對','Background unverified'),unlinked:tr('背景圖樣待公布','Background art to be announced'),none:tr('未公布背景','No background announced')})[s];
 const evidenceName=s=>({confirmed:tr('官方確認','Officially confirmed'),inferred:tr('依現行規則推定','Inferred from current rules'),pending:tr('待確認','Unconfirmed')})[s]||tr('待確認','Unconfirmed');
 const domId=id=>'ev-'+String(id).replace(/[^a-z0-9_-]/gi,'-');
 
@@ -38,7 +39,7 @@ function thumb(event){
  if(event.image){const img=el('img');img.src=event.image;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{box.replaceChildren(placeholder())};box.append(img)}else box.append(placeholder());
  return box;
 }
-function placeholder(){const p=el('span',null,'ev-placeholder');p.append(el('span','WJ','ev-placeholder-mark'),el('span',tr('活動圖片待補','Event art pending'),'ev-placeholder-note'));return p}
+function placeholder(){const p=el('span',null,'ev-placeholder');p.append(el('span','WJ','ev-placeholder-mark'));return p}
 function timeKindLabel(event){
  const k=eventTimeKind(event),s=event.activity.schedule;
  if(k==='rolling')return tr('各地當地時間','Local time in each region');
@@ -56,15 +57,14 @@ function buildPanel(panel,event,ctx){
  // Actions first: every link keeps its own behaviour.
  const actions=el('div',null,'ev-actions');
  if(event.background_ids.length){const a=el('a',tr('查看相關背景','View related backgrounds'),'ev-action primary');a.href=opts.backgroundHref(event.background_ids[0]);if(opts.onBackground)a.onclick=ev=>{ev.preventDefault?.();opts.onBackground(event.background_ids[0],{event})};actions.append(a)}
- if(event.related_product_ids.length){const b=el('button',tr('查看相關商品','View related products'),'ev-action');b.type='button';b.onclick=()=>{const target=panel.querySelector?.('.ev-products');target?.scrollIntoView?.({block:'nearest',behavior:reduceMotion()?'auto':'smooth'});target?.focus?.({preventScroll:true})};actions.append(b)}
+ // 關聯商品確定都不在公開目錄時不放按鈕，避免看起來像還能買；下方仍說明目前沒有上架。
+ if(event.related_product_ids.length&&!(products.state==='ready'&&!products.list.length)){const b=el('button',tr('查看相關商品','View related products'),'ev-action');b.type='button';b.onclick=()=>{const target=panel.querySelector?.('.ev-products');target?.scrollIntoView?.({block:'nearest',behavior:reduceMotion()?'auto':'smooth'});target?.focus?.({preventScroll:true})};actions.append(b)}
  const share=el('button',tr('複製分享連結','Copy share link'),'ev-action');share.type='button';const shareStatus=el('p',null,'ev-share-status');shareStatus.setAttribute('role','status');
  share.onclick=async()=>{const url=opts.shareUrl(event.event_id);try{await navigator.clipboard.writeText(eventTitle(event)+'\n'+url);shareStatus.textContent=tr('已複製活動連結。','Event link copied.')}catch{const input=el('input');input.value=url;input.readOnly=true;input.className='ev-share-input';input.setAttribute('aria-label',tr('活動連結','Event link'));shareStatus.replaceChildren(input);input.focus?.();input.select?.()}};
  actions.append(share);
- const close=el('button',tr('收起','Collapse'),'ev-action quiet');close.type='button';close.onclick=()=>toggle(variant,event.event_id,false,{focus:true});actions.append(close);
  panel.append(actions,shareStatus);
 
  const highlights=section(tr('活動重點','Highlights'),'ev-highlights'),list=el('ul');
- list.append(el('li',statusName(s.status)+' · '+bgStateName(bgState)));
  const bgLine=meta.kind==='feature'?tr('展示功能（非新增背景）','Display feature (not a new background)'):meta.kind==='event'?tr('活動行事曆（官方未公布背景）','Event calendar (no background announced)'):meta.background_type==='location'?tr('地點背景','Location Background'):meta.background_type==='special'?tr('特殊背景','Special Background'):tr('背景未公告','Background unannounced');
  const art=({'owner-confirmed-reuse':tr('站長確認沿用同城圖樣','Same-city artwork reuse confirmed by site owner'),'feature-only':tr('分階段開放','Phased rollout'),pending:tr('圖樣待確認','Artwork unconfirmed'),'owner-catch-confirmed':tr('使用者實拍已確認','Confirmed by owner catch screenshots'),'owner-preview-not-released':tr('素材預覽，未發放','Asset preview, unreleased')})[meta.artwork_status];
  list.append(el('li',bgLine+(art?' · '+art:'')));
@@ -72,16 +72,21 @@ function buildPanel(panel,event,ctx){
  highlights.append(list);panel.append(highlights);
 
  const time=section(tr('時間','Time'),'ev-time'),times=activityTimeLines(event,lang());
- time.append(el('p',timeKindLabel(event),'ev-kind'),el('p',times.local,'ev-line strong'),el('p',times.taiwan,'ev-line'));
- const mine=visitorTimeLine(event,visitorZone(),lang());if(mine)time.append(el('p',mine,'ev-line'));
- if(meta.schedule.date_only)time.append(el('p',s.status==='ended'?tr('已結束依活動日期推定；精確時刻未公布。','Ended status is inferred from the event date; exact hours were not announced.'):tr('日期已公布，開始與結束時刻待公布；網站不把午夜當作開始時間。','Dates are announced; start and end hours are not. Midnight is not assumed.'),'ev-note'));
- if(meta.schedule.rolling_local&&!meta.schedule.date_only)time.append(el('p',tr('狀態依台灣場判定；海外進度依各地時區。','Status follows the Taiwan schedule; overseas progress depends on local time.'),'ev-note'));
+ const brief=eventTimeText(event,{zone:visitorZone(),locale:getLocale()});
+ if(brief)time.append(el('p',brief.main,'ev-line ev-when'),...brief.lines.map(line=>el('p',line,'ev-line')));
+ else{
+  time.append(el('p',timeKindLabel(event),'ev-kind'),el('p',times.local,'ev-line strong'),el('p',times.taiwan,'ev-line'));
+  const mine=visitorTimeLine(event,visitorZone(),lang());if(mine)time.append(el('p',mine,'ev-line'));
+  if(meta.schedule.rolling_local)time.append(el('p',tr('狀態依台灣場判定；海外進度依各地時區。','Status follows the Taiwan schedule; overseas progress depends on local time.'),'ev-note'));
+ }
+ if(meta.schedule.date_only&&s.status==='ended')time.append(el('p',tr('已結束依活動日期推定；精確時刻未公布。','Ended status is inferred from the event date; exact hours were not announced.'),'ev-note'));
  if(meta.schedule.reference_local)time.append(el('p',tr('狀態及台灣換算以墨西哥城為示例；墨西哥其他時區依當地時間。','Status and Taiwan conversion use Mexico City as an example; other Mexican time zones follow local time.'),'ev-note'));
- if(meta.schedule.daily)time.append(el('p',tr('每日時段：','Daily hours: ')+meta.schedule.daily.start+'–'+meta.schedule.daily.end+(s.session_open===false&&s.status==='in_progress'?tr('（目前非開放時段）',' (outside daily hours now)'):''),'ev-line'));
+ const closedNow=s.session_open===false&&s.status==='in_progress';
+ if(meta.schedule.daily&&(!brief||closedNow))time.append(el('p',brief?tr('目前非開放時段','Outside daily hours now'):tr('每日時段：','Daily hours: ')+meta.schedule.daily.start+'–'+meta.schedule.daily.end+(closedNow?tr('（目前非開放時段）',' (outside daily hours now)'):''),'ev-line'));
  const early=activityEarlyAccess(event,now);if(early)time.append(el('p',(early.kind==='go-pass'?tr('通行證提前開放：','Early GO Pass access: '):tr('限時調查開放：','Timed Research opens: '))+early.local+' · '+tr('台灣：','Taiwan: ')+early.taiwan,'ev-line'));
  const count=countdownNode(event,now);if(count){time.append(count);ctx.state.countdowns.push({node:count,event})}
  if(pick(meta,'battle_window_label'))time.append(el('p',pick(meta,'battle_window_label'),'ev-line'));
- const windows=activityWindows(event);if(windows.length){const more=el('details',null,'ev-windows');more.append(el('summary',tr('每日時段／台灣換算','Daily windows / Taiwan conversion')));if(pick(meta,'window_note'))more.append(el('p',pick(meta,'window_note'),'ev-note'));const table=el('table'),head=el('tr');for(const t of [tr('當地時段','Local window'),tr('台灣時段','Taiwan window'),tr('依據','Basis')])head.append(el('th',t));const thead=el('thead');thead.append(head);const body=el('tbody');for(const w of windows){const row=el('tr');row.append(el('td',w.local),el('td',w.taiwan),el('td',evidenceName(w.basis)));body.append(row)}table.append(thead,body);const wrap=el('div',null,'ev-table');wrap.append(table);more.append(wrap);time.append(more)}
+ const windows=brief&&!brief.lines.length&&!meta.battle_window?[]:activityWindows(event);if(windows.length){const more=el('details',null,'ev-windows');more.append(el('summary',tr('每日時段／台灣換算','Daily windows / Taiwan conversion')));if(pick(meta,'window_note'))more.append(el('p',pick(meta,'window_note'),'ev-note'));const table=el('table'),head=el('tr');for(const t of [tr('當地時段','Local window'),tr('台灣時段','Taiwan window'),tr('依據','Basis')])head.append(el('th',t));const thead=el('thead');thead.append(head);const body=el('tbody');for(const w of windows){const row=el('tr');row.append(el('td',w.local),el('td',w.taiwan),el('td',evidenceName(w.basis)));body.append(row)}table.append(thead,body);const wrap=el('div',null,'ev-table');wrap.append(table);more.append(wrap);time.append(more)}
  panel.append(time);
 
  const mons=section(tr('登場寶可夢','Featured Pokémon'),'ev-pokemon');
@@ -91,7 +96,7 @@ function buildPanel(panel,event,ctx){
 
  const bgs=section(tr('背景','Backgrounds'),'ev-backgrounds');
  if(event.background_ids.length){const grid=el('div',null,'ev-bg-grid');for(const id of event.background_ids){const b=feed.backgrounds[id];if(!b)continue;const a=el('a',null,'ev-bg');a.href=opts.backgroundHref(id);if(opts.onBackground)a.onclick=ev=>{ev.preventDefault?.();opts.onBackground(id,{event})};const pic=el('span',null,'ev-bg-pic');if(b.image){const img=el('img');img.src=b.image;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>pic.replaceChildren(placeholder());pic.append(img)}else pic.append(placeholder());const label=el('span',null,'ev-bg-text');label.append(el('strong',getLocale()==='zh'?b.name_zh:b.name_en),el('span',id+' · '+(b.release_state==='released'?tr('已推出','Released'):b.release_state==='upcoming'?tr('即將推出','Upcoming'):tr('待核對','Unverified'))+(b.start_date?' · '+b.start_date:'')));a.append(pic,label);grid.append(a)}bgs.append(grid)}
- else bgs.append(el('p',meta.kind==='event'||meta.kind==='feature'?tr('此活動目前沒有公布背景；以官方公告為準。','No background has been announced for this event; follow the official announcement.'):tr('背景尚未建立圖鑑關聯，請先看下方官方公告。','No atlas entry is linked yet; see the official announcement below.'),'ev-note'));
+ else bgs.append(el('p',meta.kind==='event'||meta.kind==='feature'?tr('此活動目前沒有公布背景；以官方公告為準。','No background has been announced for this event; follow the official announcement.'):tr('官方已確認有背景，圖樣還沒公布。','A background is confirmed, but its artwork has not been shown yet.'),'ev-note'));
  panel.append(bgs);
 
  const rules=section(tr('取得方式、資格與限制','How to get it · eligibility · limits'),'ev-rules');
@@ -112,7 +117,7 @@ function buildPanel(panel,event,ctx){
 
  const src=section(tr('資料更新與來源','Data update & sources'),'ev-sources');
  src.append(el('p',tr('最後查核：','Last checked: ')+(meta.checked_on||tr('待確認','To be confirmed'))+(feed.as_of?' · '+tr('資料版本：','Data version: ')+feed.as_of:''),'ev-note'));
- const links=el('div',null,'ev-source-links');for(const url of [...new Set(meta.sources??event.official_sources??[])]){const href=safeHttps(url);if(!href)continue;const a=el('a',(href.includes('pokemongo.com')?tr('Pokémon GO 官方公告','Official Pokémon GO news'):new URL(href).hostname)+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';links.append(a)}
+ const links=el('div',null,'ev-source-links');const hrefs=[...new Set((meta.sources??event.official_sources??[]).map(safeHttps).filter(Boolean))],labels=sourceLabels(hrefs,getLocale());for(const [i,href] of hrefs.entries()){const a=el('a',labels[i]+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';links.append(a)}
  if(!links.children?.length&&!links.childNodes?.length)links.append(el('span',tr('來源待補','Source pending'),'ev-note'));
  src.append(links);panel.append(src);
 }
@@ -124,7 +129,7 @@ function updateCountdown(node,event,now=Date.now()){
  const c=eventCountdown(event,now,visitorZone());if(!c){node.textContent='';return}
  const target=c.target==='start'?tr('距離開始','Until start'):tr('距離結束','Until end');
  const basis=c.kind==='rolling'?(c.target==='start'?trf('（倒數對象：你所在時區 {clock} 的當地開始時間）',' (counting to the start in your local time, {clock})',{clock:c.clock}):trf('（倒數對象：你所在時區 {clock} 的當地結束時間）',' (counting to the end in your local time, {clock})',{clock:c.clock})):(c.target==='start'?trf('（倒數對象：{clock} 公告的開始時刻）',' (counting to the announced start in {clock})',{clock:c.clock}):trf('（倒數對象：{clock} 公告的結束時刻）',' (counting to the announced end in {clock})',{clock:c.clock}));
- node.textContent=target+' '+formatDuration(c.ms,lang())+basis;
+ node.textContent=target+' '+formatDuration(c.ms,lang())+(sameClockNow(c.clock,visitorZone(),now+c.ms)?'':basis);
 }
 function productInfo(event,opts){
  const p=opts.products?.()??{state:'loading',list:[]};if(p.state!=='ready')return {state:p.state,list:[]};

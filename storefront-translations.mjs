@@ -34,6 +34,7 @@ const rows = {
  "主要導覽": ["メインナビゲーション","주 메뉴","Điều hướng chính","เมนูหลัก","Navigasi utama","Navegación principal","Navegação principal"],
  "色違與限定背景，": ["色違いと限定背景が、","색이 다른 포켓몬과 한정 배경,","Pokémon Shiny và phông nền giới hạn,","โปเกมอนสีแตกต่างและพื้นหลังจำกัด","Pokémon Shiny dan latar terbatas,","Pokémon variocolor y fondos limitados,","Pokémon brilhantes e fundos limitados,"],
  "一次找齊": ["ここで見つかる","한곳에서 만나보세요","tất cả ở một nơi","ครบในที่เดียว","semua di satu tempat","todo en un solo lugar","tudo em um só lugar"],
+ "Pokémon GO 玩家的寶可夢賣場": ["Pokémon GOプレイヤー向けポケモン販売ショップ", "Pokémon GO 플레이어를 위한 포켓몬 상점", "Cửa hàng Pokémon cho người chơi Pokémon GO", "ร้านโปเกมอนสำหรับผู้เล่น Pokémon GO", "Toko Pokémon untuk pemain Pokémon GO", "Tienda de Pokémon para jugadores de Pokémon GO", "Loja de Pokémon para jogadores de Pokémon GO"],
  "色違與限定背景收藏": ["色違い・限定背景コレクション","색이 다른 포켓몬과 한정 배경 컬렉션","Bộ sưu tập Shiny và phông nền giới hạn","คอลเลกชันสีแตกต่างและพื้นหลังจำกัด","Koleksi Shiny dan latar terbatas","Colección de Pokémon variocolor y fondos limitados","Coleção de Pokémon brilhantes e fundos limitados"],
  "🛒 立即線上下單 →": ["🛒 オンラインで注文 →", "🛒 온라인 주문 →", "🛒 Đặt hàng trực tuyến →", "🛒 สั่งซื้อออนไลน์ →", "🛒 Pesan online →", "🛒 Pedir en línea →", "🛒 Pedir online →"],
  "有問題？LINE 詢問 ↗": ["質問は LINE で ↗", "문의는 LINE으로 ↗", "Có câu hỏi? Hỏi qua LINE ↗", "มีคำถาม? ถามทาง LINE ↗", "Ada pertanyaan? Tanya di LINE ↗", "¿Dudas? Pregunta por LINE ↗", "Dúvidas? Pergunte no LINE ↗"],
@@ -148,6 +149,19 @@ const rows = {
  '小計：': ['小計：','소계: ','Tạm tính: ','รวม: ','Subtotal: ','Subtotal: ','Subtotal: '],
  '前往自助結帳': ['セルフ会計へ進む','셀프 결제로 이동','Đến thanh toán','ไปชำระเงินด้วยตนเอง','Lanjut ke checkout','Ir a pagar','Ir para o checkout'],
  '需登入會員，付款方式在下一步選擇。': ['会員ログインが必要です。支払い方法は次の画面で選べます。','회원 로그인이 필요합니다. 결제 방법은 다음 단계에서 선택합니다.','Cần đăng nhập thành viên. Chọn cách thanh toán ở bước tiếp theo.','ต้องเข้าสู่ระบบสมาชิก เลือกวิธีชำระเงินในขั้นตอนถัดไป','Perlu masuk sebagai anggota. Metode pembayaran dipilih di langkah berikutnya.','Necesitas iniciar sesión. Eliges el método de pago en el siguiente paso.','É preciso entrar na conta. Você escolhe a forma de pagamento na próxima etapa.'],
+ "付款方式在下一步選擇。": ["支払い方法は次の画面で選べます。", "결제 방법은 다음 단계에서 선택합니다.", "Chọn cách thanh toán ở bước tiếp theo.", "เลือกวิธีชำระเงินได้ในขั้นตอนถัดไป", "Pilih cara bayar di langkah berikutnya.", "Elige cómo pagar en el siguiente paso.", "Escolha como pagar na próxima etapa."],
+ "買了會收到什麼": ["購入すると届くもの", "구매하면 받는 것", "Bạn sẽ nhận được gì", "สิ่งที่คุณจะได้รับ", "Yang akan kamu terima", "Qué recibirás", "O que você vai receber"],
+ "內容": ["内容", "구성", "Nội dung", "รายละเอียด", "Isi", "Contenido", "Conteúdo"],
+ "結帳": ["購入","결제","Thanh toán","ชำระเงิน","Checkout","Pago","Compra"],
+ "交付": ["受け渡し", "전달", "Giao hàng", "การส่งมอบ", "Pengiriman", "Entrega", "Entrega"],
+ "註冊／登入": ["登録／ログイン", "가입 / 로그인", "Đăng ký / Đăng nhập", "สมัคร / เข้าสู่ระบบ", "Daftar / Masuk", "Registrarse / Iniciar sesión", "Cadastrar / Entrar"],
+ "Mini PTC 帳號及密碼；帳號數以商品說明為準。": ["Mini PTCアカウントのユーザー名とパスワード。アカウント数は商品説明をご確認ください。", "Mini PTC 계정의 아이디와 비밀번호. 계정 수는 상품 설명을 기준으로 합니다.", "Tài khoản Mini PTC kèm tên đăng nhập và mật khẩu; số tài khoản theo mô tả sản phẩm.", "บัญชี Mini PTC พร้อมชื่อผู้ใช้และรหัสผ่าน จำนวนบัญชีดูที่รายละเอียดสินค้า", "Akun Mini PTC beserta nama pengguna dan kata sandi; jumlah akun sesuai deskripsi produk.", "Cuenta(s) Mini PTC con usuario y contraseña; la descripción indica cuántas.", "Conta(s) Mini PTC com usuário e senha; a descrição informa quantas."],
+ "每個帳號都附帳號及密碼。": ["各アカウントのユーザー名とパスワードをお渡しします。", "계정마다 아이디와 비밀번호를 제공합니다.", "Mỗi tài khoản đều kèm tên đăng nhập và mật khẩu.", "ทุกบัญชีมีชื่อผู้ใช้และรหัสผ่านให้", "Setiap akun disertai nama pengguna dan kata sandi.", "Cada cuenta incluye usuario y contraseña.", "Cada conta inclui usuário e senha."],
+ "每件 1 個 Mini PTC 帳號（含帳號及密碼），內有商品名稱所列的寶可夢。": ["1点につきMini PTCアカウント1つ（ユーザー名とパスワード）。商品名のポケモンが入っています。", "상품 1개당 Mini PTC 계정 1개(아이디와 비밀번호). 상품명에 적힌 포켓몬이 들어 있습니다.", "Mỗi sản phẩm là 1 tài khoản Mini PTC (tên đăng nhập và mật khẩu), có Pokémon ghi trong tên sản phẩm.", "สินค้า 1 ชิ้นได้บัญชี Mini PTC 1 บัญชี (ชื่อผู้ใช้และรหัสผ่าน) มีโปเกมอนตามชื่อสินค้า", "Tiap produk berisi 1 akun Mini PTC (nama pengguna dan kata sandi) dengan Pokémon sesuai nama produk.", "Una cuenta Mini PTC por artículo (usuario y contraseña) con el Pokémon indicado en el nombre.", "Uma conta Mini PTC por item (usuário e senha) com o Pokémon indicado no nome."],
+ "預設透過 LINE 傳送整個帳號；想交換到自己的帳號，請先詢問。": ["通常はLINEでアカウントごとお渡しします。ご自身のアカウントへの交換をご希望の場合は、先にお問い合わせください。", "기본적으로 LINE으로 계정 전체를 보내 드립니다. 본인 계정으로 교환을 원하시면 먼저 문의해 주세요.", "Mặc định gửi toàn bộ tài khoản qua LINE. Muốn trao đổi sang tài khoản của bạn, hãy hỏi trước.", "โดยปกติส่งทั้งบัญชีทาง LINE หากต้องการแลกเปลี่ยนเข้าบัญชีของคุณ โปรดสอบถามก่อน", "Secara default seluruh akun dikirim lewat LINE. Ingin ditukar ke akunmu sendiri? Tanyakan dulu.", "Por defecto se envía la cuenta completa por LINE. Si quieres un intercambio a tu propia cuenta, pregunta antes.", "Por padrão, a conta inteira é enviada pelo LINE. Se quiser uma troca para a sua conta, pergunte antes."],
+ "交貨時間請看購買須知 ↗": ["受け渡し時間は購入ガイドをご覧ください ↗", "전달 시간은 구매 안내 참고 ↗", "Thời gian giao: xem hướng dẫn mua ↗", "เวลาส่งมอบ: ดูคู่มือการซื้อ ↗", "Waktu pengiriman: lihat panduan pembelian ↗", "Plazos de entrega: guía de compra ↗", "Prazos de entrega: guia de compra ↗"],
+ "圖片僅供參考，以名稱及說明為準。": ["画像は参考用です。商品名と説明が優先されます。", "이미지는 참고용이며, 상품명과 설명이 기준입니다.", "Hình ảnh chỉ để tham khảo; tên và mô tả sản phẩm là căn cứ chính.", "รูปภาพใช้เพื่ออ้างอิงเท่านั้น โปรดยึดชื่อและคำอธิบายสินค้าเป็นหลัก", "Gambar hanya untuk referensi; nama dan deskripsi produk yang berlaku.", "Las imágenes son solo de referencia; prevalecen el nombre y la descripción.", "As imagens são apenas ilustrativas; valem o nome e a descrição do item."],
+ "結帳前要先註冊或登入會員。": ["購入手続きの前に会員登録またはログインが必要です。", "결제 전에 회원 가입 또는 로그인이 필요합니다.", "Cần đăng ký hoặc đăng nhập trước khi thanh toán.", "ต้องสมัครหรือเข้าสู่ระบบก่อนชำระเงิน", "Daftar atau masuk dulu sebelum checkout.", "Regístrate o inicia sesión antes de pagar.", "Cadastre-se ou entre antes de finalizar a compra."],
  '想先問問題？用 LINE 詢問': ['先に質問したい場合は LINE で','먼저 문의하고 싶다면 LINE으로','Muốn hỏi trước? Hỏi qua LINE','อยากถามก่อน? สอบถามทาง LINE','Mau bertanya dulu? Tanya lewat LINE','¿Quieres preguntar antes? Escríbenos por LINE','Quer perguntar antes? Fale pelo LINE'],
  '需 LINE 確認，不能自助結帳': ['LINE での確認が必要。セルフ会計不可','LINE 확인 필요, 셀프 결제 불가','Cần xác nhận qua LINE, không thể tự thanh toán','ต้องยืนยันทาง LINE ชำระเงินด้วยตนเองไม่ได้','Perlu konfirmasi LINE, tidak bisa checkout','Requiere confirmar por LINE; no admite pago directo','Requer confirmação pelo LINE; sem checkout direto'],
  '庫存只剩 {n} 件，自助結帳請減少數量': ['在庫は残り {n} 点。セルフ会計は数量を減らしてください','재고 {n}개 남음. 셀프 결제하려면 수량을 줄여 주세요','Chỉ còn {n} sản phẩm; hãy giảm số lượng để thanh toán','เหลือ {n} ชิ้น ลดจำนวนเพื่อชำระเงิน','Sisa {n}; kurangi jumlah untuk checkout','Quedan {n}; reduce la cantidad para pagar','Restam {n}; reduza a quantidade para pagar'],
@@ -208,5 +222,19 @@ const rows = {
  "已下架": ["掲載終了","판매 종료","Đã gỡ","นำออกแล้ว","Tidak dijual lagi","Retirado","Retirado"],
  "這項商品已下架": ["この商品は掲載を終了しました","판매가 종료된 상품입니다","Sản phẩm này đã bị gỡ","สินค้านี้ถูกนำออกแล้ว","Produk ini sudah tidak dijual","Este producto fue retirado","Este produto foi retirado"],
 };
+
+// 數量剛好是 1 時的單數寫法（西文、葡文）。其他語言沒有這個變化，英文在原句處理。
+const singular = {
+ '剩餘 {n} 帳':{es:'Queda {n} cuenta',pt:'Resta {n} conta'},
+ '剩餘 {n} 套':{es:'Queda {n} set',pt:'Resta {n} conjunto'},
+ '🟠 庫存只剩 {n} 帳，你選了 {m}':{es:'🟠 Queda {n}, elegiste {m}',pt:'🟠 Resta {n}, você escolheu {m}'},
+ '🟠 庫存只剩 {n} 套，你選了 {m}':{es:'🟠 Queda {n} set, elegiste {m}',pt:'🟠 Resta {n} conjunto, você escolheu {m}'},
+ '庫存只剩 {n} 件，已停止結帳。請把數量調到 {n} 件以內再按立即購買。':{es:'Solo queda {n}, así que se detuvo el pago. Baja la cantidad a {n} y vuelve a pulsar Comprar ahora.',pt:'Resta só {n}, então o pagamento foi interrompido. Reduza a quantidade para {n} e toque em Comprar agora.'},
+ '{n} 件商品':{es:'{n} producto',pt:'{n} produto'},
+ '{n} 樣商品在售中':{es:'{n} producto a la venta',pt:'{n} produto à venda'},
+ '{n} 樣供貨待確認':{es:'{n} producto por confirmar',pt:'{n} produto a confirmar'},
+ '{n} 樣即將推出':{es:'{n} producto próximamente',pt:'{n} produto em breve'}
+};
+export const singularLabel = (key, locale) => Object.hasOwn(singular,key)?singular[key][locale]:undefined;
 
 export const translatedLabel = (key, locale) => (rows[key]??backgroundLabels[key])?.[additionalLocales.indexOf(locale)];

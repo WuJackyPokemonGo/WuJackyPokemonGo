@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const data=JSON.parse(read('data/backgrounds.json')),by=id=>data.records.find(r=>r.background_id===id);
-const cat=JSON.parse(read('data/catalog-snapshot.json')),products=Array.isArray(cat)?cat:cat.products,sku=s=>products.find(p=>p.sku===s);
+const cat=JSON.parse(read('tests/fixtures/catalog-snapshot.json')),products=Array.isArray(cat)?cat:cat.products,sku=s=>products.find(p=>p.sku===s);
 test('BG-0240：Kingambit 中文名是「仆斬將軍」（官方繁中），不是「仆刀將軍」',()=>{
  const k=[...by('BG-0240').pokemon,...(by('BG-0240').evolved_pokemon||[])].filter(p=>p.dex===983);
  assert.ok(k.length>0);for(const p of k)assert.equal(p.name_zh,'仆斬將軍');
