@@ -223,7 +223,6 @@ export const OPTIMIZED_THUMBNAILS={
  "d0b48d70-6260-4a00-b6e1-1e7c9fd53c5c/594f7054-ebf9-4406-826b-943550a74934-thumb.webp":"assets/products/opt/d0b48d70-6260-4a00-b6e1-1e7c9fd53c5c-594f7054-ebf9-4406-826b-943550a74934.webp",
  "d131d983-5a56-4590-89b0-167335cde607/df85fa22-66d4-457b-9aff-82d238c89a66-thumb.webp":"assets/products/opt/d131d983-5a56-4590-89b0-167335cde607-df85fa22-66d4-457b-9aff-82d238c89a66.webp",
  "d3e0a495-377f-4150-b379-5254a4f74f70/c3562874-d4d2-48dd-b867-e0ad3e757dfb-thumb.webp":"assets/products/opt/d3e0a495-377f-4150-b379-5254a4f74f70-c3562874-d4d2-48dd-b867-e0ad3e757dfb.webp",
- "d4620379-2d4b-4449-a370-2526b056e606/140294b6-fb63-4e4b-8d19-ec45be4fd746-thumb.webp":"assets/products/opt/d4620379-2d4b-4449-a370-2526b056e606-140294b6-fb63-4e4b-8d19-ec45be4fd746.webp",
  "d4620379-2d4b-4449-a370-2526b056e606/3ea93e79-961e-4067-86ff-7c9c908695f9-thumb.webp":"assets/products/opt/d4620379-2d4b-4449-a370-2526b056e606-3ea93e79-961e-4067-86ff-7c9c908695f9.webp",
  "d55db673-0abb-4833-ab0c-7468729d73bc/e8a526cc-5158-4b15-90d9-7fa0ee606a89-thumb.webp":"assets/products/opt/d55db673-0abb-4833-ab0c-7468729d73bc-e8a526cc-5158-4b15-90d9-7fa0ee606a89.webp",
  "d747c2f1-1cc4-4663-b068-2fe00f35bf3c/7cd5c3e3-a26f-460d-a1b3-c53daea8c47b-thumb.webp":"assets/products/opt/d747c2f1-1cc4-4663-b068-2fe00f35bf3c-7cd5c3e3-a26f-460d-a1b3-c53daea8c47b.webp",
