@@ -625,6 +625,7 @@ else (async () => {
     await shot(page, '15-force-change');
     await page.fill('#changeForm input[name=password]', 'member-a-new-password'); await page.fill('#changeForm input[name=password_confirm]', 'member-a-new-password');
     await page.click('#changeButton'); await page.waitForSelector('#signedIn:not([hidden])');
+    await page.waitForFunction(code => document.getElementById('ordersCard').innerText.includes(code), orderA, {timeout: 10000}); // the list shows a loading line first
     assert.match(await page.innerText('#ordersCard'), new RegExp(orderA));
     await page.context().close();
   });
