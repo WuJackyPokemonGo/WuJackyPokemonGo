@@ -123,7 +123,7 @@ body.shop-page .region-showcase[data-layout="banner"] .region-slide figcaption {
 body.shop-page.catalog-searching #selfOrderNotice { display: none; }
 /* 商品詳情圖片放大 */
 #detailMedia:has(img.cover){cursor:zoom-in}
-.detail-zoom{display:grid;place-items:center;position:relative;z-index:1;width:44px;height:44px;margin:-54px 10px 10px auto;padding:0;border:0;border-radius:50%;background:#0009;color:#fff;font-size:20px;line-height:1}
+.detail-zoom{display:grid;place-items:center;position:relative;z-index:1;width:44px;height:44px;margin:-54px 10px 20px auto;padding:0;border:0;border-radius:50%;background:#0009;color:#fff;font-size:20px;line-height:1}
 .detail-zoom[hidden]{display:none}
 .photo-zoom{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#000e;overflow:hidden}
 .photo-zoom::backdrop{background:#000c}
