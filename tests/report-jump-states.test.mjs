@@ -8,7 +8,7 @@ const iso=ms=>new Date(T0+ms).toISOString();
 const steps=p=>p.$('orderSteps').children.filter(li=>li.classList.contains('step-jump'));
 const entry=p=>({button:!p.$('result').hidden&&!p.$('reportJump').hidden,step:!p.$('result').hidden&&steps(p).length===1});
 const shows=(p,on,why)=>{assert.deepEqual(entry(p),{button:on,step:on},why);assert.equal(p.form,on,why+'：表單')};
-const jumps=p=>{let n=0;p.$('paymentForm').scrollIntoView=()=>{n++};p.$('reportJump').onclick();steps(p)[0].onclick();return n};
+const jumps=p=>{let n=0;p.$('paymentForm').scrollIntoView=()=>{n++};p.$('reportJump').onclick();steps(p)[0].children[0].onclick();return n};
 
 for(const method of ['bank','linepay','cardless','cardless2'])test(`待付款（${method}）：按鈕和目前步驟都出現，都會捲到表單`,async()=>{
  const p=await page({method});shows(p,true,method);assert.equal(jumps(p),2);

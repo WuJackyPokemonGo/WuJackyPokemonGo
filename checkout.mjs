@@ -398,8 +398,10 @@ function renderSteps(o){const ol=$('orderSteps');if(!ol)return;const r=orderStep
  // 「待回報付款」看起來像按鈕：可回報時點它會捲到下方表單，避免客人以為不能回報。
  const jump=canReportPayment(o);
  for(const st of r.steps){const li=n('li',null,'step-'+st.state),dot=n('span',{done:'✓',current:'●',stop:'✕'}[st.state]??'','dot');dot.setAttribute('aria-hidden','true');if(st.state==='current')li.setAttribute('aria-current','step');
-  li.append(dot,n('span',tr(...{done:['已完成：','Completed: '],current:['目前步驟：','Current step: '],todo:['尚未開始：','Not started: '],stop:['已停止：','Stopped: ']}[st.state]),'step-state'),n('span',tr(st.zh,st.en),'label'));
-  if(jump&&st.state==='current'){li.classList.add('step-jump');li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label',tr('前往回報付款','Go to payment report'));li.onclick=jumpToReport;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToReport()}}}
+  const parts=[dot,n('span',tr(...{done:['已完成：','Completed: '],current:['目前步驟：','Current step: '],todo:['尚未開始：','Not started: '],stop:['已停止：','Stopped: ']}[st.state]),'step-state'),n('span',tr(st.zh,st.en),'label')];
+  // li 維持清單項目，裡面放真的按鈕；名稱就是畫面上的字，再補一句按了會去哪裡。
+  if(jump&&st.state==='current'){const go=n('button',null,'step-go');go.type='button';go.onclick=jumpToReport;go.append(...parts,n('span',tr('，前往回報付款',', go to payment report'),'step-state'));li.classList.add('step-jump');li.append(go)}
+  else li.append(...parts);
   ol.append(li)}
  $('orderStopped').hidden=!r.stopped;$('orderStopped').textContent=r.stopped?statusText(o):''}
 function renderOrder(o){

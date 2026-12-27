@@ -20,7 +20,7 @@ dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,calc(100vw -
 /* Members */
 .account-card{max-width:720px}.tabs{display:flex;gap:8px;margin-bottom:20px}.tabs button{flex:1 1 0}
 .order-row{display:grid;gap:4px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:44px}.order-row:last-child{border-bottom:0}.order-row strong{font-size:17px;letter-spacing:.5px}.order-status{font-weight:650;color:#5f5a2e}.order-row small{color:var(--muted)}
-.member-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;margin:0 0 18px}.member-bar a{min-height:44px;display:inline-flex;align-items:center}
+.member-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;margin:0 0 18px}#memberName{min-width:0;max-width:100%;overflow-wrap:anywhere}.member-bar a{min-height:44px;display:inline-flex;align-items:center}
 .account-card .actions .button{flex:1 1 200px}
 .proof-field{margin:0 0 16px}.proof-field>label{margin-bottom:6px}#proofInput{min-height:48px;padding:10px}.proof-list{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:10px}.proof-list li{display:flex;flex-direction:column;gap:6px;width:96px}.proof-list img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.proof-list button{width:96px;min-height:44px;padding:6px;font-size:14px}
 .method-note{margin:12px 0 0;padding:14px;border-radius:10px;background:#eef6ec;overflow-wrap:anywhere}
@@ -46,7 +46,7 @@ input[type=checkbox].field-invalid{outline:2px solid #d92d20;outline-offset:2px}
 .order-done .done-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}.order-done .done-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #d9cba9;background:#fffdf6;color:#3d2c08;font-weight:700;text-decoration:none}.order-done .done-links a[hidden]{display:none}
 @keyframes done-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.order-done .done-check{animation:none}}
-.order-steps{display:flex;list-style:none;margin:6px 0 14px;padding:0;counter-reset:none}
+.order-steps{display:flex;flex-wrap:wrap;row-gap:10px;list-style:none;margin:6px 0 14px;padding:0;counter-reset:none}
 .order-steps li{flex:1;position:relative;text-align:center;font-size:12.5px;color:#5f645b}
 .order-steps .label{display:block;line-height:1.4;text-wrap:balance}
 /* 窄手機：借用卡片左右留白，英文單字不切斷 */
@@ -61,7 +61,7 @@ input[type=checkbox].field-invalid{outline:2px solid #d92d20;outline-offset:2px}
 .order-steps .step-stop .dot{background:#b42318;border-color:#b42318}.order-steps .step-stop{color:#b42318;font-weight:750}
 .order-stopped{margin:-6px 0 12px;text-align:center;color:#b42318;font-weight:700}
 #reportJump.report-jump{margin:0 0 12px;background:#fff8dc;color:var(--ink);border:2px solid #c9a227}
-.order-steps li.step-jump{cursor:pointer}
+.order-steps .step-go{display:block;width:100%;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
 .order-steps li.step-jump .label{text-decoration:underline;text-underline-offset:3px}
 #paymentForm{scroll-margin-top:16px;scroll-margin-bottom:24px}
 .pw-wrap{position:relative;display:block}
@@ -87,7 +87,7 @@ input.locked{background:#f1f1ea;color:#555b4f;border-style:dashed;cursor:default
 .pay-closed{border:1px solid #f0b36b;background:#fff6ec;color:#5a3200;border-radius:10px;padding:10px 12px;margin:0;overflow-wrap:anywhere}
 #staleNote{margin-top:12px}
 /* 客服信箱（12/14）：頁尾一般客服與售後 */
-footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inherit;text-underline-offset:3px}
+footer .footer-contact{display:block;margin-top:6px}.email-link{overflow-wrap:anywhere}footer .email-link{color:inherit;text-underline-offset:3px}
 /* iPhone Safari：輸入框字級小於 16px 時聚焦會自動放大頁面。手機寬度下文字輸入一律 16px（不禁止縮放，12/16） */
 @media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
 /* B-UNIT-GUARANTEE 12/17：最後確認每列的 SKU／單價×數量與帳號承諾 */
