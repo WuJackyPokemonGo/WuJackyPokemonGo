@@ -5,6 +5,7 @@
 import {createCheckoutService,TAIWAN_METHODS,CURRENCY_GROUPS,P8591_HK,PAY_ROUTES,payRoute} from './checkout-service.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {applyContactLink} from './contact.mjs';
+import {applyRules,routeLines} from './order-rules.mjs';
 const NAV_LANGS=['zh','en','ja','ko','vi','th','id','es','pt'];
 
 export const GUIDE_LOCALE_KEY='wj_store_locale';
@@ -60,13 +61,14 @@ if(typeof document!=='undefined'){
   for(const [cur,methods] of overseas)add(cur,methods);
   // 三條付款路線分開寫：在哪裡付、期限、要不要在網站回報。
   const routes=openRoutes(config);if(routes.length){const h=document.createElement('h3');h.textContent=tr('依付款方式，流程分三種','Three ways to pay, each with its own steps');box.append(h);
-   for(const key of routes){const r=PAY_ROUTES[key],card=document.createElement('div');card.className='g-route';card.dataset.route=key;const t=document.createElement('strong');t.textContent=tr(...r.title);const ul=document.createElement('ul');for(const line of r.lines){const li=document.createElement('li');li.textContent=tr(...line);ul.append(li)}card.append(t,ul);box.append(card)}}
+   for(const key of routes){const r=PAY_ROUTES[key],card=document.createElement('div');card.className='g-route';card.dataset.route=key;const t=document.createElement('strong');t.textContent=tr(...r.title);const ul=document.createElement('ul');for(const line of routeLines(key,config)){const li=document.createElement('li');li.textContent=tr(...line);ul.append(li)}card.append(t,ul);box.append(card)}}
  }
  function translate(){
   document.documentElement.lang=locale==='zh'?'zh-Hant':'en';
   document.title=tr('購買須知｜Wu Jacky Pokémon GO','Before you buy | Wu Jacky Pokémon GO');
   document.querySelector('meta[name="description"]')?.setAttribute('content',tr('Wu Jacky Pokémon GO 購買須知：購買流程、Mini PTC 說明、交付方式、付款方式與期限、商品保證、常見問題、售後與退款、完整交易條款與聯絡方式。','Before you buy from Wu Jacky Pokémon GO: how to order, Mini PTC, delivery, payment methods and deadlines, guarantee, FAQ, after-sales and refunds, full terms and contact.'));
   document.querySelectorAll('[data-zh]').forEach(e=>{e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en});
+  applyRules(document,config,locale==='zh');
   $('language').value=choice;
   document.querySelectorAll('a[data-keep-lang]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',choice);a.href=u.pathname.split('/').pop()+u.search+u.hash});
   renderClauses();renderPayments();

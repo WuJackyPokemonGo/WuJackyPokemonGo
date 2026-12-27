@@ -50,4 +50,4 @@ test('客人改了資料：總覽一行，點了到名單；關訂單視窗不�
   await ui.load();assert.equal(btn().textContent,'2 位客人改了資料，去看看 →');btn().onclick();assert.equal(went,1);await ui.load({members:false});assert.equal(reads,1);assert.ok(btn(),'沒重讀也不會消失');n=0;await ui.load();assert.equal(btn(),null);n=-1;await ui.load();assert.match(box.textContent,/讀取失敗，請到客人名單查看/);
  }finally{if(had)Object.defineProperty(globalThis,'document',had);else delete globalThis.document}
  assert.doesNotMatch(await read('order-alerts.mjs'),/member/i);assert.match(await read('cloud-admin.mjs'),/todayUI\.load\(\{members:false\}\)/)});
-test('切到客人名單時自動讀會員，不會被「上一個動作還在處理中」擋掉',async()=>{const ui=await read('checkout-admin-ui.mjs');assert.match(ui,/if\(!customersWs\.hidden\)loadMembers\(\)\.catch\(/);assert.doesNotMatch(ui,/customersWs\.hidden\)run\(loadMembers\)/)});
+test('切到客人名單時自動讀會員，不會被「上一個動作還在處理中」擋掉',async()=>{const ui=await read('checkout-admin-ui.mjs');assert.match(ui,/if\(!customersWs\.hidden\)autoMembers\(\)/);assert.doesNotMatch(ui,/customersWs\.hidden\)run\(loadMembers\)/)});
