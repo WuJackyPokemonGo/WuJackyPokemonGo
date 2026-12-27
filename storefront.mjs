@@ -1,7 +1,9 @@
 import {readCatalogView,catalogViewUrl,detailViewUrl} from './catalog-view-url.mjs';
 import {watchDetailPrice} from './detail-price-bar.mjs';
 import {getSearchSuggestions,applySearchSuggestion} from './search-suggestions.mjs';
-import {PAGE_SIZE,matchesOffer,contactAction} from './catalog-browse.mjs';
+import {PAGE_SIZE,matchesOffer,contactAction,pricesReversed} from './catalog-browse.mjs';
+import {initPhotoZoom} from './photo-zoom.mjs';
+import {syncPageMeta} from './page-meta.mjs';
 import {initCheckoutEntry} from './checkout-entry.mjs';
 import {itemState,accountNote} from './checkout-service.mjs';
 import {isBundle} from './bundle-info.mjs';
@@ -27,7 +29,11 @@ import {applyShowcaseText} from './showcase-text.mjs';
 import {WATCHLIST_KEY,readWatchlist,isWatched,toggleWatch,removeWatch,watchRow} from './watchlist.mjs';
 import {createStoredList,parseCart,addToCart,setCartQty,removeFromCart,watchStorage} from './cart-store.mjs';
 const $=id=>document.getElementById(id),money=v=>v==null?t('請洽詢'):'NT$ '+v.toLocaleString('zh-TW');
-const translateStatic=bindStaticTranslations();translateStatic();initContactLinks();syncMemberWidth();initMenu();initHeaderFit('(min-width:1200px)');applyShowcaseText();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
+const translatePage=bindStaticTranslations();
+// 開著商品詳情時分頁標題用商品名，關閉就還原；說明和分享標題跟著語言換。
+function syncTitle(){if(active&&$('detailDialog').open)document.title=productName(active)+(getLocale()==='zh'?'｜':' | ')+'Wu Jacky Pokémon GO'}
+function translateStatic(){translatePage();syncPageMeta('shop',getLocale());syncTitle()}
+translateStatic();initContactLinks();syncMemberWidth();initMenu();initHeaderFit('(min-width:1200px)');applyShowcaseText();const track=initAnalytics();let searchTimer=null,lastSearch='',messageTimer=null;
 const statusLabels={available:'可供貨',low_stock:'庫存偏低',sold_out:'已售罄',inquiry_only:'供貨待確認',coming_soon:'即將推出'};
 let products=[],selected=new Set(),active=null,quantity=1,cart=[],watch=[];
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
@@ -60,9 +66,11 @@ const offers=el('div',null,'offer-filters'),onlyStock=el('input'),floor=el('inpu
 const stockToggle=el('label'),stockCaption=el('span');
 onlyStock.type='checkbox';
 stockToggle.append(onlyStock,stockCaption);
+let priceTyping=0;const applyPrices=()=>{if(!priceTyping)return;clearTimeout(priceTyping);priceTyping=0;renderProducts()};
 for(const field of [floor,ceiling]){
  field.type='number';field.min='0';field.inputMode='numeric';
- field.oninput=()=>renderProducts();
+ // 數字還沒打完時不提示價格填反、也不清空商品：停 0.6 秒或離開欄位才套用。
+ field.oninput=()=>{clearTimeout(priceTyping);priceTyping=setTimeout(applyPrices,600)};field.onchange=applyPrices;
 }
 onlyStock.onchange=()=>renderProducts();
 offers.append(stockToggle,el('span','NT$'),floor,el('span','–'),ceiling);
@@ -81,8 +89,10 @@ function translateOffers(){
   field.placeholder=label;field.setAttribute('aria-label',label+' (NT$)');
  }
 }
+// 備援資料時不能結帳：每張卡和詳情都改成 LINE 詢問，和上方橫幅說法一致。
+const askAction=p=>contactAction(p)??(snapshotAt&&p.status!=='coming_soon'?'LINE 詢問':null);
 function contactButton(p,cls){
- const label=t(contactAction(p));
+ const label=t(askAction(p));
  const link=applyContactLink(el('a',null,cls),label);
  link.setAttribute('aria-label',label+' · '+productName(p));
  return link;
@@ -111,7 +121,7 @@ function renderWatch(){
  for(const row of watch.map(i=>watchRow(i,products))){
   const item=el('div',null,'watchitem'),thumb=el('div',null,'watch-thumb'),info=el('div'),meta=el('div',null,'watch-meta'),actions=el('div',null,'watch-actions');
   if(row.product){const p=row.product;thumb.append(cover(p));info.append(setProductName(el('strong'),productName(p)));meta.append(el('span',money(p.price),'muted'),el('span',t(labels[row.state]),'status'+(row.state==='sold_out'?' sold':row.state==='coming_soon'?' inquiry':'')));
-   const add=button(t('加入購物車'),()=>addToInquiry(p),'btn');add.disabled=!row.canAdd;add.setAttribute('aria-label',t('加入購物車：')+productName(p));actions.append(contactAction(p)?contactButton(p,'btn'):add)}
+   const add=button(t('加入購物車'),()=>addToInquiry(p),'btn');add.disabled=!row.canAdd;add.setAttribute('aria-label',t('加入購物車：')+productName(p));actions.append(askAction(p)?contactButton(p,'btn'):add)}
   else{thumb.append(el('span','◓','muted'));info.append(el('strong',t('這項商品已下架')));meta.append(el('span',t('已下架'),'watch-removed'))}
   const remove=button(t('移除'),()=>changeWatch(list=>removeWatch(list,row.item.id)),'btn alt');remove.setAttribute('aria-label',row.product?t('移除')+' · '+productName(row.product):t('移除')+' · '+t('這項商品已下架'));actions.append(remove);
   info.append(meta);item.append(thumb,info,actions);box.append(item);
@@ -176,17 +186,18 @@ function renderProducts(){
  renderActiveFilters();const list=products.filter(p=>matchesOffer(p,offersNow)&&searchMatch(p,$('search').value)&&[...selected].every(t=>tagsFor(p).includes(t)));
  const sort=$('sort').value;if(sort==='newest')sortByFirstPublication(list);if(sort==='manual')sortStorefrontManual(list);if(sort.startsWith('price'))list.sort((a,b)=>a.price==null?b.price==null?0:1:b.price==null?-1:sort==='price-low'?a.price-b.price:b.price-a.price);if(sort==='name')list.sort((a,b)=>productName(a).localeCompare(productName(b),localeTag()));
  $('count').textContent=trCount('{n} 件商品',list.length===1?'{n} product':'{n} products',list.length).replace('{n}',list.length);const box=$('products');box.replaceChildren();
+ if(!list.length&&products.length&&pricesReversed(offersNow)){const empty=el('div',null,'empty price-reversed');empty.append(el('h2',tr('最低價比最高價還高，請把兩個價格對調。','The minimum price is higher than the maximum. Please swap the two prices.')),button(tr('對調價格','Swap prices'),()=>{[floor.value,ceiling.value]=[ceiling.value,floor.value];renderFilters();renderProducts();$('count').scrollIntoView({block:'nearest'})},'btn'));box.append(empty);positionShopRegions();return}
  if(!list.length){const empty=el('div',null,'empty');empty.append(el('h2',products.length?t('沒有符合的商品'):t('商品陸續整理中')),el('p',products.length?t('試試其他名稱或分類。'):t('新商品會陸續上架，歡迎稍後回來查看。')));if(products.length&&$('search').value.trim()&&!/\s/.test($('search').value.trim()))empty.append(el('p',t('也可以把關鍵字用空格分開搜尋，例如「櫻花 四季鹿」。'),'muted'));appendSearchSuggestions(empty,offersNow,list.length);appendShowAll(empty);const link=applyContactLink(el('a','','line-link'),t('透過官方 LINE 詢問'));empty.append(link);box.append(empty);positionShopRegions();return}
  const appendPage=start=>{
  for(const p of list.slice(start,pageLimit)){
-  const card=el('article',null,'card'+(p.status==='sold_out'?' card-sold-out':'')),body=el('div',null,'cardbody'),media=button('',()=>openDetail(p),'product-media');media.append(cover(p),status(p));labelMedia(media,p);dressCard(media,p);
+  const card=el('article',null,'card'+(p.status==='sold_out'?' card-sold-out':'')),body=el('div',null,'cardbody'),media=button('',()=>openDetail(p),'product-media');media.append(cover(p),status(p));labelMedia(media,p);dressCard(media,p);if(start===0&&box.childElementCount<2){const photo=media.querySelector('img');if(photo){photo.loading='eager';photo.fetchPriority='high'}}
   const tags=el('div',null,'product-tags');for(const tag of tagsFor(p)){const tone=tag.includes('背景')?' tag-background':tag==='色違'?' tag-shiny':tag===RECENT_STOCK_TAG?' tag-new':tag.includes('LV.1')?' tag-level':'';tags.append(el('span',t(tag),'product-tag'+tone))}
   const purchase=el('div',null,'card-purchase'),price=el('div',null,'price');if(p.price!=null){price.append(el('small','NT$'),el('strong',p.price.toLocaleString('zh-TW')))}else{price.classList.add('price-inquiry');price.textContent=t('請洽詢')}
   purchase.append(price,stock(p));const actions=el('div',null,'card-actions'),detail=button(t('查看商品'),()=>openDetail(p),'btn alt');
   const label=p.status==='coming_soon'?t('即將推出'):p.status==='sold_out'?tr('詢問補貨','Restock inquiry'):tr('＋ 加入購物車','＋ Add to cart');const add=button(label,()=>addToInquiry(p),'btn card-add');add.disabled=p.status==='coming_soon';if(canBuyNow(p)){add.textContent=tr('🛒 加入','🛒 Add');actions.classList.add('card-actions-duo');detail.className='card-detail-link';detail.textContent=t('查看商品詳情 ›');actions.append(buyNowButton(p),add,detail)}else actions.append(detail,add);
   // Apply only after the quick-buy layout has selected its final button captions.
   for(const action of [detail,add])action.setAttribute('aria-label',action.textContent+' · '+productName(p));
-  if(contactAction(p))add.replaceWith(contactButton(p,'btn card-add'));
+  if(askAction(p))add.replaceWith(contactButton(p,'btn card-add'));
   const heading=el('h2',null,'name'),title=setProductName(button('',()=>openDetail(p),'product-title'),productName(p));
   heading.append(title);
   body.append(tags,heading,purchase,actions);const heart=button('',()=>toggleWatchFor(p),'watch-toggle');heart.dataset.watchId=p.id;paintHeart(heart,p);card.append(media,heart,body);box.append(card);
@@ -212,16 +223,22 @@ function buyNow(p,amount=1){if(!canBuyNow(p))return openDetail(p);const check=bu
 function buyNowStopBox(){let box=$('buyNowStop');if(!box){box=el('p',null,'self-order-notice buy-now-stop');box.id='buyNowStop';box.setAttribute('role','alert');box.hidden=true;$('buyNow').after(box)}return box}
 function showBuyNowStop(p,check){if(!$('detailDialog').open)openDetail(p);const box=buyNowStopBox();box.textContent=trf(...buyNowStopText(check));box.hidden=false}
 function hideBuyNowStop(){const box=$('buyNowStop');if(box){box.hidden=true;box.textContent=''}}
-function openDetail(p){track('product_view',p.id);active=p;quantity=1;$('quantity').textContent='1';hideBuyNowStop();renderDetail(p);const dialog=$('detailDialog');dialog.classList.remove('price-away');replaceCatalogUrl(detailViewUrl(location.href,p.id));if(!dialog.open)dialog.showModal()}
+function openDetail(p){track('product_view',p.id);active=p;quantity=1;$('quantity').textContent='1';hideBuyNowStop();renderDetail(p);const dialog=$('detailDialog');dialog.classList.remove('price-away');replaceCatalogUrl(detailViewUrl(location.href,p.id));if(!dialog.open)dialog.showModal();syncTitle()}
 // 從頁尾清單開的詳情多一筆返回紀錄（wjListDetail）：關閉時退回那一筆，不留多餘的紀錄；按瀏覽器返回則只關詳情。
-$('detailDialog').addEventListener('close',()=>{if($('detailDialog').open)return;if(history.state?.wjListDetail){history.back();return}replaceCatalogUrl(detailViewUrl(location.href,null))});
+$('detailDialog').addEventListener('close',()=>{if($('detailDialog').open)return;document.title='Wu Jacky Pokémon GO'+(getLocale()==='zh'?'｜':' | ')+t('商品目錄');if(history.state?.wjListDetail){history.back();return}replaceCatalogUrl(detailViewUrl(location.href,null))});
 window.addEventListener('popstate',()=>{const id=new URL(location.href).searchParams.get('product'),p=id&&products.find(x=>x.id===id),dialog=$('detailDialog');if(p){if(!dialog.open||active!==p)openDetail(p)}else if(dialog.open)dialog.close()});
 // 手機詳情：上方價格捲出畫面後，底部購買列才顯示價格（Dot P2，12/16）；價格還看得到時不重複顯示。沒有價格就不顯示。
 watchDetailPrice($('detailDialog'),$('detailPrice'));
 // 商品詳情固定一行交付說明（Jacky 12/14 定案）：所有商品一律 Mini PTC 交付；交換需求依交易條款第 15、16 條，不從商品說明判斷。
 // 購買須知：公開頁 guide.html（12/14 第三階段），帶語言、跳到 Mini PTC 說明。
-const guideHref=(hash='')=>'guide.html?lang='+(getLocale()==='zh'?'zh':'en')+hash;
-function renderDetail(p){$('productLinkFallback').hidden=true;$('productLinkStatus').textContent='';setProductName($('detailName'),productName(p));$('detailSku').textContent=getLocale()!=='zh'?p.name:(p.name_en||'');$('detailSku').hidden=!$('detailSku').textContent;$('detailMedia').replaceChildren(cover(p,p.images[0],true));$('detailGallery').replaceChildren();for(const image of p.images){const b=button('',()=>$('detailMedia').replaceChildren(cover(p,image,true)),'');const img=cover(p,image,false);b.append(img);b.setAttribute('aria-label',getLocale()!=='zh'?productName(p):image.alt||t('查看另一張商品圖片'));$('detailGallery').append(b)}if(!p.images.length)$('detailGallery').append(el('p',tr('圖片僅供參考，以名稱及說明為準。','Images are for reference only; the item name and description prevail.'),'image-note'));$('detailStatus').replaceWith(Object.assign(status(p),{id:'detailStatus'}));$('detailPrice').textContent=money(p.price);$('detailBarPrice').textContent=money(p.price);$('detailStock').replaceWith(Object.assign(stock(p),{id:'detailStock'}));$('detailDeliveryText').textContent=t('📦 Mini PTC｜透過 LINE 交付｜');$('openBuyGuide').href=guideHref('#mini-ptc');$('detailTags').textContent=tagsFor(p).map(tag=>t(tag)).join(' ／ ');$('detailDescription').textContent=localizedDescription(p,getLocale());$('addCart').disabled=p.status==='coming_soon';$('addCart').textContent=p.status==='coming_soon'?t('即將推出'):p.status==='sold_out'?tr('詢問補貨','Restock inquiry'):t('加入購物車');const ask=contactAction(p);
+const guideHref=(hash='')=>'guide.html?lang='+getLocale()+hash;
+// 詳情圖片可以點開放大；沒有照片（整理中、背景示意圖）就照原本顯示。
+const photoZoom=initPhotoZoom();
+const detailPhoto=()=>$('detailMedia').querySelector('img.cover');
+function openDetailPhoto(){const shown=detailPhoto();if(shown)photoZoom.open({src:shown.currentSrc||shown.src,alt:shown.alt,closeLabel:t('關閉'),zoomLabel:tr('放大圖片','View larger')})}
+$('detailMedia').addEventListener('click',openDetailPhoto);$('detailZoom')?.addEventListener('click',openDetailPhoto);
+function paintDetailZoom(){const b=$('detailZoom');if(!b)return;b.hidden=!detailPhoto();b.setAttribute('aria-label',tr('放大圖片','View larger')+(active?' · '+productName(active):''))}
+function renderDetail(p){$('productLinkFallback').hidden=true;$('productLinkStatus').textContent='';setProductName($('detailName'),productName(p));$('detailSku').textContent=getLocale()!=='zh'?p.name:(p.name_en||'');$('detailSku').hidden=!$('detailSku').textContent;$('detailMedia').replaceChildren(cover(p,p.images[0],true));paintDetailZoom();$('detailGallery').replaceChildren();for(const image of p.images){const b=button('',()=>{$('detailMedia').replaceChildren(cover(p,image,true));paintDetailZoom()},'');const img=cover(p,image,false);b.append(img);b.setAttribute('aria-label',getLocale()!=='zh'?productName(p):image.alt||t('查看另一張商品圖片'));$('detailGallery').append(b)}if(!p.images.length)$('detailGallery').append(el('p',tr('圖片僅供參考，以名稱及說明為準。','Images are for reference only; the item name and description prevail.'),'image-note'));$('detailStatus').replaceWith(Object.assign(status(p),{id:'detailStatus'}));$('detailPrice').textContent=money(p.price);$('detailBarPrice').textContent=money(p.price);$('detailStock').replaceWith(Object.assign(stock(p),{id:'detailStock'}));$('detailDeliveryText').textContent=t('📦 Mini PTC｜透過 LINE 交付｜');$('openBuyGuide').href=guideHref('#mini-ptc');$('detailTags').textContent=tagsFor(p).map(tag=>t(tag)).join(' ／ ');$('detailDescription').textContent=localizedDescription(p,getLocale());$('addCart').disabled=p.status==='coming_soon';$('addCart').textContent=p.status==='coming_soon'?t('即將推出'):p.status==='sold_out'?tr('詢問補貨','Restock inquiry'):t('加入購物車');const ask=askAction(p);
  const actions=$('addCart').parentElement;
  actions.querySelector('.detail-contact')?.remove();
  $('addCart').hidden=!!ask;
@@ -231,11 +248,14 @@ function renderDetail(p){$('productLinkFallback').hidden=true;$('productLinkStat
 // 「買了會收到什麼」：放在購買按鈕下方，不把價格和按鈕往下推。詳情一塊、購物車一塊，共用 purchase-info.mjs。
 let checkoutConfig=null;
 const signedIn=()=>{try{return !!localStorage.getItem('wj_member_session_v1')}catch{return false}};
-function paintPurchaseInfo(id,after,p,buyable){let box=$(id);if(!box){box=el('section',null,'purchase-info');box.id=id;box.setAttribute('aria-labelledby',id+'Title');after.after(box)}
+// 結帳頁只有中文和英文：其他語言的客人按結帳前先知道。
+const ENGLISH_CHECKOUT='結帳頁目前只有中文和英文，下一步會以英文顯示。',checkoutInEnglish=()=>!['zh','en'].includes(getLocale());
+function paintPurchaseInfo(id,after,p,buyable){let box=$(id);if(!box){box=el('section',null,'purchase-info');box.id=id;box.setAttribute('aria-labelledby',id+'Title');(after.closest('.actions')??after).after(box)}
  const title=el('h3',tr('買了會收到什麼','What you will receive')),list=el('dl');title.id=id+'Title';
  for(const row of purchaseRows(p,{config:checkoutConfig,signedIn:signedIn(),buyable})){const text=el('dd');if(row.note)text.append(el('strong',getLocale()==='zh'?row.note[0]:row.note[1]),' ');text.append(tr(...row.text));
-  if(row.key==='account'){const a=el('a',tr('註冊／登入','Sign up / Sign in'));a.href='account.html';text.append(' ',a)}list.append(el('dt',tr(...row.label)),text)}
- const guide=el('a',tr('交貨時間請看購買須知 ↗','Delivery times: see Before you buy ↗'),'guide-link');guide.href=guideHref('#after-sales');box.replaceChildren(title,list,guide)}
+  if(row.key==='account'){const a=el('a',tr('註冊／登入','Sign up / Sign in'));a.href='account.html';text.append(' ',a)}for(const l of row.links||[]){const a=el('a',tr(...l.text)+' ↗');a.href=guideHref(l.hash);text.append(' ',a)}list.append(el('dt',tr(...row.label)),text)}
+ if(buyable&&checkoutInEnglish()&&id==='detailInfo')list.append(el('dt',tr('語言','Language')),el('dd',t(ENGLISH_CHECKOUT)));
+ const guide=el('a',tr('交貨時間請看購買須知 ↗','Delivery times: see Before you buy ↗'),'guide-link');guide.href=guideHref('#faq-delivery');box.replaceChildren(title,list,guide)}
 function paintDetailInfo(){if(active)paintPurchaseInfo('detailInfo',$('buyNow'),active,canBuyNow(active))}
 function renderDetailBackgrounds(p){const host=$('detailBackgrounds');host.replaceChildren();host.hidden=true;loadBackgroundRecords().then(records=>{if(active!==p)return;const list=backgroundsForProduct(records,p.id);host.replaceChildren();if(!list.length)return;host.append(el('p',tr('出現在這些背景','Featured backgrounds'),'muted'));for(const b of list){const a=el('a',(getLocale()==='zh'?b.name_zh:b.name_en)+'｜'+b.id,'detail-background-link');a.href='backgrounds.html?background='+encodeURIComponent(b.id)+'&lang='+getLocale();host.append(a)}host.hidden=false}).catch(()=>{})}
 function invalidateCopy(){$('manualCopy').hidden=true;$('inquiryText').value='';$('copyStatus').textContent=''}
@@ -260,6 +280,7 @@ function paintOrderState(){const box=$('orderStateNotice');if(!box)return;const 
 function renderCheckoutBox(ok,blocked,units=0){const visible=checkoutOpen&&ok>0,over=visible&&units>maxUnits,show=visible&&!over,link=$('checkoutLink');cartReady=show;$('barCheckout').hidden=!show;$('checkoutBox').hidden=!visible;
  if(show){link.setAttribute('href','checkout.html');link.removeAttribute('aria-disabled');link.removeAttribute('tabindex')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.setAttribute('tabindex','-1')}
  link.classList.toggle('disabled',!show);$('checkoutHint').textContent=over?trf('一筆訂單最多 {n} 件，可結帳的商品目前共 {m} 件，請先減少數量再結帳。','One order can have at most {n} items; {m} are ready now. Lower the quantity before checking out.',{n:maxUnits,m:units}):!show?'':blocked?trf('只結上面 {n} 件；「需要先處理」的商品會留在購物車。','Checks out the {n} item(s) above; items that need attention stay in your cart.',{n:ok}):t(signedIn()||checkoutConfig?.allow_guest_checkout===true?'付款方式在下一步選擇。':'需登入會員，付款方式在下一步選擇。');
+ if(show&&checkoutInEnglish())$('checkoutHint').append(el('span',' '+t(ENGLISH_CHECKOUT),'checkout-lang'));
  if(show)paintPurchaseInfo('cartInfo',$('checkoutHint'),null,true);if($('cartInfo'))$('cartInfo').hidden=!show;
  const lineMode=!checkoutOpen||(!ok&&cart.length>0);if(lineMode!==lastLineMode){$('lineBox').open=lineMode;lastLineMode=lineMode}}
 let lastLineMode=null; // only auto-open/close when the situation changes, so a box the buyer opened stays open while they edit quantities
@@ -310,8 +331,8 @@ $('copy').onclick=async()=>{if(!cart.length)return;const text=inquiryText(produc
 let snapshotAt=null;
 // Supabase unreachable: the backup catalogue is shown and ordering is paused; say so at the very top.
 function showBackupBanner(){const b=$('backupBanner');if(!b)return;$('backupBannerText').textContent=catalogBackupNotice(snapshotAt);b.hidden=false}
-async function load(){catalogReady=false;snapshotAt=null;syncOrderMode();const statusBox=$('loadStatus');delete statusBox.dataset.snapshotNotice;$('headerCart').disabled=true;statusBox.hidden=false;statusBox.textContent=t('正在載入商品…');try{const loaded=await loadCatalogWithFallback();products=loaded.products;snapshotAt=loaded.snapshotAt;track('page_view');loadPreviewCovers();track.source('store');// 已下架的商品只在讀到最新目錄時清掉；備份目錄可能比較舊，不能拿來刪客人的購物車。
-  if(!snapshotAt&&cartStore.read().some(i=>!products.some(p=>p.id===i.id)))cartStore.update(list=>list.filter(i=>products.some(p=>p.id===i.id)));watch=watchStore.read();catalogReady=true;syncOrderMode();renderWatchBadge();renderFilters();renderProducts();renderCart();$('headerCart').disabled=false;$('headerWatch').disabled=false;statusBox.hidden=!snapshotAt;if(snapshotAt){statusBox.dataset.snapshotNotice='1';statusBox.textContent=catalogBackupNotice(snapshotAt);showBackupBanner()}window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}));const linkedProduct=new URL(location.href).searchParams.get('product');const target=products.find(p=>p.id===linkedProduct);if(target&&new URL(location.href).searchParams.get('from')==='bg'){try{sessionStorage.setItem('wj_from_bg','1')}catch{}track('background_referral',target.id)}if(target)openDetail(target);else if(linkedProduct){delete statusBox.dataset.snapshotNotice;statusBox.hidden=false;statusBox.textContent=tr('這項商品目前未公開或已下架，請瀏覽其他商品或聯絡我。','This product is unavailable. Browse other products or contact me.')}}catch{catalogReady=false;syncOrderMode();window.dispatchEvent(new Event('wj-products-error'));statusBox.replaceChildren(el('p',t('商品資料暫時無法載入，請稍後重試。')),button(t('重新載入'),load,'btn alt'));$('count').textContent='';$('products').replaceChildren();positionShopRegions()}}
+async function load(){catalogReady=false;snapshotAt=null;syncOrderMode();const statusBox=$('loadStatus');delete statusBox.dataset.snapshotNotice;$('headerCart').disabled=true;statusBox.hidden=false;statusBox.textContent=t('正在載入商品…');try{const loaded=await loadCatalogWithFallback();products=loaded.products;snapshotAt=loaded.snapshotAt;track('page_view');track.source('store');// 已下架的商品只在讀到最新目錄時清掉；備份目錄可能比較舊，不能拿來刪客人的購物車。
+  if(!snapshotAt&&cartStore.read().some(i=>!products.some(p=>p.id===i.id)))cartStore.update(list=>list.filter(i=>products.some(p=>p.id===i.id)));watch=watchStore.read();catalogReady=true;syncOrderMode();renderWatchBadge();renderFilters();renderProducts();afterFirstPhoto(loadPreviewCovers);renderCart();$('headerCart').disabled=false;$('headerWatch').disabled=false;statusBox.hidden=!snapshotAt;if(snapshotAt){statusBox.dataset.snapshotNotice='1';statusBox.textContent=catalogBackupNotice(snapshotAt);showBackupBanner()}window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}));const linkedProduct=new URL(location.href).searchParams.get('product');const target=products.find(p=>p.id===linkedProduct);if(target&&new URL(location.href).searchParams.get('from')==='bg'){try{sessionStorage.setItem('wj_from_bg','1')}catch{}track('background_referral',target.id)}if(target)openDetail(target);else if(linkedProduct){delete statusBox.dataset.snapshotNotice;statusBox.hidden=false;statusBox.textContent=tr('這項商品目前未公開或已下架，請瀏覽其他商品或聯絡我。','This product is unavailable. Browse other products or contact me.')}}catch{catalogReady=false;syncOrderMode();window.dispatchEvent(new Event('wj-products-error'));statusBox.replaceChildren(el('p',t('商品資料暫時無法載入，請稍後重試。')),button(t('重新載入'),load,'btn alt'));$('count').textContent='';$('products').replaceChildren();positionShopRegions()}}
 $('language').value=getLocale();
 $('language').onchange=()=>{setLocale($('language').value);syncCrossLinks();$('catalogMessage').hidden=true;translateStatic();applyShowcaseText();initContactLinks();renderFilters();renderProducts();renderCart();if(active)renderDetail(active);if($('watchDialog').open)renderWatch();if($('loadStatus').dataset.snapshotNotice)$('loadStatus').textContent=catalogBackupNotice(snapshotAt);if(snapshotAt)showBackupBanner();paintOrderState();window.dispatchEvent(new Event('wj-language-change'))};
 load();
@@ -337,6 +358,8 @@ initCheckoutEntry({onConfig:c=>{maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintD
 function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();
 // Products still waiting for photos borrow their linked atlas background as a labelled preview.
+// 第一張商品圖先載完，再抓背景資料：兩個一起載會讓客人晚看到商品。最多等 4 秒。
+function afterFirstPhoto(run){const img=document.querySelector('#products img.cover');let done=false;const go=()=>{if(!done){done=true;window.dispatchEvent(new Event('wj-first-photo'));run()}};if(!img||img.complete&&img.src)return go();img.addEventListener('load',go);img.addEventListener('error',go);setTimeout(go,4000)}
 async function loadPreviewCovers(){const waiting=products.filter(p=>!(p.images??[]).length);if(!waiting.length)return;try{const records=await loadBackgroundRecords();for(const p of waiting){const b=backgroundsForProduct(records,p.id).find(x=>x.image);if(b)previewCovers.set(p.id,b)}if(previewCovers.size){renderProducts();if(active&&$('detailDialog').open)renderDetail(active)}}catch{}}
 // Home refresh: events, quick search and deep links share the loaded public catalog.
 window.addEventListener('wj-open-product',e=>{const p=products.find(x=>x.id===e.detail);if(p)openDetail(p)});

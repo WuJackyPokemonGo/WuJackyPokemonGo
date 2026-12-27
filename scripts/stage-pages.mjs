@@ -6,6 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { imageURL } from '../storefront-service.mjs';
+import { sortStorefrontManual } from '../product-sort-groups.mjs';
 import { checkAllProducts, injectAllProducts } from './all-products-list.mjs';
 
 export const EXCLUDED_DIRS = ['.github/', 'docs/', 'scripts/', 'supabase/', 'tests/'];
@@ -34,10 +36,19 @@ export function stage(root, dest) {
   return files;
 }
 
+// 推薦排序第一件的商品圖先載，不用等程式和目錄。和商品卡用同一個排序、同一個網址；第一件沒有圖就不加。
+export function preloadFirstPhoto(html, snapshot) {
+  const first = sortStorefrontManual([...snapshot.products])[0], path = first?.images?.[0]?.path, url = path ? imageURL(path) : '';
+  if (!url) return html;
+  const at = html.indexOf('<link rel="stylesheet"');
+  if (at < 0) throw new Error('shop.html 找不到樣式連結，無法加上首圖預載');
+  return html.slice(0, at) + `<link rel="preload" as="image" href="${url.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" fetchpriority="high">` + html.slice(at);
+}
+
 // 商品目錄的「上架中商品清單」在這裡從同一批快照產生；和快照不一致就丟錯，這次不部署，正式站維持上一版。
 export function stampAllProducts(root, dest) {
   const snapshot = JSON.parse(readFileSync(join(dest, 'data/catalog-snapshot.json'), 'utf8'));
-  const html = injectAllProducts(readFileSync(join(root, 'shop.html'), 'utf8'), snapshot);
+  const html = preloadFirstPhoto(injectAllProducts(readFileSync(join(root, 'shop.html'), 'utf8'), snapshot), snapshot);
   const problems = checkAllProducts(html, snapshot);
   if (problems.length) throw new Error('上架中商品清單與快照不一致：\n- ' + problems.join('\n- '));
   writeFileSync(join(dest, 'shop.html'), html);

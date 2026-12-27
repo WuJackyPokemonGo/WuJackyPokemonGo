@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {imageURL} from '../storefront-service.mjs';import {sortStorefrontManual} from '../product-sort-groups.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath} from 'node:url';
@@ -43,7 +44,8 @@ test('repo 的 shop.html 只放標記；打包後的 shop.html 才有清單，�
   stage(fileURLToPath(new URL('..',import.meta.url)),dest);
   const html=readFileSync(join(dest,'shop.html'),'utf8');
   assert.deepEqual(checkAllProducts(html,snapshot),[]);
-  assert.equal(html.replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<\/details>/,MARKER),read('shop.html'),'其他內容不變');
+  const preload=/<link rel="preload" as="image" href="([^"]+)" fetchpriority="high">/;const first=sortStorefrontManual([...snapshot.products])[0].images?.[0]?.path;assert.equal(html.match(preload)?.[1],first?imageURL(first):undefined,'預載推薦排序第一件的商品圖；第一件還沒有照片就不預載');
+  assert.equal(html.replace(preload,'').replace(/<style>(?:(?!<\/style>)[\s\S])*<\/style><details id="allProducts"[\s\S]*?<\/details>/,MARKER),read('shop.html'),'其他內容不變');
   assert.ok(html.indexOf('id="allProducts"')>html.indexOf('<footer'),'放在頁尾，不推動商品');
   for(const p of snapshot.products.filter(p=>p.status==='sold_out'))assert.ok(!html.includes('product='+p.id),p.sku);
  }finally{rmSync(dest,{recursive:true,force:true})}
@@ -82,4 +84,8 @@ test('頁尾清單：一般點擊在原頁開詳情；另開分頁、中鍵、�
  assert.equal(fire('a'),true);assert.equal(fire('gone'),false);for(const o of [{ctrlKey:true},{metaKey:true},{shiftKey:true},{altKey:true},{button:1},{defaultPrevented:true},{target:{closest:()=>null}}])assert.equal(fire('b',o),false);
  assert.deepEqual(opened,['a','gone']);
  assert.match(readFileSync(new URL('../storefront.mjs',import.meta.url),'utf8'),/wjListDetail\)\{history\.back\(\);return\}/);
+});
+test('供貨未知的商品標「供貨待確認」，換語言重畫也靠同一個記號',()=>{
+ const pending=listedProducts(snapshot.products).filter(p=>p.status==='inquiry_only').length,html=allProductsHtml(snapshot);
+ assert.equal((html.match(/<em>供貨待確認<\/em>/g)??[]).length,pending);assert.equal((html.match(/<li[^>]* data-pending>/g)??[]).length,pending);assert.doesNotMatch(allProductsHtml(snap([P()])),/<em>/);
 });

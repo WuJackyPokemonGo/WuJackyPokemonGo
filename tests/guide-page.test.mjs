@@ -18,7 +18,9 @@ test('條款只引用設定來源：各段用 data-clauses，完整條款是 all
  // 對照表（條款 2026-12-12 版 16 條）；條款重新編號時要一起改。
  const want={'mini-ptc':'1,6',delivery:'12,15,16',payment:'9',deadline:'8,10',guarantee:'3,4,5','after-sales':'11,13,14',risk:'2',terms:'all'};
  for(const [id,clauses] of Object.entries(want)){const sec=html.slice(html.indexOf(`<section id="${id}"`));assert.match(sec.slice(0,sec.indexOf('</section>')),new RegExp(`data-clauses="${clauses}"`),id)}
- assert.doesNotMatch(html,/七天保固|7 天店家保固|20,000 星塵/,'條文不寫死在頁面');
+ // 例外：改密碼或 Email 那一題是店家另外的說明，不是條文；下面仍引用第 13、14 條。
+ const own=html.replace(/<details id="faq-change-login"[\s\S]*?<\/details>/,m=>{assert.match(m,/data-clauses="13,14"/);return ''});
+ assert.doesNotMatch(own,/七天保固|7 天店家保固|20,000 星塵/,'條文不寫死在頁面');
 });
 
 test('不承諾未確認的營運政策：沒有交付時數、年資、成交數；不顯示收款帳號',()=>{
