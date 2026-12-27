@@ -147,3 +147,6 @@ body.shop-page .product-media .status{top:10px;left:10px}
 /* 最新上架：品名完整顯示，異色／非異色、尺寸、背景不會被切掉；價格對齊卡片底部 */
 #newestGrid .newest-name{display:block;overflow:visible}
 #newestGrid .newest-price{margin-top:auto}
+
+/* 商品詳情的庫存標籤：灰底上的字色對比達 4.5:1 */
+body.shop-page #detailStock{color:#51596b}
