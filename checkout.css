@@ -105,8 +105,6 @@ footer .footer-contact{display:block;margin-top:6px}footer .email-link{color:inh
 #contactCard:is(.put-away,.no-cart){display:none}
 #orderCheck .check-help{background:#fff;color:var(--ink);border:1px solid var(--line,#d9d6c8)}
 .terms-notice{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#fff6dc;border:1px solid #f0c75e;font-size:15px;line-height:1.55}.terms-notice[hidden]{display:none}.terms-notice p{margin:0;overflow-wrap:anywhere}.terms-notice button{margin-top:10px;min-height:44px}
-/* 頁尾連結在手機上至少 44px 高，好點 */
-@media (max-width:700px),(pointer:coarse){footer .email-link{display:inline-flex;align-items:center;min-height:44px}}
 .order-latest{justify-self:start;font-size:12px;font-weight:700}
 /* 主程式載不到時的說明（每頁 HTML 內的 wjLoadFailed）。 */
 .load-failed{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0;padding:14px 16px;border:2px solid #e8b83b;border-radius:14px;background:#fff1d6;color:#5a3d00;font-size:15px;line-height:1.6;text-align:left}

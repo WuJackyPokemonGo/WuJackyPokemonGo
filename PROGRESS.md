@@ -227,6 +227,13 @@
 - 測試：npm test 782/782（新增 tests/member-autoload.test.mjs 5 項）、check-site 通過、scripts/crm-ui-check.cjs 10/10、新增 scripts/customers-autoload-check.cjs 12/12（main 上重現 0/2）。checkout-admin-acceptance 3/8、customer-page-check 逾時，main 上結果相同（既有過時腳本，未修）。
 - 未做：真實後台登入驗收（需 Jacky 用正式後台點一次）。沒有改 SQL、權限或資料。
 
+## 2026-12-27 買前摘要小修（Claude；分支 claude/friendly-cray-buy-summary-v2，未合併、未部署）
+
+- 頁尾商品清單：讀到的是備份時也用同一份更新，和詳情價格一致；時間寫備份的核對時間，不寫現在。
+- 庫存偏低但數量是 0 的商品算售完，清單不列（目前快照沒有這種資料，只是防呆）。
+- 頁尾連結的最小高度、保固和風險連結的間距都改回線上樣式。圖片放大保留，詳情其他內容位置不變。
+- 檢查：scripts/all-products-live-check.cjs、scripts/buy-summary-check.cjs（真實商品直接購買到結帳）。
+
 ## 2026-12-27 送單時付款方式剛被關掉（Claude；分支 claude/friendly-cray-buy-summary-v2，未合併、未部署）
 
 - 送單被拒絕，因為付款方式剛關掉或剛改成限會員：重讀公開設定並重畫選項，請客人改選或登入；不代選、不自動重送，購物車、聯絡資料和勾選都留著。
