@@ -9,9 +9,8 @@ import {eventGroup} from './activity-feed-service.mjs';
 import {setProductName} from './product-name-wrap.mjs';
 import {catalogBackupNotice} from './catalog-backup-notice.mjs';
 import {heroCountText} from './hero-counts.mjs';
-import {NEWEST_HOME_COUNT} from './storefront-service.mjs';
 import {cardFrame} from './card-crops.mjs';
-import {initMenu,initHeaderFit,addFoil,cardMarks,isMaster,whenNear,createSpotlight,spotlightPicks,SPOTLIGHT_COUNT} from './showcase.mjs';
+import {initMenu,initHeaderFit,cardMarks,isMaster,whenNear} from './showcase.mjs';
 import {applyShowcaseText} from './showcase-text.mjs';
 import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 
@@ -49,18 +48,16 @@ function syncCrossLinks(){
 syncCrossLinks();
 const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
 const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
-// 主打輪播：最新上架清單的前幾件單品；下方「最新上架」接著排，不重複。按鈕開啟商品頁，在那裡走現有的購買流程。
-const renderSpotlight=$('spotlight')&&createSpotlight($('spotlight'),{url:p=>imageURL(p.images[0].path),fallback:p=>imageFallbackURL(p.images[0].path),noImage,name:p=>productName(p),price:priceText,href:shopHref,buyLabel:()=>t('查看商品'),tags:p=>(p.tags??[]).filter(x=>['色違','背景','大師球','裝扮','超極巨化/極巨化'].includes(x)).map(x=>t(x))});
-// 圖片包進外框：放大或拼貼、反光、大師球和套組標示。
+// 圖片包進外框：放大或拼貼、大師球和套組標示。
 function dressCard(card,p,path){
  const pic=document.createElement('span'),photo=card.firstChild,marks=cardMarks(p);pic.className='newest-pic'+(isMaster(p)?' is-master':'');photo.replaceWith(pic);
- if(photo.tagName==='IMG'){const frame=cardFrame(photo,path);addFoil(frame,p);pic.append(frame)}else pic.append(photo);
+ if(photo.tagName==='IMG')pic.append(cardFrame(photo,path));else pic.append(photo);
  if(marks)pic.append(marks);
 }
 function renderNewest(){
  const backup=$('homeBackup');if(backup){backup.hidden=!snapshotAt;backup.textContent=snapshotAt?catalogBackupNotice(snapshotAt):''}
  const host=$('newestProducts'),grid=$('newestGrid');if(!host||!grid)return;
- const newest=newestInStock(products,NEWEST_HOME_COUNT+SPOTLIGHT_COUNT),spot=renderSpotlight?spotlightPicks(newest):[],picks=newest.filter(p=>spot.length<2||!spot.includes(p)).slice(0,NEWEST_HOME_COUNT);renderSpotlight?.(spot);grid.replaceChildren();host.hidden=picks.length<6;
+ const picks=newestInStock(products);grid.replaceChildren();host.hidden=picks.length<6;
  for(const p of picks){
   const card=document.createElement('a');card.className='newest-card';card.href=shopHref(p);
   const path=p.images?.[0]?.path,url=path&&imageURL(path),img=document.createElement('img');

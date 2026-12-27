@@ -1,10 +1,10 @@
-// 首頁與商品目錄的展示效果：卡片裁切、手機頁首、開場。
+// 首頁與商品目錄：卡片裁切、標示、手機頁首。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {CROP_LAYOUTS,cropFor,cropIds,cropKey,cardFrame,setTilesFor,setIds,fitTile,TILES_HEIGHT} from '../card-crops.mjs';
-import {say,showcaseKeys} from '../showcase-text.mjs';
+import {say,showcaseKeys,applyShowcaseText} from '../showcase-text.mjs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const fakeDoc={createElement:()=>({className:'',children:[],append(x){this.children.push(x)}})};
 
@@ -31,26 +31,12 @@ test('only cards are cropped; the detail view, gallery and lists keep the full p
  assert.match(js,/\$\('detailMedia'\)\.replaceChildren\(cover\(p,p\.images\[0\],true\)\)/);
 });
 
-// 真正執行 index.html 的開頭程式
-function opening(url,{seen=false,reduce=false,storage=true}={}){
- const src=[...read('index.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('opening-on'));
- const u=new URL(url,'https://wujacky.test/'),cls=new Set(),store=new Map(seen?[['wj_opening','1']]:[]),on={},timers=[];let gone=null;
- vm.runInNewContext(src,{location:{search:u.search,hash:u.hash,replace:v=>gone=v},document:{documentElement:{classList:{add:c=>cls.add(c),remove:c=>cls.delete(c)}}},
-  sessionStorage:{getItem:k=>{if(!storage)throw Error('blocked');return store.get(k)??null},setItem:(k,v)=>store.set(k,v)},matchMedia:()=>({matches:reduce}),requestAnimationFrame:f=>f(),
-  addEventListener:(n,f)=>on[n]=f,removeEventListener:n=>delete on[n],setTimeout:(f,ms)=>timers.push([f,ms])});
- return {on,timers,store,get playing(){return cls.has('opening-on')},get gone(){return gone}};
-}
-test('opening plays once per visit, only on a plain home address',()=>{
- for(const url of ['/','/index.html','/?lang=ja','/?lang=en&src=threads','/?src=fb'])assert(opening(url).playing,url);
- for(const url of ['/#entries','/?category=shiny','/?lang=zh&tag=x','/?event=1','/?language=zh'])assert(!opening(url).playing,url);
- for(const url of ['/?product=abc','/?q=pikachu','/#products']){const o=opening(url);assert(!o.playing,url);assert.match(o.gone,/^shop\.html/)}
- assert(!opening('/',{seen:true}).playing);assert(!opening('/',{reduce:true}).playing);assert(!opening('/',{storage:false}).playing);
- assert.equal(opening('/').store.get('wj_opening'),'1');
-});
-test('opening ends within two seconds, or at once on tap, scroll or key',()=>{
- for(const n of ['click','touchmove','wheel','keydown','scroll']){const o=opening('/');o.on[n]();assert(!o.playing,n);assert.equal(Object.keys(o.on).length,0)}
- const o=opening('/');assert.equal(o.timers.length,1);assert(o.timers[0][1]<=2000);o.timers[0][0]();assert(!o.playing);
- const [,len,delay]=/openingOut ([\d.]+)s ([\d.]+)s/.exec(read('showcase.css'));assert(+len+ +delay<=2);
+// 真正執行 index.html 的開頭程式：舊的商品連結仍轉到商品頁，其他網址留在首頁
+test('home page forwards old product links and leaves other addresses alone',()=>{
+ const src=[...read('index.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('shop.html'));
+ const run=url=>{const u=new URL(url,'https://wujacky.test/');let gone=null;vm.runInNewContext(src,{location:{search:u.search,hash:u.hash,replace:x=>gone=x}});return gone};
+ for(const url of ['/?product=abc','/?q=pikachu','/#products'])assert.match(run(url),/^shop\.html/,url);
+ for(const url of ['/','/?lang=ja','/#entries'])assert.equal(run(url),null,url);
 });
 
 test('phone menu: links stay reachable without JavaScript, and every label has nine languages',()=>{
@@ -63,28 +49,14 @@ test('showcase text stays out of the shared dictionary so checkout bundles are u
  for(const f of ['checkout.mjs','account.mjs','cloud-admin.mjs','backgrounds.mjs'])assert.doesNotMatch(read(f),/showcase|card-crops/);
 });
 
-import {foilTone,spotlightPicks,cardMarks,isMaster} from '../showcase.mjs';
-import {newestInStock} from '../storefront-service.mjs';
-test('foil strength comes only from product tags, never from the name',()=>{
- assert.equal(foilTone(['色違','背景']),'rainbow');assert.equal(foilTone(['背景']),'gold');assert.equal(foilTone(['大師球']),'soft');assert.equal(foilTone(),'soft');
- const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json'));
- for(const p of products)assert.equal(foilTone(p.tags)==='rainbow',p.tags.includes('色違'),p.sku);
- assert.match(read('storefront.mjs'),/addFoil\(cardFrame\(photo,p\.images\[0\]\.path\),p\)/);
-});
-test('spotlight keeps the newest order, and never shows sold-out, hidden, set or uncropped items',()=>{
- const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json')),newest=newestInStock(products,13),picks=spotlightPicks(newest);
- assert.equal(picks.length,5);assert.deepEqual(picks,newest.filter(p=>picks.includes(p)));
- for(const p of picks){assert(p.status!=='sold'&&p.stock!==0,p.sku);assert(cropFor(p.images[0].path));assert.doesNotMatch(p.name,/各一|套組/)}
- assert.deepEqual(spotlightPicks([{name:'x',images:[]}]),[]);
- assert.deepEqual(spotlightPicks([{...picks[0],name:'測試（3隻套組）'}]),[]);
-});
+import {cardMarks,isMaster} from '../showcase.mjs';
 test('a Master Ball version is marked from its category on every card, in nine languages',()=>{
  const doc={createElement:tag=>({tag,className:'',childNodes:[],set innerHTML(v){this.icon=v},append(...x){this.childNodes.push(...x)}})};
  const {products}=JSON.parse(read('tests/fixtures/catalog-snapshot.json'));
  for(const p of products){assert.equal(isMaster(p),p.tags.includes('大師球'));assert.equal(isMaster(p),/大師球/.test(p.name),p.sku);const marks=(cardMarks(p,doc)?.childNodes??[]).map(m=>m.className);assert.equal(marks.includes('mark-master'),isMaster(p),p.sku)}
  const eight=products.find(p=>p.sku==='WJ-0384');assert.deepEqual(cardMarks(eight,doc).childNodes.map(m=>m.childNodes[0]),[say('master'),say('setOf').replace('{n}',8)]);
  assert.equal(cardMarks({name:'皮卡丘',tags:['色違']},doc),null);
- for(const f of ['landing.mjs','storefront.mjs','showcase.mjs'])assert.match(read(f),/cardMarks\(p/);
+ for(const f of ['landing.mjs','storefront.mjs'])assert.match(read(f),/cardMarks\(p/);
  assert.doesNotMatch(read('showcase.mjs'),/master.*\.(png|webp|jpg)/i);
 });
 test('set photos become tiles that stay inside the photo and keep their proportions',()=>{
@@ -98,13 +70,9 @@ test('English cart wording: Clear cart, not Empty cart',()=>{
  const js=read('storefront-locale.mjs');assert.match(js,/'清空購物車':'Clear cart'/);assert.match(js,/'確定清空購物車？':'Clear your cart\?'/);assert.doesNotMatch(js,/Empty (your )?cart/);
  assert.match(read('showcase.css'),/#clearCart\{[^}]*min-height:44px/);
 });
-test('motion: reduced-motion users get the final picture, and slides can be paused',()=>{
- const css=read('showcase.css'),js=read('showcase.mjs');
- assert.match(css,/prefers-reduced-motion:reduce\)\{\.foil\{display:none\}/);assert.match(js,/paused=reduce/);assert.match(read('index.html'),/class="spot-toggle"/);
- for(const [,frames] of css.matchAll(/@keyframes \w+\{((?:[^{}]*\{[^{}]*\})+)\}/g))assert.doesNotMatch(frames,/width|height|left|top:|filter/);
-});
-test('finale reuses the existing order and LINE buttons',()=>{
- const f=read('index.html').split('class="finale"')[1].split('</section>')[0];assert.match(f,/href="shop\.html"/);assert.match(f,/data-contact-line /);
+test('pages opened before the change keep their text when a removed label is looked up',()=>{
+ const el=(key,text)=>({dataset:{say:key,sayLabel:key},textContent:text,attrs:{},setAttribute(k,v){this.attrs[k]=v}}),old=el('finaleTop','舊文字'),menu=el('menu','');
+ applyShowcaseText({querySelectorAll:()=>[old,menu]});assert.equal(old.textContent,'舊文字');assert.deepEqual(old.attrs,{});assert.equal(menu.textContent,say('menu'));
 });
 
 test('商品目錄：九大地區在第一整列商品後面，不佔首屏',async()=>{
@@ -131,13 +99,13 @@ test('套組拼貼：手機留件數標示的位置，761px 以上格子填滿�
  assert.match(css,/@container \(max-width:150px\)\{[\s\S]*?\.set-tiles>i\{background-size:var\(--size\)/,'搜尋縮圖的比例和手機相同');
 });
 
-test('全站配色：獨立樣式檔最後載入，結帳和會員頁不受影響；主要文字對比達 4.5:1',()=>{
- for(const f of ['shop.html','backgrounds.html','map.html']){const css=[...read(f).matchAll(/rel="stylesheet" href="([^"?]+)/g)].map(m=>m[1]);assert.equal(css.at(-1),'site-theme.css',f);assert.match(read(f),/name="theme-color" content="#0b1424"/)}
+test('配色回到原本：黃色頁首、米色底、深咖啡按鈕；排版檔不帶深藍色，主要文字對比達 4.5:1',()=>{
+ for(const [f,c] of [['shop.html','#f7edda'],['backgrounds.html','#ffdb63'],['map.html','#ffdb63']])assert.ok(read(f).includes(`name="theme-color" content="${c}"`),f);
  for(const f of ['checkout.html','checkout-review.html','account.html','index.html'])assert.doesNotMatch(read(f),/site-theme/);
- const css=read('site-theme.css'),v=k=>css.match(new RegExp(`--${k}:(#[0-9a-f]{6})`))[1];
+ const css=read('site-theme.css');assert.doesNotMatch(css,/#0b1424|#152453|#f4f6fb|color:#fff[;}]|stroke='white'|--night|--wj-(?:cream|green|ink):/);
+ assert.match(read('guide.css'),/background:#fcfbf7\}/);
  const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
- const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
- for(const [a,b] of [['#ffffff',v('night')],['#ffffff',v('navy-btn')],[v('on-gold'),v('gold-btn')],[v('wj-muted'),v('wj-cream')],[v('muted'),v('wj-cream')],[v('wj-ink'),v('wj-cream')],[v('gold-btn'),v('night')]])assert.ok(ratio(a,b)>=4.5,`${a} on ${b}`);
+ const [x,y]=[lum('#4b370f'),lum('#fff8e2')];assert.ok((y+.05)/(x+.05)>=4.5,'頁首圖示');
 });
 
 test('圖鑑和地圖手機版：頁首一排、連結收進選單，統計可左右滑，沒有 JavaScript 時連結仍看得到',()=>{

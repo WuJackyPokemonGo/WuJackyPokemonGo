@@ -2,7 +2,7 @@
 // 不可以讓 npm test 失敗，否則之後的備份更新和緊急修正都不能部署。
 // 綁定某件商品的測試一律讀 tests/fixtures/catalog-snapshot.json（2026-12-26 的固定資料）。內容上的疑點只列出來，不擋部署。
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,readdirSync} from 'node:fs';
-import {foilTone,isMaster,cardMarks,spotlightPicks} from '../showcase.mjs';import {setTilesFor,fitTile,cropFor} from '../card-crops.mjs';
+import {isMaster,cardMarks} from '../showcase.mjs';import {setTilesFor,fitTile,cropFor} from '../card-crops.mjs';
 import {newestInStock,stockLabel,displayStatus,searchMatch,imageURL,listedPrice} from '../storefront-service.mjs';import {localizedDescription} from '../description-en.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),{products}=JSON.parse(read('data/catalog-snapshot.json'));
 const doc={createElement:tag=>({tag,className:'',childNodes:[],append(...x){this.childNodes.push(...x)}})};
@@ -10,12 +10,12 @@ test('即時商品：每一件都能畫出卡片、庫存、說明，也搜得�
  assert.ok(products.length>0);assert.equal(new Set(products.map(p=>p.id)).size,products.length,'商品識別碼不可重複');
  for(const p of products){
   assert.match(p.id,/^[0-9a-f-]{36}$/,p.sku);assert.ok(typeof p.name==='string'&&p.name.trim(),p.sku+' 沒有名稱');assert.ok(Array.isArray(p.tags)&&Array.isArray(p.images)&&Array.isArray(p.aliases),p.sku);
-  assert.ok(p.price==null||listedPrice(p.price)||p.price===0,p.sku+' 價格格式');foilTone(p.tags);isMaster(p);cardMarks(p,doc);
+  assert.ok(p.price==null||listedPrice(p.price)||p.price===0,p.sku+' 價格格式');isMaster(p);cardMarks(p,doc);
   for(const l of ['zh','en'])assert.ok(stockLabel(p,l).text,p.sku);assert.ok(displayStatus(p),p.sku);for(const l of ['zh','en'])assert.equal(typeof(localizedDescription(p,l)??''),'string',p.sku);
   const path=p.images[0]?.path;if(!path)continue;assert.ok(imageURL(path),p.sku);cropFor(path);
   const set=setTilesFor(path);if(set)for(const cell of set.cells){const [x,y,w,h]=fitTile(cell,set.to,1);assert(x>=-1e-9&&y>=-1e-9&&x+w<=1+1e-9&&y+h<=1+1e-9,p.sku)}
  }
- for(const p of spotlightPicks(newestInStock(products,13)))assert(p.status!=='sold'&&p.stock_quantity!==0,p.sku);
+ for(const p of newestInStock(products))assert(p.status!=='sold'&&p.stock_quantity!==0,p.sku);
 });
 test('即時商品：內容上的疑點只提醒，不擋部署',t=>{
  const CJK=/[\u4e00-\u9fff]/,list=(name,rows)=>rows.length&&t.diagnostic(`${name}：${rows.length} 件（${rows.slice(0,5).map(p=>p.sku||p.id).join('、')}）`);
