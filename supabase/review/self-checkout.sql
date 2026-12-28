@@ -367,6 +367,7 @@ revoke all on function private.checkout_8591_reminders() from public,anon,authen
 
 -- Terms say unpaid orders are cancelled after the hold: make it real, not just a display state.
 -- Runs from a schedule (pg_cron, test project first) and opportunistically on create/lookup.
+-- 改了下面的取消條件（where 到 order by 之間）後，要重跑 discounts.sql：折扣判斷「逾期待取消」用的是同一段條件。
 create function private.checkout_expire_due() returns integer language plpgsql security definer set search_path='' as $$
 declare n integer:=0;r record;
 begin

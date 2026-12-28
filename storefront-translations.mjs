@@ -4,6 +4,8 @@ import {backgroundLabels} from './backgrounds-translations.mjs';
 export const additionalLocales = ['ja', 'ko', 'vi', 'th', 'id', 'es', 'pt'];
 
 const rows = {
+ "全館 {n} 折，結帳時自動計算，到 {t}（台灣時間）。海外付款以報價為準。":["全品 {n}% オフ。会計時に自動で適用されます。{t}（台湾時間）まで。海外決済はお見積もりの金額が優先されます。","전 상품 {n}% 할인. 결제할 때 자동으로 적용되며 {t}(대만 시간)까지입니다. 해외 결제는 안내해 드린 견적을 따릅니다.","Giảm {n}% toàn bộ sản phẩm, tự động áp dụng khi thanh toán, đến {t} (giờ Đài Loan). Thanh toán từ nước ngoài theo báo giá.","ลด {n}% ทุกรายการ คำนวณให้อัตโนมัติตอนชำระเงิน ถึง {t} (เวลาไต้หวัน) การชำระเงินจากต่างประเทศเป็นไปตามใบเสนอราคา","Diskon {n}% untuk semua produk, dihitung otomatis saat checkout, sampai {t} (waktu Taiwan). Pembayaran luar negeri mengikuti penawaran harga.","{n}% de descuento en todo, aplicado al pagar, hasta el {t} (hora de Taiwán). En los pagos desde el extranjero manda el presupuesto.","{n}% de desconto em tudo, aplicado ao finalizar, até {t} (horário de Taiwan). Pagamentos do exterior seguem o orçamento."],
+ "結帳時自動套用全館 {n} 折":["会計時に {n}% オフが自動で適用されます","결제할 때 {n}% 할인이 자동으로 적용됩니다","Tự động giảm {n}% khi thanh toán","ลด {n}% ให้อัตโนมัติตอนชำระเงิน","Diskon {n}% otomatis saat checkout","Se aplica un {n}% de descuento al pagar","{n}% de desconto aplicado ao finalizar"],
  '搜尋':['検索','검색','Tìm','ค้นหา','Cari','Buscar','Buscar'],
  "只看有貨":["在庫ありのみ","재고 있는 상품만","Chỉ còn hàng","เฉพาะสินค้าที่มีในสต็อก","Hanya yang tersedia","Solo disponibles","Somente em estoque"],
  "最低價":["最低価格","최저가","Giá thấp nhất","ราคาต่ำสุด","Harga minimum","Precio mínimo","Preço mínimo"],

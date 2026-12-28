@@ -16,6 +16,8 @@ import {DEFAULT_MAX_UNITS,maxUnitsFrom,orderUnits} from './order-limits.mjs';
 import {backgroundsForProduct,loadBackgroundRecords} from './product-backgrounds.mjs';
 import {productShareLink} from './product-link.mjs';
 import {setProductName} from './product-name-wrap.mjs';
+import {siteDiscount,foldText} from './discounts.mjs';
+import {taipeiShort} from './checkout-service.mjs';
 import {tr,trNumber,trf,trCount,t,getLocale,localeTag,setLocale,productName,productDescription,bindStaticTranslations} from './storefront-locale.mjs';
 import {displayName,nameNote,useLocalNames} from './product-display-name.mjs';
 import {localProductName,localPokemonHint} from './product-local-names.mjs';
@@ -258,7 +260,15 @@ function renderDetail(p,keep=false){const at=document.activeElement,focusShot=ke
  if(ask)actions.append(contactButton(p,'btn detail-contact'));
  renderDetailBackgrounds(p);paintDetailWatch();paintProductCheck();$('buyNow').hidden=!canBuyNow(p);paintDetailInfo()}
 // 「買了會收到什麼」：放在購買按鈕下方，不把價格和按鈕往下推。詳情一塊、購物車一塊，共用 purchase-info.mjs。
-let checkoutConfig=null;
+let checkoutConfig=null,discountTimer=null;
+// 全館折扣說明：設定裡有進行中的全館折扣才出現，時間到就收起。店主寫的那句話只有中文，其他語言只顯示固定的翻譯。
+function paintSiteDiscount(){clearTimeout(discountTimer);const site=siteDiscount(checkoutConfig?.discounts),vars=site&&{n:getLocale()==='zh'?foldText(site.percent).replace(' 折',''):site.percent,t:taipeiShort(site.ends_at)};let box=$('siteDiscount');
+ if(!site){box?.remove();$('cartDiscount')?.remove();return}
+ if(!box){box=el('p',null,'site-discount');box.id='siteDiscount';$('selfOrderNotice').before(box)}
+ box.replaceChildren(...(getLocale()==='zh'&&site.text?[el('strong',site.text)]:[]),el('span',trf('全館 {n} 折，結帳時自動計算，到 {t}（台灣時間）。海外付款以報價為準。','{n}% off everything, applied at checkout. Ends {t} (Taiwan time). Overseas payments follow our quote.',vars)));
+ let note=$('cartDiscount');if(!note){note=el('p',null,'cart-discount');note.id='cartDiscount';$('checkoutBox').prepend(note)}
+ note.textContent=trf('結帳時自動套用全館 {n} 折','{n}% off is applied at checkout',vars);
+ const left=Date.parse(site.ends_at)-Date.now();if(left<2147483647)discountTimer=setTimeout(paintSiteDiscount,left+1000)}
 const signedIn=()=>{try{return !!localStorage.getItem('wj_member_session_v1')}catch{return false}};
 // 結帳頁只有中文和英文：其他語言的客人按結帳前先知道。
 const ENGLISH_CHECKOUT='結帳頁目前只有中文和英文，下一步會以英文顯示。',checkoutInEnglish=()=>!['zh','en'].includes(getLocale());
@@ -402,7 +412,7 @@ function putCatalog(loaded){const statusBox=$('loadStatus'),dialog=$('detailDial
 // 商品讀不到時，篩選欄也要說明，不能只剩空白。
 function paintFilterStatus(failed){let note=$('filterStatus');if(!failed){note?.remove();return}if(!note){note=el('p',null,'muted filter-status');note.id='filterStatus';$('filters').before(note)}note.textContent=tr('商品讀取後才能篩選。','Filters appear once products load.')}
 $('language').value=getLocale();
-$('language').onchange=()=>{setLocale($('language').value);syncCrossLinks();$('catalogMessage').hidden=true;translateStatic();applyShowcaseText();initContactLinks();renderFilters();renderProducts();renderCart();if(active)renderDetail(active);if($('watchDialog').open)renderWatch();if(snapshotAt)showBackupBanner();paintOrderState();window.dispatchEvent(new Event('wj-language-change'))};
+$('language').onchange=()=>{setLocale($('language').value);paintSiteDiscount();syncCrossLinks();$('catalogMessage').hidden=true;translateStatic();applyShowcaseText();initContactLinks();renderFilters();renderProducts();renderCart();if(active)renderDetail(active);if($('watchDialog').open)renderWatch();if(snapshotAt)showBackupBanner();paintOrderState();window.dispatchEvent(new Event('wj-language-change'))};
 load();
 // 其他分頁改了購物車或追蹤清單：這一頁（包括開著的視窗）跟著更新，內容沒變就不重畫。
 watchStorage([CART_KEY,WATCHLIST_KEY],()=>{
@@ -421,7 +431,7 @@ const setCheckoutOpen=open=>{
  refreshCart();
  keepCardInView(renderProducts);
 };
-const initCheckoutEntry=createCheckoutEntry(),checkEntry=()=>initCheckoutEntry({onConfig:c=>{entryOkAt=Date.now();if(JSON.stringify(c)===JSON.stringify(checkoutConfig))return;maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()},onBehind:v=>{entryBehind=v;entryRetry.next();paintOrderState()}});
+const initCheckoutEntry=createCheckoutEntry(),checkEntry=()=>initCheckoutEntry({onConfig:c=>{entryOkAt=Date.now();if(JSON.stringify(c)===JSON.stringify(checkoutConfig))return;maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintSiteDiscount();paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()},onBehind:v=>{entryBehind=v;entryRetry.next();paintOrderState()}});
 readEntry();
 // Keep the visitor's language when hopping to the background atlas.
 function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}

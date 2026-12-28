@@ -9,6 +9,7 @@ const assert = require('assert/strict');
 const root = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
 const ADMIN = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const results = [];
+let discountsOn = false; // 折扣 SQL 套用後才打開
 const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]); console.log('PASS', name); } catch (e) { results.push(['FAIL', name]); console.log('FAIL', name, '-', e.message.split('\n').slice(0, 12).join(' | ').slice(0, 900)); } };
 
 (async () => {
@@ -69,7 +70,7 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     const body = await new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => r(d ? JSON.parse(d) : {})); });
     try {
       if (req.url === '/harness.html') return send(200, harness, 'text/html');
-      if (req.url === '/rpc') { if (!['admin_checkout', 'admin_members'].includes(body.fn)) return send(200, {data: null, error: {code: 'PGRST202'}}); try { return send(200, {data: await admin(body.fn, body.action, body.payload), error: null}); } catch (e) { return send(200, {data: null, error: {code: e.code, message: e.message}}); } }
+      if (req.url === '/rpc') { if (!['admin_checkout', 'admin_members', ...(discountsOn ? ['admin_discounts'] : [])].includes(body.fn)) return send(200, {data: null, error: {code: 'PGRST202'}}); try { return send(200, {data: await admin(body.fn, body.action, body.payload), error: null}); } catch (e) { return send(200, {data: null, error: {code: e.code, message: e.message}}); } }
       if (req.url === '/fn/members') { const r = await members(new Request('http://x/members', {method: 'POST', headers: {origin: 'http://x', authorization: 'Bearer admin.tok.en'}, body: JSON.stringify(body)})); const j = await r.json(); return send(200, r.ok ? {data: j, error: null} : {data: null, error: {message: j.error}}); }
       if (req.url === '/table') {
         if (body.t === 'product_images') return send(200, {data: [], error: null});
@@ -190,6 +191,42 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     await page.click('#orderDetailDialog >> text=關閉');
   });
   await step('A6 桌機 1280px：無橫向捲動', async () => { await page.setViewportSize({width: 1280, height: 900}); await page.waitForTimeout(150); await noOverflow(); if (shots) await page.screenshot({path: path.join(shots, 'A6-admin-1280.png'), fullPage: true}); });
+
+  // ---------- 折扣 ----------
+  const openMember = async () => { await page.click('#customersWorkspace .member-card >> text=會員甲'); await page.waitForSelector('dialog.member-page'); await page.waitForTimeout(400); }, closeMember = () => page.click('dialog.member-page .bar >> text=關閉');
+  const note = text => page.waitForFunction(t => document.getElementById('note').textContent.includes(t), text);
+  const tight = async sel => assert.deepEqual(await page.$$eval(sel + ' button,' + sel + ' input,' + sel + ' select,' + sel + ' summary', es => es.filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.name || b.textContent)), []);
+  await step('D1 折扣 SQL 還沒套用：客人頁面沒有折扣區塊；設定頁說明尚未套用', async () => {
+    await page.setViewportSize({width: 390, height: 900}); await page.locator('#customersWorkspace button:has-text("讀取"),#customersWorkspace button:has-text("重新")').first().click().catch(() => {}); await page.waitForSelector('#customersWorkspace .member-card'); await openMember(); assert.doesNotMatch(await page.innerText('dialog.member-page'), /折扣/); await closeMember();
+    await page.click('text=讀取全館折扣設定'); await page.waitForSelector('text=折扣資料庫尚未套用');
+    await db.exec(fs.readFileSync(path.join(root, 'supabase/review/discounts.sql'), 'utf8')); discountsOn = true;
+  });
+  await step('D2 不是登錄的店主：看得到紀錄，沒有送出、收回、開關', async () => {
+    await page.reload(); await page.waitForFunction(() => window.ready); await page.locator('#customersWorkspace button:has-text("讀取"),#customersWorkspace button:has-text("重新")').first().click().catch(() => {}); await page.waitForSelector('#customersWorkspace .member-card');
+    await openMember(); await page.waitForSelector('.member-discounts:not([hidden])'); assert.equal(await page.locator('.discount-give').count(), 0); await closeMember(); await page.click('text=讀取全館折扣設定'); await page.waitForSelector('text=只有店主本人可以開關全館折扣'); assert.equal(await page.locator('.site-discount-admin form').count(), 0);
+    await q("insert into auth.users(id,email) values($1,'owner@example.com') on conflict do nothing", [ADMIN]); await q('insert into private.discount_owner(user_id) values($1)', [ADMIN]);
+  });
+  await step('D3 店主送折扣：送出前再確認，列出未使用；收回後變已收回；用過的不能收回', async () => {
+    await page.reload(); await page.waitForFunction(() => window.ready); await page.locator('#customersWorkspace button:has-text("讀取"),#customersWorkspace button:has-text("重新")').first().click().catch(() => {}); await page.waitForSelector('#customersWorkspace .member-card'); await openMember(); await page.click('.discount-give summary');
+    const give = async (kind, value, reason) => { if (!await page.isVisible('.discount-give form')) await page.click('.discount-give summary'); await page.selectOption('.discount-give [name=kind]', kind); await page.fill('.discount-give [name=value]', String(value)); await page.fill('.discount-give [name=reason]', reason); };
+    await give('percent', 90, '老客人回饋'); await tight('.member-discounts'); await noOverflow(); if (shots) await page.locator('.member-discounts').screenshot({path: path.join(shots, 'D3-give-390.png')});
+    await page.click('text=送出折扣'); await note('已送出折扣：9 折'); await page.waitForSelector('.discount-row[data-state=unused]'); assert.deepEqual((await q('select kind,value from private.member_discounts'))[0], {kind: 'percent', value: 10});
+    await page.click('.discount-row >> text=收回'); await page.waitForSelector('.discount-row[data-state=revoked]'); await give('fixed', 30, '補償'); await page.click('text=送出折扣'); await note('折 NT$ 30');
+    await q('update customer_accounts set must_change_password=false where user_id=$1', [memberId]); // A5 重設過臨時密碼
+    s = await admin('admin_checkout', 'settings'); await admin('admin_checkout', 'save_settings', {version: s.version, config: {...s.config, max_unpaid_per_buyer: 9}});
+    const d = (await api('config', {member_user_id: memberId}, null)).discounts.personal[0], o = await api('create', {...order('會員甲', memberId), discount: {source: 'personal', id: d.id, payable: 50}}, '9'.repeat(64)); assert.equal(o.total, 50);
+    await closeMember(); await openMember(); await page.waitForSelector('.discount-row[data-state=used]'); assert.match(await page.innerText('.discount-row[data-state=used]'), new RegExp('用在 ' + o.code)); assert.equal(await page.locator('.discount-row button').count(), 0);
+    for (const width of [320, 390, 1280]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(100); await noOverflow(); } await page.setViewportSize({width: 390, height: 900}); if (shots) await page.locator('.member-discounts').screenshot({path: path.join(shots, 'D3-list-390.png')});
+    await closeMember(); await page.click('text=讀取自助訂單'); await page.waitForSelector('.checkout-panel .checkout-row'); await page.click('.checkout-panel .actions button:has-text("全部自助訂單")'); await page.waitForTimeout(300); await page.fill('.checkout-panel input[type=search]', o.code); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForTimeout(300); await page.click('.checkout-panel .checkout-row button'); await openDetail();
+    assert.match((await page.innerText('.order-discount')).replace(/\s+/g, ' '), /原價 NT\$ 80 個人折扣 −NT\$ 30 應付 NT\$ 50/); await page.click('#orderDetailDialog button:has-text("確認收款 NT$ 50")'); await page.click('.pay-dialog >> button:text-is("確認收款")'); await page.waitForSelector('#orderDetailDialog button:has-text("完成交付並扣庫存")');
+    await page.click('#orderDetailDialog .order-more > summary').catch(() => {}); assert.match(await page.textContent('#orderDetailDialog'), /照客人實際付的金額人工核對.*不能超過實收 NT\$ 50/); if (shots) await page.locator('.line-items').screenshot({path: path.join(shots, 'D3-order.png')}); await page.click('#orderDetailDialog >> text=關閉');
+  });
+  await step('D4 全館開關：開啟前再確認，95 折，時間照台灣；關閉後客人端立刻沒有', async () => {
+    await page.click('text=讀取全館折扣設定'); await page.waitForSelector('.site-discount-admin form'); const tw = ms => new Date(Date.now() + ms + 8 * 3600e3).toISOString().slice(0, 16);
+    await page.fill('.site-discount-admin [name=fold]', '95'); await page.fill('.site-discount-admin [name=starts_at]', tw(-3600e3)); await page.fill('.site-discount-admin [name=ends_at]', tw(86400e3)); await page.fill('.site-discount-admin [name=text]', '週年慶'); await tight('.site-discount-admin'); await noOverflow();
+    await page.click('text=開啟全館折扣'); await note('全館折扣已儲存'); assert.match(await page.innerText('.site-discount-state'), /進行中：95 折/); assert.equal((await api('config', {}, null)).discounts.site.percent, 5); if (shots) await page.locator('.site-discount-admin').screenshot({path: path.join(shots, 'D4-site-390.png')});
+    await page.click('text=關閉全館折扣'); await note('已關閉'); assert.equal((await api('config', {}, null)).discounts.site, null);
+  });
 
   await browser.close(); server.close();
   const fail = results.filter(r => r[0] === 'FAIL'); console.log(`\n${results.length - fail.length}/${results.length} passed`); process.exit(fail.length ? 1 : 0);
