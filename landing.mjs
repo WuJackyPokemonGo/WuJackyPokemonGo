@@ -1,7 +1,7 @@
 // Home page: intro video, collection counters and entry cards.
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
 import {syncPageMeta} from './page-meta.mjs';
-import {getLocale,setLocale,bindStaticTranslations,t} from './storefront-locale.mjs';
+import {getLocale,setLocale,zhNeedsLang,bindStaticTranslations,t} from './storefront-locale.mjs';
 import {localeReady,loadLocale} from './storefront-translations-lazy.mjs';
 import {displayName,loadLocalNames,nameNote} from './product-display-name.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
@@ -19,12 +19,11 @@ import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 
 const $=id=>document.getElementById(id);
 // 只載目前語言的字典；載不到就先用中文，連到其他頁時仍帶客人選的語言。
-let wanted=null;const linkLocale=()=>wanted??getLocale(),KEY='wj_store_locale';
-// 商品連結：中文是預設，不帶 lang；其他語言（包括字典載不到、暫時顯示中文時）照樣帶。
-const langPart=()=>linkLocale()==='zh'?'':'&lang='+linkLocale();
+let wanted=null;const linkLocale=()=>wanted??getLocale();
+// 商品連結：中文是預設，不帶 lang（儲存被擋、手機是外語時才帶，不然下一頁會變外語）；其他語言（包括字典載不到、暫時顯示中文時）照樣帶。
+const langPart=()=>linkLocale()==='zh'&&!zhNeedsLang()?'':'&lang='+linkLocale();
 // 這次先用中文，但不改記住的語言和網址：重新整理會再試一次。
-function giveUp(want){wanted=want;const href=location.href;let saved=null;try{saved=localStorage.getItem(KEY)}catch{}
- setLocale('zh');history.replaceState(history.state,'',href);try{if(saved===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,saved)}catch{}}
+function giveUp(want){wanted=want;setLocale('zh',false)}
 if(!localeReady(getLocale())){const want=getLocale();if(!await loadLocale(want))giveUp(want)}
 const translatePage=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'}),translateStatic=()=>{translatePage();syncPageMeta('home',getLocale())};translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
 const updateLanguageHint=()=>{}; // The landing page keeps the header clean; other pages show the one-time language tip.
