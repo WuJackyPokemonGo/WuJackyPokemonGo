@@ -8,6 +8,7 @@ import {noteBox,noteLine,noteForConfirm,createNotes,fillNotes} from './order-not
 import {createReminders,createSound,createAlerts,newsText,SOUND_TEXT,POLL_MS} from './order-alerts.mjs';
 import {timingView,rulesText,paidInput,secondsOf,isoToTaipeiInput} from './payment-timing.mjs';
 import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS,withOwnerInfo,isCustomer,isMemberNoQuery,memberNoMatches,memberDisplayName,copyLine,CHANNELS,channelLabel,contactNote,prependNote,lineFriendName,LINE_TAG,withRoster,FILTERS,filterMembers,OWNER_SORTS,sortMembersOwner,isOrderCodeQuery,memberMatches,KIND_LABEL,ACTIVITY_TYPES,activityLine,groupByDay,taipeiDayRange,overviewTiles,OVERVIEW_FRESH_MS} from './member-roster.mjs';
+import {initDiscounts,orderDiscountRows,refundWarning} from './discount-admin-ui.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
@@ -79,7 +80,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  // ---------- settings ----------
  const settings=el('section',null,'card');settings.append(el('h3','自助下單設定'),el('p','付款資料只在這裡填寫，不會寫進程式。客人回報付款不會自動記為收款。','muted'));
  const openSettings=el('button','讀取自助下單設定');openSettings.type='button';const settingsBody=el('div');settings.append(openSettings,settingsBody);
- document.getElementById('settingsWorkspace')?.append(settings);
+ const discounts=initDiscounts({rpc,run,notify});document.getElementById('settingsWorkspace')?.append(settings,discounts.site);
  function renderSettings(data){
   configVersion=data.version;const c=data.config;settingsBody.replaceChildren();const form=el('form');
   const switches=el('fieldset');switches.append(el('legend','開關'));for(const [label,key] of [['開放自助下單','enabled'],['允許訪客（不登入）下單','allow_guest_checkout'],['允許客人自行取消未付款訂單','allow_buyer_cancel_unpaid'],['自助下單 Discord 通知','discord_notify']])switches.append(field(label,key,c[key],'checkbox'));form.append(switches);
@@ -338,7 +339,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
   if(m.must_change_password)add('密碼','待客人改成新密碼');if(m.suspended_at)add('停權',(taipeiShort(m.suspended_at))+(m.suspended_reason?'・'+m.suspended_reason:''));d.append(info);
   if(m.member_code){const copies=el('div',null,'actions member-copy');copies.append(copyButton('複製編號',m.member_code),copyButton('複製「編號｜名稱」',copyLine(m.member_code,memberDisplayName(m))));d.append(copies)}
   if(owner&&'primary_channel' in m)d.append(contactSection(m,d));
-  const orders=el('div',null,'member-orders');orders.append(el('p','讀取訂單中…','muted'));d.append(el('h3','訂單'),orders);
+  const orders=el('div',null,'member-orders');orders.append(el('p','讀取訂單中…','muted'));d.append(discounts.memberSection(m),el('h3','訂單'),orders);
   const reset=el('button','重設臨時密碼','alt');reset.type='button';const sus=el('button',m.suspended_at?'解除停權':'停權','alt');sus.type='button';const edit=el('button','編輯資料');edit.type='button';edit.onclick=()=>editMember(m,d);const acts=el('div',null,'actions member-actions');acts.append(edit,reset,sus);d.append(acts);
   reset.onclick=()=>{if(!confirm(`確定要重設 ${m.email} 的密碼？客人下次登入要用臨時密碼，並必須改成新密碼。`))return;run(async()=>{const {data,error}=await client.functions.invoke('members',{body:{action:'reset_password',user_id:m.user_id}});if(error||!data?.temporary_password)throw error||Error('重設失敗，請稍後再試。');d.close();d.remove();showTemporary(m,data.temporary_password);await loadMembers()})};
   sus.onclick=()=>{let reason='';if(m.suspended_at){if(!confirm(`確定要解除 ${m.email} 的停權？客人可以重新登入、下單。`))return}else{reason=prompt(`停權 ${m.email}：客人將不能登入、下單，舊訂單保留。\n原因（選填，只有後台看得到）：`,'');if(reason===null)return}
@@ -469,7 +470,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
   loadActions,loadOpen,orderInfo,findCode:async q=>{const read=ticket();remember((await rpc('admin_checkout','list',{state:'all',q})).orders,read)},set onOrders(f){onOrders=f},memberChanges:async()=>{try{return (await rpc('admin_members','list',{})).filter(m=>!m.is_admin&&m.unseen_changes?.length).length}catch(e){if(missing(e))return 0;throw e}},actionRows:data=>actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes),acceptList:list=>{remember(list.orders,readOf.get(list));alerts.accept(list)},startAlerts(){alerts.start();showSound()},
-  clear(){epoch++;alerts.stop();notes.clear();known.clear();cancelDrafts.clear();payDrafts.clear();tabButtons.clear();listTurn++;listStatus.textContent='';state=stateBefore='reported';query=search.value='';resetSubs();memberSeq++;memberLoading=null;memberLoadedAt=0;memberRows=[];shownQ=loadingQ=null;allRows=false;mload.disabled=false;owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';openOrders.clear();checkText.textContent=idleText;for(const n of [alertNews,dueBox,actionList])n.replaceChildren();settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();listMore.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
+  clear(){epoch++;alerts.stop();notes.clear();discounts.clear();known.clear();cancelDrafts.clear();payDrafts.clear();tabButtons.clear();listTurn++;listStatus.textContent='';state=stateBefore='reported';query=search.value='';resetSubs();memberSeq++;memberLoading=null;memberLoadedAt=0;memberRows=[];shownQ=loadingQ=null;allRows=false;mload.disabled=false;owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';openOrders.clear();checkText.textContent=idleText;for(const n of [alertNews,dueBox,actionList])n.replaceChildren();settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();listMore.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch,read={...ticket(),versions:new Map([[order.id,order.updated_at]])},timingData=rpc('admin_checkout_timing','get',{id:order.id}).catch(()=>null);let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
    remember([data.snapshot],read);onOrders();
@@ -493,7 +494,10 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
    // 付款時間：接在對帳後面、按鈕出現之前就放好，畫面不會跳動
    if(!s.p8591&&!s.overseas){const timing=renderTiming(order,s,await timingData,version);if(version!==epoch)return;if(timing)body.append(timing)}
    // 3. 商品
-   const items=renderItems(order);body.append(items);
+   const items=renderItems(order),cut=orderDiscountRows(s.discount);if(cut)items.append(cut);body.append(items);
+   // 有折扣的單退款：提醒照實付金額核對。退款中直接顯示，還沒開始退款的收在進階工具裡。
+   const warn=refundWarning(s.discount,s.received),refunding=s.status==='refund_pending';if(warn&&refunding)body.append(el('p','⚠ '+warn,'refund-discount'));
+   for(const p of raw)if(s.discount&&p.textContent?.startsWith('商品小計'))p.textContent+='（折扣後）';
    // 4. 動作
    const {main,other}=ownerButtons(order,s),open=['pending_review','awaiting_payment'].includes(s.status)&&!s.auto_cancelled&&!(s.received>0);
    if(s.p8591&&open&&!s.p8591.store_until){const b=el('button','🏪 已開專屬賣場','big-action ok');b.type='button';b.onclick=()=>{if(!confirm(`確定已在 8591 ${regionName(s)}為 ${s.code}（No. ${s.p8591.member}）開立專屬賣場，金額 NT$ ${s.p8591.payable}？按下後開始 24 小時倒數，逾時會自動取消。`))return;run(async()=>{const opened=await rpc('admin_checkout','open_store',{id:order.id});document.getElementById('orderDetailDialog')?.close();const done='已開專屬賣場，24 小時倒數開始；客人「我的訂單」已同步更新。';if(await reopened(openOrder(order.id,{fresh:true}),done))notify(done);showLineMessage(opened.code,opened.p8591.store_until,opened.p8591,p8591Region(opened))})};main.unshift(b)}
@@ -505,6 +509,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
    add('下單時間',taipei(s.created_at));add('Email',c.email);add('FB 名稱',c.fb_name);add('會員',data.user_id?'是（已登入下單）':'否（訪客）');add('同意條款',s.terms?`版本 ${s.terms}，${taipei(s.terms_accepted_at)}`:'');
    if(s.p8591?.payable!=null){add('商品小計',nt(s.p8591.subtotal));add(`8591 手續費（${s.p8591.fee_percent}%，最低 ${s.p8591.min_fee??6} 元，買家負擔）`,nt(s.p8591.fee))}if(s.p8591?.opened_at)add('8591 賣場',`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`);if(s.overseas?.contacted_at)add('海外聯繫',`已聯繫（${taipei(s.overseas.contacted_at)}），保留至 ${taipei(s.hold_until)}`);
    if(settled&&settled.gap>0){add('實收金額',nt(settled.received)+(settled.expr?`（${settled.expr}）`:''));add(`${SETTLE_KIND[settled.kind]||'差額'}（確認收款時記錄）`,nt(settled.gap))}
+   if(warn&&!refunding&&refundable(order))more.append(el('p','⚠ '+warn,'refund-discount'));
    if(tools.length){const t=el('div',null,'more-tools');t.append(...tools);more.append(el('h4','進階：部分收款、退款、退回入庫'),t)}
    const old=el('details',null,'raw-order');old.append(el('summary','收退款明細與完整訂單欄位'),...raw);more.append(old);
    // 錢都退完了：主按鈕就是「標記為已退款」，不用再進工具裡找。

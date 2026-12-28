@@ -4,7 +4,7 @@
 // are intercepted and answered locally, so nothing reaches production.
 //
 // Usage: node scripts/checkout-acceptance.cjs [screenshotDir]
-// The steps run as four parallel groups, each with its own database, server and browser (2 minutes at most).
+// The steps run as five parallel groups, each with its own database, server and browser (2 minutes at most).
 // GROUP=order|payment|rules|members runs one group; ROOT=<checkout dir> checks another version of the site.
 const http = require('http'), fs = require('fs'), path = require('path'), {pathToFileURL} = require('url');
 const {chromium, devices} = require('playwright');
@@ -13,7 +13,7 @@ const assert = require('assert/strict');
 const root = path.resolve(process.env.ROOT || path.resolve(__dirname, '..'));
 const shots = process.argv[2] || null;
 // Steps in one group may depend on earlier ones (order 2 -> 2b, 3 -> 4 -> 5 -> 14, 15, 16; members 19 -> 20 -> 21).
-const GROUPS = {order: ['1', '2', '2b', '3', '4', '5', '14', '15', '16'], payment: ['4b', '6', '6a', '7', '8'], rules: ['6b', '9', '10', '11', '12', '13', '17'], members: ['18', '19', '20', '21', '22']};
+const GROUPS = {order: ['1', '2', '2b', '3', '4', '5', '14', '15', '16'], payment: ['4b', '6', '6a', '7', '8'], rules: ['6b', '9', '10', '11', '12', '13', '17'], members: ['18', '19', '20', '21', '22'], discounts: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6']};
 const TOTAL = Object.values(GROUPS).flat().length, group = process.env.GROUP || '';
 if (group && !GROUPS[group]) throw new Error('GROUP must be one of ' + Object.keys(GROUPS).join(', '));
 // Local pages (127.0.0.1) use the test project (site-config.mjs); intercept that, never production.
@@ -176,7 +176,7 @@ else (async () => {
       return route.fulfill({status: 404, body: '{}'}); // analytics and anything else: never leaves the sandbox
     });
     await ctx.route('https://challenges.cloudflare.com/**', route => route.fulfill({contentType: 'text/javascript',
-      body: "window.turnstile={render:(el,o)=>{setTimeout(()=>o.callback('local-test-token'),50);return 'w1'},reset:()=>{},remove:()=>{}};"}));
+      body: "window.turnstile={render:(el,o)=>{window.__verify=()=>setTimeout(()=>o.callback('local-test-token'),50);window.__verify();return 'w1'},reset:()=>window.__verify(),remove:()=>{}};"}));
     const page = await ctx.newPage();
     page.on('pageerror', e => console.log('  page error:', e.message));
     // Seed the cart from a blank page: shop.html saves its own in-memory cart when it finishes loading and could overwrite the seed.
@@ -641,6 +641,60 @@ else (async () => {
       }
     }
     await page.context().close();
+  });
+
+  // ---------- 折扣（只有這一組會套用 discounts.sql；D1 先確認沒套用時和以前一樣） ----------
+  const disc = async (action, payload = {}) => (await q('select private.admin_discounts($1,$2::jsonb) d', [action, JSON.stringify(payload)]))[0].d;
+  const sale = async patch => { const st = await disc('status'); return disc('save_site', {version: st.version, enabled: true, percent: 5, starts_at: new Date(Date.now() - 60000).toISOString(), ends_at: new Date(Date.now() + 86400000).toISOString(), text: '週年慶感謝祭', ...patch}); };
+  const total = page => page.innerText('#total'), waitTotal = (page, text) => page.waitForFunction(t => document.querySelector('#total').innerText.replace(/\s+/g, ' ').includes(t), text, {timeout: 10000});
+  const orderRow = async () => (await q('select id,public_subtotal_twd total from orders order by created_at desc limit 1'))[0];
+  let discMember, session;
+  const memberPage = async cart => { const page = await newPage(cart); await page.evaluate(s => { for (const [k, v] of s) localStorage.setItem(k, v); }, session); await page.reload(); await page.waitForFunction(() => document.querySelector('input[name=line_name]').value === '折扣會員', null, {timeout: 10000}); return page; };
+  await step('D1 折扣 SQL 還沒套用：結帳頁和商品頁沒有任何折扣字樣，下單照原價', async () => {
+    const page = await newPage([{id: P.normal, qty: 1}]); await page.waitForSelector('#items >> text=測試商品 A');
+    assert.equal((await total(page)).trim(), '商品合計 NT$ 500'); await fill(page); await submit(page); assert.doesNotMatch(await page.innerText('body'), /折扣|原價/); assert.equal((await orderRow()).total, 500); await page.context().close();
+    const shop = await newPage(null, {start: '/shop.html'}); await shop.waitForSelector('#selfOrderNotice:not([hidden])'); assert.equal(await shop.locator('#siteDiscount,#cartDiscount').count(), 0); await shop.context().close();
+    await db.exec(fs.readFileSync(path.join(root, 'supabase/review/discounts.sql'), 'utf8')); await q("insert into auth.users(id,email) values($1,'owner@example.com') on conflict do nothing", [ADMIN]); await q('insert into private.discount_owner(user_id) values($1)', [ADMIN]);
+  });
+  await step('D2 個人折扣：會員登入後自動套用，三行金額、確認視窗、8591、訂單一致，用過就沒有', async () => {
+    const page = await newPage([{id: P.methods, qty: 2}], {start: '/account.html?next=checkout'}); await page.click('#tabSignUp'); const f = '#signUpForm ';
+    for (const [k, v] of [['email', 'discount-member@example.com'], ['password', 'discount-password-1'], ['password_confirm', 'discount-password-1'], ['line_id', 'discount-line'], ['line_name', '折扣會員'], ['fb_name', '折扣 FB']]) await page.fill(f + `input[name=${k}]`, v);
+    await page.click('#signUpButton'); await page.waitForURL(/checkout\.html/, {timeout: 15000}); await waitTotal(page, 'NT$ 240'); assert.doesNotMatch(await total(page), /折扣/);
+    session = (await page.evaluate(() => Object.entries(localStorage))).filter(([k]) => k !== 'wj_live_inquiry_cart_v1'); await page.context().close();
+    discMember = (await q("select id from auth.users where email='discount-member@example.com'"))[0].id;
+    await disc('issue', {id: crypto.randomUUID(), user_id: discMember, kind: 'fixed', value: 40, expires_at: null, reason: '老客人回饋'});
+    const p = await memberPage([{id: P.methods, qty: 2}]); await waitTotal(p, '個人折扣'); assert.match((await total(p)).replace(/\s+/g, ' '), /原價 NT\$ 240 個人折扣 −NT\$ 40 應付 NT\$ 200/);
+    await p.check('input[name=payment_method][value=p8591]'); await p.fill('input[name=p8591_member]', '1234567'); assert.match(await p.innerText('#p8591Amounts'), /200/); await p.check('input[name=accepted_terms]');
+    for (const width of [320, 390, 768, 1280]) { await p.setViewportSize({width, height: 900}); await p.waitForTimeout(120); await noOverflow(p); if (width === 390) await shot(p, 'D2-personal-390'); }
+    await p.waitForFunction(() => !document.querySelector('#submit').disabled); await p.click('#submit'); await p.waitForTimeout(400);
+    for (const id of ['#digitsOk', '#emailOk']) if (await p.isVisible(id)) { if (id === '#emailOk') { assert.match((await p.innerText('#confirmBody')).replace(/\s+/g, ' '), /原價.*240.*個人折扣.*40/); await shot(p, 'D2-confirm'); } await p.click(id); await p.waitForTimeout(300); }
+    await p.waitForFunction(() => !document.querySelector('#result').hidden, null, {timeout: 15000}); assert.match(await p.innerText('#orderSummary'), /折扣：個人折扣，原價 NT\$ 240，折 NT\$ 40/); assert.equal((await orderRow()).total, 200); await shot(p, 'D2-order'); await p.context().close();
+    const again = await memberPage([{id: P.methods, qty: 2}]); await waitTotal(again, '商品合計 NT$ 240'); await again.context().close();
+  });
+  await step('D3 全館 95 折：訪客也適用；英文；切到海外付款不折並說明', async () => {
+    await setConfig({max_unpaid_per_buyer: 9}); await sale({}); for (const lang of ['en', 'zh']) {
+      const page = await newPage([{id: P.normal, qty: 2}], {lang}); await waitTotal(page, 'NT$ 950'); assert.match((await total(page)).replace(/\s+/g, ' '), lang === 'zh' ? /原價 NT\$ 1,000 全館 95 折 −NT\$ 50 應付 NT\$ 950/ : /Original price NT\$ 1,000 Storewide 5% off −NT\$ 50 Amount due NT\$ 950/);
+      await noOverflow(page); await shot(page, 'D3-site-' + lang); if (lang === 'zh') { await openOther(page); await page.check('input[name=payment_method][value=wise]'); assert.match(await total(page), /商品合計 NT\$ 1,000[\s\S]*海外付款不會自動折扣/); await page.click('#twMethods >> nth=0').catch(() => {}); await page.check('input[name=payment_method][value=bank]'); assert.match(await total(page), /950/); await fill(page); await submit(page); assert.match(await page.innerText('#payInfo'), /應付金額：NT\$ 950/); assert.equal((await orderRow()).total, 950); }
+      await page.context().close(); }
+  });
+  await step('D4 結帳途中折扣變動：不成立、不自動重送，換成新金額，再按一次才下單', async () => {
+    const page = await newPage([{id: P.methods, qty: 1}]); await waitTotal(page, 'NT$ 114'); await fill(page); const before = (await q('select count(*)::int n from orders'))[0].n; await sale({percent: 10});
+    await page.waitForFunction(() => !document.querySelector('#submit').disabled); await page.click('#submit'); await page.waitForSelector('#emailConfirm[open]'); await page.click('#emailOk'); await page.waitForFunction(() => /折扣剛才有變動/.test(document.querySelector('#message').textContent), null, {timeout: 10000});
+    assert.match(await page.innerText('#message'), /還沒有下單.*應付 NT\$ 108（剛才顯示 NT\$ 114）/); assert.match(await total(page), /108/); assert.equal((await q('select count(*)::int n from orders'))[0].n, before); await shot(page, 'D4-changed');
+    await submit(page); assert.equal((await orderRow()).total, 108); await page.context().close();
+  });
+  await step('D5 兩個裝置同時開著同一張個人折扣：先送的用掉，後送的要重新確認，不會兩張都折', async () => {
+    await disc('issue', {id: crypto.randomUUID(), user_id: discMember, kind: 'percent', value: 50, expires_at: null, reason: '補償'});
+    const a = await memberPage([{id: P.methods, qty: 1}]), b = await memberPage([{id: P.methods, qty: 1}]); for (const p of [a, b]) { await waitTotal(p, 'NT$ 60').catch(async e => { throw new Error((p === a ? 'a ' : 'b ') + await total(p)); }); await p.check('input[name=payment_method][value=bank]'); await p.check('input[name=accepted_terms]'); }
+    await submit(a); assert.equal((await orderRow()).total, 60);
+    await b.waitForFunction(() => !document.querySelector('#submit').disabled); await b.click('#submit'); await b.waitForSelector('#emailConfirm[open]'); await b.click('#emailOk'); await b.waitForFunction(() => /折扣剛才有變動/.test(document.querySelector('#message').textContent), null, {timeout: 10000}); assert.match(await total(b), /全館 9 折[\s\S]*108/);
+    await a.context().close(); await b.context().close();
+  });
+  await step('D6 商店頁全館說明：9 種語言、320–1280 不超出；自填文字只在中文；關閉後不見', async () => {
+    for (const lang of ['zh', 'en', 'ja', 'ko', 'vi', 'th', 'id', 'es', 'pt']) { const page = await newPage([{id: P.normal, qty: 1}], {lang, start: '/shop.html'}); await page.waitForSelector('#siteDiscount'); const text = await page.innerText('#siteDiscount');
+      assert.match(text, lang === 'zh' ? /週年慶感謝祭[\s\S]*全館 9 折/ : /10\s?%/); if (lang !== 'zh') assert.doesNotMatch(text, /週年慶|全館/); assert.doesNotMatch(text, /[{}]/);
+      for (const width of [320, 390, 768, 1280]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(80); await noOverflow(page); } if (lang === 'zh') { await page.setViewportSize({width: 390, height: 844}); if (shots) await page.screenshot({path: path.join(shots, 'D6-shop.png')}); await page.selectOption('#language', 'ja').catch(() => {}); await page.waitForFunction(() => !/全館/.test(document.querySelector('#siteDiscount').textContent)); } await page.context().close(); }
+    const st = await disc('status'); await disc('save_site', {version: st.version, enabled: false}); const off = await newPage(null, {start: '/shop.html'}); await off.waitForSelector('#selfOrderNotice:not([hidden])'); assert.equal(await off.locator('#siteDiscount').count(), 0); await off.context().close();
   });
 
   await browser.close(); server.close();

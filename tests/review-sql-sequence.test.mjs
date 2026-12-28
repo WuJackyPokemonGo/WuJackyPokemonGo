@@ -1,8 +1,7 @@
 // 整合分支的草稿 SQL 依序全部套用，再逆序全部退回。每退一步，都要和套用那一步之前完全相同。本機 PGlite 假資料，不連任何資料庫。
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8'),R='supabase/review/';
-// [檔案, 回復檔]。payment-grace 沒有回復檔：self-checkout.sql 已含寬限，重跑不改任何東西。
-export const ORDER=[['checkout-notify-isolation','checkout-notify-isolation-rollback'],['checkout-safety-f1-f3-f4-f5','checkout-safety-f1-f3-f4-f5-rollback'],['checkout-report-version','checkout-report-version-rollback'],['payment-grace',null],['order-wait-reminders','order-wait-reminders-rollback'],['order-rules-and-timing','order-rules-and-timing-rollback'],['member-numbers','member-numbers-rollback'],['member-contacts','member-contacts-rollback'],['member-overview','member-overview-rollback'],['admin-checkout-paging','admin-checkout-paging-rollback']];
+import {ORDER} from './review-sql-order.mjs';
 const OWNER='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 async function setup(){
  const fx=await read('tests/checkout-fixture.sql'),a=fx.indexOf('-- BEGIN SUPABASE STAND-INS'),b=fx.indexOf('\n',fx.indexOf('-- END SUPABASE STAND-INS'))+1;
