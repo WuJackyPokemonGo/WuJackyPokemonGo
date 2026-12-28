@@ -17,6 +17,8 @@ select '函式錨點 '||n||' '||f as item,
  coalesce(position(b in src)>0 or (length(src)-length(replace(src,a,'')))/length(a)=1,false) as ok,
  case when src is null then '找不到函式' when position(b in src)>0 then '已經套用過' else '出現 '||(length(src)-length(replace(src,a,'')))/length(a)||' 次（要剛好 1 次）' end as detail
 from d
+union all select '自動取消的逾期條件（要含付款寬限）',coalesce(def ~ E'checkout_order:''\\|\\|o\\.id::text\n  where o\\.status in.*private\\.checkout_report_until\\(s\\.value\\)<=now\\(\\)\n  order by o\\.id ',false),case when def is null then '找不到函式' else '' end
+ from (select pg_get_functiondef(coalesce(to_regprocedure('private.checkout_expire_due_unsafe()'),to_regprocedure('private.checkout_expire_due()'))) def) e
 union all select '相依函式 '||x,to_regprocedure(x) is not null,'' from unnest(array['private.is_store_admin()','private.checkout_is_overseas(text)']) x
 union all select '相依資料表 '||x,to_regclass(x) is not null,'' from unnest(array['public.orders','public.customer_accounts','public.app_settings','public.audit_logs','auth.users']) x
 union all select '折扣資料表還不存在（或是退回後保留的）',true,coalesce(string_agg(tablename,'、'),'沒有') from pg_tables where schemaname='private' and tablename in('discount_owner','member_discounts','site_discount')

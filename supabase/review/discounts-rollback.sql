@@ -1,6 +1,7 @@
 -- 退回 discounts.sql（草稿，尚未執行）。函式改回原本的寫法。
 -- 退回前：先在後台關閉全館折扣、收回沒用過的個人折扣，並請客人重新整理結帳頁；否則開著舊頁面的客人會看到折扣，但訂單以原價成立。
--- 已成立的訂單金額不變（應付仍是折後金額），訂單資料裡的折扣紀錄也留著。退回後，報表的商品和分類金額會改用原價計算。
+-- 已成立的訂單金額不變（應付仍是折後金額），訂單資料裡的折扣紀錄也留著。退回後，報表的商品和分類金額會改用原價計算，有折扣的單加總會比訂單金額多；總營收不受影響。
+-- 店主登錄會移除：重新套用 discounts.sql 後要再登錄一次。
 -- 送過個人折扣、或動過全館設定時，資料會保留；從沒用過才整個移除。可重跑。
 begin;
 set local lock_timeout='5s';
@@ -38,6 +39,7 @@ drop function if exists private.checkout_discounts(uuid);
 drop function if exists private.site_discount_now();
 drop function if exists private.order_item_rate(uuid);
 drop function if exists private.discount_payable(text,integer,bigint);
+drop function if exists private.checkout_order_due(uuid);
 drop function if exists private.is_discount_owner();
 drop table if exists private.discount_owner;
 do $keep$

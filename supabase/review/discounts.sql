@@ -5,7 +5,7 @@
 -- 規則：個人折扣和全館折扣不疊加，用折最多的；一樣多用全館的，個人折扣留著。折後取整數、小數捨去，最少 NT$1。先折商品金額，再算 8591 手續費。海外付款不自動折。
 -- 金額只由這裡算。網頁會送來客人看到的折扣（discount），只拿來比對：不同就回 PT409 請客人重新確認，不會成立訂單。
 --   沒送 discount 的舊頁面：照它顯示的原價成立，不用掉個人折扣。
--- 個人折扣用在哪張訂單記在 member_discounts.order_id；那張訂單取消或逾期（status=cancelled）就自動可以再用，不用另外還。退款不還。
+-- 個人折扣用在哪張訂單記在 member_discounts.order_id；那張訂單取消，或已逾期待取消，就自動可以再用，不用另外還。退款不還。
 -- 權限：只有店主（private.discount_owner）能送、收回個人折扣和開關全館折扣。套用後要先登錄店主，見檔案最後；沒登錄時誰都不能用。
 -- 不用改 Edge Function。需要先有 self-checkout.sql（現在的正式版本）。和第二波各支先後都可以。可重跑。
 -- 退回：discounts-rollback.sql。退回前先關閉全館折扣。
@@ -46,10 +46,24 @@ create or replace function private.discount_payable(p_kind text,p_value integer,
  select greatest(1,case when p_kind='percent' then p_subtotal*(100-p_value)/100 else p_subtotal-p_value end)$$;
 revoke all on function private.discount_payable(text,integer,bigint) from public,anon,authenticated;
 
+-- 這張單已經逾期、下一次就會被自動取消嗎？條件直接取自 checkout_expire_due 本身，不另外寫一份，兩邊才會一致
+-- （已回報付款、已收款、8591 等開賣場、付款寬限都照它的規則）。以後若改了 checkout_expire_due 的條件，要重跑本檔。
+do $due$
+declare src text;cond text;
+begin
+ -- 已套用 checkout-notify-isolation.sql 時，原本的內容在 checkout_expire_due_unsafe。
+ src:=pg_get_functiondef(coalesce(to_regprocedure('private.checkout_expire_due_unsafe()'),'private.checkout_expire_due()'::regprocedure));
+ cond:=substring(src from E'checkout_order:''\\|\\|o\\.id::text\n  where (o\\.status in.*?)\n  order by o\\.id for update of o skip locked loop');
+ if cond is null or position('private.checkout_report_until(s.value)<=now()' in cond)=0 then raise exception 'discounts: expiry condition not found in checkout_expire_due';end if;
+ execute 'create or replace function private.checkout_order_due(p_order uuid) returns boolean language sql stable security definer set search_path='''' as $f$ select exists(select 1 from public.orders o join public.app_settings s on s.key=''checkout_order:''||o.id::text where o.id=p_order and ('||cond||'))$f$';
+end $due$;
+revoke all on function private.checkout_order_due(uuid) from public,anon,authenticated;
+
 -- unused／used／expired／revoked。找不到那張訂單時當成用過，不會多給一次。
+-- 用在逾期待取消的訂單上也算 unused：下單時會先取消那張單，折扣就能再用，結帳頁和後台要顯示一樣的結果。
 create or replace function private.member_discount_state(d private.member_discounts) returns text language sql stable security definer set search_path='' as $$
  select case when d.revoked_at is not null then 'revoked'
-  when d.order_id is not null and not exists(select 1 from public.orders o where o.id=d.order_id and o.status='cancelled') then 'used'
+  when d.order_id is not null and not exists(select 1 from public.orders o where o.id=d.order_id and o.status='cancelled') and not private.checkout_order_due(d.order_id) then 'used'
   when d.expires_at<=clock_timestamp() then 'expired' else 'unused' end$$;
 revoke all on function private.member_discount_state(private.member_discounts) from public,anon,authenticated;
 
@@ -76,6 +90,8 @@ begin
    -- 先鎖住再重新讀：兩個裝置同時下單時，後到的會看到折扣已經用掉。
    perform 1 from private.member_discounts where user_id=p_member and revoked_at is null order by id for update;
    select d.* into best from private.member_discounts d where d.user_id=p_member and private.member_discount_state(d)='unused'
+    -- 逾期單這時應該已經取消；萬一沒取消成功（例如正被鎖住），折扣還占用著，不能再用一次。
+    and (d.order_id is null or exists(select 1 from public.orders o where o.id=d.order_id and o.status='cancelled'))
     order by private.discount_payable(d.kind,d.value,p_subtotal),d.expires_at nulls last,d.created_at,d.id limit 1;
    if best.id is not null then own:=private.discount_payable(best.kind,best.value,p_subtotal);end if;
   end if;
