@@ -255,3 +255,5 @@ const singular = {
 export const singularLabel = (key, locale) => Object.hasOwn(singular,key)?singular[key][locale]:undefined;
 
 export const translatedLabel = (key, locale) => (rows[key]??backgroundLabels[key])?.[additionalLocales.indexOf(locale)];
+// 給 scripts/build-landing.mjs 產生各語言的字典檔。
+export {rows, singular, backgroundLabels};
