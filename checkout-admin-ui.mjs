@@ -52,6 +52,13 @@ export function refreshWaits(root,now=Date.now()){for(const w of root.querySelec
 export function paidBefore(sent,first,snapshot=null){if(!first&&snapshot?.received>=snapshot?.total)return `這張單先前已用收款紀錄收足 NT$ ${snapshot.received}，這次沒有更改。`;if(!first)return '已收款，但無法確認記錄的金額，請核對收款紀錄。';const kind=x=>x?.gap>0?x.kind:null;
  const same=Number(first.received)===sent.received&&(kind(first)??null)===(sent.diff_kind??null);
  return same?'':`這張單先前已記錄收款 NT$ ${first.received}${kind(first)?`（差額記為${SETTLE_KIND[first.kind]||'差額'} NT$ ${first.gap}）`:''}，這次沒有更改。金額不對的話，請用收款紀錄更正。`}
+// 自助訂單清單沒列完時的說明；列完了就不顯示。total 來自資料庫：新版回 matched，舊版只有沒搜尋時能用分頁件數。
+export function moreNote(data,listed,{state,query}={}){
+ const total=data.matched??(query?null:data.counts?.[state]??null);
+ if(data.next)return total>listed?`已列出 ${listed}／${total}`:`已列出 ${listed} 筆，還有更早的`;
+ if('next' in data)return '';
+ if(total===null)return listed>=200?`只列出最新 ${listed} 筆，可能還有更早的，請輸入更完整的內容`:'';
+ return total>listed?`已列出 ${listed}／${total}，其餘請用搜尋`:''}
 export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{},orderRows={turn:()=>0,turns:()=>new Map(),versions:()=>new Map()}}){
  // 看過的訂單：WJ 編號和狀態說法，給訂單管理的完整清單用，同一張單只有一種說法。
  // 完整訂單清單要用的 WJ 編號和狀態說法。編號不會變，一直留著；狀態說法會過期：
@@ -126,19 +133,26 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  const panel=el('section',null,'card checkout-panel');panel.append(el('h3','自助下單訂單'),el('p','付款回報只是客人回報；請核對截圖與實際入帳後，在訂單詳情按「確認收款」。','muted'));
  const tabs=el('div',null,'actions'),search=document.createElement('input');search.type='search';search.placeholder='WJ 編號、LINE 名稱、LINE ID、Email 或 8591 編號';search.setAttribute('aria-label','搜尋自助訂單');
  let listTurn=0;const listStatus=el('p',null,'muted list-status'),tabButtons=new Map();listStatus.setAttribute('role','status');
- const load=el('button','讀取自助訂單');load.type='button';const list=el('div');panel.append(load,tabs,search,listStatus,list);
+ const load=el('button','讀取自助訂單');load.type='button';const list=el('div'),listMore=el('div',null,'list-more');panel.append(load,tabs,search,listStatus,list,listMore);
  document.getElementById('ordersWorkspace')?.append(panel);
  // 不經過 run：打完字直接點分頁時，搜尋框的 change 會先觸發，不能讓它把按鈕鎖住、吃掉那一下。晚到的舊結果丟棄。
- async function loadList(){const version=epoch,read=ticket(),mine=++listTurn,stale=()=>version!==epoch||mine!==listTurn;let data;listStatus.className='muted list-status';listStatus.textContent='讀取中…';markTab();
+ async function loadList(){const version=epoch,read=ticket(),mine=++listTurn,stale=()=>version!==epoch||mine!==listTurn;let data;listStatus.className='muted list-status';listStatus.textContent='讀取中…';listMore.replaceChildren();markTab();
   try{data=await rpc('admin_checkout','list',{state,q:query})}catch(e){if(stale())return;list.replaceChildren();if(missing(e)){listStatus.textContent='';list.append(el('p','自助下單資料庫尚未套用。','muted'));return}
    listStatus.className='note-failed list-status';listStatus.textContent='自助訂單讀取失敗。';const again=el('button','重試','alt');again.type='button';again.onclick=()=>loadList();list.append(again);return}
-  if(stale())return;listStatus.textContent=query?`搜尋「${query}」・${STATE_NAME[state]}`:'';remember(data.orders,read);onOrders();
+  if(stale())return;remember(data.orders,read);onOrders();
   if(!tabButtons.size)for(const [k] of STATES){const b=el('button');b.type='button';b.onclick=()=>{setQuery();state=k;return loadList()};tabButtons.set(k,b);tabs.append(b)}
-  for(const [k,label] of STATES){const b=tabButtons.get(k);b.textContent=`${label}（${data.counts[k]??0}）`;b.dataset.count=data.counts[k]??0}markTab();
-  list.replaceChildren();if(!data.orders.length)list.append(el('p','沒有符合的訂單。','muted'));
-  const shown=[];for(const o of data.orders){const row=el('div',null,'checkout-row');const st=ownerStatus(o);row.append(el('span',st.label,'status-pill tone-'+st.tone),...(paymentWarnings(o.checks).length?[el('span','⚠ 付款待核對','status-pill tone-red')]:[]),...(settlementPill(o.settlement)?[el('span',settlementPill(o.settlement),'status-pill tone-orange settle-pill')]:[]),el('strong',o.code),el('span',`NT$ ${o.total}・${METHOD_NAME[o.payment_method]||o.payment_method}・${o.contact?.line_name||''}`+(o.p8591?.member?`・8591 No. ${o.p8591.member}${p8591DigitsUnusual(o.p8591.member)?'（位數異常）':''}・8591 應付 NT$ ${o.p8591.payable}`:'')),el('small',[taipei(o.created_at),storeState(o)].filter(Boolean).join('・')));const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);list.append(row);shown.push([o.id,row])}
-  fillNotes(notes,shown,m=>shown[0][1].before(m));
+  showCounts(data);list.replaceChildren();if(!data.orders.length)list.append(el('p','沒有符合的訂單。','muted'));
+  addRows(data.orders);showMore(data,data.orders.length,stale);
  }
+ function showCounts(data){for(const [k,label] of STATES){const b=tabButtons.get(k);b.textContent=`${label}（${data.counts[k]??0}）`;b.dataset.count=data.counts[k]??0}markTab()}
+ function addRows(orders){const shown=[];for(const o of orders){const row=el('div',null,'checkout-row');const st=ownerStatus(o);row.append(el('span',st.label,'status-pill tone-'+st.tone),...(paymentWarnings(o.checks).length?[el('span','⚠ 付款待核對','status-pill tone-red')]:[]),...(settlementPill(o.settlement)?[el('span',settlementPill(o.settlement),'status-pill tone-orange settle-pill')]:[]),el('strong',o.code),el('span',`NT$ ${o.total}・${METHOD_NAME[o.payment_method]||o.payment_method}・${o.contact?.line_name||''}`+(o.p8591?.member?`・8591 No. ${o.p8591.member}${p8591DigitsUnusual(o.p8591.member)?'（位數異常）':''}・8591 應付 NT$ ${o.p8591.payable}`:'')),el('small',[taipei(o.created_at),storeState(o)].filter(Boolean).join('・')));const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);list.append(row);shown.push([o.id,row])}
+  if(shown.length)fillNotes(notes,shown,m=>shown[0][1].before(m));return shown.map(r=>r[1])}
+ // 清單一次最多 200 筆：沒列完就寫清楚，資料庫支援翻頁時可以載入更多。
+ function showMore(data,listed,stale){const head=query?`搜尋「${query}」・${STATE_NAME[state]}`:'',note=moreNote(data,listed,{state,query});listStatus.className='muted list-status';listStatus.textContent=[head,note].filter(Boolean).join('・');listMore.replaceChildren();if(!note)return;
+  listMore.append(el('p',note,'muted'));if(!data.next)return;const more=el('button','載入更多','alt');more.type='button';listMore.append(more);
+  more.onclick=async()=>{if(more.dataset.busy)return;more.dataset.busy='1';more.textContent='讀取中…';const read=ticket();let next;
+   try{next=await rpc('admin_checkout','list',{state,q:query,before:data.next})}catch{if(stale())return;delete more.dataset.busy;more.textContent='載入更多';listMore.firstChild.className='note-failed';listMore.firstChild.textContent='沒有載入成功，請再按一次。已列出的訂單不受影響。';return}
+   if(stale())return;const at=document.activeElement===more;remember(next.orders,read);onOrders();showCounts(next);const rows=addRows(next.orders);showMore(next,listed+next.orders.length,stale);if(at)rows[0]?.querySelector('button')?.focus()}}
  function markTab(){for(const [k,b] of tabButtons){b.className=(k===state?'':'alt')+(['reported','awaiting_store','awaiting_contact','to_deliver'].includes(k)&&Number(b.dataset.count)>0?' attention':'');b.setAttribute('aria-pressed',String(k===state))}}
  // 有輸入字就先搜全部狀態，再點分頁縮小；清掉字就回到原本的分頁。
  function setQuery(){const q=search.value.trim();if(q===query)return false;if(q&&!query)stateBefore=state;state=q?'all':stateBefore;query=q;return true}
@@ -455,7 +469,7 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  function showProof(url){const d=el('dialog',null,'proof-lightbox'),img=document.createElement('img');img.src=url;img.alt='付款截圖';const close=el('button','✕ 關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};d.onclick=e=>{if(e.target===d){d.close();d.remove()}};d.append(close,img);document.body.append(d);d.showModal()}
  return {
   loadActions,loadOpen,orderInfo,findCode:async q=>{const read=ticket();remember((await rpc('admin_checkout','list',{state:'all',q})).orders,read)},set onOrders(f){onOrders=f},memberChanges:async()=>{try{return (await rpc('admin_members','list',{})).filter(m=>!m.is_admin&&m.unseen_changes?.length).length}catch(e){if(missing(e))return 0;throw e}},actionRows:data=>actionView(data,id=>run(()=>openOrder(id)),Date.now(),notes),acceptList:list=>{remember(list.orders,readOf.get(list));alerts.accept(list)},startAlerts(){alerts.start();showSound()},
-  clear(){epoch++;alerts.stop();notes.clear();known.clear();cancelDrafts.clear();payDrafts.clear();tabButtons.clear();listTurn++;listStatus.textContent='';state=stateBefore='reported';query=search.value='';resetSubs();memberSeq++;memberLoading=null;memberLoadedAt=0;memberRows=[];shownQ=loadingQ=null;allRows=false;mload.disabled=false;owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';openOrders.clear();checkText.textContent=idleText;for(const n of [alertNews,dueBox,actionList])n.replaceChildren();settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
+  clear(){epoch++;alerts.stop();notes.clear();known.clear();cancelDrafts.clear();payDrafts.clear();tabButtons.clear();listTurn++;listStatus.textContent='';state=stateBefore='reported';query=search.value='';resetSubs();memberSeq++;memberLoading=null;memberLoadedAt=0;memberRows=[];shownQ=loadingQ=null;allRows=false;mload.disabled=false;owner=null;ownerCodes=new Map();orderUser=null;mstatus.replaceChildren();msummary.textContent='';openOrders.clear();checkText.textContent=idleText;for(const n of [alertNews,dueBox,actionList])n.replaceChildren();settingsBody.replaceChildren();configVersion=null;list.replaceChildren();tabs.replaceChildren();listMore.replaceChildren();mlist.replaceChildren();document.querySelectorAll('dialog.temp-password,dialog.line-message').forEach(d=>d.remove())},
   async extendOrder(order,body,actions){const version=epoch,read={...ticket(),versions:new Map([[order.id,order.updated_at]])},timingData=rpc('admin_checkout_timing','get',{id:order.id}).catch(()=>null);let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
    remember([data.snapshot],read);onOrders();

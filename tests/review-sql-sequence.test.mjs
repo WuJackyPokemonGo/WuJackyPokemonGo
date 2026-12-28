@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8'),R='supabase/review/';
 // [檔案, 回復檔]。payment-grace 沒有回復檔：self-checkout.sql 已含寬限，重跑不改任何東西。
-export const ORDER=[['checkout-notify-isolation','checkout-notify-isolation-rollback'],['checkout-safety-f1-f3-f4-f5','checkout-safety-f1-f3-f4-f5-rollback'],['checkout-report-version','checkout-report-version-rollback'],['payment-grace',null],['order-wait-reminders','order-wait-reminders-rollback'],['order-rules-and-timing','order-rules-and-timing-rollback'],['member-numbers','member-numbers-rollback'],['member-contacts','member-contacts-rollback'],['member-overview','member-overview-rollback']];
+export const ORDER=[['checkout-notify-isolation','checkout-notify-isolation-rollback'],['checkout-safety-f1-f3-f4-f5','checkout-safety-f1-f3-f4-f5-rollback'],['checkout-report-version','checkout-report-version-rollback'],['payment-grace',null],['order-wait-reminders','order-wait-reminders-rollback'],['order-rules-and-timing','order-rules-and-timing-rollback'],['member-numbers','member-numbers-rollback'],['member-contacts','member-contacts-rollback'],['member-overview','member-overview-rollback'],['admin-checkout-paging','admin-checkout-paging-rollback']];
 const OWNER='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 async function setup(){
  const fx=await read('tests/checkout-fixture.sql'),a=fx.indexOf('-- BEGIN SUPABASE STAND-INS'),b=fx.indexOf('\n',fx.indexOf('-- END SUPABASE STAND-INS'))+1;
@@ -20,7 +20,7 @@ const state=async q=>({
 const diffNames=(a,b)=>Object.keys(a).flatMap(k=>{const x=new Set(a[k].map(r=>JSON.stringify(r))),y=new Set(b[k].map(r=>JSON.stringify(r)));return [...a[k].filter(r=>!y.has(JSON.stringify(r))),...b[k].filter(r=>!x.has(JSON.stringify(r)))].map(r=>k+':'+(r.n??r.t??r.policyname))});
 // 唯一例外：通知隔離的錯誤紀錄表，回復檔寫明保留（只是紀錄，不影響功能）。
 const same=(a,b,msg)=>{const d=diffNames(a,b).filter(n=>!/^(tables:checkout_failures|indexes:private\.checkout_failures_pkey)$/.test(n));assert.deepEqual([...new Set(d)],[],msg)};
-test('九支依序套用、再逆序退回：每一步都回到套用前的樣子，訂單和設定不受影響',async()=>{
+test('十支依序套用、再逆序退回：每一步都回到套用前的樣子，訂單和設定不受影響',async()=>{
  const {db,q}=await setup(),before=[],iso=async()=>(await q("select count(*)::int n from private.checkout_isolation_status() where state='ok'"))[0].n;
  const pid=(await q("insert into products(sku,name_zh) values('T','測試') returning id"))[0].id;await q("insert into orders(status,public_subtotal_twd,public_code) values('pending_review',80,'WJ-1226-AB2C')");
  const data=async()=>[await q('select id,status::text,public_subtotal_twd,public_code from orders'),await q('select key,value from app_settings order by 1'),await q('select id from products')],data0=await data();assert.ok(pid);
@@ -58,5 +58,5 @@ test('回報後版本時間會更新：舊畫面不能取消或確認收款，�
   await assert.rejects(()=>admin(action,{id,version:seen,...more}),/Order changed/);assert.equal((await admin(action,{id,version:await version(),...more})).status,end)}
 });
 test('第二波每一支 SQL 和退回檔：動任何東西之前先設等鎖上限，逾時整份退回',async()=>{
- for(const f of ['checkout-notify-isolation','checkout-safety-f1-f3-f4-f5','checkout-report-version','order-wait-reminders','order-rules-and-timing','member-numbers','member-contacts','member-overview'].flatMap(f=>[f,f+'-rollback'])){const lines=(await read(R+f+'.sql')).split('\n').filter(l=>l.trim()&&!l.startsWith('--'));assert.equal(lines[0],'begin;',f);assert.equal(lines[1],"set local lock_timeout='5s';",f)}
+ for(const f of ['checkout-notify-isolation','checkout-safety-f1-f3-f4-f5','checkout-report-version','order-wait-reminders','order-rules-and-timing','member-numbers','member-contacts','member-overview','admin-checkout-paging'].flatMap(f=>[f,f+'-rollback'])){const lines=(await read(R+f+'.sql')).split('\n').filter(l=>l.trim()&&!l.startsWith('--'));assert.equal(lines[0],'begin;',f);assert.equal(lines[1],"set local lock_timeout='5s';",f)}
 });
