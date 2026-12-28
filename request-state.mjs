@@ -1,6 +1,6 @@
 // 記住這個動作送出過什麼：逾時或斷線時，才說得準是「不確定有沒有成功」還是「只是沒讀到」。
 const READ_ACTION=/^(list|detail|settings|report|category_report|fee_quote|status|history|orders|admins|summary|activity|numbers|find_order|overview|export|preview)$/;
-const READ_RPC=/\/rpc\/(store_admin_status|admin_analytics_report|admin_background_catalog|admin_backup_document|admin_active_checkout|admin_crm_import_(suggestions|threads))\b/;
+const READ_RPC=/\/rpc\/(store_admin_status|admin_analytics_report|admin_background_catalog|admin_backup_document|admin_active_checkout|admin_active_visitors|admin_crm_import_(suggestions|threads))\b/;
 export function requestKind(url,init={}){const method=String(init.method||'GET').toUpperCase();
  if(method==='GET'||method==='HEAD'||/\/auth\/v1\//.test(url)||READ_RPC.test(url))return 'read';
  try{if(/\/rpc\//.test(url)&&READ_ACTION.test(JSON.parse(init.body)?.p_action))return 'read'}catch{}

@@ -10,10 +10,16 @@ export function activeRows(r){if(r.state!=='ok')return [el('p','讀不到「正�
  const rows=[el('p',r.members.length?`${r.members.length} 位會員正在結帳`:'目前沒有人在結帳',r.members.length?'active-count':'muted')];
  for(const m of r.members){const row=el('div',null,'checkout-row');row.append(el('strong',m.name||'（沒有名字）'),el('span',`${STEP_NAME[m.step]||'結帳中'}・${agoText(m.seconds)}`));rows.push(row)}
  rows.push(el('p',`已下單未付款 ${r.unpaid} 筆`,'active-unpaid'),el('p','只列已登入會員，訪客不會列出；5 分鐘沒動靜就當成離開。','muted'));return rows}
+// 「正在逛」：匿名的約略人數。統計關掉時沒有數字可看，要說清楚，不能寫成 0 人。
+export function createActiveVisitors(client){return async()=>{try{const {data,error}=await client.rpc('admin_active_visitors');if(error)return {state:missing(error)?'missing':'failed'};
+ return Number.isInteger(data?.count)&&typeof data.enabled==='boolean'?{state:'ok',count:data.count,enabled:data.enabled,capped:data.capped===true}:{state:'failed'}}catch{return {state:'failed'}}}}
+export function visitorRows(r){if(r.state!=='ok')return [el('p','讀不到「正在逛」的人數，請按「重新整理」再試。','note-failed')];
+ if(!r.enabled)return [el('p','匿名統計已關閉，沒有人數可以看。','muted')];
+ return [el('p',`最近 5 分鐘有動作：約 ${r.count} 人`,'active-count'),el('p',(r.capped?'今天的統計已達每日上限，實際人數可能更多。':'')+'匿名統計，看不到是誰。停著沒動作、停用統計的人不會算進去。','muted')]}
 // 今日總覽的區塊：看著總覽時每分鐘更新；離開總覽或登出就停。
-export function createActiveBlock({read,visible,every=60000,doc=document,later=(f,ms)=>setTimeout(f,ms),cancel=t=>clearTimeout(t)}){
- const box=el('section',null,'active-checkout'),body=el('div');box.hidden=true;box.append(el('h3','正在結帳'),body);let turn=0,timer=null;
- async function load(){const mine=++turn;cancel(timer);const r=await read();if(mine!==turn)return;box.hidden=r.state==='missing';body.replaceChildren(...(r.state==='missing'?[]:activeRows(r)));if(r.state!=='missing')next(mine)}
+export function createActiveBlock({title='正在結帳',rows=activeRows,read,visible,every=60000,doc=document,later=(f,ms)=>setTimeout(f,ms),cancel=t=>clearTimeout(t)}){
+ const box=el('section',null,'active-checkout'),body=el('div');box.hidden=true;box.append(el('h3',title),body);let turn=0,timer=null;
+ async function load(){const mine=++turn;cancel(timer);const r=await read();if(mine!==turn)return;box.hidden=r.state==='missing';body.replaceChildren(...(r.state==='missing'?[]:rows(r)));if(r.state!=='missing')next(mine)}
  function next(mine){timer=later(()=>{if(mine!==turn||!visible())return;doc.visibilityState==='visible'?load():next(mine)},every)}
  return {box,load,clear(){turn++;cancel(timer);box.hidden=true;body.replaceChildren()}}}
 const TAIL={price:'已成立的訂單金額不變；還沒送出的客人會看到「價格已更新」，要重新確認。',

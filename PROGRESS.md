@@ -1,3 +1,13 @@
+## 2026-12-29 後台「正在逛」（Claude；分支 claude/friendly-cray-active-visitors，未合併、未部署，SQL 未執行）
+
+- 今日總覽「正在結帳」下面多一塊「正在逛」：最近 5 分鐘有動作：約 N 人。匿名，看不到是誰、看了什麼。
+- 沿用現有匿名統計：網站前端沒有改、請求沒有增加。伺服器收到事件時，多記該分頁隨機值（加鹽雜湊）最後一次動作的時間，5 分鐘後不算並清掉；和每日統計的雜湊不同，對不起來。
+- 停著超過 5 分鐘沒動作、停用統計、瀏覽器開啟不追蹤的人不算；自稱爬蟲的不算。讀不到寫「讀不到」；統計關閉時寫已關閉，不寫 0 人；到每日上限（2 萬個事件）會說明人數可能更多。
+- 草稿 supabase/review/active-visitors.sql，先跑 -precheck（只讀），退回檔 -rollback。track_store_event 只加一句，原文要剛好找到一次，否則整份中止；這一句出錯也不影響統計。原有統計數字不變。
+- 改到 track_store_event 的其他 SQL（例如重跑 supabase/production/analytics.sql）會把這一句蓋掉，之後要重跑本檔。
+- 補驗：CSV 匯入改既有商品售價的提醒，已用瀏覽器實際點過。
+- 檢查：tests/active-visitors-20261229.test.mjs、scripts/active-checkout-check.cjs。未驗證：正式環境、實際爬蟲。
+
 ## 2026-12-28 後台「正在結帳」（Claude；分支 claude/friendly-cray-active-checkout-v2，未合併、未部署，SQL 未執行）
 
 - 今日總覽多一塊「正在結帳」：哪位會員、看購物車／填資料／送出中、幾分鐘前，旁邊寫已下單未付款幾筆。看著總覽時每分鐘更新。讀不到會寫「讀不到」，不會顯示成沒有人。
