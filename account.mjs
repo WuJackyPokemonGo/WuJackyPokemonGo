@@ -4,10 +4,13 @@ import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
 import {addPasswordToggles} from './password-eye.mjs';
+import {ownDiscounts,usable,nextExpiry,discountAmount,discountNote} from './member-discounts.mjs';
 const $=id=>document.getElementById(id);
 let locale=getLocale()==='zh'?'zh':'en',lastMessage=null,captchaToken='',widget=null,busy=false,profile=null,orders=[];
 const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+// 「我的折扣」由程式放在「我的訂單」前面：客人手上還沒更新的舊頁面也能用。
+{const card=n('section',null,'card account-card'),title=n('h2','我的折扣'),head=n('div',null,'section-head'),box=n('div');head.append(title);card.id='discountsCard';card.hidden=true;title.id='discountsTitle';title.tabIndex=-1;title.dataset.zh='我的折扣';title.dataset.en='My discounts';box.id='discounts';card.append(head,box);$('ordersCard').before(card)}
 const members=createMemberService({storage:localStorage});
 const checkout=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members.token()});
 const next=new URLSearchParams(location.search).get('next');
@@ -21,7 +24,7 @@ const relabelEyes=addPasswordToggles(document,shown=>shown?tr('隱藏密碼','Hi
 function translate(){relabelEyes();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.title=locale==='zh'?'Wu Jacky｜會員':'Wu Jacky | Account';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
 function render(){
  const s=members.session,forced=!!profile?.must_change_password;
- $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('ordersCard').hidden=!s||forced;
+ $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('ordersCard').hidden=!s||forced;renderDiscounts();
  const dl=$('profileList');dl.replaceChildren();dl.hidden=editing;$('profileForm').hidden=!editing;$('editProfile').hidden=!profile;$('profileActions').hidden=editing;
  if(profile)for(const [k,zh,en] of [['email','Email','Email'],['line_id','LINE ID','LINE ID'],['line_name','LINE 名稱','LINE name'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!profile[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',profile[k]))}
  let cart=[];try{cart=JSON.parse(localStorage.getItem('wj_live_inquiry_cart_v1')||'[]')}catch{}
@@ -36,13 +39,28 @@ function render(){
  // 最新的訂單放最上面並標示
  [...orders].sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).forEach((o,i)=>{const a=n('a',null,'order-row');if(!i)a.append(n('span',tr('最新訂單','Latest order'),'order-latest'));a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)});
 }
+// 我的折扣：沒有折扣就整塊不顯示；讀不到要說讀不到。和訂單分開讀、分開失敗。
+let gifts=null,giftTurn=0,giftTimer=null,giftAt=0,opening=null;// gifts：null 還沒讀到、'failed' 讀不到、陣列是清單
+const serverNow=()=>Date.now()+(checkout.serverClock?.offset||0);
+function renderDiscounts(){const box=$('discounts'),failed=gifts==='failed',list=Array.isArray(gifts)?usable(gifts,serverNow()):[],show=!!members.session&&!!profile&&!profile.must_change_password&&(failed||list.length>0);clearTimeout(giftTimer);$('discountsCard').hidden=!show;box.replaceChildren();if(!show)return;
+ if(failed){const again=n('button',tr('重試','Try again'),'secondary'),text=n('p',tr('暫時讀不到你的折扣，請按「重試」。','We could not load your discounts. Please try again.'));again.type='button';again.id='retryDiscounts';again.onclick=async()=>{again.disabled=true;await loadDiscounts();if($('discountsCard').hidden)$('ordersTitle').focus({preventScroll:true});else($('retryDiscounts')||$('discountsTitle')).focus({preventScroll:true})};text.setAttribute('role','alert');box.append(text,again);return}
+ const dl=n('dl',null,'contact-list');for(const d of list){const what=n('dt',null);what.append(n('strong',tr(...discountAmount(d))));what.style.color='var(--ink)';dl.append(what,n('dd',d.expires_at?tr('使用期限：','Use by: ')+fmt(d.expires_at):tr('沒有使用期限','No expiry date')))}box.append(dl,n('p',tr(...discountNote(list.length)),'small'));
+ const until=nextExpiry(list,serverNow());if(until!==null)giftTimer=setTimeout(renderDiscounts,Math.min(until-serverNow()+500,2147483647))}
+// 開頁時已經帶著登入讀過一次結帳設定，同一個人就直接用；登入、重試、回到這一頁才重讀。讀到一半換人或登出，結果不用。
+async function loadDiscounts(){const mine=++giftTurn,who=members.session?.user?.id,ready=opening?.who===who?opening.config:null;opening=null;if(!who)return;let found;
+ try{found=ownDiscounts(ready??await checkout.call('config'))}catch{found='failed'}
+ if(mine!==giftTurn||members.session?.user?.id!==who)return;gifts=found;giftAt=Date.now();renderDiscounts()}
+// 從結帳頁按返回，或切回這個分頁：折扣可能剛用掉。
+function recheckDiscounts(){if(loaded&&profile&&gifts!==null)loadDiscounts()}
+window.addEventListener('pageshow',e=>{if(e.persisted)recheckDiscounts()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-giftAt>30000)recheckDiscounts()});
 // 有登入時，第一次拿到會員資料前顯示「正在載入」，不要先閃「目前還沒有訂單」（Jacky 12/14）。
 let loaded=false,unread=null,turn=0;
 const UNREAD_OFFLINE=['連線不穩，暫時讀不到訂單。你沒有被登出，請按「重試」。','The connection is unstable, so your orders could not be loaded. You are still signed in. Please try again.'],UNREAD=['暫時讀不到訂單和會員資料，請按「重試」。','We could not load your orders and details. Please try again.'],UNREAD_ORDERS=['暫時讀不到訂單，請按「重試」。','We could not load your orders. Please try again.'],UNREAD_BUSY=['操作太頻繁，暫時讀不到訂單。請稍等一下再按「重試」。','Too many attempts, so your orders could not be loaded. Wait a moment, then try again.'];
 // 先切到載入畫面再讀資料；讀到一半登出或換帳號，舊的結果不寫回畫面。回傳這次的結果有沒有用上。
-async function refresh(){const mine=++turn,stale=()=>mine!==turn;loaded=false;unread=null;profile=null;orders=[];
+async function refresh(){const mine=++turn,stale=()=>mine!==turn;loaded=false;unread=null;profile=null;orders=[];gifts=null;giftTurn++;
  if(!members.session){loaded=true;render();return true}
- render();let found=null,list=[],failed=null;
+ render();loadDiscounts();let found=null,list=[],failed=null;
  // 會員資料和訂單共用 20 秒：沒有回應時不會等兩次。
  const until=Date.now()+20000,left=()=>Math.max(1,until-Date.now());
  try{found=await members.profile({timeout:left()});if(stale())return false;if(found&&!found.must_change_password)list=await checkout.myOrders({timeout:left()})}catch(e){failed=e}
@@ -75,13 +93,14 @@ $('signInForm').onsubmit=e=>{e.preventDefault();if(invalid($('signInForm'),'sign
 $('signUpForm').onsubmit=e=>{e.preventDefault();if(invalid($('signUpForm'),'signup'))return;let done=false;run(async()=>{const f=$('signUpForm');try{await members.signUp(Object.fromEntries(new FormData(f)),captchaToken)}finally{resetCaptcha()}f.password.value='';f.password_confirm.value='';tell('註冊完成，已登入。','Signed up and signed in.');done=true}).then(()=>{if(done)enter()})};
 $('changeForm').onsubmit=e=>{e.preventDefault();if(invalid($('changeForm'),'change'))return;let done=false;run(async()=>{const f=$('changeForm');await members.changePassword(f.password.value,f.password_confirm.value);f.password.value='';f.password_confirm.value='';tell('新密碼已設定。','Your new password is set.');done=true}).then(()=>{if(done)enter()})};
 // 先收起訂單和個資（讀到一半的結果也作廢），再等伺服器回應。
-$('signOut').onclick=()=>run(async()=>{turn++;editing=false;profile=null;orders=[];unread=null;loaded=true;$('profileForm').reset();tell('登出中…','Signing out…');const left=members.signOut();render();await left;tell('已登出。','Signed out.');render()});
+$('signOut').onclick=()=>run(async()=>{turn++;giftTurn++;gifts=null;opening=null;editing=false;profile=null;orders=[];unread=null;loaded=true;$('profileForm').reset();tell('登出中…','Signing out…');const left=members.signOut();render();await left;tell('已登出。','Signed out.');render()});
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate()};
 applyContactLink($('lineLink'));
 // ?tab=signup 直接開註冊頁，不等網路（Jacky 12/14）。
 if(new URLSearchParams(location.search).get('tab')==='signup')tab(true);
 async function boot(){translate();
- try{const config=await checkout.call('config');if(config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'account',callback:t=>{captchaToken=t},'expired-callback':()=>{captchaToken=''}})};document.head.append(script)}}catch{}
+ const who=members.session?.user?.id;
+ try{const config=await checkout.call('config');if(who&&members.session?.user?.id===who)opening={who,config};if(config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'account',callback:t=>{captchaToken=t},'expired-callback':()=>{captchaToken=''}})};document.head.append(script)}}catch{}
  if(new URLSearchParams(location.search).get('tab')==='signup')tab(true);
  if(await refresh()&&members.session&&profile&&!profile.must_change_password&&next==='checkout')after()}
 boot();
