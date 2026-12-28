@@ -59,10 +59,10 @@ body.atlas-page .menu-toggle{display:none}
  body.atlas-page .sectionhead{margin-bottom:10px;padding-bottom:8px}
  body.atlas-page .sectionhead h2{font-size:17px}
  body.atlas-page .sectionhead .subtle{line-height:1.5}
- body.atlas-page .view-bar{display:flex;flex-wrap:nowrap;align-items:stretch;gap:8px;margin-bottom:10px}
+ body.atlas-page .view-bar{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-bottom:10px}
  body.atlas-page .view-switch{flex:0 1 auto;min-width:0;margin:0;padding:0}
  body.atlas-page .view-switch button{min-height:44px;padding:4px 10px;font-size:13px;line-height:1.2}
- body.atlas-page .view-bar .global-entry{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:4px 8px;font-size:12px;line-height:1.2;white-space:normal;text-align:center}
+ body.atlas-page .view-bar .global-entry{flex:1 1 0;min-width:min(100%,6.2em);min-height:44px;margin:0;padding:4px 8px;font-size:12px;line-height:1.2;white-space:normal;text-align:center}
  body.atlas-page #globalEntryMap{min-height:44px}
 }
 @media(max-width:340px){body.atlas-page .top,body.atlas-page .top .nav.header-actions{gap:5px}body.atlas-page .top .brand{font-size:16px}}

@@ -1,11 +1,11 @@
-import {queryVariants} from './search-simplified.mjs';
+import {searchVariants} from './search-simplified.mjs';
 
 // Preserve compact searches such as "ShinyPikachu" and let separate words match across fields.
 export function normalizeSearchText(value){
  return String(value??'').normalize('NFKD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1').normalize('NFC').toLowerCase().trim();
 }
 export function matchesSearchText(fields,query){
- return queryVariants(String(query??'')).some(q=>matchesQuery(fields,q));
+ return searchVariants(String(query??'')).some(q=>matchesQuery(fields,q));
 }
 function matchesQuery(fields,query){
  // 「Pokémon Champions」是冠軍色背的活動名稱（背景圖鑑 BG-0288），整段當成 champions 搜尋。

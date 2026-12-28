@@ -26,11 +26,13 @@ test('未付款轉帳單：顯示回報入口，目前步驟可前往表單',asy
  const current=p.$('orderSteps').children.find(li=>li.attrs['aria-current']==='step');
  assert.ok(current);
  assert.equal(current.classList.contains('step-jump'),true);
- assert.equal(current.attrs.role,'button');
- assert.match(current.attrs['aria-label'],/前往回報付款/);
+ // li 保持清單項目，裡面放真的按鈕；名稱是畫面上的字加上去處，不另外用 aria-label 蓋掉。
+ assert.equal(current.attrs.role,undefined);
+ const go=current.children[0];assert.equal(current.children.length,1);assert.equal(go.type,'button');assert.equal(go.attrs['aria-label'],undefined);
+ assert.deepEqual(go.children.slice(2).map(n=>n.textContent),['待回報付款','，前往回報付款']);
  let jumped=false;
  p.$('paymentForm').scrollIntoView=()=>{jumped=true};
- current.onclick();
+ go.onclick();
  assert.equal(jumped,true);
  jumped=false;
  p.$('reportJump').onclick();
@@ -53,5 +55,5 @@ test('英文：回報入口與目前步驟使用英文說明',async()=>{
  const p=await page({lang:'en'});
  assert.equal(p.$('reportJump').hidden,false);
  const current=p.$('orderSteps').children.find(li=>li.attrs['aria-current']==='step');
- assert.equal(current.attrs['aria-label'],'Go to payment report');
+ assert.deepEqual(current.children[0].children.slice(2).map(n=>n.textContent),['Report pending',', go to payment report']);
 });

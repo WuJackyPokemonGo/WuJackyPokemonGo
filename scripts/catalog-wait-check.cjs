@@ -7,7 +7,7 @@ const snapshot=JSON.parse(fs.readFileSync(path.join(root,'data/catalog-snapshot.
 // 目前備份裡沒有多張圖的商品：借別件的圖補第二張，頁面讀到的備份也用這一份
 const many=backup.find(p=>p.images.length>1&&p.price>0)||backup.find(p=>p!==base&&p.images.length&&p.price>0);if(many.images.length<2)many.images.push({...backup.findLast(p=>p!==many&&p.images.length).images[0],is_primary:false});
 (async()=>{
- const server=http.createServer((q,r)=>{if(q.url.split('?')[0]==='/data/catalog-snapshot.json'){r.writeHead(200,{'content-type':'application/json'});return r.end(JSON.stringify(snapshot))}const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
+ const server=http.createServer((q,r)=>{if(q.url==='/blank'){r.writeHead(200,{'content-type':'text/html'});return r.end('<!doctype html><title>blank</title>')}if(q.url.split('?')[0]==='/data/catalog-snapshot.json'){r.writeHead(200,{'content-type':'application/json'});return r.end(JSON.stringify(snapshot))}const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch();
  const slow={first:300,rest:7000,version:5000};
  async function open(url,{times=slow,rows=[fresh,...backup],cart=null,down=false,page2=false,clock=false}={}){
@@ -71,6 +71,8 @@ const many=backup.find(p=>p.images.length>1&&p.price>0)||backup.find(p=>p!==base
  // 頁面在背景時店主切換開關：放超過 5 分鐘回來才重讀，三個事件只打一次；畫面、購物車不動。
  for(const from of [false,true])await step(`20 ${from?'開→關':'關→開'}`,async()=>{const {p,c,s}=await open('blank');await p.close();const q=await c.newPage(),name=from?'開→關':'關→開';await q.addInitScript(v=>{if(!localStorage.getItem('wj_live_inquiry_cart_v1'))localStorage.setItem('wj_live_inquiry_cart_v1',v)},JSON.stringify([{id:base.id,qty:2}]));await q.clock.install();s.config=0;s.now=from;s.cfg=()=>s.bad?{}:{on:s.now,wait:s.lag||0};s.times=quick;await q.goto(origin+'/shop.html?lang=zh');s.text=id=>q.evaluate(v=>{const n=document.getElementById(v);return n&&!n.hidden?n.innerText:''},id);
   const run=async sec=>{for(let i=0;i<sec;i++){await q.clock.runFor(1000);await wait(12)}},hide=v=>q.evaluate(h=>{Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'))},v),back=async()=>{await hide(false);await q.evaluate(()=>{window.dispatchEvent(new Event('online'));window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))})},cart=()=>q.evaluate(()=>localStorage.getItem('wj_live_inquiry_cart_v1')),can=async()=>await canBuy(q)>0;
+  // 先等目錄和第一次設定都讀完再推時鐘；不然電腦忙時假時鐘跑得比回應快，會先切到備份、恢復後照設計多讀一次。
+  for(let i=0;i<400&&!(s.config&&/\d+ 件/.test(await s.text('count'))&&(await can()||await said(s)));i++)await wait(50);
   await run(6);await wait(200);ok(s.config===1&&await can()===from,`20 ${name}：開頁讀 1 次`,'問 '+s.config+' 次');const kept=await cart();
   await hide(true);await run(60);await back();await run(5);ok(s.config===1,`20 ${name}：短時間切換分頁不重讀`,'問 '+s.config+' 次');
   s.now=!from;await hide(true);await run(400);ok(s.config===1,`20 ${name}：在背景時不讀`);

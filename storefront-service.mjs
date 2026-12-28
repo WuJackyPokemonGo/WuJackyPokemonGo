@@ -1,5 +1,5 @@
 import {normalizeSearchText} from './search-text.mjs';
-import {queryVariants} from './search-simplified.mjs';
+import {searchVariants} from './search-simplified.mjs';
 import {REGION_NAMES} from './region-names.mjs';
 import {catalogAssetPath} from './catalog-assets.mjs';
 import {allLocalPokemonNames} from './pokemon-names.mjs';
@@ -72,7 +72,7 @@ export function searchMatch(p,keyword){
  const indiaCostumes=names.some(name=>/\bsaree\b|\bkurta\b|紗麗|庫爾塔/i.test(name??''))?['サリー','クルタ','사리','쿠르타']:[];
  const colors=names.some(name=>/festival of colors|色彩節|灑紅節/i.test(name??''))?['ホーリー祭','色の祭典','홀리 축제']:[];
  const fields=[...names,p.sku,...tags,...localNames,...localProductNames(p),...regions,...indiaCostumes,...colors];
- return queryVariants(term).some(q=>matchesPreciseProductSearch(p,q,fields));
+ return searchVariants(term).some(q=>matchesPreciseProductSearch(p,q,fields));
 }
 export function inquiryText(products,cart,note='',locale='zh'){
  const lines=[tr('Wu Jacky Pokémon GO 購物清單','Wu Jacky Pokémon GO — '+t('購物車',locale),locale),tr('（此購物清單不代表訂單成立）','(This cart list is not a confirmed order.)',locale),''];let total=0,unknown=false;

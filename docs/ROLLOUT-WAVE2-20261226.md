@@ -37,8 +37,8 @@ select to_regprocedure('private.checkout_report_until(jsonb)') is not null as pa
 
 | 順序 | 檔案 | 做完確認 | 退回檔 |
 |---|---|---|---|
-| 1 | checkout-notify-isolation.sql | `select * from private.checkout_isolation_status()` 全部是 ok | checkout-notify-isolation-rollback.sql |
-| 2 | checkout-safety-f1-f3-f4-f5.sql | 狀態仍全部是 ok | checkout-safety-f1-f3-f4-f5-rollback.sql |
+| 1 | checkout-notify-isolation.sql | `select * from private.checkout_isolation_status()`：`required` 是 true 的都要是 ok；選用函式（false）可以是 ok 或 absent | checkout-notify-isolation-rollback.sql |
+| 2 | checkout-safety-f1-f3-f4-f5.sql | 同一個查詢，5 項全部是 ok，不能再有 absent | checkout-safety-f1-f3-f4-f5-rollback.sql |
 | 3 | checkout-report-version.sql | 測試單：後台開著訂單時送出付款回報，舊畫面按取消會被擋；重新打開後仍可取消 | checkout-report-version-rollback.sql |
 | 4 | order-wait-reminders.sql | 排程 `wj-order-wait-reminders` 剛好一個 | order-wait-reminders-rollback.sql |
 | 5 | order-rules-and-timing.sql | 結帳頁顯示未付款筆數；新訂單的後台付款時間有內容 | order-rules-and-timing-rollback.sql |
@@ -54,6 +54,8 @@ select to_regprocedure('private.checkout_report_until(jsonb)') is not null as pa
 - 套完之前，每次取消訂單後，重新打開那張單再看一次有沒有新的付款回報；有就先核對款項，不要直接當成已取消處理。
 
 八支和它們的退回檔，等資料庫的鎖都最多 5 秒；等不到就整份退回，什麼都不會改，稍後再試即可。第 6、7 支會短暫鎖住會員資料，請在人少的時候執行。
+
+第 2、3 支之間不做人工取消：後台先不要按「取消訂單」，等第 3 支套完、確認正常再恢復。
 
 第 2 和第 4 支要在同一個時段做完，否則沒有「回報太久沒核對」的提醒。
 

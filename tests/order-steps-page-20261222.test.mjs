@@ -27,14 +27,16 @@ const CASES=[
  ['海外待報價',{payment_method:'wise',overseas:{}},'✓訂單成立 ●待聯繫報價 ○待確認收款 ○待交貨','✓Placed ●Quote pending ○Confirm pending ○Delivery pending'],
  ['海外已報價',{payment_method:'wise',overseas:{contacted_at:past}},'✓訂單成立 ✓已聯繫報價 ●待確認收款 ○待交貨','✓Placed ✓Contacted ●Confirm pending ○Delivery pending']];
 const items=p=>p.$('orderSteps').children;
-const drawn=p=>items(p).map(li=>(li.children[0].textContent||'○')+li.children[2].textContent).join(' ');
+// 可回報時，目前步驟的內容包在 li 裡的按鈕中。
+const inside=li=>li.children[0].className==='step-go'?li.children[0].children:li.children;
+const drawn=p=>items(p).map(li=>(inside(li)[0].textContent||'○')+inside(li)[2].textContent).join(' ');
 const STATE={zh:{'✓':'已完成：','●':'目前步驟：','○':'尚未開始：','✕':'已停止：'},en:{'✓':'Completed: ','●':'Current step: ','○':'Not started: ','✕':'Stopped: '}};
 
 for(const [name,order,zh,en] of CASES)for(const lang of ['zh','en'])test(`${name} ${lang}`,async()=>{
  const p=await page({lang,order}),want=lang==='zh'?zh:en;
  assert.equal(drawn(p),want);
- for(const li of items(p)){const icon=li.children[0].textContent||'○';
-  assert.equal(li.children[0].attrs['aria-hidden'],'true');assert.equal(li.children[1].textContent,STATE[lang][icon]);
+ for(const li of items(p)){const [dot,state]=inside(li),icon=dot.textContent||'○';
+  assert.equal(dot.attrs['aria-hidden'],'true');assert.equal(li.attrs.role,undefined);assert.equal(state.textContent,STATE[lang][icon]);
   assert.equal(li.attrs['aria-current'],icon==='●'?'step':undefined)}
  assert.equal(p.$('orderSteps').attrs['aria-label'],lang==='zh'?'訂單進度':'Order progress');
  // 「已…」一定打勾，「待…」一定不打勾；停止的訂單沒有「待…」

@@ -35,7 +35,12 @@ h1{font-size:28px;margin:0 0 8px}.g-lead{color:var(--muted);line-height:1.8;marg
 .email-link{overflow-wrap:anywhere}
 .g-footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px;line-height:1.9}
 @media(max-width:560px){.g-toc ol{columns:1}h1{font-size:24px}.g-sec{padding:14px}.g-brand{font-size:20px}.g-actions{width:100%}.g-actions select{flex:1}.g-line{flex:1;justify-content:center}}
+/* 字放大到語言和 LINE 放不進同一列時才分兩行（em 跟著字級變，一般字級不受影響）。 */
+.g-top{container:g-top/inline-size}
+@container g-top (max-width:14em){.g-actions{flex-wrap:wrap;min-width:0}.g-actions>*{min-width:0;max-width:100%}.g-actions select{flex-basis:100%}}
 @media(min-width:769px){.g-sec,.g-faq{scroll-margin-top:130px}}
+/* 手機橫向（畫面很矮）：頁首不固定，鍵盤移到的連結才不會被蓋住。 */
+@media(min-width:769px) and (max-height:500px){.g-header{position:static}.g-sec,.g-faq{scroll-margin-top:16px}}
 /* iPhone Safari：輸入框字級小於 16px 時聚焦會自動放大頁面。手機寬度下文字輸入一律 16px（不禁止縮放，12/16） */
 @media(max-width:700px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px}}
 @media(max-width:700px){#language{font-size:16px!important}}

@@ -24,3 +24,9 @@ export function queryVariants(term){
  const traditional=convert(term,SURE);
  return traditional===term?[term]:[...new Set([term,traditional,convert(term,ALT,SURE)])];
 }
+// 「暗空」「暗黑蒼穹」（Dark Skies）和店裡寫的「紫黑」是同一種背景：多試一次「紫黑」，結果和搜「紫黑」一樣。
+const DARK_SKIES=/暗黑蒼穹|暗空/gu;
+export function searchVariants(term){
+ const all=queryVariants(term);
+ return [...new Set([...all,...all.map(q=>q.replace(DARK_SKIES,'紫黑'))])];
+}

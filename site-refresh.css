@@ -249,14 +249,18 @@ body.atlas-page .activity-variants .cardzoom .cardvisual{aspect-ratio:1;min-heig
 .global-entry{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--wj-gold-line);background:#fff3d6;color:#5b3d08;font-weight:800;font-size:14px;cursor:pointer}
 body.atlas-page .activity-feed.ev-feed{margin:28px 0 8px;padding:16px;border:1px solid var(--wj-line);border-radius:18px;background:#fffaf0e6}
 body.atlas-page .ev-feed:not(.is-open) .ev-feed-body{display:none}
+/* 字放大到標題和展開鈕放不進同一列時才分兩行；一般字級不受影響。 */
+body.atlas-page .activity-feed.ev-feed{container:ev-feed/inline-size}
+@container ev-feed (max-width:12em){.ev-feed-head{flex-wrap:wrap}.ev-feed-title{min-width:0;overflow-wrap:anywhere}.ev-feed-toggle{max-width:100%}}
 
 /* ---------- Atlas: world map ---------- */
 .map-view{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;align-items:start}
 .map-view[hidden]{display:none}
-.map-shell{position:relative;border-radius:18px;overflow:hidden;background:#cfe6f5;border:1px solid #e5e7eb}
+/* 縮放鈕、說明、來源排在地圖下面，不蓋住標記。 */
+.map-shell{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;border-radius:18px;overflow:hidden;background:#cfe6f5;border:1px solid #e5e7eb}
 /* Keep room for the loading message only until the map has drawn. */
 .map-shell:has(#mapStatus:not(:empty)){min-height:180px}
-#worldMap{display:block;width:100%;height:auto;aspect-ratio:820/390;cursor:grab;user-select:none;-webkit-user-select:none}
+#worldMap{display:block;flex:0 0 100%;width:100%;min-width:0;height:auto;aspect-ratio:820/390;cursor:grab;user-select:none;-webkit-user-select:none}
 #worldMap:active{cursor:grabbing}
 .map-ocean{fill:#cfe6f5}
 .map-land{fill:#fdfbf4;stroke:#c9bfa3;stroke-width:.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -269,12 +273,12 @@ body.atlas-page .ev-feed:not(.is-open) .ev-feed-body{display:none}
 .map-marker:focus-visible .pin{stroke:#b36e17;stroke-width:5}
 .map-marker .count{fill:#3d2c08;font-size:11px;font-weight:800;pointer-events:none}
 .map-marker .label{fill:#3d2c08;stroke:#fff;stroke-width:3.5;paint-order:stroke;font-size:14px;font-weight:800;pointer-events:none}
-.map-zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+.map-zoom{display:flex;gap:6px;margin:8px 0 8px 12px}
 .map-zoom button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid #cfc3a4;background:var(--wj-paper);color:var(--wj-ink);font-weight:850;font-size:16px;cursor:pointer}
 .map-zoom button:disabled{opacity:.5;cursor:default}
-.map-legend{position:absolute;left:12px;top:10px;margin:0;padding:4px 8px;border-radius:8px;background:#3d2c08d9;color:#fff;font-size:12px;max-width:calc(100% - 24px)}
-.map-credit{position:absolute;right:10px;bottom:8px;color:#4b5563;font-size:11px}
-.map-status{position:absolute;inset:auto 12px 64px;margin:0;color:#3d2c08;font-size:13px}
+.map-legend{flex:1 1 8em;min-width:0;margin:4px 0;padding:0 12px 0 0;color:#3d2c08;font-size:12px;line-height:1.4}
+.map-credit{display:inline-flex;align-items:center;min-height:32px;margin:0 12px 4px auto;color:#4b5563;font-size:11px}
+.map-status{flex:0 0 100%;order:-1;box-sizing:border-box;margin:0;padding:10px 12px;color:#3d2c08;font-size:13px}
 .map-status:empty{display:none}
 .map-status button{margin-left:8px}
 .map-side{display:grid;gap:12px;padding:14px;border:1px solid var(--wj-line);border-radius:18px;background:var(--wj-card);min-width:0}
@@ -637,7 +641,7 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 .footer .footer-privacy .clear{padding:6px 0;font-size:12px;color:#62748d;text-decoration:underline}
 .footer .footer-privacy .privacy-note{margin-top:0}
 .footer a{white-space:nowrap}
-.footer a.email-link,footer.wrap a.email-link{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0}
+.footer a.email-link,footer.wrap a.email-link,.footer a.ig-link,footer.wrap a.ig-link{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0}
 .footer-links{min-width:0;max-width:100%}
 .header-actions>.header-email{display:flex;align-items:center;justify-content:center;grid-column:1 / -1;flex:1 0 100%;width:auto;max-width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin-top:8px;padding:8px 12px;background:#00713e;border-radius:10px;color:#fff;font-weight:700;text-decoration:none;text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 /* 頁尾社群連結：手機兩行（LINE·Facebook／Instagram），寬螢幕一行 */
@@ -665,7 +669,13 @@ body.landing-page .hero-banner .hero-inner{justify-items:center;text-align:cente
 /* C+A 配色（Jacky 12/08）：金色立體＝主要動作；白底咖啡框＝加入購物車；米色金邊提示框 */
 .btn.buy-now,body.home-page .card-actions .buy-now{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}
 body.home-page .card-actions .buy-now~.card-add{background:#fff;border:2px solid #4b370f;color:#4b370f}
-.cartbar-actions{display:flex;gap:8px;flex-shrink:0}
+/* 件數先折行，還是放不下時兩顆按鈕才上下排；放得下就維持一列。 */
+.cartbar-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:0 1 auto}
+#cartCount{flex:1 1 0}
+/* 結帳列跟著字變高時，頁尾多留空間，最後一項才不會被蓋住；一般字級算出來仍是原本的 23px。 */
+@media(max-width:700px){body.shop-page:has(#cartbar:not([hidden])) .footer{padding-bottom:max(23px,calc(6em - 49px))}}
+/* 印尼文按鈕最長，窄螢幕會排成兩排，頁尾再多留一些。 */
+@media(max-width:900px){body.shop-page:has(#cartbar:not([hidden])):lang(id) .footer{padding-bottom:max(60px,calc(6em - 49px))}}
 .cartbar .cartbar-checkout,body.home-page .cartbar .cartbar-checkout{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}
 .cartbar-checkout[hidden]{display:none}
 #buyNow{margin-top:10px}#buyNow[hidden]{display:none}
