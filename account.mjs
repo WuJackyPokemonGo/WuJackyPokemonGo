@@ -43,7 +43,7 @@ function render(){
 let gifts=null,giftTurn=0,giftTimer=null,giftAt=0,opening=null;// gifts：null 還沒讀到、'failed' 讀不到、陣列是清單
 const serverNow=()=>Date.now()+(checkout.serverClock?.offset||0);
 function renderDiscounts(){const box=$('discounts'),failed=gifts==='failed',list=Array.isArray(gifts)?usable(gifts,serverNow()):[],show=!!members.session&&!!profile&&!profile.must_change_password&&(failed||list.length>0);clearTimeout(giftTimer);$('discountsCard').hidden=!show;box.replaceChildren();if(!show)return;
- if(failed){const again=n('button',tr('重試','Try again'),'secondary'),text=n('p',tr('暫時讀不到你的折扣，請按「重試」。','We could not load your discounts. Please try again.'));again.type='button';again.id='retryDiscounts';again.onclick=async()=>{again.disabled=true;await loadDiscounts();if($('discountsCard').hidden)$('ordersTitle').focus({preventScroll:true});else($('retryDiscounts')||$('discountsTitle')).focus({preventScroll:true})};text.setAttribute('role','alert');box.append(text,again);return}
+ if(failed){const again=n('button',tr('重試','Try again'),'secondary'),text=n('p',tr('暫時讀不到你的折扣，請按「重試」。','We could not load your discounts. Please try again.'));again.type='button';again.id='retryDiscounts';again.onclick=async()=>{again.disabled=true;await loadDiscounts();if($('discountsCard').hidden)$('ordersTitle')?.focus({preventScroll:true});else($('retryDiscounts')||$('discountsTitle')).focus({preventScroll:true})};text.setAttribute('role','alert');box.append(text,again);return}
  const dl=n('dl',null,'contact-list');for(const d of list){const what=n('dt',null);what.append(n('strong',tr(...discountAmount(d))));what.style.color='var(--ink)';dl.append(what,n('dd',d.expires_at?tr('使用期限：','Use by: ')+fmt(d.expires_at):tr('沒有使用期限','No expiry date')))}box.append(dl,n('p',tr(...discountNote(list.length)),'small'));
  const until=nextExpiry(list,serverNow());if(until!==null)giftTimer=setTimeout(renderDiscounts,Math.min(until-serverNow()+500,2147483647))}
 // 開頁時已經帶著登入讀過一次結帳設定，同一個人就直接用；登入、重試、回到這一頁才重讀。讀到一半換人或登出，結果不用。
@@ -60,7 +60,7 @@ const UNREAD_OFFLINE=['連線不穩，暫時讀不到訂單。你沒有被登出
 // 先切到載入畫面再讀資料；讀到一半登出或換帳號，舊的結果不寫回畫面。回傳這次的結果有沒有用上。
 async function refresh(){const mine=++turn,stale=()=>mine!==turn;loaded=false;unread=null;profile=null;orders=[];gifts=null;giftTurn++;
  if(!members.session){loaded=true;render();return true}
- render();loadDiscounts();let found=null,list=[],failed=null;
+ render();let found=null,list=[],failed=null;loadDiscounts();
  // 會員資料和訂單共用 20 秒：沒有回應時不會等兩次。
  const until=Date.now()+20000,left=()=>Math.max(1,until-Date.now());
  try{found=await members.profile({timeout:left()});if(stale())return false;if(found&&!found.must_change_password)list=await checkout.myOrders({timeout:left()})}catch(e){failed=e}
