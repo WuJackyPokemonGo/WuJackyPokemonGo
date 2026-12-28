@@ -14,7 +14,8 @@ export async function shop(order='base',{apply=true}={}){
   alter table public.inventory_movements add column if not exists created_at timestamptz not null default now();create table public.expenses(id uuid,amount_twd int,voided_at timestamptz,spent_at date);alter table public.audit_logs add column if not exists request_id uuid`);
  for(const f of ['money_value','sync_order_money','admin_store_operation'])await db.exec(cut(fin,'create or replace function private.'+f+'(','end $$;'));
  for(const f of ['category_sales'])await db.exec(cut(await read('supabase/production/reporting.sql'),'create or replace function private.'+f+'(','end $$;'));
- await db.exec('set check_function_bodies=off');await db.exec(cut(await read('supabase/production/reporting.sql'),'create or replace function private.business_report(','end $$;'));
+ await db.exec('set check_function_bodies=off');await db.exec(cut(await read('supabase/production/reporting.sql'),'create or replace function private.business_report(','end $$;'));await db.exec('set check_function_bodies=on'); // 和正式資料庫的預設一樣；關著會漏掉「宣告先被拿掉」這種錯
+
  const q=async(s,p=[])=>(await db.query(s,p)).rows;await q("insert into auth.users(id,email) values($1,'owner@test.invalid'),($2,'helper@test.invalid')",[OWNER,HELPER]);await q('insert into admin_profiles values($1)',[HELPER]);
  const as=id=>q("select set_config('request.jwt.claim.sub',$1,false)",[id??'']);await as(OWNER);
  const wave=async()=>{for(const [f] of ORDER)await db.exec(await sql(f))},disc=async()=>{if(!apply)return;await db.exec(await sql('discounts'));await q('insert into private.discount_owner(user_id) values($1)',[OWNER])};

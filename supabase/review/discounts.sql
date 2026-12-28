@@ -163,9 +163,14 @@ grant execute on function public.admin_discounts(text,jsonb) to authenticated;
 
 -- 既有函式只加這幾處。每個要改的地方都要剛好找到一次，否則中止，什麼都不改。已套用就跳過。
 do $patch$
-declare src text;r record;
+declare fn text;was text;src text;r record;
 begin
- for r in select * from (values
+ -- 同一個函式全部換完才寫回去一次：逐條寫回會出現「變數宣告已經拿掉、後面還在用」的中間狀態，資料庫會拒絕。
+ foreach fn in array array['private.self_checkout(text,jsonb,text)','private.checkout_snapshot(uuid)','private.business_report(date,date)','private.category_sales(date,date)'] loop
+  -- 測試庫可能沒有報表函式；結帳的兩個一定要有。
+  if fn in('private.business_report(date,date)','private.category_sales(date,date)') and to_regprocedure(fn) is null then raise notice 'discounts: % not found, skipped',fn;continue;end if;
+  was:=pg_get_functiondef(fn::regprocedure);src:=was;
+  for r in select * from (values
   (1,'private.self_checkout(text,jsonb,text)',$a$ pending_count integer;until_at timestamptz;$a$,$b$ disc jsonb;pending_count integer;until_at timestamptz;$b$),
   (2,'private.self_checkout(text,jsonb,text)',$a$return jsonb_build_object('enabled',coalesce((cfg->>'enabled')::boolean,false),$a$,$b$return jsonb_build_object('discounts',private.checkout_discounts(member),'enabled',coalesce((cfg->>'enabled')::boolean,false),$b$),
   (3,'private.self_checkout(text,jsonb,text)',$a$then raise check_violation using message='Order exceeds limit';end if;$a$,$b$then raise check_violation using message='Order exceeds limit';end if;
@@ -176,13 +181,12 @@ begin
   (6,'private.business_report(date,date)',$a$sum(i.quantity::numeric*i.sale_unit_price_twd)::text sales_twd$a$,$b$trim_scale(round(sum(i.quantity::numeric*i.sale_unit_price_twd*private.order_item_rate(i.order_id)),2))::text sales_twd$b$),
   (7,'private.category_sales(date,date)',$a$i.quantity::numeric*coalesce(i.sale_unit_price_twd,0) sales$a$,$b$i.quantity::numeric*coalesce(i.sale_unit_price_twd,0)*private.order_item_rate(i.order_id) sales$b$),
   (8,'private.category_sales(date,date)',$a$coalesce(sum(sales),0)::text$a$,$b$trim_scale(round(coalesce(sum(sales),0),2))::text$b$),
-  (9,'private.category_sales(date,date)',$a$g.sales::text$a$,$b$trim_scale(round(g.sales,2))::text$b$)) t(n,f,a,b) order by n loop
-  -- 測試庫可能沒有報表函式；結帳的兩個一定要有。
-  if r.n>5 and to_regprocedure(r.f) is null then raise notice 'discounts: % not found, skipped',r.f;continue;end if;
-  src:=pg_get_functiondef(r.f::regprocedure);
-  if position(r.b in src)>0 then continue;end if;
-  if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'discounts: anchor % not found in %',r.n,r.f;end if;
-  execute replace(src,r.a,r.b);
+  (9,'private.category_sales(date,date)',$a$g.sales::text$a$,$b$trim_scale(round(g.sales,2))::text$b$)) t(n,f,a,b) where f=fn order by n loop
+   if position(r.b in src)>0 then continue;end if;
+   if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'discounts: anchor % not found in %',r.n,fn;end if;
+   src:=replace(src,r.a,r.b);
+  end loop;
+  if src<>was then execute src;end if;
  end loop;
 end $patch$;
 commit;
