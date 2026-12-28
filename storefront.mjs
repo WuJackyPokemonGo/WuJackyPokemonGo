@@ -16,7 +16,7 @@ import {DEFAULT_MAX_UNITS,maxUnitsFrom,orderUnits} from './order-limits.mjs';
 import {backgroundsForProduct,loadBackgroundRecords} from './product-backgrounds.mjs';
 import {productShareLink} from './product-link.mjs';
 import {setProductName} from './product-name-wrap.mjs';
-import {tr,trNumber,trf,trCount,t,getLocale,localeTag,setLocale,productName,productDescription,bindStaticTranslations} from './storefront-locale.mjs';
+import {tr,trNumber,trf,trCount,t,getLocale,localeTag,linkLocale,switchLocale,productName,productDescription,bindStaticTranslations} from './storefront-locale.mjs';
 import {displayName,nameNote,useLocalNames} from './product-display-name.mjs';
 import {localProductName,localPokemonHint} from './product-local-names.mjs';
 import {catalogOrderMode} from './catalog-order-mode.mjs';
@@ -402,7 +402,7 @@ function putCatalog(loaded){const statusBox=$('loadStatus'),dialog=$('detailDial
 // 商品讀不到時，篩選欄也要說明，不能只剩空白。
 function paintFilterStatus(failed){let note=$('filterStatus');if(!failed){note?.remove();return}if(!note){note=el('p',null,'muted filter-status');note.id='filterStatus';$('filters').before(note)}note.textContent=tr('商品讀取後才能篩選。','Filters appear once products load.')}
 $('language').value=getLocale();
-$('language').onchange=()=>{setLocale($('language').value);syncCrossLinks();$('catalogMessage').hidden=true;translateStatic();applyShowcaseText();initContactLinks();renderFilters();renderProducts();renderCart();if(active)renderDetail(active);if($('watchDialog').open)renderWatch();if(snapshotAt)showBackupBanner();paintOrderState();window.dispatchEvent(new Event('wj-language-change'))};
+$('language').onchange=()=>switchLocale($('language').value,()=>{showLocaleProblem($('language'));syncCrossLinks();$('catalogMessage').hidden=true;translateStatic();applyShowcaseText();initContactLinks();renderFilters();renderProducts();renderCart();if(active)renderDetail(active);if($('watchDialog').open)renderWatch();if(snapshotAt)showBackupBanner();paintOrderState();window.dispatchEvent(new Event('wj-language-change'))});showLocaleProblem($('language'));
 load();
 // 其他分頁改了購物車或追蹤清單：這一頁（包括開著的視窗）跟著更新，內容沒變就不重畫。
 watchStorage([CART_KEY,WATCHLIST_KEY],()=>{
@@ -424,7 +424,7 @@ const setCheckoutOpen=open=>{
 const initCheckoutEntry=createCheckoutEntry(),checkEntry=()=>initCheckoutEntry({onConfig:c=>{entryOkAt=Date.now();if(JSON.stringify(c)===JSON.stringify(checkoutConfig))return;maxUnits=maxUnitsFrom(c);checkoutConfig=c;paintDetailInfo();limitKnown=orderRules(c).maxUnits!==null;if(catalogReady)refreshCart()},onEnabled:()=>setCheckoutOpen(true),onDisabled:()=>setCheckoutOpen(false),onState:s=>{checkoutState=s;paintOrderState();retry.next()},onBehind:v=>{entryBehind=v;entryRetry.next();paintOrderState()}});
 readEntry();
 // Keep the visitor's language when hopping to the background atlas.
-function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',page+u.search+u.hash)})}
+function syncCrossLinks(){document.querySelectorAll('a[href^="index.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]').forEach(a=>{const page=a.getAttribute('href').split(/[?#]/)[0],u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',linkLocale());a.setAttribute('href',page+u.search+u.hash)})}
 syncCrossLinks();
 // Products still waiting for photos borrow their linked atlas background as a labelled preview.
 // 第一張商品圖先載完，再抓背景資料：兩個一起載會讓客人晚看到商品。最多等 4 秒。
@@ -436,6 +436,7 @@ async function loadPreviewCovers(){const waiting=products.filter(p=>!(p.images??
 // Home refresh: events, quick search and deep links share the loaded public catalog.
 window.addEventListener('wj-open-product',e=>{const p=products.find(x=>x.id===e.detail);if(p)openDetail(p)});
 import {initAllProducts} from './all-products.mjs';
+import {showLocaleProblem} from './locale-problem.mjs';
 // 頁尾的上架中商品清單：讀到即時目錄才更新；備援資料時維持快照內容和時間。分類與「請洽詢」跟著語言。
 function openFromList(id,link){const p=catalogReady&&products.find(x=>x.id===id);if(!p)return false;link.focus({preventScroll:true});try{history.pushState({...history.state,wjListDetail:true},'')}catch{}openDetail(p);return true}
 const allProducts=initAllProducts($('allProducts'),{t,open:openFromList});allProducts.render();

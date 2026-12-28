@@ -1,7 +1,7 @@
 // Home page: intro video, collection counters and entry cards.
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
 import {syncPageMeta} from './page-meta.mjs';
-import {getLocale,setLocale,bindStaticTranslations,t} from './storefront-locale.mjs';
+import {getLocale,linkLocale,switchLocale,bindStaticTranslations,t} from './storefront-locale.mjs';
 import {displayName,loadLocalNames,nameNote} from './product-display-name.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
@@ -15,6 +15,7 @@ import {cardFrame} from './card-crops.mjs';
 import {initMenu,initHeaderFit,cardMarks,isMaster,whenNear} from './showcase.mjs';
 import {applyShowcaseText} from './showcase-text.mjs';
 import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
+import {showLocaleProblem} from './locale-problem.mjs';
 
 const $=id=>document.getElementById(id);
 const translatePage=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'}),translateStatic=()=>{translatePage();syncPageMeta('home',getLocale())};translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
@@ -44,12 +45,12 @@ if(video){
 
 function syncCrossLinks(){
  for(const a of document.querySelectorAll('a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]')){
-  const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',u.pathname.split('/').pop()+u.search+u.hash);
+  const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',linkLocale());a.setAttribute('href',u.pathname.split('/').pop()+u.search+u.hash);
  }
 }
 syncCrossLinks();
 const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
-const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
+const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+'&lang='+linkLocale(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
 // 圖片包進外框：放大或拼貼、大師球和套組標示。
 function dressCard(card,p,path){
  const pic=document.createElement('span'),photo=card.firstChild,marks=cardMarks(p);pic.className='newest-pic'+(isMaster(p)?' is-master':'');photo.replaceWith(pic);
@@ -74,7 +75,7 @@ function renderNewest(){
 }
 // 日文、韓文：對照表載入後重畫商品名稱。
 const refreshNames=()=>loadLocalNames().then(fresh=>{if(fresh){renderNewest();window.dispatchEvent(new Event('wj-language-change'))}});
-const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'));refreshNames()}}
+const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>switchLocale(lang.value,()=>{showLocaleProblem(lang);updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'));refreshNames()});showLocaleProblem(lang)}
 refreshNames();
 
 // The badge starts from the numbers stamped into index.html at build time (scripts/stamp-hero-counts.mjs), so it is
@@ -93,7 +94,7 @@ function renderCounters(){
 }
 renderCounters();
 
-window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+getLocale()});
+window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+linkLocale()});
 const applyProducts=(r,waiting=false)=>{catalogWaiting=waiting;products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))};
 loadCatalogWithFallback(fetch,{onBackup:r=>applyProducts(r,true)}).then(r=>applyProducts(r)).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
 // Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.

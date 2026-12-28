@@ -1,4 +1,4 @@
-import {additionalLocales, translatedLabel, singularLabel} from './storefront-translations.mjs';
+import {additionalLocales, translatedLabel, singularLabel, localeReady, loadLocale} from '#translations';
 
 export const supportedLocales = ['zh', 'en', ...additionalLocales];
 export const localeTag = (value = getLocale()) => value === 'zh' ? 'zh-Hant' : value;
@@ -30,7 +30,16 @@ const browserLanguages=typeof navigator==='undefined'?[]:Array.from(navigator.la
 let locale=pageLocale(resolveLocale(savedLocale,browserLanguages,typeof navigator==='undefined'?'zh-Hant':navigator.language||'zh-Hant',requestedLocale));
 if(supportedLocales.includes(requestedLocale)&&pageLocale(requestedLocale)===requestedLocale){try{localStorage.setItem('wj_store_locale',locale)}catch{}}
 export const getLocale=()=>locale;
+// 其他語言的字典要先載入。失敗時先用中文，但不改客人選的語言：網址、偏好設定和站內連結都還是原本那個，重新整理或再按一次就會再試。
+let failedLocale=null;
+export const linkLocale=()=>failedLocale??locale,failedToLoad=()=>failedLocale;
+const useChinese=wanted=>{failedLocale=wanted;locale='zh'};
+export async function startLocale(){if(!localeReady(locale)&&!await loadLocale(locale))useChinese(locale)}
+// 切換語言：備好字典才換，done 重畫畫面。連按幾種語言時只認最後一次。
+let switching=0;
+export function switchLocale(value,done){const mine=++switching,use=()=>{setLocale(value);done()};if(localeReady(value))return use();return loadLocale(value).then(ok=>{if(mine!==switching)return;if(ok)return use();useChinese(value);done()})}
 export function setLocale(value){
+ failedLocale=null;
  locale=pageLocale(supportedLocales.includes(value)?value:'zh');
  try{localStorage.setItem('wj_store_locale',locale)}catch{}
  if(typeof location!=='undefined'&&typeof history!=='undefined'){
@@ -43,7 +52,7 @@ export function setLocale(value){
  return locale;
 }
 export const labels={
-'追蹤清單':"Watchlist",'查看追蹤清單':"View watchlist",'加入追蹤清單：':"Add to watchlist: ",'從追蹤清單移除：':"Remove from watchlist: ",'♡ 加入追蹤清單':"♡ Add to watchlist",'♥ 已追蹤（再點一次取消）':"♥ Watching (tap again to remove)",'追蹤清單目前是空的，點商品上的愛心就能加入。':"Your watchlist is empty. Tap the heart on a product to add it.",'追蹤清單只存在這台裝置的瀏覽器，換裝置不會同步。':"Your watchlist is saved only in this browser on this device. It does not sync to other devices.",'已下架':"No longer listed",'這項商品已下架':"This product is no longer listed",
+'放大圖片':'Enlarge image','追蹤清單':"Watchlist",'查看追蹤清單':"View watchlist",'加入追蹤清單：':"Add to watchlist: ",'從追蹤清單移除：':"Remove from watchlist: ",'♡ 加入追蹤清單':"♡ Add to watchlist",'♥ 已追蹤（再點一次取消）':"♥ Watching (tap again to remove)",'追蹤清單目前是空的，點商品上的愛心就能加入。':"Your watchlist is empty. Tap the heart on a product to add it.",'追蹤清單只存在這台裝置的瀏覽器，換裝置不會同步。':"Your watchlist is saved only in this browser on this device. It does not sync to other devices.",'已下架':"No longer listed",'這項商品已下架':"This product is no longer listed",
 '加入購物車：':'Add to cart: ','＋ 加入購物車':'＋ Add to cart','已加入購物車：':'Added to cart: ','（此購物清單不代表訂單成立）':'(This cart list is not a confirmed order.)','確認購物車':'Review your cart',
 '🌐 選擇您的語言':'🌐 Choose your language',
 'Language / 語言':'Language',

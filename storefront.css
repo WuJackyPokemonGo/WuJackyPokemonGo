@@ -315,3 +315,4 @@ html:has(body.shop-page){scroll-padding-bottom:110px}
 .name-original{display:block;margin-top:3px;color:#5b6b80;font-size:12px;font-weight:400;line-height:1.4;letter-spacing:0;overflow-wrap:anywhere}
 /* 韓文依詞斷行，不從字中間切開；太長的詞仍可斷 */
 :is(.product-title,.newest-name,#detailName,.cartitem-info strong,.watchitem strong):lang(ko){word-break:keep-all;overflow-wrap:anywhere}
+.locale-problem{margin:12px auto;padding:10px 14px;border:1px solid #e5b567;border-radius:12px;background:#fff8e8;color:#5a4210;line-height:1.7}.locale-problem button{min-height:44px;padding:8px 16px;border:1px solid #8a6a1f;border-radius:10px;background:#fff;color:inherit;font:inherit;font-weight:700;cursor:pointer}

@@ -255,3 +255,9 @@ const singular = {
 export const singularLabel = (key, locale) => Object.hasOwn(singular,key)?singular[key][locale]:undefined;
 
 export const translatedLabel = (key, locale) => (rows[key]??backgroundLabels[key])?.[additionalLocales.indexOf(locale)];
+
+// 整份字典都在這裡（圖鑑、地圖用），不用另外下載。首頁和商店打包時換成 storefront-dictionary.mjs，介面相同。
+export const localeReady = () => true;
+export const loadLocale = () => Promise.resolve(true);
+// 寫成函式，結帳頁和會員頁打包時才能整份略過。
+export const translationKeys = () => Object.keys({...backgroundLabels,...rows}), singularKeys = () => Object.keys(singular);
