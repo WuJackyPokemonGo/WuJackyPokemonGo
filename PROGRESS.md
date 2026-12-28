@@ -1,3 +1,9 @@
+## 2026-12-28 後台自助訂單清單超過 200 筆（Claude；分支 claude/friendly-cray-admin-paging-v2，未合併、未部署，SQL 未執行）
+
+- 清單一次最多讀 200 筆。沒列完時，清單上方和最下面都寫「已列出 200／450，其餘請用搜尋」；搜尋結果滿 200 筆時寫可能還有更早的。200 筆以內和以前一樣。
+- 草稿 supabase/review/admin-checkout-paging.sql（退回檔 -rollback）：套用後出現「載入更多」，每次再讀 200 筆。舊後台配新資料庫、新後台配舊資料庫都能用；和其他草稿先後不影響。
+- 檢查：tests/admin-checkout-paging-20261228.test.mjs、scripts/admin-flow-check.cjs 第 15 項、tests/review-sql-sequence.test.mjs（十支依序套用再退回）。
+
 ## 2026-12-27 窄螢幕、手機橫向和放大字級（Claude；分支 claude/friendly-cray-a11y-v2，未合併、未部署）
 
 - 放大到 200% 時不再整頁橫捲：商店底部結帳列、結帳頁長 Email、購買須知的語言和 LINE、圖鑑檢視切換列、頁尾 Instagram、英文付款進度、外語活動快訊標題列和分頁鈕。都是放不下才換行。一般字級只有地圖，以及窄手機上葡、印尼、西文的商店結帳列（原本按鈕就超出結帳列，改成兩排）會變。
