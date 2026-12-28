@@ -49,7 +49,7 @@ function syncCrossLinks(){
 }
 syncCrossLinks();
 const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
-const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+'&lang='+getLocale(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
+const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+(getLocale()==='zh'?'':'&lang='+getLocale()),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
 // 圖片包進外框：放大或拼貼、大師球和套組標示。
 function dressCard(card,p,path){
  const pic=document.createElement('span'),photo=card.firstChild,marks=cardMarks(p);pic.className='newest-pic'+(isMaster(p)?' is-master':'');photo.replaceWith(pic);
@@ -93,7 +93,7 @@ function renderCounters(){
 }
 renderCounters();
 
-window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+getLocale()});
+window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+(getLocale()==='zh'?'':'&lang='+getLocale())});
 const applyProducts=(r,waiting=false)=>{catalogWaiting=waiting;products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))};
 loadCatalogWithFallback(fetch,{onBackup:r=>applyProducts(r,true)}).then(r=>applyProducts(r)).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
 // Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.

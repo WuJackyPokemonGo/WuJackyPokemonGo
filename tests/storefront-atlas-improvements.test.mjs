@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {searchMatch} from '../storefront-service.mjs';
 import {filterBackgrounds,referenceArtwork} from '../backgrounds-service.mjs';
 import {productShareLink} from '../product-link.mjs';
-import {buildProductShares,productSharePage} from '../scripts/build-product-shares.mjs';
+import {buildProductShares,buildProductSkuShares,productSharePage} from '../scripts/build-product-shares.mjs';
 
 const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
 const {records}=read('data/backgrounds.json');
@@ -41,9 +41,13 @@ test('product shares render an escaped static preview and preserve a direct-link
  assert.ok(crafted.includes('content="&quot;title&quot;・'));
  assert.ok(crafted.includes('assets/og/store.jpg'));
  const base='https://example.test/shop/index.html?src=threads';
- assert.equal(productShareLink(base,indiaId,'ja'),'https://example.test/shop/p/'+indiaId.slice(0,8));
+ assert.equal(productShareLink(base,indiaId,'ja'),'https://example.test/shop/p/WJ-0019?lang=ja');
+ assert.equal(productShareLink(base,indiaId,'zh'),'https://example.test/shop/p/WJ-0019');
  assert.equal(readFileSync(new URL('../p/'+indiaId.slice(0,8)+'.html',import.meta.url),'utf8'),html,'short page matches the long page');
+ assert.equal(buildProductSkuShares().get('WJ-0019'),readFileSync(new URL('../p/WJ-0019.html',import.meta.url),'utf8'));
+ assert.equal(readFileSync(new URL('../p/WJ-0019.html',import.meta.url),'utf8').includes('og:url" content="https://wujacky.com/p/WJ-0019"'),true);
  assert.equal(productShareLink(base,'new-id','ja'),'https://example.test/shop/index.html?product=new-id&lang=ja');
+ assert.equal(productShareLink(base,'new-id','zh'),'https://example.test/shop/index.html?product=new-id');
 });
 test('share pages: no old「LINE 確認供貨」flow text and no baked-in stock state (12/14 third round)',()=>{
  const html=productSharePage({id:'0010baf1-d73b-451e-a989-5aec6e55d2f1',name:'測試',name_en:'Test',image:''});

@@ -45,9 +45,10 @@ test('share links initialize and remember language while preserving background s
    assert.equal(module.getLocale(),'en');if(!blocked)assert.equal(saved,'en');
    assert.equal(new URL(location.href).searchParams.get('background'),'BG-0001');
    module.setLocale('zh');assert.equal(module.getLocale(),'zh');
-   assert.equal(location.href,'https://example.com/backgrounds.html?background=BG-0001&lang=zh&from=store#detail');
+   assert.equal(location.href,'https://example.com/backgrounds.html?background=BG-0001&from=store#detail');
    const reloaded=await import('../storefront-locale.mjs?share-link-reloaded='+blocked);
-   assert.equal(reloaded.getLocale(),'zh');
+   // Chinese is the default, so switching back to zh drops ?lang=zh. Saved preference still restores Chinese; blocked storage follows the phone.
+   assert.equal(reloaded.getLocale(),blocked?resolveLocale(null,Array.from(navigator.languages??[]),navigator.language||'zh-Hant'):'zh');
   }
  }finally{
   if(previousLocation)Object.defineProperty(globalThis,'location',previousLocation);else delete globalThis.location;
