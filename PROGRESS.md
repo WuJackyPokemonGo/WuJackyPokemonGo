@@ -1,3 +1,10 @@
+## 2026-12-28 Discord 通知「送達未確認」草稿（Claude；分支 claude/friendly-cray-notify-v2，未合併，SQL 與 Edge Function 都未執行、未部署）
+
+- 送出後沒收到回應時記「送達未確認」；30 分鐘後照舊重送，重送的那則開頭寫【可能重複】，通知編號不變。明確收到錯誤碼的不標。不會自動當成已送達，重試次數和間隔不變。
+- 草稿：supabase/review/notification-unconfirmed.sql（退回檔 -rollback）、notification-unconfirmed-worker.patch（在 repo 根目錄 git apply 套用，git apply -R 退回）。兩個先後不影響，只套其中一個也能照常通知；兩個都套用才會標【可能重複】。
+- 後台「費率與排程」：資料庫有回傳時，多寫「送達未確認 N 筆」；沒套用 SQL 時和以前一樣。
+- 檢查：tests/notification-unconfirmed-20261228.test.mjs。
+
 ## 2026-12-28 後台重複匯入與圖片重試（Claude；分支 claude/friendly-cray-import-v2，未合併、未部署）
 
 - CSV 匯入：沒填編號也沒填商品識別的新商品，和現有商品或同一份檔案的其他列內容相同時，預覽標「可能重複：WJ-xxxx」，要另外勾選才會匯入。只有名稱相同時只提醒。比對不看編號；入庫日期沒填就不比，因為上架時系統會自動補。
