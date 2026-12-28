@@ -4,12 +4,13 @@ import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
 import {addPasswordToggles} from './password-eye.mjs';
+import {pageStorage,storageBlocked} from './page-storage.mjs';
 const $=id=>document.getElementById(id);
 let locale=getLocale()==='zh'?'zh':'en',lastMessage=null,captchaToken='',widget=null,busy=false,profile=null,orders=[];
 const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
-const members=createMemberService({storage:localStorage});
-const checkout=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members.token()});
+const members=createMemberService({storage:pageStorage('localStorage')});
+const checkout=createCheckoutService({session:pageStorage('sessionStorage'),local:pageStorage('localStorage'),token:()=>members.token()});
 const next=new URLSearchParams(location.search).get('next');
 function tell(zh,en=zh){lastMessage=zh?[zh,en]:null;$('message').textContent=zh?tr(zh,en):''}
 function tellError(e){const pair=MEMBER_ERRORS[e?.code]||CHECKOUT_ERRORS[e?.code]||MEMBER_ERRORS.unknown;tell(...pair)}
@@ -84,4 +85,7 @@ async function boot(){translate();
  try{const config=await checkout.call('config');if(config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'account',callback:t=>{captchaToken=t},'expired-callback':()=>{captchaToken=''}})};document.head.append(script)}}catch{}
  if(new URLSearchParams(location.search).get('tab')==='signup')tab(true);
  if(await refresh()&&members.session&&profile&&!profile.must_change_password&&next==='checkout')after()}
-boot();
+// 瀏覽器封鎖網站資料時登入記不住，結帳頁也開不了：直接說明原因和聯絡方式，不讓客人白填表單。
+function explainBlocked(){for(const id of ['tabSignIn','signInForm','signUpForm'])(id==='tabSignIn'?$(id).parentElement:$(id)).hidden=true;translate();
+ tell('這個瀏覽器封鎖了網站資料，所以不能登入。請允許本站儲存資料後重新整理，或透過官方 LINE 聯絡。','This browser blocks site data, so you cannot sign in. Allow site data for this site and reload, or contact us on official LINE.')}
+storageBlocked('localStorage')||storageBlocked('sessionStorage')?explainBlocked():boot();
