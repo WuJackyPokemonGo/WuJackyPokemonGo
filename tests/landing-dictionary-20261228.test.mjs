@@ -39,3 +39,5 @@ test('發布前檢查抓得到缺檔、內容不符、版本不符',()=>{assert.
  const change=(file,fn)=>f=>f===file?fn(read(f)):read(f),v=build.i18nVersion();
  assert.match(build.checkLocaleFiles(read,f=>f!=='assets/i18n/th.json').join(),/th\.json 不存在/);assert.match(build.checkLocaleFiles(change('assets/i18n/vi.json',s=>s.slice(0,-9))).join(),/vi\.json 與翻譯內容不符/);
  for(const f of ['assets/landing.bundle.js','index.html'])assert.equal(build.checkLocaleFiles(change(f,s=>s.replaceAll(v,'h000'))).length,1,f);assert.ok(existsSync(new URL('../assets/i18n/ja.json',import.meta.url)))});
+test('首頁商品連結：中文不帶 lang，其他語言帶；翻譯載不到、暫時顯示中文時帶原本選的語言',()=>{const js=read('landing.mjs'),code=/^const langPart=.*$/m.exec(js)[0],run=(wanted,shown)=>new Function('linkLocale',code+';return langPart()')(()=>wanted??shown);
+ assert.equal(run(null,'zh'),'');assert.equal(run(null,'en'),'&lang=en');assert.equal(run('ja','zh'),'&lang=ja');assert.equal(js.split('+langPart()').length-1,2);assert.doesNotMatch(js,/product=[^\n]*getLocale\(\)/)});

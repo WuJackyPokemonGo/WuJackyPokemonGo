@@ -6,6 +6,7 @@
 - 草稿 supabase/review/active-visitors.sql，先跑 -precheck（只讀），退回檔 -rollback。track_store_event 只加一句，原文要剛好找到一次，否則整份中止；這一句出錯也不影響統計。原有統計數字不變。
 - 改到 track_store_event 的其他 SQL（例如重跑 supabase/production/analytics.sql）會把這一句蓋掉，之後要重跑本檔。
 - 補驗：CSV 匯入改既有商品售價的提醒，已用瀏覽器實際點過。
+- 上線、確認、退回的步驟和隱私說明草稿：docs/DEPLOY-ACTIVE-CHECKOUT-20261229.md。「正在結帳」也補了只讀的 active-checkout-precheck.sql。已併入首頁加速 v3 的 c2dcbe78（含商品短網址）。
 - 檢查：tests/active-visitors-20261229.test.mjs、scripts/active-checkout-check.cjs。未驗證：正式環境、實際爬蟲。
 
 ## 2026-12-28 後台「正在結帳」（Claude；分支 claude/friendly-cray-active-checkout-v2，未合併、未部署，SQL 未執行）
@@ -27,6 +28,7 @@
 - 切語言不用重新整理。字典 6 秒內載不到（會再試一次）就先用中文；記住的語言、網址、到其他頁的語言都不變，再選一次或重新整理會再試。
 - 改翻譯後照常跑 npm run build，會重新產生字典檔和版本號；check-site 會檢查有沒有漏。首頁打包改用 scripts/build-landing.mjs，其他頁面的打包檔沒有變。
 - 檢查：tests/landing-dictionary-20261228.test.mjs、scripts/landing-dictionary-check.cjs（ROOT 用打包目錄；BASE 給改之前的目錄時，九種語言的畫面逐項比對）。未驗證：iPhone 真機、Safari、LINE 內建瀏覽器、正式環境。
+- 2026-12-28 合併 main（商品短網址 #250）：首頁商品連結中文不帶 lang、其他語言帶；翻譯載不到而暫時顯示中文時，仍帶客人原本選的語言。切回中文會拿掉網址的 lang。
 
 ## 2026-12-28 折扣第一段：個人折扣、全館折扣（Claude；分支 claude/friendly-cray-discount-v2，未合併、未部署，SQL 未執行）
 
