@@ -2,6 +2,7 @@
 // The catalog itself lives on shop.html; old product links (index.html?product=… / ?q=) are forwarded there.
 import {syncPageMeta} from './page-meta.mjs';
 import {getLocale,setLocale,bindStaticTranslations,t} from './storefront-locale.mjs';
+import {localeReady,loadLocale} from './storefront-translations-lazy.mjs';
 import {displayName,loadLocalNames,nameNote} from './product-display-name.mjs';
 import {initContactLinks,syncMemberWidth} from './contact.mjs';
 import {initAnalytics} from './analytics.mjs';
@@ -17,6 +18,14 @@ import {applyShowcaseText} from './showcase-text.mjs';
 import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 
 const $=id=>document.getElementById(id);
+// 只載目前語言的字典；載不到就先用中文，連到其他頁時仍帶客人選的語言。
+let wanted=null;const linkLocale=()=>wanted??getLocale(),KEY='wj_store_locale';
+// 商品連結：中文是預設，不帶 lang；其他語言（包括字典載不到、暫時顯示中文時）照樣帶。
+const langPart=()=>linkLocale()==='zh'?'':'&lang='+linkLocale();
+// 這次先用中文，但不改記住的語言和網址：重新整理會再試一次。
+function giveUp(want){wanted=want;const href=location.href;let saved=null;try{saved=localStorage.getItem(KEY)}catch{}
+ setLocale('zh');history.replaceState(history.state,'',href);try{if(saved===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,saved)}catch{}}
+if(!localeReady(getLocale())){const want=getLocale();if(!await loadLocale(want))giveUp(want)}
 const translatePage=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'}),translateStatic=()=>{translatePage();syncPageMeta('home',getLocale())};translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
 const updateLanguageHint=()=>{}; // The landing page keeps the header clean; other pages show the one-time language tip.
 let products=[],snapshotAt=null,catalogWaiting=false;// snapshotAt 有值：目前是備援資料，供貨和價格以商品頁為準
@@ -44,12 +53,12 @@ if(video){
 
 function syncCrossLinks(){
  for(const a of document.querySelectorAll('a[href^="shop.html"],a[href^="backgrounds.html"],a[href^="map.html"],a[href^="guide.html"]')){
-  const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',getLocale());a.setAttribute('href',u.pathname.split('/').pop()+u.search+u.hash);
+  const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',linkLocale());a.setAttribute('href',u.pathname.split('/').pop()+u.search+u.hash);
  }
 }
 syncCrossLinks();
 const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
-const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+(getLocale()==='zh'?'':'&lang='+getLocale()),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
+const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+langPart(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
 // 圖片包進外框：放大或拼貼、大師球和套組標示。
 function dressCard(card,p,path){
  const pic=document.createElement('span'),photo=card.firstChild,marks=cardMarks(p);pic.className='newest-pic'+(isMaster(p)?' is-master':'');photo.replaceWith(pic);
@@ -74,7 +83,13 @@ function renderNewest(){
 }
 // 日文、韓文：對照表載入後重畫商品名稱。
 const refreshNames=()=>loadLocalNames().then(fresh=>{if(fresh){renderNewest();window.dispatchEvent(new Event('wj-language-change'))}});
-const lang=$('language');if(lang){lang.value=getLocale();lang.onchange=()=>{setLocale(lang.value);updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'));refreshNames()}}
+// 切換語言：字典還沒載過就先載，畫面維持原本的語言；連續切換只認最後一次。
+let pick=0;
+async function chooseLanguage(want){const mine=++pick;
+ if(!localeReady(want)){lang.setAttribute('aria-busy','true');const ok=await loadLocale(want);if(mine!==pick)return;lang.removeAttribute('aria-busy');if(!ok){giveUp(want);return showLanguage()}}
+ lang.removeAttribute('aria-busy');wanted=null;setLocale(want);showLanguage()}
+const lang=$('language'),showLanguage=()=>{lang.value=getLocale();updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'));refreshNames()};
+if(lang){lang.value=getLocale();lang.onchange=()=>chooseLanguage(lang.value)}
 refreshNames();
 
 // The badge starts from the numbers stamped into index.html at build time (scripts/stamp-hero-counts.mjs), so it is
@@ -93,7 +108,7 @@ function renderCounters(){
 }
 renderCounters();
 
-window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+(getLocale()==='zh'?'':'&lang='+getLocale())});
+window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+langPart()});
 const applyProducts=(r,waiting=false)=>{catalogWaiting=waiting;products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))};
 loadCatalogWithFallback(fetch,{onBackup:r=>applyProducts(r,true)}).then(r=>applyProducts(r)).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
 // Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.
