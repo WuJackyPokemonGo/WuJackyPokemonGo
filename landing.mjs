@@ -20,6 +20,8 @@ import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
 const $=id=>document.getElementById(id);
 // 只載目前語言的字典；載不到就先用中文，連到其他頁時仍帶客人選的語言。
 let wanted=null;const linkLocale=()=>wanted??getLocale(),KEY='wj_store_locale';
+// 商品連結：中文是預設，不帶 lang；其他語言（包括字典載不到、暫時顯示中文時）照樣帶。
+const langPart=()=>linkLocale()==='zh'?'':'&lang='+linkLocale();
 // 這次先用中文，但不改記住的語言和網址：重新整理會再試一次。
 function giveUp(want){wanted=want;const href=location.href;let saved=null;try{saved=localStorage.getItem(KEY)}catch{}
  setLocale('zh');history.replaceState(history.state,'',href);try{if(saved===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,saved)}catch{}}
@@ -56,7 +58,7 @@ function syncCrossLinks(){
 }
 syncCrossLinks();
 const noImage=()=>{const box=document.createElement('span');box.className='newest-noimage';box.setAttribute('aria-hidden','true');box.append('◓',Object.assign(document.createElement('small'),{textContent:t('商品圖片整理中')}));return box};
-const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+'&lang='+linkLocale(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
+const shopHref=p=>'shop.html?product='+encodeURIComponent(p.id)+langPart(),priceText=p=>p.price==null?t('請洽詢'):'NT$ '+Number(p.price).toLocaleString('zh-TW');
 // 圖片包進外框：放大或拼貼、大師球和套組標示。
 function dressCard(card,p,path){
  const pic=document.createElement('span'),photo=card.firstChild,marks=cardMarks(p);pic.className='newest-pic'+(isMaster(p)?' is-master':'');photo.replaceWith(pic);
@@ -106,7 +108,7 @@ function renderCounters(){
 }
 renderCounters();
 
-window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+'&lang='+linkLocale()});
+window.addEventListener('wj-open-product',e=>{location.href='shop.html?product='+encodeURIComponent(e.detail)+langPart()});
 const applyProducts=(r,waiting=false)=>{catalogWaiting=waiting;products=r.products;snapshotAt=r.snapshotAt;counts.products=products.length;if(counts.backgrounds!=null)showCounters();renderCounters();renderNewest();window.dispatchEvent(new CustomEvent('wj-products-ready',{detail:products}))};
 loadCatalogWithFallback(fetch,{onBackup:r=>applyProducts(r,true)}).then(r=>applyProducts(r)).catch(()=>{showCounters();window.dispatchEvent(new Event('wj-products-error'))});
 // Background count comes from the small activity feed (about 40 KB) instead of the full 180 KB backgrounds file.

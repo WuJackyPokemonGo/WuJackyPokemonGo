@@ -7,6 +7,7 @@
 - 切語言不用重新整理。字典 6 秒內載不到（會再試一次）就先用中文；記住的語言、網址、到其他頁的語言都不變，再選一次或重新整理會再試。
 - 改翻譯後照常跑 npm run build，會重新產生字典檔和版本號；check-site 會檢查有沒有漏。首頁打包改用 scripts/build-landing.mjs，其他頁面的打包檔沒有變。
 - 檢查：tests/landing-dictionary-20261228.test.mjs、scripts/landing-dictionary-check.cjs（ROOT 用打包目錄；BASE 給改之前的目錄時，九種語言的畫面逐項比對）。未驗證：iPhone 真機、Safari、LINE 內建瀏覽器、正式環境。
+- 2026-12-28 合併 main（商品短網址 #250）：首頁商品連結中文不帶 lang、其他語言帶；翻譯載不到而暫時顯示中文時，仍帶客人原本選的語言。切回中文會拿掉網址的 lang。
 
 ## 2026-12-28 折扣第一段：個人折扣、全館折扣（Claude；分支 claude/friendly-cray-discount-v2，未合併、未部署，SQL 未執行）
 
