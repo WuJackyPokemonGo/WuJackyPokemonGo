@@ -1,3 +1,9 @@
+## 2026-12-29 首頁隱私說明補兩段（Claude；分支 claude/friendly-cray-privacy-note，未合併、未部署，文字待 Jacky 確認）
+
+- 首頁頁尾「隱私說明」展開後多兩段：會員結帳時暫時記錄結帳步驟、用匿名統計估算最近 5 分鐘人數。九種語言都有，原本那段不變。
+- 要和「正在結帳」「正在逛」一起上線，不能單獨先上。商品目錄頁尾的隱私說明這次沒有改。
+- 檢查：tests/privacy-note-20261229.test.mjs、scripts/privacy-note-check.cjs。未驗證：iPhone 真機；外語未經母語者確認。
+
 ## 2026-12-29 後台「正在逛」（Claude；分支 claude/friendly-cray-active-visitors，未合併、未部署，SQL 未執行）
 
 - 今日總覽「正在結帳」下面多一塊「正在逛」：最近 5 分鐘有動作：約 N 人。匿名，看不到是誰、看了什麼。
