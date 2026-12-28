@@ -7,7 +7,7 @@ const snapshot=JSON.parse(fs.readFileSync(path.join(root,'data/catalog-snapshot.
 // 目前備份裡沒有多張圖的商品：借別件的圖補第二張，頁面讀到的備份也用這一份
 const many=backup.find(p=>p.images.length>1&&p.price>0)||backup.find(p=>p!==base&&p.images.length&&p.price>0);if(many.images.length<2)many.images.push({...backup.findLast(p=>p!==many&&p.images.length).images[0],is_primary:false});
 (async()=>{
- const server=http.createServer((q,r)=>{if(q.url.split('?')[0]==='/data/catalog-snapshot.json'){r.writeHead(200,{'content-type':'application/json'});return r.end(JSON.stringify(snapshot))}const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
+ const server=http.createServer((q,r)=>{if(q.url==='/blank'){r.writeHead(200,{'content-type':'text/html'});return r.end('<!doctype html><title>blank</title>')}if(q.url.split('?')[0]==='/data/catalog-snapshot.json'){r.writeHead(200,{'content-type':'application/json'});return r.end(JSON.stringify(snapshot))}const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch();
  const slow={first:300,rest:7000,version:5000};
  async function open(url,{times=slow,rows=[fresh,...backup],cart=null,down=false,page2=false,clock=false}={}){
