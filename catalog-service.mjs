@@ -15,7 +15,7 @@ export function catalogPayload(values){
  return {...base,is_live:values.is_live===true||values.is_live==='on',aliases:clean,pokedex_number:numbers[0]??null,pokedex_numbers:numbers,manual_sort_order:integer('manual_sort_order',0),low_stock_threshold:integer('low_stock_threshold',3),first_stocked_at:first?first+'T00:00:00+08:00':null};
 }
 export function createCatalogService(client){
- const media=()=>client.storage.from(BUCKET);
+ const media=()=>client.storage.from(BUCKET),attempts=new Map();
  async function publishThumbnail(image){
   if(image.public_path)return image.public_path;
   if(!image.thumbnail_path||!image.thumbnail_path.startsWith(image.product_id+'/')||!/^[0-9a-f-]{36}\/[0-9a-f-]{36}-thumb\.(webp|png)$/i.test(image.thumbnail_path))throw Error('這張圖片缺少可公開的縮圖，請重新上傳圖片。');
@@ -42,15 +42,23 @@ export function createCatalogService(client){
   async history(productId){return checked(await client.from('inventory_movements').select('id,quantity_delta,quantity_before,quantity_after,reason,created_at').eq('product_id',productId).order('created_at',{ascending:false}).limit(50))},
   async preview(){return pageAll('catalog_preview','*','manual_sort_order')},
   async signed(path){const asset=catalogAssetPath(path);if(asset)return asset;return checked(await media().createSignedUrl(path,300)).signedUrl},
-  async addImage(productId,{original,thumbnail,extension,alt}){
+  // key＝同一張圖片的識別（檔案內容）。沒收到回應時，同一個商品用同一個 key 再按一次，會沿用同一個圖片編號，不會多出一張。
+  async addImage(productId,{original,thumbnail,extension,alt,key=null}){
    const thumbnailType=imageType(new Uint8Array(await thumbnail.slice(0,12).arrayBuffer()));if(!['image/webp','image/png'].includes(thumbnailType.mime)||thumbnail.size>2*1024*1024)throw Error('縮圖格式或大小不符，請重新上傳圖片。');
-   const id=crypto.randomUUID(),thumb=`${productId}/${id}-thumb.${thumbnailType.extension}`;
+   const attemptKey=key===null?null:`${productId}/${key}`,earlier=attempts.get(attemptKey),attempt=earlier??{id:crypto.randomUUID(),original,thumbnail,extension,mime:thumbnailType.mime,type:thumbnailType.extension};
+   if(attemptKey)attempts.set(attemptKey,attempt);
+   const {id}=attempt,thumb=`${productId}/${id}-thumb.${attempt.type}`,path=attempt.original?`${productId}/${id}-original.${attempt.extension}`:thumb;
+   const done=row=>{attempts.delete(attemptKey);return row},saved=async()=>checked(await client.from('product_images').select('id').eq('id',id).maybeSingle());
+   if(earlier){const row=await saved();if(row)return done({...row,already:true})}
+   // 重試時檔案可能上次就存好了：同一個路徑只會是同一次操作的檔案，直接沿用。
+   const store=async(to,blob,type)=>{const {error}=await media().upload(to,blob,{contentType:type,upsert:false});if(error&&!(earlier&&[error.statusCode,error.error,error.code].some(c=>['409','Duplicate'].includes(String(c)))))throw error};
    // Without a separate original (the normal case now), the light copy is stored once and used as both.
-   const path=original?`${productId}/${id}-original.${extension}`:thumb;
-   if(original)checked(await media().upload(path,original,{contentType:original.type,upsert:false}));
-   checked(await media().upload(thumb,thumbnail,{contentType:thumbnailType.mime,upsert:false}));
+   if(attempt.original)await store(path,attempt.original,attempt.original.type);
+   await store(thumb,attempt.thumbnail,attempt.mime);
    // Retain uploaded objects if metadata write fails: recovery is safer than deleting an uncertain result.
-   return checked(await client.from('product_images').insert({id,product_id:productId,storage_path:path,thumbnail_path:thumb,alt_text:alt,sort_order:0,is_approved:false}).select('id').single());
+   const {data,error}=await client.from('product_images').insert({id,product_id:productId,storage_path:path,thumbnail_path:thumb,alt_text:alt,sort_order:0,is_approved:false}).select('id').single();
+   if(error){if(error.code==='23505'&&earlier){const row=await saved();if(row)return done({...row,already:true})}throw error}
+   return done(data);
   },
   async updateImage(id,values){if(!Number.isInteger(values.sort_order)||values.sort_order<0||values.sort_order>2147483647||String(values.alt_text).length>200)throw Error('圖片順序或說明無效。');if(values.is_approved){const image=checked(await client.from('product_images').select('id,product_id,thumbnail_path,public_path,products(is_live)').eq('id',id).single());if(image.products?.is_live)await publishThumbnail(image)}if(!Number.isInteger(values.sort_order)||values.sort_order<0||values.sort_order>2147483647||String(values.alt_text).length>200)throw Error('圖片順序或說明無效。');return checked(await client.from('product_images').update({sort_order:values.sort_order,alt_text:values.alt_text,is_approved:Boolean(values.is_approved)}).eq('id',id).select('id').single())}
  };
