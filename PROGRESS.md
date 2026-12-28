@@ -5,6 +5,14 @@
 - 交付（確認收款後預計 24～48 小時）、保固（7 天）寫在 index.html；條款改了要一起核對（home-info.mjs 開頭有對應條號）。
 - 九種語言都有。沒有動語言判斷。商品頁「買了會收到什麼」不寫交貨時間的規則不變。
 - 檢查：tests/home-info-20261229.test.mjs、scripts/home-info-check.cjs。未驗證：iPhone 真機、Safari、LINE 內建瀏覽器、正式環境；日韓越泰印西葡翻譯未經母語者確認。
+## 2026-12-29 分享連結不改客人記住的語言（Claude；分支 claude/friendly-cray-share-locale，未合併、未部署）
+
+- 語言分兩種：「記住的語言」（localStorage wj_store_locale）只有客人自己切換才會改；「這次造訪的語言」（sessionStorage wj_visit_locale，只在這個分頁）跟著分享連結或 ?lang= 走。共用程式：visit-locale.mjs。
+- 判斷順序：網址 ?lang= → 商品分享連結沒帶 lang 顯示繁中 → 這次造訪 → 記住的 → 手機語言。
+- ?lang= 連結不再覆蓋已經記住的語言；從來沒有記住過、第一頁就帶 ?lang= 的客人照舊會記住。
+- 瀏覽器擋住儲存時，站內連結、首頁商品卡片和切換語言後的網址會帶 lang，下一頁和重新整理才不會變語言。儲存正常時網址和以前一樣。
+- 對外的商品分享網址不變：中文不帶 lang。
+- 檢查：tests/share-locale-20261229.test.mjs、scripts/share-locale-check.cjs（ROOT 用打包目錄）。
 
 ## 2026-12-28 首頁只載目前語言的翻譯（Claude；分支 claude/friendly-cray-speed-v3，未合併、未部署）
 
