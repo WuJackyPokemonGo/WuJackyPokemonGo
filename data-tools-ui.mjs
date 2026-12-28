@@ -1,3 +1,4 @@
+import {createReminder} from './active-checkout-ui.mjs';
 import {planImport,importRows,exportCSV,templateCSV,fieldLabel} from './csv-import.mjs';
 import {createDataIOService,encryptBackup,decryptBackup,TABLES} from './data-io-service.mjs';
 const tableNames={product_categories:'分類',products:'商品',category_assignments:'商品分類關聯',product_images:'圖片索引',purchase_batches:'採購',orders:'訂單',order_items:'訂單品項',inventory_balances:'庫存餘額',inventory_movements:'庫存異動',expenses:'費用',app_settings:'網站設定',audit_logs:'稽核紀錄',store_operation_requests:'交易重試紀錄',app_io_requests:'資料操作紀錄',order_payments:'逐筆收退款',inventory_valuations:'庫存成本',valuation_events:'成本異動'};
@@ -6,7 +7,7 @@ function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.te
 function display(value){if(value===null||value==='')return '（空白）';if(Array.isArray(value))return value.length?value.join('、'):'（無）';return String(value)}
 function download(text,name,type='text/csv;charset=utf-8'){const url=URL.createObjectURL(new Blob([text],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 const stamp=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date()).replace(/[^0-9]/g,'');
-export function initDataToolsUI({client,journal,run,notify,getProducts,getCategories,refresh}){
+export function initDataToolsUI({client,readActive=async()=>({state:'missing'}),journal,run,notify,getProducts,getCategories,refresh}){
  const service=createDataIOService(client,journal);let epoch=0,importVersion=0,restoreVersion=0,plan=null,accepted=new Set(),importPage=0,bundle=null,cloudManifest=null,document=null,restorePlan=null,downloadURL=null;
  function sync(){const pending=service.pending;$('dataPending').hidden=!pending;$('dataPendingText').textContent=pending?(pending.action==='import_products'?'上一批匯入結果尚未確認，請重試原操作。':'上一筆還原結果尚未確認。請重試原操作；若已重新登入，請選擇相同備份並重新預覽。'):'';$('applyImport').disabled=!plan||plan.errors.length>0||!importRows(plan,accepted).length||!$('confirmImport').checked||(plan.liveUpdates>0&&!$('allowLiveUpdates').checked)||Boolean(pending);$('applyRestore').disabled=!restorePlan?.can_restore||!$('confirmRestore').checked||Boolean(pending&&pending.action!=='restore_missing');$('importPrev').disabled=!plan||importPage===0;$('importNext').disabled=!plan||(importPage+1)*30>=plan.entries.length;$('previewCloudBackup').disabled=!$('cloudBackupSelect').options.length}
  function resetImport(){importVersion++;plan=null;accepted=new Set();importPage=0;$('importPreview').replaceChildren();$('importSummary').textContent='先選擇 CSV 或貼上內容，再按「預覽變更」。';$('confirmImport').checked=false;$('allowLiveUpdates').checked=false;$('liveUpdateLabel').hidden=true;sync()}
@@ -16,7 +17,10 @@ export function initDataToolsUI({client,journal,run,notify,getProducts,getCatego
  async function refreshed(message){try{await refresh();notify(message)}catch{notify(message+' 清單載入失敗，請重新載入，勿重做同一筆。',true)}}
  const duplicateNote=e=>e.duplicate.line?`可能重複：和第 ${e.duplicate.line} 列相同`:`可能重複：${e.duplicate.sku||'沒有編號的現有商品'}`;
  function summarize(){$('importSummary').textContent=`新增 ${plan.inserted} 筆／更新 ${plan.updated} 筆／略過 ${plan.skipped} 筆／錯誤 ${plan.errors.length} 筆。`+(plan.duplicates?`新增裡有 ${plan.duplicates} 筆可能重複，沒勾選的不會匯入；目前會寫入 ${importRows(plan,accepted).length} 筆。`:'');}
+ // 匯入會改到既有商品的售價時，提醒現在有沒有人在結帳；不擋匯入。
+ const priceReminder=createReminder(readActive);
  function renderImport(){const box=$('importPreview');box.replaceChildren();if(!plan)return;
+  box.append(priceReminder.line);priceReminder.show(plan.entries.some(e=>e.kind==='update'&&e.changes.some(c=>c.field==='public_price_twd'))?'price':'');
   summarize();
   for(const error of plan.errors)box.append(el('p',(error.line?`第 ${error.line} 列：`:'')+error.message,'notice error'));
   const repeats=plan.entries.filter(e=>e.duplicate);if(repeats.length){const group=el('fieldset',null,'import-duplicates');group.append(el('legend','可能重複的新商品'),el('p','內容和下面標示的商品相同。確定要再新增一件才勾選。','muted'));

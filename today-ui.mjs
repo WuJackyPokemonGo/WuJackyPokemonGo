@@ -2,6 +2,7 @@
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 import {isOverseas,orderMethodName,ownerStatus} from './checkout-service.mjs';
 import {actionKind} from './order-focus.mjs';
+import {createActiveBlock} from './active-checkout-ui.mjs';
 const money=v=>'NT$ '+Number(v||0).toLocaleString('en-US');
 const METHOD={bank:'轉帳／匯款',cardless:'無卡存款',cardless2:'無卡存款（第二家）',p8591:'8591',linepay:'LINE Pay'};
 export const TODAY_STEPS=['付款待確認：看付款截圖、對帳戶入帳，再按「✅ 確認收款」。','待交付：把商品交給客人後，按「📦 完成交付」，庫存會自動扣。','8591：客人下單後 12 小時內開專屬賣場，再把 LINE 訊息傳給客人。','海外單（港幣／人民幣／令吉／美元）：12 小時內用 LINE 報價，按「📞 已聯繫」後保留 24 小時。','每天看一次低庫存，該補貨的補貨。'];
@@ -26,18 +27,19 @@ const REPORT_CARDS=['sales','receipts','low_stock'];
 const RANK={reported:0,to_deliver:1,awaiting_store:2,awaiting_contact:3,contacted:4,store_open:5,awaiting:6,other:7};
 export function todayQueue(list){return (list?.orders||[]).map(o=>({...o,queue:o.state==='other'&&o.status==='arrived_for_check'?'to_deliver':o.state})).filter(o=>o.queue in RANK)
  .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:ownerStatus(o).label,queue:o.queue,needsAction:actionKind(o)!=null}))}
-export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()=>0,showCustomers=()=>{},actionRows=()=>[],onList=()=>{}}){
+export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()=>0,showCustomers=()=>{},actionRows=()=>[],onList=()=>{},readActive=async()=>({state:'missing'})}){
  const box=document.getElementById('todayWorkspace');if(!box)return {load:async()=>{},clear(){}};
  const cards=el('div',null,'metrics today-cards'),todo=el('div'),queue=el('div'),changed=el('div'),date=el('p',null,'muted'),refresh=el('button','↻ 重新整理','alt');refresh.type='button';
  const steps=el('ol',null,'today-steps');for(const s of TODAY_STEPS)steps.append(el('li',s));
  const bar=el('div',null,'bar');bar.append(el('h2','今日總覽'),refresh);
- box.append(bar,date,el('h3','現在要處理'),todo,changed,cards,el('h3','等客人付款'),queue,el('h3','營運手順'),steps);
+ const active=createActiveBlock({read:readActive,visible:()=>!box.hidden});
+ box.append(bar,date,el('h3','現在要處理'),todo,changed,cards,active.box,el('h3','等客人付款'),queue,el('h3','營運手順'),steps);
  let epoch=0,memberTurn=0;
  // 會員名單較大，只在打開總覽或按重新整理時讀，不跟著輪詢。
  async function loadChanges(){const mine=++memberTurn;let n;try{n=await memberChanges()}catch{if(mine===memberTurn)changed.replaceChildren(el('p','「客人改了資料」讀取失敗，請到客人名單查看。','note-failed'));return}
   if(mine!==memberTurn)return;changed.replaceChildren();if(n>0){const b=el('button',`${n} 位客人改了資料，去看看 →`,'alt member-changes');b.type='button';b.onclick=()=>showCustomers();changed.append(b)}}
  const call=async(fn,args)=>{const {data,error}=await client.rpc(fn,args);if(error)throw error;return data};
- async function load({members=true}={}){if(members)loadChanges();const version=++epoch,day=taipeiDate();date.textContent=`台灣時間 ${day}`;
+ async function load({members=true}={}){if(members)loadChanges();active.load();const version=++epoch,day=taipeiDate();date.textContent=`台灣時間 ${day}`;
   // 報表和訂單分開讀、分開失敗：銷售數字讀不到，訂單照常處理。undefined＝還在讀，null＝讀取失敗。
   let report,list;const draw=()=>cards.replaceChildren(...todayCards(report,list).map(c=>{const from=REPORT_CARDS.includes(c.key)?report:list,d=el('div',null,'metric'+(c.attention?' attention':''));d.append(el('small',c.label),el('strong',from===undefined?'讀取中…':from===null?'讀取失敗':String(c.value)));return d}));
   const get=f=>f().then(v=>v??{},()=>null);if(!cards.childNodes?.length)draw();
@@ -57,5 +59,5 @@ export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()
   if(at)[...box.querySelectorAll('button[data-order]')].find(b=>b.dataset.order===at)?.focus({preventScroll:true});
  }
  refresh.onclick=()=>run(()=>load());
- return {load,clear(){epoch++;memberTurn++;changed.replaceChildren();cards.replaceChildren();todo.replaceChildren();queue.replaceChildren()}};
+ return {load,clear(){epoch++;memberTurn++;active.clear();changed.replaceChildren();cards.replaceChildren();todo.replaceChildren();queue.replaceChildren()}};
 }
