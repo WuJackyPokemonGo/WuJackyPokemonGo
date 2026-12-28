@@ -31,7 +31,7 @@ test('Osaka individual-price notes translate both saved newline representations 
 test('first visit follows the phone language list; any of the nine site languages is picked automatically',()=>{assert.equal(resolveLocale(null,['en-US']),'en');assert.equal(resolveLocale(null,['vi-VN','zh-TW']),'vi');assert.equal(resolveLocale(null,['zh-TW','en-US']),'zh');assert.equal(resolveLocale(null,['zh-CN']),'zh');assert.equal(resolveLocale(null,[],'en-GB'),'en');for(const[phone,want]of[['ja-JP','ja'],['ko-KR','ko'],['th-TH','th'],['id-ID','id'],['in-ID','id'],['es-MX','es'],['pt-BR','pt'],['pt_PT','pt']])assert.equal(resolveLocale(null,[phone]),want,phone);assert.equal(resolveLocale(null,['fr-FR','ja-JP']),'ja','skips unsupported languages to the next preference');assert.equal(resolveLocale(null,['fr-FR','de-DE'],'fr-FR'),'en','nothing supported falls back to English');assert.equal(resolveLocale(null,[]),'zh','no browser info keeps the Chinese default')});
 test('explicit visitor language preference overrides browser language',()=>{assert.equal(resolveLocale('zh',['en-US']),'zh');assert.equal(resolveLocale('en',['zh-TW']),'en');assert.equal(resolveLocale('invalid',['en-US']),'en')});
 test('share-link language takes priority; unsupported values retain normal fallback',()=>{assert.equal(resolveLocale('zh',['zh-TW'],'zh-Hant','en'),'en');assert.equal(resolveLocale('en',['en-US'],'en-US','zh'),'zh');for(const value of [null,'','fr','EN'])assert.equal(resolveLocale('zh',['en-US'],'en-US',value),'zh')});
-test('share links initialize and remember language while preserving background selection, even with storage blocked',async()=>{
+test('share links set the language for this visit without replacing the remembered one, preserving background selection, even with storage blocked',async()=>{
  const previousLocation=Object.getOwnPropertyDescriptor(globalThis,'location'),previousStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),previousHistory=Object.getOwnPropertyDescriptor(globalThis,'history');
  try{
   for(const blocked of [false,true]){
@@ -42,13 +42,14 @@ test('share links initialize and remember language while preserving background s
    Object.defineProperty(globalThis,'history',{configurable:true,value:{state:historyState,replaceState(state,title,url){assert.equal(state,historyState);pageLocation.href=String(url)}}});
    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem(){if(blocked)throw Error('blocked');return saved},setItem(key,value){if(blocked)throw Error('blocked');saved=value}}});
    const module=await import('../storefront-locale.mjs?share-link-test='+blocked);
-   assert.equal(module.getLocale(),'en');if(!blocked)assert.equal(saved,'en');
+   assert.equal(module.getLocale(),'en');if(!blocked)assert.equal(saved,'zh','a link does not replace the remembered language');
    assert.equal(new URL(location.href).searchParams.get('background'),'BG-0001');
    module.setLocale('zh');assert.equal(module.getLocale(),'zh');
-   assert.equal(location.href,'https://example.com/backgrounds.html?background=BG-0001&from=store#detail');
+   const params=new URL(location.href).searchParams;assert.deepEqual([params.get('background'),params.get('from'),new URL(location.href).hash],['BG-0001','store','#detail']);
+   assert.equal(params.get('lang'),blocked?'zh':null);
    const reloaded=await import('../storefront-locale.mjs?share-link-reloaded='+blocked);
-   // Chinese is the default, so switching back to zh drops ?lang=zh. Saved preference still restores Chinese; blocked storage follows the phone.
-   assert.equal(reloaded.getLocale(),blocked?resolveLocale(null,Array.from(navigator.languages??[]),navigator.language||'zh-Hant'):'zh');
+   // Chinese is the default, so switching back to zh drops ?lang=zh. When storage is blocked the choice cannot be remembered, so the URL keeps it.
+   assert.equal(reloaded.getLocale(),'zh');
   }
  }finally{
   if(previousLocation)Object.defineProperty(globalThis,'location',previousLocation);else delete globalThis.location;

@@ -5,10 +5,10 @@
 import {createCheckoutService,TAIWAN_METHODS,CURRENCY_GROUPS,P8591_HK,PAY_ROUTES,payRoute} from './checkout-service.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {applyContactLink} from './contact.mjs';
+import {savedLocale,visitLocale,saveLocale,saveVisitLocale,keepLinkLocale} from './visit-locale.mjs';
 import {applyRules,routeLines} from './order-rules.mjs';
 const NAV_LANGS=['zh','en','ja','ko','vi','th','id','es','pt'];
 
-export const GUIDE_LOCALE_KEY='wj_store_locale';
 // 只有中文與英文；其他語言先看英文（與結帳頁、會員頁一致）。
 export function guideLocale(search='',saved=null,languages=[]){
  const q=new URLSearchParams(search).get('lang');const pick=v=>typeof v==='string'&&v?(v.toLowerCase().startsWith('zh')?'zh':'en'):null;
@@ -36,8 +36,10 @@ export function paymentGroups(config,zh){
 export function openRoutes(config){const keys=new Set((config?.payment_methods||[]).map(payRoute).filter(Boolean));return ['taiwan','p8591','overseas'].filter(k=>keys.has(k))}
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
- let saved=null;try{saved=localStorage.getItem(GUIDE_LOCALE_KEY)}catch{}
- let locale=guideLocale(location.search,saved,Array.from(navigator.languages||[])),choice=guideChoice(location.search,saved,Array.from(navigator.languages||[]));
+ const languages=Array.from(navigator.languages||[]),known=v=>NAV_LANGS.includes(v),saved=known(visitLocale())?visitLocale():savedLocale();
+ let locale=guideLocale(location.search,saved,languages),choice=guideChoice(location.search,saved,languages);
+ if(known(new URLSearchParams(location.search).get('lang')))saveVisitLocale(choice);
+ keepLinkLocale(()=>choice,(visit,own)=>guideChoice('',known(visit)?visit:own,languages));
  let config=null,state='loading';
  const tr=(zh,en)=>locale==='zh'?zh:en;
  function clauseItem(number,text){const li=document.createElement('li');li.value=number;li.textContent=text;
@@ -73,7 +75,7 @@ if(typeof document!=='undefined'){
   document.querySelectorAll('a[data-keep-lang]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',choice);a.href=u.pathname.split('/').pop()+u.search+u.hash});
   renderClauses();renderPayments();
  }
- $('language').onchange=e=>{choice=e.target.value;locale=choice==='zh'?'zh':'en';try{localStorage.setItem(GUIDE_LOCALE_KEY,choice)}catch{}const u=new URL(location.href);u.searchParams.set('lang',choice);history.replaceState(history.state,'',u);translate()};
+ $('language').onchange=e=>{choice=e.target.value;locale=choice==='zh'?'zh':'en';saveLocale(choice);saveVisitLocale(choice);const u=new URL(location.href);u.searchParams.set('lang',choice);history.replaceState(history.state,'',u);translate()};
  document.querySelectorAll('[data-contact-line]').forEach(a=>applyContactLink(a));
  translate();
  createCheckoutService({session:sessionStorage,local:localStorage}).call('config').then(c=>{config=c&&(c.terms_zh||c.terms_en)?c:null;state=config?'ready':'failed'}).catch(()=>{state='failed'}).finally(()=>{translate();if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView()}}});

@@ -18,6 +18,14 @@
 - 改商品售價（單件編輯、CSV 匯入）、改收款設定時，儲存前提醒有誰在結帳、幾筆未付款，不擋儲存。收款帳號在下單當下就存進訂單，所以提醒寫「已成立的訂單仍顯示舊帳號，舊帳戶先不要停用」。
 - 草稿 supabase/review/active-checkout.sql（退回檔 -rollback）：不改既有函式。新舊前端和新舊 SQL 互配都能下單。
 - 檢查：tests/active-checkout-20261228.test.mjs、scripts/active-checkout-check.cjs（OLD=<舊版網站目錄> 加驗舊前端；OUT=<目錄> 存 390 寬截圖）。未驗證：iPhone 真機、Safari、LINE 內建瀏覽器、正式環境。
+## 2026-12-29 分享連結不改客人記住的語言（Claude；分支 claude/friendly-cray-share-locale，未合併、未部署）
+
+- 語言分兩種：「記住的語言」（localStorage wj_store_locale）只有客人自己切換才會改；「這次造訪的語言」（sessionStorage wj_visit_locale，只在這個分頁）跟著分享連結或 ?lang= 走。共用程式：visit-locale.mjs。
+- 判斷順序：網址 ?lang= → 商品分享連結沒帶 lang 顯示繁中 → 這次造訪 → 記住的 → 手機語言。
+- ?lang= 連結不再覆蓋已經記住的語言；從來沒有記住過、第一頁就帶 ?lang= 的客人照舊會記住。
+- 瀏覽器擋住儲存時，站內連結、首頁商品卡片和切換語言後的網址會帶 lang，下一頁和重新整理才不會變語言。儲存正常時網址和以前一樣。
+- 對外的商品分享網址不變：中文不帶 lang。
+- 檢查：tests/share-locale-20261229.test.mjs、scripts/share-locale-check.cjs（ROOT 用打包目錄）。
 
 ## 2026-12-28 首頁只載目前語言的翻譯（Claude；分支 claude/friendly-cray-speed-v3，未合併、未部署）
 
