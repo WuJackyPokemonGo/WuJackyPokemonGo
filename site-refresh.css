@@ -736,6 +736,16 @@ body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:nor
 .newest-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-width:0;margin:0;padding:8px 10px 0;font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 .newest-price{font-weight:800;font-size:16px;padding:4px 10px 12px}
 @media(max-width:900px){.newest-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 付款、交付與保固：接在最新上架後，同一片深底，用細線分列，不做卡片。 */
+.home-info{background:#0b1424;color:#fff;padding:4px 16px 26px;box-shadow:0 0 0 100vmax #0b1424;clip-path:inset(0 -100vmax)}
+.home-info h2{margin:0 0 8px;font-size:22px;font-weight:850}
+.home-info dl{margin:0;border-bottom:1px solid #ffffff2e}
+.home-info dl>div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:6px 0;border-top:1px solid #ffffff2e}
+.home-info dt{font-weight:800;color:#ffdf70}
+.home-info dd{margin:0;line-height:1.55;overflow-wrap:anywhere}
+.home-info #payOpen:not([hidden]),.home-info #payOpen span{display:block}
+.home-info a{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff80}
+@media(max-width:700px){.home-info h2{font-size:18px}.home-info dl>div{grid-template-columns:minmax(0,1fr);gap:0;padding:10px 0 2px}}
 @media(max-width:700px){.newest-products{padding-top:0}.newest-products h2{font-size:18px}.newest-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.newest-price{font-size:15px}}
 @media(max-width:600px){
  body .card-purchase{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;padding-top:0;padding-bottom:0}
