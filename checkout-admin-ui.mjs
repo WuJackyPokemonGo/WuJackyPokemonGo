@@ -57,7 +57,7 @@ export function paidBefore(sent,first,snapshot=null){if(!first&&snapshot?.receiv
 export function moreNote(data,listed,{state,query}={}){
  const total=data.matched??(query?null:data.counts?.[state]??null);
  if(data.next)return total>listed?`已列出 ${listed}／${total}`:`已列出 ${listed} 筆，還有更早的`;
- if('next' in data)return '';
+ if('next' in data)return total>listed?`已列出 ${listed}／${total}，有新的訂單，請重新整理`:'';
  if(total===null)return listed>=200?`只列出最新 ${listed} 筆，可能還有更早的，請輸入更完整的內容`:'';
  return total>listed?`已列出 ${listed}／${total}，其餘請用搜尋`:''}
 export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{},orderRows={turn:()=>0,turns:()=>new Map(),versions:()=>new Map()}}){
@@ -149,11 +149,11 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
  function addRows(orders){const shown=[];for(const o of orders){const row=el('div',null,'checkout-row');const st=ownerStatus(o);row.append(el('span',st.label,'status-pill tone-'+st.tone),...(paymentWarnings(o.checks).length?[el('span','⚠ 付款待核對','status-pill tone-red')]:[]),...(settlementPill(o.settlement)?[el('span',settlementPill(o.settlement),'status-pill tone-orange settle-pill')]:[]),el('strong',o.code),el('span',`NT$ ${o.total}・${METHOD_NAME[o.payment_method]||o.payment_method}・${o.contact?.line_name||''}`+(o.p8591?.member?`・8591 No. ${o.p8591.member}${p8591DigitsUnusual(o.p8591.member)?'（位數異常）':''}・8591 應付 NT$ ${o.p8591.payable}`:'')),el('small',[taipei(o.created_at),storeState(o)].filter(Boolean).join('・')));const b=el('button','開啟訂單','alt');b.type='button';b.onclick=()=>run(()=>openOrder(o.id));row.append(b);list.append(row);shown.push([o.id,row])}
   if(shown.length)fillNotes(notes,shown,m=>shown[0][1].before(m));return shown.map(r=>r[1])}
  // 清單一次最多 200 筆：沒列完就寫清楚，資料庫支援翻頁時可以載入更多。
- function showMore(data,listed,stale){const head=query?`搜尋「${query}」・${STATE_NAME[state]}`:'',note=moreNote(data,listed,{state,query});listStatus.className='muted list-status';listStatus.textContent=[head,note].filter(Boolean).join('・');listMore.replaceChildren();if(!note)return;
-  listMore.append(el('p',note,'muted'));if(!data.next)return;const more=el('button','載入更多','alt');more.type='button';listMore.append(more);
+ function showMore(data,listed,stale,focus=false){const head=query?`搜尋「${query}」・${STATE_NAME[state]}`:'',note=moreNote(data,listed,{state,query});listStatus.className='muted list-status';listStatus.textContent=[head,note].filter(Boolean).join('・');listMore.replaceChildren();if(!note)return;
+  listMore.append(el('p',note,'muted'));if(!data.next){if('next' in data){const again=el('button','重新整理清單','alt');again.type='button';again.onclick=()=>loadList();listMore.append(again);if(focus)again.focus()}return}const more=el('button','載入更多','alt');more.type='button';listMore.append(more);
   more.onclick=async()=>{if(more.dataset.busy)return;more.dataset.busy='1';more.textContent='讀取中…';const read=ticket();let next;
    try{next=await rpc('admin_checkout','list',{state,q:query,before:data.next})}catch{if(stale())return;delete more.dataset.busy;more.textContent='載入更多';listMore.firstChild.className='note-failed';listMore.firstChild.textContent='沒有載入成功，請再按一次。已列出的訂單不受影響。';return}
-   if(stale())return;const at=document.activeElement===more;remember(next.orders,read);onOrders();showCounts(next);const rows=addRows(next.orders);showMore(next,listed+next.orders.length,stale);if(at)rows[0]?.querySelector('button')?.focus()}}
+   if(stale())return;const at=document.activeElement===more;remember(next.orders,read);onOrders();showCounts(next);const rows=addRows(next.orders);showMore(next,listed+next.orders.length,stale,at&&!rows.length);if(at)rows[0]?.querySelector('button')?.focus()}}
  function markTab(){for(const [k,b] of tabButtons){b.className=(k===state?'':'alt')+(['reported','awaiting_store','awaiting_contact','to_deliver'].includes(k)&&Number(b.dataset.count)>0?' attention':'');b.setAttribute('aria-pressed',String(k===state))}}
  // 有輸入字就先搜全部狀態，再點分頁縮小；清掉字就回到原本的分頁。
  function setQuery(){const q=search.value.trim();if(q===query)return false;if(q&&!query)stateBefore=state;state=q?'all':stateBefore;query=q;return true}

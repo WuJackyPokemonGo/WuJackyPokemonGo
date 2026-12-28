@@ -1,3 +1,19 @@
+## 2026-12-28 折扣第一段：個人折扣、全館折扣（Claude；分支 claude/friendly-cray-discount-v2，未合併、未部署，SQL 未執行）
+
+- 個人折扣只給會員，折金額或打折，用一次、可設期限，登入後結帳自動套用。全館折扣有開關、折數、起訖時間，預設關閉。兩種不疊加，用折最多的；一樣多用全館的。海外付款不自動折。
+- 金額只由資料庫算（supabase/review/discounts.sql，退回檔 -rollback）。orders.public_subtotal_twd 存折後應付；原價和折扣記在訂單資料的 discount。private_adjustments_twd 仍只用在確認收款的折讓。
+- 前端只負責顯示和比對：客人看到的金額和資料庫不同時不成立訂單，請客人看過再按一次。SQL 還沒套用時沒有任何折扣字樣。
+- 套用 SQL 後要先登錄店主（檔案最後一段），沒登錄時誰都不能送或開。和第二波 SQL 先後都可以。
+- 第二段還沒做：先用 Email 發給非會員、最低消費、部分退款自動按比例。
+- 檢查：tests/discounts-db-20261228.test.mjs、tests/discounts-ui-20261228.test.mjs、scripts/checkout-acceptance.cjs 的 discounts 組、scripts/checkout-admin-acceptance.cjs D1～D4。
+
+## 2026-12-28 後台重複匯入與圖片重試（Claude；分支 claude/friendly-cray-import-v2，未合併、未部署）
+
+- CSV 匯入：沒填編號也沒填商品識別的新商品，和現有商品或同一份檔案的其他列內容相同時，預覽標「可能重複：WJ-xxxx」，要另外勾選才會匯入。只有名稱相同時只提醒。比對不看編號；入庫日期沒填就不比，因為上架時系統會自動補。
+- 商品圖片：沒收到回應時再按一次「上傳圖片」，會沿用同一個圖片編號、先查上次有沒有成功，不會多出一張。同一個頁面內有效；重新整理頁面後請先看圖片清單。不自動刪除任何檔案。
+- 自助訂單「載入更多」讀完後，總數比列出的多就提示有新的訂單，並有「重新整理清單」。
+- 檢查：tests/admin-import-20261228.test.mjs（含 80.5 元不能直接買、付款期限前後 1 毫秒）、scripts/admin-flow-check.cjs 第 15～17 項。
+
 ## 2026-12-28 後台自助訂單清單超過 200 筆（Claude；分支 claude/friendly-cray-admin-paging-v2，未合併、未部署，SQL 未執行）
 
 - 清單一次最多讀 200 筆。沒列完時，清單上方和最下面都寫「已列出 200／450，其餘請用搜尋」；搜尋結果滿 200 筆時寫可能還有更早的。200 筆以內和以前一樣。
