@@ -3,7 +3,7 @@
 - 個人折扣只給會員，折金額或打折，用一次、可設期限，登入後結帳自動套用。全館折扣有開關、折數、起訖時間，預設關閉。兩種不疊加，用折最多的；一樣多用全館的。海外付款不自動折。
 - 金額只由資料庫算（supabase/review/discounts.sql，退回檔 -rollback）。orders.public_subtotal_twd 存折後應付；原價和折扣記在訂單資料的 discount。private_adjustments_twd 仍只用在確認收款的折讓。
 - 前端只負責顯示和比對：客人看到的金額和資料庫不同時不成立訂單，請客人看過再按一次。SQL 還沒套用時沒有任何折扣字樣。
-- 套用 SQL 後要先登錄店主（檔案最後一段），沒登錄時誰都不能送或開。和第二波 SQL 先後都可以。
+- 套用前先跑 supabase/review/discounts-precheck.sql（唯讀），每列都要是 true。套用後要先登錄店主（檔案最後一段），沒登錄時誰都不能送或開。和第二波 SQL 先後都可以。
 - 第二段還沒做：先用 Email 發給非會員、最低消費、部分退款自動按比例。
 - 檢查：tests/discounts-db-20261228.test.mjs、tests/discounts-ui-20261228.test.mjs、scripts/checkout-acceptance.cjs 的 discounts 組、scripts/checkout-admin-acceptance.cjs D1～D4。
 
