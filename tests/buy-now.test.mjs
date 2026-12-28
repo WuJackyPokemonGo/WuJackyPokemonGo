@@ -37,7 +37,7 @@ test('B-CART: storefront buy now no longer merges into the cart or jumps to a wh
  const js=src('storefront.mjs'),fn=js.slice(js.indexOf('function buyNow('),js.indexOf('function buyNowStopBox'));
  assert.match(fn,/buyNowCheck\(p,amount,checkoutOpen,maxUnits,limitKnown\)/);
  assert.match(fn,/if\(!check\.ok\)return showBuyNowStop\(p,check\)/);
- assert.match(fn,/if\(saveBuyNow\(sessionStorage,p,amount\)\)\{location\.href=BUY_NOW_URL;return\}/);
+ assert.match(fn,/if\(!storageBlocked\('sessionStorage'\)&&saveBuyNow\(sessionStorage,p,amount\)\)\{location\.href=BUY_NOW_URL;return\}/);
  assert.doesNotMatch(fn.slice(0,fn.indexOf('location.href=BUY_NOW_URL')),/addToInquiry|renderCart|checkout\.html/);
  assert.match(js,/\$\('buyNow'\)\.onclick=\(\)=>\{if\(active\)buyNow\(active,quantity\)\}/,'detail buy now sends the quantity on screen');
 });
