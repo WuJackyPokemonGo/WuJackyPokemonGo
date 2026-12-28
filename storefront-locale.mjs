@@ -25,17 +25,28 @@ export function resolveLocale(saved,languages=[],fallback='zh-Hant',requested=nu
  return 'en';
 }
 let savedLocale=null;try{savedLocale=localStorage.getItem('wj_store_locale')}catch{}
-let requestedLocale=null;try{requestedLocale=new URL(location.href).searchParams.get('lang')}catch{}
+let requestedLocale=null,shareProductLanding=false;
+try{
+ const params=new URL(location.href).searchParams;
+ requestedLocale=params.get('lang');
+ shareProductLanding=Boolean(params.get('product')&&params.get('src'));
+}catch{}
 const browserLanguages=typeof navigator==='undefined'?[]:Array.from(navigator.languages??[]);
-let locale=pageLocale(resolveLocale(savedLocale,browserLanguages,typeof navigator==='undefined'?'zh-Hant':navigator.language||'zh-Hant',requestedLocale));
+// Shared product links without ?lang= default to Traditional Chinese; in-shop browsing still follows the saved or phone language.
+let locale=supportedLocales.includes(requestedLocale)
+ ?pageLocale(resolveLocale(savedLocale,browserLanguages,typeof navigator==='undefined'?'zh-Hant':navigator.language||'zh-Hant',requestedLocale))
+ :shareProductLanding?'zh'
+ :pageLocale(resolveLocale(savedLocale,browserLanguages,typeof navigator==='undefined'?'zh-Hant':navigator.language||'zh-Hant',requestedLocale));
 if(supportedLocales.includes(requestedLocale)&&pageLocale(requestedLocale)===requestedLocale){try{localStorage.setItem('wj_store_locale',locale)}catch{}}
 export const getLocale=()=>locale;
 export function setLocale(value){
  locale=pageLocale(supportedLocales.includes(value)?value:'zh');
  try{localStorage.setItem('wj_store_locale',locale)}catch{}
  if(typeof location!=='undefined'&&typeof history!=='undefined'){
-  const url=new URL(location.href);
-  if(url.searchParams.get('lang')!==locale){
+  const url=new URL(location.href),current=url.searchParams.get('lang');
+  if(locale==='zh'){
+   if(current!==null){url.searchParams.delete('lang');history.replaceState(history.state,'',url)}
+  }else if(current!==locale){
    url.searchParams.set('lang',locale);
    history.replaceState(history.state,'',url);
   }
