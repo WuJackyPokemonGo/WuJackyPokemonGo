@@ -9,6 +9,7 @@ import {itemState,accountNote} from './checkout-service.mjs';
 import {isBundle} from './bundle-info.mjs';
 import {purchaseRows} from './purchase-info.mjs';
 import {localizedDescription} from './description-en.mjs';
+import {storageBlocked} from './page-storage.mjs';
 import {buyNowCheck,buyNowStopText,saveBuyNow,BUY_NOW_URL} from './buy-now.mjs';
 import {orderRules} from './order-rules.mjs';
 import {foreignDeadline} from './checkout-deadline-text.mjs';
@@ -231,7 +232,7 @@ const canBuyNow=p=>checkoutOpen&&itemState(p,1)==='ok';
 function buyNowButton(p){const b=button(t('立即購買'),()=>buyNow(p),'btn buy-now');b.setAttribute('aria-label',t('立即購買')+'：'+displayName(p));return b}
 let cartReady=false;
 // 立即購買（B-CART 12/17）：只結這次選的商品和數量，購物車保留不動；庫存不夠就停下來提示，不改用購物車裡的舊數量或其他商品。
-function buyNow(p,amount=1){if(!canBuyNow(p))return openDetail(p);const check=buyNowCheck(p,amount,checkoutOpen,maxUnits,limitKnown);if(!check.ok)return showBuyNowStop(p,check);if(saveBuyNow(sessionStorage,p,amount)){location.href=BUY_NOW_URL;return}addToInquiry(p,amount);if($('detailDialog').open)$('detailDialog').close();openInquiry()}
+function buyNow(p,amount=1){if(!canBuyNow(p))return openDetail(p);const check=buyNowCheck(p,amount,checkoutOpen,maxUnits,limitKnown);if(!check.ok)return showBuyNowStop(p,check);if(!storageBlocked('sessionStorage')&&saveBuyNow(sessionStorage,p,amount)){location.href=BUY_NOW_URL;return}addToInquiry(p,amount);if($('detailDialog').open)$('detailDialog').close();openInquiry()}
 function buyNowStopBox(){let box=$('buyNowStop');if(!box){box=el('p',null,'self-order-notice buy-now-stop');box.id='buyNowStop';box.setAttribute('role','alert');box.hidden=true;$('buyNow').after(box)}return box}
 function showBuyNowStop(p,check){if(!$('detailDialog').open)openDetail(p);const box=buyNowStopBox();box.textContent=trf(...buyNowStopText(check));box.hidden=false}
 function hideBuyNowStop(){const box=$('buyNowStop');if(box){box.hidden=true;box.textContent=''}}
