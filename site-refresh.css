@@ -528,6 +528,7 @@ body.landing-page #homeEvents .ev-more-link{background:#4b370f;border-color:#4b3
 .entry-tile:hover{transform:translateY(-2px)}
 body.landing-page #homeEvents .ev-history-link{display:none}
 .privacy-note{margin-top:6px;font-size:12px}
+.privacy-note p{margin:8px 0 0}
 .privacy-note summary{cursor:pointer;display:inline}
 @media(max-width:360px){.entry-tile{font-size:13px;padding:12px 4px}}
 /* Keep the dark band behind the hero and the three entry cards, then the light theme below. */

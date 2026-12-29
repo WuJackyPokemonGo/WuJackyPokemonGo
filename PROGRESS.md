@@ -4,6 +4,11 @@
 - 只用現有結帳設定回傳的個人折扣，沒有新增 SQL；開頁沿用本來就會讀的那一次，不多送請求。原因欄不顯示。能不能用、折多少以結帳時伺服器算的為準。
 - 用過、收回、過期的不顯示；頁面開著時到期會自己收起，從結帳頁返回或切回分頁時重讀。舊頁面配新程式也能用。
 - 檢查：tests/member-discounts-20261229.test.mjs、scripts/member-discounts-check.cjs。未驗證：iPhone 真機、Safari、LINE 內建瀏覽器、正式環境。
+## 2026-12-29 首頁隱私說明補兩段（Claude；分支 claude/friendly-cray-privacy-note，未合併、未部署，文字 Jacky 已同意）
+
+- 首頁頁尾「隱私說明」展開後多兩段：會員結帳時暫時記錄結帳步驟、用匿名統計估算最近 5 分鐘人數。九種語言都有，原本那段不變。
+- 要和「正在結帳」「正在逛」一起上線，不能單獨先上。商品目錄頁尾的隱私說明這次沒有改。
+- 檢查：tests/privacy-note-20261229.test.mjs、scripts/privacy-note-check.cjs。未驗證：iPhone 真機；外語未經母語者確認。
 
 ## 2026-12-29 後台「正在逛」（Claude；分支 claude/friendly-cray-active-visitors，未合併、未部署，SQL 未執行）
 
@@ -25,6 +30,16 @@
 - 改商品售價（單件編輯、CSV 匯入）、改收款設定時，儲存前提醒有誰在結帳、幾筆未付款，不擋儲存。收款帳號在下單當下就存進訂單，所以提醒寫「已成立的訂單仍顯示舊帳號，舊帳戶先不要停用」。
 - 草稿 supabase/review/active-checkout.sql（退回檔 -rollback）：不改既有函式。新舊前端和新舊 SQL 互配都能下單。
 - 檢查：tests/active-checkout-20261228.test.mjs、scripts/active-checkout-check.cjs（OLD=<舊版網站目錄> 加驗舊前端；OUT=<目錄> 存 390 寬截圖）。未驗證：iPhone 真機、Safari、LINE 內建瀏覽器、正式環境。
+## 2026-12-29 付款說明更清楚（Claude；分支 claude/friendly-cray-pay-clarity，未合併、未部署；不動 SQL、條款和付款期限）
+
+- 無卡存款：選的時候先說要帶現金到哪家 ATM、多久內付清；訂單頁寫清楚 ATM 操作、存不進去怎麼辦。中國信託的按鈕文字依銀行官網；國泰世華的按鈕文字沒查到，不寫。
+- 金額有零頭（一般 ATM 只收鈔票）或超過銀行每日 3 萬元上限時，選付款方式和訂單頁都先提醒。
+- 帳號每 4 碼分開顯示，複製仍是完整數字；英文介面銀行寫英文名加中文招牌名。
+- 訂單頁寫明關掉後怎麼回來；會員頁「我的訂單」列出付款和回報期限。
+- 自動取消的訂單說明下一步；已回報、已取消的訂單不再顯示按了沒用的「取消未付款訂單」。
+- 瀏覽器封鎖網站資料時，會員頁說明原因，商店和購買須知照常運作（page-storage.mjs，scripts/blocked-storage-check.cjs）。
+- 檢查：tests/pay-clarity-20261229.test.mjs、scripts/pay-clarity-check.cjs。
+
 ## 2026-12-29 分享連結不改客人記住的語言（Claude；分支 claude/friendly-cray-share-locale，未合併、未部署）
 
 - 語言分兩種：「記住的語言」（localStorage wj_store_locale）只有客人自己切換才會改；「這次造訪的語言」（sessionStorage wj_visit_locale，只在這個分頁）跟著分享連結或 ?lang= 走。共用程式：visit-locale.mjs。

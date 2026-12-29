@@ -80,6 +80,7 @@ input.locked{background:#f1f1ea;color:#555b4f;border-style:dashed;cursor:default
 .pay-steps .lp-step-title{display:flex;align-items:center;gap:8px;margin:0 0 6px}.pay-steps .lp-num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#05843a;color:#fff;font-weight:800;font-size:.9rem;flex:none}
 .pay-steps .copy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0}.pay-steps .copy-row span{min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:1.05rem}
 .pay-steps .lp-sub{margin:2px 0 0;color:var(--muted)}.pay-steps .lp-shots{margin:4px 0 0;padding-left:22px}.pay-steps .lp-shots li{margin:2px 0}
+.pay-steps .lp-only{margin:4px 0 0;font-weight:700}.pay-steps .digits>span+span{margin-left:.45em}.pay-steps .pay-help{padding:12px 0;border-bottom:1px dashed #e2dcc4}.pay-steps .pay-help summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;align-content:center}.back-hint{margin:14px 0 0;color:var(--muted);overflow-wrap:anywhere}.method-note p{margin:0}.method-note p+p{margin-top:10px}
 .pay-steps .lp-warn{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#fff;border-left:4px solid #06c755;color:var(--ink);font-size:.95rem;line-height:1.55}
 .held-banner{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#fff8ee;border-left:6px solid #e8a33d;color:#4b2e05;font-weight:700;font-size:15px;line-height:1.55}
 
