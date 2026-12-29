@@ -1,3 +1,9 @@
+## 2026-12-29 訂單等候提醒單獨上線的準備（Claude；分支 claude/friendly-cray-wait-reminder，未合併、未部署，SQL 未執行）
+
+- 第二波八支在「折扣、正在結帳、正在逛都已套用」的本機資料庫重新演練：依序套用、反向退回，功能都正常，退回後逐字相同。
+- 等候提醒可以單獨先上：只多一個函式和一個排程，不改既有函式。步驟、影響、退回：docs/DEPLOY-WAIT-REMINDER-20261229.md。
+- 新增只讀的 order-wait-reminders-precheck.sql（含上線後第一輪會送幾則）和 -verify.sql；原本的套用檔、退回檔沒有改。改了套用檔的函式內容，-verify.sql 裡的代碼要一起更新（測試會擋）。
+- 檢查：tests/wait-reminder-rollout-20261229.test.mjs、scripts/pg16-wave2-rehearsal.mjs（要有 PostgreSQL 16）。未驗證：正式資料庫、實際排程、真的 Discord 訊息。
 ## 2026-12-29 會員中心顯示手上的折扣（Claude；分支 claude/friendly-cray-discounts-and-home，未合併、未部署）
 
 - 會員中心在「我的訂單」前多一塊「我的折扣」：折多少、使用期限（台灣時間）、結帳自動套用、限用一次。沒有折扣就整塊不顯示；讀不到會說讀不到並可重試，不說成沒有折扣。
