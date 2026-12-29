@@ -1,3 +1,12 @@
+## 2026-12-29 分享連結不改客人記住的語言（Claude；分支 claude/friendly-cray-share-locale，未合併、未部署）
+
+- 語言分兩種：「記住的語言」（localStorage wj_store_locale）只有客人自己切換才會改；「這次造訪的語言」（sessionStorage wj_visit_locale，只在這個分頁）跟著分享連結或 ?lang= 走。共用程式：visit-locale.mjs。
+- 判斷順序：網址 ?lang= → 商品分享連結沒帶 lang 顯示繁中 → 這次造訪 → 記住的 → 手機語言。
+- ?lang= 連結不再覆蓋已經記住的語言；從來沒有記住過、第一頁就帶 ?lang= 的客人照舊會記住。
+- 瀏覽器擋住儲存時，站內連結、首頁商品卡片和切換語言後的網址會帶 lang，下一頁和重新整理才不會變語言。儲存正常時網址和以前一樣。
+- 對外的商品分享網址不變：中文不帶 lang。
+- 檢查：tests/share-locale-20261229.test.mjs、scripts/share-locale-check.cjs（ROOT 用打包目錄）。
+
 ## 2026-12-28 首頁只載目前語言的翻譯（Claude；分支 claude/friendly-cray-speed-v3，未合併、未部署）
 
 - 首頁程式不再帶九種語言的整份字典：assets/landing.bundle.js 394 KB → 117 KB（gzip 104 → 41 KB）。日文等七種語言各有一個 assets/i18n/<語言>.json（gzip 約 12～14 KB），只下載目前這一種；中文、英文不用下載。

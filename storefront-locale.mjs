@@ -1,3 +1,4 @@
+import {savedLocale,visitLocale,saveLocale,saveVisitLocale,keepLinkLocale} from './visit-locale.mjs';
 import {additionalLocales, translatedLabel, singularLabel} from './storefront-translations.mjs';
 
 export const supportedLocales = ['zh', 'en', ...additionalLocales];
@@ -24,30 +25,37 @@ export function resolveLocale(saved,languages=[],fallback='zh-Hant',requested=nu
  for(const value of [...languages,fallback]){if(typeof value!=='string'||!value.trim())continue;const code=value.trim().toLowerCase().split(/[-_]/)[0],language=code==='in'?'id':code;if(supportedLocales.includes(language))return language}
  return 'en';
 }
-let savedLocale=null;try{savedLocale=localStorage.getItem('wj_store_locale')}catch{}
+const phoneLanguages=typeof navigator==='undefined'?[]:Array.from(navigator.languages??[]),phoneLanguage=typeof navigator==='undefined'?'zh-Hant':navigator.language||'zh-Hant';
+// 沒有指定語言時會用哪一種：這次造訪的、記住的、手機的，照順序。
+const pickLocale=(visit,saved)=>resolveLocale(supportedLocales.includes(visit)?visit:saved,phoneLanguages,phoneLanguage);
+const plainLocale=()=>pickLocale(visitLocale(),savedLocale());
 let requestedLocale=null,shareProductLanding=false;
 try{
  const params=new URL(location.href).searchParams;
  requestedLocale=params.get('lang');
  shareProductLanding=Boolean(params.get('product')&&params.get('src'));
 }catch{}
-const browserLanguages=typeof navigator==='undefined'?[]:Array.from(navigator.languages??[]);
-// Shared product links without ?lang= default to Traditional Chinese; in-shop browsing still follows the saved or phone language.
-let locale=supportedLocales.includes(requestedLocale)
- ?pageLocale(resolveLocale(savedLocale,browserLanguages,typeof navigator==='undefined'?'zh-Hant':navigator.language||'zh-Hant',requestedLocale))
- :shareProductLanding?'zh'
- :pageLocale(resolveLocale(savedLocale,browserLanguages,typeof navigator==='undefined'?'zh-Hant':navigator.language||'zh-Hant',requestedLocale));
-if(supportedLocales.includes(requestedLocale)&&pageLocale(requestedLocale)===requestedLocale){try{localStorage.setItem('wj_store_locale',locale)}catch{}}
+// Shared product links without ?lang= default to Traditional Chinese; in-shop browsing still follows the visit, saved or phone language.
+const linkedLocale=supportedLocales.includes(requestedLocale)?requestedLocale:shareProductLanding?'zh':null;
+let visiting=linkedLocale??plainLocale(),locale=pageLocale(visiting);
+if(linkedLocale){
+ // 連結指定的語言只用在這次造訪。從來沒有記住過語言、第一頁就帶 ?lang= 的客人，才當作第一次的語言記下來。
+ if(linkedLocale===requestedLocale&&locale===requestedLocale&&!supportedLocales.includes(savedLocale())&&!visitLocale())saveLocale(locale);
+ saveVisitLocale(linkedLocale);
+}
+keepLinkLocale(()=>visiting,pickLocale);
 export const getLocale=()=>locale;
-export function setLocale(value){
+// 中文連結平常不帶 lang；下一頁判斷不出中文時（儲存被擋、手機是外語）才要帶。
+export const zhNeedsLang=()=>plainLocale()!=='zh';
+// remember=false：暫時換顯示的語言，不改記住的語言、這次的語言和網址。
+export function setLocale(value,remember=true){
  locale=pageLocale(supportedLocales.includes(value)?value:'zh');
- try{localStorage.setItem('wj_store_locale',locale)}catch{}
+ if(!remember)return locale;
+ visiting=locale;saveLocale(locale);saveVisitLocale(locale);
  if(typeof location!=='undefined'&&typeof history!=='undefined'){
-  const url=new URL(location.href),current=url.searchParams.get('lang');
-  if(locale==='zh'){
-   if(current!==null){url.searchParams.delete('lang');history.replaceState(history.state,'',url)}
-  }else if(current!==locale){
-   url.searchParams.set('lang',locale);
+  const url=new URL(location.href),current=url.searchParams.get('lang'),want=locale==='zh'&&!zhNeedsLang()?null:locale;
+  if(current!==want){
+   if(want)url.searchParams.set('lang',want);else url.searchParams.delete('lang');
    history.replaceState(history.state,'',url);
   }
  }
