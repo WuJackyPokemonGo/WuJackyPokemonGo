@@ -28,7 +28,7 @@
 2. **部署通知程式 store-maintenance**：用 `supabase/production/store-maintenance/` 的 `index.ts` 和 `worker.mjs`（不要用 `supabase/functions/` 那份），verify_jwt 維持 false。
    - 部署前先取回正式版的內容留存，退回時用。紀錄上正式版是 12/07 的第 15 版；和 repo 的差別只有通知文字，以及每則訊息結尾多一行編號，備份程式沒有改。取回的內容和這個說法不符就停。
    - 影響：所有 Discord 訊息結尾會多一行編號。
-   - 要看到：下一次排程（最多 15 分鐘）之後 `cron` 沒有錯誤；當天備份和下一則通知正常。
+   - 要看到：下一則 Discord 通知結尾有編號；後台排程狀態裡今天的備份是完成，待送通知沒有一直增加。
    - 這一步不是資料庫的必要條件：沒部署就套 SQL 不會出錯，但提醒會顯示成「系統提醒：訂單編號｜，請到後台查看排程狀態」，看不出要做什麼。
 3. **套用**：跑 `supabase/review/order-wait-reminders.sql`。要看到：沒有錯誤。影響：多一個函式和一個排程，不鎖訂單。
 4. **核對（只讀）**：跑 `supabase/review/order-wait-reminders-verify.sql`。要看到：每一列 ok 都是 true，兩列「指紋」和第 1 步一樣。
