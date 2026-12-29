@@ -742,7 +742,8 @@ body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:nor
 .home-info-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;border-bottom:1px solid #ffffff2e}
 .home-info h2{margin:0;font-size:16px;font-weight:800}
 .home-info a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff80}
-.home-info dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:8px 0 0}
+/* 在畫面外先不排版，接近時才畫：載入時不拖慢手機（日文字最明顯）。不支援的瀏覽器照常顯示。 */
+.home-info dl{content-visibility:auto;contain-intrinsic-size:auto 150px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:8px 0 0}
 .home-info dl>div{display:contents}
 .home-info dt{font-weight:800;color:#ffdf70}
 .home-info dd{margin:0;overflow-wrap:anywhere}
