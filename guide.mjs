@@ -5,6 +5,7 @@
 import {createCheckoutService,TAIWAN_METHODS,CURRENCY_GROUPS,P8591_HK,PAY_ROUTES,payRoute} from './checkout-service.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {applyContactLink} from './contact.mjs';
+import {pageStorage} from './page-storage.mjs';
 import {savedLocale,visitLocale,saveLocale,saveVisitLocale,keepLinkLocale} from './visit-locale.mjs';
 import {applyRules,routeLines} from './order-rules.mjs';
 const NAV_LANGS=['zh','en','ja','ko','vi','th','id','es','pt'];
@@ -78,5 +79,5 @@ if(typeof document!=='undefined'){
  $('language').onchange=e=>{choice=e.target.value;locale=choice==='zh'?'zh':'en';saveLocale(choice);saveVisitLocale(choice);const u=new URL(location.href);u.searchParams.set('lang',choice);history.replaceState(history.state,'',u);translate()};
  document.querySelectorAll('[data-contact-line]').forEach(a=>applyContactLink(a));
  translate();
- createCheckoutService({session:sessionStorage,local:localStorage}).call('config').then(c=>{config=c&&(c.terms_zh||c.terms_en)?c:null;state=config?'ready':'failed'}).catch(()=>{state='failed'}).finally(()=>{translate();if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView()}}});
+ createCheckoutService({session:pageStorage('sessionStorage'),local:pageStorage('localStorage')}).call('config').then(c=>{config=c&&(c.terms_zh||c.terms_en)?c:null;state=config?'ready':'failed'}).catch(()=>{state='failed'}).finally(()=>{translate();if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView()}}});
 }

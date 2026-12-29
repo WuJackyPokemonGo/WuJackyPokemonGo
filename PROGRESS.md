@@ -5,6 +5,16 @@
 - 交付（確認收款後預計 24～48 小時）、保固（7 天）寫在 index.html；條款改了要一起核對（home-info.mjs 開頭有對應條號）。
 - 九種語言都有。沒有動語言判斷。商品頁「買了會收到什麼」不寫交貨時間的規則不變。
 - 檢查：tests/home-info-20261229.test.mjs、scripts/home-info-check.cjs。未驗證：iPhone 真機、Safari、LINE 內建瀏覽器、正式環境；日韓越泰印西葡翻譯未經母語者確認。
+## 2026-12-29 付款說明更清楚（Claude；分支 claude/friendly-cray-pay-clarity，未合併、未部署；不動 SQL、條款和付款期限）
+
+- 無卡存款：選的時候先說要帶現金到哪家 ATM、多久內付清；訂單頁寫清楚 ATM 操作、存不進去怎麼辦。中國信託的按鈕文字依銀行官網；國泰世華的按鈕文字沒查到，不寫。
+- 金額有零頭（一般 ATM 只收鈔票）或超過銀行每日 3 萬元上限時，選付款方式和訂單頁都先提醒。
+- 帳號每 4 碼分開顯示，複製仍是完整數字；英文介面銀行寫英文名加中文招牌名。
+- 訂單頁寫明關掉後怎麼回來；會員頁「我的訂單」列出付款和回報期限。
+- 自動取消的訂單說明下一步；已回報、已取消的訂單不再顯示按了沒用的「取消未付款訂單」。
+- 瀏覽器封鎖網站資料時，會員頁說明原因，商店和購買須知照常運作（page-storage.mjs，scripts/blocked-storage-check.cjs）。
+- 檢查：tests/pay-clarity-20261229.test.mjs、scripts/pay-clarity-check.cjs。
+
 ## 2026-12-29 分享連結不改客人記住的語言（Claude；分支 claude/friendly-cray-share-locale，未合併、未部署）
 
 - 語言分兩種：「記住的語言」（localStorage wj_store_locale）只有客人自己切換才會改；「這次造訪的語言」（sessionStorage wj_visit_locale，只在這個分頁）跟著分享連結或 ?lang= 走。共用程式：visit-locale.mjs。
