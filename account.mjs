@@ -1,21 +1,29 @@
 import {createMemberService,MEMBER_ERRORS} from './member-service.mjs';
-import {createCheckoutService,CHECKOUT_ERRORS,CLOCK_METHODS,orderMethodName,p8591Region,p8591Status,p8591AmountLines,overseasStatus} from './checkout-service.mjs';
+import {createCheckoutService,CHECKOUT_ERRORS,CLOCK_METHODS,orderMethodName,p8591Region,p8591Status,p8591AmountLines,overseasStatus,taipeiShort,validDeadline} from './checkout-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
 import {addPasswordToggles} from './password-eye.mjs';
+import {pageStorage,storageBlocked} from './page-storage.mjs';
 const $=id=>document.getElementById(id);
 let locale=getLocale()==='zh'?'zh':'en',lastMessage=null,captchaToken='',widget=null,busy=false,profile=null,orders=[];
 const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
-const members=createMemberService({storage:localStorage});
-const checkout=createCheckoutService({session:sessionStorage,local:localStorage,token:()=>members.token()});
+const members=createMemberService({storage:pageStorage('localStorage')});
+const checkout=createCheckoutService({session:pageStorage('sessionStorage'),local:pageStorage('localStorage'),token:()=>members.token()});
 const next=new URLSearchParams(location.search).get('next');
 function tell(zh,en=zh){lastMessage=zh?[zh,en]:null;$('message').textContent=zh?tr(zh,en):''}
 function tellError(e){const pair=MEMBER_ERRORS[e?.code]||CHECKOUT_ERRORS[e?.code]||MEMBER_ERRORS.unknown;tell(...pair)}
 function parts(iso){return Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]))}
 const fmt=iso=>{const p=parts(iso);return locale==='zh'?`${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (Taiwan time, UTC+8)`};
-const statusOf=o=>p8591Status(o)?tr(...p8591Status(o)):overseasStatus(o)?tr(...overseasStatus(o)):o.auto_cancelled?(CLOCK_METHODS.includes(o.payment_method)?tr('期限內未收到付款回報，已自動取消・已付款請聯絡官方 LINE','No payment report in time; cancelled automatically · if you paid, contact official LINE'):tr('逾時未付款，已自動取消','Not paid in time; cancelled automatically')):o.payment_reported&&o.received===0&&['pending_review','awaiting_payment'].includes(o.status)?tr('已回報付款・待人工核對','Payment reported · awaiting manual review'):['pending_review','awaiting_payment'].includes(o.status)?tr('待付款','Awaiting payment'):({arrived_for_check:tr('已核款・待人工交付','Payment verified · awaiting delivery'),completed:tr('已完成交付','Delivered'),cancelled:tr('已取消','Cancelled'),refund_pending:tr('退款處理中','Refund in progress'),refunded:tr('已退款','Refunded')}[o.status]||o.status);
+// 還沒回報的訂單：直接列出付款和回報期限，不用點進去才知道快到期。期限過了沒，照伺服器的判斷。
+function unpaidStatus(o){const at=t=>validDeadline(t)?taipeiShort(t):'';
+ if(CLOCK_METHODS.includes(o.payment_method)&&!(o.received>0)){const pay=at(o.hold_until),report=at(o.report_until);
+  if(o.expired)return tr('付款期限已過，請勿再付款；已付款請聯絡官方 LINE','Payment deadline passed; please do not pay now. If you paid, contact official LINE');
+  if(o.pay_closed)return report?tr(`付款期限已過・已付清請於 ${report} 前回報`,`Payment deadline passed · if you paid in time, report by ${report}`):tr('付款期限已過，請勿再付款','Payment deadline passed; please do not pay now');
+  if(pay)return report&&report!==pay?tr(`待付款（${pay} 前付款・${report} 前回報）`,`Awaiting payment (pay by ${pay} · report by ${report})`):tr(`待付款（${pay} 前付款）`,`Awaiting payment (pay by ${pay})`)}
+ return tr('待付款','Awaiting payment')}
+const statusOf=o=>p8591Status(o)?tr(...p8591Status(o)):overseasStatus(o)?tr(...overseasStatus(o)):o.auto_cancelled?(CLOCK_METHODS.includes(o.payment_method)?tr('期限內未收到付款回報，已自動取消・已付款請聯絡官方 LINE','No payment report in time; cancelled automatically · if you paid, contact official LINE'):tr('逾時未付款，已自動取消','Not paid in time; cancelled automatically')):o.payment_reported&&o.received===0&&['pending_review','awaiting_payment'].includes(o.status)?tr('已回報付款・待人工核對','Payment reported · awaiting manual review'):['pending_review','awaiting_payment'].includes(o.status)?unpaidStatus(o):({arrived_for_check:tr('已核款・待人工交付','Payment verified · awaiting delivery'),completed:tr('已完成交付','Delivered'),cancelled:tr('已取消','Cancelled'),refund_pending:tr('退款處理中','Refund in progress'),refunded:tr('已退款','Refunded')}[o.status]||o.status);
 const methodName=o=>tr(...orderMethodName(o.payment_method,p8591Region(o)));
 const relabelEyes=addPasswordToggles(document,shown=>shown?tr('隱藏密碼','Hide password'):tr('顯示密碼','Show password'));
 function translate(){relabelEyes();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.title=locale==='zh'?'Wu Jacky｜會員':'Wu Jacky | Account';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
@@ -84,4 +92,7 @@ async function boot(){translate();
  try{const config=await checkout.call('config');if(config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'account',callback:t=>{captchaToken=t},'expired-callback':()=>{captchaToken=''}})};document.head.append(script)}}catch{}
  if(new URLSearchParams(location.search).get('tab')==='signup')tab(true);
  if(await refresh()&&members.session&&profile&&!profile.must_change_password&&next==='checkout')after()}
-boot();
+// 瀏覽器封鎖網站資料時登入記不住，結帳頁也開不了：直接說明原因和聯絡方式，不讓客人白填表單。
+function explainBlocked(){for(const id of ['tabSignIn','signInForm','signUpForm'])(id==='tabSignIn'?$(id).parentElement:$(id)).hidden=true;translate();
+ tell('這個瀏覽器封鎖了網站資料，所以不能登入。請允許本站儲存資料後重新整理，或透過官方 LINE 聯絡。','This browser blocks site data, so you cannot sign in. Allow site data for this site and reload, or contact us on official LINE.')}
+storageBlocked('localStorage')||storageBlocked('sessionStorage')?explainBlocked():boot();

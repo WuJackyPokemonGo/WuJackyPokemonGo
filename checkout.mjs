@@ -1,10 +1,10 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,cardlessGuide,CARDLESS_HELP,cardlessAmountWarning,cardlessChoice,PAY_FAILED,bankEnglish,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
 import {createStoredList,parseCart,setCartQty,removeFromCart,removeOrdered,firstClear,sameItems,watchStorage} from './cart-store.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
 import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow,buyNowStamp} from './buy-now.mjs';
 import {createOrderLock,personTag} from './order-lock.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
-import {applyRules,orderRules,routeLines} from './order-rules.mjs';
+import {applyRules,orderRules,duration,routeLines} from './order-rules.mjs';
 import {applyContactLink,LINE_CONTACT_URL} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
 import {createMemberService,MEMBER_SESSION_KEY} from './member-service.mjs';
@@ -123,7 +123,7 @@ function renderMethods(){
  // 海外方式：後台開了就能直接送單（Jacky 12/07）；沒開才顯示「請先聯繫」。
  $('otherNotice').hidden=!(isOverseas(method)&&!open.includes(method));
  // No notice while choosing a method: 8591 and LINE Pay details appear on the order page after it is placed.
- $('methodNote').textContent='';$('methodNote').hidden=true;
+ renderCardlessNote();
  // 會員編號欄跟著選到的區移動：台灣區在新台幣組下方，香港區在港幣組裡。
  const hk=method==='p8591_hk';if(hk)groups.querySelector('[data-currency="hkd"]')?.append(field,amounts);
  {const s=field.querySelector('span'),[zh,en]=hk?['8591 香港區會員編號（必填）','8591 Hong Kong member number (required)']:['8591 台灣區會員編號（必填）','8591 Taiwan member number (required)'];s.dataset.zh=zh;s.dataset.en=en;s.textContent=tr(zh,en)}
@@ -135,6 +135,10 @@ const bestNow=(subtotal,m=method)=>isOverseas(m)?null:bestDiscount(config?.disco
 // 重讀的是公開設定，裡面沒有個人折扣：沿用已經讀到的。
 const keepPersonal=next=>next?.discounts?{...next,discounts:{...next.discounts,personal:config?.discounts?.personal||[]}}:next;
 const discountLines=(best,due)=>[[tr('原價','Original price'),money(best.original)],[tr(...discountName(best)),'−'+money(best.amount)],[due,money(best.payable)]].map(([k,v],i)=>{const p=n('span',null,'total-line'+(i===1?' is-off':i===2?' is-due':''));p.append(n('span',k),n('strong',v));return p});
+// 無卡存款要出門到 ATM：選的時候就說要去哪一家、多久內付清；金額有零頭或超過銀行上限也先提醒。
+function renderCardlessNote(){const box=$('methodNote'),on=['cardless','cardless2'].includes(method)&&!current;box.hidden=!on;box.replaceChildren();if(!on)return;
+ const bank=String(config?.cardless_banks?.[method]||'').trim(),{hold}=orderRules(config),warn=cardlessAmountWarning(cartReady()?cartSubtotal():0,bank);
+ box.append(n('p',tr(...cardlessChoice(bank,hold===null?null:duration(hold)))));if(warn)box.append(n('p',tr(...warn),'pay-closed'))}
 function renderTotal(){if(pendingBlocked())return;const box=$('total'),order=service?.pending,sum=order?order.payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0):rawSubtotal();
  // 重試中的訂單：照送出時記下的應付金額，不用現在的折扣重算。
  const seen=order?.payload.discount,best=order?(seen&&seen.source!=='none'?{...seen,original:sum,amount:sum-seen.payable}:null):bestNow(sum),label=order?tr('原訂單商品合計 ','Total of this order '):tr('商品合計 ','Total ');
@@ -186,7 +190,7 @@ function renderPending(box,order){
   const state=itemState(p,i.qty),now=state==='ok'?tr('可供貨','available'):itemLabel(state,p);
   row.append(n('p',tr('目前供貨：','Availability now: ')+now+(p?.price>0&&p.price!==i.expected_price?tr(`・目前售價 ${money(p.price)}`,` · Current price ${money(p.price)}`):''),'small stock-now'));
   box.append(row)}
- renderTotal();renderP8591Preview();
+ renderTotal();renderCardlessNote();renderP8591Preview();
 }
 function renderCart(){
  const box=$('items');box.replaceChildren();if(booting||loadFailed){const rows=Math.max(1,Math.min(cart.length,6));for(let i=0;i<rows;i++){const r=n('div',null,'item loading-row');r.append(n('strong',i?'\u00a0':loadFailed?tr('購物車暫時無法載入','Your cart could not be loaded'):tr('正在載入購物車…','Loading your cart…'),'loading'),n('small','\u00a0'),n('span',null,'loading-qty'));box.append(r)}return}if(service?.pending){renderPending(box,service.pending);return}const problems=[];
@@ -210,7 +214,7 @@ function renderCart(){
  }
  if(!cart.length)box.append(n('p',buyNowLost?tr('立即購買的選擇已失效（超過 2 小時或在其他分頁開啟），請回商品頁重新選擇；購物車內容沒有變動。','This Buy now selection has expired (over 2 hours, or opened in another tab). Choose the item again; your cart has not changed.'):tr('購物車目前是空的，請先回賣場加入商品。','Your cart is empty. Add items in the store first.')));
  const warn=$('cartWarning')||Object.assign(n('p',null,'flag'),{id:'cartWarning'});if(!warn.isConnected)$('submit').before(warn);
- renderTotal();renderP8591Preview();
+ renderTotal();renderCardlessNote();renderP8591Preview();
  const units=orderUnits(okCart()),limit=maxUnits();
  warn.textContent=problems.length&&!okCart().length?(buyNow?tr('庫存不足，這次立即購買已停止結帳，不會改用其他數量或商品。','Not enough stock, so this Buy now was stopped; no other quantity or item is used instead.'):tr('購物車裡沒有可以直接結帳的商品，請回賣場處理或用 LINE 詢問。','Nothing in your cart can be checked out here; go back to the store or ask us on LINE.')):units>limit?orderRules(config).maxUnits===null?tr('商品件數超過單筆訂單上限，請先減少數量。','Too many items for one order; please lower the quantity.'):tr(`一筆訂單最多 ${limit} 件，目前 ${units} 件，請先減少數量。`,`One order can have at most ${limit} items (now ${units}); please lower the quantity.`):'';warn.hidden=!warn.textContent;
 }
@@ -368,12 +372,16 @@ window.addEventListener('pageshow',e=>{if(e.persisted)resumeOrder()});
 const methodName=(v,r)=>tr(...orderMethodName(v,r));
 async function copyText(text,button){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}const label=button.textContent;button.textContent=ok?tr('已複製 ✓','Copied ✓'):tr('請長按複製','Long-press to copy');setTimeout(()=>button.textContent=label,2000)}
 function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row');row.append(n('span',label+'：'+value));if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
+// 帳號每 4 碼分開顯示，方便在 ATM 對照輸入；中間沒有真的空格，長按或按複製拿到的都是完整數字。
+function accountRow(value){const text=String(value||''),row=copyRow(tr('帳號','Account'),text);if(/^\d{8,}$/.test(text)){const label=n('span',tr('帳號：','Account: ')),digits=n('span',null,'digits');digits.append(...text.match(/.{1,4}/g).map(x=>n('span',x)));label.append(digits);row.children[0].replaceWith(label)}return row}
 function renderPayInfo(o){
  const box=$('payInfo');box.replaceChildren();box.classList.remove('pay-steps');
- const mode=payInfoMode(o);
+ const mode=payInfoMode(o),again=()=>{const p=n('p',null,'back-hint');if(code||preview)p.textContent=tr('關掉這一頁後：回到結帳頁，在「已有訂單？」貼上查詢碼，就能再打開這張訂單。','Closed this page? Go to checkout and paste your lookup code under "Already ordered?" to open this order again.');
+  else{const a=n('a',tr('我的訂單','My orders'));a.href='account.html';p.append(n('span',tr('關掉這一頁後：到會員頁的','Closed this page? Open ')),a,n('span',tr('點這張訂單，就能回來付款或回報。',' on your account page and tap this order to pay or report.')))}return p};
  if(mode==='unknown'){box.append(n('p',tr('無法確認訂單期限，請先不要付款。請重新查詢訂單，若已付款請勿重付，請聯絡官方 LINE 核對。','Unable to verify deadlines. Please do not pay. Refresh the order status. If you already paid, do not pay again. Contact official LINE for help.'),'pay-closed'));return}
  if(mode==='reported'){box.append(n('p',tr(...REPORTED_WAIT_TEXT),'pay-closed pay-reported'));return}
  if(mode==='report_only'){box.append(n('p',tr(`付款期限已過，請勿再付款。若已在期限內付清，請於 ${taipeiShort(o.report_until)} 前在下方回報付款；逾時未回報的訂單會自動取消。`,`The payment deadline has passed. Please do not pay now. If you already paid in time, report it below by ${taipeiShort(o.report_until)} (Taiwan time); unreported orders are then cancelled automatically.`),'pay-closed'));return}
+ if(mode==='stop'&&o.auto_cancelled&&CLOCK_METHODS.includes(o.payment_method)){box.append(n('p',tr('這張訂單已自動取消，請不要再付款。已經付款的，請聯絡官方 LINE 核對；還沒付款、還想買的，請回商品目錄重新下單。','This order was cancelled automatically, so please do not pay for it. If you already paid, contact official LINE. If you have not paid and still want the items, place a new order from the collection.')));return}
  if(mode==='stop'){box.append(n('p',tr('目前請勿再付款；如有疑問請聯絡官方 LINE。','Please do not pay again. Contact official LINE if you have questions.')));return}
  const p=o.payment||{},due=o.total-(o.received||0);
  // 8591: no account details and no report here; the buyer pays on the private 8591 listing.
@@ -388,11 +396,14 @@ function renderPayInfo(o){
  box.classList.add('pay-steps');
  if(o.payment_method==='linepay'){
   // ① 加好友 ② 轉帳 ③ 上傳 2 張截圖，最後提醒代收帳號不做客服。
-  const T=LINEPAY_TEXT;box.append(step('1',T.add,copyRow('LINE ID',p.linepay_id||''),n('p',tr(...linepayNotice(p)),'lp-sub')),step('2',T.pay,amountRow()),step('3',T.proof,list(T.shots)),n('p',tr(...T.fraud),'lp-fraud'),n('p',tr(...T.warn),'lp-warn'));return}
+  const T=LINEPAY_TEXT;box.append(step('1',T.add,copyRow('LINE ID',p.linepay_id||''),n('p',tr(...linepayNotice(p)),'lp-sub')),step('2',T.pay,amountRow()),step('3',T.proof,list(T.shots)),n('p',tr(...T.fraud),'lp-fraud'),n('p',tr(...T.warn),'lp-warn'),n('p',tr(...PAY_FAILED),'lp-sub'),again());return}
  if(['bank','cardless','cardless2'].includes(o.payment_method)){
   const T=BANK_TEXT[o.payment_method==='bank'?'bank':'cardless'],bank=String(p.bank_name||'').trim(),code=String(p.bank_code||'').trim(),holder=String(p.account_name||'').trim();
-  const first=step('1',T.where(bank),copyRow(tr('銀行','Bank'),bank+(code?tr(`（代碼 ${code}）`,` (code ${code})`):''),code),copyRow(tr('帳號','Account'),p.bank_account||''));if(holder)first.append(n('p',tr('戶名','Account holder')+'：'+holder,'lp-sub'));
-  box.append(first,step('2',T.amount,amountRow()),step('3',T.report,list(T.proof)));return}
+  const first=step('1',T.where(bank),copyRow(tr('銀行','Bank'),(locale==='zh'?bank:bankEnglish(bank))+(code?tr(`（代碼 ${code}）`,` (code ${code})`):''),code),accountRow(p.bank_account));if(holder)first.append(n('p',tr('戶名','Account holder')+'：'+holder,'lp-sub'));
+  if(o.payment_method==='bank'){box.append(first,step('2',T.amount,amountRow()),step('3',T.report,list(T.proof)),n('p',tr(...PAY_FAILED),'lp-sub'),again());return}
+  // 無卡存款：說清楚去哪台 ATM、選哪個功能；存不進去時怎麼辦收在一個可以點開的區塊。
+  const G=cardlessGuide(bank),warn=cardlessAmountWarning(due,bank,true),help=n('details',null,'pay-help');first.children[0].after(n('p',tr(...G.how),'lp-sub'),n('p',tr(...G.only),'lp-only'));
+  help.append(n('summary',tr(...CARDLESS_HELP)),list(G.help));box.append(first,step('2',T.amount,amountRow(),...(warn?[n('p',tr(...warn),'pay-closed')]:[])),help,step('3',T.report,list(T.proof)),again());return}
  box.append(amountRow());
 }
 function renderContact(o){const dl=$('contactList');dl.replaceChildren();const c=o.contact||{};for(const [k,zh,en] of [['line_name','LINE 名稱','LINE name'],['line_id','LINE ID','LINE ID'],['email','Email','Email'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!c[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',c[k]||''))}}
@@ -400,6 +411,7 @@ function renderContact(o){const dl=$('contactList');dl.replaceChildren();const c
 function renderReportFields(o){
  const need=REPORT_NEEDS[o.payment_method]||REPORT_NEEDS.bank;$('lastFiveLabel').textContent=tr('付款帳號末五碼（必填）','Last 5 digits of your account (required)');
  $('lastFiveField').hidden=!need.lastFive;$('paymentForm').last_five.required=need.lastFive;if(!need.lastFive)$('paymentForm').last_five.value='';
+ const when=$('paidHint');if(when){[when.dataset.zh,when.dataset.en]=need.time;when.textContent=tr(...need.time)}
  const hint=$('proofHint');if(hint){const zh=need.proof[0]+'只接受 JPG、PNG、WebP，單張 5 MB 以內；上傳前會自動縮小。',en=need.proof[1]+' JPG, PNG or WebP only, up to 5 MB each; images are resized before upload.';hint.dataset.zh=zh;hint.dataset.en=en;hint.textContent=tr(zh,en)}
 }
 // Big ✅ right after the buyer places an order or sends a payment report in this visit.
@@ -436,7 +448,8 @@ function renderOrder(o){
  $('paymentForm').hidden=!canReportPayment(o);renderReportJump(o);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
  if(!$('paymentForm').hidden&&!paidTimeEdited)fillTime();
- $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid;sync();
+ // 已付款、已回報或已結束的訂單，伺服器不接受客人取消：不顯示按了也沒用的按鈕。
+ $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid||o.received>0||!!o.payment_reported||!['pending_review','awaiting_payment'].includes(o.status);sync();
 }
 // Screenshots: decoded and re-encoded as JPEG with the long edge at most 2000px, so uploads stay
 // small; anything the browser cannot decode (HEIC, PDF, renamed files) is refused before sending.
