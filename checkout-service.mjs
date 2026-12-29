@@ -106,17 +106,42 @@ export const CHECKOUT_ERRORS={
 // 8591 and LINE Pay wording, Chinese and English (Jacky reviews the English).
 export const P8591_PLACED=['已收到訂單！Wu Jacky 會在 12 小時內於 8591 開立您的專屬賣場，開立後保留 24 小時，請於期限內在 8591 完成購買。','Order received! Wu Jacky will open a private listing for you on 8591 within 12 hours. It will be held for 24 hours after it opens; please complete your purchase on 8591 before then.'];
 // 付款回報要提供的東西（只有轉帳／匯款要帳號末五碼；無卡存款沒有帳號、LINE Pay 不是銀行帳號）。
+const SLIP_TIME=['請填 ATM 交易明細表上的時間（台灣時間，24 小時制）。','Use the time on your ATM slip (Taiwan time, 24-hour clock).'];
 export const REPORT_NEEDS={
- bank:{lastFive:true,proof:['請上傳轉帳完成畫面截圖。','Upload a screenshot of the completed transfer.']},
- cardless:{lastFive:false,proof:['請上傳存款收據或 ATM 交易明細照片。','Upload a photo of the deposit receipt or ATM slip.']},
- cardless2:{lastFive:false,proof:['請上傳存款收據或 ATM 交易明細照片。','Upload a photo of the deposit receipt or ATM slip.']},
- linepay:{lastFive:false,proof:['請上傳 2 張：轉帳聊天室截圖、您的 LINE 個人檔案主頁截圖（核對用）。','Upload 2 screenshots: the chat showing the transfer, and your LINE profile page (for verification).']}};
+ bank:{lastFive:true,time:['請填轉帳明細上的時間（台灣時間，24 小時制）。','Use the time on your transfer receipt (Taiwan time, 24-hour clock).'],proof:['請上傳轉帳完成畫面截圖。','Upload a screenshot of the completed transfer.']},
+ cardless:{lastFive:false,time:SLIP_TIME,proof:['請上傳存款收據或 ATM 交易明細照片。','Upload a photo of the deposit receipt or ATM slip.']},
+ cardless2:{lastFive:false,time:SLIP_TIME,proof:['請上傳存款收據或 ATM 交易明細照片。','Upload a photo of the deposit receipt or ATM slip.']},
+ linepay:{lastFive:false,time:['請填 LINE Pay 付款完成的時間（台灣時間，24 小時制）。','Use the time the LINE Pay payment was completed (Taiwan time, 24-hour clock).'],proof:['請上傳 2 張：轉帳聊天室截圖、您的 LINE 個人檔案主頁截圖（核對用）。','Upload 2 screenshots: the chat showing the transfer, and your LINE profile page (for verification).']}};
 export const P8591_MEMBER_PATTERN=/^[0-9]{1,12}$/;
 // LINE Pay 說明（Jacky 12/07 指定順序與字樣）：LINE ID、應付金額、名稱，再提醒要上傳哪兩張截圖。
 // 轉帳／無卡存款的步驟文字：銀行名稱＋代碼放在同一行第一步，客人一眼看到要轉哪家。
 export const BANK_TEXT={
- bank:{where:b=>[`轉帳到${b||'以下'}帳戶`,`Transfer to this ${b||'bank'} account`],amount:['轉帳金額','Amount to transfer'],report:['付款後在下方回報','Then report below'],proof:[['上傳轉帳完成畫面截圖','A screenshot of the completed transfer'],['填寫您的付款帳號末五碼','The last 5 digits of your account']]},
- cardless:{where:b=>[`到${b||'指定銀行'} ATM 選「無卡存款」`,`At a ${b||'listed bank'} ATM, choose "Cardless deposit"`],amount:['存入金額','Amount to deposit'],report:['付款後在下方回報','Then report below'],proof:[['上傳存款收據或 ATM 交易明細照片','A photo of the deposit receipt or ATM slip']]}};
+ bank:{where:b=>[`轉帳到${b||'以下'}帳戶`,`Transfer to this ${bankEnglish(b)||'bank'} account`],amount:['轉帳金額','Amount to transfer'],report:['付款後在下方回報','Then report below'],proof:[['上傳轉帳完成畫面截圖','A screenshot of the completed transfer'],['填寫您的付款帳號末五碼','The last 5 digits of your account']]},
+ cardless:{where:b=>[`帶現金到${b||'指定銀行'}的 ATM 存款`,`Deposit cash at a ${bankEnglish(b)||'listed bank'} ATM`],amount:['存入金額','Amount to deposit'],report:['付款後在下方回報','Then report below'],proof:[['記得拿 ATM 交易明細表，拍照上傳','Take the ATM slip, then photograph and upload it']]}};
+// 無卡存款的說明。只寫銀行官網查得到的：
+// 中國信託（2026-12-29 查）service.ctbcbank.com/FAQ/Page01?kmid=13548：「無卡交易」→「中信帳號 無卡存款」→ 自行輸入帳號；只能存入中信帳號；每日 3 萬元。
+// 國泰世華（2026-12-29 查）官網常見問題 ATM：不用插卡，輸入帳號；其他銀行的 ATM 存不進來；存入帳戶每日 3 萬元。按鈕文字沒查到，所以不寫。
+const CARDLESS_LIMIT=30000,limited=b=>['中信','國泰'].includes(bankShort(b));
+export function cardlessGuide(b){const name=b||'這家銀行',en=bankEnglish(b)||'this bank',ctbc=bankShort(b)==='中信';
+ return {how:ctbc?['不用插卡。在 ATM 按「無卡交易」→「中信帳號 無卡存款」，再輸入下面的帳號。','No card needed. On the ATM choose 「無卡交易」 → 「中信帳號 無卡存款」, then enter the account number below.']
+   :['不用插卡。在 ATM 用現金存款功能，輸入下面的帳號。','No card needed. Use the cash deposit function on the ATM and enter the account number below.'],
+  only:[`請找有存款功能的${name} ATM，不要用其他銀行的 ATM。`,`Find a ${en} ATM that accepts deposits; do not use another bank's ATM.`],
+  help:[[`確認這台是${name}的 ATM，選的是無卡存款，不是轉帳或跨行存款。`,`Check that this is a ${en} ATM and that you chose cardless deposit, not a transfer or an interbank deposit.`],
+   ['帳號一個數字一個數字核對後再輸入一次，數字中間不用空格。','Check the account number digit by digit and enter it again, without spaces.'],
+   ['還是不行就先拿回現金，把錯誤畫面拍下來，在付款期限前聯絡官方 LINE。','If it still fails, take your cash back, photograph the error screen and contact official LINE before the payment deadline.'],
+   [`現金被機器收走卻沒有完成：留著交易明細表，馬上聯絡${name}，也告訴官方 LINE。`,`If the machine kept your cash but did not finish: keep the slip, contact ${en} right away and tell our official LINE.`]]}}
+export const CARDLESS_HELP=['ATM 顯示錯誤，或存不進去？','ATM shows an error or will not take the deposit?'];
+// 金額提醒：一般 ATM 只收鈔票，有零頭就付不了剛好的金額；超過銀行每日上限也存不進去。回傳要先提醒的那一句，沒有就 null。
+// placed：已經下單，付款方式不能在網頁上改，所以請客人先聯絡。
+export function cardlessAmountWarning(amount,b,placed=false){if(!(amount>0))return null;const [z,e]=placed?['請先不要存款，聯絡官方 LINE 處理。','Do not deposit yet; contact official LINE first.']:['請改用其他付款方式，或先聯絡官方 LINE。','Choose another payment method or contact official LINE first.'];
+ if(limited(b)&&amount>CARDLESS_LIMIT)return [`這筆金額超過銀行無卡存款每天 3 萬元的上限。${z}`,`This is over the bank's NT$ 30,000 daily limit for cardless deposits. ${e}`];
+ if(amount%100)return [`一般 ATM 只收鈔票，這筆金額有零頭，沒辦法剛好存進去。${z}`,`Most ATMs take banknotes only, so this exact amount cannot be deposited. ${e}`];
+ return null}
+// 選付款方式時的提醒：下單後就開始算付款期限，先知道要去哪台 ATM。
+export function cardlessChoice(b,hold){const [z,e]=hold||[];
+ return [`要帶現金到${b||'指定銀行'}的 ATM 存款，不用插卡。${z?`下單後 ${z}內要付清，`:'下單後就開始計算付款期限，'}請確認來得及到 ATM 再送出訂單。`,`You need to deposit cash at a ${bankEnglish(b)||'listed bank'} ATM; no card needed. ${e?`Payment is due within ${e} of ordering, so`:'The payment deadline starts when you order, so'} make sure you can reach an ATM in time.`]}
+// 轉帳、LINE Pay 付款沒成功時。
+export const PAY_FAILED=['付款沒成功？先確認有沒有扣款，不要連續重付；有問題請在付款期限前聯絡官方 LINE。','Payment did not go through? Check whether you were charged before trying again, and contact official LINE before the payment deadline.'];
 export const LINEPAY_TEXT={
  add:['加 LINE 好友','Add on LINE'],pay:['在聊天室用 LINE Pay 轉帳','Pay with LINE Pay in the chat'],proof:['上傳 2 張付款截圖','Upload 2 screenshots'],
  shots:[['轉帳聊天室截圖','The chat showing the transfer'],['您的 LINE 個人檔案主頁截圖（核對用）','Your LINE profile page (for verification)']],
@@ -359,6 +384,8 @@ export function orderSteps(o){if(!o)return null;
 export const BANK_SHORT={'中國信託':'中信','中國信託商業銀行':'中信','國泰世華':'國泰','國泰世華銀行':'國泰','台北富邦':'富邦','玉山銀行':'玉山','台新銀行':'台新','永豐銀行':'永豐','第一銀行':'一銀','合作金庫':'合庫','華南銀行':'華南','彰化銀行':'彰銀','兆豐銀行':'兆豐','中華郵政':'郵局'};
 export const bankShort=name=>{const n=String(name||'').trim();return BANK_SHORT[n]||n};
 const BANK_EN={'中信':'CTBC','國泰':'Cathay United','富邦':'Taipei Fubon','玉山':'E.SUN','台新':'Taishin','永豐':'SinoPac','一銀':'First Bank','合庫':'Taiwan Cooperative','華南':'Hua Nan','彰銀':'Chang Hwa','兆豐':'Mega','郵局':'Chunghwa Post'};
+// 英文介面：銀行英文名加上招牌上的中文名，客人才認得出是哪一家。
+export function bankEnglish(b){const en=BANK_EN[bankShort(b)];return en?`${en} (${b})`:b||''}
 export function taiwanMethodCards(config){const open=config?.payment_methods||[],banks=config?.cardless_banks||{},both=open.includes('cardless')&&open.includes('cardless2');
  return TAIWAN_METHODS.filter(([v])=>v!=='cardless2'||open.includes(v)).map(([v,zh,en])=>{const bank=both&&(v==='cardless'||v==='cardless2')?bankShort(banks[v]):'';return {value:v,zh:bank?`${zh}（${bank}）`:zh,en:bank?`${en} (${BANK_EN[bank]||bank})`:en,available:open.includes(v)}})}
 

@@ -17,7 +17,7 @@ test('付款期限改成每秒倒數，摘要不再列成立時間',()=>{const j
  assert.match(js,/setInterval\(renderTimer,1000\)/);assert.doesNotMatch(js,/'成立時間：'/);
  for(const h of ['checkout.html','checkout-review.html'])assert.match(src(h),/id="holdTimer"/,h)});
 test('轉帳／無卡存款也用 ①②③：第一步就寫銀行名稱與代碼',()=>{
- assert.deepEqual(BANK_TEXT.bank.where('國泰世華'),['轉帳到國泰世華帳戶','Transfer to this 國泰世華 account']);
- assert.equal(BANK_TEXT.cardless.where('中國信託')[0],'到中國信託 ATM 選「無卡存款」');
- assert.match(src('checkout.mjs'),/copyRow\(tr\('銀行','Bank'\),bank\+\(code\?tr\(`（代碼 \$\{code\}）`/);
+ assert.deepEqual(BANK_TEXT.bank.where('國泰世華'),['轉帳到國泰世華帳戶','Transfer to this Cathay United (國泰世華) account']);
+ assert.equal(BANK_TEXT.cardless.where('中國信託')[0],'帶現金到中國信託的 ATM 存款');
+ assert.match(src('checkout.mjs'),/copyRow\(tr\('銀行','Bank'\),\(locale==='zh'\?bank:bankEnglish\(bank\)\)\+\(code\?tr\(`（代碼 \$\{code\}）`/);
  assert.doesNotMatch(src('checkout.css'),/\.linepay /)});
