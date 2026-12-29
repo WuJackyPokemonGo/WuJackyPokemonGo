@@ -100,9 +100,11 @@ test('SKU share pages stay escaped and 404 fallback is wired for future products
  assert.match(crafted,/og:url" content="https:\/\/wujacky.com\/p\/WJ-0005"/);
  const notFound=readFileSync(new URL('../404.html',import.meta.url),'utf8');
  assert.match(notFound,/product-share-fallback\.mjs/);
+ assert.match(notFound,/share-pending/);
  assert.match(readFileSync(new URL('../product-share-fallback.mjs',import.meta.url),'utf8'),/catalog-snapshot\.json/);
  assert.match(readFileSync(new URL('../product-share-fallback.mjs',import.meta.url),'utf8'),/loadPublicCatalog/);
- assert.match(readFileSync(new URL('../product-share-redirect.mjs',import.meta.url),'utf8'),/\^\(en\|ja\|ko\|vi\|th\|id\|es\|pt\)\$/);
+ assert.match(crafted,/\^\(en\|ja\|ko\|vi\|th\|id\|es\|pt\)\$/);
+ assert.doesNotMatch(crafted,/product-share-redirect\.mjs|type="module"/);
 });
 
 test('shared product links without ?lang= open in Traditional Chinese and do not rewrite ?lang=zh',async()=>{
