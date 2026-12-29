@@ -19,6 +19,7 @@ async function loadSnapshot(){
 
 const parsed=parseProductSharePath(location.pathname);
 if(parsed){
+ document.documentElement.classList.add('share-pending');
  if(note){note.hidden=false;note.textContent='正在開啟商品頁…'}
  let products=await loadSnapshot();
  if(!findProductByShareToken(products,parsed.token)){
@@ -26,5 +27,8 @@ if(parsed){
  }
  const result=await resolveMissingProductShare(location.href,products,{pageExists});
  if(result?.status==='redirect'){location.replace(result.href)}
- else if(note){note.hidden=true}
+ else{
+  document.documentElement.classList.remove('share-pending');
+  if(note)note.hidden=true;
+ }
 }
