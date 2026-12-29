@@ -737,6 +737,17 @@ body .card-actions .btn{white-space:normal;word-break:keep-all;overflow-wrap:nor
 .newest-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-width:0;margin:0;padding:8px 10px 0;font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
 .newest-price{font-weight:800;font-size:16px;padding:4px 10px 12px}
 @media(max-width:900px){.newest-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 付款、交付與保固：頁尾前的三行小字，同一片深底，不做卡片。 */
+.home-info{background:#0b1424;color:#fff;padding:0 16px 18px;font-size:15px;line-height:1.4;box-shadow:0 0 0 100vmax #0b1424;clip-path:inset(0 -100vmax)}
+.home-info-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;border-bottom:1px solid #ffffff2e}
+.home-info h2{margin:0;font-size:16px;font-weight:800}
+.home-info a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff80}
+/* 在畫面外先不排版，接近時才畫：載入時不拖慢手機（日文字最明顯）。不支援的瀏覽器照常顯示。 */
+.home-info dl{content-visibility:auto;contain-intrinsic-size:auto 150px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:8px 0 0}
+.home-info dl>div{display:contents}
+.home-info dt{font-weight:800;color:#ffdf70}
+.home-info dd{margin:0;overflow-wrap:anywhere}
+.home-info small{display:block;font-size:12.5px;color:#c9d2e0}
 @media(max-width:700px){.newest-products{padding-top:0}.newest-products h2{font-size:18px}.newest-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.newest-price{font-size:15px}}
 @media(max-width:600px){
  body .card-purchase{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px;padding-top:0;padding-bottom:0}

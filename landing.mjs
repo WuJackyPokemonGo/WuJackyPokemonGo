@@ -16,6 +16,7 @@ import {cardFrame} from './card-crops.mjs';
 import {initMenu,initHeaderFit,cardMarks,isMaster,whenNear} from './showcase.mjs';
 import {applyShowcaseText} from './showcase-text.mjs';
 import {SHOP_EMAIL_TEXT} from './shop-email.mjs';
+import {initHomeInfo} from './home-info.mjs';
 
 const $=id=>document.getElementById(id);
 // 只載目前語言的字典；載不到就先用中文，連到其他頁時仍帶客人選的語言。
@@ -25,7 +26,7 @@ const langPart=()=>linkLocale()==='zh'&&!zhNeedsLang()?'':'&lang='+linkLocale();
 // 這次先用中文，但不改記住的語言和網址：重新整理會再試一次。
 function giveUp(want){wanted=want;setLocale('zh',false)}
 if(!localeReady(getLocale())){const want=getLocale();if(!await loadLocale(want))giveUp(want)}
-const translatePage=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'}),translateStatic=()=>{translatePage();syncPageMeta('home',getLocale())};translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics();
+const translatePage=bindStaticTranslations(document,{pageTitle:'色違與限定背景收藏'}),translateStatic=()=>{translatePage();syncPageMeta('home',getLocale())};translateStatic();initContactLinks();syncMemberWidth();initMenu();applyShowcaseText();const track=initAnalytics(),renderInfo=initHomeInfo({t,locale:getLocale,whenNear});
 const updateLanguageHint=()=>{}; // The landing page keeps the header clean; other pages show the one-time language tip.
 let products=[],snapshotAt=null,catalogWaiting=false;// snapshotAt 有值：目前是備援資料，供貨和價格以商品頁為準
 
@@ -87,7 +88,7 @@ let pick=0;
 async function chooseLanguage(want){const mine=++pick;
  if(!localeReady(want)){lang.setAttribute('aria-busy','true');const ok=await loadLocale(want);if(mine!==pick)return;lang.removeAttribute('aria-busy');if(!ok){giveUp(want);return showLanguage()}}
  lang.removeAttribute('aria-busy');wanted=null;setLocale(want);showLanguage()}
-const lang=$('language'),showLanguage=()=>{lang.value=getLocale();updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();window.dispatchEvent(new Event('wj-language-change'));refreshNames()};
+const lang=$('language'),showLanguage=()=>{lang.value=getLocale();updateLanguageHint();translateStatic();applyShowcaseText();initContactLinks();syncCrossLinks();renderCounters();renderNewest();renderInfo();window.dispatchEvent(new Event('wj-language-change'));refreshNames()};
 if(lang){lang.value=getLocale();lang.onchange=()=>chooseLanguage(lang.value)}
 refreshNames();
 

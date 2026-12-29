@@ -62,6 +62,7 @@ export function setLocale(value,remember=true){
  return locale;
 }
 export const labels={
+'付款':"Payment",'交付':"Delivery",'看購買須知 ›':"Buying guide ›",'目前可用的付款方式以結帳頁為準':"See checkout for the methods available now",'海外付款請看購買須知':"Overseas: see buying guide",'確認收款後預計 24～48 小時內':"Est. 24–48 hours after payment is confirmed",'8591 與海外付款的時間請看購買須知':"8591, overseas: see buying guide",'付款、交付與保固':"Payment, delivery, warranty",'保固':"Warranty",'每個帳號送出後起算 7 天店家保固。':"7-day shop warranty per account, from when we send it.",'轉帳／匯款':"Bank transfer (TWD)",'無卡存款':"Cardless deposit",'8591 台灣區':"8591 (Taiwan)",
 '追蹤清單':"Watchlist",'查看追蹤清單':"View watchlist",'加入追蹤清單：':"Add to watchlist: ",'從追蹤清單移除：':"Remove from watchlist: ",'♡ 加入追蹤清單':"♡ Add to watchlist",'♥ 已追蹤（再點一次取消）':"♥ Watching (tap again to remove)",'追蹤清單目前是空的，點商品上的愛心就能加入。':"Your watchlist is empty. Tap the heart on a product to add it.",'追蹤清單只存在這台裝置的瀏覽器，換裝置不會同步。':"Your watchlist is saved only in this browser on this device. It does not sync to other devices.",'已下架':"No longer listed",'這項商品已下架':"This product is no longer listed",
 '加入購物車：':'Add to cart: ','＋ 加入購物車':'＋ Add to cart','已加入購物車：':'Added to cart: ','（此購物清單不代表訂單成立）':'(This cart list is not a confirmed order.)','確認購物車':'Review your cart',
 '🌐 選擇您的語言':'🌐 Choose your language',
