@@ -14,6 +14,7 @@ import {initFinanceUI} from './finance-ui.mjs';
 import {initCustomersUI} from './customers-ui.mjs';
 import {initCheckoutAdminUI} from './checkout-admin-ui.mjs';
 import {initTodayUI} from './today-ui.mjs';
+import {createActiveCheckout,createActiveVisitors,createReminder} from './active-checkout-ui.mjs';
 import {createRequestState,noAnswerText,plainError} from './request-state.mjs';
 import {initSortOrderUI} from './sort-order-ui.mjs';
 import {newProductSortOrder} from './product-sort-groups.mjs';
@@ -30,21 +31,22 @@ const service=createAdminService(client,undefined,journal),catalog=createCatalog
 const messages=createMessages({doc:document,box:$('message')});
 const operationsUI=initOperationsUI({client,journal,run,notify,getProducts:()=>products,refreshProducts:refresh,orderInfo:o=>checkoutUI.orderInfo(o),onReload:()=>checkoutUI.loadActions().catch(()=>{}),findCode:code=>checkoutUI.findCode(code),extendOrder:async(...args)=>{await financeUI.extendOrder(...args);await checkoutUI.extendOrder(...args)},extendPurchase:(...args)=>financeUI.extendPurchase(...args)});
 const financeUI=initFinanceUI({client,run,notify,operations:operationsUI,getProducts:()=>products});
-const todayUI=initTodayUI({client,run,openOrder:id=>operationsUI.openOrder(id),loadList:()=>checkoutUI.loadOpen(),memberChanges:()=>checkoutUI.memberChanges(),showCustomers:()=>$('tabCustomers').click(),actionRows:list=>checkoutUI.actionRows(list),onList:list=>checkoutUI.acceptList(list)});
+const readActive=createActiveCheckout(client);
+const todayUI=initTodayUI({client,run,readActive,readVisitors:createActiveVisitors(client),openOrder:id=>operationsUI.openOrder(id),loadList:()=>checkoutUI.loadOpen(),memberChanges:()=>checkoutUI.memberChanges(),showCustomers:()=>$('tabCustomers').click(),actionRows:list=>checkoutUI.actionRows(list),onList:list=>checkoutUI.acceptList(list)});
 $('tabToday').onclick=()=>run(async()=>{operationsUI.showView('today');await todayUI.load()});
 // 在今日總覽處理完訂單、關掉訂單視窗後，重新整理總覽的數字和清單。
 $('orderDetailDialog')?.addEventListener('close',()=>{if(operationsUI.currentView()==='today')refreshToday()});
 // 背景更新不搶鎖、不動訊息列：正在處理時先記著，放開後補讀一次。讀不到會寫在總覽裡。
 let todayWaiting=false;
 function refreshToday(){if(locked){todayWaiting=true;return}todayWaiting=false;todayUI.load({members:false}).catch(()=>{})}
-const checkoutUI=initCheckoutAdminUI({client,orderRows:operationsUI.orderRows,run,notify,openOrder:(id,options)=>operationsUI.openOrder(id,options),showToday:async()=>{operationsUI.showView('today');await todayUI.load()},messages,
+const checkoutUI=initCheckoutAdminUI({client,readActive,orderRows:operationsUI.orderRows,run,notify,openOrder:(id,options)=>operationsUI.openOrder(id,options),showToday:async()=>{operationsUI.showView('today');await todayUI.load()},messages,
  // 檢查到清單有變：人在總覽、沒開視窗、沒在打字才更新。
  onListChange:()=>{if(operationsUI.currentView()==='today'&&!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))refreshToday()}});
 checkoutUI.onOrders=()=>operationsUI.renderOrders();
 const customersUI=initCustomersUI({client,run,notify,loadOrders:()=>operationsUI.loadOrderRows(),showView:name=>operationsUI.showView(name)});
 const backgroundsUI=initBackgroundAdminUI({client,journal,run,notify,getProducts:()=>products,showView:name=>operationsUI.showView(name)});
 const sortUI=initSortOrderUI({client,run,notify});
-const dataTools=initDataToolsUI({client,journal,run,notify,getProducts:()=>products,getCategories:()=>categories,refresh:()=>operationsUI.refresh()});
+const dataTools=initDataToolsUI({client,readActive,journal,run,notify,getProducts:()=>products,getCategories:()=>categories,refresh:()=>operationsUI.refresh()});
 let pendingFactor=null,products=[],categories=[],editing=null,stockProduct=null,imageProduct=null,locked=false,page=0,generation=0,preview=[],previewTag='',cart=new Map();
 const statusNames={draft:'草稿',published:'上架',archived:'封存'};
 const supplyNames={available:'可供貨',low_stock:'庫存偏低',sold_out:'已售罄',inquiry_only:'供貨待確認',coming_soon:'即將推出'};
@@ -87,6 +89,9 @@ $('reload').onclick=()=>run(async()=>{await service.authorize();await refresh();
 $('addProduct').onclick=()=>openProduct();$('closeProduct').onclick=()=>{if(!locked)$('productDialog').close()};$('closeStock').onclick=()=>{if(!locked)$('stockDialog').close()};
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('cancel',event=>{if(locked)event.preventDefault()});
 document.querySelectorAll('[data-close-dialog]').forEach(b=>b.onclick=()=>{if(!locked&&(b.dataset.closeDialog!=='orderDialog'||operationsUI.canCloseOrder()))$(b.dataset.closeDialog).close()});
+// 改既有商品的售價時，提醒現在有沒有人在結帳；不擋儲存。
+const priceReminder=createReminder(readActive),priceField=$('productForm').elements.public_price_twd;$('saveProduct').before(priceReminder.line);
+priceField.addEventListener('input',()=>priceReminder.show(editing&&priceField.value.trim()!==String(editing.public_price_twd??'')?'price':''));$('productDialog').addEventListener('close',()=>priceReminder.reset());
 $('productForm').onsubmit=event=>{event.preventDefault();run(async()=>{const form=new FormData($('productForm')),values=Object.fromEntries(form);values.manual_sort_order=String(editing?editing.manual_sort_order??0:newProductSortOrder(products));await catalog.save(values,editing,form.getAll('category_id'));$('productDialog').close();await afterWrite('商品與分類已儲存到雲端。')})};
 $('stockForm').onsubmit=event=>{event.preventDefault();if(!stockProduct)return;run(async()=>{try{const pending=service.pending;await service.adjust(stockProduct.id,pending?.p_delta??Number($('stockDelta').value),pending?.p_reason??$('stockReason').value);$('stockDialog').close();await afterWrite('庫存異動已完成。')}catch(error){$('stockMessage').hidden=false;$('stockMessage').classList.add('error');$('stockMessage').textContent=service.pending?'結果尚未確認，請重試同一筆異動，避免重複記錄。':describe(error)}finally{syncPending()}})};
 $('productSearch').oninput=$('statusFilter').onchange=$('productSort').onchange=()=>{page=0;renderProducts()};$('prevPage').onclick=()=>{page--;renderProducts()};$('nextPage').onclick=()=>{page++;renderProducts()};

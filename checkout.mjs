@@ -12,6 +12,7 @@ import {accountNote} from './checkout-service.mjs';
 import {checkFields,checkReport,showFieldErrors,watchFieldErrors,MESSAGES} from './form-errors.mjs';
 import {PAY_ROUTES,payRoute} from './checkout-service.mjs';
 import {maxUnitsFrom,orderUnits} from './order-limits.mjs';
+import {createPresence} from './checkout-presence.mjs';
 let paidTimeEdited=false;// set once the buyer changes the payment date or time by hand
 const $=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
 const CART_KEY='wj_live_inquiry_cart_v1';
@@ -171,6 +172,9 @@ function askAgain(){confirming=null;for(const id of ['digitsConfirm','emailConfi
 function stillConfirmed(payload){syncCart();if(confirming===payload&&sameItems(payload.items,okCart()))return true;askAgain();return false}
 function itemLabel(state,p){return {inquiry:tr('請洽詢','Ask for a quote'),short:tr(`庫存只剩 ${p?.stock_quantity??0} 件`,`Only ${p?.stock_quantity??0} left`),unavailable:tr('已售完或暫停供應','Sold out or unavailable'),missing:tr('商品已下架','No longer listed')}[state]||''}
 let booting=true,loadFailed=false;
+// 後台「正在結帳」：只有已登入會員、還沒成立訂單時回報步驟（見 checkout-presence.mjs）。看既有訂單、訪客、暫停下單都不報。
+let touched=false;for(const type of ['input','change'])$('orderForm').addEventListener(type,()=>{touched=true;presence?.sync()});
+const presence=preview?null:createPresence({doc:document,win:window,session:()=>members?.session,state:()=>booting||loadFailed||!profile||away||current||!config?.enabled||members?.session?.user?.id!==profile.user_id?'':submitting||service?.pending?'sending':touched?'form':'cart'});
 function buyNowBanner(){const b=n('p',null,'held-banner buy-now-banner');const others=otherCart.length;b.append(document.createTextNode(others?tr(`立即購買：這次只結下面這件商品；購物車裡的 ${others} 項保留不變。`,`Buy now: only the item below is in this order; the ${others} item(s) in your cart stay as they are.`):tr('立即購買：這次只結下面這件商品。','Buy now: only the item below is in this order.')));if(others){const a=n('a',tr('改為結帳整個購物車','Check out my whole cart instead'));a.href='checkout.html';b.append(' ',a)}return b}
 // 待確認的訂單不是目前這個帳號送的（或會員還沒登入）：不顯示內容、不能重試，先請對方登入原帳號。
 const pendingBlocked=()=>!!service?.pending&&service.pendingAccess!=='ok';
@@ -218,7 +222,7 @@ function maxUnits(){return maxUnitsFrom(config)}
 // 購物車是空的：不顯示聯絡資料、付款方式和條款。有訂單或有待確認的訂單時照常顯示。
 function hideWhenEmpty(){$('contactCard').classList.toggle('no-cart',!cart.length&&!current&&!service?.pending)}
 function cartReady(){return okCart().length>0&&orderUnits(okCart())<=maxUnits()}
-function sync(){
+function sync(){presence?.sync();
  if(!booting)hideWhenEmpty();
  document.querySelectorAll('button').forEach(b=>{if(!b.closest('.qty-row'))b.disabled=busy});
  const taiwan=methodOpen(),accepted=$('orderForm').accepted_terms.checked,canOrder=!termsWait()&&!away&&!!config?.enabled&&(config.allow_guest_checkout||preview||!!profile);
@@ -535,7 +539,7 @@ async function readyToSend(payload){
  loadCart();if(sameItems(payload.items,okCart()))return true;
  orderLock.release();renderCart();askAgain();return false}
 let filledHere='';// 這次開頁填好並送出的那張單
-function submitOrder(payload){run(async()=>{if(!preview&&!service.pending&&!await readyToSend(payload))return;const mine=memberOrder();let placed=false,unsure='',oldTerms='',refused=null;if(!service.pending){rememberSource();filledHere=payload.request_id}submitting=true;renderCart();try{const result=await service.create(payload,captchaToken);placed=true;clearOrdered(payload);if(result.discount?.id&&config?.discounts)config.discounts.personal=config.discounts.personal.filter(d=>d.id!==result.discount.id);code=mine?'':service.lastCode;if(mine)settleCode(result.id);if(mine)keepOrderURL(result.id);justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else if(payInfoMode(shown(result))!=='pay')mine?tell('訂單已成立，請確認最新狀態；之後可到「我的訂單」再看。','Order placed. Check the latest status; you can open it again from My orders.'):tell('訂單已成立，請保存查詢碼並確認最新狀態。','Order placed. Save your lookup code and check the latest status.');else{mine?tell('下單成功。請依下方資訊付款並回報；之後可到「我的訂單」再看這張訂單。','Order placed. Pay and report below; you can open this order again from My orders.'):tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');placedPrompt=true}$('result').scrollIntoView({behavior:'smooth'})}
+function submitOrder(payload){run(async()=>{if(!preview&&!service.pending&&!await readyToSend(payload))return;const mine=memberOrder();let placed=false,unsure='',oldTerms='',refused=null;if(!service.pending){rememberSource();filledHere=payload.request_id}submitting=true;presence?.sync();renderCart();try{const result=await service.create(payload,captchaToken);placed=true;clearOrdered(payload);if(result.discount?.id&&config?.discounts)config.discounts.personal=config.discounts.personal.filter(d=>d.id!==result.discount.id);code=mine?'':service.lastCode;if(mine)settleCode(result.id);if(mine)keepOrderURL(result.id);justDone='placed';renderOrder(result);window.scrollTo({top:0,behavior:'smooth'});if(result.payment_method==='p8591'){const [zh,en]=p8591PayableSentence(result.p8591);tell(P8591_PLACED[0]+' '+zh,P8591_PLACED[1]+' '+en)}else if(isOverseas(result.payment_method))tell(...overseasPlaced(result.payment_method));else if(payInfoMode(shown(result))!=='pay')mine?tell('訂單已成立，請確認最新狀態；之後可到「我的訂單」再看。','Order placed. Check the latest status; you can open it again from My orders.'):tell('訂單已成立，請保存查詢碼並確認最新狀態。','Order placed. Save your lookup code and check the latest status.');else{mine?tell('下單成功。請依下方資訊付款並回報；之後可到「我的訂單」再看這張訂單。','Order placed. Pay and report below; you can open this order again from My orders.'):tell('下單成功。請保存查詢碼，再依下方資訊付款並回報。','Order placed. Save your lookup code, then pay and report below.');placedPrompt=true}$('result').scrollIntoView({behavior:'smooth'})}
  catch(e){if(['signin_again','session_expired'].includes(e?.code))askSignIn('again');else if(e?.code==='other_account')askSignIn('other');
   // 結果不明：用下面那段完整說明，不要被一般錯誤訊息蓋掉。
   if(service.pending&&['connection','unknown','rate_limited'].includes(e?.code)){unsure=e.code;return}if(!service.pending&&(e?.code==='price_changed'&&payload.discount||e?.code==='method_unavailable'||e?.code==='login_required'&&!profile))refused=e;

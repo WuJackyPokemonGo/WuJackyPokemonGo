@@ -8,6 +8,7 @@ import {noteBox,noteLine,noteForConfirm,createNotes,fillNotes} from './order-not
 import {createReminders,createSound,createAlerts,newsText,SOUND_TEXT,POLL_MS} from './order-alerts.mjs';
 import {timingView,rulesText,paidInput,secondsOf,isoToTaipeiInput} from './payment-timing.mjs';
 import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS,withOwnerInfo,isCustomer,isMemberNoQuery,memberNoMatches,memberDisplayName,copyLine,CHANNELS,channelLabel,contactNote,prependNote,lineFriendName,LINE_TAG,withRoster,FILTERS,filterMembers,OWNER_SORTS,sortMembersOwner,isOrderCodeQuery,memberMatches,KIND_LABEL,ACTIVITY_TYPES,activityLine,groupByDay,taipeiDayRange,overviewTiles,OVERVIEW_FRESH_MS} from './member-roster.mjs';
+import {createReminder,paymentChange} from './active-checkout-ui.mjs';
 import {initDiscounts,orderDiscountRows,refundWarning} from './discount-admin-ui.mjs';
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
@@ -60,7 +61,7 @@ export function moreNote(data,listed,{state,query}={}){
  if('next' in data)return total>listed?`已列出 ${listed}／${total}，有新的訂單，請重新整理`:'';
  if(total===null)return listed>=200?`只列出最新 ${listed} 筆，可能還有更早的，請輸入更完整的內容`:'';
  return total>listed?`已列出 ${listed}／${total}，其餘請用搜尋`:''}
-export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{},orderRows={turn:()=>0,turns:()=>new Map(),versions:()=>new Map()}}){
+export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing'}),run,notify,openOrder,showToday=()=>{},messages=null,onListChange=()=>{},orderRows={turn:()=>0,turns:()=>new Map(),versions:()=>new Map()}}){
  // 看過的訂單：WJ 編號和狀態說法，給訂單管理的完整清單用，同一張單只有一種說法。
  // 完整訂單清單要用的 WJ 編號和狀態說法。編號不會變，一直留著；狀態說法會過期：
  // 只有「這批清單讀完之後才讀到」，而且版本、狀態、收退款金額都和清單那一筆相同時才用，否則清單照自己的狀態顯示。
@@ -93,8 +94,9 @@ export function initCheckoutAdminUI({client,run,notify,openOrder,showToday=()=>{
    for(const k of ['enabled','allow_guest_checkout','allow_buyer_cancel_unpaid','discord_notify'])out[k]=switches.querySelector(`[name=${k}]`).checked;for(const k of ['hold_minutes','report_grace_minutes','report_hold_hours','max_units','max_unpaid_per_buyer'])out[k]=Number(v[k]);
    for(const [key,,fields] of METHODS){out.payment_methods[key]={};for(const [,k,kind] of fields){const input=form.querySelector(`fieldset[data-method=${key}] [name=${k}]`);out.payment_methods[key][k]=kind==='checkbox'?input.checked:kind==='number'?Number(input.value):String(input.value).trim()}}return out};
   const refreshCheck=()=>{const r=launchChecklist(read());check.replaceChildren(el('strong',r.ready?'開啟前檢查：可以開啟':'開啟前檢查：還不能開啟'));const ul=el('ul');for(const [ok,text] of r.items)ul.append(el('li',(ok?'✓ ':'✗ ')+text));ul.append(el('li','另需在伺服器端設定（此處無法檢查）：Turnstile Secret、允許來源、Discord webhook（Vault），以及 Auth 的 CAPTCHA 與關閉 Email 確認信。'));check.append(ul);const main=switches.querySelector('[name=enabled]');main.disabled=!r.ready&&!main.checked};
-  form.oninput=refreshCheck;refreshCheck();
-  const save=el('button','儲存已核對設定');form.append(save);
+  // 改收款設定時，提醒有沒有人在結帳或還沒付款；不擋儲存。
+  const reminder=createReminder(readActive);form.oninput=()=>{refreshCheck();reminder.show(paymentChange(c.payment_methods,read().payment_methods))};refreshCheck();
+  const save=el('button','儲存已核對設定');form.append(reminder.line,save);
   form.onsubmit=e=>{e.preventDefault();run(async()=>{const version=epoch;const saved=await rpc('admin_checkout','save_settings',{config:read(),version:configVersion});if(version!==epoch)return;renderSettings(saved);notify('自助下單設定已儲存。')})};
   settingsBody.append(form);
  }
