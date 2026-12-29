@@ -6,6 +6,7 @@ import {CASE_STATUS,CASE_PRIORITY,DEFAULT_SETTINGS,DEFAULT_DISPLAY,FEATURES,CATE
 import {crmSummary,unconvertedCustomers,purchaseDaysByCustomer,taipeiDay} from './crm-insights.mjs';
 import {TASK_KINDS} from './crm-cases.mjs';
 import {crmCsv} from './crm-export.mjs';
+import {noteLine,noteTitle,orderNote} from './order-note.mjs';
 const $=id=>document.getElementById(id);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function btn(label,fn,cls='alt'){const b=el('button',label,cls);b.type='button';b.onclick=fn;return b}
@@ -153,7 +154,7 @@ export function initCrmUI({client,run,notify,getRoster=()=>null,openCustomerPage
    opt(()=>fetchAll(()=>client.from('crm_cases').select('id,customer_id,opened_at,last_at,status,status_source,suggested_status,items,product_ids,excerpt,evidence,note').order('last_at',{ascending:false}))),
    opt(()=>fetchAll(()=>client.from('crm_deals').select('id,customer_id,occurred_at,items,product_ids,qty,amount_twd,refund_twd,status,evidence,note').order('occurred_at',{ascending:false}))),
    opt(()=>fetchAll(()=>client.from('crm_stock_waits').select('id,customer_id,item_text,product_ids,channel,follow_on,status,excerpt,note,created_at').neq('status','closed'))),
-   opt(()=>fetchAll(()=>client.from('orders').select('id,customer_alias,status,completed_at,created_at,received_at,public_subtotal_twd,private_adjustments_twd,received_amount_twd,refund_amount_twd'))),
+   opt(()=>fetchAll(()=>client.from('orders').select('id,channel,customer_alias,customer_contact_private,customer_note,status,completed_at,created_at,received_at,public_subtotal_twd,private_adjustments_twd,received_amount_twd,refund_amount_twd'))),
    fetchAll(()=>client.from('customer_profiles').select('id,alias,other_aliases')),
    opt(()=>fetchAll(()=>client.from('products').select('id,name_zh'))),
    opt(async()=>checked(await client.from('crm_settings').select('key,value'))),
@@ -250,7 +251,7 @@ export function initCrmUI({client,run,notify,getRoster=()=>null,openCustomerPage
    if(k.status==='payment_to_verify')row.append(el('small','確認入帳與交付請走「訂單」流程；這裡只記錄聊天中的付款線索。','muted'));
    d.append(row)}}
  function dealsView(r,d){if(!r.deals.length&&!r.orders.length){d.append(el('p','沒有成交建議或網站訂單。','muted'));return}
-  for(const o of r.orders)d.append(el('p',`網站訂單 #${o.id.slice(0,8)}｜${day(o.completed_at)}｜${twd((o.public_subtotal_twd??o.received_amount_twd??0)-(o.refund_amount_twd??0))}`,'order-detail-line'));
+  for(const o of r.orders){const n=orderNote(o);d.append(el('p',`網站訂單 #${o.id.slice(0,8)}｜${day(o.completed_at)}｜${twd((o.public_subtotal_twd??o.received_amount_twd??0)-(o.refund_amount_twd??0))}`,'order-detail-line'),noteLine(n.text,noteTitle(n.self)))}
   for(const x of r.deals){const row=el('div',null,'crm-row');const ev=x.evidence??{};
    row.append(el('strong',`${day(x.occurred_at)}｜${(x.items??[]).map(i=>i.text).join(' + ')}（${x.qty} 隻，算 1 筆）`));
    row.append(el('small',`金額來源：${ev.amount_basis??'—'}${ev.amount_excerpt?'「'+ev.amount_excerpt+'」':''}`,'muted'));
