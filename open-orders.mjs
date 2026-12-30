@@ -13,7 +13,8 @@ export const serverCounts=c=>({...c,other:Math.max(0,num(c?.all)-KNOWN.reduce((n
 // orders 表包含手動訂單，所以待交付、收款待處理、退款中以它為準；讀不到時退回清單自己的數字。
 export function actionCounts(list,rows){const c=serverCounts(list?.counts);if(!rows)return {...c,money:c.other,refund:(list?.orders||[]).filter(o=>o.status==='refund_pending').length};
  const n=f=>rows.filter(f).length;return {...c,to_deliver:n(o=>o.status==='arrived_for_check'),refund:n(o=>o.status==='refund_pending'),money:n(o=>PAID.includes(o.status)||OPEN.includes(o.status)&&num(o.received_amount_twd)>0)}}
-const extra=r=>({customer_note:r.customer_note??'',updated_at:r.updated_at,received_at:r.received_at});
+// 只有明確的 null 才是沒寫；回傳裡少了這一欄就保持 undefined，讓清單去補讀，讀不到會寫讀取失敗。
+const extra=r=>({customer_note:r.customer_note===null?'':r.customer_note,updated_at:r.updated_at,received_at:r.received_at});
 const fromRow=(r,manual)=>({id:r.id,code:'#'+r.order_number,status:r.status,manual,self:isSelfOrder(r),total:num(r.public_subtotal_twd)+num(r.private_adjustments_twd),received:num(r.received_amount_twd),refunded:num(r.refund_amount_twd),created_at:r.created_at,contact:{line_name:r.customer_alias},...extra(r)});
 export function createOpenOrders({client,rpc}){
  let last=null,turn=0;
