@@ -12,7 +12,7 @@ const options={products,resultCount:0,locale:'zh'};
 
 test('聯名背卡只提供建議，不成為同義詞',()=>{
  assert.ok(products.every(p=>!searchMatch(p,'聯名背卡')));
- assert.deepEqual(getSearchSuggestions('聯名背卡',options),['樂高聯名','冠軍色背']);
+ assert.deepEqual(getSearchSuggestions('聯名背卡',options),['樂高聯名','Champions 聯名色背']);
 });
 test('有結果、空搜尋、空目錄時不顯示建議',()=>{
  assert.deepEqual(getSearchSuggestions('Champions',{...options,resultCount:1}),[]);
@@ -27,7 +27,7 @@ test('未知搜尋詞提供有結果的備用建議',()=>{
 });
 test('九種語言都有可搜尋的建議文字',()=>{
  assert.equal(supportedLocales.length,9);
- for(const locale of supportedLocales)assert.deepEqual(getSearchSuggestions('聯名背卡',{...options,locale}),locale==='zh'?['樂高聯名','冠軍色背']:['LEGO','Champion Background']);
+ for(const locale of supportedLocales)assert.deepEqual(getSearchSuggestions('聯名背卡',{...options,locale}),locale==='zh'?['樂高聯名','Champions 聯名色背']:['LEGO','Champions Celebration']);
 });
 test('點擊建議替換搜尋框，觸發一次 input',()=>{
  const input=new EventTarget();input.value='聯名背卡';let calls=0;
