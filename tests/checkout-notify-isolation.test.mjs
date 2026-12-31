@@ -14,7 +14,8 @@ function beforeGrace(src){let old=src;
  for(const m of pairs(grace)){assert.equal(old.split(m[4]).length,2);old=old.replace(m[4],m[2])}
  const tag='revoke all on function private.checkout_report_until(jsonb) from public,anon,authenticated;\n\n',h=old.indexOf('-- 回報寬限（payment-grace.sql'),he=old.indexOf(tag,h);assert.ok(h>0&&he>h);
  old=old.slice(0,h)+old.slice(he+tag.length);
- old=old.replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 8000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
+ // terms-limit-12000.sql 之前：中文 4000、英文 4000。
+ old=old.replace("length(coalesce(cfg->>'terms_zh','')) not between 1 and 6000","length(coalesce(cfg->>'terms_zh','')) not between 1 and 4000").replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 12000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
  return old.replace("'hold_minutes',60,'report_grace_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',1,","'hold_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',2,")}
 
 async function fresh(base=canon){const db=new PGlite();await db.exec(fixture);await db.exec(base);return db}
