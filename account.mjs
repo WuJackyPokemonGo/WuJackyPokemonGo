@@ -32,7 +32,7 @@ const relabelEyes=addPasswordToggles(document,shown=>shown?tr('隱藏密碼','Hi
 // 從結帳頁過來登入：頁首改成返回結帳（同一次購買），並說明登入後會回去。登入區塊等程式才顯示，先放好就不會推動版面。
 function returnLinks(){if(wantsCheckout(location.search))document.querySelector('.back-link a')?.setAttribute('href',checkoutURL(location.search))}
 if(wantsCheckout(location.search)){const a=document.querySelector('.back-link a'),note=n('p','登入後會回到結帳。','small');if(a){a.dataset.zh='← 返回結帳';a.dataset.en='← Back to checkout'}note.id='returnNote';note.dataset.zh='登入後會回到結帳。';note.dataset.en='You will return to checkout after signing in.';$('signedOut').prepend(note)}
-function translate(){returnLinks();relabelEyes();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.title=locale==='zh'?'Wu Jacky｜會員':'Wu Jacky | Account';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
+function translate(){relabelEyes();returnLinks();document.documentElement.lang=locale==='zh'?'zh-Hant':'en';document.title=locale==='zh'?'Wu Jacky｜會員':'Wu Jacky | Account';document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);render();$('message').textContent=lastMessage?tr(...lastMessage):''}
 function render(){
  const s=members.session,forced=!!profile?.must_change_password;
  $('signedOut').hidden=!!s;$('forceChange').hidden=!s||!forced;$('signedIn').hidden=!s||forced;$('ordersCard').hidden=!s||forced;renderDiscounts();
