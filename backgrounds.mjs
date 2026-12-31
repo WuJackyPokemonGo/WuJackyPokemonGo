@@ -112,7 +112,7 @@ function backgroundCard(r,{variant=false,matched=false}={}){
 function activityCard(group){
  const card=node('article',null,'card activity-group'),details=node('details'),summary=node('summary',null,'cardbutton activity-summary');
  const visual=node('span',null,'cardvisual activity-mosaic');for(const r of group.members)visual.append(picture(r));
- const body=node('span',null,'cardbody');body.append(node('strong',tr('遠古復甦','Ancients Recovered'),'cardname'),node('span',tr('活動日期：2025-06-23','Event date: 2025-06-23'),'english'),node('span',tr('共 6 款特殊背景','6 Special Backgrounds'),'variantcount'));
+ const body=node('span',null,'cardbody');body.append(node('strong',tr('昔日殘影','Ancients Recovered'),'cardname'),node('span',tr('活動日期：2025-06-23','Event date: 2025-06-23'),'english'),node('span',tr('共 6 款特殊背景','6 Special Backgrounds'),'variantcount'));
  if(group.members.length<6)body.append(node('span',tr('目前篩選顯示 {n} 款','Current filters show {n} variants').replace('{n}',group.members.length),'subtle'));
  const combined={related_product_ids:[...new Set(group.members.flatMap(r=>r.related_product_ids??[]))]},saleSummary=node('span',null,'cardmeta');appendProductSummary(saleSummary,combined);body.append(saleSummary);
  const cue=node('span',null,'carddetail');body.append(cue);summary.append(visual,body);

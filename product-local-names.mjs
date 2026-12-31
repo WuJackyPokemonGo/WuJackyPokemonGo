@@ -24,6 +24,7 @@ const events=()=>[
  ['Pokémon Astronomical Observatory $Y','ポケモン天文台$Y',null],
  ['Pokémon Center $Y','ポケモンセンター$Y',null],
  ["Professor Willow's Assistant",'ウィロー博士の助手','윌로우박사의 조수'],
+ ['Pokémon Champions Celebration $Y','『Pokémon Champions』コラボイベント$Y','「Pokémon Champions」 콜라보 이벤트 $Y'],
  ['World Championships $Y','ポケモンワールドチャンピオンシップス$Y','포켓몬 월드챔피언십$Y'],
  ['$Y World Championships San Francisco','ポケモンワールドチャンピオンシップス$Y サンフランシスコ','포켓몬 월드챔피언십$Y 샌프란시스코'],
  ['Pokémon GO 9th Anniversary','Pokémon GO 9周年記念','Pokémon GO 9주년 기념'],
@@ -48,6 +49,7 @@ const events=()=>[
 const details=()=>[
  ['Male','オス','수컷'],['Female','メス','암컷'],
  ['Master Ball','マスターボール','마스터볼'],['Master Balls','マスターボール','마스터볼'],['Premier Ball','プレミアボール','프리미어볼'],['Safari Ball','サファリボール','사파리볼'],
+ ['Special Background','スペシャル背景','스페셜 배경'],
  ['Non-Shiny','色違いではない','색이 다르지 않음'],
  ['Low Key Form','ローなすがた','로우한 모습'],['Amped Form','ハイなすがた','하이한 모습'],
  ['Spring Form','はるのすがた','봄의 모습'],['Antique Form','しんさくフォルム',null],['Phony Form','がんさくフォルム',null],

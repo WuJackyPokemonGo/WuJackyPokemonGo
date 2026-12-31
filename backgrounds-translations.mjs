@@ -178,6 +178,8 @@ export const backgroundLabels = {
  '篩選地點':['場所を絞り込む','장소 필터','Lọc địa điểm','กรองสถานที่','Saring lokasi','Filtrar lugares','Filtrar locais'],
  '放大圖片':['拡大表示','크게 보기','Xem ảnh lớn','ดูภาพขนาดใหญ่','Perbesar gambar','Ver más grande','Ver maior'],
  '鍵盤：← → 切換，Esc 關閉':['キーボード：← → で切り替え、Esc で閉じる','키보드: ← → 전환, Esc 닫기','Bàn phím: ← → để chuyển, Esc để đóng','แป้นพิมพ์: ← → เพื่อสลับ, Esc เพื่อปิด','Keyboard: ← → untuk berpindah, Esc untuk menutup','Teclado: ← → para cambiar, Esc para cerrar','Teclado: ← → para alternar, Esc para fechar'],
+ '昔日殘影':["過去の残像","과거의 잔상","Ancients Recovered","โบราณหวนคืน","Bayangan Masa Lalu","Restauración ancestral","Retorno Ancestral"],
+ // 舊名：瀏覽器還留著舊程式時照樣有翻譯。
  '遠古復甦':["過去の残像","과거의 잔상","Ancients Recovered","โบราณหวนคืน","Bayangan Masa Lalu","Restauración ancestral","Retorno Ancestral"],
  '搜尋寶可夢、活動或地點…':['ポケモン・イベント検索…','포켓몬·이벤트·장소 검색…','Tìm Pokémon, sự kiện, nơi…','ค้นหาโปเกมอน กิจกรรม สถานที่…','Cari Pokémon, acara, tempat…','Busca Pokémon o eventos…','Busque Pokémon ou eventos…'],
  '搜尋結果':['検索結果','검색 결과','Kết quả tìm kiếm','ผลการค้นหา','Hasil pencarian','Resultados de búsqueda','Resultados da busca'],
