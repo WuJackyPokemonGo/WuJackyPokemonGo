@@ -6,6 +6,7 @@ export const PLATFORMS=['官方LINE','Messenger','IG','Threads','LINE社群','85
 export const IMPORT_HEADERS=['客人','日期','時間','品項','金額','管道','備註'];
 const HEADER_ALIASES={客人:'customer_alias',客戶:'customer_alias',名稱:'customer_alias',日期:'purchased_on',時間:'purchased_time',品項:'item_text',商品:'item_text',金額:'amount_twd',管道:'channel',備註:'note_private'};
 import {nameIndex} from './crm-insights.mjs';
+import {orderNote} from './order-note.mjs';
 import {maskSensitive} from './crm-export.mjs';
 const checked=({data,error})=>{if(error)throw error;return data};
 
@@ -71,7 +72,7 @@ export function buildRoster({orders=[],history=[],profiles=[],deals=[],today=tai
  const find=(alias,entry)=>{const k=normAlias(alias);if(amb.has(k)){pending.push({...entry,name:String(alias).trim(),candidates:owners(k)});return null}
   const p=byId.get(byName.get(k));return ensure(p?p.alias:String(alias).trim(),p??null)};
  for(const o of orders){if(!COUNTED_ORDER_STATES.includes(o.status)||!String(o.customer_alias??'').trim())continue;
-  const at=o.received_at||o.created_at;const entry={source:'order',id:o.id,ref:o.order_number??'',date:taipeiDate(at),time:new Date(at).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}),item:orderItems(o),amount:orderAmount(o),channel:o.channel??'',status:o.status};
+  const at=o.received_at||o.created_at;const entry={source:'order',id:o.id,ref:o.order_number??'',date:taipeiDate(at),time:new Date(at).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}),item:orderItems(o),amount:orderAmount(o),channel:o.channel??'',status:o.status,orderNote:orderNote(o)};
   const c=find(o.customer_alias,entry);if(!c)continue;c.namesSeen.add(o.customer_alias.trim());c.purchases.push(entry);
   if(!c.contacts.length&&o.customer_contact_private&&!c.contacts.some(x=>x.handle===o.customer_contact_private))c.orderContact=o.customer_contact_private}
  for(const h of history){const entry={source:'history',id:h.id,ref:h.import_batch??'',date:h.purchased_on,time:h.purchased_time??'',item:h.item_text,amount:Number(h.amount_twd??0),channel:h.channel??'',note:h.note_private??''};
