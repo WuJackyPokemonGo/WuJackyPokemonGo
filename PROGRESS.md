@@ -5,6 +5,14 @@
 - 後台確認收款填應存金額，同一個交易收款並發一張等額、沒有期限的個人折扣，同一張訂單只會有一張。回報金額不符或有可疑提醒的不自動發，由店主人工核對。會員頁的訂單會寫差額已轉成折扣。
 - 草稿 supabase/review/cardless-round-up.sql（-precheck 只讀、-rollback 退回），需要先有 discounts.sql。條款增補另放 cardless-round-up-terms.sql，等店主同意，現在執行會中止。
 - 檢查：tests/cardless-round-up-20261231、-db-20261231、scripts/cardless-round-up-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E4。未驗證：正式環境、iPhone 真機。還沒決定：折扣面額大於訂單時的餘額、用掉後又產生新零頭。
+## 2026-12-31 立即購買時先登入，回來仍是那一件（Claude；分支 claude/buy-now-keep-after-login，未合併、未部署）
+
+- 沒登入按「立即購買」，去登入／註冊／重新登入／改密碼後，回來仍是原本那一件和原數量，不會變成結帳購物車；購物車不變。
+- 原因：登入往返的網址沒有帶 buy=now。現在集中在 signin-return.mjs：只認固定的 next=checkout、buy=now 和支援的 lang，不接受任意網址。
+- 從結帳過來的會員頁：頁首改成「← 返回結帳」（回到同一次購買），未登入時多一句「登入後會回到結帳。」；其他情況照舊。
+- 商品和數量仍在這個分頁的 sessionStorage，超過 2 小時照舊說明選擇已失效。
+- 註冊目前直接登入，不用收確認信。日後若開啟 Email 確認，從信件開的新分頁帶不到這次的選擇，要另外處理。
+- 檢查：tests/buy-now-login-20261231.test.mjs、scripts/buy-now-login-check.cjs。未驗證：iPhone 真機、LINE 內建瀏覽器、正式環境的真實登入。
 
 ## 2026-12-30 訂單成立後步驟 01 改成這張訂單；備註缺欄不再當成「無」（Claude；分支 claude/friendly-cray-note-order-polish，接在 note-full 後面，未合併、未部署）
 
