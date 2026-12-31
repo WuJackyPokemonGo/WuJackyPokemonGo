@@ -1,3 +1,10 @@
+## 2026-12-31 無卡存款有零頭時存到整百（Claude；分支 claude/cardless-round-up，草稿、暫停中，未合併、未部署，SQL 未執行）
+
+- 規則還沒定案，先不要上線。目前草稿：會員的無卡存款金額不是整百時，請客人存到整百；差額在確認收款時發成等額、沒有期限的個人折扣。超過銀行每日上限的只講上限；訪客不適用。
+- 網頁：結帳選付款方式、送出前確認、訂單頁、付款回報都用應存金額。後台確認收款預填應存金額，只在資料庫說適用時才有，沒套 SQL 時和以前一樣。
+- 草稿 supabase/review/cardless-round-up.sql（-precheck 只讀、-rollback 退回）：需要先有 discounts.sql。收款和發折扣同一個交易，同一張訂單只會有一張。記帳和退款的處理寫在檔案開頭。
+- 檢查：tests/cardless-round-up-20261231、tests/cardless-round-up-db-20261231、scripts/cardless-round-up-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E3。未驗證：正式環境、iPhone 真機。
+
 ## 2026-12-30 訂單成立後步驟 01 改成這張訂單；備註缺欄不再當成「無」（Claude；分支 claude/friendly-cray-note-order-polish，接在 note-full 後面，未合併、未部署）
 
 - 結帳頁：訂單成立後，步驟 01 改成「本次訂單已成立」，商品明細預設收合，不再出現「購物車目前是空的」和 NT$ 0。取消、退款、過期各有自己的標題；重新打開的舊訂單寫「訂單已成立」。

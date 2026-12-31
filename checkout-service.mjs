@@ -122,6 +122,7 @@ export const BANK_TEXT={
 // 中國信託（2026-12-29 查）service.ctbcbank.com/FAQ/Page01?kmid=13548：「無卡交易」→「中信帳號 無卡存款」→ 自行輸入帳號；只能存入中信帳號；每日 3 萬元。
 // 國泰世華（2026-12-29 查）官網常見問題 ATM：不用插卡，輸入帳號；其他銀行的 ATM 存不進來；存入帳戶每日 3 萬元。按鈕文字沒查到，所以不寫。
 const CARDLESS_LIMIT=30000,limited=b=>['中信','國泰'].includes(bankShort(b));
+export const overCardlessLimit=(amount,b)=>limited(b)&&amount>CARDLESS_LIMIT;
 export function cardlessGuide(b){const name=b||'這家銀行',en=bankEnglish(b)||'this bank',ctbc=bankShort(b)==='中信';
  return {how:ctbc?['不用插卡。在 ATM 按「無卡交易」→「中信帳號 無卡存款」，再輸入下面的帳號。','No card needed. On the ATM choose 「無卡交易」 → 「中信帳號 無卡存款」, then enter the account number below.']
    :['不用插卡。在 ATM 用現金存款功能，輸入下面的帳號。','No card needed. Use the cash deposit function on the ATM and enter the account number below.'],
@@ -131,12 +132,18 @@ export function cardlessGuide(b){const name=b||'這家銀行',en=bankEnglish(b)|
    ['還是不行就先拿回現金，把錯誤畫面拍下來，在付款期限前聯絡官方 LINE。','If it still fails, take your cash back, photograph the error screen and contact official LINE before the payment deadline.'],
    [`現金被機器收走卻沒有完成：留著交易明細表，馬上聯絡${name}，也告訴官方 LINE。`,`If the machine kept your cash but did not finish: keep the slip, contact ${en} right away and tell our official LINE.`]]}}
 export const CARDLESS_HELP=['ATM 顯示錯誤，或存不進去？','ATM shows an error or will not take the deposit?'];
-// 金額提醒：一般 ATM 只收鈔票，有零頭就付不了剛好的金額；超過銀行每日上限也存不進去。回傳要先提醒的那一句，沒有就 null。
-// placed：已經下單，付款方式不能在網頁上改，所以請客人先聯絡。
-export function cardlessAmountWarning(amount,b,placed=false){if(!(amount>0))return null;const [z,e]=placed?['請先不要存款，聯絡官方 LINE 處理。','Do not deposit yet; contact official LINE first.']:['請改用其他付款方式，或先聯絡官方 LINE。','Choose another payment method or contact official LINE first.'];
- if(limited(b)&&amount>CARDLESS_LIMIT)return [`這筆金額超過銀行無卡存款每天 3 萬元的上限。${z}`,`This is over the bank's NT$ 30,000 daily limit for cardless deposits. ${e}`];
- if(amount%100)return [`一般 ATM 只收鈔票，這筆金額有零頭，沒辦法剛好存進去。${z}`,`Most ATMs take banknotes only, so this exact amount cannot be deposited. ${e}`];
- return null}
+// 無卡存款有零頭：往上存到整百，差額在本店確認收款後發成折扣（Jacky 12/31）。沒有零頭或其他付款方式回 null。
+// 金額要和資料庫 private.cardless_deposit 相同。
+export function cardlessRoundUp(amount,method){const n=Number(amount);if(!['cardless','cardless2'].includes(method)||!Number.isSafeInteger(n)||n<1||n%100===0)return null;const deposit=n+100-n%100;return {deposit,credit:deposit-n}}
+// 金額提醒：超過銀行每日上限的先講上限；有零頭的說明要存多少、差額怎麼處理。回傳要先提醒的那一句，沒有就 null。
+// placed：已經下單，付款方式不能在網頁上改。member：會員才有帳號可以收折扣；訪客照舊請他換方式或聯絡。
+export function cardlessAmountWarning(amount,b,placed=false,member=true){if(!(amount>0))return null;const [z,e]=placed?['請先不要存款，聯絡官方 LINE 處理。','Do not deposit yet; contact official LINE first.']:['請改用其他付款方式，或先聯絡官方 LINE。','Choose another payment method or contact official LINE first.'];
+ if(overCardlessLimit(amount,b))return [`這筆金額超過銀行無卡存款每天 3 萬元的上限。${z}`,`This is over the bank's NT$ 30,000 daily limit for cardless deposits. ${e}`];
+ const up=cardlessRoundUp(amount,'cardless');if(!up)return null;
+ if(!member)return [`一般 ATM 只收鈔票，這筆金額有零頭，沒辦法剛好存進去。${placed?z:'請登入會員後再下單，或'+z}`,`Most ATMs take banknotes only, so this exact amount cannot be deposited. ${placed?e:'Sign in before ordering, or choose another payment method or contact official LINE first.'}`];
+ const nt=v=>'NT$ '+v.toLocaleString('en-US'),d=nt(up.deposit),c=nt(up.credit);
+ return [`一般 ATM 只收鈔票，請存 ${d}，比訂單多 ${c}。多存的不退款；本店確認收款後，會發一張 ${c} 的折扣到你的會員帳號，之後的訂單可以用一次，沒有使用期限。${placed?'':'不想多存，請改用其他付款方式。'}`,
+  `Most ATMs take banknotes only, so please deposit ${d}, which is ${c} more than your order. The extra is not refunded; after we confirm your payment, we add a ${c} discount to your member account. Use it once on a later order; it has no expiry date.${placed?'':' If you would rather not pay extra, choose another payment method.'}`]}
 // 選付款方式時的提醒：下單後就開始算付款期限，先知道要去哪台 ATM。
 export function cardlessChoice(b,hold){const [z,e]=hold||[];
  return [`要帶現金到${b||'指定銀行'}的 ATM 存款，不用插卡。${z?`下單後 ${z}內要付清，`:'下單後就開始計算付款期限，'}請確認來得及到 ATM 再送出訂單。`,`You need to deposit cash at a ${bankEnglish(b)||'listed bank'} ATM; no card needed. ${e?`Payment is due within ${e} of ordering, so`:'The payment deadline starts when you order, so'} make sure you can reach an ATM in time.`]}

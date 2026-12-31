@@ -72,7 +72,8 @@ export function mainAmount(s,settlement=null){const total=Number(s?.total||0);
  if(isOverseas(s?.payment_method))return {label:'應收金額',value:total,note:`台幣參考價，實際收${overseasCurrency(s.payment_method)[0]}`};
  return {label:'應收金額',value:total,note:''}}
 // 應收和客人回報的差額。diff>0 是客人多報，<0 是少報。
-export function reconcile(s,report){if(!s||!report||!Number.isFinite(Number(report.amount))||report.amount==null)return null;const due=Number(s.total),reported=Number(report.amount),diff=reported-due;
+export function reconcile(s,report){if(!s||!report||!Number.isFinite(Number(report.amount))||report.amount==null)return null;const due=Number(s.total),reported=Number(report.amount),up=s.round_up;
+ if(up&&reported===Number(up.deposit))return {due,reported,diff:0,text:`金額相符（存到整百，多存 ${nt(up.credit)}）`};const diff=reported-due;
  return {due,reported,diff,text:diff===0?'金額相符':diff>0?`客人多回報 ${nt(diff)}`:`客人少回報 ${nt(-diff)}`}}
 // 提醒時間。「明天早上 10 點」用台灣日期的隔天。
 export const REMIND_CHOICES=[['1h','1 小時後'],['3h','3 小時後'],['morning','明天早上 10 點']];
