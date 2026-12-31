@@ -161,7 +161,7 @@ const rows = {
  '需登入會員，付款方式在下一步選擇。': ['会員ログインが必要です。支払い方法は次の画面で選べます。','회원 로그인이 필요합니다. 결제 방법은 다음 단계에서 선택합니다.','Cần đăng nhập thành viên. Chọn cách thanh toán ở bước tiếp theo.','ต้องเข้าสู่ระบบสมาชิก เลือกวิธีชำระเงินในขั้นตอนถัดไป','Perlu masuk sebagai anggota. Metode pembayaran dipilih di langkah berikutnya.','Necesitas iniciar sesión. Eliges el método de pago en el siguiente paso.','É preciso entrar na conta. Você escolhe a forma de pagamento na próxima etapa.'],
  "付款方式在下一步選擇。": ["支払い方法は次の画面で選べます。", "결제 방법은 다음 단계에서 선택합니다.", "Chọn cách thanh toán ở bước tiếp theo.", "เลือกวิธีชำระเงินได้ในขั้นตอนถัดไป", "Pilih cara bayar di langkah berikutnya.", "Elige cómo pagar en el siguiente paso.", "Escolha como pagar na próxima etapa."],
  "付款、交付與保固": ["お支払い・受け渡し・保証", "결제, 전달, 보증", "Thanh toán, giao, bảo hành", "ชำระเงิน ส่งมอบ รับประกัน", "Bayar, kirim, garansi", "Pago, entrega, garantía", "Pagamento, entrega, garantia"],
- "轉帳／匯款": ["銀行振込", "계좌 이체", "Chuyển khoản", "โอนเงิน", "Transfer bank", "Transferencia", "Transferência"],
+ "轉帳／匯款": ["銀行振込（台湾の銀行・TWD）", "계좌 이체 (대만 은행·TWD)", "Chuyển khoản (ngân hàng Đài Loan, TWD)", "โอนเงิน (ธนาคารไต้หวัน, TWD)", "Transfer bank (bank Taiwan, TWD)", "Transferencia (banco de Taiwán, TWD)", "Transferência (banco de Taiwan, TWD)"],
  "無卡存款": ["カードなし入金（ATM）", "무카드 입금", "Nộp tiền không thẻ", "ฝากเงินไม่ใช้บัตร", "Setor tanpa kartu", "Depósito sin tarjeta", "Depósito sem cartão"],
  "8591 台灣區": ["8591（台湾）", "8591 (대만)", "8591 (Đài Loan)", "8591 (ไต้หวัน)", "8591 (Taiwan)", "8591 (Taiwán)", "8591 (Taiwan)"],
  "付款": ["お支払い", "결제", "Thanh toán", "ชำระเงิน", "Bayar", "Pago", "Pagar"],

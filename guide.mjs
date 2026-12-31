@@ -10,6 +10,8 @@ import {savedLocale,visitLocale,saveLocale,saveVisitLocale,keepLinkLocale} from 
 import {applyRules,routeLines} from './order-rules.mjs';
 const NAV_LANGS=['zh','en','ja','ko','vi','th','id','es','pt'];
 
+// 其他七種語言看到英文之前，先用自己的語言說明原因（2026-12-31；外語仍待母語人士確認）。
+export const ENGLISH_PAGE={ja:'このページは中国語と英語のみです。英語で表示しています。',ko:'이 페이지는 중국어와 영어만 지원하며, 영어로 표시됩니다.',vi:'Trang này chỉ có tiếng Trung và tiếng Anh, hiện đang hiển thị bằng tiếng Anh.',th:'หน้านี้มีเฉพาะภาษาจีนและอังกฤษ ขณะนี้แสดงเป็นภาษาอังกฤษ',id:'Halaman ini hanya tersedia dalam bahasa Mandarin dan Inggris, dan ditampilkan dalam bahasa Inggris.',es:'Esta página solo está en chino e inglés; se muestra en inglés.',pt:'Esta página só está em chinês e inglês; exibida em inglês.'};
 // 只有中文與英文；其他語言先看英文（與結帳頁、會員頁一致）。
 export function guideLocale(search='',saved=null,languages=[]){
  const q=new URLSearchParams(search).get('lang');const pick=v=>typeof v==='string'&&v?(v.toLowerCase().startsWith('zh')?'zh':'en'):null;
@@ -72,7 +74,7 @@ if(typeof document!=='undefined'){
   document.querySelector('meta[name="description"]')?.setAttribute('content',tr('Wu Jacky Pokémon GO 購買須知：購買流程、Mini PTC 說明、交付方式、付款方式與期限、商品保證、常見問題、售後與退款、完整交易條款與聯絡方式。','Before you buy from Wu Jacky Pokémon GO: how to order, Mini PTC, delivery, payment methods and deadlines, guarantee, FAQ, after-sales and refunds, full terms and contact.'));
   document.querySelectorAll('[data-zh]').forEach(e=>{e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en});
   applyRules(document,config,locale==='zh');
-  $('language').value=choice;
+  $('language').value=choice;const note=$('langNote');if(note){note.hidden=!ENGLISH_PAGE[choice];note.lang=ENGLISH_PAGE[choice]?choice:'';note.textContent=ENGLISH_PAGE[choice]??''}
   document.querySelectorAll('a[data-keep-lang]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('lang',choice);a.href=u.pathname.split('/').pop()+u.search+u.hash});
   renderClauses();renderPayments();
  }

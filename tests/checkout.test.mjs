@@ -123,7 +123,7 @@ test('8591 member number: digits only; sent only with 8591; LINE Pay and 8591 te
  assert.equal(zh,'名稱：威');assert.equal(en,'Name: 威');
  assert.equal(linepayNotice({linepay_id:'other.id',linepay_name:'小明'})[0],'名稱：小明','text follows the settings');
  const until='2026-12-02T13:30:00Z';
- assert.deepEqual(p8591LineMessage('WJ-1201-AB2C',until,{subtotal:350,fee:22,payable:372}),['您好，您的訂單 WJ-1201-AB2C 已在 8591 台灣區開立專屬賣場，應付金額 NT$ 372（商品小計 NT$ 350＋8591 手續費 NT$ 22），請於 12/02 21:30 前完成購買，謝謝！','Hello, your order WJ-1201-AB2C now has a private listing on 8591 (Taiwan). Amount to pay: NT$ 372 (product subtotal NT$ 350 + 8591 fee NT$ 22). Please complete your purchase before 12/02 21:30 (Taiwan time). Thank you!']);
+ assert.deepEqual(p8591LineMessage('WJ-1201-AB2C',until,{subtotal:350,fee:22,payable:372}),['您好，您的訂單 WJ-1201-AB2C 已在 8591 台灣區開立專屬賣場，應付金額 NT$ 372（商品小計 NT$ 350＋8591 手續費 NT$ 22），請於 12/02 21:30 前完成購買，謝謝！','Hello, your order WJ-1201-AB2C now has a private listing on 8591 (Taiwan). Amount to pay: NT$ 372 (product subtotal NT$ 350 + 8591 fee NT$ 22). Please complete your purchase before Dec 2, 21:30 (Taiwan time). Thank you!']);
  assert.match(p8591LineMessage('WJ-1',until,{subtotal:350,fee:22,payable:372},'hk')[0],/已在 8591 香港區開立/);
  const o={payment_method:'p8591',status:'pending_review',received:0,auto_cancelled:false,p8591:{member:'1',store_until:null}};
  assert.match(p8591Status(o)[0],/^待開賣場/);assert.equal(p8591Status({...o,p8591:{member:'1',store_until:until}})[0],'已開專屬賣場（保留至 12/02 21:30）');
