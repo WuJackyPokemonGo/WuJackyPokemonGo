@@ -104,7 +104,7 @@ function renderCounters(){
  const host=$('heroCounts');if(!host)return;
  const text=heroCountText(counts,t);
  if(countersReady&&text&&host.textContent!==text)host.textContent=text;
- const live=$('heroLive');if(live&&counts.live!=null){live.hidden=!counts.live;live.querySelector('span').textContent=t('目前 {n} 個活動進行中').replace('{n}',counts.live)}
+ const live=$('heroLive');if(live&&counts.live!=null){live.hidden=!counts.live;live.querySelector('span').textContent=t(counts.live===1?'目前 1 個活動進行中':'目前 {n} 個活動進行中').replace('{n}',counts.live)}
 }
 renderCounters();
 

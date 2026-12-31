@@ -51,6 +51,7 @@ const details=()=>[
  ['Master Ball','マスターボール','마스터볼'],['Master Balls','マスターボール','마스터볼'],['Premier Ball','プレミアボール','프리미어볼'],['Safari Ball','サファリボール','사파리볼'],
  ['Special Background','スペシャル背景','스페셜 배경'],
  ['Non-Shiny','色違いではない','색이 다르지 않음'],
+ ['Saree','サリー','사리'],['Kurta','クルタ','쿠르타'],['Animated Fireworks','動く花火','움직이는 불꽃놀이'],// 官網日韓頁只有英文，這三個是一般譯名（官方名未確認）。
  ['Low Key Form','ローなすがた','로우한 모습'],['Amped Form','ハイなすがた','하이한 모습'],
  ['Spring Form','はるのすがた','봄의 모습'],['Antique Form','しんさくフォルム',null],['Phony Form','がんさくフォルム',null],
  ['Modern Jacket','ジャケット','재킷'],["Friede's Goggles",'フリードのゴーグル','프리드의 고글'],['Dragon Ascent','ガリョウテンセイ','화룡점정'],
@@ -119,7 +120,11 @@ function base(text,lang,i){
  const many=text.split(/, | & | \/ /);if(many.length<2)return '';
  const names=many.map(x=>pokemon(x,lang,i));return names.every(Boolean)?names.join(lang==='ja'?'・':', '):'';
 }
+const MONTHS='January February March April May June July August September October November December'.split(' ');
 function segment(text,lang,i){
+ // 結尾的「(July 2025)」另外換成當地年月，其他部分照原本規則。
+ const when=/^(.+) \(([A-Z][a-z]+) (20\d\d)\)$/.exec(text),month=when?MONTHS.indexOf(when[2])+1:0;
+ if(month)return segment(when[1],lang,i)+paren(lang,when[3]+['年','년 '][i]+month+['月','월'][i]);
  const whole=base(text,lang,i);if(whole)return whole;
  const m=/^(.+?) \(([^()]+)\)$/.exec(text);if(!m)return text;
  const head=base(m[1],lang,i),items=m[2].split(', ').map(x=>detail(x,i)||x),note=paren(lang,items.join(lang==='ja'?'・':', '));

@@ -16344,7 +16344,7 @@
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
       "verification": "official-event-confirmed",
       "background_id": "BG-0201",
-      "name_zh": "城市冒險 - 波士頓",
+      "name_zh": "城市狩獵 - 波士頓",
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/en/news/city-safari-boston-rescheduled"
@@ -16357,7 +16357,7 @@
       "method_zh": "僅限未退款的原持票者：每個持票日各有一份額外特殊調查，每份最多9次探險帽伊布背景遭遇。2026/10/24～2028/10/23可在全球登入領取，但任務須到波士頓轉補給站；沒有波士頓 GO 集章。10/24～25全球野外活動不會直接發放背景伊布。",
       "method_en": "Existing non-refunded ticket holders receive one supplementary Special Research per ticketed day, with up to nine background Eevee encounters per research. Claim worldwide from October 24, 2026 to October 23, 2028, but spin PokéStops in Boston to progress. No Boston Stamp Rally; the global October 24–25 event does not directly grant background Eevee.",
       "series": "City Safari",
-      "series_zh": "城市冒險",
+      "series_zh": "城市狩獵",
       "year": "2026",
       "year_verified": true,
       "catalog_sources": [
@@ -16433,7 +16433,10 @@
       "research_claim_start": "2026-10-24",
       "research_claim_end": "2028-10-23",
       "date_note_zh": "10/24～25為延期活動日期；特殊調查領取期另至2028/10/23，官方未把該日列為已領取特殊調查的完成期限。",
-      "date_note_en": "October 24–25 is the rescheduled event. October 23, 2028 is the research claim deadline, not an announced completion deadline for already claimed Special Research."
+      "date_note_en": "October 24–25 is the rescheduled event. October 23, 2028 is the research claim deadline, not an announced completion deadline for already claimed Special Research.",
+      "search_aliases": [
+        "城市冒險 - 波士頓"
+      ]
     },
     {
       "name_en": "London Science Museum",
@@ -21770,7 +21773,7 @@
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
       "verification": "official-event-confirmed",
       "background_id": "BG-0225",
-      "name_zh": "重重命運",
+      "name_zh": "交疊的命運",
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/news/communityday-january-2025-sprigatito",
@@ -21851,7 +21854,10 @@
       "reference_ids": [
         "dual_destiny_comm_day"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "search_aliases": [
+        "重重命運"
+      ]
     },
     {
       "name_en": "GO Tour Enigma",
@@ -22888,7 +22894,7 @@
           "name_zh": "炭小侍",
           "variant_id": "charcadet",
           "acquisition": "encounter",
-          "method_zh": "2025/5/21起解鎖的「力量與大師」季節特殊調查提供附背景炭小侍；6/3當地10:00是領取該特殊調查的期限，不是已領取調查的完成期限。",
+          "method_zh": "2025/5/21起解鎖的「強大與極致」季節特殊調查提供附背景炭小侍；6/3當地10:00是領取該特殊調查的期限，不是已領取調查的完成期限。",
           "method_en": "Background Charcadet is awarded by the Might and Mastery Seasonal Special Research installment unlocked May 21, 2025. June 3 at 10 a.m. local time was the deadline to acquire the research, not to finish previously acquired research.",
           "method_status": "reviewed",
           "method_evidence": "official-event-announcement",
@@ -22914,7 +22920,7 @@
       "source": "https://www.serebii.net/pokemongo/backgrounds.shtml",
       "verification": "catalog-crosschecked",
       "background_id": "BG-0230",
-      "name_zh": "力量與大師",
+      "name_zh": "強大與極致",
       "release_state": "released",
       "official_sources": [
         "https://pokemongo.com/news/communityday-march-2025-fuecoco",
@@ -23055,7 +23061,10 @@
       "reference_ids": [
         "might_and_mastery_comm_day"
       ],
-      "reference_review": "images-compared-2026-10-24"
+      "reference_review": "images-compared-2026-10-24",
+      "search_aliases": [
+        "力量與大師"
+      ]
     },
     {
       "name_en": "Delightful Days",
