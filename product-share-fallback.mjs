@@ -1,5 +1,7 @@
 import {resolveMissingProductShare,parseProductSharePath,findProductByShareToken} from './product-share-path.mjs';
-import {loadPublicCatalog} from './storefront-service.mjs';
+// storefront-service.mjs pulls in about 18 unbundled modules, so every 404 would wait on them.
+// Load it only when the snapshot does not have the shared product.
+const loadPublicCatalog=async()=>(await import('./storefront-service.mjs')).loadPublicCatalog();
 
 const note=document.getElementById('shareFallback');
 async function pageExists(path){
