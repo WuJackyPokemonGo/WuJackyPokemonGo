@@ -1,6 +1,7 @@
 import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,cardlessGuide,CARDLESS_HELP,cardlessAmountWarning,cardlessChoice,PAY_FAILED,bankEnglish,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
 import {createStoredList,parseCart,setCartQty,removeFromCart,removeOrdered,firstClear,sameItems,watchStorage} from './cart-store.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
+import {signInURL} from './signin-return.mjs';
 import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow,buyNowStamp} from './buy-now.mjs';
 import {createOrderLock,personTag} from './order-lock.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
@@ -45,7 +46,7 @@ function parts(iso){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{
 export function formatTaipei(iso,lang){const p=parts(iso);return lang==='zh'?`${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (Taiwan time, UTC+8)`}
 const fmt=iso=>formatTaipei(iso,locale),hhmm=iso=>{const p=parts(iso);return p.hour+':'+p.minute};
 function translate(){
- document.documentElement.lang=locale==='zh'?'zh-Hant':'en';
+ document.documentElement.lang=locale==='zh'?'zh-Hant':'en';signInLinks();
  document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);applyRules(document,config,locale==='zh');
  if(!preview)document.title=tr('Wu Jacky｜自助結帳','Wu Jacky | Checkout');if(blocked)setCheck(checkState);renderTerms();renderMethods();renderCart();if(current)renderOrder(current);
  $('message').textContent=lastMessage?tr(...lastMessage):'';
@@ -643,16 +644,19 @@ let earlyGuest=false;
 // 網址指定的訂單因為連線問題讀不到：訂單還在，重新整理就會再試，不要重新下單。
 const ORDER_UNREAD=['暫時讀不到這張訂單，訂單沒有消失。請重新整理這一頁，不用重新下單。','We could not load this order just now. It still exists: reload this page, and do not order again.'];
 // V4.2 P1-01：登入提示卡是固定的「狀態區」。訪客可結帳或設定載入失敗時，在同一張卡內換文字，不把卡片收起來，下面的購物車就不會往上跳。
-const NOTICE={login:[['自助結帳需要先註冊或登入會員。','Please sign up or sign in to place an order.'],['登入／註冊','Sign in / Sign up'],'account.html?next=checkout'],
- guest:[['也可以不登入，直接以訪客身分結帳。','You can also check out as a guest without signing in.'],['登入／註冊','Sign in / Sign up'],'account.html?next=checkout'],
- again:[['請重新登入同一個帳號，再回到這一頁。購物車和還沒確認的訂單都會留著。','Sign in to the same account again, then return to this page. Your cart and any unconfirmed order are kept.'],['重新登入','Sign in again'],'account.html?next=checkout'],
+// 登入連結跟著現在的網址：立即購買、語言都要帶過去，登入後才會回到同一次購買。
+const SIGN_IN='account.html?next=checkout';
+function signInLinks(){for(const a of document.querySelectorAll('a[href^="account.html?next=checkout"]'))a.href=signInURL(location.search)}
+const NOTICE={login:[['自助結帳需要先註冊或登入會員。','Please sign up or sign in to place an order.'],['登入／註冊','Sign in / Sign up'],SIGN_IN],
+ guest:[['也可以不登入，直接以訪客身分結帳。','You can also check out as a guest without signing in.'],['登入／註冊','Sign in / Sign up'],SIGN_IN],
+ again:[['請重新登入同一個帳號，再回到這一頁。購物車和還沒確認的訂單都會留著。','Sign in to the same account again, then return to this page. Your cart and any unconfirmed order are kept.'],['重新登入','Sign in again'],SIGN_IN],
  other:[['那張訂單是用其他帳號送出的。請登出後改用原本的帳號登入，再回到結帳頁確認；要用目前的帳號下單，請另開新分頁。','That order was placed from another account. Sign out, sign in to that account, then return to checkout. To order with the current account, open a new tab.'],['前往會員頁','Go to account'],'account.html'],
  order:[['登入下單的帳號，就能看到這張訂單。','Sign in to the account that placed this order to see it.'],['登入','Sign in'],'account.html'],
  joined:[['你已經登入會員。重新整理後，就能用會員身分下單。','You are signed in. Reload to order as a member.'],['重新整理','Reload'],null],
  changed:[['登入的帳號已經變更，原本會員的資料已收起，這一頁不會送出訂單。要用目前的帳號下單，請重新整理。','A different account is signed in, so the previous member’s details are hidden and nothing will be sent from this page. Reload to order with the current account.'],['重新整理','Reload'],null],
  storage:[['這個瀏覽器封鎖了網站資料，所以不能結帳。請允許本站儲存資料後重新整理，或透過官方 LINE 聯絡。','This browser blocks site data, so checkout cannot run. Allow site data for this site and reload, or contact us on official LINE.'],['聯絡官方 LINE','Contact official LINE'],LINE_CONTACT_URL],
  failed:[CHECKOUT_ERRORS.load_failed,['重新整理','Reload'],null]};
-function noticeMode(mode){const [text,button,href]=NOTICE[mode];const p=$('signInText'),a=$('signInLink');[p.dataset.zh,p.dataset.en]=text;[a.dataset.zh,a.dataset.en]=button;a.href=href||location.href;$('signInNotice').classList.toggle('failed',['failed','storage'].includes(mode));$('signInNotice').hidden=false;p.textContent=tr(...text);a.textContent=tr(...button)}
+function noticeMode(mode){const [text,button,href]=NOTICE[mode];const p=$('signInText'),a=$('signInLink');[p.dataset.zh,p.dataset.en]=text;[a.dataset.zh,a.dataset.en]=button;a.href=href===SIGN_IN?signInURL(location.search):href||location.href;$('signInNotice').classList.toggle('failed',['failed','storage'].includes(mode));$('signInNotice').hidden=false;p.textContent=tr(...text);a.textContent=tr(...button)}
 function earlyLayout(){if(preview)return;members=createMemberService({storage:localStorage});cart=cartStore.read();if(isBuyNowURL(location.search)){const item=readBuyNow(sessionStorage);cart=item?[item]:[]}
  if(members.session){openedAs=members.session.user?.id||'';$('memberBar').hidden=false;$('memberName').textContent=tr('已登入：','Signed in: ')+(members.session.user?.email||'')}
  else{earlyGuest=true;$('signInNotice').hidden=false;guestView(true);$('lookupCard').hidden=true}}
@@ -668,7 +672,7 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
   loadCart();
   // Signed-in member: prefill from the account; a temporary password must be changed first.
   if(members.session){try{profile=await members.profile()}catch(e){if(members.session)throw e;profile=null}if(!profile)$('memberBar').hidden=true;
-   if(profile?.must_change_password){location.href='account.html?next=checkout';return}
+   if(profile?.must_change_password){location.href=signInURL(location.search);return}
    if(profile){const f=$('orderForm');// 會員下單：聯絡資料鎖定成會員資料（Jacky 12/06），要改到會員頁「編輯資料」。
    for(const k of ['line_id','line_name','email','fb_name']){f[k].value=profile[k]||'';f[k].readOnly=true;f[k].classList.add('locked')}$('profileLockNote').hidden=false;reveal();$('memberName').textContent=tr('已登入：','Signed in: ')+profile.email}}
   if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted));service.forgetCode(wanted)}catch(e){['connection','unknown'].includes(e?.code)?tell(...ORDER_UNREAD):tellError(e)}}

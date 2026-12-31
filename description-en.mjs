@@ -24,7 +24,7 @@ function clause(c){
 // 表裡沒有的詞整行保留中文，不猜。價格、數量、帳號數一律照原文數字，不推算。
 const ATTR={'英國國民信託背景':'National Trust background','英國國民信託':'National Trust','紫黑背景':'Dark Skies background','倫敦背景':'London background','洛杉磯背景':'Los Angeles background',
  '庫爾塔裝扮':'Kurta costume','印度光之祭典背景':'India Festival of Lights background','水墨背景':'GO Fest 2026 Global background','藍隊背景':'Team Mystic background','蝴蝶結裝扮':'Bow costume','裝扮款':'costume',
- '紅球':'Poké Ball','精靈球（紅白）':'Poké Ball','公':'Male','母':'Female'};
+ '紅球':'Poké Ball','紅白精靈球':'Poké Ball','公':'Male','母':'Female'};
 const FORM={'超極巨化':'Gigantamax ','極巨化':'Dynamax '};
 function itemLine(t){const m=/^・\s*(超極巨化|極巨化)?([^（×]+?)\s*(?:（(.+)）)?\s*×\s*(\d+)$/.exec(t);if(!m)return null;const sp=species(m[2]);if(!sp)return null;
  const attrs=m[3]?m[3].split('，').map(a=>a.trim()).map(a=>/[\u4e00-\u9fff]/.test(a)?ATTR[a]??null:a):[];if(attrs.some(a=>a===null))return null;
