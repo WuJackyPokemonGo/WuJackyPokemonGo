@@ -138,17 +138,23 @@ export function cardlessAmountWarning(amount,b,placed=false){if(!(amount>0))retu
  if(overCardlessLimit(amount,b))return [`這筆金額超過銀行無卡存款每天 3 萬元的上限。${z}`,`This is over the bank's NT$ 30,000 daily limit for cardless deposits. ${e}`];
  if(amount%100)return [`一般 ATM 只收鈔票，這筆金額有零頭，沒辦法剛好存進去。${z}`,`Most ATMs take banknotes only, so this exact amount cannot be deposited. ${e}`];
  return null}
-// 無卡存款有零頭：會員往上存到整百，差額在確認收款後轉成折扣（Jacky 12/31）。設定有 cardless_round_up（資料庫已支援）才用；
-// 沒有零頭、其他付款方式、超過銀行上限都回 null。金額由伺服器在下單時重算並記在訂單上，不同就不會成立。
-export function cardlessRoundUp(amount,method,bank=''){const n=Number(amount);if(!['cardless','cardless2'].includes(method)||!Number.isSafeInteger(n)||n<1||n%100===0||overCardlessLimit(n,bank))return null;const deposit=n+100-n%100;return {deposit,credit:deposit-n}}
+// 補償餘額怎麼扣：和資料庫 private.credit_plan 同一個算法；真正的金額由伺服器算，這裡只拿來顯示和比對。
+// 轉帳、LINE Pay、8591 至少留 1 元；海外不扣；無卡存款只扣到剛好整百且大於 0，扣不到就不扣，有零頭時要存到整百（deposit、extra）。
+export function creditPlan(method,subtotal,balance){const before=Number(subtotal),have=Math.max(0,Number(balance)||0);if(!Number.isSafeInteger(before)||before<1)return null;
+ const cash=['cardless','cardless2'].includes(method),odd=before%100;let used=0;
+ if(cash){const top=Math.min(have,before-100);if(top>=odd)used=odd+Math.floor((top-odd)/100)*100}else if(!OTHER_METHODS.some(([id])=>id===method))used=Math.min(have,before-1);
+ const payable=before-used;return {before,used,payable,...(cash&&payable%100?{deposit:payable+100-payable%100,extra:100-payable%100}:{})}}
 const ntd=v=>'NT$'+Number(v).toLocaleString('en-US');// 定稿文字的金額寫法：NT$585，中間不空格
 export const ROUND_UP_TEXT={
- note:(total,u)=>[`應付 ${ntd(total)}，請在 ATM 存入 ${ntd(u.deposit)}。確認收款後，多存的 ${ntd(u.credit)} 會轉為等額會員折扣，不退現金。`,`Your total is ${ntd(total)}. Please deposit ${ntd(u.deposit)} at the ATM. Once we confirm payment, we’ll add an ${ntd(u.credit)} discount to your member account. The difference won’t be refunded in cash.`],
- agree:u=>[`我同意將多存的 ${ntd(u.credit)} 轉為會員折扣，差額不退現金。`,`I agree to receive the ${ntd(u.credit)} difference as a member discount with no cash refund.`],
+ note:(total,u)=>[`應付 ${ntd(total)}，請在 ATM 存入 ${ntd(u.deposit)}。確認收款後，多存的 ${ntd(u.extra)} 會轉為等額會員折扣，不退現金。`,`Your total is ${ntd(total)}. Please deposit ${ntd(u.deposit)} at the ATM. Once we confirm payment, we’ll add an ${ntd(u.extra)} discount to your member account. The difference won’t be refunded in cash.`],
+ agree:u=>[`我同意將多存的 ${ntd(u.extra)} 轉為會員折扣，差額不退現金。`,`I agree to receive the ${ntd(u.extra)} difference as a member discount with no cash refund.`],
  other:['若不同意，請改用其他付款方式。','If you don’t agree, please choose another payment method.'],
- rule:['折扣可在會員頁的該筆訂單中查看，無使用期限，不受促銷最低消費門檻限制。下次結帳時自動套用最優惠的一項折扣，不與其他折扣併用。','You can view the discount in your order details on your member page. It never expires and has no promotional minimum spend. At your next checkout, the best available discount will apply automatically. Discounts can’t be combined.'],
+ // 暫定文字（12/31 規則改成可分次用的餘額後，定稿還沒到）：rule、given 和下面的 CREDIT_TEXT。
+ rule:['折扣會加到會員頁的「補償餘額」，無使用期限、沒有最低消費，可以分次使用。','The discount is added to the store credit on your member page. It never expires, has no minimum spend and can be used over several orders.'],
  missing:['請先勾選同意，或改用其他付款方式。','Please tick the box to agree, or choose another payment method.'],
- given:u=>[`多存的 ${ntd(u.credit)} 已轉為會員折扣`,`The extra ${ntd(u.credit)} is now a member discount`]};
+ given:u=>[`多存的 ${ntd(u.extra)} 已加到補償餘額`,`The extra ${ntd(u.extra)} was added to your store credit`]};
+export const CREDIT_TEXT={name:['補償餘額','Store credit'],
+ kept:n=>[`補償餘額 ${ntd(n)} 這次沒有用到：無卡存款只會折到剛好整百。餘額會留著下次用。`,`Your ${ntd(n)} store credit is not used this time: for cardless deposits it only applies when the total comes to a full NT$100. It stays in your account.`]};
 // 選付款方式時的提醒：下單後就開始算付款期限，先知道要去哪台 ATM。
 export function cardlessChoice(b,hold){const [z,e]=hold||[];
  return [`要帶現金到${b||'指定銀行'}的 ATM 存款，不用插卡。${z?`下單後 ${z}內要付清，`:'下單後就開始計算付款期限，'}請確認來得及到 ATM 再送出訂單。`,`You need to deposit cash at a ${bankEnglish(b)||'listed bank'} ATM; no card needed. ${e?`Payment is due within ${e} of ordering, so`:'The payment deadline starts when you order, so'} make sure you can reach an ATM in time.`]}

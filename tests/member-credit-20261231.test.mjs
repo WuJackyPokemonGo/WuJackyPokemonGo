@@ -1,0 +1,20 @@
+// 補償餘額和無卡存款整百的網頁端：算法和資料庫相同、文字、訂單頁、後台對帳。資料庫規則見 member-credit-db；實際畫面見 scripts/member-credit-check.cjs。
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {PGlite} from '@electric-sql/pglite';
+import {creditPlan,overCardlessLimit,cardlessAmountWarning,ROUND_UP_TEXT as T,CREDIT_TEXT as C} from '../checkout-service.mjs';import {page,settle} from './checkout-page-harness.mjs';
+const src=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+test('五個定案例子；轉帳留 1 元；海外不扣；怪數字不算',()=>{
+ for(const [n,b,used,pay,deposit] of [[630,50,30,600],[1000,50,0,1000],[1000,150,100,900],[100,100,0,100],[585,50,0,585,600]])for(const m of ['cardless','cardless2'])assert.deepEqual(creditPlan(m,n,b),{before:n,used,payable:pay,...(deposit?{deposit,extra:deposit-pay}:{})});
+ assert.deepEqual(creditPlan('bank',80,100),{before:80,used:79,payable:1});assert.equal(creditPlan('paypal',500,100).used,0);for(const n of [0,-5,1.5,undefined,NaN])assert.equal(creditPlan('bank',n,50),null);assert.equal(creditPlan('bank',500,undefined).used,0)});
+test('網頁和資料庫的扣抵算法逐一相同',async()=>{const db=new PGlite(),sql=src('supabase/review/member-credit.sql'),fn=/create or replace function private\.credit_plan[\s\S]*?end \$\$;/.exec(sql)[0],over=/create function private\.checkout_overseas_methods[\s\S]*?\$\$;/.exec(src('supabase/review/self-checkout.sql'))[0],is=/create function private\.checkout_is_overseas[\s\S]*?\$\$;/.exec(src('supabase/review/self-checkout.sql'))[0];
+ await db.exec('create schema private;'+over+is+fn);const cases=[];for(const m of ['cardless','cardless2','bank','linepay','p8591','paypal','wechat','tng'])for(const n of [1,50,99,100,101,150,199,200,585,630,999,1000,30050])for(const b of [0,1,15,30,49,50,99,100,130,585,999,40000])cases.push([m,n,b]);
+ const rows=(await db.query('select private.credit_plan(x->>0,(x->>1)::bigint,(x->>2)::bigint) d from jsonb_array_elements($1::jsonb) with ordinality t(x,i) order by i',[JSON.stringify(cases)])).rows;rows.forEach((r,i)=>assert.deepEqual(creditPlan(...cases[i]),r.d,cases[i].join()));await db.close()});
+test('定稿文字：金額帶入訂單實際數字；過時的說法不再出現',()=>{const u=creditPlan('cardless',585,0);
+ assert.deepEqual(T.note(585,u),['應付 NT$585，請在 ATM 存入 NT$600。確認收款後，多存的 NT$15 會轉為等額會員折扣，不退現金。','Your total is NT$585. Please deposit NT$600 at the ATM. Once we confirm payment, we’ll add an NT$15 discount to your member account. The difference won’t be refunded in cash.']);
+ assert.deepEqual(T.agree(u),['我同意將多存的 NT$15 轉為會員折扣，差額不退現金。','I agree to receive the NT$15 difference as a member discount with no cash refund.']);
+ const all=[...Object.values(T).flatMap(v=>typeof v==='function'?v.length===2?v(585,u):v(u):v),...C.name,...C.kept(50)].join('\n');assert.doesNotMatch(all,/undefined|折扣碼|併用|最優惠|combined|best available/);assert.match(src('checkout-service.mjs'),/暫定文字/)});
+test('資料庫還沒套用、訪客、超過銀行上限：維持原本的提醒，不叫人多存',()=>{assert.match(cardlessAmountWarning(150,'中國信託')[0],/改用其他付款方式/);assert.match(cardlessAmountWarning(30050,'中國信託')[0],/每天 3 萬元/);assert.equal(overCardlessLimit(30050,'國泰世華'),true);assert.equal(overCardlessLimit(30000,'中國信託'),false);assert.match(src('checkout.mjs'),/if\(!config\?\.credit\|\|!profile\|\|service\?\.pending\|\|!m\|\|!cartReady\(\)\)return null/)});
+test('訂單頁：同意過的顯示應存金額；沒有的（舊訂單）照原本請客人先聯絡；發過差額後不再叫人存',async()=>{
+ const text=p=>p.$('payInfo').textContent,base={payment_method:'cardless',total:585,hold_until:'2026-12-22T04:30:00Z',report_until:'2026-12-22T05:30:00Z'};
+ const a=await page({member:true,order:{...base,credit:{...creditPlan('cardless',585,0),given:false}}});await settle();assert.match(text(a),/存入金額：NT\$ 600/);assert.match(text(a),/應付 NT\$585，請在 ATM 存入 NT\$600/);assert.doesNotMatch(text(a),/應付金額：NT\$ 585|先不要存款/);
+ for(const credit of [undefined,null]){const p=await page({member:true,order:{...base,credit}});await settle();assert.match(text(p),/應付金額：NT\$ 585/);assert.match(text(p),/先不要存款/)}
+ const c=await page({member:true,order:{...base,total:600,credit:{...creditPlan('cardless',630,50),given:false}}});await settle();assert.match(text(c),/應付金額：NT\$ 600/);assert.match(c.$('orderSummary').textContent,/補償餘額：−NT\$ 30/)});
