@@ -1,3 +1,11 @@
+## 2026-12-31 立即購買時先登入，回來仍是那一件（Claude；分支 claude/buy-now-keep-after-login，未合併、未部署）
+
+- 沒登入按「立即購買」，去登入／註冊／重新登入／改密碼後，回來仍是原本那一件和原數量，不會變成結帳購物車；購物車不變。
+- 原因：登入往返的網址沒有帶 buy=now。現在集中在 signin-return.mjs：只認固定的 next=checkout、buy=now 和支援的 lang，不接受任意網址。
+- 商品和數量仍在這個分頁的 sessionStorage，超過 2 小時照舊說明選擇已失效。
+- 註冊目前直接登入，不用收確認信。日後若開啟 Email 確認，從信件開的新分頁帶不到這次的選擇，要另外處理。
+- 檢查：tests/buy-now-login-20261231.test.mjs、scripts/buy-now-login-check.cjs。未驗證：iPhone 真機、LINE 內建瀏覽器、正式環境的真實登入。
+
 ## 2026-12-30 訂單成立後步驟 01 改成這張訂單；備註缺欄不再當成「無」（Claude；分支 claude/friendly-cray-note-order-polish，接在 note-full 後面，未合併、未部署）
 
 - 結帳頁：訂單成立後，步驟 01 改成「本次訂單已成立」，商品明細預設收合，不再出現「購物車目前是空的」和 NT$ 0。取消、退款、過期各有自己的標題；重新打開的舊訂單寫「訂單已成立」。

@@ -5,6 +5,7 @@ import {applyContactLink} from './contact.mjs';
 import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
 import {addPasswordToggles} from './password-eye.mjs';
 import {ownDiscounts,usable,nextExpiry,discountAmount,discountNote} from './member-discounts.mjs';
+import {checkoutURL,wantsCheckout} from './signin-return.mjs';
 import {pageStorage,storageBlocked} from './page-storage.mjs';
 const $=id=>document.getElementById(id);
 let locale=getLocale()==='zh'?'zh':'en',lastMessage=null,captchaToken='',widget=null,busy=false,profile=null,orders=[];
@@ -14,7 +15,6 @@ const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.tex
 {const card=n('section',null,'card account-card'),title=n('h2','我的折扣'),head=n('div',null,'section-head'),box=n('div');head.append(title);card.id='discountsCard';card.hidden=true;title.id='discountsTitle';title.tabIndex=-1;title.dataset.zh='我的折扣';title.dataset.en='My discounts';box.id='discounts';card.append(head,box);$('ordersCard').before(card)}
 const members=createMemberService({storage:pageStorage('localStorage')});
 const checkout=createCheckoutService({session:pageStorage('sessionStorage'),local:pageStorage('localStorage'),token:()=>members.token()});
-const next=new URLSearchParams(location.search).get('next');
 function tell(zh,en=zh){lastMessage=zh?[zh,en]:null;$('message').textContent=zh?tr(zh,en):''}
 function tellError(e){const pair=MEMBER_ERRORS[e?.code]||CHECKOUT_ERRORS[e?.code]||MEMBER_ERRORS.unknown;tell(...pair)}
 function parts(iso){return Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]))}
@@ -82,7 +82,7 @@ async function retry(){if(!loaded)return;$('ordersTitle')?.focus({preventScroll:
 // 登入、註冊、改密碼成功後：表單先收起來，按鈕恢復，再讀資料。
 async function enter(){if(await refresh()&&members.session)after()}
 async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){tellError(e)}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
-function after(){if(next==='checkout'&&!profile?.must_change_password)location.href='checkout.html'}
+function after(){if(wantsCheckout(location.search)&&!profile?.must_change_password)location.href=checkoutURL(location.search)}
 function tab(signUp){$('signInForm').hidden=signUp;$('signUpForm').hidden=!signUp;$('tabSignIn').setAttribute('aria-selected',String(!signUp));$('tabSignUp').setAttribute('aria-selected',String(signUp));$('tabSignIn').className=signUp?'secondary':'';$('tabSignUp').className=signUp?'':'secondary'}
 $('tabSignIn').onclick=()=>tab(false);$('tabSignUp').onclick=()=>tab(true);
 // 表單下方的「還沒有會員？免費註冊 →」／「已經有會員？登入 →」：切換分頁並捲回表單頂端。
@@ -110,7 +110,7 @@ async function boot(){translate();
  const who=members.session?.user?.id;
  try{const config=await checkout.call('config');if(who&&members.session?.user?.id===who)opening={who,config};if(config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'account',callback:t=>{captchaToken=t},'expired-callback':()=>{captchaToken=''}})};document.head.append(script)}}catch{}
  if(new URLSearchParams(location.search).get('tab')==='signup')tab(true);
- if(await refresh()&&members.session&&profile&&!profile.must_change_password&&next==='checkout')after()}
+ if(await refresh()&&members.session&&profile&&!profile.must_change_password)after()}
 // 瀏覽器封鎖網站資料時登入記不住，結帳頁也開不了：直接說明原因和聯絡方式，不讓客人白填表單。
 function explainBlocked(){for(const id of ['tabSignIn','signInForm','signUpForm'])(id==='tabSignIn'?$(id).parentElement:$(id)).hidden=true;translate();
  tell('這個瀏覽器封鎖了網站資料，所以不能登入。請允許本站儲存資料後重新整理，或透過官方 LINE 聯絡。','This browser blocks site data, so you cannot sign in. Allow site data for this site and reload, or contact us on official LINE.')}
