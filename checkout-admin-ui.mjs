@@ -9,7 +9,7 @@ import {createReminders,createSound,createAlerts,newsText,SOUND_TEXT,POLL_MS} fr
 import {timingView,rulesText,paidInput,secondsOf,isoToTaipeiInput} from './payment-timing.mjs';
 import {memberSummary,sortMembers,memberCard,memberEditPayload,changeLines,MEMBER_FIELDS,SORTS,twd,memberError,MEMBER_FRESH_MS,withOwnerInfo,isCustomer,isMemberNoQuery,memberNoMatches,memberDisplayName,copyLine,CHANNELS,channelLabel,contactNote,prependNote,lineFriendName,LINE_TAG,withRoster,FILTERS,filterMembers,OWNER_SORTS,sortMembersOwner,isOrderCodeQuery,memberMatches,KIND_LABEL,ACTIVITY_TYPES,activityLine,groupByDay,taipeiDayRange,overviewTiles,OVERVIEW_FRESH_MS} from './member-roster.mjs';
 import {createReminder,paymentChange} from './active-checkout-ui.mjs';
-import {initDiscounts,orderDiscountRows,refundWarning} from './discount-admin-ui.mjs';
+import {initDiscounts,orderDiscountRows,refundWarning,cancelledCreditNote} from './discount-admin-ui.mjs';
 import {initCredit} from './credit-admin-ui.mjs';
 // 無卡存款差額不自動轉餘額的原因（資料庫 private.checkout_deposit 的 why）。
 const DEPOSIT_WHY={no_consent:'訂單沒有客人同意存到整百的紀錄',no_report:'客人還沒回報付款',report_amount:'客人回報的金額和應存金額不同',warnings:'付款有可疑提醒',no_member:'找不到會員帳號'};
@@ -90,7 +90,7 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
   const switches=el('fieldset');switches.append(el('legend','開關'));for(const [label,key] of [['開放自助下單','enabled'],['允許訪客（不登入）下單','allow_guest_checkout'],['允許客人自行取消未付款訂單','allow_buyer_cancel_unpaid'],['自助下單 Discord 通知','discord_notify']])switches.append(field(label,key,c[key],'checkbox'));form.append(switches);
   for(const [key,name,fields] of METHODS){const fs=el('fieldset');fs.dataset.method=key;fs.append(el('legend',name));for(const [label,k,kind] of fields)fs.append(kind==='checkbox'?field(label,k,c.payment_methods?.[key]?.[k],'checkbox'):kind==='number'?field(label,k,c.payment_methods?.[key]?.[k]??6,'number',k==='min_fee'?{min:0,max:1000,step:1}:{min:0,max:29.99,step:0.01}):field(label,k,c.payment_methods?.[key]?.[k]));form.append(fs)}
   const nums=el('fieldset');nums.append(el('legend','保留與上限'));for(const [label,key,min,max] of [['付款期限分鐘（10–1440）','hold_minutes',10,1440],['期限後仍可回報分鐘（0–1440，期間庫存保留；過了沒回報才取消）','report_grace_minutes',0,1440],['回報後內部核對參考小時（1–72，不顯示給客人；已回報的訂單保留到你核對完）','report_hold_hours',1,72],['每單最多件數（1–99）','max_units',1,99],['每位客人同時未付款訂單上限（1–20，已回報待核對的也算）','max_unpaid_per_buyer',1,20]])nums.append(field(label,key,c[key]??0,'number',{min,max,step:1}));form.append(nums);
-  const terms=el('fieldset');terms.append(el('legend','條款'),field('條款版本（修改內容時請一併改版本）','terms_version',c.terms_version),area('中文條款（一行一點）','terms_zh',c.terms_zh,4000),area('英文條款（一行一點）','terms_en',c.terms_en,8000));form.append(terms);
+  const terms=el('fieldset');terms.append(el('legend','條款'),field('條款版本（修改內容時請一併改版本）','terms_version',c.terms_version),area('中文條款（一行一點）','terms_zh',c.terms_zh,6000),area('英文條款（一行一點）','terms_en',c.terms_en,12000));form.append(terms);
   form.append(field('Turnstile 公開 Site Key','turnstile_site_key',c.turnstile_site_key));
   const check=el('div',null,'notice');form.append(check);
   const read=()=>{const v=Object.fromEntries(new FormData(form));const out={...c,terms_version:v.terms_version,terms_zh:v.terms_zh,terms_en:v.terms_en,turnstile_site_key:v.turnstile_site_key,payment_methods:{}};
@@ -506,6 +506,7 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
    const items=renderItems(order),cut=orderDiscountRows(s.discount,s.credit);if(cut)items.append(cut);body.append(items);
    // 有折扣的單退款：提醒照實付金額核對。退款中直接顯示，還沒開始退款的收在進階工具裡。
    const warn=refundWarning(s.discount,s.received,s.credit,data.credit_refund),refunding=s.status==='refund_pending';if(warn&&refunding)body.append(el('p','⚠ '+warn,'refund-discount'));
+   const gone=cancelledCreditNote(s,data.credit_refund);if(gone)body.append(el('p',gone,'refund-discount'));
    for(const p of raw)if((s.discount||s.credit?.used>0)&&p.textContent?.startsWith('商品小計'))p.textContent+='（折扣後）';
    // 4. 動作
    const {main,other}=ownerButtons(order,s),open=['pending_review','awaiting_payment'].includes(s.status)&&!s.auto_cancelled&&!(s.received>0);

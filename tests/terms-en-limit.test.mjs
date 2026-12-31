@@ -1,7 +1,8 @@
 // 英文條款上限 4000 → 8000（Jacky 2026-12-12）：16 條新條款英文約 6,300 字元。中文仍 4000。
+// 12/15 之後 canonical 已再放寬（terms-limit-12000.sql），這裡先還原成 8000 版本再驗證舊修補檔。
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
-const fixture=await read('tests/checkout-fixture.sql'),sql=await read('supabase/review/self-checkout.sql'),patch=await read('supabase/review/terms-en-limit.sql');
+const fixture=await read('tests/checkout-fixture.sql'),sql=(await read('supabase/review/self-checkout.sql')).replace("length(coalesce(cfg->>'terms_zh','')) not between 1 and 6000","length(coalesce(cfg->>'terms_zh','')) not between 1 and 4000").replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 12000","length(coalesce(cfg->>'terms_en','')) not between 1 and 8000"),patch=await read('supabase/review/terms-en-limit.sql');
 const N="length(coalesce(cfg->>'terms_en','')) not between 1 and 8000",O="length(coalesce(cfg->>'terms_en','')) not between 1 and 4000";
 const def=async db=>(await db.query("select pg_get_functiondef('private.admin_checkout(text,jsonb)'::regprocedure) d")).rows[0].d;
 test('terms-en-limit: patch on the old admin_checkout equals canonical, and re-running changes nothing',async()=>{
@@ -20,8 +21,4 @@ test('terms-en-limit: English terms up to 8000 characters save; longer English o
  assert.equal(s.config.terms_en,en);
  await assert.rejects(admin('save_settings',{version:s.version,config:{...s.config,terms_en:'x'.repeat(8001)}}));
  await assert.rejects(admin('save_settings',{version:s.version,config:{...s.config,terms_zh:'字'.repeat(4001)}}));
-});
-test('admin settings field allows 8000 characters of English terms',async()=>{
- const ui=await read('checkout-admin-ui.mjs');
- assert.match(ui,/area\('英文條款（一行一點）','terms_en',c\.terms_en,8000\)/);assert.match(ui,/area\('中文條款（一行一點）','terms_zh',c\.terms_zh,4000\)/);
 });

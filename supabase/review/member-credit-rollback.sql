@@ -64,6 +64,7 @@ drop function if exists private.checkout_give_extra(uuid,jsonb);
 drop function if exists private.checkout_deposit(uuid);
 drop function if exists private.checkout_credit_refund(uuid);
 drop function if exists private.credit_order_cash(uuid);
+drop function if exists private.cash_out_request(uuid,boolean);
 drop function if exists private.credit_restore(uuid,uuid,integer,text,boolean);
 drop function if exists private.checkout_take_credit(uuid,uuid,bigint,jsonb);
 drop function if exists private.credit_plan(text,bigint,bigint);

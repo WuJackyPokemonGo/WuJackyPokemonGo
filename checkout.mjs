@@ -144,10 +144,10 @@ const keepPersonal=next=>next?{...next,...(next.discounts?{discounts:{...next.di
 // 已登入、資料庫有這個功能，卻讀不到餘額：不當成 0 元，明講這次不會折抵。
 const creditUnread=()=>!!profile&&!service?.pending&&!!config&&'credit' in config&&!creditReadable(config.credit);
 function creditNow(sum=rawSubtotal(),m=method){if(!creditReadable(config?.credit)||!profile||service?.pending||!m||!cartReady())return null;const plan=creditPlan(m,bestNow(sum,m)?.payable??sum,config.credit.balance);return !plan||plan.deposit&&overCardlessLimit(plan.payable,String(config?.cardless_banks?.[m]||'').trim())?null:plan}
-const creditSeen=c=>({used:c.used,payable:c.payable,...(c.deposit?{deposit:c.deposit,agreed:ROUND_UP_VERSION,lang:wantsJapanese()?'ja':locale}:{})});
+const creditSeen=c=>({used:c.used,payable:c.payable,...(c.deposit?{deposit:c.deposit,agreed:ROUND_UP_VERSION,lang:consentLang()}:{})});
 const discountLines=(best,due,credit)=>[[tr('原價','Original price'),money(best?.original??credit.before)],...(best?[[tr(...discountName(best)),'−'+money(best.amount),'is-off']]:[]),...(credit?[[tx(CREDIT_TEXT.name),'−'+money(credit.used),'is-off']]:[]),[due,money(credit?.payable??best.payable),'is-due']].map(([k,v,c])=>{const p=n('span',null,'total-line'+(c?' '+c:''));p.append(n('span',k),n('strong',v));return p});
-// 存到整百要客人自己勾同意；金額或付款方式一變就要重新勾。訪客沒有會員帳號可以放折扣，維持原本的提醒。
-let agreedKey='',agreeMissing=false;const roundUpKey=up=>[method,up.payable,up.deposit].join('|');
+// 存到整百要客人自己勾同意；金額、付款方式或顯示的語言一變就要重新勾，存下來的語言才是客人勾的時候看到的。訪客沒有會員帳號可以放折扣，維持原本的提醒。
+let agreedKey='',agreeMissing=false;const consentLang=()=>wantsJapanese()?'ja':locale;const roundUpKey=up=>[method,up.payable,up.deposit,consentLang()].join('|');
 const roundUpNow=()=>{const c=creditNow();return c?.deposit?c:null};
 function roundUpBox(up){const box=n('div',null,'pay-closed'),label=n('label',null,'check'),tick=n('input'),key=roundUpKey(up);tick.type='checkbox';tick.id='roundUpAgree';tick.checked=agreedKey===key;tick.onchange=()=>{agreedKey=tick.checked?key:'';if(tick.checked&&agreeMissing){agreeMissing=false;renderCardlessNote();$('roundUpAgree')?.focus()}};
  label.append(tick,n('span',tx(ROUND_UP_TEXT.agree(up))));box.append(n('strong',tx(ROUND_UP_TEXT.note(cartSubtotal(),up))),label);
