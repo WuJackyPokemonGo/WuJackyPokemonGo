@@ -18,7 +18,7 @@ import {backgroundsForProduct,loadBackgroundRecords} from './product-backgrounds
 import {productShareLink} from './product-link.mjs';
 import {setProductName} from './product-name-wrap.mjs';
 import {siteDiscount,foldText} from './discounts.mjs';
-import {taipeiShort} from './checkout-service.mjs';
+import {taipeiShort,taipeiMonthDay} from './checkout-service.mjs';
 import {tr,trNumber,trf,trCount,t,getLocale,localeTag,setLocale,productName,productDescription,bindStaticTranslations} from './storefront-locale.mjs';
 import {displayName,nameNote,useLocalNames} from './product-display-name.mjs';
 import {localProductName,localPokemonHint} from './product-local-names.mjs';
@@ -263,7 +263,7 @@ function renderDetail(p,keep=false){const at=document.activeElement,focusShot=ke
 // 「買了會收到什麼」：放在購買按鈕下方，不把價格和按鈕往下推。詳情一塊、購物車一塊，共用 purchase-info.mjs。
 let checkoutConfig=null,discountTimer=null;
 // 全館折扣說明：設定裡有進行中的全館折扣才出現，時間到就收起。店主寫的那句話只有中文，其他語言只顯示固定的翻譯。
-function paintSiteDiscount(){clearTimeout(discountTimer);const site=siteDiscount(checkoutConfig?.discounts),vars=site&&{n:getLocale()==='zh'?foldText(site.percent).replace(' 折',''):site.percent,t:taipeiShort(site.ends_at)};let box=$('siteDiscount');
+function paintSiteDiscount(){clearTimeout(discountTimer);const site=siteDiscount(checkoutConfig?.discounts),vars=site&&{n:getLocale()==='zh'?foldText(site.percent).replace(' 折',''):site.percent,t:getLocale()==='zh'?taipeiShort(site.ends_at):taipeiMonthDay(site.ends_at,getLocale())};let box=$('siteDiscount');
  if(!site){box?.remove();$('cartDiscount')?.remove();return}
  if(!box){box=el('p',null,'site-discount');box.id='siteDiscount';$('selfOrderNotice').before(box)}
  box.replaceChildren(...(getLocale()==='zh'&&site.text?[el('strong',site.text)]:[]),el('span',trf('全館 {n} 折，結帳時自動計算，到 {t}（台灣時間）。海外付款以報價為準。','{n}% off everything, applied at checkout. Ends {t} (Taiwan time). Overseas payments follow our quote.',vars)));

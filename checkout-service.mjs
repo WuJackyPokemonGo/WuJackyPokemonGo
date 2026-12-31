@@ -40,14 +40,14 @@ export function overseasPlaced(v){const [zh,en]=overseasCurrency(v);
 const CURRENCY_CODE={hkd:'HKD',cny:'CNY',myr:'MYR',usd:'USD'};
 export function overseasLineMessage(code,method,until,amount=''){
  const g=CURRENCY_GROUPS.find(([,,,list])=>list.some(m=>m[0]===method)),cur=g?CURRENCY_CODE[g[0]]:'',m=OTHER_METHODS.find(m=>m[0]===method)||[method,method,method];
- const a=String(amount??'').trim()||'＿＿',t=taipeiShort(until);
+ const a=String(amount??'').trim()||'＿＿',t=taipeiShort(until),en=taipeiMonthDay(until);
  return [`您好！訂單 ${code} 報價如下：\n應付金額：${cur} ${a}\n付款方式：${m[1]}\n請於 ${t}（台灣時間）前付款，付款後傳截圖給我，逾時訂單會自動取消。謝謝！`,
-  `Hi! Here is the quote for order ${code}:\nAmount to pay: ${cur} ${a}\nPayment method: ${m[2]}\nPlease pay by ${t} (Taiwan time) and send me a screenshot. Unpaid orders are cancelled automatically after that. Thank you!`]}
+  `Hi! Here is the quote for order ${code}:\nAmount to pay: ${cur} ${a}\nPayment method: ${m[2]}\nPlease pay by ${en} (Taiwan time) and send me a screenshot. Unpaid orders are cancelled automatically after that. Thank you!`]}
 export const OVERSEAS_REFERENCE=['頁面金額為新台幣參考價，實際以 Wu Jacky 報價為準。','Prices on this page are NT$ references; the amount Wu Jacky quotes is final.'];
 // Status of an unpaid overseas order, or null when another status applies.
 export function overseasStatus(o){
  if(!isOverseas(o?.payment_method)||!o.overseas||o.auto_cancelled||o.received>0||!['pending_review','awaiting_payment'].includes(o.status))return null;
- if(o.overseas.contacted_at&&o.hold_until){const t=taipeiShort(o.hold_until);return [`已聯繫・請依報價付款（保留至 ${t}）`,`Contacted · pay the quoted amount (held until ${t})`]}
+ if(o.overseas.contacted_at&&o.hold_until){const t=taipeiShort(o.hold_until);return [`已聯繫・請依報價付款（保留至 ${t}）`,`Contacted · pay the quoted amount (held until ${taipeiMonthDay(o.hold_until)}, Taiwan time)`]}
  return ['待 Wu Jacky 聯繫報價（12 小時內，透過 LINE）','Waiting for Wu Jacky to contact you on LINE (within 12 hours)'];
 }
 // 8591 分台灣區、香港區（Jacky 12/06）：兩區會員編號可能同號，訂單一律記區別；流程、手續費相同。
@@ -150,12 +150,14 @@ export const LINEPAY_TEXT={
  warn:['📌 這個 LINE 只負責收款，不回覆訊息；訂單或其他問題，請找官方 LINE 🙏','📌 This LINE account only receives payments and does not reply to messages. For orders or anything else, please contact our official LINE 🙏']};
 export function linepayNotice(lp){const name=lp?.linepay_name||'';return [`名稱：${name}`,`Name: ${name}`]}
 // MM/DD HH:mm in Taiwan time, 24-hour clock.
+// 外語不用 01/02（會看成 2 月 1 日），改寫月份名：Jan 2, 14:30。字串裡要另外註明 Taiwan time。
+export function taipeiMonthDay(iso,lang='en'){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));const day=new Intl.DateTimeFormat(lang==='en'?'en-US':lang,{timeZone:'Asia/Taipei',month:'short',day:'numeric'}).format(new Date(iso));return day+(['ja','ko'].includes(lang)?' ':', ')+p.hour+':'+p.minute}
 export function taipeiShort(iso){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return `${p.month}/${p.day} ${p.hour}:${p.minute}`}
 const OPEN_STATES=['pending_review','awaiting_payment'];
 // Status of an unpaid 8591 order, or null when another status applies.
 export function p8591Status(o){
  if(o?.payment_method!=='p8591'||!o.p8591||o.auto_cancelled||o.received>0||!OPEN_STATES.includes(o.status))return null;
- if(o.p8591.store_until){const t=taipeiShort(o.p8591.store_until);return [`已開專屬賣場（保留至 ${t}）`,`8591 listing opened (held until ${t})`]}
+ if(o.p8591.store_until){const t=taipeiShort(o.p8591.store_until);return [`已開專屬賣場（保留至 ${t}）`,`8591 listing opened (held until ${taipeiMonthDay(o.p8591.store_until)}, Taiwan time)`]}
  return ['待開賣場（12 小時內於 8591 開立）','Waiting for your 8591 listing (opened within 12 hours)'];
 }
 // 8591 listing price, as the official 8591 fee calculator gives it; the buyer pays the fee.
@@ -174,7 +176,7 @@ export function p8591DigitsWarning(member){const n=String(member??'').length;if(
 export const p8591DigitsUnusual=member=>!!member&&p8591DigitsWarning(member)!==null;
 // LINE message the owner copies and sends after opening the 8591 listing.
 export function p8591LineMessage(code,until,a,region='tw'){const t=taipeiShort(until),[rz,re]=P8591_REGION_NAME[region==='hk'?'hk':'tw'];
- return [`您好，您的訂單 ${code} 已在 8591 ${rz}開立專屬賣場，應付金額 ${nt(a.payable)}（商品小計 ${nt(a.subtotal)}＋8591 手續費 ${nt(a.fee)}），請於 ${t} 前完成購買，謝謝！`,`Hello, your order ${code} now has a private listing on 8591 (${re}). Amount to pay: ${nt(a.payable)} (product subtotal ${nt(a.subtotal)} + 8591 fee ${nt(a.fee)}). Please complete your purchase before ${t} (Taiwan time). Thank you!`]}
+ return [`您好，您的訂單 ${code} 已在 8591 ${rz}開立專屬賣場，應付金額 ${nt(a.payable)}（商品小計 ${nt(a.subtotal)}＋8591 手續費 ${nt(a.fee)}），請於 ${t} 前完成購買，謝謝！`,`Hello, your order ${code} now has a private listing on 8591 (${re}). Amount to pay: ${nt(a.payable)} (product subtotal ${nt(a.subtotal)} + 8591 fee ${nt(a.fee)}). Please complete your purchase before ${taipeiMonthDay(until)} (Taiwan time). Thank you!`]}
 const REFUSED=['rate_limited','captcha_failed','captcha_required','member_missing','password_change_required'];
 export class CheckoutError extends Error{constructor(code,status){super((CHECKOUT_ERRORS[code]||CHECKOUT_ERRORS.unknown)[0]);this.code=code;this.status=status}}
 export const EMAIL_PATTERN=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;

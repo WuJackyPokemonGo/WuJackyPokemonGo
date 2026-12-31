@@ -33,4 +33,6 @@ const OSAKA_EXPO_WORDS=['万博','大阪万博','関西万博','大阪関西万�
 // 只補單複數、活動名稱「Pokémon Champions」及「冠軍背卡／冠軍背景」對應到冠軍色背（2026-12-31 起叫 Champions 聯名色背），不改排序。
 // 「聯名背卡」是泛稱，刻意不放進同義詞（Jacky 12/15）。
 const CHAMPION_BACKGROUND=['championbackground','冠軍色背'];
-const SYNONYMS={'champions':CHAMPION_BACKGROUND,'冠軍背卡':CHAMPION_BACKGROUND,'冠軍背景':CHAMPION_BACKGROUND,'世博':['萬博','expo2025','osakaexpo'],'萬博':['世博','expo2025','osakaexpo'],'世界博覽會':OSAKA_EXPO,...Object.fromEntries(OSAKA_EXPO_WORDS.map(w=>[w,OSAKA_EXPO])),'오사카':['大阪','osaka'],'三藩市':['舊金山','sanfrancisco'],'舊金山':['三藩市','sanfrancisco'],'洛杉機':['洛杉磯','losangeles'],'首爾':['seoul','서울'],'漢城':['首爾','seoul']};
+// 遊戲官方中文叫「背卡」「特別背卡」，店裡寫「背景」「色背」（2026-12-31）。只對應整個詞，「聯名背卡」不受影響。
+const CARD=['背景','色背'],SPECIAL_CARD=['特殊背景','色背','specialbackground'];
+const SYNONYMS={'背卡':CARD,'特別背卡':SPECIAL_CARD,'bersinar':['shiny','色違'],'champions':CHAMPION_BACKGROUND,'冠軍背卡':CHAMPION_BACKGROUND,'冠軍背景':CHAMPION_BACKGROUND,'世博':['萬博','expo2025','osakaexpo'],'萬博':['世博','expo2025','osakaexpo'],'世界博覽會':OSAKA_EXPO,...Object.fromEntries(OSAKA_EXPO_WORDS.map(w=>[w,OSAKA_EXPO])),'오사카':['大阪','osaka'],'三藩市':['舊金山','sanfrancisco'],'舊金山':['三藩市','sanfrancisco'],'洛杉機':['洛杉磯','losangeles'],'首爾':['seoul','서울'],'漢城':['首爾','seoul']};

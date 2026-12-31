@@ -100,7 +100,7 @@ export const labels={
 '隱私說明':'Privacy information',
 '{n} 件商品':'{n} items',
 '{n} 筆背景紀錄':'{n} background entries',
-'目前 {n} 個活動進行中':'{n} events in progress',
+'目前 1 個活動進行中':'1 event in progress','目前 {n} 個活動進行中':'{n} events in progress',
 '複製商品連結':'Copy product link','商品連結':'Product link',
 "商品內容：ESA 太空裝皮卡丘，六國背景。\n單隻價格：NT$ 80\n六國各一套組價格：NT$ 450":"Contents: Astronaut Pikachu with six ESA Location Backgrounds.\nSingle Pokémon: NT$ 80\nSet of six, one from each country: NT$ 450",
 "商品內容：2025 大阪萬博背景，皮卡丘、小火龍、傑尼龜、妙蛙種子。\n小火龍單隻價格：NT$ 200\n皮卡丘、傑尼龜、妙蛙種子單隻價格：NT$ 150\n四隻各一套組價格：NT$ 500":"Contents: EXPO 2025 Osaka backgrounds for Pikachu, Charmander, Squirtle and Bulbasaur.\nCharmander: NT$ 200 each\nPikachu, Squirtle or Bulbasaur: NT$ 150 each\nSet of four, one of each Pokémon: NT$ 500",

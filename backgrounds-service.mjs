@@ -8,7 +8,11 @@ export function exactBackgroundMatch(row,query){
  const term=normalizeSearch(query);
  return !!term&&[row.background_id,row.name_en,row.name_zh].some(value=>normalizeSearch(value)===term);
 }
+// 圖鑑裡每一筆都是背卡：「背卡」「特別背卡」當成篩選詞，不拿去比對名稱。「聯名背卡」是另一個詞，照舊不對應。
+const CARD_WORD=/(?<!\S)(特別)?背卡(?!\S)/gu;
 export function backgroundMatch(row,query){
+ const plain=String(query??'').replace(CARD_WORD,' ');
+ if(plain!==String(query??''))return (!/(?<!\S)特別背卡(?!\S)/u.test(query)||row.type==='special')&&backgroundMatch(row,plain);
  const term=normalizeSearch(query);
  if(!term||exactBackgroundMatch(row,query))return true;
  const pokemon=[...backgroundPokemon(row),...(row.upcoming_pokemon??[]),...(row.go_pass_pokemon??[]),...(row.unconfirmed_pokemon??[])];

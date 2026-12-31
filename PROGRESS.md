@@ -1,3 +1,12 @@
+## 2026-12-31 外語文字修正（Claude；分支 claude/friendly-cray-i18n-171，接在 official-names 後面，未合併、未部署）
+- 首頁「轉帳」寫明台灣的銀行、台幣；七種語言的付款期限都說要付清全額；購買須知在七種語言加一行說明這頁以英文顯示。
+- 外語日期改寫月份名（Jan 2, 14:30）並註明台灣時間：海外付款狀態、8591 狀態、英文報價、全館折扣。checkout.mjs、account.mjs 還沒改，規劃在 docs/I18N-171-20261231.md。
+- 首頁付款區在葡文 390 寬高 287，原本檢查上限 285；因為文字變長，上限改成 290。
+- 商品英文名 4 件只寫 SQL 草稿（product-names-en*.sql，未執行；scripts/pg16-names-en-rehearsal.mjs 演練）。WJ-0249 的 King Costume 官方查不到，沒改。
+- 背景 BG-0201、0225、0230 改中文名，舊名仍搜得到；「背卡」「特別背卡」可以搜，「聯名背卡」照舊 0 件。其他語言的用字修正清單在同一份 docs。
+- 測試：tests/i18n-bcd-20261231.test.mjs、scripts/i18n-pages-check.cjs（九語 × 320／390／1366 × 5 頁）。
+- 驗收：tests/i18n-a-20261231.test.mjs、scripts/i18n-a-check.cjs（320／390／1366、九種語言）。待驗收：外語請母語者看過。
+
 ## 2026-12-31 商品和背景改用官方名稱（Claude；分支 claude/friendly-cray-official-names，接在 note-order-polish 後面，未合併、未部署，SQL 未執行）
 - 「冠軍色背」→「Champions 聯名色背」（32 件）、「遠古復甦」→「昔日殘影」（7 件，圖鑑 6 款）、人孔蓋 41 款標示異色，另有 4 件個別修正，共 84 件。每件改前改後、背景編號、地圖點位和沒改的項目在 docs/PRODUCT-OFFICIAL-NAMES-20261231.md。
 - 商品文字只有 SQL 草稿：supabase/review/product-official-names*.sql（預檢、主檔、核對、退回）。現況和預期有一件不同就整批不改。
