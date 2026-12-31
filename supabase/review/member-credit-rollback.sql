@@ -1,0 +1,68 @@
+-- 退回 member-credit.sql（草稿，尚未執行）。函式改回原本的寫法。可重跑。要先退本檔，才能退 discounts.sql。
+-- 網頁讀不到餘額，會回到原本的行為，不用一起改網頁。
+-- 有流水帳時表格和加總函式會保留，客人的餘額不會不見；重新套用後接著用。
+-- 退回前先確認沒有「鎖住餘額、還沒收款」的訂單：退回後這些訂單取消時不會自動歸還。有的話會中止。
+-- 已用餘額的訂單金額不變；退回後報表的商品和分類金額會改照折扣前後的比例算，有用餘額的單加總會比訂單金額多，總營收不受影響。
+begin;
+set local lock_timeout='5s';
+do $open$
+declare n integer:=0;
+begin
+ if to_regclass('private.member_credit_entries') is not null and to_regprocedure('private.checkout_credit_settle()') is not null then
+  -- 擋住新訂單，避免檢查完才有人下單。
+  lock table public.orders in share row exclusive mode;
+  execute $q$select count(*) from private.member_credit_entries h where h.kind='hold' and not exists(select 1 from private.member_credit_entries x where x.order_id=h.order_id and x.kind in('use','return'))$q$ into n;
+  if n>0 then raise exception 'member-credit rollback: % unpaid orders still hold credit; wait for them to be paid or cancelled',n;end if;
+ end if;
+end $open$;
+do $patch$
+declare fn text;was text;src text;r record;
+begin
+ foreach fn in array array['private.self_checkout(text,jsonb,text)','private.checkout_snapshot(uuid)','private.admin_checkout(text,jsonb)','private.checkout_payment_checks(uuid)'] loop
+  was:=pg_get_functiondef(fn::regprocedure);src:=was;
+  for r in select * from (values
+  (1,'private.self_checkout(text,jsonb,text)',$a$disc jsonb;pending_count integer;$a$,$b$disc jsonb;cred jsonb;pending_count integer;$b$),
+  (2,'private.self_checkout(text,jsonb,text)',$a$'discounts',private.checkout_discounts(member),$a$,$b$'discounts',private.checkout_discounts(member),'credit',private.checkout_credit(member),$b$),
+  (3,'private.self_checkout(text,jsonb,text)',$a$subtotal:=coalesce((disc->>'payable')::bigint,subtotal);$a$,$b$subtotal:=coalesce((disc->>'payable')::bigint,subtotal);
+  -- member-credit：從這裡起 subtotal 是扣掉餘額後的應付金額。
+  cred:=private.checkout_take_credit(request_uuid,member,subtotal,p_payload);subtotal:=coalesce((cred->>'payable')::bigint,subtotal);$b$),
+  (4,'private.self_checkout(text,jsonb,text)',$a$'terms_accepted_at',clock_timestamp(),'discount',disc,$a$,$b$'terms_accepted_at',clock_timestamp(),'discount',disc,'credit',cred,$b$),
+  (5,'private.checkout_snapshot(uuid)',$a$'discount',s.value->'discount',$a$,$b$'discount',s.value->'discount','credit',case when jsonb_typeof(s.value->'credit')='object' then (s.value->'credit')-'agreed_at'||jsonb_build_object('given',s.value#>'{settlement,to_credit}' is not null) end,$b$),
+  (6,'private.admin_checkout(text,jsonb)',$a$got bigint;gap bigint;$a$,$b$up jsonb;got bigint;gap bigint;$b$),
+  (7,'private.admin_checkout(text,jsonb)',$a$gap:=ord.public_subtotal_twd-got;$a$,$b$
+   -- member-credit：實收剛好是應存的整百金額，訂單照應付金額收，差額轉成餘額。
+   up:=private.checkout_deposit(ord.id);if (up->>'auto')::boolean and got=(up->>'deposit')::bigint then got:=ord.public_subtotal_twd;else up:=null;end if;
+   gap:=ord.public_subtotal_twd-got;$b$),
+  (8,'private.admin_checkout(text,jsonb)',$a$perform private.sync_order_money(ord.id);$a$,$b$if up is not null then perform private.checkout_give_extra(ord.id,up);end if;perform private.sync_order_money(ord.id);$b$),
+  (9,'private.admin_checkout(text,jsonb)',$a$'settlement',s.value->'settlement')$a$,$b$'settlement',s.value->'settlement','deposit',private.checkout_deposit(ord.id))$b$),
+  (10,'private.checkout_payment_checks(uuid)',$a$from rep where amount is distinct from total$a$,$b$from rep where amount is distinct from total and amount is distinct from (select (value#>>'{credit,deposit}')::bigint from public.app_settings where key='checkout_order:'||p_id::text)$b$)) t(n,f,b,a) where f=fn order by n loop
+   if position(r.a in src)=0 and position(r.b in src)>0 then continue;end if;
+   if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'member-credit rollback: anchor % not found in %',r.n,fn;end if;
+   src:=replace(src,r.a,r.b);
+  end loop;
+  if src<>was then execute src;end if;
+ end loop;
+end $patch$;
+create or replace function private.order_item_rate(p_order uuid) returns numeric language sql stable security definer set search_path='' as $$
+ select coalesce((select (value#>>'{discount,payable}')::numeric/nullif((value#>>'{discount,original}')::numeric,0) from public.app_settings where key='checkout_order:'||p_order::text),1)$$;
+drop trigger if exists checkout_credit_settle on public.orders;
+drop function if exists private.checkout_credit_settle();
+drop function if exists public.admin_member_credit(text,jsonb);
+drop function if exists private.admin_member_credit(text,jsonb);
+drop function if exists private.checkout_credit(uuid);
+drop function if exists private.credit_entries(uuid,boolean);
+drop function if exists private.checkout_give_extra(uuid,jsonb);
+drop function if exists private.checkout_deposit(uuid);
+drop function if exists private.checkout_take_credit(uuid,uuid,bigint,jsonb);
+drop function if exists private.credit_plan(text,bigint,bigint);
+drop function if exists private.credit_available(uuid);
+do $keep$
+declare used boolean:=false;
+begin
+ if to_regclass('private.member_credit_entries') is not null then
+  execute 'select exists(select 1 from private.member_credit_entries)' into used;
+  if used then raise notice 'member_credit_entries kept: it holds member credit';
+  else drop table private.member_credit_entries;drop function if exists private.credit_post(uuid,uuid,text,text,integer,uuid,uuid,text,boolean);drop function if exists private.credit_balance(uuid);drop function if exists private.member_credit_locked();end if;
+ end if;
+end $keep$;
+commit;
