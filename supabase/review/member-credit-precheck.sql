@@ -11,7 +11,8 @@ with src as(select to_regprocedure(f) o,f from unnest(array['private.self_checko
   (7,'private.admin_checkout(text,jsonb)',$a$gap:=ord.public_subtotal_twd-got;$a$),
   (8,'private.admin_checkout(text,jsonb)',$a$perform private.sync_order_money(ord.id);$a$),
   (9,'private.admin_checkout(text,jsonb)',$a$'settlement',s.value->'settlement')$a$),
-  (10,'private.checkout_payment_checks(uuid)',$a$from rep where amount is distinct from total$a$))
+  (10,'private.checkout_payment_checks(uuid)',$a$from rep where amount is distinct from total$a$),
+  (11,'private.self_checkout(text,jsonb,text)',$a$'terms_en',cfg->>'terms_en',$a$))
 select '已套用 discounts.sql' item,to_regclass('private.member_discounts') is not null and to_regprocedure('private.checkout_order_due(uuid)') is not null ok
 union all select '已有會員資料表',to_regclass('public.customer_accounts') is not null
 union all select '要改的地方 '||n||'（'||w.f||'）剛好找到一次',coalesce((length(d)-length(replace(d,a,'')))/length(a)=1,false) from want w join body b on b.f=w.f

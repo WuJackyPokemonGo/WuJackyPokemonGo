@@ -27,15 +27,16 @@ begin
   -- member-credit：從這裡起 subtotal 是扣掉餘額後的應付金額。
   cred:=private.checkout_take_credit(request_uuid,member,subtotal,p_payload);subtotal:=coalesce((cred->>'payable')::bigint,subtotal);$b$),
   (4,'private.self_checkout(text,jsonb,text)',$a$'terms_accepted_at',clock_timestamp(),'discount',disc,$a$,$b$'terms_accepted_at',clock_timestamp(),'discount',disc,'credit',cred,$b$),
-  (5,'private.checkout_snapshot(uuid)',$a$'discount',s.value->'discount',$a$,$b$'discount',s.value->'discount','credit',case when jsonb_typeof(s.value->'credit')='object' then (s.value->'credit')-'agreed_at'||jsonb_build_object('given',s.value#>'{settlement,to_credit}' is not null) end,$b$),
+  (5,'private.checkout_snapshot(uuid)',$a$'discount',s.value->'discount',$a$,$b$'discount',s.value->'discount','credit',case when jsonb_typeof(s.value->'credit')='object' then (s.value->'credit')-'agreed'||jsonb_build_object('given',s.value#>'{settlement,to_credit}' is not null) end,$b$),
   (6,'private.admin_checkout(text,jsonb)',$a$got bigint;gap bigint;$a$,$b$up jsonb;got bigint;gap bigint;$b$),
   (7,'private.admin_checkout(text,jsonb)',$a$gap:=ord.public_subtotal_twd-got;$a$,$b$
    -- member-credit：實收剛好是應存的整百金額，訂單照應付金額收，差額轉成餘額。
    up:=private.checkout_deposit(ord.id);if (up->>'auto')::boolean and got=(up->>'deposit')::bigint then got:=ord.public_subtotal_twd;else up:=null;end if;
    gap:=ord.public_subtotal_twd-got;$b$),
   (8,'private.admin_checkout(text,jsonb)',$a$perform private.sync_order_money(ord.id);$a$,$b$if up is not null then perform private.checkout_give_extra(ord.id,up);end if;perform private.sync_order_money(ord.id);$b$),
-  (9,'private.admin_checkout(text,jsonb)',$a$'settlement',s.value->'settlement')$a$,$b$'settlement',s.value->'settlement','deposit',private.checkout_deposit(ord.id))$b$),
-  (10,'private.checkout_payment_checks(uuid)',$a$from rep where amount is distinct from total$a$,$b$from rep where amount is distinct from total and amount is distinct from (select (value#>>'{credit,deposit}')::bigint from public.app_settings where key='checkout_order:'||p_id::text)$b$)) t(n,f,b,a) where f=fn order by n loop
+  (9,'private.admin_checkout(text,jsonb)',$a$'settlement',s.value->'settlement')$a$,$b$'settlement',s.value->'settlement','deposit',private.checkout_deposit(ord.id),'credit_refund',private.checkout_credit_refund(ord.id),'credit_agreed',s.value#>'{credit,agreed}')$b$),
+  (10,'private.checkout_payment_checks(uuid)',$a$from rep where amount is distinct from total$a$,$b$from rep where amount is distinct from total and amount is distinct from (select (value#>>'{credit,deposit}')::bigint from public.app_settings where key='checkout_order:'||p_id::text)$b$),
+  (11,'private.self_checkout(text,jsonb,text)',$a$'terms_en',cfg->>'terms_en',$a$,$b$'terms_en',cfg->>'terms_en','terms_ja',case when cfg->>'terms_ja_version'=cfg->>'terms_version' then cfg->>'terms_ja' end,$b$)) t(n,f,b,a) where f=fn order by n loop
    if position(r.a in src)=0 and position(r.b in src)>0 then continue;end if;
    if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'member-credit rollback: anchor % not found in %',r.n,fn;end if;
    src:=replace(src,r.a,r.b);
@@ -50,9 +51,13 @@ drop function if exists private.checkout_credit_settle();
 drop function if exists public.admin_member_credit(text,jsonb);
 drop function if exists private.admin_member_credit(text,jsonb);
 drop function if exists private.checkout_credit(uuid);
-drop function if exists private.credit_entries(uuid,boolean);
+drop function if exists public.my_credit_entries(uuid);
+drop function if exists private.my_credit_entries(uuid);
+drop function if exists private.credit_entries(uuid,boolean,uuid);
 drop function if exists private.checkout_give_extra(uuid,jsonb);
 drop function if exists private.checkout_deposit(uuid);
+drop function if exists private.checkout_credit_refund(uuid);
+drop function if exists private.credit_restore(uuid,uuid,integer,text,boolean);
 drop function if exists private.checkout_take_credit(uuid,uuid,bigint,jsonb);
 drop function if exists private.credit_plan(text,bigint,bigint);
 drop function if exists private.credit_available(uuid);
@@ -62,7 +67,7 @@ begin
  if to_regclass('private.member_credit_entries') is not null then
   execute 'select exists(select 1 from private.member_credit_entries)' into used;
   if used then raise notice 'member_credit_entries kept: it holds member credit';
-  else drop table private.member_credit_entries;drop function if exists private.credit_post(uuid,uuid,text,text,integer,uuid,uuid,text,boolean);drop function if exists private.credit_balance(uuid);drop function if exists private.member_credit_locked();end if;
+  else drop table private.member_credit_entries;drop function if exists private.credit_post(uuid,uuid,text,text,integer,uuid,uuid,text,boolean,integer,text);drop function if exists private.credit_cash(uuid);drop table if exists private.credit_rules;drop function if exists private.credit_balance(uuid);drop function if exists private.member_credit_locked();end if;
  end if;
 end $keep$;
 commit;

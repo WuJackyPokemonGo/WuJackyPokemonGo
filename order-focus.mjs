@@ -65,7 +65,7 @@ export function mainAmount(s,settlement=null){const total=Number(s?.total||0);
  if(['refund_pending','refunded'].includes(s?.status)&&!s.auto_cancelled)return {label:'訂單金額',value:total,note:`已收 ${nt(s.received)}，已退 ${nt(s.refunded)}`};
  if(s?.auto_cancelled||s?.status==='cancelled')return {label:'訂單金額',value:total,note:'沒有要收款'};
  // 無卡存款存到整百：對銀行帳看實際收到的金額。
- if(settlement?.to_credit>0)return {label:'實際收到',value:Number(settlement.received),note:`貨款 ${nt(settlement.goods)}＋轉補償餘額 ${nt(settlement.to_credit)}`};
+ if(settlement?.to_credit>0)return {label:'實際收到',value:Number(settlement.received),note:`貨款 ${nt(settlement.goods)}＋轉購物餘額 ${nt(settlement.to_credit)}`};
  if(settlement&&settlement.gap>0)return {label:'實收金額',value:settlement.received,note:`應收 ${nt(total)}，少收 ${nt(settlement.gap)}`};
  if(['arrived_for_check','completed'].includes(s?.status))return {label:'已收金額',value:Number(s.received||0),note:s.received===total?'已收齊':`訂單金額 ${nt(total)}`};
  if(s?.received>0&&s.received<total)return {label:'還差金額',value:total-s.received,note:`應收 ${nt(total)}，已收 ${nt(s.received)}`};

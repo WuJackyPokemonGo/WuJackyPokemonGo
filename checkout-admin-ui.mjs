@@ -12,7 +12,7 @@ import {createReminder,paymentChange} from './active-checkout-ui.mjs';
 import {initDiscounts,orderDiscountRows,refundWarning} from './discount-admin-ui.mjs';
 import {initCredit} from './credit-admin-ui.mjs';
 // 無卡存款差額不自動轉餘額的原因（資料庫 private.checkout_deposit 的 why）。
-const DEPOSIT_WHY={report_amount:'客人回報的金額和應存金額不同',warnings:'付款有可疑提醒',no_member:'找不到會員帳號'};
+const DEPOSIT_WHY={no_consent:'訂單沒有客人同意存到整百的紀錄',no_report:'客人還沒回報付款',report_amount:'客人回報的金額和應存金額不同',warnings:'付款有可疑提醒',no_member:'找不到會員帳號'};
 const regionName=o=>P8591_REGION_NAME[p8591Region(o)][0];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const field=(label,name,value,type='text',extra={})=>{const l=el('label',label),i=document.createElement('input');i.name=name;i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value??'';Object.assign(i,extra);l.append(i);return l};
@@ -400,7 +400,7 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
   const read=()=>parseReceived(input.value),up=s.deposit?.auto?s.deposit:null;
   function show(){const r=read();kindBox.hidden=true;ok.disabled=true;out.className='pay-result';
    if(!r){out.textContent='請輸入金額，例如 345 或 350-5';out.classList.add('bad');return}
-   if(up&&r.value===up.deposit){ok.disabled=false;out.textContent=`= NT$ ${r.value}（訂單 NT$ ${s.total}，多存的 NT$ ${up.extra} 會轉成這位會員的補償餘額）`;return}
+   if(up&&r.value===up.deposit){ok.disabled=false;out.textContent=`= NT$ ${r.value}（訂單 NT$ ${s.total}，多存的 NT$ ${up.extra} 會轉成這位會員的購物餘額）`;return}
    if(r.value<1||r.value>s.total){out.textContent=`= NT$ ${r.value}（要在 1 到 ${s.total} 之間${up?`，或剛好 ${up.deposit}`:''}）`;out.classList.add('bad');return}
    const gap=s.total-r.value;ok.disabled=false;
    if(!gap){out.textContent=`= NT$ ${r.value}（全額${up?`，和應存的 ${up.deposit} 不同，不會自動轉餘額`:''}）`;return}
@@ -413,13 +413,13 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
   hold(minus,-1);hold(plus,1);input.oninput=show;
   const row=el('div',null,'pay-amount');row.append(minus,input,plus);
   ok.onclick=()=>{const r=read();if(!r)return;
-   if(up&&r.value===up.deposit){submit({received:r.value,...(r.expr?{expr:r.expr}:{})},{text:input.value,kind,total:s.total},`已確認收款 NT$ ${s.total}，多存的 NT$ ${up.extra} 已轉成補償餘額，訂單待交付。`,()=>{d.close();d.remove()});return}
+   if(up&&r.value===up.deposit){submit({received:r.value,...(r.expr?{expr:r.expr}:{})},{text:input.value,kind,total:s.total},`已確認收款 NT$ ${s.total}，多存的 NT$ ${up.extra} 已轉成購物餘額，訂單待交付。`,()=>{d.close();d.remove()});return}
    const gap=s.total-r.value,name=SETTLE_KIND[kind];
    if(gap>=SETTLE_NOTICE_MIN&&!confirm(`實收 NT$ ${r.value}，比總額少 NT$ ${gap}，差額記為${name}並進入待交付？`+noteForConfirm(note)))return;
    // 失敗時視窗留著，金額和差額種類都不用重打；成功才關。
    submit({received:r.value,...(gap?{diff_kind:kind}:{}),...(r.expr?{expr:r.expr}:{})},{text:input.value,kind,total:s.total},gap?`已確認收款 NT$ ${r.value}（${name} NT$ ${gap}），訂單待交付。`:'已確認收款，訂單待交付。',()=>{d.close();d.remove()})};
   cancel.onclick=()=>{d.close();d.remove()};
-  d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),...(up?[el('p',`客人下單時同意存到整百：應該存 NT$ ${up.deposit}。銀行入帳真的是這個金額再按；只收到 NT$ ${s.total} 就改成 ${s.total}。收到其他金額請先不要按，聯絡客人後人工處理。`,'muted')]:s.deposit?[el('p',`這張單應存 NT$ ${s.deposit.deposit}，這次不會自動把差額轉成補償餘額：${DEPOSIT_WHY[s.deposit.why]||'需要人工核對'}。請先對帳，再照訂單金額確認；要補給客人，請店主到會員頁手動補償。`,'muted warn')]:[]),noteBox(note),...(draft?[el('p','已保留你剛才輸入的金額，核對回報後再按確認。','muted pay-kept')]:[]),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
+  d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),...(up?[el('p',`客人下單時同意存到整百：應該存 NT$ ${up.deposit}。銀行入帳真的是這個金額再按；只收到 NT$ ${s.total} 就改成 ${s.total}。收到其他金額請先不要按，聯絡客人後人工處理。`,'muted')]:s.deposit?[el('p',`這張單應存 NT$ ${s.deposit.deposit}，這次不會自動把差額轉成購物餘額：${DEPOSIT_WHY[s.deposit.why]||'需要人工核對'}。請先對帳，再照訂單金額確認；銀行真的多收到錢時，請店主到會員頁用「客人多付的現金」補上。`,'muted warn')]:[]),noteBox(note),...(draft?[el('p','已保留你剛才輸入的金額，核對回報後再按確認。','muted pay-kept')]:[]),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
   document.body.append(d);d.showModal();show();input.select();d.scrollTop=0;
  }
  // 動作已經成功，只是畫面沒更新：要說清楚，不能讓人以為失敗又重按。
@@ -505,7 +505,7 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
    // 3. 商品
    const items=renderItems(order),cut=orderDiscountRows(s.discount,s.credit);if(cut)items.append(cut);body.append(items);
    // 有折扣的單退款：提醒照實付金額核對。退款中直接顯示，還沒開始退款的收在進階工具裡。
-   const warn=refundWarning(s.discount,s.received,s.credit),refunding=s.status==='refund_pending';if(warn&&refunding)body.append(el('p','⚠ '+warn,'refund-discount'));
+   const warn=refundWarning(s.discount,s.received,s.credit,data.credit_refund),refunding=s.status==='refund_pending';if(warn&&refunding)body.append(el('p','⚠ '+warn,'refund-discount'));
    for(const p of raw)if((s.discount||s.credit?.used>0)&&p.textContent?.startsWith('商品小計'))p.textContent+='（折扣後）';
    // 4. 動作
    const {main,other}=ownerButtons(order,s),open=['pending_review','awaiting_payment'].includes(s.status)&&!s.auto_cancelled&&!(s.received>0);
@@ -517,8 +517,9 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
    const more=el('details',null,'order-more'),dl=el('dl',null,'checkout-detail'),add=(k,v)=>{if(v)dl.append(el('dt',k),el('dd',v))};more.append(el('summary','更多資料（會員、Email、條款、進階工具）'),dl);
    add('下單時間',taipei(s.created_at));add('Email',c.email);add('FB 名稱',c.fb_name);add('會員',data.user_id?'是（已登入下單）':'否（訪客）');add('同意條款',s.terms?`版本 ${s.terms}，${taipei(s.terms_accepted_at)}`:'');
    if(s.p8591?.payable!=null){add('商品小計',nt(s.p8591.subtotal));add(`8591 手續費（${s.p8591.fee_percent}%，最低 ${s.p8591.min_fee??6} 元，買家負擔）`,nt(s.p8591.fee))}if(s.p8591?.opened_at)add('8591 賣場',`已開（${taipei(s.p8591.opened_at)}），保留至 ${taipei(s.p8591.store_until)}`);if(s.overseas?.contacted_at)add('海外聯繫',`已聯繫（${taipei(s.overseas.contacted_at)}），保留至 ${taipei(s.hold_until)}`);
-   if(settled?.to_credit>0){add('實際收到（對銀行帳）',nt(settled.received));add('其中貨款',nt(settled.goods));add('其中轉補償餘額',nt(settled.to_credit))}
-   else if(settled&&s.credit?.deposit)add('無卡存款差額',`沒有自動轉餘額：應存 ${nt(s.credit.deposit)}，確認的實收是 ${nt(settled.received)}。要補給客人，請店主到會員頁手動補償。`);
+   if(settled?.to_credit>0){add('實際收到（對銀行帳）',nt(settled.received));add('其中貨款',nt(settled.goods));add('其中轉購物餘額',nt(settled.to_credit))}
+   else if(settled&&s.credit?.deposit)add('無卡存款差額',`沒有自動轉餘額：應存 ${nt(s.credit.deposit)}，確認的實收是 ${nt(settled.received)}。銀行真的多收到錢時，請店主到會員頁用「客人多付的現金」補上。`);
+   if(data.credit_agreed)add('同意存到整百',`${taipei(data.credit_agreed.at)}，條款版本 ${data.credit_agreed.terms_version}，文字版本 ${data.credit_agreed.text_version}；應付 ${nt(data.credit_agreed.payable)}、應存 ${nt(data.credit_agreed.deposit)}、差額 ${nt(data.credit_agreed.extra)}`);
    if(settled&&settled.gap>0){add('實收金額',nt(settled.received)+(settled.expr?`（${settled.expr}）`:''));add(`${SETTLE_KIND[settled.kind]||'差額'}（確認收款時記錄）`,nt(settled.gap))}
    if(warn&&!refunding&&refundable(order))more.append(el('p','⚠ '+warn,'refund-discount'));
    if(tools.length){const t=el('div',null,'more-tools');t.append(...tools);more.append(el('h4','進階：部分收款、退款、退回入庫'),t)}

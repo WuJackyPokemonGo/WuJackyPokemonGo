@@ -1,19 +1,19 @@
 import {createMemberService,MEMBER_ERRORS} from './member-service.mjs';
-import {createCheckoutService,CHECKOUT_ERRORS,CLOCK_METHODS,orderMethodName,ROUND_UP_TEXT,p8591Region,p8591Status,p8591AmountLines,overseasStatus,taipeiShort,validDeadline} from './checkout-service.mjs';
-import {getLocale,setLocale} from './storefront-locale.mjs';
+import {createCheckoutService,CHECKOUT_ERRORS,CLOCK_METHODS,orderMethodName,ROUND_UP_TEXT,CREDIT_TEXT,p8591Region,p8591Status,p8591AmountLines,overseasStatus,taipeiShort,validDeadline} from './checkout-service.mjs';
+import {getLocale,setLocale,wantsJapanese} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
 import {addPasswordToggles} from './password-eye.mjs';
-import {ownCredit,creditLine,creditAmount,ownDiscounts,usable,nextExpiry,discountAmount,discountNote} from './member-discounts.mjs';
+import {ownCredit,creditPage,creditLine,discountMinimum,creditAmount,ownDiscounts,usable,nextExpiry,discountAmount,discountNote} from './member-discounts.mjs';
 import {checkoutURL,wantsCheckout} from './signin-return.mjs';
 import {pageStorage,storageBlocked} from './page-storage.mjs';
 const $=id=>document.getElementById(id);
 let locale=getLocale()==='zh'?'zh':'en',lastMessage=null,captchaToken='',widget=null,busy=false,profile=null,orders=[];
-const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
+const tr=(zh,en)=>locale==='zh'?zh:en,tx=([zh,en,ja])=>ja&&wantsJapanese()?ja:tr(zh,en),money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 // 「我的折扣」由程式放在「我的訂單」前面：客人手上還沒更新的舊頁面也能用。
 {const card=n('section',null,'card account-card'),title=n('h2','我的折扣'),head=n('div',null,'section-head'),box=n('div');head.append(title);card.id='discountsCard';card.hidden=true;title.id='discountsTitle';title.tabIndex=-1;title.dataset.zh='我的折扣';title.dataset.en='My discounts';box.id='discounts';card.append(head,box);$('ordersCard').before(card);
- const more=n('section',null,'card account-card'),name=n('h2','補償餘額'),top=n('div',null,'section-head'),body=n('div');top.append(name);more.id='creditCard';more.hidden=true;name.dataset.zh='補償餘額';name.dataset.en='Store credit';body.id='credit';more.append(top,body);card.before(more)}
+ const more=n('section',null,'card account-card'),name=n('h2','購物餘額'),top=n('div',null,'section-head'),body=n('div');top.append(name);more.id='creditCard';more.hidden=true;name.id='creditTitle';name.tabIndex=-1;body.id='credit';more.append(top,body);card.before(more)}
 const members=createMemberService({storage:pageStorage('localStorage')});
 const checkout=createCheckoutService({session:pageStorage('sessionStorage'),local:pageStorage('localStorage'),token:()=>members.token()});
 function tell(zh,en=zh){lastMessage=zh?[zh,en]:null;$('message').textContent=zh?tr(zh,en):''}
@@ -49,23 +49,29 @@ function render(){
  else if(unread){const again=n('button',tr('重試','Try again'),'secondary');again.type='button';again.id='retryLoad';again.onclick=retry;const text=n('p',tr(...unread));text.setAttribute('role','alert');box.append(text,again)}
  else if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
  // 最新的訂單放最上面並標示
- [...orders].sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).forEach((o,i)=>{const a=n('a',null,'order-row');if(!i)a.append(n('span',tr('最新訂單','Latest order'),'order-latest'));a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.credit?.given)a.append(n('small',tr(...ROUND_UP_TEXT.given(o.credit))));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)});
+ [...orders].sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).forEach((o,i)=>{const a=n('a',null,'order-row');if(!i)a.append(n('span',tr('最新訂單','Latest order'),'order-latest'));a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.credit?.given)a.append(n('small',tx(ROUND_UP_TEXT.given(o.credit))));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)});
 }
 // 我的折扣：沒有折扣就整塊不顯示；讀不到要說讀不到。和訂單分開讀、分開失敗。
 let gifts=null,giftTurn=0,giftTimer=null,giftAt=0,opening=null;// gifts：null 還沒讀到、'failed' 讀不到、陣列是清單
 const serverNow=()=>Date.now()+(checkout.serverClock?.offset||0);
-// 補償餘額：有餘額或有紀錄才顯示。用法和明細都來自伺服器，這裡不計算。
+// 購物餘額：有餘額或有紀錄才顯示；讀不到（'failed'）要說讀不到，不能顯示成 0 元或整塊消失。用法和明細都來自伺服器，這裡不計算。
 let credit=null;
-function renderCredit(){const box=$('credit'),show=!!members.session&&!!profile&&!profile.must_change_password&&Array.isArray(gifts)&&!!credit&&(credit.balance>0||credit.entries.length>0);$('creditCard').hidden=!show;box.replaceChildren();if(!show)return;
- const now=n('p',tr('目前餘額 ','Balance '));now.append(n('strong',money(credit.balance)));box.append(now,n('p',tr('結帳時自動折抵，可以分次用，沒有使用期限和最低消費，不能換現金。無卡存款只會折到剛好整百。','Applied automatically at checkout. Use it over several orders; it has no expiry date or minimum spend and cannot be exchanged for cash. For cardless deposits it only applies when the total comes to a full NT$100.'),'small'));
- if(!credit.entries.length)return;const fold=n('details'),dl=n('dl',null,'contact-list');fold.append(n('summary',tr('最近的增減紀錄','Recent activity')),dl);for(const e of credit.entries){const what=n('dt',null);what.append(n('strong',creditAmount(e.amount)));what.style.color='var(--ink)';dl.append(what,n('dd',tr(...creditLine(e))+' · '+fmt(e.created_at)))}box.append(fold)}
+function renderCredit(){const box=$('credit'),failed=credit==='failed',show=!!members.session&&!!profile&&!profile.must_change_password&&Array.isArray(gifts)&&!!credit&&(failed||credit.balance>0||credit.entries.length>0);$('creditTitle').textContent=tx(CREDIT_TEXT.name);$('creditCard').hidden=!show;
+ const open=box.querySelector?.('details')?.open;box.replaceChildren();if(!show)return;
+ if(failed){const again=n('button',tx(CREDIT_TEXT.retry),'secondary'),text=n('p',tx(CREDIT_TEXT.failed));again.type='button';again.id='retryCredit';again.onclick=async()=>{again.disabled=true;await loadDiscounts();($('retryCredit')||$('creditTitle')).focus({preventScroll:true})};text.setAttribute('role','alert');box.append(text,again);return}
+ const now=n('p',tx(CREDIT_TEXT.balance));now.append(n('strong',money(credit.balance)));box.append(now,n('p',tx(CREDIT_TEXT.how),'small'));
+ if(!credit.entries.length)return;const fold=n('details'),dl=n('dl',null,'contact-list');fold.open=!!open;fold.append(n('summary',tx(CREDIT_TEXT.recent)),dl);for(const e of credit.entries){const what=n('dt',null);what.append(n('strong',creditAmount(e.amount)));what.style.color='var(--ink)';dl.append(what,n('dd',tx(creditLine(e))+' · '+fmt(e.created_at)))}
+ if(credit.more){const b=n('button',tx(CREDIT_TEXT.more),'secondary'),say=n('p',credit.missed?tx(CREDIT_TEXT.moreFailed):'','small');b.type='button';b.id='moreCredit';say.setAttribute('role','status');b.onclick=()=>moreCredit(b);fold.append(b,say)}box.append(fold)}
+// 更早的紀錄一次 20 筆。讀到一半換人、登出或餘額重讀過，結果不用。
+async function moreCredit(b){const mine=credit;b.disabled=true;let page=null;try{page=creditPage(await members.creditHistory(mine.entries.at(-1).id))}catch{}
+ if(credit!==mine)return;credit=page?{...mine,entries:[...mine.entries,...page.entries],more:page.more,missed:false}:{...mine,missed:true};renderCredit();($('moreCredit')||$('creditTitle')).focus({preventScroll:true})}
 function renderDiscounts(){renderCredit();const box=$('discounts'),failed=gifts==='failed',list=Array.isArray(gifts)?usable(gifts,serverNow()):[],show=!!members.session&&!!profile&&!profile.must_change_password&&(failed||list.length>0);clearTimeout(giftTimer);$('discountsCard').hidden=!show;box.replaceChildren();if(!show)return;
  if(failed){const again=n('button',tr('重試','Try again'),'secondary'),text=n('p',tr('暫時讀不到你的折扣，請按「重試」。','We could not load your discounts. Please try again.'));again.type='button';again.id='retryDiscounts';again.onclick=async()=>{again.disabled=true;await loadDiscounts();if($('discountsCard').hidden)$('ordersTitle')?.focus({preventScroll:true});else($('retryDiscounts')||$('discountsTitle')).focus({preventScroll:true})};text.setAttribute('role','alert');box.append(text,again);return}
- const dl=n('dl',null,'contact-list');for(const d of list){const what=n('dt',null);what.append(n('strong',tr(...discountAmount(d))));what.style.color='var(--ink)';dl.append(what,n('dd',d.expires_at?tr('使用期限：','Use by: ')+fmt(d.expires_at):tr('沒有使用期限','No expiry date')))}box.append(dl,n('p',tr(...discountNote(list.length)),'small'));
+ const dl=n('dl',null,'contact-list');for(const d of list){const what=n('dt',null);what.append(n('strong',tr(...discountAmount(d))));what.style.color='var(--ink)';dl.append(what,n('dd',d.expires_at?tr('使用期限：','Use by: ')+fmt(d.expires_at):tr('沒有使用期限','No expiry date')));const least=discountMinimum(d);if(least)dl.lastChild.append(' · '+tr(...least))}box.append(dl,n('p',tr(...discountNote(list.length)),'small'));
  const until=nextExpiry(list,serverNow());if(until!==null)giftTimer=setTimeout(renderDiscounts,Math.min(until-serverNow()+500,2147483647))}
 // 開頁時已經帶著登入讀過一次結帳設定，同一個人就直接用；登入、重試、回到這一頁才重讀。讀到一半換人或登出，結果不用。
 async function loadDiscounts(){const mine=++giftTurn,who=members.session?.user?.id,ready=opening?.who===who?opening.config:null;opening=null;if(!who)return;let found;
- let money=null;try{const config=ready??await checkout.call('config');money=ownCredit(config);found=ownDiscounts(config)}catch{found='failed'}
+ let money=null;try{const config=ready??await checkout.call('config');try{money=ownCredit(config)}catch{money='failed'}found=ownDiscounts(config)}catch{found='failed'}
  if(mine!==giftTurn||members.session?.user?.id!==who)return;gifts=found;credit=found==='failed'?null:money;giftAt=Date.now();renderDiscounts()}
 // 從結帳頁按返回，或切回這個分頁：折扣可能剛用掉。
 function recheckDiscounts(){if(loaded&&profile&&gifts!==null)loadDiscounts()}

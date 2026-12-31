@@ -1,3 +1,17 @@
+## 2026-12-31 #262 第二輪：GPT 複審的 P0／P1 和無卡差額新規則（Claude；分支 claude/cardless-round-up，草稿，未合併、未部署，SQL 未執行）
+
+- 名稱全站改成「購物餘額」（Store credit、ストアクレジット）。無卡差額預設轉成購物餘額；要退現金請客人聯絡官方 LINE @WuJacky。取代先前的「不退現金」。
+- 流水帳每一筆分開記「客人多付的現金」和「店家補償」。客人只看到一個數字，後台看得到兩個。下單先扣店家補償，客人的錢留到最後；歸還先還客人的現金（這個順序是 Claude 選的，Jacky 未確認）。
+- 後台客人頁面，只有店主：店家補償、客人多付的現金、已退現金（LINE Pay／街口／轉帳，只記錄並扣回，不會付款）、退款歸還餘額（限這張單用掉的，可分次）、兩種更正。
+- 退款規則未定：private.credit_rules.refund_mode 預設 manual（全部人工）；full 是整筆實收退完並標成已退款時自動歸還，部分退款仍人工。沒有後台按鈕，要改須另外授權。
+- 自動發差額收緊：要有同意紀錄、客人已回報、金額等於應存、沒有可疑提醒。同意紀錄存時間、條款版本、文字版本（ROUND_UP_VERSION）、付款方式和金額。
+- 促銷最低消費：新檔 discount-minimum.sql（-precheck、-rollback）。折 100 預設滿 101，每次可設定；沒到門檻不套用也不會用掉。已發出去的折扣維持沒有門檻。
+- 日文：購物餘額和無卡存款的段落在結帳頁、會員頁會顯示日文，其他部分照舊英文。整份日文條款還沒有；設定有 terms_ja 且版本相同時才顯示。
+- 會員明細一次 20 筆，可以往前看全部。餘額讀不到會說讀不到，不顯示 0，下單也不帶餘額。
+- cardless-round-up-terms.sql 改成新規則的中英條款草稿，仍然不能執行；第 17 條整條替換。
+- 上線順序：網頁 → member-credit.sql → discount-minimum.sql；條款同一天。都要 Jacky 同意。
+- 檢查：tests/member-credit-20261231、tests/member-credit-db-20261231、tests/discount-minimum-20261231、scripts/member-credit-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E7。未驗證：正式環境、iPhone 真機、Safari、LINE 內建瀏覽器、日文母語者。
+
 ## 2026-12-31 補償餘額第一階段＋無卡存款存到整百（Claude；分支 claude/cardless-round-up，草稿，未合併、未部署，SQL 未執行）
 
 - 會員的補償餘額用流水帳記（發放、鎖住、使用、歸還、更正），餘額＝加總。沒有門檻和期限、可分次用，每筆訂單至少付 1 元；先套最優惠的全館或個人折扣，再扣餘額。

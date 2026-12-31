@@ -1,0 +1,54 @@
+-- 退回 discount-minimum.sql（草稿，尚未執行）。可重跑。
+-- 退回後就沒有最低消費：還有「有最低消費、沒用過」的折扣，或全館活動設了最低消費還開著時會中止，請先收回或關閉。
+-- 有任何折扣記著最低消費時欄位會保留，紀錄不會不見。
+begin;
+set local lock_timeout='5s';
+do $open$
+declare n integer:=0;
+begin
+ if exists(select 1 from information_schema.columns where table_schema='private' and table_name='member_discounts' and column_name='min_spend') then
+  lock table private.member_discounts,private.site_discount in share row exclusive mode;
+  execute $q$select count(*) from private.member_discounts d where d.min_spend>1 and private.member_discount_state(d)='unused'$q$ into n;
+  if n>0 then raise exception 'discount-minimum rollback: % unused discounts still have a minimum spend; revoke them first',n;end if;
+  if exists(select 1 from private.site_discount where value->'enabled'='true'::jsonb and coalesce((value->>'min_spend')::int,1)>1) then raise exception 'discount-minimum rollback: turn off the storewide discount first';end if;
+ end if;
+end $open$;
+do $patch$
+declare fn text;was text;src text;r record;
+begin
+ foreach fn in array array['private.site_discount_now()','private.checkout_discounts(uuid)','private.checkout_take_discount(uuid,uuid,bigint,jsonb)','private.admin_discounts(text,jsonb)'] loop
+  was:=pg_get_functiondef(fn::regprocedure);src:=was;
+  for r in select * from (values
+  (1,'private.site_discount_now()',$a$'ends_at',value->'ends_at',$a$,$b$'ends_at',value->'ends_at','min_spend',coalesce((value->>'min_spend')::int,1),$b$),
+  (2,'private.checkout_discounts(uuid)',$a$'value',d.value,$a$,$b$'value',d.value,'min_spend',d.min_spend,$b$),
+  (3,'private.checkout_take_discount(uuid,uuid,bigint,jsonb)',$a$(site->>'percent')::int,p_subtotal);end if;$a$,$b$(site->>'percent')::int,p_subtotal,(site->>'min_spend')::int);end if;$b$),
+  (4,'private.checkout_take_discount(uuid,uuid,bigint,jsonb)',$a$(d.kind,d.value,p_subtotal),d.expires_at$a$,$b$(d.kind,d.value,p_subtotal,d.min_spend),d.expires_at$b$),
+  (5,'private.checkout_take_discount(uuid,uuid,bigint,jsonb)',$a$(best.kind,best.value,p_subtotal);$a$,$b$(best.kind,best.value,p_subtotal,best.min_spend);$b$),
+  (6,'private.admin_discounts(text,jsonb)',$a$'value',x.value,'expires_at'$a$,$b$'value',x.value,'min_spend',x.min_spend,'expires_at'$b$),
+  (7,'private.admin_discounts(text,jsonb)',$a$insert into private.member_discounts(id,user_id,kind,value,$a$,$b$insert into private.member_discounts(id,user_id,kind,min_spend,value,$b$),
+  (8,'private.admin_discounts(text,jsonb)',$a$p_payload->>'kind',(p_payload->>'value')::int,until,btrim(p_payload->>'reason'),auth.uid())$a$,$b$p_payload->>'kind',private.discount_minimum(p_payload->>'kind',(p_payload->>'value')::int,p_payload->>'min_spend'),(p_payload->>'value')::int,until,btrim(p_payload->>'reason'),auth.uid())$b$),
+  (9,'private.admin_discounts(text,jsonb)',$a$'value',d.value,'expires_at',d.expires_at));
+    return$a$,$b$'value',d.value,'min_spend',d.min_spend,'expires_at',d.expires_at));
+    return$b$),
+  (10,'private.admin_discounts(text,jsonb)',$a$(d.user_id,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,$a$,$b$(d.user_id,d.min_spend,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,private.discount_minimum(p_payload->>'kind',(p_payload->>'value')::int,p_payload->>'min_spend'),$b$),
+  (11,'private.admin_discounts(text,jsonb)',$a$jsonb_build_object('enabled',true,'percent',(p_payload->>'percent')::int,$a$,$b$jsonb_build_object('enabled',true,'min_spend',private.discount_minimum('percent',(p_payload->>'percent')::int,p_payload->>'min_spend'),'percent',(p_payload->>'percent')::int,$b$),
+  (12,'private.admin_discounts(text,jsonb)',$a$return jsonb_build_object('owner',private.is_discount_owner(),'site',$a$,$b$return jsonb_build_object('minimum',true,'owner',private.is_discount_owner(),'site',$b$)
+  ) t(n,f,b,a) where f=fn order by n loop
+   if position(r.a in src)=0 and position(r.b in src)>0 then continue;end if;
+   if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'discount-minimum rollback: anchor % not found in %',r.n,fn;end if;
+   src:=replace(src,r.a,r.b);
+  end loop;
+  if src<>was then execute src;end if;
+ end loop;
+end $patch$;
+drop function if exists private.discount_minimum(text,integer,text);
+drop function if exists private.discount_payable(text,integer,bigint,integer);
+do $keep$
+declare used boolean:=false;
+begin
+ if exists(select 1 from information_schema.columns where table_schema='private' and table_name='member_discounts' and column_name='min_spend') then
+  execute 'select exists(select 1 from private.member_discounts where min_spend>1)' into used;
+  if used then raise notice 'member_discounts.min_spend kept: past discounts used it';else alter table private.member_discounts drop column min_spend;end if;
+ end if;
+end $keep$;
+commit;

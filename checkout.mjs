@@ -1,10 +1,11 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,cardlessGuide,CARDLESS_HELP,cardlessAmountWarning,overCardlessLimit,creditPlan,ROUND_UP_TEXT,CREDIT_TEXT,cardlessChoice,PAY_FAILED,bankEnglish,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,cardlessGuide,CARDLESS_HELP,cardlessAmountWarning,overCardlessLimit,creditPlan,ROUND_UP_TEXT,ROUND_UP_VERSION,CREDIT_TEXT,cardlessChoice,PAY_FAILED,bankEnglish,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
 import {createStoredList,parseCart,setCartQty,removeFromCart,removeOrdered,firstClear,sameItems,watchStorage} from './cart-store.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
 import {signInURL} from './signin-return.mjs';
 import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow,buyNowStamp} from './buy-now.mjs';
 import {createOrderLock,personTag} from './order-lock.mjs';
-import {getLocale,setLocale} from './storefront-locale.mjs';
+import {getLocale,setLocale,wantsJapanese} from './storefront-locale.mjs';
+import {creditReadable} from './member-discounts.mjs';
 import {applyRules,orderRules,duration,routeLines} from './order-rules.mjs';
 import {applyContactLink,LINE_CONTACT_URL} from './contact.mjs';
 import {clauseNeedsShopEmail,SHOP_EMAIL_HREF,SHOP_EMAIL_TEXT} from './shop-email.mjs';
@@ -29,7 +30,8 @@ const orderLock=createOrderLock({locks:navigator.locks,local:()=>localStorage,se
 const holdPending=()=>orderLock.keep({key:buyNow&&buyItem?'buy:'+buyItem.id:'cart',who:service.pending.owner});
 import {bestDiscount,discountSeen,discountName,sameDiscount} from './discounts.mjs';
 let locale=getLocale()==='zh'?'zh':'en',config=null,products=[],cart=[],current=null,code='',captchaToken='',widget=null,busy=false,service,method='',lastMessage=null;
-const tr=(zh,en)=>locale==='zh'?zh:en,money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
+// tx：[中文, 英文, 日文]。沒有日文稿的照舊英文。
+const tr=(zh,en)=>locale==='zh'?zh:en,tx=([zh,en,ja])=>ja&&wantsJapanese()?ja:tr(zh,en),money=v=>'NT$ '+Number(v).toLocaleString(locale==='zh'?'zh-TW':'en-US');
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 // Messages are stored as [zh,en] so switching language re-renders them.
 let placedPrompt=false;
@@ -54,7 +56,7 @@ function translate(){
 // 條款（Jacky 12/06）：上方固定露出 3 條重點，完整條款收在「查看完整條款（共 N 條）」裡。
 function renderTerms(){const box=$('terms');box.replaceChildren();renderTermsNotice();
  if(termsWait()){$('termsSummary').textContent=tr('查看完整條款（等待最新版本）','View full terms (waiting for the latest version)');return}
- if(!config)return;const lines=String(locale==='zh'?config.terms_zh:config.terms_en).split('\n').filter(Boolean);lines.forEach((line,i)=>{const li=n('li',line.replace(/^\d+\.\s*/,''));if(clauseNeedsShopEmail(line,i,lines.length)){li.append(document.createTextNode(locale==='zh'?' 聯絡信箱：':' Contact: '));const a=document.createElement('a');a.className='email-link';a.href=SHOP_EMAIL_HREF;a.textContent=SHOP_EMAIL_TEXT;li.append(a)}box.append(li)});$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
+ if(!config)return;const lines=String(tx([config.terms_zh,config.terms_en,config.terms_ja])).split('\n').filter(Boolean);lines.forEach((line,i)=>{const li=n('li',line.replace(/^\d+\.\s*/,''));if(clauseNeedsShopEmail(line,i,lines.length)){li.append(document.createTextNode(locale==='zh'?' 聯絡信箱：':' Contact: '));const a=document.createElement('a');a.className='email-link';a.href=SHOP_EMAIL_HREF;a.textContent=SHOP_EMAIL_TEXT;li.append(a)}box.append(li)});$('termsSummary').textContent=tr(`查看完整條款（共 ${lines.length} 條）`,`View full terms (${lines.length})`)}
 // 開頁後後台換了條款版本：送單會被拒絕（terms_changed）。重讀設定、換成新條款、取消勾選，讀到新版本才開放重送。
 // 不代勾、不自動重送；購物車、聯絡資料和付款方式都留著。termsState：''、loading、offline（讀不到）、same（還是舊版）、updated。
 let termsState='',termsNotice=null,termsKept=false,methodLost=false,rejectedTerms='',sameTimes=0;
@@ -96,7 +98,7 @@ function useNewTerms(next){config=keepPersonal(next);const login=config.enabled&
 // 讀不到，或折扣其實沒變（是商品改價）：回傳 false，照原本的錯誤說明。
 async function refreshDiscount(payload){const next=await service.call('config').catch(()=>null);if(!next?.discounts)return false;
  if(payload.credit){const was=payload.credit;config={...config,discounts:next.discounts,credit:next.credit??null};agreedKey='';renderCart();sync();const c=creditNow(),due=cartSubtotal();if(c&&c.used===was.used&&c.payable===was.payable&&c.deposit===was.deposit)return false;
-  tell(`折扣或補償餘額剛才有變動，這次還沒有下單。現在應付 ${money(due)}（剛才顯示 ${money(was.payable)}），確認後請再按一次「確認下單」。`,`Your discount or store credit just changed, so no order was placed. The amount due is now ${money(due)} (it showed ${money(was.payable)}). Check it, then place the order again.`);$('message').scrollIntoView({block:'center'});return true}
+  tell(`折扣或購物餘額剛才有變動，這次還沒有下單。現在應付 ${money(due)}（剛才顯示 ${money(was.payable)}），確認後請再按一次「確認下單」。`,`Your discount or store credit just changed, so no order was placed. The amount due is now ${money(due)} (it showed ${money(was.payable)}). Check it, then place the order again.`);$('message').scrollIntoView({block:'center'});return true}
  const sum=payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0),best=isOverseas(payload.payment_method)?null:bestDiscount(next.discounts,sum,clockNow()),now=discountSeen(best,sum);
  config={...config,discounts:next.discounts};renderCart();if(sameDiscount(now,payload.discount))return false;
  tell(`折扣剛才有變動，這次還沒有下單。現在商品應付 ${money(now.payable)}（剛才顯示 ${money(payload.discount.payable)}），確認後請再按一次「確認下單」。`,`The discount just changed, so no order was placed. The items now come to ${money(now.payable)} (it showed ${money(payload.discount.payable)}). Check it, then place the order again.`);$('message').scrollIntoView({block:'center'});return true}
@@ -135,25 +137,28 @@ function renderMethods(){
 // 折扣（資料庫套用折扣後，設定才會有 discounts；沒有就和以前完全一樣）。海外付款不自動折。金額以伺服器為準，這裡只是先算給客人看。
 const clockNow=()=>Date.now()+(service?.serverClock?.offset||0);
 const bestNow=(subtotal,m=method)=>isOverseas(m)?null:bestDiscount(config?.discounts,subtotal,clockNow());
-// 重讀的是公開設定，裡面沒有個人折扣和補償餘額：沿用已經讀到的。
+// 重讀的是公開設定，裡面沒有個人折扣和購物餘額：沿用已經讀到的。
 const keepPersonal=next=>next?{...next,...(next.discounts?{discounts:{...next.discounts,personal:config?.discounts?.personal||[]}}:{}),...('credit' in next?{credit:config?.credit??null}:{})}:next;
-// 折扣後再扣補償餘額。設定裡有 credit（資料庫已套用、已登入會員）才算；沒有就回 null，全部維持原本的行為。
+// 折扣後再扣購物餘額。設定裡有 credit（資料庫已套用、已登入會員）才算；沒有就回 null，全部維持原本的行為。
 // 要存到整百卻超過銀行每日上限的，也維持原本的提醒，不用餘額這條路。
-function creditNow(sum=rawSubtotal(),m=method){if(!config?.credit||!profile||service?.pending||!m||!cartReady())return null;const plan=creditPlan(m,bestNow(sum,m)?.payable??sum,config.credit.balance);return !plan||plan.deposit&&overCardlessLimit(plan.payable,String(config?.cardless_banks?.[m]||'').trim())?null:plan}
-const creditSeen=c=>({used:c.used,payable:c.payable,...(c.deposit?{deposit:c.deposit}:{})});
-const discountLines=(best,due,credit)=>[[tr('原價','Original price'),money(best?.original??credit.before)],...(best?[[tr(...discountName(best)),'−'+money(best.amount),'is-off']]:[]),...(credit?[[tr(...CREDIT_TEXT.name),'−'+money(credit.used),'is-off']]:[]),[due,money(credit?.payable??best.payable),'is-due']].map(([k,v,c])=>{const p=n('span',null,'total-line'+(c?' '+c:''));p.append(n('span',k),n('strong',v));return p});
+// 已登入、資料庫有這個功能，卻讀不到餘額：不當成 0 元，明講這次不會折抵。
+const creditUnread=()=>!!profile&&!service?.pending&&!!config&&'credit' in config&&!creditReadable(config.credit);
+function creditNow(sum=rawSubtotal(),m=method){if(!creditReadable(config?.credit)||!profile||service?.pending||!m||!cartReady())return null;const plan=creditPlan(m,bestNow(sum,m)?.payable??sum,config.credit.balance);return !plan||plan.deposit&&overCardlessLimit(plan.payable,String(config?.cardless_banks?.[m]||'').trim())?null:plan}
+const creditSeen=c=>({used:c.used,payable:c.payable,...(c.deposit?{deposit:c.deposit,agreed:ROUND_UP_VERSION}:{})});
+const discountLines=(best,due,credit)=>[[tr('原價','Original price'),money(best?.original??credit.before)],...(best?[[tr(...discountName(best)),'−'+money(best.amount),'is-off']]:[]),...(credit?[[tx(CREDIT_TEXT.name),'−'+money(credit.used),'is-off']]:[]),[due,money(credit?.payable??best.payable),'is-due']].map(([k,v,c])=>{const p=n('span',null,'total-line'+(c?' '+c:''));p.append(n('span',k),n('strong',v));return p});
 // 存到整百要客人自己勾同意；金額或付款方式一變就要重新勾。訪客沒有會員帳號可以放折扣，維持原本的提醒。
 let agreedKey='',agreeMissing=false;const roundUpKey=up=>[method,up.payable,up.deposit].join('|');
 const roundUpNow=()=>{const c=creditNow();return c?.deposit?c:null};
 function roundUpBox(up){const box=n('div',null,'pay-closed'),label=n('label',null,'check'),tick=n('input'),key=roundUpKey(up);tick.type='checkbox';tick.id='roundUpAgree';tick.checked=agreedKey===key;tick.onchange=()=>{agreedKey=tick.checked?key:'';if(tick.checked&&agreeMissing){agreeMissing=false;renderCardlessNote();$('roundUpAgree')?.focus()}};
- label.append(tick,n('span',tr(...ROUND_UP_TEXT.agree(up))));box.append(n('strong',tr(...ROUND_UP_TEXT.note(cartSubtotal(),up))),label);
- if(agreeMissing){const p=n('p',tr(...ROUND_UP_TEXT.missing),'field-error-text');p.id='roundUpMissing';p.setAttribute('role','alert');tick.setAttribute('aria-invalid','true');tick.setAttribute('aria-describedby',p.id);box.append(p)}box.append(n('p',tr(...ROUND_UP_TEXT.other)),n('p',tr(...ROUND_UP_TEXT.rule),'small'));return box}
+ label.append(tick,n('span',tx(ROUND_UP_TEXT.agree(up))));box.append(n('strong',tx(ROUND_UP_TEXT.note(cartSubtotal(),up))),label);
+ if(agreeMissing){const p=n('p',tx(ROUND_UP_TEXT.missing),'field-error-text');p.id='roundUpMissing';p.setAttribute('role','alert');tick.setAttribute('aria-invalid','true');tick.setAttribute('aria-describedby',p.id);box.append(p)}box.append(n('p',tx(ROUND_UP_TEXT.other)),n('p',tx(ROUND_UP_TEXT.rule),'small'));return box}
 // 無卡存款要出門到 ATM：選的時候就說要去哪一家、多久內付清；金額有零頭或超過銀行上限也先提醒。
 function renderCardlessNote(){const asked=roundUpNow();if(agreedKey&&(!asked||roundUpKey(asked)!==agreedKey))agreedKey='';if(!asked)agreeMissing=false;
  const box=$('methodNote'),on=['cardless','cardless2'].includes(method)&&!current;box.hidden=!on;box.replaceChildren();if(!on)return;
  const bank=String(config?.cardless_banks?.[method]||'').trim(),{hold}=orderRules(config),up=roundUpNow(),warn=up?null:cardlessAmountWarning(cartReady()?cartSubtotal():0,bank);
- box.append(n('p',tr(...cardlessChoice(bank,hold===null?null:duration(hold)))));if(warn)box.append(n('p',tr(...warn),'pay-closed'));if(up)box.append(roundUpBox(up));if(creditNow()?.used===0&&config.credit.balance>0)box.append(n('p',tr(...CREDIT_TEXT.kept(config.credit.balance)),'small'))}
-function renderTotal(){if(pendingBlocked()||orderInStep())return;const box=$('total'),order=service?.pending,sum=order?order.payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0):rawSubtotal();
+ box.append(n('p',tr(...cardlessChoice(bank,hold===null?null:duration(hold)))));if(warn)box.append(n('p',tr(...warn),'pay-closed'));if(up)box.append(roundUpBox(up));if(creditNow()?.used===0&&config.credit.balance>0)box.append(n('p',tx(CREDIT_TEXT.kept(config.credit.balance)),'small'))}
+function renderTotal(){paintTotal();if(!pendingBlocked()&&!orderInStep()&&creditUnread()){const p=n('small',tx(CREDIT_TEXT.unread),'total-note');p.setAttribute('role','alert');$('total').append(p)}}
+function paintTotal(){if(pendingBlocked()||orderInStep())return;const box=$('total'),order=service?.pending,sum=order?order.payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0):rawSubtotal();
  // 重試中的訂單：照送出時記下的應付金額，不用現在的折扣重算。
  const seen=order?.payload.discount,best=order?(seen&&seen.source!=='none'?{...seen,original:sum,amount:sum-seen.payable}:null):bestNow(sum),label=order?tr('原訂單商品合計 ','Total of this order '):tr('商品合計 ','Total ');
  const spent=order?(order.payload.credit?.used?{before:best?.payable??sum,...order.payload.credit}:null):creditNow(sum),credit=spent?.used?spent:null;
@@ -286,7 +291,7 @@ function statusText(o){
 }
 function holdLeft(o){if(!o||!o.hold_until||o.expired||o.payment_reported||o.received>0||(CLOCK_METHODS.includes(o.payment_method)&&payInfoMode(o)!=='pay')||!['pending_review','awaiting_payment'].includes(o.status))return '';const m=Math.ceil((new Date(o.hold_until)-clock())/60000);if(m<=0)return '';if(m>120){const h=Math.floor(m/60);return tr(`（剩約 ${h} 小時）`,` (about ${h} h left)`)}return tr(`（剩約 ${m} 分鐘）`,` (${m} min left)`)}
 // Jacky 12/07：摘要只留必要的（編號、狀態、付款方式），付款期限改成每秒倒數的計時器。
-function renderSummary(){if(!current)return;const o=shown(current);const lines=[tr('訂單編號：','Order: ')+o.code+' · '+(holdLeft(o)?tr('待付款','Awaiting payment'):statusText(o)),tr('付款方式：','Payment: ')+methodName(o.payment_method,p8591Region(o))];if(o.p8591?.member)lines.push(tr('8591 會員編號：','8591 member number: ')+'No. '+o.p8591.member);if(o.discount)lines.push(tr('折扣：','Discount: ')+tr(...discountName(o.discount))+tr(`，原價 ${money(o.discount.original)}，折 ${money(o.discount.amount)}`,`, original ${money(o.discount.original)}, −${money(o.discount.amount)}`));if(o.credit?.used)lines.push(tr(...CREDIT_TEXT.name)+tr('：','：')+'−'+money(o.credit.used));if(o.credit?.given)lines.push(tr(...ROUND_UP_TEXT.given(o.credit)));if(o.p8591?.payable!=null)lines.push(tr('8591 應付金額：','Amount to pay on 8591: ')+money(o.p8591.payable));else if(reportedAwaitingCheck(o)){lines.push(tr('訂單總額：','Order total: ')+money(o.total));if(o.reported_at)lines.push(tr('付款回報時間：','Payment reported at: ')+taipeiShort(o.reported_at))}else if(!holdLeft(o))lines.push(tr('金額：','Amount: ')+money(o.total));$('orderSummary').textContent=lines.join('\n');renderTimer()}
+function renderSummary(){if(!current)return;const o=shown(current);const lines=[tr('訂單編號：','Order: ')+o.code+' · '+(holdLeft(o)?tr('待付款','Awaiting payment'):statusText(o)),tr('付款方式：','Payment: ')+methodName(o.payment_method,p8591Region(o))];if(o.p8591?.member)lines.push(tr('8591 會員編號：','8591 member number: ')+'No. '+o.p8591.member);if(o.discount)lines.push(tr('折扣：','Discount: ')+tr(...discountName(o.discount))+tr(`，原價 ${money(o.discount.original)}，折 ${money(o.discount.amount)}`,`, original ${money(o.discount.original)}, −${money(o.discount.amount)}`));if(o.credit?.used)lines.push(tx(CREDIT_TEXT.name)+tr('：','：')+'−'+money(o.credit.used));if(o.credit?.given)lines.push(tx(ROUND_UP_TEXT.given(o.credit)));if(o.p8591?.payable!=null)lines.push(tr('8591 應付金額：','Amount to pay on 8591: ')+money(o.p8591.payable));else if(reportedAwaitingCheck(o)){lines.push(tr('訂單總額：','Order total: ')+money(o.total));if(o.reported_at)lines.push(tr('付款回報時間：','Payment reported at: ')+taipeiShort(o.reported_at))}else if(!holdLeft(o))lines.push(tr('金額：','Amount: ')+money(o.total));$('orderSummary').textContent=lines.join('\n');renderTimer()}
 // 付款期間同時顯示回報截止（Jacky 12/14）：1 小時內付款、2 小時內回報；只有 report_until 晚於付款期限的單（轉帳、無卡、LINE Pay）才顯示。
 function renderReportDeadline(o,show){const r=$('reportDeadline');if(!r)return;const on=show&&!!o?.report_until&&o.report_until!==o.hold_until&&new Date(o.report_until)>new Date(o.hold_until);r.hidden=!on;if(on)r.textContent=tr(`📝 付款後請於 ${taipeiShort(o.report_until)} 前在下方回報付款；逾時未回報會自動取消。`,`📝 After paying, report it below by ${taipeiShort(o.report_until)} (Taiwan time); unreported orders are cancelled automatically.`)}
 // 校正後的時間：伺服器有給時間（2 分鐘內）就用伺服器時間差；沒有就用伺服器的 pay_closed／expired 夾住裝置時間，
@@ -437,7 +442,7 @@ function renderPayInfo(o){
   if(o.payment_method==='bank'){box.append(first,step('2',T.amount,amountRow()),step('3',T.report,list(T.proof)),n('p',tr(...PAY_FAILED),'lp-sub'),again());return}
   // 無卡存款：說清楚去哪台 ATM、選哪個功能；存不進去時怎麼辦收在一個可以點開的區塊。
   const G=cardlessGuide(bank),up=depositFor(o),warn=up?ROUND_UP_TEXT.note(o.total,up):cardlessAmountWarning(due,bank,true),help=n('details',null,'pay-help');first.children[0].after(n('p',tr(...G.how),'lp-sub'),n('p',tr(...G.only),'lp-only'));
-  help.append(n('summary',tr(...CARDLESS_HELP)),list(G.help));box.append(first,step('2',T.amount,up?copyRow(tr('存入金額','Amount to deposit'),money(up.deposit),String(up.deposit)):amountRow(),...(warn?[n('p',tr(...warn),'pay-closed')]:[])),help,step('3',T.report,list(T.proof)),again());return}
+  help.append(n('summary',tr(...CARDLESS_HELP)),list(G.help));box.append(first,step('2',T.amount,up?copyRow(tr('存入金額','Amount to deposit'),money(up.deposit),String(up.deposit)):amountRow(),...(warn?[n('p',tx(warn),'pay-closed'),...(up?[n('p',tx(ROUND_UP_TEXT.rule),'lp-sub')]:[])]:[])),help,step('3',T.report,list(T.proof)),again());return}
  box.append(amountRow());
 }
 function renderContact(o){const dl=$('contactList');dl.replaceChildren();const c=o.contact||{};for(const [k,zh,en] of [['line_name','LINE 名稱','LINE name'],['line_id','LINE ID','LINE ID'],['email','Email','Email'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!c[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',c[k]||''))}}
@@ -539,9 +544,9 @@ function confirmSummary(payload){
  // B-PAY-ROUTE（12/17）：送出前再說一次這條付款路線在哪裡付、期限、要不要回報（文字與購買須知相同）。
  {const r=PAY_ROUTES[payRoute(payload.payment_method)];if(r)row('🧭 '+tr('付款流程','How to pay'),routeLines(payRoute(payload.payment_method),config).map(l=>tr(...l)).join('\n'),'route-row')}
  if(reduced<full){const d=config?.discounts?.personal?.find(d=>d.id===payload.discount.id)||{kind:'percent',value:config?.discounts?.site?.percent};row(tr('原價','Original price'),money(full));row(tr(...discountName({source:payload.discount.source,...d})),'−'+money(full-reduced))}
- if(subtotal<reduced){if(reduced===full)row(tr('原價','Original price'),money(full));row(tr(...CREDIT_TEXT.name),'−'+money(reduced-subtotal))}
+ if(subtotal<reduced){if(reduced===full)row(tr('原價','Original price'),money(full));row(tx(CREDIT_TEXT.name),'−'+money(reduced-subtotal))}
  row('💰 '+tr('總金額','Total'),p8591?`${money(p8591.payable)}（${tr('含 8591 手續費','incl. 8591 fee')} ${money(p8591.fee)}）`:isOverseas(payload.payment_method)?`${money(subtotal)}（${tr('新台幣參考價，實際以報價為準','NT$ reference; the quote is final')}）`:money(subtotal),'total-row');
- if(payload.credit?.deposit){const extra=payload.credit.deposit-payload.credit.payable;row(tr('ATM 存入金額','ATM deposit'),tr(`${money(payload.credit.deposit)}（多的 ${money(extra)} 轉為會員折扣，不退現金）`,`${money(payload.credit.deposit)} (the extra ${money(extra)} becomes a member discount, not cash)`))}
+ if(payload.credit?.deposit){row(tr('ATM 存入金額','ATM deposit'),tx(ROUND_UP_TEXT.confirm(payload.credit)))}
  const det=n('details',null,'confirm-items');det.open=true;
  det.append(n('summary',tr(`訂單明細（${lines.length} 款・共 ${units} 件）`,`Order details (${lines.length} product${lines.length===1?'':'s'} · ${units} item${units===1?'':'s'})`)));
  const ul=n('ul');for(const {p,qty} of lines){const li=n('li'),info=n('span',null,'confirm-line');info.append(n('span',locale==='zh'?p.name:(p.name_en||p.name)),n('small',(p.sku?p.sku+' · ':'')+money(p.price)+' × '+qty,'confirm-sub'));const note=accountNote(p);if(note)info.append(n('small',tr(...note),'account-note'));li.append(info,n('span',money(p.price*qty),'confirm-price'));ul.append(li)}
