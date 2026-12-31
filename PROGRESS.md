@@ -3,8 +3,8 @@
 - 會員選無卡存款、折扣後應付不是整百時：寫明應付、應存、差額轉折扣且不退現金，要勾同意才能送出；不同意就改選其他付款方式。訪客和超過銀行每日上限的維持原本的提醒。
 - 開關在資料庫：沒套用 cardless-round-up.sql 時，網頁和以前完全一樣。
 - 後台確認收款填應存金額，同一個交易收款並發一張等額、沒有期限的個人折扣，同一張訂單只會有一張。回報金額不符或有可疑提醒的不自動發，由店主人工核對。會員頁的訂單會寫差額已轉成折扣。
-- 草稿 supabase/review/cardless-round-up.sql（-precheck 只讀、-rollback 退回），需要先有 discounts.sql。條款增補另放 cardless-round-up-terms.sql，英文未提供，不能執行。
-- 檢查：tests/cardless-round-up-20261231、-db-20261231、scripts/cardless-round-up-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E4。未驗證：正式環境、iPhone 真機；中英日定稿文字未到，目前是暫定文字。
+- 草稿 supabase/review/cardless-round-up.sql（-precheck 只讀、-rollback 退回），需要先有 discounts.sql。條款增補另放 cardless-round-up-terms.sql，等店主同意，現在執行會中止。
+- 檢查：tests/cardless-round-up-20261231、-db-20261231、scripts/cardless-round-up-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E4。未驗證：正式環境、iPhone 真機。還沒決定：折扣面額大於訂單時的餘額、用掉後又產生新零頭。
 
 ## 2026-12-30 訂單成立後步驟 01 改成這張訂單；備註缺欄不再當成「無」（Claude；分支 claude/friendly-cray-note-order-polish，接在 note-full 後面，未合併、未部署）
 
