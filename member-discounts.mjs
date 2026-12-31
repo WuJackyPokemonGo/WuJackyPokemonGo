@@ -12,3 +12,8 @@ const money=v=>'NT$ '+Number(v).toLocaleString('en-US');
 export const discountAmount=d=>d.kind==='percent'?[foldText(d.value),`${d.value}% off`]:[`折 ${money(d.value)}`,`${money(d.value)} off`];
 export const discountNote=count=>count>1?['結帳自動套用，每張限用一次；一筆訂單只用折最多的一張。海外付款以報價為準。','Applied automatically at checkout. Each can be used once, and an order uses the one that saves the most. Overseas payments follow our quote.']
  :['結帳自動套用，限用一次。海外付款以報價為準。','Applied automatically at checkout. Can be used once. Overseas payments follow our quote.'];
+
+// 補償餘額：{balance, entries}。資料庫沒有這個功能是 null；內容看不懂就丟錯誤，不能當成 0 元。
+export function ownCredit(config){const c=config?.credit;if(c==null)return null;if(!Number.isSafeInteger(c.balance)||c.balance<0||!Array.isArray(c.entries))throw Error('credit');return {balance:c.balance,entries:c.entries.map(e=>{if(!Number.isSafeInteger(e?.amount)||Number.isNaN(Date.parse(e.created_at)))throw Error('credit');return e})}}
+export function creditLine(e){const code=e.order_code||'';return e.source==='round_up'?[`無卡存款差額 ${code}`,`Cardless deposit difference ${code}`]:e.source==='converted'?['會員折扣轉入','Moved from a member discount']:e.kind==='hold'?[`訂單 ${code} 折抵`,`Used on order ${code}`]:e.kind==='return'?[`訂單 ${code} 取消，歸還`,`Returned from cancelled order ${code}`]:e.kind==='adjust'?['店家更正','Correction by the shop']:['店家補償','Credit from the shop']}
+export const creditAmount=n=>(n<0?'−':'+')+money(Math.abs(n));

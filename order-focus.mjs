@@ -64,6 +64,8 @@ export function deadlineText(s,now=Date.now()){if(!unpaid(s)||s.payment_reported
 export function mainAmount(s,settlement=null){const total=Number(s?.total||0);
  if(['refund_pending','refunded'].includes(s?.status)&&!s.auto_cancelled)return {label:'訂單金額',value:total,note:`已收 ${nt(s.received)}，已退 ${nt(s.refunded)}`};
  if(s?.auto_cancelled||s?.status==='cancelled')return {label:'訂單金額',value:total,note:'沒有要收款'};
+ // 無卡存款存到整百：對銀行帳看實際收到的金額。
+ if(settlement?.to_credit>0)return {label:'實際收到',value:Number(settlement.received),note:`貨款 ${nt(settlement.goods)}＋轉補償餘額 ${nt(settlement.to_credit)}`};
  if(settlement&&settlement.gap>0)return {label:'實收金額',value:settlement.received,note:`應收 ${nt(total)}，少收 ${nt(settlement.gap)}`};
  if(['arrived_for_check','completed'].includes(s?.status))return {label:'已收金額',value:Number(s.received||0),note:s.received===total?'已收齊':`訂單金額 ${nt(total)}`};
  if(s?.received>0&&s.received<total)return {label:'還差金額',value:total-s.received,note:`應收 ${nt(total)}，已收 ${nt(s.received)}`};
@@ -72,9 +74,9 @@ export function mainAmount(s,settlement=null){const total=Number(s?.total||0);
  if(isOverseas(s?.payment_method))return {label:'應收金額',value:total,note:`台幣參考價，實際收${overseasCurrency(s.payment_method)[0]}`};
  return {label:'應收金額',value:total,note:''}}
 // 應收和客人回報的差額。diff>0 是客人多報，<0 是少報。
-export function reconcile(s,report){if(!s||!report||!Number.isFinite(Number(report.amount))||report.amount==null)return null;const up=s.round_up,due=Number(up?.deposit??s.total),reported=Number(report.amount),diff=reported-due;
+export function reconcile(s,report){if(!s||!report||!Number.isFinite(Number(report.amount))||report.amount==null)return null;const up=s.credit?.deposit?s.credit:null,due=Number(up?.deposit??s.total),reported=Number(report.amount),diff=reported-due;
  // 下單時同意存到整百的，應收看應存金額。
- if(up&&!diff)return {due,reported,diff,text:`金額相符（存到整百，多存 ${nt(up.credit)}）`};
+ if(up&&!diff)return {due,reported,diff,text:`金額相符（存到整百，多存 ${nt(up.extra)}）`};
  return {due,reported,diff,text:diff===0?'金額相符':diff>0?`客人多回報 ${nt(diff)}`:`客人少回報 ${nt(-diff)}`}}
 // 提醒時間。「明天早上 10 點」用台灣日期的隔天。
 export const REMIND_CHOICES=[['1h','1 小時後'],['3h','3 小時後'],['morning','明天早上 10 點']];

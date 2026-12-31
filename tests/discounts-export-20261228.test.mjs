@@ -32,3 +32,6 @@ test('折扣動作沒收到回應：提示講的是折扣；其他動作、讀�
  s.begin();await go('admin_discounts','list');assert.match(noAnswerText(s),/資料沒有讀到/);
  s.begin();await go('admin_checkout','cancel');assert.match(noAnswerText(s),/重新開啟訂單確認/);
  s.begin();next=()=>({ok:true,status:200});await go('admin_discounts','issue');next=()=>({ok:false,status:503});await go('admin_discounts','list');assert.match(noAnswerText(s),/已完成，但畫面沒有更新/)});
+test('Excel：用過補償餘額、存到整百的單，列出餘額折抵、實際收到、貨款、轉餘額；加總對得起來；沒有這類單時不加欄位',async()=>{const d=data([discount('a',{...A,payable:900}),{key:'checkout_order:b',value:{credit:{before:999,used:0,payable:999,deposit:1000,extra:1},settlement:{received:1000,goods:999,to_credit:1,gap:0}}},{key:'checkout_order:c',value:{credit:{before:300,used:30,payable:270}}}]);d.app_settings[0].value.credit={before:900,used:100,payable:800};
+ d.orders=[order('a',800),order('b',999),order('c',270)];const s=await sheets(d),o=records(s['訂單明細']);assert.deepEqual(o.map(x=>[x['原價'],x['折扣'],x['補償餘額折抵'],x.public_subtotal_twd,x['實際收到'],x['貨款'],x['轉補償餘額']]),[[1000,100,100,800,800,800,0],[999,0,0,999,1000,999,1],[300,0,30,270,270,270,0]]);
+ for(const x of o){assert.equal(x['原價']-x['折扣']-x['補償餘額折抵'],x.public_subtotal_twd);assert.equal(x['實際收到'],x['貨款']+x['轉補償餘額'])}assert.ok(s['報表總覽'].some(r=>r[0]==='補償餘額說明'));assert.equal((await sheets(data()))['訂單明細'][0].includes('實際收到'),false)});

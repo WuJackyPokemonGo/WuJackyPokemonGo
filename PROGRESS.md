@@ -1,10 +1,14 @@
-## 2026-12-31 無卡存款有零頭時存到整百（Claude；分支 claude/cardless-round-up，草稿，未合併、未部署，SQL 未執行）
+## 2026-12-31 補償餘額第一階段＋無卡存款存到整百（Claude；分支 claude/cardless-round-up，草稿，未合併、未部署，SQL 未執行）
 
-- 會員選無卡存款、折扣後應付不是整百時：寫明應付、應存、差額轉折扣且不退現金，要勾同意才能送出；不同意就改選其他付款方式。訪客和超過銀行每日上限的維持原本的提醒。
-- 開關在資料庫：沒套用 cardless-round-up.sql 時，網頁和以前完全一樣。
-- 後台確認收款填應存金額，同一個交易收款並發一張等額、沒有期限的個人折扣，同一張訂單只會有一張。回報金額不符或有可疑提醒的不自動發，由店主人工核對。會員頁的訂單會寫差額已轉成折扣。
-- 草稿 supabase/review/cardless-round-up.sql（-precheck 只讀、-rollback 退回），需要先有 discounts.sql。條款增補另放 cardless-round-up-terms.sql，等店主同意，現在執行會中止。
-- 檢查：tests/cardless-round-up-20261231、-db-20261231、scripts/cardless-round-up-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E4。未驗證：正式環境、iPhone 真機。還沒決定：折扣面額大於訂單時的餘額、用掉後又產生新零頭。
+- 會員的補償餘額用流水帳記（發放、鎖住、使用、歸還、更正），餘額＝加總。沒有門檻和期限、可分次用，每筆訂單至少付 1 元；先套最優惠的全館或個人折扣，再扣餘額。
+- 無卡存款只折到剛好整百且大於 0，折不到就留著；應付有零頭時，會員勾同意後存到整百，差額在確認收款時自動轉成餘額。訪客和超過銀行每日上限的維持原本的提醒。
+- 金額由資料庫算，網頁只顯示；看到的金額不同就不成立、請客人再看一次。訂單沒收款就取消或逾期，餘額自動歸還一次；收過款的取消和退款都不自動歸還，也不收回差額，由店主人工處理（規則還沒定）。
+- 開關在資料庫：沒套用 member-credit.sql 時，網頁和以前完全一樣。
+- 會員頁有「補償餘額」和增減紀錄。後台客人頁面可看，只有店主能補償或更正。後台訂單和 Excel 列出實際收到、貨款、轉餘額三個數字；沒有自動轉餘額時寫明原因。
+- 草稿 supabase/review/member-credit.sql（-precheck 只讀、-rollback 退回；需要先有 discounts.sql）；member-credit-convert.sql 把一張沒用過的 NT$100 會員折扣轉成餘額（-rollback 退回）。cardless-round-up-terms.sql 的條款文字已過時，等重寫，現在執行會中止。
+- 暫定文字：checkout-service.mjs 的 ROUND_UP_TEXT.rule、given 和 CREDIT_TEXT，等定稿。
+- 檢查：tests/member-credit-20261231、tests/member-credit-db-20261231、scripts/member-credit-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E5。未驗證：正式環境、iPhone 真機。
+
 ## 2026-12-31 立即購買時先登入，回來仍是那一件（Claude；分支 claude/buy-now-keep-after-login，未合併、未部署）
 
 - 沒登入按「立即購買」，去登入／註冊／重新登入／改密碼後，回來仍是原本那一件和原數量，不會變成結帳購物車；購物車不變。
