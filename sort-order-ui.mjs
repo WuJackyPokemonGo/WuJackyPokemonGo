@@ -4,7 +4,7 @@
 import {autoOrder,sortPayload,movesToEndWhenSoldOut} from './product-sort-groups.mjs';
 import {imageURL} from './storefront-service.mjs';
 const STATUS={sold_out:'售罄',inquiry_only:'詢問',coming_soon:'即將推出',low_stock:'庫存偏低',available:''};
-// 售罄區＝會排到最後的售罄商品；冠軍色背售罄後留在原位（上架中區）。
+// 售罄區＝會排到最後的售罄商品；Champions 聯名色背（舊名冠軍色背）售罄後留在原位（上架中區）。
 export const isSold=p=>movesToEndWhenSoldOut(p);
 export function createSortService(client){
  const checked=({data,error})=>{if(error)throw error;return data};

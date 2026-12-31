@@ -24,8 +24,8 @@ export function orderDiscountRows(d,credit=null){const used=credit?.used>0;if(!d
 // 沒有自動退款規則時（mode 是 manual）全部由店主操作，這裡只列出數字和步驟，避免少退或重複退。
 export function refundWarning(d,received,credit=null,back=null){const used=back?back.used-back.restored:credit?.used??0,extra=credit?.given?Number(credit.extra):0;if(!d&&!(credit?.used>0)&&!extra)return null;
  return [d?`這張單有折扣：原價 ${nt(d.original)}，折 ${nt(d.amount)}。`:'',
-  credit?.used>0?`這張單用了購物餘額 ${nt(credit.used)}${back?.restored?`，已歸還 ${nt(back.restored)}`:''}。${used>0?(back?.mode==='full'?'整筆退完並標成已退款時會自動歸還；只退部分時，':'退款不會自動歸還，')+`要到會員頁用「退款歸還餘額」，最多 ${nt(used)}。`:''}`:'',
-  extra?`客人多存的 ${nt(extra)} 已轉成購物餘額，不在這張單的實收裡，退款不會自動收回。${back?.cashed_out?`這張單已記錄退現金 ${nt(back.cashed_out)}，不要再退一次。`:`客人要連這 ${nt(extra)} 一起退現金時，到會員頁用「已退現金」扣回${back?`（客人目前可退現金 ${nt(back.cash_left)}）`:''}。`}`:'',
+  credit?.used>0?`這張單用了購物餘額 ${nt(credit.used)}${back?.restored?`，已歸還 ${nt(back.restored)}`:''}。${used>0?(back?.mode==='full'?'整筆退完並標成已退款時會自動歸還；只退部分時，':'退款不會自動歸還，')+`先記錄實際退款，再到會員頁用「退款歸還餘額」，最多 ${nt(used)}${back?.suggest>0&&back.suggest<used?`；照已退現金的比例，這次建議還 ${nt(back.suggest)}`:''}。還過之後就不能撤回退款，除非先扣回。`:''}`:'',
+  extra?`客人多存的 ${nt(extra)} 已轉成購物餘額，不在這張單的實收裡，退款不會自動收回。${back?.cash_pending?`這張單有 ${nt(back.cash_pending)} 正在退現金，請到會員頁確認或取消。`:back?.cashed_out?`這張單已記錄退現金 ${nt(back.cashed_out)}，不要再退一次。`:`客人要連這 ${nt(extra)} 一起退現金時，先到會員頁按「退現金（先預留）」並填這張訂單編號，預留成功才退錢${back?`（這張單目前可退 ${nt(back.cash_left)}）`:''}。`}`:'',
   `只退部分商品時，請照客人實際付的金額人工核對，不要照原價退；這張單的退款總額不能超過實收 ${nt(received)}。`].join('')}
 export function initDiscounts({rpc,run,notify}){
  const call=(a,p)=>rpc('admin_discounts',a,p).catch(e=>{throw discountError(e)}),missing=e=>['PGRST202','42883'].includes(e?.code);let status=null;

@@ -32,9 +32,11 @@ export const SERIES_KEYWORDS=[
  ['集章','集章'],
  ['月光','皮皮月光']
 ];
+// 2026-12-31 改用官方名稱的背景：排序時一律換回舊名再比，商品改名前後的順序完全相同。
+const sortName=name=>String(name??'').replace(/Champions\s*聯名色背/g,'冠軍色背').replace(/昔日殘影/g,'遠古復甦');
 const SET_WORDS=/套組|一套|組合|\d+款/;
 export function seriesKey(name){
- const text=String(name??'').trim();
+ const text=sortName(name).trim();
  for(const [word,key] of SERIES_KEYWORDS)if(text.includes(word))return key;
  const head=text.split(/[-－（(*＊]/)[0].trim();
  return head||text||'其他';
@@ -44,7 +46,7 @@ const rankOf=value=>Number.isInteger(value)&&value>0?value:Number.MAX_SAFE_INTEG
 // Within a series: sets first, then Pokédex number, then name, then SKU.
 export function compareInSeries(a,b){
  const setA=SET_WORDS.test(a.name_zh??'')?0:1,setB=SET_WORDS.test(b.name_zh??'')?0:1;
- return setA-setB||(a.pokedex_number??99999)-(b.pokedex_number??99999)||String(a.name_zh??'').localeCompare(String(b.name_zh??''),'zh-Hant')||String(a.sku??'').localeCompare(String(b.sku??''));
+ return setA-setB||(a.pokedex_number??99999)-(b.pokedex_number??99999)||sortName(a.name_zh).localeCompare(sortName(b.name_zh),'zh-Hant')||String(a.sku??'').localeCompare(String(b.sku??''));
 }
 // Automatic order: series with a featured (hot_rank) product first, by their best rank;
 // then the remaining series, newest first (latest first publication in the series).
@@ -67,7 +69,7 @@ export function sortPayload(products){
 }
 // Champion Background products keep their place after selling out (Jacky, 2026-12-08); Batik Shirt Pikachu too (Jacky, 2026-12-10); others drop to the end.
 export const KEEP_PLACE_WHEN_SOLD_OUT=/冠軍色背|野外紋樣襯衫/;
-export const keepsPlaceWhenSoldOut=p=>KEEP_PLACE_WHEN_SOLD_OUT.test(p?.name_zh??p?.name??'');
+export const keepsPlaceWhenSoldOut=p=>KEEP_PLACE_WHEN_SOLD_OUT.test(sortName(p?.name_zh??p?.name));
 export const movesToEndWhenSoldOut=p=>p?.status==='sold_out'&&!keepsPlaceWhenSoldOut(p);
 // Storefront "推薦排序" (Jacky, 2026-12-04): exactly the admin order (manual_sort_order), sold-out products last
 // (except those that keep their place, see above).

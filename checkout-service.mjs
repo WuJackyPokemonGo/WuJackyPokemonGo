@@ -146,7 +146,7 @@ export function creditPlan(method,subtotal,balance){const before=Number(subtotal
  const payable=before-used;return {before,used,payable,...(cash&&payable%100?{deposit:payable+100-payable%100,extra:100-payable%100}:{})}}
 const ntd=v=>'NT$'+Number(v).toLocaleString('en-US');// 定稿文字的金額寫法：NT$585，中間不空格
 // 每一段是 [中文, 英文, 日文]。規則（Jacky 12/31 15:49）：差額預設轉成購物餘額；要退現金請客人聯絡官方 LINE。名稱（15:51）：購物餘額／Store credit。
-// ROUND_UP_VERSION 會存進訂單的同意紀錄：改了 note、agree 或 rule 的意思就要換新的版本。
+// ROUND_UP_VERSION 會存進訂單的同意紀錄，要等於資料庫 credit_consent_texts 目前那一版；改了 note、agree、rule、other 就要換新版本，並在資料庫新增同樣的文字。
 export const ROUND_UP_VERSION='2026-12-31';
 const CASH_BACK=['如需退還現金，請透過 LINE 官方帳號 @WuJacky 聯繫。','If you would like it back in cash, contact us on official LINE @WuJacky.','現金での返金をご希望の場合は、公式LINE @WuJacky までご連絡ください。'];
 export const ROUND_UP_TEXT={

@@ -144,7 +144,7 @@ const keepPersonal=next=>next?{...next,...(next.discounts?{discounts:{...next.di
 // 已登入、資料庫有這個功能，卻讀不到餘額：不當成 0 元，明講這次不會折抵。
 const creditUnread=()=>!!profile&&!service?.pending&&!!config&&'credit' in config&&!creditReadable(config.credit);
 function creditNow(sum=rawSubtotal(),m=method){if(!creditReadable(config?.credit)||!profile||service?.pending||!m||!cartReady())return null;const plan=creditPlan(m,bestNow(sum,m)?.payable??sum,config.credit.balance);return !plan||plan.deposit&&overCardlessLimit(plan.payable,String(config?.cardless_banks?.[m]||'').trim())?null:plan}
-const creditSeen=c=>({used:c.used,payable:c.payable,...(c.deposit?{deposit:c.deposit,agreed:ROUND_UP_VERSION}:{})});
+const creditSeen=c=>({used:c.used,payable:c.payable,...(c.deposit?{deposit:c.deposit,agreed:ROUND_UP_VERSION,lang:wantsJapanese()?'ja':locale}:{})});
 const discountLines=(best,due,credit)=>[[tr('原價','Original price'),money(best?.original??credit.before)],...(best?[[tr(...discountName(best)),'−'+money(best.amount),'is-off']]:[]),...(credit?[[tx(CREDIT_TEXT.name),'−'+money(credit.used),'is-off']]:[]),[due,money(credit?.payable??best.payable),'is-due']].map(([k,v,c])=>{const p=n('span',null,'total-line'+(c?' '+c:''));p.append(n('span',k),n('strong',v));return p});
 // 存到整百要客人自己勾同意；金額或付款方式一變就要重新勾。訪客沒有會員帳號可以放折扣，維持原本的提醒。
 let agreedKey='',agreeMissing=false;const roundUpKey=up=>[method,up.payable,up.deposit].join('|');

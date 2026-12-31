@@ -1,9 +1,19 @@
+## 2026-12-31 #262 第三輪：修 GPT 複審退件的 A、B 兩個 P0（Claude；分支 claude/cardless-round-up，草稿，未合併、未部署，SQL 未執行）
+
+- 已併入含 #260 的最新 main。
+- 退款歸還：要先記錄實際退款才能還餘額。還過餘額的訂單不能撤回退款或恢復交付（資料庫觸發器擋住所有路徑）；要恢復，先按「撤回退款歸還」扣回，客人花掉了不夠扣就拒絕。鎖的順序一律先訂單、再會員。
+- 退現金改成兩段：先預留（馬上扣住，結帳和別的退款都用不到）→ 店主自己退錢 → 填實際退款時間和交易序號末 4～8 碼確認；沒退成就取消加回。每位會員一次一筆；同日、同方式、同序號末碼不能重複確認。
+- 退某張單的差額要填訂單編號，不能超過那張單多付、還沒退的；不填就是退會員餘額。
+- 同意文字存在資料庫（credit_consent_texts），中英日原文不能改；網頁送來的版本不是目前這版就不成立。以後改同意文字，要同時換 ROUND_UP_VERSION 並在資料庫新增一版。
+- 沒有送 credit 的舊網頁照舊成立訂單，但不會自動發差額。條款文字這輪沒有改。
+- 檢查：同第二輪，另在 PostgreSQL 16 做並行測試。未驗證：正式環境、iPhone 真機、Safari、LINE 內建瀏覽器。
+
 ## 2026-12-31 #262 第二輪：GPT 複審的 P0／P1 和無卡差額新規則（Claude；分支 claude/cardless-round-up，草稿，未合併、未部署，SQL 未執行）
 
 - 名稱全站改成「購物餘額」（Store credit、ストアクレジット）。無卡差額預設轉成購物餘額；要退現金請客人聯絡官方 LINE @WuJacky。取代先前的「不退現金」。
-- 流水帳每一筆分開記「客人多付的現金」和「店家補償」。客人只看到一個數字，後台看得到兩個。下單先扣店家補償，客人的錢留到最後；歸還先還客人的現金（這個順序是 Claude 選的，Jacky 未確認）。
+- 流水帳每一筆分開記「客人多付的現金」和「店家補償」。客人只看到一個數字，後台看得到兩個。下單先扣店家補償，客人的錢留到最後；歸還先還客人的現金（Jacky 12/31 已確認）。
 - 後台客人頁面，只有店主：店家補償、客人多付的現金、已退現金（LINE Pay／街口／轉帳，只記錄並扣回，不會付款）、退款歸還餘額（限這張單用掉的，可分次）、兩種更正。
-- 退款規則未定：private.credit_rules.refund_mode 預設 manual（全部人工）；full 是整筆實收退完並標成已退款時自動歸還，部分退款仍人工。沒有後台按鈕，要改須另外授權。
+- 退款規則（Jacky 12/31）：實付退現金，用掉的餘額還成購物餘額。目前維持人工，private.credit_rules.refund_mode＝manual；full 可自動處理整筆退款，沒有後台按鈕，要改須另外授權。
 - 自動發差額收緊：要有同意紀錄、客人已回報、金額等於應存、沒有可疑提醒。同意紀錄存時間、條款版本、文字版本（ROUND_UP_VERSION）、付款方式和金額。
 - 促銷最低消費：新檔 discount-minimum.sql（-precheck、-rollback）。折 100 預設滿 101，每次可設定；沒到門檻不套用也不會用掉。已發出去的折扣維持沒有門檻。
 - 日文：購物餘額和無卡存款的段落在結帳頁、會員頁會顯示日文，其他部分照舊英文。整份日文條款還沒有；設定有 terms_ja 且版本相同時才顯示。
@@ -22,6 +32,14 @@
 - 草稿 supabase/review/member-credit.sql（-precheck 只讀、-rollback 退回；需要先有 discounts.sql）；member-credit-convert.sql 把一張沒用過的 NT$100 會員折扣轉成餘額（-rollback 退回）。cardless-round-up-terms.sql 的條款文字已過時，等重寫，現在執行會中止。
 - 暫定文字：checkout-service.mjs 的 ROUND_UP_TEXT.rule、given 和 CREDIT_TEXT，等定稿。
 - 檢查：tests/member-credit-20261231、tests/member-credit-db-20261231、scripts/member-credit-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E5。未驗證：正式環境、iPhone 真機。
+
+## 2026-12-31 商品和背景改用官方名稱（Claude；分支 claude/friendly-cray-official-names，接在 note-order-polish 後面，未合併、未部署，SQL 未執行）
+- 「冠軍色背」→「Champions 聯名色背」（32 件）、「遠古復甦」→「昔日殘影」（7 件，圖鑑 6 款）、人孔蓋 41 款標示異色，另有 4 件個別修正，共 84 件。每件改前改後、背景編號、地圖點位和沒改的項目在 docs/PRODUCT-OFFICIAL-NAMES-20261231.md。
+- 商品文字只有 SQL 草稿：supabase/review/product-official-names*.sql（預檢、主檔、核對、退回）。現況和預期有一件不同就整批不改。
+- 程式新舊名都認得，可以先上程式、後改資料：搜尋（商品、圖鑑）、自動排序、售罄留在原位、搜尋建議、日韓商品名、說明的英文翻譯。
+- 圖鑑 BG-0288 中文名改用官方的「Pokémon Champions 聯名活動」；沒有新增背景。
+- 驗收：tests/official-names-20261231.test.mjs（新舊品名各跑一次；SQL 改、核對、退回）、scripts/pg16-names-rehearsal.mjs、scripts/official-names-check.cjs（320／390／1366、九種語言）。
+- 待驗收：正式資料庫的預檢、手機真機、日韓名稱請母語者看過。
 
 ## 2026-12-31 立即購買時先登入，回來仍是那一件（Claude；分支 claude/buy-now-keep-after-login，未合併、未部署）
 

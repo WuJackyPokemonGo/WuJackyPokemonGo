@@ -25,7 +25,9 @@ export function creditLine(e){const c=e.order_code||'',cash=e.kind==='cash_out';
  return e.source==='round_up'?[`無卡存款差額 ${c}`,`Cardless deposit difference ${c}`,`注文 ${c} のカードレス入金差額`]
  :e.source==='overpaid'?[`多付的款項 ${c}`.trim(),`Extra payment ${c}`.trim(),`${c} 超過入金分`.trim()]
  :e.source==='converted'?['會員折扣轉入','Converted from a member discount','会員割引からの移行']
- :cash?['已退還現金','Refunded in cash','現金で返金済み']
+ :cash?(e.state==='pending'?['退還現金處理中','Cash refund in progress','現金で返金手続き中']:e.state==='cancelled'?['退還現金（已取消）','Cash refund (cancelled)','現金返金（取消済み）']:['已退還現金','Refunded in cash','現金で返金済み'])
+ :e.kind==='cash_out_cancel'?['退還現金取消，加回','Returned from a cancelled cash refund','現金返金の取消による返還']
+ :e.kind==='restore_undo'?[`訂單 ${c} 退款撤回，扣回`,`Taken back: refund withdrawn for order ${c}`,`注文 ${c} の返金取消による差引`]
  :e.kind==='hold'?[`訂單 ${c} 折抵`,`Used on order ${c}`,`注文 ${c} に充当`]
  :e.kind==='return'?[`訂單 ${c} 取消，歸還`,`Returned from cancelled order ${c}`,`注文 ${c} のキャンセルによる返還`]
  :e.kind==='restore'?[`訂單 ${c} 退款，歸還`,`Returned from refunded order ${c}`,`注文 ${c} の返金による返還`]

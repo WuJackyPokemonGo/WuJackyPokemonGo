@@ -13,6 +13,10 @@ begin
   lock table public.orders in share row exclusive mode;
   execute $q$select count(*) from private.member_credit_entries h where h.kind='hold' and not exists(select 1 from private.member_credit_entries x where x.order_id=h.order_id and x.kind in('use','return'))$q$ into n;
   if n>0 then raise exception 'member-credit rollback: % unpaid orders still hold credit; wait for them to be paid or cancelled',n;end if;
+  -- 退現金還在預留、或還過餘額但還在退款中的訂單：退回後就沒有人擋，先處理完。
+  if to_regclass('private.member_cash_outs') is not null then execute $q$select count(*) from private.member_cash_outs where state='pending'$q$ into n;if n>0 then raise exception 'member-credit rollback: % cash refunds are still waiting',n;end if;end if;
+  execute $q$select count(*) from public.orders o where o.status='refund_pending' and (select sum(e.amount) from private.member_credit_entries e where e.order_id=o.id and e.kind in('restore','restore_undo'))>0$q$ into n;
+  if n>0 then raise exception 'member-credit rollback: % refunds in progress already returned credit; finish them first',n;end if;
  end if;
 end $open$;
 do $patch$
@@ -47,6 +51,8 @@ end $patch$;
 create or replace function private.order_item_rate(p_order uuid) returns numeric language sql stable security definer set search_path='' as $$
  select coalesce((select (value#>>'{discount,payable}')::numeric/nullif((value#>>'{discount,original}')::numeric,0) from public.app_settings where key='checkout_order:'||p_order::text),1)$$;
 drop trigger if exists checkout_credit_settle on public.orders;
+drop trigger if exists checkout_credit_guard on public.orders;
+drop function if exists private.checkout_credit_guard();
 drop function if exists private.checkout_credit_settle();
 drop function if exists public.admin_member_credit(text,jsonb);
 drop function if exists private.admin_member_credit(text,jsonb);
@@ -57,6 +63,7 @@ drop function if exists private.credit_entries(uuid,boolean,uuid);
 drop function if exists private.checkout_give_extra(uuid,jsonb);
 drop function if exists private.checkout_deposit(uuid);
 drop function if exists private.checkout_credit_refund(uuid);
+drop function if exists private.credit_order_cash(uuid);
 drop function if exists private.credit_restore(uuid,uuid,integer,text,boolean);
 drop function if exists private.checkout_take_credit(uuid,uuid,bigint,jsonb);
 drop function if exists private.credit_plan(text,bigint,bigint);
@@ -67,7 +74,7 @@ begin
  if to_regclass('private.member_credit_entries') is not null then
   execute 'select exists(select 1 from private.member_credit_entries)' into used;
   if used then raise notice 'member_credit_entries kept: it holds member credit';
-  else drop table private.member_credit_entries;drop function if exists private.credit_post(uuid,uuid,text,text,integer,uuid,uuid,text,boolean,integer,text);drop function if exists private.credit_cash(uuid);drop table if exists private.credit_rules;drop function if exists private.credit_balance(uuid);drop function if exists private.member_credit_locked();end if;
+  else drop table private.member_credit_entries;drop table if exists private.member_cash_outs;drop table if exists private.credit_consent_texts;drop function if exists private.credit_consent_locked();drop function if exists private.credit_post(uuid,uuid,text,text,integer,uuid,uuid,text,boolean,integer,text);drop function if exists private.credit_cash(uuid);drop table if exists private.credit_rules;drop function if exists private.credit_balance(uuid);drop function if exists private.member_credit_locked();end if;
  end if;
 end $keep$;
 commit;
