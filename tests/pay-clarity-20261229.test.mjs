@@ -5,10 +5,11 @@ test('無卡存款：中國信託寫官網查得到的按鈕；其他銀行沒�
  assert.match(cardlessGuide('中國信託').how[0],/「無卡交易」→「中信帳號 無卡存款」/);
  for(const b of ['國泰世華','測試銀行','']){const g=cardlessGuide(b);assert.doesNotMatch(g.how.join(),/「/,b);assert.doesNotMatch(JSON.stringify(g),/中信|undefined/)}
  for(const b of ['中國信託','國泰世華'])assert.ok(cardlessGuide(b).only[0].includes(b));assert.equal(cardlessGuide('中國信託').help.length,4)});
-test('金額提醒：超過銀行每日 3 萬元先提醒；沒查證上限的銀行不寫上限；整百不提醒',()=>{
+test('金額提醒：有零頭、超過銀行每日 3 萬元才提醒；沒查證上限的銀行不寫上限',()=>{
  for(const n of [0,100,1200,30000])assert.equal(cardlessAmountWarning(n,'中國信託'),null,String(n));
- for(const n of [30050,30100])assert.match(cardlessAmountWarning(n,'國泰世華銀行')[0],/每天 3 萬元/);assert.equal(cardlessAmountWarning(30100,'測試銀行'),null);
- assert.match(cardlessAmountWarning(30100,'中國信託')[0],/改用其他付款方式/);assert.match(cardlessAmountWarning(30100,'中國信託',true)[0],/先不要存款，聯絡官方 LINE/)});
+ for(const n of [120,1250,29999])assert.match(cardlessAmountWarning(n,'國泰世華')[0],/只收鈔票/);
+ assert.match(cardlessAmountWarning(30100,'國泰世華銀行')[0],/每天 3 萬元/);assert.equal(cardlessAmountWarning(30100,'測試銀行'),null);
+ assert.match(cardlessAmountWarning(120,'中國信託')[0],/改用其他付款方式/);assert.match(cardlessAmountWarning(120,'中國信託',true)[0],/先不要存款，聯絡官方 LINE/)});
 test('選付款方式時的期限跟著設定；讀不到就不寫數字',()=>{assert.match(cardlessChoice('中國信託',['1 小時','1 hour'])[0],/下單後 1 小時內要付清/);assert.doesNotMatch(cardlessChoice('',null).join(),/\d|undefined|null/)});
 test('英文介面的銀行名稱帶中文招牌名；沒有對照的照原樣',()=>{assert.equal(bankEnglish('中國信託'),'CTBC (中國信託)');assert.equal(bankEnglish('測試銀行'),'測試銀行');assert.equal(bankEnglish(),'')});
 test('回報時間的說明依付款方式',()=>{assert.match(REPORT_NEEDS.bank.time[0],/轉帳明細/);assert.match(REPORT_NEEDS.cardless.time[0],/ATM 交易明細表/);assert.equal(REPORT_NEEDS.cardless2.time,REPORT_NEEDS.cardless.time);assert.match(REPORT_NEEDS.linepay.time[0],/LINE Pay/)});

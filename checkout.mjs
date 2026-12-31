@@ -1,4 +1,4 @@
-import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,cardlessGuide,CARDLESS_HELP,cardlessAmountWarning,cardlessRoundUp,overCardlessLimit,cardlessChoice,PAY_FAILED,bankEnglish,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
+import {createCheckoutService,checkoutPayload,P8591_MEMBER_PATTERN,CHECKOUT_ERRORS,TAIWAN_METHODS,OTHER_METHODS,CURRENCY_GROUPS,P8591_HK,is8591Choice,orderMethodName,p8591Region,itemState,P8591_PLACED,linepayNotice,LINEPAY_TEXT,BANK_TEXT,REPORT_NEEDS,cardlessGuide,CARDLESS_HELP,cardlessAmountWarning,cardlessRoundUp,ROUND_UP_TEXT,cardlessChoice,PAY_FAILED,bankEnglish,p8591Status,p8591Amounts,p8591AmountLines,p8591DigitsWarning,p8591PayableSentence,p8591MemberHint,orderSteps,taiwanMethodCards,isOverseas,overseasPlaced,overseasStatus,OVERSEAS_REFERENCE,taipeiShort,payPhase,orderForPhase,forwardPhase,CLOCK_METHODS,offsetFromFlags,reportedAwaitingCheck,REPORTED_WAIT_TEXT,REPORTED_STATUS,payInfoMode,validDeadline,doneMessage} from './checkout-service.mjs';
 import {createStoredList,parseCart,setCartQty,removeFromCart,removeOrdered,firstClear,sameItems,watchStorage} from './cart-store.mjs';
 import {loadCurrentCatalog} from './storefront-service.mjs';
 import {isBuyNowURL,readBuyNow,updateBuyNow,clearBuyNow,buyNowStamp} from './buy-now.mjs';
@@ -135,10 +135,16 @@ const bestNow=(subtotal,m=method)=>isOverseas(m)?null:bestDiscount(config?.disco
 // 重讀的是公開設定，裡面沒有個人折扣：沿用已經讀到的。
 const keepPersonal=next=>next?.discounts?{...next,discounts:{...next.discounts,personal:config?.discounts?.personal||[]}}:next;
 const discountLines=(best,due)=>[[tr('原價','Original price'),money(best.original)],[tr(...discountName(best)),'−'+money(best.amount)],[due,money(best.payable)]].map(([k,v],i)=>{const p=n('span',null,'total-line'+(i===1?' is-off':i===2?' is-due':''));p.append(n('span',k),n('strong',v));return p});
+// 存到整百要客人自己勾同意；金額或付款方式一變就要重新勾。訪客沒有會員帳號可以放折扣，維持原本的提醒。
+let agreedKey='',agreeMissing=false;const roundUpKey=up=>[method,up.deposit,up.credit].join('|');
+const roundUpNow=()=>config?.cardless_round_up===true&&profile&&!service?.pending&&cartReady()?cardlessRoundUp(cartSubtotal(),method,String(config?.cardless_banks?.[method]||'').trim()):null;
+function roundUpBox(up){const box=n('div',null,'pay-closed'),label=n('label',null,'check'),tick=n('input'),key=roundUpKey(up);tick.type='checkbox';tick.id='roundUpAgree';tick.checked=agreedKey===key;tick.onchange=()=>{agreedKey=tick.checked?key:'';if(tick.checked&&agreeMissing){agreeMissing=false;renderCardlessNote();$('roundUpAgree')?.focus()}};
+ label.append(tick,n('span',tr(...ROUND_UP_TEXT.agree(up))));box.append(n('strong',tr(...ROUND_UP_TEXT.note(cartSubtotal(),up))),n('p',tr(...ROUND_UP_TEXT.rule),'small'),label);
+ if(agreeMissing){const p=n('p',tr(...ROUND_UP_TEXT.missing),'field-error-text');p.id='roundUpMissing';p.setAttribute('role','alert');tick.setAttribute('aria-invalid','true');tick.setAttribute('aria-describedby',p.id);box.append(p)}else box.append(n('p',tr(...ROUND_UP_TEXT.other),'small'));return box}
 // 無卡存款要出門到 ATM：選的時候就說要去哪一家、多久內付清；金額有零頭或超過銀行上限也先提醒。
 function renderCardlessNote(){const box=$('methodNote'),on=['cardless','cardless2'].includes(method)&&!current;box.hidden=!on;box.replaceChildren();if(!on)return;
- const bank=String(config?.cardless_banks?.[method]||'').trim(),{hold}=orderRules(config),warn=cardlessAmountWarning(cartReady()?cartSubtotal():0,bank,false,preview||memberOrder());
- box.append(n('p',tr(...cardlessChoice(bank,hold===null?null:duration(hold)))));if(warn)box.append(n('p',tr(...warn),'pay-closed'))}
+ const bank=String(config?.cardless_banks?.[method]||'').trim(),{hold}=orderRules(config),up=roundUpNow(),warn=up?null:cardlessAmountWarning(cartReady()?cartSubtotal():0,bank);
+ box.append(n('p',tr(...cardlessChoice(bank,hold===null?null:duration(hold)))));if(warn)box.append(n('p',tr(...warn),'pay-closed'));if(up)box.append(roundUpBox(up))}
 function renderTotal(){if(pendingBlocked()||orderInStep())return;const box=$('total'),order=service?.pending,sum=order?order.payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0):rawSubtotal();
  // 重試中的訂單：照送出時記下的應付金額，不用現在的折扣重算。
  const seen=order?.payload.discount,best=order?(seen&&seen.source!=='none'?{...seen,original:sum,amount:sum-seen.payable}:null):bestNow(sum),label=order?tr('原訂單商品合計 ','Total of this order '):tr('商品合計 ','Total ');
@@ -391,9 +397,8 @@ async function copyText(text,button){let ok=false;try{await navigator.clipboard.
 function copyRow(label,value,copyValue=value){const row=n('p',null,'copy-row');row.append(n('span',label+'：'+value));if(copyValue){const b=n('button',tr('複製','Copy'),'secondary copy');b.type='button';b.setAttribute('aria-label',tr('複製','Copy')+' '+label);b.onclick=()=>copyText(String(copyValue),b);row.append(b)}return row}
 // 帳號每 4 碼分開顯示，方便在 ATM 對照輸入；中間沒有真的空格，長按或按複製拿到的都是完整數字。
 function accountRow(value){const text=String(value||''),row=copyRow(tr('帳號','Account'),text);if(/^\d{8,}$/.test(text)){const label=n('span',tr('帳號：','Account: ')),digits=n('span',null,'digits');digits.append(...text.match(/.{1,4}/g).map(x=>n('span',x)));label.append(digits);row.children[0].replaceWith(label)}return row}
-// 無卡存款要存到整百的訂單：只限會員、還沒收過款；超過銀行上限的不叫客人存。
-const ownOrder=()=>!code||preview;
-const roundUpFor=o=>o&&ownOrder()&&!o.received&&!overCardlessLimit(o.total,String(o.payment?.bank_name||'').trim())?cardlessRoundUp(o.total,o.payment_method):null;
+// 下單時同意存到整百的訂單（伺服器記在訂單上），還沒收款前都用應存金額。
+const depositFor=o=>o?.round_up&&!o.round_up.given&&!o.received?o.round_up:null;
 function renderPayInfo(o){
  const box=$('payInfo');box.replaceChildren();box.classList.remove('pay-steps');
  const mode=payInfoMode(o),again=()=>{const p=n('p',null,'back-hint');if(code||preview)p.textContent=tr('關掉這一頁後：回到結帳頁，在「已有訂單？」貼上查詢碼，就能再打開這張訂單。','Closed this page? Go to checkout and paste your lookup code under "Already ordered?" to open this order again.');
@@ -422,8 +427,8 @@ function renderPayInfo(o){
   const first=step('1',T.where(bank),copyRow(tr('銀行','Bank'),(locale==='zh'?bank:bankEnglish(bank))+(code?tr(`（代碼 ${code}）`,` (code ${code})`):''),code),accountRow(p.bank_account));if(holder)first.append(n('p',tr('戶名','Account holder')+'：'+holder,'lp-sub'));
   if(o.payment_method==='bank'){box.append(first,step('2',T.amount,amountRow()),step('3',T.report,list(T.proof)),n('p',tr(...PAY_FAILED),'lp-sub'),again());return}
   // 無卡存款：說清楚去哪台 ATM、選哪個功能；存不進去時怎麼辦收在一個可以點開的區塊。
-  const G=cardlessGuide(bank),warn=cardlessAmountWarning(due,bank,true,ownOrder()&&!o.received),up=roundUpFor(o),help=n('details',null,'pay-help');first.children[0].after(n('p',tr(...G.how),'lp-sub'),n('p',tr(...G.only),'lp-only'));
-  help.append(n('summary',tr(...CARDLESS_HELP)),list(G.help));box.append(first,step('2',T.amount,...(up?[copyRow(tr('存入金額','Amount to deposit'),money(up.deposit),String(up.deposit)),n('p',tr(`訂單金額 ${money(o.total)}，多存 ${money(up.credit)}`,`Order total ${money(o.total)}, plus ${money(up.credit)} extra`),'lp-sub')]:[amountRow()]),...(warn?[n('p',tr(...warn),'pay-closed')]:[])),help,step('3',T.report,list(T.proof)),again());return}
+  const G=cardlessGuide(bank),up=depositFor(o),warn=up?ROUND_UP_TEXT.note(o.total,up):cardlessAmountWarning(due,bank,true),help=n('details',null,'pay-help');first.children[0].after(n('p',tr(...G.how),'lp-sub'),n('p',tr(...G.only),'lp-only'));
+  help.append(n('summary',tr(...CARDLESS_HELP)),list(G.help));box.append(first,step('2',T.amount,up?copyRow(tr('存入金額','Amount to deposit'),money(up.deposit),String(up.deposit)):amountRow(),...(warn?[n('p',tr(...warn),'pay-closed')]:[])),help,step('3',T.report,list(T.proof)),again());return}
  box.append(amountRow());
 }
 function renderContact(o){const dl=$('contactList');dl.replaceChildren();const c=o.contact||{};for(const [k,zh,en] of [['line_name','LINE 名稱','LINE name'],['line_id','LINE ID','LINE ID'],['email','Email','Email'],['fb_name','FB 名稱','Facebook name']]){if((k==='fb_name'||k==='line_id')&&!c[k])continue;dl.append(n('dt',tr(zh,en)),n('dd',c[k]||''))}}
@@ -501,7 +506,8 @@ $('copyCode').onclick=()=>copyText(code,$('copyCode'));
 watchFieldErrors($('orderForm'));
 $('orderForm').onsubmit=e=>{e.preventDefault();if(busy)return;
  if(!service.pending){const f=$('orderForm');const errors=checkFields('order',{...Object.fromEntries(new FormData(f)),accepted_terms:f.accepted_terms.checked},{method,captcha:preview||!!captchaToken,p8591Pattern:P8591_MEMBER_PATTERN});if(showFieldErrors(f,errors,tr)){tell('','');return}}
- syncCart();let payload;try{payload=service.pending?.payload??checkoutPayload({...Object.fromEntries(new FormData($('orderForm'))),payment_method:method,accepted_terms:$('orderForm').accepted_terms.checked},okCart(),products,config,crypto.randomUUID());if(!service.pending&&config.discounts){const sum=payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0);payload.discount=discountSeen(bestNow(sum,payload.payment_method),sum)}}catch(err){tellError(err);return}
+ syncCart();let payload;try{payload=service.pending?.payload??checkoutPayload({...Object.fromEntries(new FormData($('orderForm'))),payment_method:method,accepted_terms:$('orderForm').accepted_terms.checked},okCart(),products,config,crypto.randomUUID());if(!service.pending&&config.discounts){const sum=payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0);payload.discount=discountSeen(bestNow(sum,payload.payment_method),sum)}
+  if(!service.pending){const up=roundUpNow();if(up){if(agreedKey!==roundUpKey(up)){agreeMissing=true;renderCardlessNote();$('methodNote').scrollIntoView({block:'center'});$('roundUpAgree')?.focus({preventScroll:true});return}payload.round_up=up}}}catch(err){tellError(err);return}
  if(service.pending){submitOrder(payload);return}
  confirming=payload;
  // An 8591 number outside the usual 6-7 digits needs the buyer's explicit confirmation first.
@@ -525,8 +531,7 @@ function confirmSummary(payload){
  {const r=PAY_ROUTES[payRoute(payload.payment_method)];if(r)row('🧭 '+tr('付款流程','How to pay'),routeLines(payRoute(payload.payment_method),config).map(l=>tr(...l)).join('\n'),'route-row')}
  if(subtotal<full){const d=config?.discounts?.personal?.find(d=>d.id===payload.discount.id)||{kind:'percent',value:config?.discounts?.site?.percent};row(tr('原價','Original price'),money(full));row(tr(...discountName({source:payload.discount.source,...d})),'−'+money(full-subtotal))}
  row('💰 '+tr('總金額','Total'),p8591?`${money(p8591.payable)}（${tr('含 8591 手續費','incl. 8591 fee')} ${money(p8591.fee)}）`:isOverseas(payload.payment_method)?`${money(subtotal)}（${tr('新台幣參考價，實際以報價為準','NT$ reference; the quote is final')}）`:money(subtotal),'total-row');
- const bank=String(config?.cardless_banks?.[payload.payment_method]||'').trim(),up=(preview||memberOrder())&&!overCardlessLimit(subtotal,bank)&&cardlessRoundUp(subtotal,payload.payment_method);
- if(up)row(tr('ATM 存入金額','ATM deposit'),tr(`${money(up.deposit)}（多存的 ${money(up.credit)} 不退款，確認收款後發成折扣）`,`${money(up.deposit)} (the extra ${money(up.credit)} is not refunded; it becomes a discount after we confirm payment)`));
+ if(payload.round_up)row(tr('ATM 存入金額','ATM deposit'),tr(`${money(payload.round_up.deposit)}（多的 ${money(payload.round_up.credit)} 轉成折扣，不退現金）`,`${money(payload.round_up.deposit)} (the extra ${money(payload.round_up.credit)} becomes a discount, not cash)`));
  const det=n('details',null,'confirm-items');det.open=true;
  det.append(n('summary',tr(`訂單明細（${lines.length} 款・共 ${units} 件）`,`Order details (${lines.length} product${lines.length===1?'':'s'} · ${units} item${units===1?'':'s'})`)));
  const ul=n('ul');for(const {p,qty} of lines){const li=n('li'),info=n('span',null,'confirm-line');info.append(n('span',locale==='zh'?p.name:(p.name_en||p.name)),n('small',(p.sku?p.sku+' · ':'')+money(p.price)+' × '+qty,'confirm-sub'));const note=accountNote(p);if(note)info.append(n('small',tr(...note),'account-note'));li.append(info,n('span',money(p.price*qty),'confirm-price'));ul.append(li)}
@@ -611,9 +616,9 @@ function settleReport(o){settleCancel(o);if(!reportUnsure)return;reportUnsure=fa
  else if(!$('paymentForm').hidden)reportStatus(['目前還沒有收到剛才的付款回報，填寫內容和截圖都還在。已付款請勿重複付款，請再按一次「送出付款回報」。','We have not received your payment report yet. Your details and screenshots are still here. If you already paid, do not pay again; press "Submit payment report" once more.'])}
 watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null)});
 $('paymentForm').onsubmit=e=>{e.preventDefault();if(blocked||busy||reportSending||!current||!['pay','report_only'].includes(payInfoMode(shown(current))))return;const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
- const {errors,mismatch}=checkReport(v,{method:current?.payment_method,total:roundUpFor(current)?.deposit??current?.total,createdAt:current?.created_at,proofs:proofs.length});
+ const {errors,mismatch}=checkReport(v,{method:current?.payment_method,total:depositFor(current)?.deposit??current?.total,createdAt:current?.created_at,proofs:proofs.length});
  if(showFieldErrors(f,errors,tr)){reportStatus(MESSAGES[errors[0].code]);return}
- const key=[v.amount,current?.total].join('|'),expected=roundUpFor(current)?.deposit??current?.total;
+ const key=[v.amount,current?.total].join('|'),expected=depositFor(current)?.deposit??current?.total;
  if(mismatch&&reportConfirmKey!==key){reportConfirmKey=key;reportStatus([`填的金額 NT$ ${v.amount} 和這筆訂單應付 NT$ ${expected} 不同。確認無誤請再按一次「送出付款回報」。`,`The amount NT$ ${v.amount} differs from the NT$ ${expected} due for this order. If it is correct, press "Submit payment report" again.`]);return}
  const paid_at=`${v.paid_date}T${String(v.paid_hour).padStart(2,'0')}:${String(v.paid_minute).padStart(2,'0')}:00+08:00`;
  const report={amount:Number(v.amount),paid_at:new Date(paid_at).toISOString(),...(v.last_five?{last_five:v.last_five}:{})};

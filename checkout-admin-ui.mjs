@@ -389,12 +389,12 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
  // 少收時選差額算手續費或折讓（預設手續費）；差額 5 元以上再跳一次確認，不到 5 元照實記帳但不吵。
  // draft：上一次被新回報擋下的金額和差額種類，總額沒變才帶回來。
  function payDialog(s,note,submit,draft=null){
-  const d=el('dialog',null,'temp-password pay-dialog'),input=document.createElement('input');input.inputMode='text';input.value=draft?.text??String(s.round_up?.deposit??s.total);input.setAttribute('aria-label','實收金額（NT$）');input.autocomplete='off';
+  const d=el('dialog',null,'temp-password pay-dialog'),input=document.createElement('input');input.inputMode='text';input.value=draft?.text??String(s.round_up?.auto?s.round_up.deposit:s.total);input.setAttribute('aria-label','實收金額（NT$）');input.autocomplete='off';
   const minus=el('button','−','alt step'),plus=el('button','＋','alt step'),out=el('p',null,'pay-result'),kindBox=el('fieldset',null,'pay-kind');minus.type=plus.type='button';
   minus.setAttribute('aria-label','少 1 元（長按連續）');plus.setAttribute('aria-label','多 1 元（長按連續）');
   kindBox.append(el('legend','差額算'));let kind=draft?.kind??'fee';for(const [k,label] of [['fee','手續費'],['discount','折讓（少收給客人）']]){const l=el('label'),r=document.createElement('input');r.type='radio';r.name='settle_kind';r.value=k;r.checked=k===kind;r.onchange=()=>{kind=k;show()};l.append(r,document.createTextNode(' '+label));kindBox.append(l)}
   const ok=el('button','確認收款','big-action ok'),cancel=el('button','取消','alt');ok.type=cancel.type='button';
-  const read=()=>parseReceived(input.value),up=s.round_up;
+  const read=()=>parseReceived(input.value),up=s.round_up?.auto?s.round_up:null;
   function show(){const r=read();kindBox.hidden=true;ok.disabled=true;out.className='pay-result';
    if(!r){out.textContent='請輸入金額，例如 345 或 350-5';out.classList.add('bad');return}
    if(up&&r.value===up.deposit){ok.disabled=false;out.textContent=`= NT$ ${r.value}（訂單 NT$ ${s.total}，多存的 NT$ ${up.credit} 會發成這位會員的折扣）`;return}
@@ -416,7 +416,7 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
    // 失敗時視窗留著，金額和差額種類都不用重打；成功才關。
    submit({received:r.value,...(gap?{diff_kind:kind}:{}),...(r.expr?{expr:r.expr}:{})},{text:input.value,kind,total:s.total},gap?`已確認收款 NT$ ${r.value}（${name} NT$ ${gap}），訂單待交付。`:'已確認收款，訂單待交付。',()=>{d.close();d.remove()})};
   cancel.onclick=()=>{d.close();d.remove()};
-  d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),...(up?[el('p',`無卡存款有零頭：客人應該存 NT$ ${up.deposit}。銀行入帳真的是這個金額再按；只收到 NT$ ${s.total} 就改成 ${s.total}。`,'muted')]:[]),noteBox(note),...(draft?[el('p','已保留你剛才輸入的金額，核對回報後再按確認。','muted pay-kept')]:[]),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
+  d.append(el('h3',`確認收款 ${s.code}`),el('p',`訂單總額 NT$ ${s.total}。按下後記一筆收款（時間記為現在），訂單變成「已付款・待交付」。`,'muted'),...(up?[el('p',`客人下單時同意存到整百：應該存 NT$ ${up.deposit}。銀行入帳真的是這個金額再按；只收到 NT$ ${s.total} 就改成 ${s.total}。`,'muted')]:s.round_up?[el('p',`這張單應存 NT$ ${s.round_up.deposit}，但客人回報的金額不同或付款有可疑提醒，不會自動發折扣。請先對帳；差額要給折扣的話，請店主到會員頁手動發。`,'muted warn')]:[]),noteBox(note),...(draft?[el('p','已保留你剛才輸入的金額，核對回報後再按確認。','muted pay-kept')]:[]),el('label','實收金額（NT$）'),row,out,kindBox,ok,cancel);
   document.body.append(d);d.showModal();show();input.select();d.scrollTop=0;
  }
  // 動作已經成功，只是畫面沒更新：要說清楚，不能讓人以為失敗又重按。
@@ -480,7 +480,7 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
   async extendOrder(order,body,actions){const version=epoch,read={...ticket(),versions:new Map([[order.id,order.updated_at]])},timingData=rpc('admin_checkout_timing','get',{id:order.id}).catch(()=>null);let data;try{data=await rpc('admin_checkout','detail',{id:order.id})}catch(error){if(error.code==='P0002'||missing(error))return;throw error}if(version!==epoch)return;
    for(const b of actions.querySelectorAll('button'))if(['編輯資料／品項','完成交付並扣庫存'].includes(b.textContent)||b.textContent==='變更處理狀態'&&!refundable(order))b.remove();else if(b.textContent==='變更處理狀態')b.textContent=refundLabel(order);
    remember([data.snapshot],read);onOrders();
-   const s={...data.snapshot,round_up:data.round_up??data.settlement?.round_up??null},c=s.contact||{},r=data.report,settled=data.settlement,st=ownerStatus(s),raw=[...body.childNodes],tools=[...actions.querySelectorAll(':scope > button')];
+   const s={...data.snapshot,round_up:data.round_up??(data.settlement?.round_up?{...data.settlement.round_up,auto:true}:null)},c=s.contact||{},r=data.report,settled=data.settlement,st=ownerStatus(s),raw=[...body.childNodes],tools=[...actions.querySelectorAll(':scope > button')];
    const live=el('p',null,'sr-only');live.setAttribute('role','status');const say=t=>{live.textContent=t};
    // 1. 第一屏：狀態與下一步、金額、客人 LINE
    const focus=el('section',null,'order-focus'),head=el('div',null,'checkout-head'),amount=mainAmount(s,settled),deadline=deadlineText(s);head.append(el('span',st.label,'status-pill big tone-'+st.tone),el('h3',s.code||''));

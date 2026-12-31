@@ -229,7 +229,7 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
   });
 
   // 無卡存款存到整百（cardless-round-up.sql）
-  const odd = async (key, member) => { const id = (await q("select id from products where public_price_twd=150"))[0]?.id ?? (await q("insert into products(sku,name_zh,public_price_twd) values('ODD-150','零頭測試',150) returning id"))[0].id; await q('insert into inventory_balances(product_id,quantity_on_hand) values($1,50) on conflict(product_id) do update set quantity_on_hand=50', [id]); await q("update app_settings set value=jsonb_set(jsonb_set(value,'{payment_methods,cardless}',$1::jsonb),'{max_unpaid_per_buyer}','9') where key='self_checkout'", [JSON.stringify({bank_name: '中國信託', bank_code: '822', bank_account: '000012345678', account_name: '測試'})]); return api('create', {...order('會員甲', member), payment_method: 'cardless', items: [{id, qty: 1, expected_price: 150}], discount: {source: 'none', payable: 150}}, key.repeat(64)); };
+  const odd = async (key, member, agree) => { const id = (await q("select id from products where public_price_twd=150"))[0]?.id ?? (await q("insert into products(sku,name_zh,public_price_twd) values('ODD-150','零頭測試',150) returning id"))[0].id; await q('insert into inventory_balances(product_id,quantity_on_hand) values($1,50) on conflict(product_id) do update set quantity_on_hand=50', [id]); await q("update app_settings set value=jsonb_set(jsonb_set(value,'{payment_methods,cardless}',$1::jsonb),'{max_unpaid_per_buyer}','9') where key='self_checkout'", [JSON.stringify({bank_name: '中國信託', bank_code: '822', bank_account: '000012345678', account_name: '測試'})]); return api('create', {...order('會員甲', member), payment_method: 'cardless', items: [{id, qty: 1, expected_price: 150}], discount: {source: 'none', payable: 150}, ...(agree ? {round_up: {deposit: 200, credit: 50}} : {})}, key.repeat(64)); };
   const gifts = async () => q("select value,expires_at from private.member_discounts where reason like '無卡存款%'"), pay = async code => { await page.fill('.checkout-panel input[type=search]', code); await page.press('.checkout-panel input[type=search]', 'Enter'); await page.waitForFunction(c => { const r = [...document.querySelectorAll('.checkout-panel .checkout-row strong')]; return r.length === 1 && r[0].textContent === c; }, code); await page.click('.checkout-panel .checkout-row button'); await openDetail(); await page.getByRole('button', {name: /確認收款 NT\$ 150/}).click(); await page.waitForSelector('.pay-dialog[open]'); };
   await q("update private.member_discounts set revoked_at=now() where revoked_at is null and order_id is null");
   await step('E1 還沒套用存整百 SQL：預設仍是訂單金額，不能填 200', async () => {
@@ -237,16 +237,21 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
   });
   await db.exec(fs.readFileSync(path.join(root, 'supabase/review/cardless-round-up.sql'), 'utf8'));
   await step('E2 會員的無卡存款 150 元：預填 200、寫明多存 50 發折扣；確認後真的發一張、收款記 150', async () => {
-    const o = await odd('f', memberId); await pay(o.code); assert.equal(await page.inputValue('.pay-dialog input'), '200'); assert.match(await page.innerText('.pay-dialog'), /應該存 NT\$ 200[\s\S]*多存的 NT\$ 50 會發成這位會員的折扣/);
+    const o = await odd('f', memberId, true); await pay(o.code); assert.equal(await page.inputValue('.pay-dialog input'), '200'); assert.match(await page.innerText('.pay-dialog'), /應該存 NT\$ 200[\s\S]*多存的 NT\$ 50 會發成這位會員的折扣/);
     for (const bad of ['199', '151', '300']) { await page.fill('.pay-dialog input', bad); assert.ok(await page.locator('.pay-dialog button.ok').isDisabled(), bad); } await page.fill('.pay-dialog input', '150'); assert.match(await page.innerText('.pay-result'), /全額，不發折扣/); await page.fill('.pay-dialog input', '200');
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await noOverflow(); } if (shots) await page.locator('.pay-dialog').screenshot({path: path.join(shots, 'E2-pay-390.png')});
     await page.locator('.pay-dialog button.ok').click(); await note('多存的 NT$ 50 已發成折扣'); assert.deepEqual(await gifts(), [{value: 50, expires_at: null}]); assert.equal((await q('select received_amount_twd r from orders where id=$1', [o.id]))[0].r, 150);
     await page.click('#orderDetailDialog .order-more > summary'); assert.match(await page.textContent('#orderDetailDialog'), /實際存入 NT\$ 200，差額 NT\$ 50 已發成折扣/); await page.click('#orderDetailDialog >> text=關閉');
   });
-  await step('E3 只收到 150：改填 150，不發折扣；訪客訂單維持原樣', async () => {
+  await step('E3 只收到 150：改填 150，不發折扣；沒同意過的和訪客訂單維持原樣', async () => {
     await q('update private.member_discounts set revoked_at=now() where order_id is null and revoked_at is null'); // 剛發的折扣會自動套用，先收回才會是 150 元
-    const o = await odd('b', memberId); await pay(o.code); await page.fill('.pay-dialog input', '150'); await page.locator('.pay-dialog button.ok').click(); await note('已確認收款，訂單待交付'); assert.equal((await gifts()).length, 1); await page.click('#orderDetailDialog >> text=關閉');
-    const g = await odd('c'); await pay(g.code); assert.equal(await page.inputValue('.pay-dialog input'), '150'); await page.locator('.pay-dialog').getByRole('button', {name: '取消', exact: true}).click(); await page.click('#orderDetailDialog >> text=關閉');
+    const o = await odd('b', memberId, true); await pay(o.code); await page.fill('.pay-dialog input', '150'); await page.locator('.pay-dialog button.ok').click(); await note('已確認收款，訂單待交付'); assert.equal((await gifts()).length, 1); await page.click('#orderDetailDialog >> text=關閉');
+    for (const [key, who] of [['c'], ['d', memberId]]) { const g = await odd(key, who); await pay(g.code); assert.equal(await page.inputValue('.pay-dialog input'), '150'); assert.doesNotMatch(await page.innerText('.pay-dialog'), /整百|應存/); await page.locator('.pay-dialog').getByRole('button', {name: '取消', exact: true}).click(); await page.click('#orderDetailDialog >> text=關閉'); }
+  });
+  await step('E4 客人回報的金額不同：不預填整百、寫明不會自動發，不能填 200', async () => {
+    const o = await odd('7', memberId, true); await q("update app_settings set value=value||jsonb_build_object('payment_report',jsonb_build_object('amount',150,'paid_at',now(),'proofs','[]'::jsonb),'reported_at',now()) where key='checkout_order:'||$1::text", [o.id]);
+    await pay(o.code); assert.equal(await page.inputValue('.pay-dialog input'), '150'); assert.match(await page.innerText('.pay-dialog'), /應存 NT\$ 200[\s\S]*不會自動發折扣/); await page.fill('.pay-dialog input', '200'); assert.ok(await page.locator('.pay-dialog button.ok').isDisabled()); await noOverflow(); if (shots) await page.locator('.pay-dialog').screenshot({path: path.join(shots, 'E4-mismatch-390.png')});
+    await page.locator('.pay-dialog').getByRole('button', {name: '取消', exact: true}).click(); await page.click('#orderDetailDialog >> text=關閉');
   });
 
   await browser.close(); server.close();

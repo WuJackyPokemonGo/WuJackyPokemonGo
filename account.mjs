@@ -1,5 +1,5 @@
 import {createMemberService,MEMBER_ERRORS} from './member-service.mjs';
-import {createCheckoutService,CHECKOUT_ERRORS,CLOCK_METHODS,orderMethodName,p8591Region,p8591Status,p8591AmountLines,overseasStatus,taipeiShort,validDeadline} from './checkout-service.mjs';
+import {createCheckoutService,CHECKOUT_ERRORS,CLOCK_METHODS,orderMethodName,ROUND_UP_TEXT,p8591Region,p8591Status,p8591AmountLines,overseasStatus,taipeiShort,validDeadline} from './checkout-service.mjs';
 import {getLocale,setLocale} from './storefront-locale.mjs';
 import {applyContactLink} from './contact.mjs';
 import {checkFields,showFieldErrors,watchFieldErrors} from './form-errors.mjs';
@@ -45,7 +45,7 @@ function render(){
  else if(unread){const again=n('button',tr('重試','Try again'),'secondary');again.type='button';again.id='retryLoad';again.onclick=retry;const text=n('p',tr(...unread));text.setAttribute('role','alert');box.append(text,again)}
  else if(!orders.length)box.append(n('p',tr('目前還沒有訂單。','No orders yet.'),'small'));
  // 最新的訂單放最上面並標示
- [...orders].sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).forEach((o,i)=>{const a=n('a',null,'order-row');if(!i)a.append(n('span',tr('最新訂單','Latest order'),'order-latest'));a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)});
+ [...orders].sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)).forEach((o,i)=>{const a=n('a',null,'order-row');if(!i)a.append(n('span',tr('最新訂單','Latest order'),'order-latest'));a.href='checkout.html?order='+encodeURIComponent(o.id);a.append(n('strong',o.code),n('span',statusOf(o),'order-status'),n('small',fmt(o.created_at)+' · '+money(o.total)+' · '+methodName(o)));if(o.round_up?.given)a.append(n('small',tr(...ROUND_UP_TEXT.given(o.round_up))));if(o.p8591?.payable!=null){const [zh,en]=p8591AmountLines(o.p8591);a.append(n('small',(locale==='zh'?zh:en).join(locale==='zh'?'｜':' | '),'p8591-lines'))}box.append(a)});
 }
 // 我的折扣：沒有折扣就整塊不顯示；讀不到要說讀不到。和訂單分開讀、分開失敗。
 let gifts=null,giftTurn=0,giftTimer=null,giftAt=0,opening=null;// gifts：null 還沒讀到、'failed' 讀不到、陣列是清單
