@@ -32,7 +32,7 @@ const messages=createMessages({doc:document,box:$('message')});
 const operationsUI=initOperationsUI({client,journal,run,notify,getProducts:()=>products,refreshProducts:refresh,orderInfo:o=>checkoutUI.orderInfo(o),onReload:()=>checkoutUI.loadActions().catch(()=>{}),findCode:code=>checkoutUI.findCode(code),extendOrder:async(...args)=>{await financeUI.extendOrder(...args);await checkoutUI.extendOrder(...args)},extendPurchase:(...args)=>financeUI.extendPurchase(...args)});
 const financeUI=initFinanceUI({client,run,notify,operations:operationsUI,getProducts:()=>products});
 const readActive=createActiveCheckout(client);
-const todayUI=initTodayUI({client,run,readActive,readVisitors:createActiveVisitors(client),openOrder:id=>operationsUI.openOrder(id),loadList:()=>checkoutUI.loadOpen(),memberChanges:()=>checkoutUI.memberChanges(),showCustomers:()=>$('tabCustomers').click(),actionRows:list=>checkoutUI.actionRows(list),onList:list=>checkoutUI.acceptList(list)});
+const todayUI=initTodayUI({client,run,readActive,readVisitors:createActiveVisitors(client),openOrder:id=>operationsUI.openOrder(id),loadList:()=>checkoutUI.loadOpen(),memberChanges:()=>checkoutUI.memberChanges(),showCustomers:()=>$('tabCustomers').click(),actionRows:list=>checkoutUI.actionRows(list),noteRows:(rows,warn)=>checkoutUI.noteRows(rows,warn),onList:list=>checkoutUI.acceptList(list)});
 $('tabToday').onclick=()=>run(async()=>{operationsUI.showView('today');await todayUI.load()});
 // 在今日總覽處理完訂單、關掉訂單視窗後，重新整理總覽的數字和清單。
 $('orderDetailDialog')?.addEventListener('close',()=>{if(operationsUI.currentView()==='today')refreshToday()});

@@ -2,6 +2,7 @@
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 import {isOverseas,orderMethodName,ownerStatus} from './checkout-service.mjs';
 import {actionKind} from './order-focus.mjs';
+import {noteLine,noteTitle} from './order-note.mjs';
 import {createActiveBlock,visitorRows} from './active-checkout-ui.mjs';
 const money=v=>'NT$ '+Number(v||0).toLocaleString('en-US');
 const METHOD={bank:'轉帳／匯款',cardless:'無卡存款',cardless2:'無卡存款（第二家）',p8591:'8591',linepay:'LINE Pay'};
@@ -26,8 +27,8 @@ const REPORT_CARDS=['sales','receipts','low_stock'];
 // Jacky 12/07：平常只看總覽，所以所有還沒結束的單都列出來（已完成、已取消、逾時取消不列）。
 const RANK={reported:0,to_deliver:1,awaiting_store:2,awaiting_contact:3,contacted:4,store_open:5,awaiting:6,other:7};
 export function todayQueue(list){return (list?.orders||[]).map(o=>({...o,queue:o.state==='other'&&o.status==='arrived_for_check'?'to_deliver':o.state})).filter(o=>o.queue in RANK)
- .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:ownerStatus(o).label,queue:o.queue,needsAction:actionKind(o)!=null}))}
-export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()=>0,showCustomers=()=>{},actionRows=()=>[],onList=()=>{},readActive=async()=>({state:'missing'}),readVisitors=async()=>({state:'missing'})}){
+ .sort((a,b)=>RANK[a.queue]-RANK[b.queue]||String(a.created_at).localeCompare(String(b.created_at))).map(o=>({id:o.id,code:o.code,total:o.total,method:isOverseas(o.payment_method)?orderMethodName(o.payment_method)[0]:METHOD[o.payment_method]||o.payment_method||'',name:o.contact?.line_name||'',label:ownerStatus(o).label,queue:o.queue,customer_note:o.customer_note,shopNote:!!o.manual||o.self===false,needsAction:actionKind(o)!=null}))}
+export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()=>0,showCustomers=()=>{},actionRows=()=>[],noteRows=rows=>{for(const [,row] of rows)row.append(noteLine(undefined))},onList=()=>{},readActive=async()=>({state:'missing'}),readVisitors=async()=>({state:'missing'})}){
  const box=document.getElementById('todayWorkspace');if(!box)return {load:async()=>{},clear(){}};
  const cards=el('div',null,'metrics today-cards'),todo=el('div'),queue=el('div'),changed=el('div'),date=el('p',null,'muted'),refresh=el('button','↻ 重新整理','alt');refresh.type='button';
  const steps=el('ol',null,'today-steps');for(const s of TODAY_STEPS)steps.append(el('li',s));
@@ -53,8 +54,9 @@ export function initTodayUI({client,run,openOrder,loadList,memberChanges=async()
   const rows=todayQueue(list).filter(o=>!o.needsAction);queue.replaceChildren();
   if(list?.missing?.waiting)queue.append(el('p',`還有 ${list.missing.waiting} 筆沒列出，請到「訂單管理」的自助下單訂單查看。`,'note-failed'));
   if(!rows.length&&!list?.missing?.waiting)queue.append(el('p','沒有等客人付款的訂單。','muted'));
-  for(const o of rows){const row=el('div',null,'checkout-row');row.append(el('span',o.label,'status-pill today-'+o.queue),el('strong',o.code),el('span',`${money(o.total)}・${o.method}${o.name?'・'+o.name:''}`));
-   const b=el('button','開啟訂單','alt');b.type='button';b.dataset.order=o.id;b.onclick=()=>run(()=>openOrder(o.id));row.append(b);queue.append(row)}
+  const unread=[];for(const o of rows){const row=el('div',null,'checkout-row');row.append(el('span',o.label,'status-pill today-'+o.queue),el('strong',o.code),el('span',`${money(o.total)}・${o.method}${o.name?'・'+o.name:''}`));
+   const b=el('button','開啟訂單','alt');b.type='button';b.dataset.order=o.id;b.onclick=()=>run(()=>openOrder(o.id));row.append(b);queue.append(row);if(o.customer_note===undefined)unread.push([o.id,row]);else row.append(noteLine(o.customer_note,noteTitle(!o.shopNote)))}
+  if(unread.length)noteRows(unread,m=>queue.prepend(m));
   // 自動更新時，用鍵盤停在某張單的人不會被丟回頁首。
   if(at)[...box.querySelectorAll('button[data-order]')].find(b=>b.dataset.order===at)?.focus({preventScroll:true});
  }

@@ -139,7 +139,7 @@ const discountLines=(best,due)=>[[tr('原價','Original price'),money(best.origi
 function renderCardlessNote(){const box=$('methodNote'),on=['cardless','cardless2'].includes(method)&&!current;box.hidden=!on;box.replaceChildren();if(!on)return;
  const bank=String(config?.cardless_banks?.[method]||'').trim(),{hold}=orderRules(config),warn=cardlessAmountWarning(cartReady()?cartSubtotal():0,bank);
  box.append(n('p',tr(...cardlessChoice(bank,hold===null?null:duration(hold)))));if(warn)box.append(n('p',tr(...warn),'pay-closed'))}
-function renderTotal(){if(pendingBlocked())return;const box=$('total'),order=service?.pending,sum=order?order.payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0):rawSubtotal();
+function renderTotal(){if(pendingBlocked()||orderInStep())return;const box=$('total'),order=service?.pending,sum=order?order.payload.items.reduce((s,i)=>s+i.expected_price*i.qty,0):rawSubtotal();
  // 重試中的訂單：照送出時記下的應付金額，不用現在的折扣重算。
  const seen=order?.payload.discount,best=order?(seen&&seen.source!=='none'?{...seen,original:sum,amount:sum-seen.payable}:null):bestNow(sum),label=order?tr('原訂單商品合計 ','Total of this order '):tr('商品合計 ','Total ');
  box.classList.toggle('has-discount',!!best);
@@ -192,7 +192,24 @@ function renderPending(box,order){
   box.append(row)}
  renderTotal();renderCardlessNote();renderP8591Preview();
 }
+// 訂單成立後，步驟 01 改放這張訂單（預設收合），不再顯示已經清空的購物車。同時有另一筆結果待確認時，仍顯示待確認的那筆。
+const orderInStep=()=>!!current&&!booting&&!service?.pending;
+function orderHeading(o){if(o.auto_cancelled||o.status==='cancelled')return ['訂單已取消','Order cancelled'];if(o.status==='refunded')return ['訂單已退款','Order refunded'];if(o.expired)return ['訂單期限已過','Order deadline passed'];
+ return justDone?['本次訂單已成立','This order is placed']:['訂單已成立','Order placed']}
+function renderStepOne(){const items=$('items'),title=items.closest('.card')?.querySelector('h2'),link=$('total').nextElementSibling,on=orderInStep();
+ const [zh,en]=on?orderHeading(shown(current)):['確認購物車','Review your cart'];if(title){title.dataset.zh=zh;title.dataset.en=en;title.textContent=tr(zh,en)}$('total').hidden=on;
+ // 購物車另外留入口：還有商品就去購物車，空的就回賣場。
+ const left=on?(preview?cart:cartStore.read()).length:0,[a,b]=!on?['回賣場調整商品','Edit items in the store']:left?[`購物車還有 ${left} 項商品，去看看 →`,`${left} item(s) still in your cart. View cart →`]:['回賣場選購 →','Back to the store →'];
+ if(link){link.dataset.zh=a;link.dataset.en=b;link.textContent=tr(a,b);link.setAttribute('href',left?'checkout.html':'shop.html')}
+ if(!on)return false;
+ // 登入的人換了：和訂單內容一起收起。
+ const open=!!items.querySelector('details')?.open;items.replaceChildren();$('cartWarning')?.setAttribute('hidden','');if(withheld())return true;
+ const o=current,list=o.items||[],units=list.reduce((sum,i)=>sum+i.quantity,0),box=n('details',null,'ordered-items');box.open=open;
+ box.append(n('summary',units?tr(`查看這張訂單的商品（${units} 件・${money(o.total)}）`,`View items in this order (${units} · ${money(o.total)})`):tr(`訂單 ${o.code}・${money(o.total)}`,`Order ${o.code} · ${money(o.total)}`)));
+ for(const i of list){const p=products.find(p=>p.name===i.name),row=n('div',null,'item');row.append(n('strong',locale==='zh'?i.name:(p?.name_en||i.name)),n('small',(i.unit_price==null?'':money(i.unit_price)+' × ')+i.quantity));box.append(row)}
+ items.append(box);return true}
 function renderCart(){
+ if(renderStepOne()){renderCardlessNote();renderP8591Preview();return}
  const box=$('items');box.replaceChildren();if(booting||loadFailed){const rows=Math.max(1,Math.min(cart.length,6));for(let i=0;i<rows;i++){const r=n('div',null,'item loading-row');r.append(n('strong',i?'\u00a0':loadFailed?tr('購物車暫時無法載入','Your cart could not be loaded'):tr('正在載入購物車…','Loading your cart…'),'loading'),n('small','\u00a0'),n('span',null,'loading-qty'));box.append(r)}return}if(service?.pending){renderPending(box,service.pending);return}const problems=[];
  if(buyNow&&!current)box.append(buyNowBanner());
  const held=cart.filter(i=>!isOk(i));if(held.length&&!current&&!buyNow){const b=n('p',tr('購物車還有 {n} 項需要先處理，這次不會一起結帳，會留在購物車。','{n} cart line(s) need attention and will not be included in this order; they stay in your cart.').replace('{n}',held.length),'held-banner');box.append(b)}
@@ -282,7 +299,7 @@ let openedAs='',veiled=false;
 const personGone=()=>veiled||!!away,withheld=()=>personGone()&&(!current||!code);
 const paintMessage=()=>{$('message').hidden=blocked||withheld()&&orderMessage};
 function reveal(back=false){
- paintMessage();
+ paintMessage();if(orderInStep())renderStepOne();
  if(current)$('result').hidden=blocked||withheld();
  if(withheld())$('contactCard').classList.add('put-away');else if(back||!blocked)$('contactCard').classList.remove('put-away');
  if(personGone())$('memberBar').hidden=true;else if((back||!blocked)&&(profile||(booting||loadFailed)&&members?.session))$('memberBar').hidden=false}
