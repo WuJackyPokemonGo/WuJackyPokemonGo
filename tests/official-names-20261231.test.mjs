@@ -62,3 +62,8 @@ test('SQL：預檢、套用、核對、重跑、退回；有一件不同就整�
  await db.exec(back);assert.equal(await all(),start);await db.exec(back);assert.equal(await all(),start);assert.deepEqual(bad(await run(pre)),[]);assert.equal(await logs(),168);
  await db.close();
 });
+test('WJ-0245：括號不重疊，改寫後搜「紅球」仍只命中烈空坐和水水獺',()=>{
+ const p=as(1).find(p=>p.sku==='WJ-0245');assert.match(p.description,/（紅白精靈球，Lv\. 15）/);assert.doesNotMatch(p.description,/（[^）]*（/);
+ for(const q of ['烈空坐 紅球','水水獺 公 紅球','烈空坐 精靈球','Rayquaza Poke Ball'])assert.ok(searchMatch(p,q),q);
+ for(const q of ['烈空坐 水墨 紅球','皮卡丘 紅球'])assert.ok(!searchMatch(p,q),q);
+});
