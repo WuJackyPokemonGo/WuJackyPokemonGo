@@ -21,7 +21,7 @@
 --   鎖的順序一律先訂單、再會員，和自動流程相同。
 --   先登錄收款、作廢後才取消的，也算收過款，同樣用 restore。
 -- 退款規則（Jacky 12/31）：實付的部分退現金，用掉的餘額還成購物餘額。目前全部人工：private.credit_rules.refund_mode＝manual。full 是整筆實收都退完、標成已退款時，自動歸還剩下的；部分退款一律人工，後台會列出照比例建議的金額。
--- 已取消的訂單目前沒有「恢復」功能。準時入帳但已取消、要照常出貨時（條款第 8 條）由人工處理：餘額已經歸還，店主要用更正扣回；不夠扣會被拒絕，不會變負數。
+-- 已取消的訂單目前沒有「恢復」功能。準時入帳但已取消、要照常出貨時（條款第 8 條）由人工處理：請客人重新下單，客人已經付過的錢用來對新訂單，不用再付一次；舊單的餘額已經歸還，不要用更正扣客人的餘額。
 -- 同意：需要存到整百的訂單，網頁要送客人勾選的文字版本（credit.agreed），否則不成立。訂單記下時間、條款版本、文字版本、付款方式、應付、應存、差額。
 -- 確認收款：要有同意紀錄、客人已回報、回報金額等於應存、沒有可疑提醒，而且實收填應存金額，才在同一個交易收款並發差額；同一張訂單只發一次。
 --   營收和收款紀錄記 P；settlement 另存 received 實際收到、goods 貨款、to_credit 轉餘額，對銀行帳用 received。
@@ -92,13 +92,18 @@ create table if not exists private.member_cash_outs(
  reference text check(reference~'^[0-9A-Z]{5}$'),
  -- 第一次按「開始退款」的時間和人。有值就代表錢可能已經退出去了。
  started_by uuid,started_at timestamptz,
+ -- 店主說已經退了，但末碼和同一天另一筆相同，還沒結案。有值就不能取消加回。
+ claimed_at timestamptz,
+ -- 末碼剛好和另一筆真的退款相同：記下是哪一筆，和店主怎麼確認是兩筆。
+ same_as uuid references private.member_cash_outs(id),note text check(length(note) between 2 and 200),
+ check((same_as is null)=(note is null)),check(same_as is null or state='done'),
  closed_by uuid,closed_at timestamptz,
  check((state='done')=(refunded_at is not null and reference is not null)),
  check(state<>'done' or started_at is not null),
  check((state='pending')=(closed_at is null)));
 create unique index if not exists member_cash_out_one_pending on private.member_cash_outs(user_id) where state='pending';
--- 同一天、同一種方式、同一個交易序號末碼只能確認一次，避免同一筆退款記兩次。
-create unique index if not exists member_cash_out_reference on private.member_cash_outs(channel,reference,((refunded_at at time zone 'Asia/Taipei')::date)) where state='done';
+-- 同一天、同一種方式、同一個交易序號末碼只能確認一次，避免同一筆退款記兩次。店主留下說明（same_as）的另一筆真退款除外。
+create unique index if not exists member_cash_out_reference on private.member_cash_outs(channel,reference,((refunded_at at time zone 'Asia/Taipei')::date)) where state='done' and same_as is null;
 revoke all on table private.member_cash_outs from public,anon,authenticated;
 
 -- 客人勾同意時看到的文字。網頁送來的版本要是目前這一版，否則不成立。改文字就新增一版，舊版原文不能改，日後查得到客人當時同意什麼。
@@ -290,7 +295,7 @@ create or replace function private.credit_entries(p_user uuid,p_admin boolean,p_
  with page as(select * from private.member_credit_entries where user_id=p_user and kind<>'use' and (p_before is null or seq<(select b.seq from private.member_credit_entries b where b.id=p_before and b.user_id=p_user)) order by seq desc limit 21),
   shown as(select * from page order by seq desc limit 20)
  select jsonb_build_object('entries',coalesce((select jsonb_agg(jsonb_build_object('id',e.id,'kind',e.kind,'source',e.source,'amount',e.amount,'created_at',e.created_at,'order_id',e.order_id,'order_code',(select o.public_code from public.orders o where o.id=e.order_id))||case when c.id is null then '{}'::jsonb else jsonb_build_object('state',c.state) end
-  ||case when p_admin then jsonb_build_object('refunded_at',c.refunded_at,'reference',c.reference,'cash',e.cash,'channel',e.channel,'reason',e.reason,'automatic',e.automatic,'created_by',(select u.email from auth.users u where u.id=e.created_by),'ref',e.ref) else '{}'::jsonb end order by e.seq desc) from shown e left join private.member_cash_outs c on c.id=e.id),'[]'::jsonb),'more',(select count(*)>20 from page))$$;
+  ||case when p_admin then jsonb_build_object('refunded_at',c.refunded_at,'reference',c.reference,'note',c.note,'cash',e.cash,'channel',e.channel,'reason',e.reason,'automatic',e.automatic,'created_by',(select u.email from auth.users u where u.id=e.created_by),'ref',e.ref) else '{}'::jsonb end order by e.seq desc) from shown e left join private.member_cash_outs c on c.id=e.id),'[]'::jsonb),'more',(select count(*)>20 from page))$$;
 revoke all on function private.credit_entries(uuid,boolean,uuid) from public,anon,authenticated;
 
 create or replace function private.checkout_credit(p_member uuid) returns jsonb language sql stable security definer set search_path='' as $$
@@ -317,16 +322,16 @@ revoke all on function private.cash_out_request(uuid,boolean) from public,anon,a
 -- 後台：list 看餘額和明細。其餘只有店主：grant 店家補償、overpaid 客人多付的現金、adjust 更正（pool：comp 店家補償、cash 客人的現金）、
 -- restore 退款歸還這張單用掉的餘額、restore_undo 撤回歸還；cash_out 預留退現金（填正數）、cash_out_start 開始退款、cash_out_done 確認已退、cash_out_cancel 取消預留。id 相同的重送只記一次。
 create or replace function private.admin_member_credit(p_action text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
-declare uid uuid:=(p_payload->>'user_id')::uuid;n integer;cash_part integer;src text;oid uuid;e private.member_credit_entries;c private.member_cash_outs;at timestamptz;tail text;fresh boolean:=false;advice bigint;key uuid:=(p_payload->>'id')::uuid;why text:=btrim(coalesce(p_payload->>'reason',''));how text:=p_payload->>'channel';code text:=nullif(upper(btrim(coalesce(p_payload->>'order_code',''))),'');
+declare uid uuid:=(p_payload->>'user_id')::uuid;n integer;cash_part integer;src text;oid uuid;e private.member_credit_entries;c private.member_cash_outs;twin private.member_cash_outs;at timestamptz;tail text;memo text:=nullif(btrim(coalesce(p_payload->>'note','')),'');fresh boolean:=false;advice bigint;key uuid:=(p_payload->>'id')::uuid;why text:=btrim(coalesce(p_payload->>'reason',''));how text:=p_payload->>'channel';code text:=nullif(upper(btrim(coalesce(p_payload->>'order_code',''))),'');
 begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
  if p_action='list' then return jsonb_build_object('owner',private.is_discount_owner(),'balance',private.credit_available(uid),'cash',private.credit_cash(uid),'compensation',private.credit_balance(uid)-private.credit_cash(uid),'refund_mode',(select refund_mode from private.credit_rules),
-  'pending_cash_out',(select jsonb_build_object('id',x.id,'amount',x.amount,'channel',x.channel,'created_at',x.created_at,'code',upper(left(x.id::text,8)),'started_at',x.started_at,'started_by',(select u.email from auth.users u where u.id=x.started_by),'order_code',(select o.public_code from public.orders o where o.id=x.order_id)) from private.member_cash_outs x where x.user_id=uid and x.state='pending'))||private.credit_entries(uid,true,(p_payload->>'before')::uuid);end if;
+  'pending_cash_out',(select jsonb_build_object('id',x.id,'amount',x.amount,'channel',x.channel,'created_at',x.created_at,'code',upper(left(x.id::text,8)),'started_at',x.started_at,'claimed_at',x.claimed_at,'started_by',(select u.email from auth.users u where u.id=x.started_by),'order_code',(select o.public_code from public.orders o where o.id=x.order_id)) from private.member_cash_outs x where x.user_id=uid and x.state='pending'))||private.credit_entries(uid,true,(p_payload->>'before')::uuid);end if;
  if not private.is_discount_owner() then raise insufficient_privilege using message='Only the owner can change credit';end if;
  if p_action is null or p_action not in('grant','overpaid','adjust','cash_out','cash_out_start','cash_out_done','cash_out_cancel','restore','restore_undo') then raise invalid_parameter_value using message='Unknown credit action';end if;
  if not exists(select 1 from public.customer_accounts where user_id=uid) then raise no_data_found using message='Member not found';end if;
- -- 原因是自由文字，只寫為什麼：拿掉日期和訂單編號後，還有連續 10 位以上的數字（帳號、卡號、電話）就不收。擋不到的寫法靠畫面提醒。
- if regexp_replace(regexp_replace(why,'20[0-9]{2}[-/.][0-9]{1,2}[-/.][0-9]{1,2}|WJ-[0-9A-Z-]+','x','gi'),'[[:space:]-]','','g')~'[0-9]{10}' then raise check_violation using message='Do not put account numbers in the reason';end if;
+ -- 原因是自由文字，只寫為什麼：拿掉日期和格式正確的訂單編號後，還有連續 10 位以上的數字（帳號、卡號、電話）就不收。擋不到的寫法靠畫面提醒。
+ if regexp_replace(regexp_replace(concat_ws(' x ',why,memo),'20[0-9]{2}[-/.][0-9]{1,2}[-/.][0-9]{1,2}|\mWJ-(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])-[A-HJ-NP-Z2-9]{4}(?![0-9A-Z])','x','gi'),'[[:space:]-]','','g')~'[0-9]{10}' then raise check_violation using message='Do not put account numbers in the reason';end if;
  -- 預留之後：先開始退款，再是兩種結尾：確認已退，或取消加回。只會有一種。
  if p_action in('cash_out_start','cash_out_done','cash_out_cancel') then
   select * into c from private.member_cash_outs where id=key and user_id=uid for update;
@@ -341,16 +346,30 @@ begin
    if c.state='done' and (c.refunded_at,c.reference) is not distinct from (at,tail) then return private.admin_member_credit('list',jsonb_build_object('user_id',uid))||private.cash_out_request(key,false);end if;
    if c.state<>'pending' then raise check_violation using message='This cash refund is already closed';end if;
    if c.started_at is null then raise check_violation using message='Press start before paying';end if;
-   if exists(select 1 from private.member_cash_outs x where x.state='done' and x.channel=c.channel and x.reference=tail and (x.refunded_at at time zone 'Asia/Taipei')::date=(at at time zone 'Asia/Taipei')::date) then raise unique_violation using message='This refund reference is already recorded';end if;
-   update private.member_cash_outs set state='done',refunded_at=at,reference=tail,closed_by=auth.uid(),closed_at=clock_timestamp() where id=key;
+   -- 同一天、同方式、同末碼已經有一筆：不當成錯誤，先記下「店主說已經退了」（之後不能取消加回），回那一筆讓店主核對。
+   -- 確定是另一筆真的退款，留下說明（note）才結案。
+   perform pg_advisory_xact_lock(hashtextextended(c.channel||tail||(at at time zone 'Asia/Taipei')::date,45));
+   select * into twin from private.member_cash_outs x where x.state='done' and x.channel=c.channel and x.reference=tail and (x.refunded_at at time zone 'Asia/Taipei')::date=(at at time zone 'Asia/Taipei')::date order by x.closed_at limit 1;
+   if twin.id is not null and memo is null then
+    update private.member_cash_outs set claimed_at=coalesce(claimed_at,clock_timestamp()) where id=key;
+    insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,after_data) values(auth.uid(),'customer_account',uid::text,'member_credit_cash_out_same_reference',jsonb_build_object('id',key,'same_as',twin.id,'refunded_at',at,'reference',tail));
+    return private.admin_member_credit('list',jsonb_build_object('user_id',uid))||private.cash_out_request(key,false)||jsonb_build_object('same_reference',jsonb_build_object('code',upper(left(twin.id::text,8)),'amount',twin.amount,'refunded_at',twin.refunded_at));
+   end if;
+   if length(memo) not between 2 and 200 then raise check_violation using message='Check the credit details';end if;
+   if twin.id is null then memo:=null;end if;
+   update private.member_cash_outs set state='done',same_as=twin.id,note=memo,refunded_at=at,reference=tail,closed_by=auth.uid(),closed_at=clock_timestamp() where id=key;
   else
    if c.state='cancelled' then return private.admin_member_credit('list',jsonb_build_object('user_id',uid))||private.cash_out_request(key,false);end if;
    if c.state<>'pending' then raise check_violation using message='This cash refund is already closed';end if;
+   -- 在鎖內比對：畫面看到的開始時間要和現在一樣，舊畫面不能取消別的頁面已經開始的退款。已開始的，還要店主確認查過付款紀錄、沒有退出去。
+   if not p_payload ? 'seen_started_at' or (p_payload->>'seen_started_at')::timestamptz is distinct from c.started_at then raise check_violation using message='This cash refund changed on another screen';end if;
+   if c.claimed_at is not null then raise check_violation using message='This cash refund was reported as paid';end if;
+   if c.started_at is not null and p_payload->>'unpaid_checked' is distinct from 'true' then raise check_violation using message='Check the payment record first';end if;
    if length(why) not between 2 and 200 then raise check_violation using message='Check the credit details';end if;
    update private.member_cash_outs set state='cancelled',closed_by=auth.uid(),closed_at=clock_timestamp() where id=key;
    perform private.credit_post(null,uid,'cash_out_cancel','manual',c.amount,c.order_id,key,why,false,c.amount);
   end if;
-  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason,after_data) values(auth.uid(),'customer_account',uid::text,'member_credit_'||p_action,why,jsonb_strip_nulls(jsonb_build_object('id',key,'amount',c.amount,'channel',c.channel,'order_id',c.order_id,'refunded_at',at,'reference',tail)));
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason,after_data) values(auth.uid(),'customer_account',uid::text,'member_credit_'||p_action,why,jsonb_strip_nulls(jsonb_build_object('id',key,'amount',c.amount,'channel',c.channel,'order_id',c.order_id,'refunded_at',at,'reference',tail,'same_as',twin.id,'note',memo)));
   return private.admin_member_credit('list',jsonb_build_object('user_id',uid))||private.cash_out_request(key,fresh);
  end if;
  if coalesce(p_payload->>'amount','')!~'^-?[1-9][0-9]{0,5}$' or key is null or length(why) not between 2 and 200 or (p_payload->>'amount')::int not between (case p_action when 'adjust' then -100000 else 1 end) and 100000

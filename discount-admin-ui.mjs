@@ -29,7 +29,7 @@ export function refundWarning(d,received,credit=null,back=null){const used=back?
   `只退部分商品時，請照客人實際付的金額人工核對，不要照原價退；這張單的退款總額不能超過實收 ${nt(received)}。`].join('')}
 // 已取消的訂單用過餘額：說明餘額現在在哪裡，以及準時入帳、還要出貨時該怎麼做（這張單不能恢復）。
 export function cancelledCreditNote(s,back){if(s?.status!=='cancelled'||!(back?.used>0))return null;
- return back.auto_returned?`這張單沒收款就取消，用掉的購物餘額 ${nt(back.used)} 已自動歸還，不能恢復。客人其實準時付款、有貨要出：請客人重新下單，用新訂單對帳出貨；不要用「更正」扣客人的餘額。`
+ return back.auto_returned?`這張單沒收款就取消，用掉的購物餘額 ${nt(back.used)} 已自動歸還，不能恢復。客人其實準時付款、有貨要出：請客人重新下單，並告訴客人不用再付一次，用原本那筆付款對新訂單後出貨；不要用「更正」扣客人的餘額。`
  :`這張單登記過收款、作廢後才取消，購物餘額 ${nt(back.used)} 不會自動歸還${back.restored>0?`，已人工歸還 ${nt(back.restored)}`:''}。${back.restored<back.used?'要還給客人，請到會員頁用「退款歸還餘額」。':''}`}
 export function initDiscounts({rpc,run,notify}){
  const call=(a,p)=>rpc('admin_discounts',a,p).catch(e=>{throw discountError(e)}),missing=e=>['PGRST202','42883'].includes(e?.code);let status=null;
