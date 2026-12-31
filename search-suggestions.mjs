@@ -3,9 +3,9 @@ import {searchMatch} from './storefront-service.mjs';
 
 // 搜尋 0 件時顯示的可點選建議（GPT 12/15 提案，Claude 整合）。
 // Jacky 日後只需維護這裡的建議清單；這裡只是「建議」，不是同義詞，
-// 所以「聯名背卡」本身仍是 0 件，不會把冠軍色背算成聯名（Jacky 12/15）。
+// 所以「聯名背卡」本身仍是 0 件，只建議、不直接列出（Jacky 12/15）。
 const LEGO={zh:'樂高聯名',en:'LEGO'};
-const CHAMPION={zh:'冠軍色背',en:'Champion Background'};
+const CHAMPION={zh:'Champions 聯名色背',en:'Champions Celebration'};
 const BACKGROUND={zh:'背景',en:'Background'};
 const SHINY={zh:'色違',en:'Shiny'};
 const RULES=[

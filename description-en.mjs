@@ -24,12 +24,13 @@ function clause(c){
 // 表裡沒有的詞整行保留中文，不猜。價格、數量、帳號數一律照原文數字，不推算。
 const ATTR={'英國國民信託背景':'National Trust background','英國國民信託':'National Trust','紫黑背景':'Dark Skies background','倫敦背景':'London background','洛杉磯背景':'Los Angeles background',
  '庫爾塔裝扮':'Kurta costume','印度光之祭典背景':'India Festival of Lights background','水墨背景':'GO Fest 2026 Global background','藍隊背景':'Team Mystic background','蝴蝶結裝扮':'Bow costume','裝扮款':'costume',
- '紅球':'Poké Ball','公':'Male','母':'Female'};
+ '紅球':'Poké Ball','精靈球（紅白）':'Poké Ball','公':'Male','母':'Female'};
 const FORM={'超極巨化':'Gigantamax ','極巨化':'Dynamax '};
 function itemLine(t){const m=/^・\s*(超極巨化|極巨化)?([^（×]+?)\s*(?:（(.+)）)?\s*×\s*(\d+)$/.exec(t);if(!m)return null;const sp=species(m[2]);if(!sp)return null;
  const attrs=m[3]?m[3].split('，').map(a=>a.trim()).map(a=>/[\u4e00-\u9fff]/.test(a)?ATTR[a]??null:a):[];if(attrs.some(a=>a===null))return null;
  return `・${m[1]?FORM[m[1]]:''}${sp}${attrs.length?' ('+attrs.join(', ')+')':''} × ${m[4]}`}
-const FIXED_LINES={'爆炸頭髮色對照：':'Afro colors by region:','馬來西亞・吉隆坡：藍綠色':'Kuala Lumpur, Malaysia: teal','台灣・台北：粉紅色':'Taipei, Taiwan: pink','新加坡：藍色':'Singapore: blue','菲律賓・馬尼拉：紅色':'Manila, Philippines: red',
+const FIXED_LINES={'圖為示意，球種非大師球':'Image for illustration only. Not in a Master Ball.','不含畫龍點睛':'Does not include Dragon Ascent.',
+ '爆炸頭髮色對照：':'Afro colors by region:','馬來西亞・吉隆坡：藍綠色':'Kuala Lumpur, Malaysia: teal','台灣・台北：粉紅色':'Taipei, Taiwan: pink','新加坡：藍色':'Singapore: blue','菲律賓・馬尼拉：紅色':'Manila, Philippines: red',
  '以上為四款爆炸頭髮色，各款附對應地區背景。泰國曼谷橘色款另列為即將推出，不包含在本四色套組。':'These are the four afro colors; each comes with its matching location background. The orange Bangkok, Thailand version is listed separately as coming soon and is not included in this four-color set.'};
 function fixedLine(t){if(FIXED_LINES[t])return FIXED_LINES[t];
  let m=/^單區[：:]\s*NT\$\s*(\d+)$/.exec(t);if(m)return `Single region: NT$ ${m[1]}`;

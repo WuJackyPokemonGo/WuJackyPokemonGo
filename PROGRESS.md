@@ -1,3 +1,11 @@
+## 2026-12-31 商品和背景改用官方名稱（Claude；分支 claude/friendly-cray-official-names，接在 note-order-polish 後面，未合併、未部署，SQL 未執行）
+- 「冠軍色背」→「Champions 聯名色背」（32 件）、「遠古復甦」→「昔日殘影」（7 件，圖鑑 6 款）、人孔蓋 41 款標示異色，另有 4 件個別修正，共 84 件。每件改前改後、背景編號、地圖點位和沒改的項目在 docs/PRODUCT-OFFICIAL-NAMES-20261231.md。
+- 商品文字只有 SQL 草稿：supabase/review/product-official-names*.sql（預檢、主檔、核對、退回）。現況和預期有一件不同就整批不改。
+- 程式新舊名都認得，可以先上程式、後改資料：搜尋（商品、圖鑑）、自動排序、售罄留在原位、搜尋建議、日韓商品名、說明的英文翻譯。
+- 圖鑑 BG-0288 中文名改用官方的「Pokémon Champions 聯名活動」；沒有新增背景。
+- 驗收：tests/official-names-20261231.test.mjs（新舊品名各跑一次；SQL 改、核對、退回）、scripts/pg16-names-rehearsal.mjs、scripts/official-names-check.cjs（320／390／1366、九種語言）。
+- 待驗收：正式資料庫的預檢、手機真機、日韓名稱請母語者看過。
+
 ## 2026-12-30 訂單成立後步驟 01 改成這張訂單；備註缺欄不再當成「無」（Claude；分支 claude/friendly-cray-note-order-polish，接在 note-full 後面，未合併、未部署）
 
 - 結帳頁：訂單成立後，步驟 01 改成「本次訂單已成立」，商品明細預設收合，不再出現「購物車目前是空的」和 NT$ 0。取消、退款、過期各有自己的標題；重新打開的舊訂單寫「訂單已成立」。
