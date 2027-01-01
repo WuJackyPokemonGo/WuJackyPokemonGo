@@ -214,6 +214,8 @@ create table if not exists private.credit_refund_events(
  suggest_balance bigint not null,
  cash_amount bigint not null default 0,
  balance_amount bigint not null default 0,
+ agreed_cash bigint,
+ agreed_balance bigint,
  cash_done boolean not null default false,
  balance_done boolean not null default false,
  split_ok boolean not null default false,
@@ -226,6 +228,8 @@ create table if not exists private.credit_refund_events(
 alter table private.credit_refund_events add column if not exists payment_id uuid;
 alter table private.credit_refund_events add column if not exists ledger_id uuid;
 alter table private.credit_refund_events add column if not exists request_id uuid;
+alter table private.credit_refund_events add column if not exists agreed_cash bigint;
+alter table private.credit_refund_events add column if not exists agreed_balance bigint;
 revoke all on table private.credit_refund_state,private.credit_refund_events from public,anon,authenticated;
 
 -- 這一次退款總額的建議。不是累計。最後一次把剩下的現金和餘額一次退完，尾差也退回。
@@ -263,29 +267,37 @@ begin
  select * into o from public.orders where id=p_order for update;
  select coalesce(-sum(amount) filter(where kind='hold'),0) into used from private.member_credit_entries where order_id=p_order;
  if used<=0 then perform set_config('member_credit.refund_event','none',true);return null;end if;
+ if current_setting('member_credit.refund_event',true) ~ '^[0-9a-f-]{36}$' then return current_setting('member_credit.refund_event',true)::uuid;end if;
  seen:=private.credit_refund_version(p_order);
  if not (p_payload ? 'refund_version') or (p_payload->>'refund_version')::int is distinct from seen then raise check_violation using message='Refund changed on another screen';end if;
  if nullif(p_payload->>'refund_event','') is not null then
   select * into ev from private.credit_refund_events where id=(p_payload->>'refund_event')::uuid for update;
   if ev.id is null or ev.order_id is distinct from p_order then raise check_violation using message='Refund event does not belong to this order';end if;
   if ev.cash_done then
+   if current_setting('member_credit.refund_event',true)=ev.id::text then return ev.id;end if;
    if ev.cash_amount is distinct from p_cash or ev.refund_total is distinct from coalesce(nullif(p_payload->>'refund_total','')::bigint,ev.refund_total) then raise check_violation using message='Refund event already completed';end if;
-   perform set_config('member_credit.refund_event','replay',true);return ev.id;
+   perform set_config('member_credit.refund_event','replay:'||ev.id::text,true);perform set_config('member_credit.skip_payment','1',true);return ev.id;
   end if;
  else select * into ev from private.credit_refund_events where order_id=p_order and (cash_done=false or balance_done=false) order by created_at desc limit 1 for update;end if;
- if ev.id is not null and ev.cash_done then raise check_violation using message='Refund changed on another screen';end if;
+ if ev.id is not null and ev.cash_done and current_setting('member_credit.refund_event',true) is distinct from ev.id::text then raise check_violation using message='Refund changed on another screen';end if;
+ if ev.id is not null and ev.cash_done then return ev.id;end if;
  left_cash:=greatest(o.received_amount_twd-o.refund_amount_twd,0);
- total:=coalesce(nullif(p_payload->>'refund_total','')::bigint,ev.refund_total,left_cash+greatest(used-coalesce((select sum(amount) from private.member_credit_entries where order_id=p_order and kind in('restore','restore_undo')),0),0));
- total:=least(total,left_cash+greatest(used-coalesce((select sum(amount) from private.member_credit_entries where order_id=p_order and kind in('restore','restore_undo')),0),0));
- plan:=private.credit_refund_plan(p_order,total);
+ if ev.id is not null then
+  -- 重開既有事件：只用這個事件存下來的拆分和還沒完成的金額，不看訂單現在剩多少。
+  total:=ev.refund_total;plan:=jsonb_build_object('cash',greatest(coalesce(ev.agreed_cash,ev.suggest_cash)-ev.cash_amount,0),'balance',greatest(coalesce(ev.agreed_balance,ev.suggest_balance)-ev.balance_amount,0));
+ else
+  total:=coalesce(nullif(p_payload->>'refund_total','')::bigint,left_cash+greatest(used-coalesce((select sum(amount) from private.member_credit_entries where order_id=p_order and kind in('restore','restore_undo')),0),0));
+  plan:=private.credit_refund_plan(p_order,total);
+ end if;
  if p_cash is distinct from (plan->>'cash')::bigint and p_payload->>'split_ok' is distinct from 'true' and p_payload->>'over_ok' is distinct from 'true' then raise check_violation using message='Refund split differs from the suggestion',detail=(plan->>'cash');end if;
- if p_cash>left_cash then raise check_violation using message='Cash refund exceeds cash paid on this order';end if;
+ if p_cash<0 or p_cash>left_cash then raise check_violation using message='Cash refund exceeds cash paid on this order';end if;
  eid:=coalesce(ev.id,nullif(p_payload->>'refund_event','')::uuid,gen_random_uuid());
- insert into private.credit_refund_events(id,order_id,refund_total,suggest_cash,suggest_balance,cash_amount,cash_done,balance_done,split_ok,reason,version)
- values(eid,p_order,total,(plan->>'cash')::bigint,(plan->>'balance')::bigint,p_cash,true,(plan->>'balance')::bigint=0,p_cash is distinct from (plan->>'cash')::bigint,why,seen+1)
- on conflict(id) do update set cash_amount=excluded.cash_amount,cash_done=true,balance_done=private.credit_refund_events.balance_done or excluded.balance_done,split_ok=private.credit_refund_events.split_ok or excluded.split_ok,reason=excluded.reason,version=excluded.version;
+ insert into private.credit_refund_events(id,order_id,refund_total,suggest_cash,suggest_balance,agreed_cash,agreed_balance,cash_amount,cash_done,balance_done,split_ok,reason,version)
+ values(eid,p_order,total,coalesce(ev.suggest_cash,(plan->>'cash')::bigint),coalesce(ev.suggest_balance,(plan->>'balance')::bigint),p_cash,coalesce(ev.agreed_balance,ev.suggest_balance,(plan->>'balance')::bigint),p_cash,true,coalesce(ev.balance_done,false) or coalesce(ev.agreed_balance,ev.suggest_balance,(plan->>'balance')::bigint)=0,p_cash is distinct from coalesce(ev.suggest_cash,(plan->>'cash')::bigint),why,seen+1)
+ on conflict(id) do update set agreed_cash=excluded.agreed_cash,cash_amount=excluded.cash_amount,cash_done=true,balance_done=private.credit_refund_events.balance_done or excluded.balance_done,split_ok=private.credit_refund_events.split_ok or excluded.split_ok,reason=excluded.reason,version=excluded.version;
  perform private.credit_refund_bump(p_order);
  perform set_config('member_credit.refund_event',eid::text,true);
+ if p_cash=0 then perform set_config('member_credit.skip_payment','1',true);end if;
  return eid;
 end $$;
 revoke all on function private.credit_refund_begin(uuid,bigint,jsonb) from public,anon,authenticated;
@@ -336,7 +348,7 @@ create or replace function private.checkout_credit_refund_guard() returns trigge
 declare o public.orders;used bigint;restored bigint;cash_refunded bigint;
 begin
  if new.kind='refund' and new.voided_at is not null and (tg_op='UPDATE') then
-  update private.credit_refund_events set cash_done=false,cash_amount=0,payment_id=null where payment_id=new.id;
+  update private.credit_refund_events set cash_done=false,cash_amount=greatest(cash_amount-new.amount_twd,0),payment_id=null where payment_id=new.id;
   if found then perform private.credit_refund_bump(new.order_id);end if;
   return new;
  end if;
@@ -348,7 +360,7 @@ begin
  if cash_refunded>o.received_amount_twd then raise check_violation using message='Cash refund exceeds cash paid on this order';end if;
  if cash_refunded+restored>o.received_amount_twd+used then raise check_violation using message='Refund exceeds the amount paid on this order';end if;
  if nullif(current_setting('member_credit.refund_event',true),'') is null then raise check_violation using message='Refund split differs from the suggestion';end if;
- if current_setting('member_credit.refund_event',true)='replay' then raise check_violation using message='Refund event already completed';end if;
+ if current_setting('member_credit.refund_event',true) like 'replay:%' or current_setting('member_credit.refund_event',true)='zero' then return new;end if;
  update private.credit_refund_events set payment_id=new.id where id=nullif(current_setting('member_credit.refund_event',true),'')::uuid and order_id=new.order_id;
  return new;
 end $$;
@@ -386,7 +398,7 @@ begin
  left_cash:=greatest(paid-cash_refunded,0);left_bal:=greatest(used-restored,0);
  select * into ev from private.credit_refund_events where order_id=p_order and (cash_done=false or balance_done=false) order by created_at desc limit 1;
  if ev.id is not null then
-  want:=least(ev.refund_total,left_cash+left_bal);cash_s:=case when ev.cash_done then 0 else least(greatest(ev.suggest_cash-ev.cash_amount,0),left_cash) end;bal_s:=case when ev.balance_done then 0 else least(greatest(ev.suggest_balance-ev.balance_amount,0),left_bal) end;
+  want:=ev.refund_total;cash_s:=case when ev.cash_done then 0 else greatest(coalesce(ev.agreed_cash,ev.suggest_cash)-ev.cash_amount,0) end;bal_s:=case when ev.balance_done then 0 else greatest(coalesce(ev.agreed_balance,ev.suggest_balance)-ev.balance_amount,0) end;
  else
   want:=left_cash+left_bal;cash_s:=left_cash;bal_s:=left_bal;
  end if;
@@ -487,7 +499,7 @@ declare uid uuid:=(p_payload->>'user_id')::uuid;n integer;cash_part integer;src 
 begin
  if auth.uid() is null or not private.is_store_admin() then raise insufficient_privilege;end if;
  if p_action='list' then return jsonb_build_object('owner',private.is_discount_owner(),'balance',private.credit_available(uid),'cash',private.credit_cash(uid),'compensation',private.credit_balance(uid)-private.credit_cash(uid),'refund_mode',(select refund_mode from private.credit_rules),
-  'refund_orders',coalesce((select jsonb_agg(jsonb_build_object('order_code',o.public_code,'refund_version',r.refund_version,'refund_event',r.refund_event,'suggest_total',r.suggest_total,'suggest_cash',r.suggest_cash,'suggest_balance',r.suggest_balance,'cash_left_refund',r.cash_left_refund,'balance_left',r.balance_left)) from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text cross join lateral (select private.checkout_credit_refund(o.id) j) x cross join lateral (select (x.j->>'refund_version')::int refund_version,x.j->>'refund_event' refund_event,(x.j->>'suggest_total')::bigint suggest_total,(x.j->>'suggest_cash')::bigint suggest_cash,(x.j->>'suggest_balance')::bigint suggest_balance,(x.j->>'cash_left_refund')::bigint cash_left_refund,(x.j->>'balance_left')::bigint balance_left) r where s.value->>'user_id'=uid::text and (o.status in('refund_pending','refunded') or (o.status='cancelled' and (x.j->>'balance_left')::bigint>0 and exists(select 1 from private.member_credit_entries u where u.order_id=o.id and u.kind='use'))) and x.j is not null),'[]'::jsonb),
+  'refund_orders',coalesce((select jsonb_agg(jsonb_build_object('order_code',o.public_code,'refund_version',r.refund_version,'refund_event',r.refund_event,'suggest_total',r.suggest_total,'suggest_cash',r.suggest_cash,'suggest_balance',r.suggest_balance,'cash_left_refund',r.cash_left_refund,'balance_left',r.balance_left,'cash_paid',r.cash_paid,'used',r.used,'event_total',r.event_total)) from public.orders o join public.app_settings s on s.key='checkout_order:'||o.id::text cross join lateral (select private.checkout_credit_refund(o.id) j) x cross join lateral (select (x.j->>'refund_version')::int refund_version,x.j->>'refund_event' refund_event,(x.j->>'suggest_total')::bigint suggest_total,(x.j->>'suggest_cash')::bigint suggest_cash,(x.j->>'suggest_balance')::bigint suggest_balance,(x.j->>'cash_left_refund')::bigint cash_left_refund,(x.j->>'balance_left')::bigint balance_left,(x.j->>'cash_paid')::bigint cash_paid,(x.j->>'used')::bigint used,(x.j->>'event_total')::bigint event_total) r where s.value->>'user_id'=uid::text and (o.status in('refund_pending','refunded') or (o.status='cancelled' and (x.j->>'balance_left')::bigint>0 and exists(select 1 from private.member_credit_entries u where u.order_id=o.id and u.kind='use'))) and x.j is not null),'[]'::jsonb),
   'pending_cash_out',(select jsonb_build_object('id',x.id,'amount',x.amount,'channel',x.channel,'created_at',x.created_at,'code',upper(left(x.id::text,8)),'started_at',x.started_at,'claimed_at',x.claimed_at,'started_by',(select u.email from auth.users u where u.id=x.started_by),'order_code',(select o.public_code from public.orders o where o.id=x.order_id)) from private.member_cash_outs x where x.user_id=uid and x.state='pending'))||private.credit_entries(uid,true,(p_payload->>'before')::uuid);end if;
  if not private.is_discount_owner() then raise insufficient_privilege using message='Only the owner can change credit';end if;
  if p_action is null or p_action not in('grant','overpaid','adjust','cash_out','cash_out_start','cash_out_done','cash_out_cancel','restore','restore_undo') then raise invalid_parameter_value using message='Unknown credit action';end if;
@@ -560,25 +572,34 @@ begin
      if ev.balance_amount is distinct from n or ev.refund_total is distinct from coalesce(nullif(p_payload->>'refund_total','')::bigint,ev.refund_total) then raise check_violation using message='Refund event already completed';end if;
      return private.admin_member_credit('list',jsonb_build_object('user_id',uid));
     end if;
+    if not ev.cash_done and coalesce(ev.agreed_cash,ev.suggest_cash)>0 and p_payload->>'split_ok' is distinct from 'true' and p_payload->>'over_ok' is distinct from 'true' then raise check_violation using message='Record the refund first';end if;
+    if not ev.cash_done and (p_payload->>'split_ok'='true' or p_payload->>'over_ok'='true') then update private.credit_refund_events set cash_done=true,agreed_cash=0,cash_amount=0 where id=ev.id;ev.cash_done:=true;end if;
    else select * into ev from private.credit_refund_events where order_id=oid and (cash_done=false or balance_done=false) order by created_at desc limit 1 for update;end if;
    if ev.id is not null and ev.balance_done then raise check_violation using message='Refund changed on another screen';end if;
    if ev.id is null then
     total:=coalesce(nullif(p_payload->>'refund_total','')::bigint,(private.checkout_credit_refund(oid)->>'suggest_total')::bigint);
     plan:=private.credit_refund_plan(oid,total);advice:=(plan->>'balance')::bigint;
-    if (plan->>'cash')::bigint>0 and (select refund_amount_twd from public.orders where id=oid)=0 and p_payload->>'split_ok' is distinct from 'true' and p_payload->>'over_ok' is distinct from 'true' then raise check_violation using message='Record the refund first';end if;
-   else advice:=greatest(ev.suggest_balance-ev.balance_amount,0);total:=ev.refund_total;plan:=jsonb_build_object('cash',ev.suggest_cash,'balance',ev.suggest_balance);end if;
+    if (plan->>'cash')::bigint>0 and p_payload->>'split_ok' is distinct from 'true' and p_payload->>'over_ok' is distinct from 'true' then raise check_violation using message='Record the refund first';end if;
+   else advice:=greatest(coalesce(ev.agreed_balance,ev.suggest_balance)-ev.balance_amount,0);total:=ev.refund_total;plan:=jsonb_build_object('cash',coalesce(ev.agreed_cash,ev.suggest_cash),'balance',coalesce(ev.agreed_balance,ev.suggest_balance));end if;
    -- 建議一律用這一次拆分存下來的金額，不用店主填的數字冒充建議。
    if advice is not null and n<=coalesce((private.checkout_credit_refund(oid)->>'balance_left')::bigint,0) and n is distinct from advice and p_payload->>'over_ok' is distinct from 'true' and p_payload->>'split_ok' is distinct from 'true' then raise check_violation using message='Refund split differs from the suggestion',detail=advice::text;end if;
    eid:=coalesce(ev.id,nullif(p_payload->>'refund_event','')::uuid,gen_random_uuid());
-   insert into private.credit_refund_events(id,order_id,refund_total,suggest_cash,suggest_balance,balance_amount,balance_done,cash_done,split_ok,reason,version)
-   values(eid,oid,total,coalesce((plan->>'cash')::bigint,0),advice,n,true,coalesce((plan->>'cash')::bigint,0)=0 or coalesce(ev.cash_done,false),n is distinct from advice,why,private.credit_refund_version(oid)+1)
-   on conflict(id) do update set balance_amount=excluded.balance_amount,balance_done=true,split_ok=private.credit_refund_events.split_ok or excluded.split_ok,reason=excluded.reason,version=excluded.version;
+   insert into private.credit_refund_events(id,order_id,refund_total,suggest_cash,suggest_balance,agreed_cash,agreed_balance,balance_amount,balance_done,cash_done,split_ok,reason,version)
+   values(eid,oid,total,coalesce(ev.suggest_cash,(plan->>'cash')::bigint,0),coalesce(ev.suggest_balance,advice),case when coalesce(ev.cash_done,false) or coalesce((plan->>'cash')::bigint,0)=0 or p_payload->>'split_ok'='true' then coalesce(ev.agreed_cash,0) else coalesce((plan->>'cash')::bigint,0) end,n,coalesce(ev.balance_amount,0)+n,true,coalesce(ev.cash_done,false) or coalesce((plan->>'cash')::bigint,0)=0 or p_payload->>'split_ok'='true',n is distinct from advice,why,private.credit_refund_version(oid)+1)
+   on conflict(id) do update set agreed_balance=excluded.agreed_balance,balance_amount=excluded.balance_amount,balance_done=true,cash_done=private.credit_refund_events.cash_done or excluded.cash_done,agreed_cash=case when excluded.cash_done and not private.credit_refund_events.cash_done then 0 else private.credit_refund_events.agreed_cash end,split_ok=private.credit_refund_events.split_ok or excluded.split_ok,reason=excluded.reason,version=excluded.version;
    perform private.credit_refund_bump(oid);
   end if;
   if p_action='restore' and n=0 then null;
   elsif p_action in('restore','restore_undo') then perform private.credit_restore(key,oid,n,why,false,p_action='restore' and (p_payload->>'over_ok'='true' or p_payload->>'split_ok'='true'));
    if p_action='restore' then update private.credit_refund_events set ledger_id=key where id=eid;
-   else update private.credit_refund_events set balance_done=false,balance_amount=0,ledger_id=null where order_id=oid and balance_done and ledger_id is not null and ledger_id=(select id from private.member_credit_entries where order_id=oid and kind='restore' order by seq desc limit 1);perform private.credit_refund_bump(oid);end if;
+   else
+    if nullif(p_payload->>'refund_event','') is not null then select * into ev from private.credit_refund_events where id=(p_payload->>'refund_event')::uuid for update;
+    else select * into ev from private.credit_refund_events where order_id=oid and balance_amount>=-n order by created_at desc limit 1 for update;end if;
+    if ev.id is null or ev.order_id is distinct from oid then raise check_violation using message='Refund event does not belong to this order';end if;
+    if -n>ev.balance_amount then raise check_violation using message='More than the credit returned on this order';end if;
+    update private.credit_refund_events set balance_amount=balance_amount-(-n),balance_done=false where id=ev.id;
+    perform private.credit_refund_bump(oid);
+   end if;
   else
    if p_action='cash_out' then
     -- 先鎖會員，再看有沒有另一筆預留、這張單還剩多少可退。
@@ -632,9 +653,19 @@ begin
   (11,'private.self_checkout(text,jsonb,text)',$a$'terms_en',cfg->>'terms_en',$a$,$b$'terms_en',cfg->>'terms_en','terms_ja',case when cfg->>'terms_ja_version'=cfg->>'terms_version' then cfg->>'terms_ja' end,$b$),
   -- D=B：退現金和建議不同時，要再確認一次。原因本來就必填，寫進退款紀錄和稽核。
   (12,'private.admin_store_operation(text,jsonb,uuid)',$a$amount numeric;payload jsonb:=p_payload;$a$,$b$amount numeric;info jsonb;want_cash bigint;payload jsonb:=p_payload;$b$),
-  (13,'private.admin_store_operation(text,jsonb,uuid)',$a$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;$a$,$b$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;
+  (13,'private.admin_store_operation(text,jsonb,uuid)',$a$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;$a$,$b$if not (p_payload->>'kind'='refund' and nullif(p_payload->>'refund_event','') is not null and exists(select 1 from private.credit_refund_events where id=(p_payload->>'refund_event')::uuid and order_id=oid and cash_done and cash_amount=amount::bigint)) and (amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd) then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;
    if p_payload->>'kind'='refund' then perform private.credit_refund_begin(oid,amount::bigint,p_payload);end if;$b$),
-  (14,'private.admin_store_operation(text,jsonb,uuid)',$a$insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id) values(oid,'refund',amount,(p_payload->>'refund_recorded_at')::timestamptz,p_payload->>'refund_reference_private',reason,receipt.id,ord.fulfilled_at is not null,actor);perform private.sync_order_money(oid);$a$,$b$perform private.credit_refund_begin(oid,amount::bigint,p_payload);insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id) values(oid,'refund',amount,(p_payload->>'refund_recorded_at')::timestamptz,p_payload->>'refund_reference_private',reason,receipt.id,ord.fulfilled_at is not null,actor);perform private.sync_order_money(oid);$b$)) t(n,f,a,b) where f=fn order by n loop
+  (14,'private.admin_store_operation(text,jsonb,uuid)',$a$insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id) values(oid,'refund',amount,(p_payload->>'refund_recorded_at')::timestamptz,p_payload->>'refund_reference_private',reason,receipt.id,ord.fulfilled_at is not null,actor);perform private.sync_order_money(oid);$a$,$b$perform private.credit_refund_begin(oid,amount::bigint,p_payload);if current_setting('member_credit.skip_payment',true)='1' then if current_setting('member_credit.refund_event',true) like 'replay:%' then select * into payment from public.order_payments where id=(select payment_id from private.credit_refund_events where id=substring(current_setting('member_credit.refund_event',true) from 8)::uuid);end if;else insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id) values(oid,'refund',amount,(p_payload->>'refund_recorded_at')::timestamptz,p_payload->>'refund_reference_private',reason,receipt.id,ord.fulfilled_at is not null,actor) returning * into payment;perform private.sync_order_money(oid);end if;$b$),
+  (15,'private.admin_store_operation(text,jsonb,uuid)',$a$if amount<=0 or (p_payload->>'occurred_at')::timestamptz is null or nullif(btrim(p_payload->>'reference_private'),'') is null or length(p_payload->>'reference_private')>500 then raise check_violation using message='Actual amount, time and reference required';end if;$a$,$b$if (amount<0 or (amount=0 and (p_payload->>'kind' is distinct from 'refund' or p_payload->>'split_ok' is distinct from 'true'))) or (amount>0 and ((p_payload->>'occurred_at')::timestamptz is null or nullif(btrim(p_payload->>'reference_private'),'') is null or length(p_payload->>'reference_private')>500)) then raise check_violation using message='Actual amount, time and reference required';end if;$b$),
+  (16,'private.admin_store_operation(text,jsonb,uuid)',$a$insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id)
+  values(oid,p_payload->>'kind',amount,(p_payload->>'occurred_at')::timestamptz,btrim(p_payload->>'reference_private'),reason,case when p_payload->>'kind'='refund' then receipt.id end,case when p_payload->>'kind'='refund' then (p_payload->>'affects_revenue')::boolean end,actor) returning * into payment;
+  perform private.sync_order_money(oid);result:=jsonb_build_object('id',oid,'payment_id',payment.id);$a$,$b$if p_payload->>'kind'='refund' and current_setting('member_credit.skip_payment',true)='1' then
+   if current_setting('member_credit.refund_event',true) like 'replay:%' then select * into payment from public.order_payments where id=(select payment_id from private.credit_refund_events where id=substring(current_setting('member_credit.refund_event',true) from 8)::uuid);end if;
+  else
+   insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id)
+   values(oid,p_payload->>'kind',amount,(p_payload->>'occurred_at')::timestamptz,btrim(p_payload->>'reference_private'),reason,case when p_payload->>'kind'='refund' then receipt.id end,case when p_payload->>'kind'='refund' then (p_payload->>'affects_revenue')::boolean end,actor) returning * into payment;
+   perform private.sync_order_money(oid);
+  end if;result:=jsonb_build_object('id',oid,'payment_id',payment.id);$b$)) t(n,f,a,b) where f=fn order by n loop
    if position(r.b in src)>0 then continue;end if;
    if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'member-credit: anchor % not found in %',r.n,fn;end if;
    src:=replace(src,r.a,r.b);
