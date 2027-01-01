@@ -27,7 +27,7 @@ export function createOpenOrders({client,rpc}){
    let server=serverCounts(list.counts);const byId=new Map((list.orders||[]).map(o=>[o.id,o]));
    const got=k=>[...byId.values()].filter(o=>o.state===k).length,short=k=>Math.max(0,num(server[k])-got(k));
    // 清單只有最新 200 筆：哪一類有缺才補抓哪一類。退款中的單歸在 closed，只有真的缺退款單時才抓。
-   const need=[...ACTION,...WAITING].filter(k=>short(k)>0);if(short('closed')>0&&(rows||[]).some(r=>r.status==='refund_pending'&&!byId.has(r.id)))need.push('closed');
+   const need=[...ACTION,...WAITING].filter(k=>short(k)>0);if(short('auto_cancelled')>0)need.push('auto_cancelled');if(short('closed')>0&&(rows||[]).some(r=>r.status==='refund_pending'&&!byId.has(r.id)))need.push('closed');
    const more=await Promise.all(need.map(k=>rpc('list',{state:k}).catch(()=>null)));
    for(const m of more)for(const o of m?.orders||[])byId.set(o.id,o);
    const sure={arrived_for_check:short('to_deliver')===0,refund_pending:short('closed')===0};
