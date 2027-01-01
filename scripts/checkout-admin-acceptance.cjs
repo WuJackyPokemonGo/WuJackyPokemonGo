@@ -54,10 +54,11 @@ const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]
 <p id="note"></p><section id="ordersWorkspace" class="card"><h2>訂單管理</h2></section><section id="customersWorkspace" class="card"><h2>客人名單</h2></section><section id="settingsWorkspace" class="card"><h2>費率與排程</h2></section>
 <dialog id="orderDetailDialog"><div id="detailBody"></div><div id="detailActions"></div><button onclick="this.closest('dialog').close()">關閉</button></dialog>
 <script>
-// 等前端處理完用的計數，不靠固定時間：rpc 送出數＝處理完的數，而且沒有還沒跑的短計時器（通知寫字、收掉指示後再查）。
-window.rpcs={sent:0,done:0,list:0,soon:new Set()};
-{const set=window.setTimeout.bind(window),clear=window.clearTimeout.bind(window);window.setTimeout=(f,ms=0,...a)=>{if(ms>=1000)return set(f,ms,...a);const id=set(()=>{try{f(...a)}finally{rpcs.soon.delete(id)}},ms);rpcs.soon.add(id);return id};window.clearTimeout=id=>{rpcs.soon.delete(id);clear(id)}}
-window.idle=()=>rpcs.done===rpcs.sent&&!rpcs.soon.size;
+// 等前端處理完用的紀錄，不靠固定時間。每個送到伺服器的請求（/rpc、/table、/order、/fn）都有編號：open＝還沒處理完，held＝測試正扣著的。
+// idle：除了測試扣著的以外都處理完，而且沒有還沒跑的短計時器（通知寫字、收掉指示後再查）。
+window.net={seq:0,open:new Set(),held:new Set(),credit:0,soon:new Set()};
+{const set=window.setTimeout.bind(window),clear=window.clearTimeout.bind(window);window.setTimeout=(f,ms=0,...a)=>{if(ms>=1000)return set(f,ms,...a);const id=set(()=>{try{f(...a)}finally{net.soon.delete(id)}},ms);net.soon.add(id);return id};window.clearTimeout=id=>{net.soon.delete(id);clear(id)}}
+window.idle=()=>!net.soon.size&&[...net.open].every(id=>net.held.has(id));
 </script>
 <script type="module">
 import {initCheckoutAdminUI} from '/checkout-admin-ui.mjs';
@@ -65,11 +66,11 @@ import {createMessages} from '/admin-message.mjs';
 import {createRequestState,noAnswerText,plainError} from '/request-state.mjs';
 const messages=createMessages({doc:document,box:document.getElementById('note')}),requests=createRequestState((...a)=>fetch(...a));
 // 回應交給前端後，等接在後面的 await 全部跑完（下一個 macrotask）才算處理完。
-const handled=()=>{const c=new MessageChannel();c.port1.onmessage=()=>{rpcs.done++;c.port1.close()};c.port2.postMessage(0)};
-const post=async(url,body)=>{const r=await requests.fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return r.json()};
+const handled=id=>{const c=new MessageChannel();c.port1.onmessage=()=>{net.open.delete(id);net.held.delete(id);c.port1.close()};c.port2.postMessage(0)};
+const post=async(url,body)=>{const id=String(++net.seq);net.open.add(id);try{const r=await requests.fetch(url,{method:'POST',headers:{'content-type':'application/json','x-net':id},body:JSON.stringify(body)});return await r.json()}finally{handled(id)}};
 // 只重現後台用到的三種 orders／圖片查詢；條件字串原樣送到本機伺服器核對。
 const from=t=>{const q={t};const b=new Proxy({},{get:(_,k)=>k==='then'?(ok,no)=>post('/table',q).then(ok,no):(...a)=>{if(k==='or')q.or=a[0];if(k==='in')q.ids=a[1];return b}});return b};
-const client={from,rpc:async(fn,a)=>{rpcs.sent++;if(fn==='admin_member_credit'&&a.p_action==='list')rpcs.list++;try{return await post('/rpc/'+fn,{fn,p_action:a.p_action,action:a.p_action,payload:a.p_payload})}finally{handled()}},
+const client={from,rpc:async(fn,a)=>{if(fn==='admin_member_credit'&&a.p_action==='list')net.credit++;return post('/rpc/'+fn,{fn,p_action:a.p_action,action:a.p_action,payload:a.p_payload})},
  functions:{invoke:async(name,{body})=>post('/fn/'+name,body)},
  storage:{from:b=>({getPublicUrl:p=>({data:{publicUrl:'/signed?path='+p}}),createSignedUrl:async(p,ttl)=>({data:{signedUrl:'/signed?path='+encodeURIComponent(p)+'&ttl='+ttl},error:null})})}};
 ${real('describe')}
@@ -211,12 +212,20 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder,messages});window.ready=true
 
   // ---------- 折扣 ----------
   const openMember = async (name = '會員甲') => { await page.click('#customersWorkspace .member-card >> text=' + name); await page.waitForSelector('dialog.member-page[open]'); await page.waitForTimeout(400); }, closeMember = () => page.click('dialog.member-page[open] .bar >> text=關閉');
-  // hold(動作, 讀取前？, 假回應？)：攔住下一次這個動作。預設先讓伺服器照當時狀態回答、扣住回應；讀取前＝先扣住請求，放行才讀。
-  // settled()：放行，等前端把它處理完（看計數，不等固定時間）。caught()：到目前為止有沒有真的攔到；沒攔到就取消。
+  // hold('RPC 名稱:動作', {early, fake})：攔住下一個完全相符的請求（/table 就寫 'table'）。預設先讓伺服器照當時狀態處理、扣住回應。
+  // early：先扣住請求，放行才送到伺服器。fake：換成假回應 {status, data, error}；fake.real 表示伺服器真的處理過、只是回應換掉。
+  // await 它＝等到真的攔到，5 秒沒攔到就失敗並寫出在等哪一個。settled()：放行這一個，等它處理完，也等它引發的後續請求。
+  // caught()：前端已經沒有別的事要做，看有沒有攔到；沒攔到就取消。可以同時扣住好幾個。
   const idle = () => page.waitForFunction(() => idle());
-  const holder = async () => { let want = '', early = false, fake = null, got = false, caught, release; const handler = async r => { if (!want || r.request().postDataJSON()?.action !== want) return r.fallback(); want = ''; got = true; const mine = fake, x = early || mine ? null : await r.fetch(), wait = new Promise(ok => { release = ok; }); caught(); await wait; await (mine ? r.fulfill({status: mine.status ?? 200, contentType: 'application/json', body: JSON.stringify({data: null, error: mine.error})}) : r.fulfill({response: x ?? await r.fetch()})).catch(() => {}); }; await page.route('**/rpc/*', handler);
-    return {hold: (action, before = false, answer = null) => { want = action; early = before; fake = answer; got = false; return new Promise(ok => { caught = ok; }); }, stop: () => page.unroute('**/rpc/*', handler),
-      caught: async () => { await page.waitForTimeout(200); want = ''; return got; }, settled: async () => { release(); await idle(); }}; };
+  const holder = async () => { const wants = new Set();
+    const handler = async r => { const b = r.request().postDataJSON() || {}, key = r.request().url().endsWith('/table') ? 'table' : b.fn + ':' + b.action, h = [...wants].find(x => x.key === key); if (!h) return r.fallback(); wants.delete(h); h.id = r.request().headers()['x-net'];
+      const real = h.early || h.fake && !h.fake.real ? null : await r.fetch(); await page.evaluate(id => { net.held.add(id); }, h.id); h.got(); await h.wait; await page.evaluate(id => { net.held.delete(id); }, h.id); if (h.early && h.fake?.real) await r.fetch();
+      await (h.fake ? r.fulfill({status: h.fake.status ?? 200, contentType: 'application/json', body: JSON.stringify({data: h.fake.data ?? null, error: h.fake.error ?? null})}) : r.fulfill({response: real ?? await r.fetch()})).catch(() => {}); };
+    await page.route('**/rpc/*', handler); await page.route('**/table', handler);
+    const hold = (key, {early = false, fake = null} = {}) => { assert.match(key, /^(table|admin_\w+:\w+)$/); const h = {key, early, fake, id: null}; h.wait = new Promise(ok => { h.release = ok; }); let timer; const p = new Promise((ok, no) => { timer = setTimeout(() => { wants.delete(h); no(Error('5 秒內沒有攔到 ' + key)); }, 5000); h.got = () => { clearTimeout(timer); ok(); }; }); p.catch(() => {}); wants.add(h);
+      p.caught = async () => { await idle(); if (h.id) return true; clearTimeout(timer); wants.delete(h); return false; };
+      p.settled = async () => { assert.ok(h.id, '還沒攔到 ' + key); h.release(); await page.waitForFunction(id => !net.open.has(id), h.id); await idle(); }; return p; };
+    return {hold, stop: async () => { await page.unroute('**/rpc/*', handler); await page.unroute('**/table', handler); }}; };
   const note = text => page.waitForFunction(t => document.getElementById('note').textContent.includes(t), text);
   const tight = async sel => assert.deepEqual(await page.$$eval(sel + ' button,' + sel + ' input,' + sel + ' select,' + sel + ' summary', es => es.filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.name || b.textContent)), []);
   await step('D1 折扣 SQL 還沒套用：客人頁面沒有折扣區塊；設定頁說明尚未套用', async () => {
@@ -344,21 +353,21 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder,messages});window.ready=true
     const other = (action, payload) => admin('admin_member_credit', action, {user_id: memberId, ...payload}), box = () => page.innerText('.cash-out-pending'), live = /現在用LINE Pay退/, start = () => page.click('.cash-out-pending >> text=開始退款 >> nth=-1'), shown = () => page.waitForFunction(() => /現在用/.test(document.querySelector('.cash-out-pending')?.innerText || '')), gone = ms => page.waitForFunction(() => !/現在用/.test(document.querySelector('.cash-out-pending')?.innerText || ''), null, {timeout: ms, polling: 50});
     const hide = x => page.evaluate(x => { if (x) Object.defineProperty(document, 'hidden', {value: true, configurable: true}); else delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }, x), cash = async () => Number((await q('select private.credit_cash($1) c', [memberId]))[0].c), closeOther = async id => other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}).catch(() => {});
     const reserve = async () => { await page.evaluate(() => { document.getElementById('note').textContent = ''; }); const id = crypto.randomUUID(); await other('cash_out', {id, amount: 10, reason: '客人要現金', channel: 'linepay'}); await openMember(); await page.waitForSelector('.cash-out-pending'); return id; };
-    const {hold, settled, stop} = await holder();
+    const {hold, stop} = await holder();
     await other('overpaid', {id: crypto.randomUUID(), amount: 90, reason: '客人多轉'});
     await page.evaluate(() => { window.__pay = 0; new MutationObserver(() => { if (/現在用/.test(document.querySelector('.cash-out-pending')?.textContent || '')) window.__pay++; }).observe(document.body, {subtree: true, childList: true, characterData: true}); }); const pays = () => page.evaluate(() => window.__pay);
     let turn = 0; const at = () => new Date(Date.now() - 6e4).toISOString(), ends = {
       取消: [id => closeOther(id), '已經取消並加回餘額，不要再退錢'], 已付: [id => other('cash_out_done', {id, refunded_at: at(), reference: 'E10O' + turn}), '已經確認退給客人，不要再退錢'], 撞碼: [id => other('cash_out_done', {id, refunded_at: at(), reference: 'AB123'}), '在別的畫面有變動。不要再退錢']};
     for (const when of ['讀取後', '讀取前']) for (const [kind, [end, words]] of Object.entries(ends)) {
-      turn++; const name = when + '延遲・' + kind, id = await reserve(), held = hold('list', when === '讀取前'), before = await pays(); await start(); await held; assert.match(await box(), /正在確認最新狀態，先不要退錢/); await hide(true); await end(id); const now = await cash(); await hide(false); await note(words);
+      turn++; const name = when + '延遲・' + kind, id = await reserve(), held = hold('admin_member_credit:list', {early: when === '讀取前'}), before = await pays(); await start(); await held; assert.match(await box(), /正在確認最新狀態，先不要退錢/); await hide(true); await end(id); const now = await cash(); await hide(false); await note(words);
       if (kind === '撞碼') assert.match(await box(), /已經填過付款時間[\s\S]*不要再退錢/); else assert.equal(await page.locator('.cash-out-pending').count(), 0);
-      const text = await page.innerText('.member-credit'); await settled(); assert.equal(await page.innerText('.member-credit'), text, name + '：舊回應到了，畫面不變'); await note('不要再退錢'); assert.equal(await pays(), before, name + '：連一瞬間也沒有付款指示'); assert.match(text, new RegExp('客人多付的現金 NT\\$ ' + now)); await closeMember();
+      const text = await page.innerText('.member-credit'); await held.settled(); assert.equal(await page.innerText('.member-credit'), text, name + '：舊回應到了，畫面不變'); await note('不要再退錢'); assert.equal(await pays(), before, name + '：連一瞬間也沒有付款指示'); assert.match(text, new RegExp('客人多付的現金 NT\\$ ' + now)); await closeMember();
       if (kind === '撞碼') await other('cash_out_done', {id, refunded_at: at(), reference: 'AB123', note: '兩筆都有截圖'});
     }
     // 沒有切走、只是斷線：還在等的查詢一樣作廢。
-    let id = await reserve(), held = hold('list'), before = await pays(); await start(); await held; await page.evaluate(() => window.dispatchEvent(new Event('offline'))); await settled(); await note('先查付款紀錄，不要直接退'); assert.equal(await pays(), before); assert.match(await box(), /已經開始退款/); await closeOther(id); await closeMember();
+    let id = await reserve(), held = hold('admin_member_credit:list'), before = await pays(); await start(); await held; await page.evaluate(() => window.dispatchEvent(new Event('offline'))); await held.settled(); await note('先查付款紀錄，不要直接退'); assert.equal(await pays(), before); assert.match(await box(), /已經開始退款/); await closeOther(id); await closeMember();
     // 輪詢的回應卡住：從送出查詢起算 10 秒就收掉，不等回應；舊回應晚到也不會續期。
-    id = await reserve(); await start(); await shown(); held = hold('list'); await held; await closeOther(id); const t = Date.now(); await gone(11000); assert.ok(Date.now() - t <= 10300, '別頁取消後 ' + (Date.now() - t) + ' 毫秒才收掉'); before = await pays(); await settled(); assert.equal(await pays(), before); await closeMember();
+    id = await reserve(); await start(); await shown(); held = hold('admin_member_credit:list'); await held; await closeOther(id); const t = Date.now(); await gone(11000); assert.ok(Date.now() - t <= 10300, '別頁取消後 ' + (Date.now() - t) + ' 毫秒才收掉'); before = await pays(); await held.settled(); assert.equal(await pays(), before); await closeMember();
     // 一直查得到也只顯示 60 秒。做別的餘額操作或出錯，馬上收掉；有待處理的退款就不能再預留。
     id = await reserve(); await start(); await shown(); const t2 = Date.now(); await gone(62000); assert.ok(Date.now() - t2 > 55000 && Date.now() - t2 <= 60500, '顯示了 ' + (Date.now() - t2) + ' 毫秒'); assert.match(await box(), /一次只用一個畫面退款/); await closeOther(id); await closeMember();
     id = await reserve(); await start(); await shown(); await page.click('.member-credit .discount-give > summary'); assert.equal(await page.locator('.member-credit [name=kind] option[value=cash_out]').evaluate(o => o.disabled), true); assert.match(await box(), live);
@@ -368,40 +377,48 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder,messages});window.ready=true
 
   // E11、E12 共用。只看開著的那個視窗，舊版留在頁面上的視窗才不會混進來。
   const win = 'dialog.member-page[open] ', other = (action, payload) => admin('admin_member_credit', action, {user_id: memberId, ...payload}), refund = {
-    box: () => page.innerText(win + '.cash-out-pending'), start: () => page.click(win + '.cash-out-pending >> text=開始退款 >> nth=-1'), shown: () => page.waitForFunction(w => /現在用/.test(document.querySelector(w + '.cash-out-pending')?.innerText || ''), win), inside: () => page.evaluate(w => document.querySelector(w + '.dialog-message')?.textContent || '', win), lists: () => page.evaluate(() => rpcs.list),
+    box: () => page.innerText(win + '.cash-out-pending'), start: () => page.click(win + '.cash-out-pending >> text=開始退款 >> nth=-1'), shown: () => page.waitForFunction(w => /現在用/.test(document.querySelector(w + '.cash-out-pending')?.innerText || ''), win), inside: () => page.evaluate(w => document.querySelector(w + '.dialog-message')?.textContent || '', win), lists: () => page.evaluate(() => net.credit),
     reopen: async name => { await openMember(name); await page.waitForSelector(win + '.member-credit:not([hidden])'); }, reserve: async name => { const id = crypto.randomUUID(); await other('cash_out', {id, amount: 10, reason: '客人要現金', channel: 'linepay'}); await refund.reopen(name); await page.waitForSelector(win + '.cash-out-pending'); return id; }, done: async id => other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}), wipe: () => page.evaluate(() => { document.getElementById('note').textContent = ''; })}, esc = () => page.keyboard.press('Escape'), leaves = {按鈕: closeMember, Esc: esc};
 
   await step('E11 關掉會員視窗（按鈕或 Esc）再重開：切回、恢復連線、返回頁面分開測，舊視窗都不再查詢、不改新視窗的通知', async () => {
-    const {box, start, shown, inside, lists, reopen, reserve, done, wipe} = refund, {hold, settled, caught, stop} = await holder();
+    const {box, start, shown, inside, lists, reopen, reserve, done, wipe} = refund, {hold, stop} = await holder();
     const events = {切回: () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))), 恢復連線: () => page.evaluate(() => window.dispatchEvent(new Event('online'))), 返回頁面: () => page.evaluate(() => window.dispatchEvent(new Event('pageshow')))};
     for (const [how, leave] of Object.entries(leaves)) for (const [what, fire] of Object.entries(events)) for (const order of ['關掉後才觸發', '查詢途中關掉']) {
-      const name = [how, what, order].join('・'), id = await reserve(); let sent = true;
-      if (order === '關掉後才觸發') { hold('list', true); await leave(); await fire(); sent = await caught(); } else { const held = hold('list', true); await fire(); await held; await leave(); }
+      const name = [how, what, order].join('・'), id = await reserve(); let sent = true, held;
+      if (order === '關掉後才觸發') { held = hold('admin_member_credit:list', {early: true}); await leave(); await fire(); sent = await held.caught(); } else { held = hold('admin_member_credit:list', {early: true}); await fire(); await held; await leave(); }
       // 新視窗開始退款後，舊視窗的查詢才讀到「已開始」。
-      await reopen(); await start(); await shown(); await page.waitForFunction(w => /請照下面的說明做/.test(document.querySelector(w + '.dialog-message')?.textContent || ''), win); const text = await inside(); if (sent) await settled(); else await idle();
+      await reopen(); await start(); await shown(); await page.waitForFunction(w => /請照下面的說明做/.test(document.querySelector(w + '.dialog-message')?.textContent || ''), win); const text = await inside(); if (sent) await held.settled(); else await idle();
       assert.equal(await inside(), text, name + '：舊視窗不能改新視窗的通知'); assert.match(await box(), /現在用LINE Pay退/, name); if (order === '關掉後才觸發') assert.equal(sent, false, name + '：不再查詢'); assert.equal(await page.locator('dialog.member-page').count(), 1, name + '：舊視窗已移除');
       await leave(); await done(id); await wipe();
     }
     // 顯示付款指示時關掉，計時器也跟著停。
     for (const [how, leave] of Object.entries(leaves)) { const id = await reserve(); await start(); await shown(); await idle(); await leave(); const n = await lists(); await page.waitForTimeout(4500); assert.equal(await lists(), n, how + '：關掉後輪詢停了'); await done(id); await wipe(); }
     // 開始後再查的那一次還在路上就按 Esc，別的頁面取消；重開後舊回應才到：新視窗維持已加回，沒有「請照下面的說明做」。
-    const id = await reserve(), held = hold('list'); await start(); await held; await esc(); await done(id); await reopen(); const credit = () => page.innerText(win + '.member-credit'), before = await credit(); assert.match(before, /退現金取消，加回/); await settled(); assert.equal(await credit(), before); assert.doesNotMatch(await inside() + await page.textContent('#note'), /請照下面的說明做|現在用/); await stop(); await closeMember();
+    const id = await reserve(), held = hold('admin_member_credit:list'); await start(); await held; await esc(); await done(id); await reopen(); const credit = () => page.innerText(win + '.member-credit'), before = await credit(); assert.match(before, /退現金取消，加回/); await held.settled(); assert.equal(await credit(), before); assert.doesNotMatch(await inside() + await page.textContent('#note'), /請照下面的說明做|現在用/); await stop(); await closeMember();
   });
 
   await step('E12 關窗後才到的回應：不讓購物餘額消失、不卡住新視窗的訂單；中性通知不受會員名稱影響', async () => {
-    const {box, start, shown, reopen, reserve, done, wipe} = refund, {hold, settled, stop} = await holder(), ordersReady = () => page.waitForFunction(w => { const t = document.querySelector(w + '.member-orders')?.innerText || ''; return t && !/讀取訂單中/.test(t); }, win);
+    const {box, start, shown, reopen, reserve, done, wipe} = refund, {hold, stop} = await holder(), ordersReady = () => page.waitForFunction(w => { const t = document.querySelector(w + '.member-orders')?.innerText || ''; return t && !/讀取訂單中/.test(t); }, win);
     // 舊視窗的「資料庫還沒套用」錯誤晚到：之後每次開會員都還看得到餘額和已開始的退款。
     for (const [how, leave] of Object.entries(leaves)) for (const code of ['PGRST202', '42883']) {
-      const id = crypto.randomUUID(); await other('cash_out', {id, amount: 10, reason: '客人要現金', channel: 'linepay'}); const held = hold('list', true, {error: {code, message: 'missing'}}); await openMember(); await held; await leave(); await reopen(); await start(); await shown(); await settled(); assert.match(await box(), /現在用LINE Pay退/); await leave(); await reopen(); assert.match(await box(), /已經開始退款/, how + '・' + code); await leave(); await done(id); await wipe();
+      const id = crypto.randomUUID(); await other('cash_out', {id, amount: 10, reason: '客人要現金', channel: 'linepay'}); const held = hold('admin_member_credit:list', {fake: {error: {code, message: 'missing'}}}); await openMember(); await held; await leave(); await reopen(); await start(); await shown(); await held.settled(); assert.match(await box(), /現在用LINE Pay退/); await leave(); await reopen(); assert.match(await box(), /已經開始退款/, how + '・' + code); await leave(); await done(id); await wipe();
     }
     // 開始退款、或開始後的查詢還沒回來就按 Esc 重開：訂單不必等它，馬上讀得到；放行後也正常。
-    for (const action of ['cash_out_start', 'list']) { const id = await reserve(), held = hold(action); await start(); await held; await esc(); await reopen(); await ordersReady(); await settled(); await ordersReady(); assert.match(await page.innerText(win + '.member-orders'), /WJ-/, action); await closeMember(); await done(id); await wipe(); }
+    for (const action of ['cash_out_start', 'list']) { const id = await reserve(); await wipe(); const held = hold('admin_member_credit:' + action); await start(); await held; await esc(); await reopen(); await ordersReady(); const orders = await page.innerText(win + '.member-orders'); assert.match(orders, /WJ-/, action); assert.match(await box(), /已經開始退款/);
+      // 舊動作還沒完成時點訂單：視窗留著並說明，不會關了又開不了。
+      await page.click(win + '.member-order'); await note('上一個動作還在處理中'); assert.equal(await page.locator(win).count(), 1); assert.equal(await page.locator('#orderDetailDialog[open]').count(), 0);
+      await wipe(); await held.settled(); assert.equal(await page.innerText(win + '.member-orders'), orders, action + '：放行後訂單不變'); assert.match(await box(), /已經開始退款/); assert.doesNotMatch(await box() + await page.textContent('#note'), /現在用|請照下面/); if (action === 'cash_out_start') await note('剛才關掉了「'); assert.equal(await page.locator('dialog.member-page').count(), 1);
+      await page.click(win + '.member-order'); await page.waitForSelector('#orderDetailDialog[open]'); assert.equal(await page.locator('dialog.member-page').count(), 0); await page.click('#orderDetailDialog >> text=關閉'); await done(id); await wipe(); }
     // 訂單讀取失敗：寫明讀不到，可以再讀一次。
-    { const held = hold('orders', true, {error: {code: 'XX000', message: 'x'}}); await openMember(); await held; await settled(); await page.click(win + '.member-orders >> text=再讀一次'); await page.waitForSelector(win + '.member-order'); await closeMember(); }
+    { const held = hold('admin_members:orders', {fake: {error: {code: 'XX000', message: 'x'}}}); await openMember(); await held; await held.settled(); assert.match(await page.innerText(win + '.member-orders'), /訂單暫時讀不到/); await page.click(win + '.member-orders >> text=再讀一次'); await page.waitForSelector(win + '.member-order'); assert.doesNotMatch(await page.innerText(win + '.member-orders'), /讀不到/); await closeMember(); }
+    // 測試工具本身：同時扣住訂單、備註（/table）和修改紀錄，放行一個不會被另一個卡住，也不會提早放行。
+    await page.reload(); await page.waitForFunction(() => window.ready); await page.locator('#customersWorkspace button:has-text("讀取"),#customersWorkspace button:has-text("重新")').first().click(); await page.waitForSelector('#customersWorkspace .member-card'); await idle(); // 備註讀過就記住，重新載入才會再讀
+    { const orders = hold('admin_members:orders'), notes = hold('table'), history = hold('admin_members:history'); await openMember(); await orders; await page.click(win + '.member-history > summary'); await history; assert.match(await page.innerText(win + '.member-orders'), /讀取訂單中/); await orders.settled(); await notes; assert.match(await page.innerText(win + '.member-orders'), /WJ-/); assert.match(await page.innerText(win + '.member-history'), /讀取中/);
+      const t = Date.now(); await notes.settled(); assert.ok(Date.now() - t < 3000); assert.match(await page.innerText(win + '.member-history'), /讀取中/); await history.settled(); assert.doesNotMatch(await page.innerText(win + '.member-history'), /讀取中/); const never = hold('admin_discounts:nothing'); await assert.rejects(never, /5 秒內沒有攔到 admin_discounts:nothing/); await closeMember(); }
     // 會員名稱剛好是連線錯誤的關鍵字：成功或 503 都只有同一句中性通知。
     const rename = async name => { await q('update public.customer_accounts set line_name=$2 where user_id=$1', [memberId, name]); await page.locator('#customersWorkspace button:has-text("讀取"),#customersWorkspace button:has-text("重新")').first().click(); await page.waitForSelector('#customersWorkspace .member-card >> text=' + name); await idle(); };
     for (const name of ['Gateway', 'timeout', 'Failed to fetch']) { await rename(name); for (const answer of [null, {status: 503, error: {message: 'upstream connect error'}}]) {
-      const id = await reserve(name); await wipe(); const held = hold('cash_out_start', false, answer); await start(); await held; await esc(); await settled(); assert.equal(await page.textContent('#note'), `剛才關掉了「${name}」的視窗，購物餘額的動作可能已經完成。請重新開啟這位客人看最新狀態。`); await reopen(name); assert.match(await box(), answer ? /還不要退錢：先按「開始退款」/ : /已經開始退款/); await closeMember(); await done(id); } }
+      const id = await reserve(name); await wipe(); const held = hold('admin_member_credit:cash_out_start', {fake: answer}); await start(); await held; await esc(); await held.settled(); assert.equal(await page.textContent('#note'), `剛才關掉了「${name}」的視窗，購物餘額的動作可能已經完成。請重新開啟這位客人看最新狀態。`); await reopen(name); assert.match(await box(), answer ? /還不要退錢：先按「開始退款」/ : /已經開始退款/); await closeMember(); await done(id); } }
     await rename('會員甲'); await stop();
   });
 
@@ -410,6 +427,25 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder,messages});window.ready=true
     await openMember(); await page.waitForSelector('.member-discounts:not([hidden]) .discount-give'); const send = async (value, min) => { await page.click('.member-discounts .discount-give > summary'); await page.fill('.member-discounts [name=value]', value); await page.fill('.member-discounts [name=min_spend]', min); await page.fill('.member-discounts [name=reason]', '新年活動'); await page.click('.member-discounts button[type=submit]'); };
     await send('100', '100'); await note('最低消費要大於折扣金額'); await page.click('.member-discounts .discount-give > summary'); await send('100', ''); await note('已送出折扣'); await page.waitForFunction(() => /滿 NT\$ 101/.test(document.querySelector('.member-discounts').innerText)); assert.equal((await q('select min_spend m from private.member_discounts where revoked_at is null order by created_at desc limit 1'))[0].m, 101);
     for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(100); await noOverflow(); } await closeMember();
+  });
+
+  await step('E13 折扣視窗：設定各用各的，舊回應不會漏掉最低消費；關窗後的送出、收回不會跑到別的會員，也不會重複送', async () => {
+    const [{id: second}] = await q("insert into auth.users(email,raw_user_meta_data) values('second@example.com',$1) returning id", [JSON.stringify({wj_member: 'true', line_id: 'second-line', line_name: '會員乙'})]); await page.locator('#customersWorkspace button:has-text("讀取"),#customersWorkspace button:has-text("重新")').first().click(); await page.waitForSelector('#customersWorkspace .member-card >> text=會員乙');
+    const {hold, stop} = await holder(), sec = win + '.member-discounts ', wipe = refund.wipe, rows = user => q('select value,min_spend m,revoked_at is not null r from private.member_discounts where user_id=$1 order by created_at', [user]), text = () => page.innerText(sec), all = async () => (await page.innerText(win)) + await page.textContent('#note');
+    const show = async name => { await openMember(name); await page.waitForSelector(sec + '.discount-give'); }, fill = async (value, min, reason) => { if (!await page.isVisible(sec + '[name=value]')) await page.click(sec + '.discount-give > summary'); await page.fill(sec + '[name=value]', value); await page.fill(sec + '[name=min_spend]', min); await page.fill(sec + '[name=reason]', reason); }, send = () => page.click(sec + 'button[type=submit]');
+    // 甲的舊設定（還沒有最低消費）晚到：乙仍送出自己填的滿 500。
+    for (const [how, leave] of Object.entries(leaves)) { await page.reload(); await page.waitForFunction(() => window.ready); await page.locator('#customersWorkspace button:has-text("讀取"),#customersWorkspace button:has-text("重新")').first().click(); await page.waitForSelector('#customersWorkspace .member-card >> text=會員乙'); const held = hold('admin_discounts:status', {fake: {data: {owner: true, site: null}}}); await openMember(); await held; await leave(); await show('會員乙'); await fill('100', '500', how); await held.settled(); assert.equal(await page.inputValue(sec + '[name=min_spend]'), '500'); await send(); await note('已送出折扣'); await idle(); assert.deepEqual((await rows(second)).at(-1), {value: 100, m: 500, r: false}); assert.match(await text(), /滿 NT\$ 500/); await closeMember(); await wipe(); }
+    // 甲送出、收回的回應還沒到就按 Esc 開乙：乙不會看到「已送出」「已收回」，清單不變。
+    const neutral = '剛才關掉了「會員甲」的視窗，折扣的動作可能已經完成。請先看這位客人的折扣清單，不要直接重送。', n = (await rows(memberId)).length;
+    for (const action of ['issue', 'revoke']) { await show('會員甲'); const held = hold('admin_discounts:' + action); if (action === 'issue') { await fill('20', '300', '關窗測試'); await send(); } else await page.click(sec + '.discount-row:has-text("關窗測試") >> text=收回'); await held; await esc(); await show('會員乙'); const before = await text(); await held.settled(); await note(neutral); assert.equal(await text(), before, action); assert.doesNotMatch(await all(), /已送出|已收回折扣/); await closeMember(); await wipe(); }
+    assert.deepEqual((await rows(memberId)).slice(n), [{value: 20, m: 300, r: true}]);
+    // 重開同一位客人：清單先是舊的，動作完成後自動更新，正在填的表單留著；成功和 503 都一樣，只有一張。
+    for (const [reason, fake] of [['重開成功', null], ['重開逾時', {real: true, status: 503, error: {message: 'upstream connect error'}}]]) { await show('會員甲'); await fill('30', '400', reason); const held = hold('admin_discounts:issue', {early: true, fake}); await send(); await held; await esc(); await show('會員甲'); assert.ok(!(await text()).includes(reason)); await fill('77', '', '正在填'); await held.settled(); await note(neutral); assert.ok((await text()).includes(reason)); assert.equal(await page.inputValue(sec + '[name=value]'), '77'); assert.doesNotMatch(await all(), /已送出/); assert.equal((await q('select count(*)::int c from private.member_discounts where reason=$1', [reason]))[0].c, 1); await closeMember(); await wipe(); }
+    // 清單還沒更新到就再送同一張：沿用編號，還是一張。看得到之後再送才是新的一張。
+    { const reason = '同一張'; await show('會員甲'); await fill('30', '400', reason); const held = hold('admin_discounts:issue', {early: true, fake: {real: true, status: 503, error: {message: 'upstream connect error'}}}); await send(); await held; await esc(); await show('會員甲'); const list = hold('admin_discounts:list'); await held.settled(); await list; await fill('30', '400', reason); await send(); await note('已送出折扣'); await list.settled(); const count = async () => (await q('select count(*)::int c from private.member_discounts where reason=$1', [reason]))[0].c; assert.equal(await count(), 1); assert.equal(await page.locator(sec + '.discount-row:has-text("同一張")').count(), 1); await wipe(); await fill('30', '400', reason); await send(); await note('已送出折扣'); await idle(); assert.equal(await count(), 2); await closeMember(); await wipe(); }
+    // 設定頁讀到「還沒套用」：只影響那一次，之後開會員照樣看得到折扣。
+    for (const code of ['PGRST202', '42883']) { const held = hold('admin_discounts:status', {fake: {error: {code, message: 'missing'}}}); await page.click('text=讀取全館折扣設定'); await held; await held.settled(); await page.waitForSelector('text=折扣資料庫尚未套用'); await show('會員甲'); assert.match(await text(), /送折扣/); await closeMember(); }
+    await stop();
   });
 
   await browser.close(); server.close();
