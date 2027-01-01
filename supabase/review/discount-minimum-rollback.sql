@@ -32,7 +32,11 @@ begin
     return$b$),
   (10,'private.admin_discounts(text,jsonb)',$a$(d.user_id,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,$a$,$b$(d.user_id,d.min_spend,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,private.discount_minimum(p_payload->>'kind',(p_payload->>'value')::int,p_payload->>'min_spend'),$b$),
   (11,'private.admin_discounts(text,jsonb)',$a$jsonb_build_object('enabled',true,'percent',(p_payload->>'percent')::int,$a$,$b$jsonb_build_object('enabled',true,'min_spend',private.discount_minimum('percent',(p_payload->>'percent')::int,p_payload->>'min_spend'),'percent',(p_payload->>'percent')::int,$b$),
-  (12,'private.admin_discounts(text,jsonb)',$a$return jsonb_build_object('owner',private.is_discount_owner(),'site',$a$,$b$return jsonb_build_object('minimum',true,'owner',private.is_discount_owner(),'site',$b$)
+  (12,'private.admin_discounts(text,jsonb)',$a$return jsonb_build_object('owner',private.is_discount_owner(),'site',$a$,$b$return jsonb_build_object('minimum',true,'guard',true,'owner',private.is_discount_owner(),'site',$b$),
+  (13,'private.admin_discounts(text,jsonb)',$a$if until<=clock_timestamp() then raise check_violation using message='The end time has passed';end if;$a$,$b$-- 同一位客人一次處理一張。網頁帶來店主看過的清單（seen）：有店主沒看過的折扣就不發，請他看過再決定。舊網頁沒帶就照舊。
+   perform pg_advisory_xact_lock(hashtextextended('discount:'||uid::text,46));
+   if p_payload ? 'seen' and exists(select 1 from private.member_discounts x where x.user_id=uid and x.id<>(p_payload->>'id')::uuid and not coalesce(p_payload->'seen','[]'::jsonb) ? x.id::text) then raise sqlstate 'PT409' using message='Discount list changed';end if;
+   if until<=clock_timestamp() then raise check_violation using message='The end time has passed';end if;$b$)
   ) t(n,f,b,a) where f=fn order by n loop
    if position(r.a in src)=0 and position(r.b in src)>0 then continue;end if;
    if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'discount-minimum rollback: anchor % not found in %',r.n,fn;end if;
