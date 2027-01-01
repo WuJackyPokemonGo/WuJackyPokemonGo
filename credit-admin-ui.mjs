@@ -28,6 +28,7 @@ export function refundSuggest(back,total){if(back?.refund_event&&back.event_tota
 export function creditError(e){const m=String(e?.message??'');if(/More than the suggested amount|Refund split differs from the suggestion/.test(m))return Object.assign(Error('這次還的餘額和照比例建議的金額不同，這次沒有歸還。'),{overSuggest:true,suggest:Number(e.details??e.detail??0)});
  if(/Cash refund exceeds cash paid/.test(m))return Error('超過這張訂單實付、還沒退的現金，這次沒有記錄。');
  if(/Refund exceeds the amount paid/.test(m))return Error('退現金加上還餘額，超過這張訂單實際付過的總額，這次沒有更改。');
+ if(/manual_mixed_partial/.test(m))return Error('這筆是混合付款的部分退款，請手動處理（不要用系統退款）');
  if(/Refund changed on another screen/.test(m))return Error('這張訂單的退款剛才在別的畫面有變動，這次沒有更改。請重新開啟後再看最新金額。');for(const [re,text] of [[/Only the owner/,'只有店主本人可以更改餘額。'],[/Not enough credit/,'餘額不夠扣，這次沒有更改。退現金只能退「客人多付的現金」；還沒預留成功，先不要退錢。請重新開啟客人頁面，看最新的餘額。'],[/More than the credit used/,'超過這張訂單還沒歸還的餘額，這次沒有更改。'],[/used no credit/,'這張訂單沒有用到購物餘額。'],[/Record the refund first/,'請先在訂單記錄實際退給客人的現金，再歸還餘額。還沒收款的訂單取消時會自動歸還。'],[/More than the credit returned/,'超過這張訂單已經歸還的餘額，這次沒有更改。'],[/Another cash refund is waiting/,'這位客人還有一筆退現金在預留中，請先確認或取消那一筆。先不要退錢。'],[/More than the extra cash/,'超過這張訂單多付、還沒退的現金，這次沒有預留。先不要退錢。不是退這張單的差額，就不要填訂單編號。'],[/already closed/,'這筆退現金已經在別的畫面確認或取消了。不要再退錢；請重新開啟客人頁面看最新狀態。'],[/Press start before paying/,'請先按「開始退款」再退錢；還沒開始的不能確認。'],[/Do not put account numbers/,'原因只寫為什麼，不要填帳號、卡號或電話。'],[/Request key conflict/,'這次的內容和上次送出的不同，上次那一筆可能已經成功。先不要退錢，請重新開啟客人頁面看最新狀態。'],[/changed on another screen/,'這筆退款剛才在別的畫面有變動，這次沒有取消。不要退錢；先看下面的最新狀態，再查付款紀錄。'],[/reported as paid/,'這筆已經填過付款時間和序號，不能取消加回。請把下面填完結案。'],[/Check the payment record first/,'這筆已經開始退款，要先查付款紀錄、確定沒有退出去才能取消。這次沒有取消。'],[/Check the refund time/,'請填實際退款時間（不能晚於現在）和交易序號末 5 碼（英文或數字）。'],[/Order not found for this member/,'找不到這位會員的這張訂單，請核對訂單編號。'],[/Check the credit details/,'金額、方式、訂單編號或原因有誤，請檢查後再送出。']])if(re.test(m))return Error(text);return e}
 // 這筆退款已經結束：不管是重送還是舊頁面，都不能再退錢。
 export const closedText=q=>`退款 ${q.code} 已經${{done:'確認退給客人',cancelled:'取消並加回餘額'}[q.state]??'結束'}，不要再退錢。`;
@@ -122,8 +123,9 @@ export function initCredit({rpc,run,notify}){
    // 沒收到回應時 id 不換，再按一次也只會記一筆。
    const ord=k==='restore'?(now.refund_orders||[]).find(x=>x.order_code===wj):null,eventTotal=k==='restore'?creditInput('grant',refundTotal.value||ord?.suggest_total):null;
    if(k==='restore'&&!ord)throw Error('這張訂單現在不能從這裡還餘額。請重新開啟客人頁面。');
+   if(k==='restore'&&ord.manual_mixed_partial&&n!==Number(ord.balance_left))throw Error('這筆是混合付款的部分退款，請手動處理（不要用系統退款）');
    const undoOrd=k==='restore_undo'?(now.refund_orders||[]).find(x=>x.order_code===wj):null;
-   const send=(x={})=>api.act(k,{id,amount:n,reason:why,...(pool?{pool}:{}),...(k==='cash_out'?{channel:how.value}:{}),...(wj?{order_code:wj}:{}),...(ord?{refund_version:ord.refund_version,refund_event:ord.refund_event,refund_total:eventTotal}:{}),...(undoOrd?.refund_event?{refund_event:undoOrd.refund_event}:{}),...x});let q;
+   const send=(x={})=>api.act(k,{id,amount:n,reason:why,...(pool?{pool}:{}),...(k==='cash_out'?{channel:how.value}:{}),...(wj?{order_code:wj}:{}),...(ord?{refund_version:ord.refund_version,refund_event:ord.refund_event,refund_total:eventTotal}:{}),...(undoOrd?{refund_version:undoOrd.refund_version,refund_event:undoOrd.refund_event}:{}),...x});let q;
    // D=B：和建議不同就要再確認一次；原因必填，會寫進紀錄。
    try{q=await send()}catch(e){if(!e?.overSuggest)throw e;if(!confirm(`照這張單原本的現金和餘額比例，這次建議還 ${nt(e.suggest)}，你填的是 ${nt(n)}。\n確定要改成這個金額？\n原因會記錄：${why}`))return;q=await send({over_ok:true,split_ok:true})}
    if(!q)return;id=crypto.randomUUID();if(k==='cash_out')notify(...reservedText(q.d.request));else notify(`餘額已更新：${signed(change)}，目前 ${nt(q.d.balance)}。`);api.use(q)})};
