@@ -274,7 +274,7 @@ function holdLeft(o){if(!o||!o.hold_until||o.expired||o.payment_reported||o.rece
 // Jacky 12/07：摘要只留必要的（編號、狀態、付款方式），付款期限改成每秒倒數的計時器。
 function renderSummary(){if(!current)return;const o=shown(current);const lines=[tr('訂單編號：','Order: ')+o.code+' · '+(holdLeft(o)?tr('待付款','Awaiting payment'):statusText(o)),tr('付款方式：','Payment: ')+methodName(o.payment_method,p8591Region(o))];if(o.p8591?.member)lines.push(tr('8591 會員編號：','8591 member number: ')+'No. '+o.p8591.member);if(o.discount)lines.push(tr('折扣：','Discount: ')+tr(...discountName(o.discount))+tr(`，原價 ${money(o.discount.original)}，折 ${money(o.discount.amount)}`,`, original ${money(o.discount.original)}, −${money(o.discount.amount)}`));if(o.p8591?.payable!=null)lines.push(tr('8591 應付金額：','Amount to pay on 8591: ')+money(o.p8591.payable));else if(reportedAwaitingCheck(o)){lines.push(tr('訂單總額：','Order total: ')+money(o.total));if(o.reported_at)lines.push(tr('付款回報時間：','Payment reported at: ')+taipeiShort(o.reported_at))}else if(!holdLeft(o))lines.push(tr('金額：','Amount: ')+money(o.total));$('orderSummary').textContent=lines.join('\n');renderTimer()}
 // 付款期間同時顯示回報截止（Jacky 12/14）：1 小時內付款、2 小時內回報；只有 report_until 晚於付款期限的單（轉帳、無卡、LINE Pay）才顯示。
-function renderReportDeadline(o,show){const r=$('reportDeadline');if(!r)return;const on=show&&!!o?.report_until&&o.report_until!==o.hold_until&&new Date(o.report_until)>new Date(o.hold_until);r.hidden=!on;if(on)r.textContent=tr(`📝 付款後請於 ${taipeiShort(o.report_until)} 前在下方回報付款；逾時未回報會自動取消。`,`📝 After paying, report it below by ${taipeiShort(o.report_until)} (Taiwan time); unreported orders are cancelled automatically.`)}
+function renderReportDeadline(o,show){const r=$('reportDeadline');if(!r)return;const on=show&&!!o?.report_until&&o.report_until!==o.hold_until&&new Date(o.report_until)>new Date(o.hold_until);r.hidden=!on;if(on)r.textContent=tr(`回報期限：${taipeiShort(o.report_until)} 前。付款後請按「前往回報付款」；逾時未回報會自動取消。`,`Report deadline: ${taipeiShort(o.report_until)} (Taiwan time). After paying, tap “Report payment”. Unreported orders are cancelled automatically.`)}
 // 校正後的時間：伺服器有給時間（2 分鐘內）就用伺服器時間差；沒有就用伺服器的 pay_closed／expired 夾住裝置時間，
 // 並在付款／回報期間每 60 秒向伺服器確認一次（只在分頁顯示時）；畫面階段只往前走，不會來回跳。
 let skew=0,shownPhase='',shownId='',phaseRefresh=0;const clock=()=>Date.now()+skew;
@@ -368,7 +368,7 @@ const staleNote=n('p',null,'pay-closed');staleNote.id='staleNote';staleNote.hidd
 function renderStale(){const on=missedChecks>0&&!blocked&&!!current&&['pay','report_only'].includes(payInfoMode(shown(current)));
  if(staleNote.hidden===on)staleNote.hidden=!on;const text=on?tr('訂單狀態暫時無法確認，已付款請勿再付。','We cannot confirm your order status right now. If you already paid, do not pay again.'):'';if(staleNote.textContent!==text)staleNote.textContent=text;
  for(const b of $('payInfo').querySelectorAll('.copy'))b.disabled=busy||on}
-function renderTimer(){const t=$('holdTimer');if(!t)return;watchPhase();const o=current&&shown(current),left=holdLeft(o)?new Date(o.hold_until)-clock():0;t.hidden=!(left>0);renderReportDeadline(o,left>0);if(!(left>0))return;const s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60,pad=x=>String(x).padStart(2,'0'),left_=(h?h+':'+pad(m):m)+':'+pad(sec);
+function renderTimer(){const t=$('holdTimer');if(!t)return;watchPhase();const o=current&&shown(current),left=holdLeft(o)?new Date(o.hold_until)-clock():0;t.hidden=!(left>0);renderReportDeadline(o,canReportPayment(o));if(!(left>0))return;const s=Math.floor(left/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60,pad=x=>String(x).padStart(2,'0'),left_=(h?h+':'+pad(m):m)+':'+pad(sec);
  // 金額和期限放在同一條，第一眼就看得到。8591 用專屬賣場的應付金額；還沒有金額時只寫期限。
  const due=o.payment_method==='p8591'?o.p8591?.payable:isOverseas(o.payment_method)?null:o.total-(o.received||0),sum=due>0?money(due)+'｜':'';
  t.textContent=tr(`⏱ ${sum}請在 ${left_} 內付款（${taipeiShort(o.hold_until)} 前）`,`⏱ ${sum}Pay within ${left_} (by ${taipeiShort(o.hold_until)}, Taiwan time)`);t.classList.toggle('urgent',s<600)}
@@ -430,7 +430,7 @@ function renderReportFields(o){
  const need=REPORT_NEEDS[o.payment_method]||REPORT_NEEDS.bank;$('lastFiveLabel').textContent=tr('付款帳號末五碼（必填）','Last 5 digits of your account (required)');
  $('lastFiveField').hidden=!need.lastFive;$('paymentForm').last_five.required=need.lastFive;if(!need.lastFive)$('paymentForm').last_five.value='';
  const when=$('paidHint');if(when){[when.dataset.zh,when.dataset.en]=need.time;when.textContent=tr(...need.time)}
- const hint=$('proofHint');if(hint){const zh=need.proof[0]+'只接受 JPG、PNG、WebP，單張 5 MB 以內；上傳前會自動縮小。',en=need.proof[1]+' JPG, PNG or WebP only, up to 5 MB each; images are resized before upload.';hint.dataset.zh=zh;hint.dataset.en=en;hint.textContent=tr(zh,en)}
+ const hint=$('proofHint');if(hint){const zh=need.proof[0]+'JPG、PNG、WebP 都可以；若 iPhone 的 HEIC 照片讀不到，請改傳截圖或先轉成 JPG。上傳前會自動縮小。',en=need.proof[1]+' JPG, PNG or WebP are accepted; if an iPhone HEIC photo cannot be read, upload a screenshot or convert it to JPG. Images are resized before upload.';hint.dataset.zh=zh;hint.dataset.en=en;hint.textContent=tr(zh,en)}
 }
 // Big ✅ right after the buyer places an order or sends a payment report in this visit.
 let justDone='';
@@ -469,21 +469,44 @@ function renderOrder(o){
  // 已付款、已回報或已結束的訂單，伺服器不接受客人取消：不顯示按了也沒用的按鈕。
  $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid||o.received>0||!!o.payment_reported||!['pending_review','awaiting_payment'].includes(o.status);sync();
 }
-// Screenshots: decoded and re-encoded as JPEG with the long edge at most 2000px, so uploads stay
-// small; anything the browser cannot decode (HEIC, PDF, renamed files) is refused before sending.
+// Screenshots: decoded and re-encoded as JPEG with the long edge at most 1280px, so uploads stay
+// small; anything the browser cannot decode (unreadable HEIC, PDF, renamed files) is refused before sending.
 // 付款截圖最長邊 1280px（12/02 Jacky 決定；轉帳文字仍看得清楚，檔案約小一半）
-const MAX_PROOFS=3,MAX_EDGE=1280,MAX_BYTES=5*1024*1024;
-async function shrink(file){
- let bitmap;try{bitmap=await createImageBitmap(file)}catch{throw Object.assign(Error('decode'),{code:/heic|heif/i.test(file.type+file.name)?'proof_heic':'proof_invalid'})}
- const scale=Math.min(1,MAX_EDGE/Math.max(bitmap.width,bitmap.height)),c=document.createElement('canvas');c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);
- c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close?.();
- const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));if(!blob)throw Object.assign(Error('encode'),{code:'proof_invalid'});if(blob.size>MAX_BYTES)throw Object.assign(Error('size'),{code:'proof_too_large'});return blob;
+const MAX_PROOFS=3,MAX_EDGE=1280,MAX_BYTES=5*1024*1024,MAX_ORIGINAL=20*1024*1024;
+const proofFail=code=>Object.assign(Error(code),{code});
+function proofErrorCode(file){return /heic|heif/i.test((file?.type||'')+(file?.name||''))?'proof_heic':'proof_invalid'}
+async function decodeProof(file){
+ if(typeof createImageBitmap==='function'){try{return {bitmap:await createImageBitmap(file)}}catch{}}
+ const url=URL.createObjectURL(file);
+ try{const bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(proofFail(proofErrorCode(file)));img.src=url});return {bitmap,url}}
+ catch(err){URL.revokeObjectURL(url);throw err}
 }
+async function shrink(file){
+ if(!file||file.size===0)throw proofFail('proof_empty');
+ if(Number(file.size)>MAX_ORIGINAL)throw proofFail('proof_too_large');
+ let decoded;try{decoded=await decodeProof(file)}catch{throw proofFail(proofErrorCode(file))}
+ const bitmap=decoded.bitmap,width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;
+ try{
+  if(!width||!height)throw proofFail(proofErrorCode(file));
+  const scale=Math.min(1,MAX_EDGE/Math.max(width,height)),c=document.createElement('canvas');c.width=Math.round(width*scale);c.height=Math.round(height*scale);
+  c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close?.();
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));if(!blob)throw proofFail('proof_invalid');if(blob.size>MAX_BYTES)throw proofFail('proof_too_large');return blob;
+ }finally{if(decoded.url)URL.revokeObjectURL(decoded.url)}
+}
+function proofStatus(pair,kind='error'){const box=$('proofStatus');if(!box)return;if(!pair){box.hidden=true;box.textContent='';delete box.dataset.zh;return}
+ box.hidden=false;box.className='report-status '+kind;box.dataset.zh=pair[0];box.dataset.en=pair[1];box.textContent=tr(...pair);box.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function renderProofs(){const list=$('proofList');list.replaceChildren();proofs.forEach((p,i)=>{const li=n('li');const img=document.createElement('img');img.src=p.url;img.alt=tr(`付款截圖 ${i+1}`,`Payment screenshot ${i+1}`);const b=n('button',tr('移除','Remove'),'secondary');b.type='button';b.onclick=()=>{URL.revokeObjectURL(p.url);proofs.splice(i,1);renderProofs()};li.append(img,b);list.append(li)});$('proofInput').disabled=proofs.length>=MAX_PROOFS}
-$('proofInput').onchange=async e=>{const files=[...e.target.files];e.target.value='';
- for(const f of files){if(proofs.length>=MAX_PROOFS){tell('最多 3 張截圖。','Up to 3 screenshots.');break}
-  try{const blob=await shrink(f);proofs.push({blob,url:URL.createObjectURL(blob)})}catch(err){tellError(err)}}
+let proofPickAt=0,proofPickTimer=0;
+$('proofInput').addEventListener('click',()=>{proofPickAt=Date.now()});
+$('proofInput').onchange=async e=>{proofPickAt=0;clearTimeout(proofPickTimer);const files=[...e.target.files];e.target.value='';if(!files.length){proofStatus(CHECKOUT_ERRORS.proof_picker);return}proofStatus(['正在處理截圖…','Processing screenshot…'],'busy');
+ for(const f of files){if(proofs.length>=MAX_PROOFS){proofStatus(['最多 3 張截圖。請先移除一張再選。無法上傳時請直接用 LINE 傳截圖給我們。','Up to 3 screenshots. Remove one before adding another. If you cannot upload, send the screenshots to us on LINE.']);break}
+  try{const blob=await shrink(f);proofs.push({blob,url:URL.createObjectURL(blob)});proofStatus(null)}catch(err){proofStatus(CHECKOUT_ERRORS[err?.code]||CHECKOUT_ERRORS.proof_invalid)}}
  renderProofs()};
+// Android LINE / WebView：選檔視窗常常打不開，或回來時沒有 change。回到頁面仍沒選到檔，就顯示原因。
+const watchProofPick=()=>{if(!proofPickAt)return;clearTimeout(proofPickTimer);proofPickTimer=setTimeout(()=>{if(!proofPickAt)return;proofPickAt=0;if(!proofs.length)proofStatus(CHECKOUT_ERRORS.proof_picker)},900)};
+window.addEventListener('focus',watchProofPick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')watchProofPick()});
+if(/Line\//i.test(navigator.userAgent||'')){const hint=$('lineBrowserHint');if(hint)hint.hidden=false}
+if($('proofLine'))applyContactLink($('proofLine'),tr('用 LINE 傳截圖','Send screenshots on LINE'));
 // Payment time: date + 24-hour selects, defaulting to now in Taiwan.
 function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f.paid_date.value=`${p.year}-${p.month}-${p.day}`;f.paid_hour.value=p.hour;f.paid_minute.value=p.minute}
 for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
@@ -604,7 +627,7 @@ function settleCancel(o){if(!cancelUnsure)return;cancelUnsure=false;
  if(o.status==='cancelled')tell('訂單已取消。','Order cancelled.');else if(['pay','p8591','overseas'].includes(payInfoMode(shown(o))))tell('訂單還沒有取消，內容都還在。要取消請再按一次。','The order has not been cancelled and nothing changed. To cancel it, press the button again.');else tell('已更新訂單狀態。','Order status refreshed.')}
 function settleReport(o){settleCancel(o);if(!reportUnsure)return;reportUnsure=false;reportStatus(null);
  if(payInfoMode(o)==='reported'){justDone='reported';renderDone();proofs=[];renderProofs();reportConfirmKey='';tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
- else if(!$('paymentForm').hidden)reportStatus(['目前還沒有收到剛才的付款回報，填寫內容和截圖都還在。已付款請勿重複付款，請再按一次「送出付款回報」。','We have not received your payment report yet. Your details and screenshots are still here. If you already paid, do not pay again; press "Submit payment report" once more.'])}
+ else if(!$('paymentForm').hidden)reportStatus(['目前還沒有收到剛才的付款回報，填寫內容和截圖都還在。已付款請勿重複付款，請再按一次「送出付款回報」。若一直傳不上去，請直接用 LINE 傳截圖給我們，並附上訂單編號。','We have not received your payment report yet. Your details and screenshots are still here. If you already paid, do not pay again; press "Submit payment report" once more. If upload keeps failing, send the screenshots to us on LINE with your order number.'])}
 watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null)});
 $('paymentForm').onsubmit=e=>{e.preventDefault();if(blocked||busy||reportSending||!current||!['pay','report_only'].includes(payInfoMode(shown(current))))return;const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
  const {errors,mismatch}=checkReport(v,{method:current?.payment_method,total:current?.total,createdAt:current?.created_at,proofs:proofs.length});
