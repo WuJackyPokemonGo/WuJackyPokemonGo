@@ -127,6 +127,12 @@
 - 草稿 supabase/review/member-credit.sql（-precheck 只讀、-rollback 退回；需要先有 discounts.sql）；member-credit-convert.sql 把一張沒用過的 NT$100 會員折扣轉成餘額（-rollback 退回）。cardless-round-up-terms.sql 的條款文字已過時，等重寫，現在執行會中止。
 - 暫定文字：checkout-service.mjs 的 ROUND_UP_TEXT.rule、given 和 CREDIT_TEXT，等定稿。
 - 檢查：tests/member-credit-20261231、tests/member-credit-db-20261231、scripts/member-credit-check.cjs、scripts/checkout-admin-acceptance.cjs 的 E1～E5。未驗證：正式環境、iPhone 真機。
+## 2027-01-01 購物條款加上第 18、19 條草稿（分支 cursor/terms-clauses-18-19-a169，未合併、未部署，SQL 未執行）
+- 正式條款只存在 `app_settings.self_checkout` 的 `terms_zh`／`terms_en`／`terms_version`，由 self-checkout `config` 公開讀出。現行版本 2026-12-29，共 17 條。
+- 第 18 條（球種）改用 2026-12-31 核准的中英文，格式改成與現行條款相同的一行一條。正式設定沒有 `terms_ja`，日文訪客看英文，所以不寫入日文。
+- 第 19 條（付款後反悔取消）依指定文意寫入中英文，格式改成與現行條款相同的一行一條。第 1～17 條不改。新版本 `2027-01-01`。
+- 英文會超過現行 8000 字上限，所以另備 `terms-en-limit-12000.sql`（中文仍 4000）。SQL 草稿開頭會中止，不會寫入正式資料。
+- 與 PR #262 分開，未改該分支。
 
 ## 2026-12-31 商品和背景改用官方名稱（Claude；分支 claude/friendly-cray-official-names，接在 note-order-polish 後面，未合併、未部署，SQL 未執行）
 - 「冠軍色背」→「Champions 聯名色背」（32 件）、「遠古復甦」→「昔日殘影」（7 件，圖鑑 6 款）、人孔蓋 41 款標示異色，另有 4 件個別修正，共 84 件。每件改前改後、背景編號、地圖點位和沒改的項目在 docs/PRODUCT-OFFICIAL-NAMES-20261231.md。
