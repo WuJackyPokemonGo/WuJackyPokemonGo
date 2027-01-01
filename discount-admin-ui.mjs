@@ -33,7 +33,7 @@ export function cancelledCreditNote(s,back){if(s?.status!=='cancelled'||!(back?.
  :`這張單登記過收款、作廢後才取消，購物餘額 ${nt(back.used)} 不會自動歸還${back.restored>0?`，已人工歸還 ${nt(back.restored)}`:''}。${back.restored<back.used?'要還給客人，請到會員頁用「退款歸還餘額」。':''}`}
 export function initDiscounts({rpc,run,notify}){
  const call=(a,p)=>rpc('admin_discounts',a,p).catch(e=>{throw discountError(e)}),missing=e=>['PGRST202','42883'].includes(e?.code);let status=null;
- async function ready(){if(status===null)try{status=await rpc('admin_discounts','status')}catch(e){if(!missing(e))throw e;status=false}return status}
+ async function ready(){if(status===null)try{status=await rpc('admin_discounts','status')}catch(e){if(!missing(e))throw e;return status??false}return status}
  // 客人頁面的折扣區塊。資料庫沒套用就不留任何文字。
  function memberSection(m){const box=el('section',null,'member-discounts');box.hidden=true;
   const load=async()=>{const s=await ready();if(!s)return;const list=await call('list',{user_id:m.user_id});if(!box.isConnected)return;box.hidden=false;box.replaceChildren(el('h3','折扣'));

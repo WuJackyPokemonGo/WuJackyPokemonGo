@@ -331,6 +331,8 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
   for(const m of rows){const c=memberCard(m),card=el('article',null,'member-card');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','開啟會員：'+c.name);
    const head=el('div',null,'member-card-head'),name=el('strong',c.name,'member-card-name');if(m.member_code)name.prepend(el('span',m.member_code,'member-no'));if(c.original)name.append(el('span',c.original,'member-card-original'));head.append(name);for(const t of c.tags)head.append(el('span',t,'member-tag'+(t==='停權'?' is-red':t==='改名'||t==='改資料'?' is-orange':'')));if(c.amount)head.append(el('span',c.amount,'member-card-amount'));
    card.append(head,el('p',c.line,'member-card-line'));if(owner&&m.primary_channel)card.append(el('p',[channelLabel(m.primary_channel)+(m.verify_status==='manual_verified'?'・已核對':m.primary_channel==='unconfirmed'?'':'・未核對'),m.last_sign_in_at?'最近登入 '+taipeiShort(m.last_sign_in_at):'尚無登入紀錄'].filter(Boolean).join('・'),'member-card-meta'));card.onclick=()=>openMember(m);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMember(m)}};mlist.append(card)}}
+ // 會員視窗裡只讀的清單：不占用、也不等後台的操作鎖，別的動作還沒回來時也讀得到；讀不到就寫明並可再試。
+ function readInto(box,waiting,name,load){box.replaceChildren(el('p',waiting,'muted'));load().catch(()=>{if(!box.isConnected)return;const again=el('button','再讀一次','alt');again.type='button';again.onclick=()=>readInto(box,waiting,name,load);box.replaceChildren(el('p',`${name}暫時讀不到。`,'muted'),again)})}
  function openMember(m){const d=el('dialog',null,'member-page');const c=memberCard(m);const close=el('button','關閉','alt');close.type='button';close.onclick=()=>{d.close();d.remove()};
   const bar=el('div',null,'bar');bar.append(el('h2',c.name),close);d.append(bar);if(c.original)d.append(el('p','客人填的名字：'+c.original,'muted member-original'));
   // 客人自己改了資料（Jacky 12/11）：列出來，按「知道了」標籤才消失；紀錄在下方「修改紀錄」永久保留。
@@ -344,7 +346,7 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
   if(m.must_change_password)add('密碼','待客人改成新密碼');if(m.suspended_at)add('停權',(taipeiShort(m.suspended_at))+(m.suspended_reason?'・'+m.suspended_reason:''));d.append(info);
   if(m.member_code){const copies=el('div',null,'actions member-copy');copies.append(copyButton('複製編號',m.member_code),copyButton('複製「編號｜名稱」',copyLine(m.member_code,memberDisplayName(m))));d.append(copies)}
   if(owner&&'primary_channel' in m)d.append(contactSection(m,d));
-  const orders=el('div',null,'member-orders');orders.append(el('p','讀取訂單中…','muted'));const credit=credits.memberSection(m);
+  const orders=el('div',null,'member-orders');const credit=credits.memberSection(m);
   // 按鈕、Esc、手機返回鍵都會走到這裡：視窗一關就移除，購物餘額的計時器、監聽和還在路上的查詢一起作廢。
   d.addEventListener('close',()=>{credit.dispose();d.remove()});d.append(credit.box,discounts.memberSection(m),el('h3','訂單'),orders);
   const reset=el('button','重設臨時密碼','alt');reset.type='button';const sus=el('button',m.suspended_at?'解除停權':'停權','alt');sus.type='button';const edit=el('button','編輯資料');edit.type='button';edit.onclick=()=>editMember(m,d);const acts=el('div',null,'actions member-actions');acts.append(edit,reset,sus);d.append(acts);
@@ -352,12 +354,12 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
   sus.onclick=()=>{let reason='';if(m.suspended_at){if(!confirm(`確定要解除 ${m.email} 的停權？客人可以重新登入、下單。`))return}else{reason=prompt(`停權 ${m.email}：客人將不能登入、下單，舊訂單保留。\n原因（選填，只有後台看得到）：`,'');if(reason===null)return}
    run(async()=>{const {data,error}=await client.functions.invoke('members',{body:{action:m.suspended_at?'unsuspend':'suspend',user_id:m.user_id,reason}});if(error||!data?.ok)throw error||Error('操作失敗，請稍後再試。');notify?.(m.suspended_at?'已解除停權。':'已停權。');d.close();d.remove();await loadMembers()})};
   const hist=el('details',null,'member-history'),histBody=el('div');hist.append(el('summary','修改紀錄'),histBody);d.append(hist);
-  hist.ontoggle=()=>{if(!hist.open||hist.dataset.loaded)return;hist.dataset.loaded='1';histBody.replaceChildren(el('p','讀取中…','muted'));
-   run(async()=>{const list=await rpc('admin_members','history',{user_id:m.user_id});histBody.replaceChildren();if(!list.length){histBody.append(el('p','沒有修改紀錄。','muted'));return}
+  hist.ontoggle=()=>{if(!hist.open||hist.dataset.loaded)return;hist.dataset.loaded='1';
+   readInto(histBody,'讀取中…','修改紀錄',async()=>{const list=await rpc('admin_members','history',{user_id:m.user_id});if(!d.open)return;histBody.replaceChildren();if(!list.length){histBody.append(el('p','沒有修改紀錄。','muted'));return}
     for(const h of list){const lines=changeLines(h);const nick=(h.before?.admin_nickname??'')!==(h.after?.admin_nickname??'')?[`備註名：${h.before?.admin_nickname||'（空白）'} → ${h.after?.admin_nickname||'（空白）'}`]:[];
      const all=[...lines,...nick];if(!all.length&&h.by==='owner')all.push('改了備註');histBody.append(el('p',`${taipeiShort(h.at)}　${h.by==='member'?'客人':'你'}：${all.join('；')}`))}})};
   document.body.append(d);d.showModal();
-  run(async()=>{const list=await rpc('admin_members','orders',{user_id:m.user_id});orders.replaceChildren();if(!list.length){orders.append(el('p','沒有訂單。','muted'));return}
+  readInto(orders,'讀取訂單中…','訂單',async()=>{const list=await rpc('admin_members','orders',{user_id:m.user_id});if(!d.open)return;orders.replaceChildren();if(!list.length){orders.append(el('p','沒有訂單。','muted'));return}
    const rows=[];for(const o of list){const b=el('button',null,'alt member-order');b.type='button';const st=ownerStatus(o);b.append(el('span',st.label,'status-pill tone-'+st.tone),el('span',`${o.code}・${twd(o.total)}`),el('small',taipeiShort(o.created_at)));b.onclick=()=>{d.close();d.remove();run(()=>openOrder(o.id))};const row=el('div',null,'member-order-row');row.append(b);orders.append(row);rows.push([o.id,row])}
    fillNotes(notes,rows,m=>orders.prepend(m))})}
  // 後台編輯會員（Jacky 12/11）：備註名／備註只有後台看得到；LINE 名稱／LINE ID／FB 會改到客人的會員資料（舊訂單不變）。
