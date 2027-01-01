@@ -32,7 +32,9 @@ test('截圖失敗訊息寫在選檔欄旁邊，並告訴客人下一步',()=>{
  assert.match(js,/Line\\\//);
  assert.match(js,/proof_picker/);
  assert.match(js,/file\.size===0/);
- assert.match(js,/MAX_ORIGINAL=20\*1024\*1024/);
+ assert.match(js,/MAX_ORIGINAL=40\*1024\*1024/);
+ assert.match(js,/ftyp/);
+ assert.match(js,/file\.slice\(0,16\)/);
  for(const code of ['proof_invalid','proof_heic','proof_too_large','proof_empty','proof_picker','proof_required']){
   assert.equal(CHECKOUT_ERRORS[code].length,2,code);
   assert.match(CHECKOUT_ERRORS[code][0],/LINE/,code);

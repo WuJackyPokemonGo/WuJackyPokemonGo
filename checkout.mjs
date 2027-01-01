@@ -472,22 +472,29 @@ function renderOrder(o){
 // Screenshots: decoded and re-encoded as JPEG with the long edge at most 1280px, so uploads stay
 // small; anything the browser cannot decode (unreadable HEIC, PDF, renamed files) is refused before sending.
 // 付款截圖最長邊 1280px（12/02 Jacky 決定；轉帳文字仍看得清楚，檔案約小一半）
-const MAX_PROOFS=3,MAX_EDGE=1280,MAX_BYTES=5*1024*1024,MAX_ORIGINAL=20*1024*1024;
+const MAX_PROOFS=3,MAX_EDGE=1280,MAX_BYTES=5*1024*1024,MAX_ORIGINAL=40*1024*1024;
 const proofFail=code=>Object.assign(Error(code),{code});
-function proofErrorCode(file){return /heic|heif/i.test((file?.type||'')+(file?.name||''))?'proof_heic':'proof_invalid'}
+// LINE 內建瀏覽器常把 type 留空，檔名也可能沒有副檔名。讀不到時改看檔頭，才知道是不是 HEIC。
+async function proofErrorCode(file){
+ if(/heic|heif/i.test((file?.type||'')+(file?.name||'')))return 'proof_heic';
+ try{const b=new Uint8Array(await file.slice(0,16).arrayBuffer());
+  if(b.length>=12&&String.fromCharCode(...b.slice(4,8))==='ftyp'&&/^(heic|heix|hevc|heim|heis|mif1|msf1)$/.test(String.fromCharCode(...b.slice(8,12))))return 'proof_heic';
+ }catch{}
+ return 'proof_invalid'}
 async function decodeProof(file){
  if(typeof createImageBitmap==='function'){try{return {bitmap:await createImageBitmap(file)}}catch{}}
  const url=URL.createObjectURL(file);
- try{const bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(proofFail(proofErrorCode(file)));img.src=url});return {bitmap,url}}
+ try{const bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=async()=>reject(proofFail(await proofErrorCode(file)));img.src=url});return {bitmap,url}}
  catch(err){URL.revokeObjectURL(url);throw err}
 }
 async function shrink(file){
  if(!file||file.size===0)throw proofFail('proof_empty');
+ // 原圖可以比上傳上限大：先縮小再看。超過 40MB 才直接拒絕，避免手機一次讀太大的檔。
  if(Number(file.size)>MAX_ORIGINAL)throw proofFail('proof_too_large');
- let decoded;try{decoded=await decodeProof(file)}catch{throw proofFail(proofErrorCode(file))}
+ let decoded;try{decoded=await decodeProof(file)}catch{throw proofFail(await proofErrorCode(file))}
  const bitmap=decoded.bitmap,width=bitmap.width||bitmap.naturalWidth,height=bitmap.height||bitmap.naturalHeight;
  try{
-  if(!width||!height)throw proofFail(proofErrorCode(file));
+  if(!width||!height)throw proofFail(await proofErrorCode(file));
   const scale=Math.min(1,MAX_EDGE/Math.max(width,height)),c=document.createElement('canvas');c.width=Math.round(width*scale);c.height=Math.round(height*scale);
   c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close?.();
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));if(!blob)throw proofFail('proof_invalid');if(blob.size>MAX_BYTES)throw proofFail('proof_too_large');return blob;
