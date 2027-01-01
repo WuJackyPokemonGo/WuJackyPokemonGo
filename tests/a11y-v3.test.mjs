@@ -25,5 +25,5 @@ test('V3 P1-4 鍵盤：焦點不被購物車固定列蓋住，表單元件有焦
  const css=src('storefront.css');
  assert.match(css,/html:has\(body\.shop-page\)\{scroll-padding-bottom:110px\}/);
  assert.match(css,/\.shop-page :is\(input,select,textarea,summary\):focus-visible\{outline:3px solid #1d4ed8/);
- assert.match(css,/#detailDialog\{scroll-padding-bottom:160px\}/);
+ assert.match(css,/#detailDialog\{scroll-padding-bottom:200px\}/);
 });

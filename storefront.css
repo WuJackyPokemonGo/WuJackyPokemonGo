@@ -296,8 +296,8 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 }
 /* 固定購買列不再蓋住捲到或用鍵盤移到的內容（購買須知連結、商品說明）：捲動與焦點都在購買列上方停下。 */
 @media(max-width:1024px){
- #detailDialog{scroll-padding-bottom:160px}
- #detailDialog #openBuyGuide,#detailDialog .detail-delivery,#detailDialog .description a{scroll-margin-bottom:160px}
+ #detailDialog{scroll-padding-bottom:200px}
+ #detailDialog #openBuyGuide,#detailDialog .detail-delivery,#detailDialog .description a{scroll-margin-bottom:200px}
 }
 /* V3 P1-4 鍵盤：Tab 到的元素不會被底部固定的購物車列蓋住；輸入框、下拉選單、摺疊標題也有明顯焦點框 */
 html:has(body.shop-page){scroll-padding-bottom:110px}
