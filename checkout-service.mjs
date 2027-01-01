@@ -124,6 +124,7 @@ export const BANK_TEXT={
 // 中國信託（2026-12-29 查）service.ctbcbank.com/FAQ/Page01?kmid=13548：「無卡交易」→「中信帳號 無卡存款」→ 自行輸入帳號；只能存入中信帳號；每日 3 萬元。
 // 國泰世華（2026-12-29 查）官網常見問題 ATM：不用插卡，輸入帳號；其他銀行的 ATM 存不進來；存入帳戶每日 3 萬元。按鈕文字沒查到，所以不寫。
 const CARDLESS_LIMIT=30000,limited=b=>['中信','國泰'].includes(bankShort(b));
+export const overCardlessLimit=(amount,b)=>limited(b)&&amount>CARDLESS_LIMIT;
 export function cardlessGuide(b){const name=b||'這家銀行',en=bankEnglish(b)||'this bank',ctbc=bankShort(b)==='中信';
  return {how:ctbc?['不用插卡。在 ATM 按「無卡交易」→「中信帳號 無卡存款」，再輸入下面的帳號。','No card needed. On the ATM choose 「無卡交易」 → 「中信帳號 無卡存款」, then enter the account number below.']
    :['不用插卡。在 ATM 用現金存款功能，輸入下面的帳號。','No card needed. Use the cash deposit function on the ATM and enter the account number below.'],
@@ -136,9 +137,35 @@ export const CARDLESS_HELP=['ATM 顯示錯誤，或存不進去？','ATM shows a
 // 金額提醒：一般 ATM 只收鈔票，有零頭就付不了剛好的金額；超過銀行每日上限也存不進去。回傳要先提醒的那一句，沒有就 null。
 // placed：已經下單，付款方式不能在網頁上改，所以請客人先聯絡。
 export function cardlessAmountWarning(amount,b,placed=false){if(!(amount>0))return null;const [z,e]=placed?['請先不要存款，聯絡官方 LINE 處理。','Do not deposit yet; contact official LINE first.']:['請改用其他付款方式，或先聯絡官方 LINE。','Choose another payment method or contact official LINE first.'];
- if(limited(b)&&amount>CARDLESS_LIMIT)return [`這筆金額超過銀行無卡存款每天 3 萬元的上限。${z}`,`This is over the bank's NT$ 30,000 daily limit for cardless deposits. ${e}`];
+ if(overCardlessLimit(amount,b))return [`這筆金額超過銀行無卡存款每天 3 萬元的上限。${z}`,`This is over the bank's NT$ 30,000 daily limit for cardless deposits. ${e}`];
  if(amount%100)return [`一般 ATM 只收鈔票，這筆金額有零頭，沒辦法剛好存進去。${z}`,`Most ATMs take banknotes only, so this exact amount cannot be deposited. ${e}`];
  return null}
+// 購物餘額怎麼扣：和資料庫 private.credit_plan 同一個算法；真正的金額由伺服器算，這裡只拿來顯示和比對。
+// 轉帳、LINE Pay、8591 至少留 1 元；海外不扣；無卡存款只扣到剛好整百且大於 0，扣不到就不扣，有零頭時要存到整百（deposit、extra）。
+export function creditPlan(method,subtotal,balance){const before=Number(subtotal),have=Math.max(0,Number(balance)||0);if(!Number.isSafeInteger(before)||before<1)return null;
+ const cash=['cardless','cardless2'].includes(method),odd=before%100;let used=0;
+ if(cash){const top=Math.min(have,before-100);if(top>=odd)used=odd+Math.floor((top-odd)/100)*100}else if(!OTHER_METHODS.some(([id])=>id===method))used=Math.min(have,before-1);
+ const payable=before-used;return {before,used,payable,...(cash&&payable%100?{deposit:payable+100-payable%100,extra:100-payable%100}:{})}}
+const ntd=v=>'NT$'+Number(v).toLocaleString('en-US');// 定稿文字的金額寫法：NT$585，中間不空格
+// 每一段是 [中文, 英文, 日文]。規則（Jacky 12/31 15:49）：差額預設轉成購物餘額；要退現金請客人聯絡官方 LINE。名稱（15:51）：購物餘額／Store credit。
+// ROUND_UP_VERSION 會存進訂單的同意紀錄，要等於資料庫 credit_consent_texts 目前那一版；改了 note、agree、rule、other 就要換新版本，並在資料庫新增同樣的文字。
+export const ROUND_UP_VERSION='2026-12-31';
+const CASH_BACK=['如需退還現金，請透過 LINE 官方帳號 @WuJacky 聯繫。','If you would like it back in cash, contact us on official LINE @WuJacky.','現金での返金をご希望の場合は、公式LINE @WuJacky までご連絡ください。'];
+export const ROUND_UP_TEXT={
+ note:(total,u)=>[`商品應付 ${ntd(total)}，請在 ATM 存入 ${ntd(u.deposit)}。確認收款後，多存的 ${ntd(u.extra)} 會轉成購物餘額。`,`Your total is ${ntd(total)}. Please deposit ${ntd(u.deposit)} at the ATM. Once we confirm payment, the extra ${ntd(u.extra)} becomes store credit.`,`お支払い金額は ${ntd(total)} です。ATMで ${ntd(u.deposit)} を入金してください。入金確認後、差額の ${ntd(u.extra)} はストアクレジットになります。`],
+ agree:u=>[`我同意將多存的 ${ntd(u.extra)} 轉成購物餘額。`,`I agree that the extra ${ntd(u.extra)} becomes store credit.`,`差額の ${ntd(u.extra)} をストアクレジットとして受け取ることに同意します。`],
+ other:['若不同意，請改用其他付款方式。','If you don’t agree, please choose another payment method.','同意されない場合は、別のお支払い方法をお選びください。'],
+ rule:['購物餘額沒有使用期限和最低消費，可以分次使用，在會員頁看得到。'+CASH_BACK[0],'Store credit has no expiry or minimum spend and can be used over several orders. You can see it on your member page. '+CASH_BACK[1],'ストアクレジットに有効期限や最低購入金額はなく、複数回に分けて利用できます。残高は会員ページで確認できます。'+CASH_BACK[2]],
+ missing:['請先勾選同意，或改用其他付款方式。','Please tick the box to agree, or choose another payment method.','同意する場合はチェックを入れてください。同意されない場合は、別のお支払い方法をお選びください。'],
+ confirm:u=>[`${nt(u.deposit)}（多存的 ${nt(u.deposit-u.payable)} 轉成購物餘額）`,`${nt(u.deposit)} (the extra ${nt(u.deposit-u.payable)} becomes store credit)`,`${nt(u.deposit)}（差額の ${nt(u.deposit-u.payable)} はストアクレジットになります）`],
+ given:u=>[`多存的 ${ntd(u.extra)} 已加到購物餘額`,`The extra ${ntd(u.extra)} was added to your store credit`,`差額の ${ntd(u.extra)} をストアクレジットに加算しました`]};
+export const CREDIT_TEXT={name:['購物餘額','Store credit','ストアクレジット'],
+ kept:n=>[`購物餘額 ${ntd(n)} 這次沒有用到：無卡存款無法折抵到大於零的 NT$100 整數倍時，本次不使用餘額。未使用餘額保留至下次。`,`Your ${ntd(n)} store credit is not used this time: for cardless deposits, no credit is used when a positive multiple of NT$100 can’t be reached. Unused credit stays in your account.`,`今回は ${ntd(n)} のストアクレジットを使用していません。カードレス入金では、お支払額を0より大きい100台湾ドルの整数倍にできない場合、残高は使用しません。未使用分は次回以降に繰り越されます。`],
+ unread:['購物餘額暫時讀不到，不是歸零。現在下單不會折抵；要使用餘額，請重新整理後再下單。','We could not load your store credit; it has not been reset. Orders placed now will not use it. To use it, refresh the page before ordering.','ストアクレジットを読み込めませんでした。残高がなくなったわけではありません。このまま注文すると充当されません。利用する場合は、ページを再読み込みしてから注文してください。'],
+ how:['結帳時自動折抵，可以分次用，沒有使用期限和最低消費。每筆訂單至少須支付 NT$1。使用無卡存款時，在可用購物餘額範圍內，會自動折抵至最低可達且大於零的 NT$100 整數倍；若無法折抵至上述金額，本次不使用餘額，未使用餘額保留至下次。海外付款不自動折抵。店家補償的部分只能購物折抵；你多付的款項'+CASH_BACK[0],'Applied automatically at checkout. Use it over several orders; it has no expiry or minimum spend. At least NT$1 must remain payable per order. For cardless deposits, available store credit is applied to the greatest extent possible while leaving the lowest achievable positive multiple of NT$100 payable. If no such amount can be reached, no credit is used on this order. Unused credit stays in your account. Store credit is not automatically applied to overseas payments. Credit given by the shop is for purchases only. For money you overpaid: '+CASH_BACK[1],'購入時に自動で充当され、複数回に分けて利用できます。有効期限や最低購入金額はありません。各注文では最低NT$1のお支払いが必要です。カードレス入金の場合、利用可能なストアクレジットの範囲内で、お支払額が0より大きい、到達可能な最も低い100台湾ドルの整数倍になるまで最大限充当します。該当する金額まで充当できない場合、今回は残高を使用せず、未使用分は次回以降に繰り越されます。海外決済には自動適用しません。店舗による補償分は購入時の充当に限ります。お客様が多くお支払いになった分について、'+CASH_BACK[2]],
+ balance:['目前餘額 ','Balance ','現在の残高 '],recent:['增減紀錄','Activity','増減履歴'],
+ more:['看更早的紀錄','Show earlier activity','以前の履歴を表示'],moreFailed:['暫時讀不到更早的紀錄，請再按一次。','Earlier activity could not load. Please try again.','以前の履歴を読み込めませんでした。もう一度お試しください。'],
+ failed:['暫時讀不到你的購物餘額，請按「重試」。餘額沒有歸零。','We could not load your store credit. It has not been reset. Please try again.','ストアクレジットを読み込めませんでした。残高がなくなったわけではありません。もう一度お試しください。'],retry:['重試','Try again','再試行']};
 // 選付款方式時的提醒：下單後就開始算付款期限，先知道要去哪台 ATM。
 export function cardlessChoice(b,hold){const [z,e]=hold||[];
  return [`要帶現金到${b||'指定銀行'}的 ATM 存款，不用插卡。${z?`下單後 ${z}內要付清，`:'下單後就開始計算付款期限，'}請確認來得及到 ATM 再送出訂單。`,`You need to deposit cash at a ${bankEnglish(b)||'listed bank'} ATM; no card needed. ${e?`Payment is due within ${e} of ordering, so`:'The payment deadline starts when you order, so'} make sure you can reach an ATM in time.`]}

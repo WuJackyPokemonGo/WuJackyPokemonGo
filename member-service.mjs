@@ -79,6 +79,8 @@ export function createMemberService({storage,fetcher=fetch,now=()=>Date.now()}={
   // Always filter by the signed-in user: a store admin's RLS can read every member row, and
   // rows[0] would then be someone else's details (seen 2026-12-04 when an admin signed in on the shop).
   async profile({timeout}={}){const id=session?.user?.id;if(!id)return null;const rows=await rest('customer_accounts?select=user_id,line_id,line_name,email,fb_name,must_change_password&user_id=eq.'+encodeURIComponent(id),'GET',undefined,timeout);return rows.find(r=>r.user_id===id)||null},
+  // 購物餘額更早的紀錄；before 是目前最後一筆的 id。伺服器只給登入者自己的。
+  async creditHistory(before){return rest('rpc/my_credit_entries','POST',{p_before:before},20000)},
   async updateProfile(p){const id=session?.user?.id;const rows=await rest('customer_accounts?user_id=eq.'+encodeURIComponent(id),'PATCH',{line_id:String(p.line_id??'').trim()||null,line_name:String(p.line_name).trim(),fb_name:String(p.fb_name||'').trim()||null});return rows[0]},
   async changePassword(password,confirm){if(String(password).length<MIN_PASSWORD)throw new MemberError('weak_password');if(password!==confirm)throw new MemberError('password_mismatch');
    const tk=await token();let r;try{r=await fetcher(MEMBERS_ENDPOINT,{method:'POST',headers:headers(tk),body:JSON.stringify({action:'change_password',password})})}catch{throw new MemberError('unknown')}

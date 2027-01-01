@@ -45,6 +45,8 @@ if(linkedLocale){
 }
 keepLinkLocale(()=>visiting,pickLocale);
 export const getLocale=()=>locale;
+// 只有中英文的頁面（結帳、會員）：客人這次用的是日文，畫面照舊英文，但有日文稿的段落要用日文。客人自己切換語言後就照他選的。
+export const wantsJapanese=()=>locale==='en'&&visiting==='ja';
 // 中文連結平常不帶 lang；下一頁判斷不出中文時（儲存被擋、手機是外語）才要帶。
 export const zhNeedsLang=()=>plainLocale()!=='zh';
 // remember=false：暫時換顯示的語言，不改記住的語言、這次的語言和網址。

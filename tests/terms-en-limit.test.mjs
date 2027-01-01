@@ -11,7 +11,7 @@ test('terms-en-limit: patch on the old admin_checkout equals canonical, and re-r
  await oldDb.exec(patch);await oldDb.exec(patch12);const newDb=new PGlite();await newDb.exec(fixture);await newDb.exec(sql);
  assert.equal(await def(oldDb),await def(newDb));await oldDb.exec(patch);await oldDb.exec(patch12);assert.equal(await def(oldDb),await def(newDb));
 });
-test('terms-en-limit: English terms up to 12000 characters save; longer English or Chinese over 4000 are refused',async()=>{
+test('terms-en-limit: English terms up to 12000 characters save; longer English or Chinese over 6000 are refused',async()=>{
  const db=new PGlite();await db.exec(fixture);await db.exec(sql);
  await db.exec("select set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false)");
  const admin=async(action,payload={})=>(await db.query('select private.admin_checkout($1,$2::jsonb) data',[action,JSON.stringify(payload)])).rows[0].data;
@@ -20,9 +20,9 @@ test('terms-en-limit: English terms up to 12000 characters save; longer English 
  s=await admin('save_settings',{version:s.version,config:{...s.config,terms_version:'2026-12-12',terms_en:en}});
  assert.equal(s.config.terms_en,en);
  await assert.rejects(admin('save_settings',{version:s.version,config:{...s.config,terms_en:'x'.repeat(12001)}}));
- await assert.rejects(admin('save_settings',{version:s.version,config:{...s.config,terms_zh:'字'.repeat(4001)}}));
+ await assert.rejects(admin('save_settings',{version:s.version,config:{...s.config,terms_zh:'字'.repeat(6001)}}));
 });
 test('admin settings field allows 12000 characters of English terms',async()=>{
  const ui=await read('checkout-admin-ui.mjs');
- assert.match(ui,/area\('英文條款（一行一點）','terms_en',c\.terms_en,12000\)/);assert.match(ui,/area\('中文條款（一行一點）','terms_zh',c\.terms_zh,4000\)/);
+ assert.match(ui,/area\('英文條款（一行一點）','terms_en',c\.terms_en,12000\)/);assert.match(ui,/area\('中文條款（一行一點）','terms_zh',c\.terms_zh,6000\)/);
 });

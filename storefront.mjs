@@ -266,9 +266,9 @@ let checkoutConfig=null,discountTimer=null;
 function paintSiteDiscount(){clearTimeout(discountTimer);const site=siteDiscount(checkoutConfig?.discounts),vars=site&&{n:getLocale()==='zh'?foldText(site.percent).replace(' 折',''):site.percent,t:taipeiShort(site.ends_at)};let box=$('siteDiscount');
  if(!site){box?.remove();$('cartDiscount')?.remove();return}
  if(!box){box=el('p',null,'site-discount');box.id='siteDiscount';$('selfOrderNotice').before(box)}
- box.replaceChildren(...(getLocale()==='zh'&&site.text?[el('strong',site.text)]:[]),el('span',trf('全館 {n} 折，結帳時自動計算，到 {t}（台灣時間）。海外付款以報價為準。','{n}% off everything, applied at checkout. Ends {t} (Taiwan time). Overseas payments follow our quote.',vars)));
+ box.replaceChildren(...(getLocale()==='zh'&&site.text?[el('strong',site.text)]:[]),el('span',trf('全館 {n} 折，結帳時自動計算，到 {t}（台灣時間）。海外付款以報價為準。','{n}% off everything, applied at checkout. Ends {t} (Taiwan time). Overseas payments follow our quote.',vars)),...(site.min_spend>1?[el('span',` ≥ NT$ ${site.min_spend.toLocaleString('en-US')}`)]:[]));
  let note=$('cartDiscount');if(!note){note=el('p',null,'cart-discount');note.id='cartDiscount';$('checkoutBox').prepend(note)}
- note.textContent=trf('結帳時自動套用全館 {n} 折','{n}% off is applied at checkout',vars);
+ note.textContent=trf('結帳時自動套用全館 {n} 折','{n}% off is applied at checkout',vars)+(site.min_spend>1?` ≥ NT$ ${site.min_spend.toLocaleString('en-US')}`:'');
  const left=Date.parse(site.ends_at)-Date.now();if(left<2147483647)discountTimer=setTimeout(paintSiteDiscount,left+1000)}
 const signedIn=()=>{try{return !!localStorage.getItem('wj_member_session_v1')}catch{return false}};
 // 結帳頁只有中文和英文：其他語言的客人按結帳前先知道。

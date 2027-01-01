@@ -38,6 +38,7 @@ drop function if exists private.checkout_take_discount(uuid,uuid,bigint,jsonb);
 drop function if exists private.checkout_discounts(uuid);
 drop function if exists private.site_discount_now();
 drop function if exists private.order_item_rate(uuid);
+drop function if exists private.discount_payable(text,integer,bigint,integer); -- discount-minimum-rollback.sql 留下的
 drop function if exists private.discount_payable(text,integer,bigint);
 drop function if exists private.checkout_order_due(uuid);
 drop function if exists private.is_discount_owner();

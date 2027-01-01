@@ -46,7 +46,7 @@ if(typeof document!=='undefined'){
  function clauseItem(number,text){const li=document.createElement('li');li.value=number;li.textContent=text;
   if(clauseNeedsShopEmail(`${number}. ${text}`,number-1,99)){li.append(document.createTextNode(tr(' 聯絡信箱：',' Contact: ')));const a=document.createElement('a');a.className='email-link';a.href=SHOP_EMAIL_HREF;a.textContent=SHOP_EMAIL_TEXT;li.append(a)}return li}
  function renderClauses(){
-  const clauses=parseClauses(config?(locale==='zh'?config.terms_zh:(config.terms_en||config.terms_zh)):'');
+  const clauses=parseClauses(config?(locale==='zh'?config.terms_zh:(choice==='ja'&&config.terms_ja||config.terms_en||config.terms_zh)):'');
   for(const box of document.querySelectorAll('[data-clauses]')){
    const list=document.createElement('ol');list.className='clause-list';
    const wanted=box.dataset.clauses==='all'?[...clauses.keys()]:box.dataset.clauses.split(',').map(Number);
