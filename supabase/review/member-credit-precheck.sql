@@ -14,7 +14,8 @@ with src as(select to_regprocedure(f) o,f from unnest(array['private.self_checko
   (10,'private.checkout_payment_checks(uuid)',$a$from rep where amount is distinct from total$a$),
   (11,'private.self_checkout(text,jsonb,text)',$a$'terms_en',cfg->>'terms_en',$a$),
   (12,'private.admin_store_operation(text,jsonb,uuid)',$a$amount numeric;payload jsonb:=p_payload;$a$),
-  (13,'private.admin_store_operation(text,jsonb,uuid)',$a$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;$a$))
+  (13,'private.admin_store_operation(text,jsonb,uuid)',$a$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;$a$),
+  (14,'private.admin_store_operation(text,jsonb,uuid)',$a$insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id) values(oid,'refund',amount,(p_payload->>'refund_recorded_at')::timestamptz,p_payload->>'refund_reference_private',reason,receipt.id,ord.fulfilled_at is not null,actor);perform private.sync_order_money(oid);$a$))
 select '已套用 discounts.sql' item,to_regclass('private.member_discounts') is not null and to_regprocedure('private.checkout_order_due(uuid)') is not null ok
 union all select '已有會員資料表',to_regclass('public.customer_accounts') is not null
 union all select '要改的地方 '||n||'（'||w.f||'）剛好找到一次',coalesce((length(d)-length(replace(d,a,'')))/length(a)=1,false) from want w join body b on b.f=w.f
