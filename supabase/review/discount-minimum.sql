@@ -6,6 +6,7 @@
 -- 順序：網頁先上線，再套用本檔。網頁還沒更新的客人遇到有最低消費的折扣，送單會被擋下並請他重新確認，不會用錯折扣。
 -- 另外防重複發券：同一位客人的折扣清單在店主按送出後有變動（別的裝置、分頁剛送過）就擋下；看過再送才是新的一張。
 --   還沒更新的舊網頁不會帶清單，只能送給還沒有任何折扣的客人；其他會被擋下並請店主重新載入，所以網頁要先上線。
+-- 套用前已經發出的折扣，用原本的請求（沒有最低消費那一欄）重送，還是當成同一張，不會被當成內容不同。
 -- 退回：discount-minimum-rollback.sql。
 begin;
 set local lock_timeout='5s';
@@ -40,7 +41,7 @@ begin
   (9,'private.admin_discounts(text,jsonb)',$a$'value',d.value,'expires_at',d.expires_at));
     return$a$,$b$'value',d.value,'min_spend',d.min_spend,'expires_at',d.expires_at));
     return$b$),
-  (10,'private.admin_discounts(text,jsonb)',$a$(d.user_id,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,$a$,$b$(d.user_id,d.min_spend,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,private.discount_minimum(p_payload->>'kind',(p_payload->>'value')::int,p_payload->>'min_spend'),$b$),
+  (10,'private.admin_discounts(text,jsonb)',$a$(d.user_id,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,$a$,$b$(d.user_id,d.min_spend,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,case when d.min_spend=1 and nullif(p_payload->>'min_spend','') is null then 1 else private.discount_minimum(p_payload->>'kind',(p_payload->>'value')::int,p_payload->>'min_spend') end,$b$),
   (11,'private.admin_discounts(text,jsonb)',$a$jsonb_build_object('enabled',true,'percent',(p_payload->>'percent')::int,$a$,$b$jsonb_build_object('enabled',true,'min_spend',private.discount_minimum('percent',(p_payload->>'percent')::int,p_payload->>'min_spend'),'percent',(p_payload->>'percent')::int,$b$),
   (12,'private.admin_discounts(text,jsonb)',$a$return jsonb_build_object('owner',private.is_discount_owner(),'site',$a$,$b$return jsonb_build_object('minimum',true,'guard',true,'owner',private.is_discount_owner(),'site',$b$),
   (13,'private.admin_discounts(text,jsonb)',$a$if until<=clock_timestamp() then raise check_violation using message='The end time has passed';end if;$a$,$b$-- 同一位客人一次處理一張。網頁帶來店主看過的清單（seen）：有店主沒看過的折扣就不發，請他看過再決定。
