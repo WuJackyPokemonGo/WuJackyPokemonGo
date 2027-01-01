@@ -32,36 +32,42 @@ export function refundNow(d,c){const p=d.pending_cash_out;if(p?.id===c.id)return
 const LIVE_MS=6e4,CHECK_MS=4e3,FRESH_MS=1e4;
 export const ONE_SCREEN='一次只用一個畫面退款。已送出、處理中或結果不明，請勿再轉帳，也不要取消加回。先查交易明細，確認未扣款且沒有處理中的交易，才能取消。';
 export function initCredit({rpc,run,notify}){
- const call=(a,p)=>rpc('admin_member_credit',a,p).catch(e=>{throw creditError(e)}),missing=e=>['PGRST202','42883'].includes(e?.code);let off=false;
- function memberSection(m){const box=el('section',null,'member-credit');box.hidden=true;
+ const call=(a,p)=>rpc('admin_member_credit',a,p).catch(e=>{throw creditError(e)}),missing=e=>['PGRST202','42883'].includes(e?.code);let off=false,current=null;
+ // 回傳 {box,dispose}：會員視窗關閉（按鈕或 Esc）時一定要呼叫 dispose。同時只有最後打開的那一個會員視窗有效。
+ function memberSection(m){current?.dispose();const box=el('section',null,'member-credit'),self={box,dispose};box.hidden=true;current=self;
+  // 送出請求的視窗還開著，而且是目前操作的那一個；不是的話，回應一律不畫、不通知。
+  const open=()=>current===self&&box.isConnected&&box.closest('dialog')?.open!==false;
   // sent／applied：查詢序號和目前畫面用的序號。epoch：切走、斷線、任何動作都加一，之前送出的查詢一律作廢。
   // ended：看過已結案的退款（完整編號），之後不再當成待處理。pay：正在顯示的付款指示；confirming：開始後還在再查一次。
   let sent=0,applied=0,epoch=0,busy=false,checking=-1,panel=null,pay=null,confirming='',poll=0,expire=0;const ended=new Map();
   const hush=()=>{epoch++;clearInterval(poll);clearTimeout(expire);const had=pay||confirming;pay=null;confirming='';if(had)panel?.paint()};
   const ask=async(action,p={})=>{const q={n:++sent,epoch,at:Date.now()};q.d=await call(action,{user_id:m.user_id,...p});for(const e of q.d.entries??[])if(e.kind==='cash_out'&&['done','cancelled'].includes(e.state))ended.set(e.id,e.state);const x=q.d.request;if(x&&['done','cancelled'].includes(x.state))ended.set(x.id,x.state);return q};
-  // 舊回應：元件不在了、更新的結果已經用上，或把已結案的退款說成待處理。
-  const stale=q=>!box.isConnected||q.n<applied||ended.has(q.d.pending_cash_out?.id);
+  // 舊回應：視窗關了、更新的結果已經用上，或把已結案的退款說成待處理。
+  const stale=q=>!open()||q.n<applied||ended.has(q.d.pending_cash_out?.id);
   const same=(p,c)=>!!p&&p.id===c.id&&p.started_at===c.started_at&&!p.claimed_at===!c.claimed_at;
   const use=q=>{if(stale(q))return false;applied=q.n;draw(q.d);return true};
   const allowed=(q,c)=>!stale(q)&&q.epoch===epoch&&Date.now()-q.at<FRESH_MS&&!document.hidden&&navigator.onLine!==false&&same(q.d.pending_cash_out,c)&&!!c.started_at&&!c.claimed_at;
   // 續期只看這次查詢送出的時間；到期由專用的計時器收掉，不等下一次輪詢。
   const renew=q=>{clearTimeout(expire);expire=setTimeout(hush,Math.max(0,Math.min(q.at+FRESH_MS,pay.end)-Date.now()))};
   // 只查同一筆。狀態沒變就保留店主填到一半的內容；變了才換成最新畫面。
-  const recheck=async quiet=>{const c=panel?.c;if(!c)return;const q=await ask('list');if(!box.isConnected||panel?.c!==c)return;
+  const recheck=async quiet=>{const c=panel?.c;if(!c)return;const q=await ask('list');if(!open()||panel?.c!==c)return;
    if(stale(q)||q.epoch!==epoch){if(ended.has(c.id)){hush();setTimeout(back,0)}return}
    if(same(q.d.pending_cash_out,c)){applied=q.n;if(pay){if(allowed(q,c))renew(q);else hush()}return}
    hush();const now=refundNow(q.d,c);applied=q.n;draw(q.d);if(!quiet)notify(now.state==='pending'?`退款 ${c.code} 在別的畫面有變動。不要再退錢，先看最新狀態、查付款紀錄。`:closedText(now),true)};
-  function back(){if(!box.isConnected){gone();return}if(document.hidden||busy||!panel||checking===epoch)return;const mine=checking=epoch;recheck().catch(()=>{if(mine===epoch)hush()}).finally(()=>{if(checking===mine)checking=-1})}
+  function back(){if(!open()){dispose();return}if(document.hidden||busy||!panel||checking===epoch)return;const mine=checking=epoch;recheck().catch(()=>{if(mine===epoch)hush()}).finally(()=>{if(checking===mine)checking=-1})}
   const away=()=>{hush();if(!document.hidden)back()},home=()=>{hush();back()};
-  function gone(){hush();document.removeEventListener('visibilitychange',away);window.removeEventListener('pagehide',hush);window.removeEventListener('pageshow',home);window.removeEventListener('online',home);window.removeEventListener('offline',hush)}
+  // 收掉計時器和監聽；已經送出的查詢回來也不會再用。
+  function dispose(){hush();panel=null;if(current===self)current=null;document.removeEventListener('visibilitychange',away);window.removeEventListener('pagehide',hush);window.removeEventListener('pageshow',home);window.removeEventListener('online',home);window.removeEventListener('offline',hush)}
   document.addEventListener('visibilitychange',away);window.addEventListener('pagehide',hush);window.addEventListener('pageshow',home);window.addEventListener('online',home);window.addEventListener('offline',hush);
   // 任何會改餘額的動作：先收掉付款指示；出錯就再查待處理的那一筆，把畫面換成最新狀態，再把錯誤說出來。
-  const act=async(action,p)=>{hush();busy=true;try{return await ask(action,p)}catch(e){await recheck(true).catch(()=>{});throw e}finally{busy=false}};
+  // 送出後視窗就關了：不說成功或失敗，也不提要不要退錢，只請店主重新開啟看最新狀態。
+  const left=()=>Error(`剛才關掉了「${m.line_name}」的視窗，購物餘額的動作可能已經完成。請重新開啟這位客人看最新狀態。`);
+  const act=async(action,p)=>{hush();busy=true;let q;try{q=await ask(action,p)}catch(e){if(open())await recheck(true).catch(()=>{});throw open()?e:left()}finally{busy=false}if(!open())throw left();return q};
   const start=async c=>{const q=await act('cash_out_start',{id:c.id}),x=q.d.request,first=x.state==='pending'&&x.started_now,other=()=>notify(`退款 ${x.code} 已經在別的畫面開始，可能退過了。先查付款紀錄，不要直接再退。`,true);
    if(first)confirming=c.id;use(q);if(!first){if(x.state==='pending')other();else notify(closedText(x),true);return}
    // 第一個開始的也要再查一次：回應可能晚到，這段時間別的畫面可能已經取消或結案。
    let v=null;try{v=await ask('list')}catch{}
-   if(!box.isConnected)return;const mine=panel?.c;
+   if(!open())return;const mine=panel?.c;
    if(v&&q.epoch===epoch&&Date.now()-q.at<FRESH_MS*2&&mine?.id===c.id&&mine.started_at===x.started_at&&allowed(v,mine)){applied=v.n;confirming='';pay={id:c.id,end:v.at+LIVE_MS};panel.paint();renew(v);poll=setInterval(back,CHECK_MS);notify(`退款 ${x.code} 已開始，請照下面的說明做。`);return}
    // 不能顯示付款指示：舊回應不碰畫面；結果還算新、狀態變了才更新。
    hush();if(v&&!stale(v)&&panel&&!same(v.d.pending_cash_out,panel.c))use(v);else if(panel&&ended.has(panel.c.id))back();
@@ -71,10 +77,10 @@ export function initCredit({rpc,run,notify}){
    if(d.pending_cash_out)box.append(pending(m,d,api));
    if(!d.entries.length)box.append(el('p','還沒有任何紀錄。','muted'));
    for(const e of d.entries){const row=el('div',null,'discount-row');row.dataset.kind=e.kind;row.append(el('strong',signed(e.amount)),el('span',creditEntryText({...e,state:ended.get(e.id)??e.state})),el('small',[taipeiShort(e.created_at),splitText(e),e.source==='order'&&!e.kind.startsWith('restore')?'':e.automatic?'系統自動'+(e.kind==='restore'?'歸還':'發放'+(e.created_by?`（${e.created_by} 確認收款）`:'')):e.created_by?'操作人 '+e.created_by:'',refundCode(e)?'退款編號 '+refundCode(e):'',e.reference?`實際退款 ${taipeiShort(e.refunded_at)}・序號末碼 ${e.reference}`:'',e.note?'末碼和另一筆相同：'+e.note:'',!e.automatic&&e.reason?'原因：'+e.reason:''].filter(Boolean).join('・')));box.append(row)}
-   if(d.more){const b=el('button','看更早的紀錄','alt');b.type='button';b.onclick=()=>run(async()=>{const q=await act('list',{before:d.entries.at(-1).id});q.d={...q.d,entries:[...d.entries,...q.d.entries]};use(q)});box.append(b)}
+   if(d.more){const b=el('button','看更早的紀錄','alt');b.type='button';b.onclick=()=>run(async()=>{hush();let q;try{q=await ask('list',{before:d.entries.at(-1).id})}catch(e){if(open())throw e;return}q.d={...q.d,entries:[...d.entries,...q.d.entries]};use(q)});box.append(b)}
    if(d.owner)box.append(form(m,d,api))}
-  const load=async()=>{if(off)return;let q;try{q=await ask('list')}catch(e){if(missing(e)){off=true;return}throw e}if(q.n>=applied){applied=q.n;draw(q.d)}};
-  load().catch(()=>{box.hidden=false;box.replaceChildren(el('p','購物餘額暫時讀不到，不是 0 元。請關閉後再開一次。','muted'))});return box}
+  const load=async()=>{if(off)return;let q;try{q=await ask('list')}catch(e){if(missing(e)){off=true;return}throw e}if(open()&&q.n>=applied){applied=q.n;draw(q.d)}};
+  load().catch(()=>{if(!open())return;box.hidden=false;box.replaceChildren(el('p','購物餘額暫時讀不到，不是 0 元。請關閉後再開一次。','muted'))});return self}
  // 預留中的退現金。還沒開始：只能開始或取消。已開始：填時間、序號末碼確認，或查過確定沒退才取消。
  // 要不要說「現在去退錢」由上面的 api.mode 決定：剛剛按下開始、是第一個、又查過一次還是它，而且還在有效時間內。
  function pending(m,d,api){const c={...d.pending_cash_out},how=CHANNELS.find(x=>x[0]===c.channel)?.[1]??c.channel,box=el('section',null,'cash-out-pending'),field=(label,node)=>{const l=el('label',null,'member-edit-field');l.append(el('span',label),node);return l},note=el('p');note.setAttribute('role','status');
@@ -107,4 +113,4 @@ export function initCredit({rpc,run,notify}){
    try{q=await send()}catch(e){if(!e?.overSuggest)throw e;if(!confirm(`照已退現金的比例，這次建議最多還 ${nt(e.suggest)}，你填的是 ${nt(n)}。\n確定要多還？\n原因會記錄：${why}`))return;q=await send({over_ok:true})}
    id=crypto.randomUUID();if(k==='cash_out')notify(...reservedText(q.d.request));else notify(`餘額已更新：${signed(change)}，目前 ${nt(q.d.balance)}。`);api.use(q)})};
   return fold}
- return {memberSection,clear(){off=false}}}
+ return {memberSection,clear(){current?.dispose();off=false}}}

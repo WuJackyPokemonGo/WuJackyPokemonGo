@@ -344,7 +344,9 @@ export function initCheckoutAdminUI({client,readActive=async()=>({state:'missing
   if(m.must_change_password)add('密碼','待客人改成新密碼');if(m.suspended_at)add('停權',(taipeiShort(m.suspended_at))+(m.suspended_reason?'・'+m.suspended_reason:''));d.append(info);
   if(m.member_code){const copies=el('div',null,'actions member-copy');copies.append(copyButton('複製編號',m.member_code),copyButton('複製「編號｜名稱」',copyLine(m.member_code,memberDisplayName(m))));d.append(copies)}
   if(owner&&'primary_channel' in m)d.append(contactSection(m,d));
-  const orders=el('div',null,'member-orders');orders.append(el('p','讀取訂單中…','muted'));d.append(credits.memberSection(m),discounts.memberSection(m),el('h3','訂單'),orders);
+  const orders=el('div',null,'member-orders');orders.append(el('p','讀取訂單中…','muted'));const credit=credits.memberSection(m);
+  // 按鈕、Esc、手機返回鍵都會走到這裡：視窗一關就移除，購物餘額的計時器、監聽和還在路上的查詢一起作廢。
+  d.addEventListener('close',()=>{credit.dispose();d.remove()});d.append(credit.box,discounts.memberSection(m),el('h3','訂單'),orders);
   const reset=el('button','重設臨時密碼','alt');reset.type='button';const sus=el('button',m.suspended_at?'解除停權':'停權','alt');sus.type='button';const edit=el('button','編輯資料');edit.type='button';edit.onclick=()=>editMember(m,d);const acts=el('div',null,'actions member-actions');acts.append(edit,reset,sus);d.append(acts);
   reset.onclick=()=>{if(!confirm(`確定要重設 ${m.email} 的密碼？客人下次登入要用臨時密碼，並必須改成新密碼。`))return;run(async()=>{const {data,error}=await client.functions.invoke('members',{body:{action:'reset_password',user_id:m.user_id}});if(error||!data?.temporary_password)throw error||Error('重設失敗，請稍後再試。');d.close();d.remove();showTemporary(m,data.temporary_password);await loadMembers()})};
   sus.onclick=()=>{let reason='';if(m.suspended_at){if(!confirm(`確定要解除 ${m.email} 的停權？客人可以重新登入、下單。`))return}else{reason=prompt(`停權 ${m.email}：客人將不能登入、下單，舊訂單保留。\n原因（選填，只有後台看得到）：`,'');if(reason===null)return}

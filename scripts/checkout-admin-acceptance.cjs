@@ -48,22 +48,32 @@ const step = async (name, fn) => { try { await fn(); results.push(['PASS', name]
     auth: {getUser: async t => fakeAuth.has(t) ? {data: {user: {id: fakeAuth.get(t)}}, error: null} : {data: null, error: {}}, admin: {mfa: {listFactors: async () => ({data: {factors: []}, error: null})}, updateUserById: async (id, {password}) => { passwords.set(id, password); return {error: null}; }}},
     rpc: async (n, a) => { try { return {data: (await q('select private.member_password_mark($1,$2,$3) data', [a.p_action, a.p_actor, a.p_user]))[0].data}; } catch (e) { return {error: {code: e.code}}; } }}});
   const styles = fs.readFileSync(path.join(root, 'admin.html'), 'utf8').match(/<style>[\s\S]*?<\/style>/)[0];
+  // 錯誤說明直接用後台現在的程式碼，不另外寫一份。
+  const cloud = fs.readFileSync(path.join(root, 'cloud-admin.mjs'), 'utf8').split('\n'), real = name => { const line = cloud.filter(x => x.startsWith('function ' + name + '(')); assert.equal(line.length, 1, name); return line[0]; };
   const harness = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}</head><body>
 <p id="note"></p><section id="ordersWorkspace" class="card"><h2>訂單管理</h2></section><section id="customersWorkspace" class="card"><h2>客人名單</h2></section><section id="settingsWorkspace" class="card"><h2>費率與排程</h2></section>
 <dialog id="orderDetailDialog"><div id="detailBody"></div><div id="detailActions"></div><button onclick="this.closest('dialog').close()">關閉</button></dialog>
 <script type="module">
 import {initCheckoutAdminUI} from '/checkout-admin-ui.mjs';
-const post=async(url,body)=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return r.json()};
+import {createMessages} from '/admin-message.mjs';
+import {createRequestState,noAnswerText,plainError} from '/request-state.mjs';
+const messages=createMessages({doc:document,box:document.getElementById('note')}),requests=createRequestState((...a)=>fetch(...a));
+// 每個 rpc 送出、回應處理完的次數，測試用來等前端真的處理完。
+window.rpcs={sent:0,done:0,list:0};
+const post=async(url,body)=>{const r=await requests.fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return r.json()};
 // 只重現後台用到的三種 orders／圖片查詢；條件字串原樣送到本機伺服器核對。
 const from=t=>{const q={t};const b=new Proxy({},{get:(_,k)=>k==='then'?(ok,no)=>post('/table',q).then(ok,no):(...a)=>{if(k==='or')q.or=a[0];if(k==='in')q.ids=a[1];return b}});return b};
-const client={from,rpc:async(fn,a)=>post('/rpc',{fn,action:a.p_action,payload:a.p_payload}),
+const client={from,rpc:async(fn,a)=>{rpcs.sent++;if(fn==='admin_member_credit'&&a.p_action==='list')rpcs.list++;try{return await post('/rpc/'+fn,{fn,p_action:a.p_action,action:a.p_action,payload:a.p_payload})}finally{setTimeout(()=>rpcs.done++,60)}},
  functions:{invoke:async(name,{body})=>post('/fn/'+name,body)},
  storage:{from:b=>({getPublicUrl:p=>({data:{publicUrl:'/signed?path='+p}}),createSignedUrl:async(p,ttl)=>({data:{signedUrl:'/signed?path='+encodeURIComponent(p)+'&ttl='+ttl},error:null})})}};
-let busy=false;const run=async fn=>{if(busy)return;busy=true;try{await fn()}catch(e){document.getElementById('note').textContent='錯誤：'+(e.message||e.code)}finally{busy=false}};
-const notify=m=>document.getElementById('note').textContent=m;
+${real('describe')}
+${real('uncertain')}
+// 和後台的 run 同一個順序：鎖住、開始一輪、停用按鈕、出錯就說明、結束一輪。
+const notify=(m,error=false)=>messages.notify(m,error);
+let locked=false;const run=async fn=>{if(locked){notify('上一個動作還在處理中，請等畫面更新完成再按一次。',true);return}locked=true;requests.begin();messages.begin();const controls=[...document.querySelectorAll('button')].map(b=>[b,b.disabled]);controls.forEach(([b])=>b.disabled=true);try{await fn()}catch(e){notify(describe(e),true)}finally{locked=false;messages.end();controls.forEach(([b,x])=>b.disabled=x)}};
 let ui;
 async function openOrder(id){const o=await post('/order',{id});const body=document.getElementById('detailBody'),actions=document.getElementById('detailActions');body.replaceChildren();actions.replaceChildren();document.getElementById('orderDetailDialog').showModal();await ui.extendOrder(o,body,actions)}
-ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
+ui=initCheckoutAdminUI({client,run,notify,openOrder,messages});window.ready=true;
 </script></body></html>`;
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   const server = http.createServer(async (req, res) => {
@@ -71,7 +81,7 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     const body = await new Promise(r => { let d = ''; req.on('data', c => d += c); req.on('end', () => r(d ? JSON.parse(d) : {})); });
     try {
       if (req.url === '/harness.html') return send(200, harness, 'text/html');
-      if (req.url === '/rpc') { if (!['admin_checkout', 'admin_members', ...(discountsOn ? ['admin_discounts'] : []), ...(creditOn ? ['admin_member_credit'] : [])].includes(body.fn)) return send(200, {data: null, error: {code: 'PGRST202'}}); try { return send(200, {data: await admin(body.fn, body.action, body.payload), error: null}); } catch (e) { return send(200, {data: null, error: {code: e.code, message: e.message}}); } }
+      if (req.url.startsWith('/rpc/')) { if (!['admin_checkout', 'admin_members', ...(discountsOn ? ['admin_discounts'] : []), ...(creditOn ? ['admin_member_credit'] : [])].includes(body.fn)) return send(200, {data: null, error: {code: 'PGRST202'}}); try { return send(200, {data: await admin(body.fn, body.action, body.payload), error: null}); } catch (e) { return send(200, {data: null, error: {code: e.code, message: e.message}}); } }
       if (req.url === '/fn/members') { const r = await members(new Request('http://x/members', {method: 'POST', headers: {origin: 'http://x', authorization: 'Bearer admin.tok.en'}, body: JSON.stringify(body)})); const j = await r.json(); return send(200, r.ok ? {data: j, error: null} : {data: null, error: {message: j.error}}); }
       if (req.url === '/table') {
         if (body.t === 'product_images') return send(200, {data: [], error: null});
@@ -195,6 +205,10 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
 
   // ---------- 折扣 ----------
   const openMember = async () => { await page.click('#customersWorkspace .member-card >> text=會員甲'); await page.waitForSelector('dialog.member-page'); await page.waitForTimeout(400); }, closeMember = () => page.click('dialog.member-page .bar >> text=關閉');
+  // hold(動作, 讀取前？)：攔住下一次這個動作。預設先讓伺服器照當時狀態回答、扣住回應；讀取前＝先扣住請求，放行才讀。settled()：放行，等前端把它處理完。
+  const holder = async () => { let want = '', early = false, caught, release; const handler = async r => { if (!want || r.request().postDataJSON()?.action !== want) return r.fallback(); want = ''; const x = early ? null : await r.fetch(), wait = new Promise(ok => { release = ok; }); caught(); await wait; await r.fulfill({response: x ?? await r.fetch()}).catch(() => {}); }; await page.route('**/rpc/*', handler);
+    return {hold: (action, before = false) => { want = action; early = before; return new Promise(ok => { caught = ok; }); }, stop: () => page.unroute('**/rpc/*', handler),
+      settled: async () => { release(); await page.waitForFunction(() => rpcs.done === rpcs.sent); }}; };
   const note = text => page.waitForFunction(t => document.getElementById('note').textContent.includes(t), text);
   const tight = async sel => assert.deepEqual(await page.$$eval(sel + ' button,' + sel + ' input,' + sel + ' select,' + sel + ' summary', es => es.filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.name || b.textContent)), []);
   await step('D1 折扣 SQL 還沒套用：客人頁面沒有折扣區塊；設定頁說明尚未套用', async () => {
@@ -280,11 +294,11 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
   const fresh = async id => { const at = (await q('select started_at::text a from private.member_cash_outs where id=$1', [id]))[0].a; return {seen_started_at: at, ...(at ? {unpaid_checked: true} : {})}; };
   await step('E8 退現金的回應遺失：別的頁面已確認或取消後，原頁重送和舊畫面都不會叫人再退錢', async () => {
     const other = (action, payload) => admin('admin_member_credit', action, {user_id: memberId, ...payload}), waiting = async () => (await q("select id from private.member_cash_outs where state='pending'"))[0]?.id, said = () => page.textContent('#note'), at = new Date(Date.now() - 6e4).toISOString();
-    let drop = ''; await page.route('**/rpc', async r => { if (!drop || r.request().postDataJSON()?.action !== drop) return r.continue(); drop = ''; await r.fetch(); await r.abort(); }); const lose = async action => { drop = action; };
+    let drop = ''; await page.route('**/rpc/*', async r => { if (!drop || r.request().postDataJSON()?.action !== drop) return r.continue(); drop = ''; await r.fetch(); await r.abort(); }); const lose = async action => { drop = action; };
     await other('overpaid', {id: crypto.randomUUID(), amount: 30, reason: '客人多轉'});
     for (const [end, words] of [['cash_out_done', '已經確認退給客人，不要再退錢'], ['cash_out_cancel', '已經取消並加回餘額，不要再退錢']]) {
       await openMember(); await page.waitForSelector('.member-credit:not([hidden])'); await page.click('.member-credit .discount-give > summary'); await page.selectOption('.member-credit [name=kind]', 'cash_out'); await page.fill('.member-credit [name=amount]', '10'); await page.fill('.member-credit [name=reason]', '客人要現金');
-      await lose('cash_out'); await page.click('.member-credit button[type=submit]'); await page.waitForFunction(() => /Failed to fetch/.test(document.getElementById('note').textContent)); const id = await waiting(); assert.ok(id, '資料庫已經預留');
+      await lose('cash_out'); await page.click('.member-credit button[type=submit]'); await page.waitForFunction(() => /不確定這次購物餘額有沒有記到。先不要退錢/.test(document.getElementById('note').textContent)); const id = await waiting(); assert.ok(id, '資料庫已經預留');
       if (end === 'cash_out_done') { await other('cash_out_start', {id}); await other(end, {id, refunded_at: at, reference: 'LOST1'}); } else await other(end, {id, reason: '沒退成', seen_started_at: null});
       await page.click('.member-credit button[type=submit]'); await note(words); assert.doesNotMatch(await said(), /請照下面的說明做|已預留/); assert.equal(await page.locator('.cash-out-pending').count(), 0); await closeMember();
     }
@@ -295,7 +309,7 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     // 這時別的頁面結案，舊畫面按確認：擋下並說不要再退。
     await other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}); await page.fill('.cash-out-pending [name=refunded_at]', new Date(Date.now() + 8 * 36e5 - 6e4).toISOString().slice(0, 16)); await page.fill('.cash-out-pending [name=reference]', 'STALE'); await page.click('.cash-out-pending button[type=submit]'); await note('不要再退錢；請重新開啟客人頁面'); assert.equal(await page.locator('.cash-out-pending').count(), 0, '出錯後換成最新狀態'); await closeMember();
     // 開始退款的回應遺失：不會誤說可以退，重按只會叫人查。
-    const two = crypto.randomUUID(); await other('cash_out', {id: two, amount: 10, reason: '客人要現金', channel: 'linepay'}); await openMember(); await page.waitForSelector('.cash-out-pending'); await lose('cash_out_start'); await page.click('.cash-out-pending >> text=開始退款 >> nth=-1'); await page.waitForFunction(() => /Failed to fetch/.test(document.getElementById('note').textContent)); assert.match(await page.innerText('.cash-out-pending'), /已經開始退款[\s\S]*先查LINE Pay的付款紀錄/); assert.doesNotMatch(await page.innerText('.cash-out-pending'), /現在用/); await other('cash_out_cancel', {id: two, reason: '沒退成', ...await fresh(two)}); await closeMember();
+    const two = crypto.randomUUID(); await other('cash_out', {id: two, amount: 10, reason: '客人要現金', channel: 'linepay'}); await openMember(); await page.waitForSelector('.cash-out-pending'); await lose('cash_out_start'); await page.click('.cash-out-pending >> text=開始退款 >> nth=-1'); await page.waitForFunction(() => /不確定這次購物餘額有沒有記到。先不要退錢/.test(document.getElementById('note').textContent)); assert.match(await page.innerText('.cash-out-pending'), /已經開始退款[\s\S]*先查LINE Pay的付款紀錄/); assert.doesNotMatch(await page.innerText('.cash-out-pending'), /現在用/); await other('cash_out_cancel', {id: two, reason: '沒退成', ...await fresh(two)}); await closeMember();
   });
 
   await step('E9 跨頁取消：舊畫面取消被擋；開始的回應晚到、切走、斷線、出錯、別頁結案，都先收掉付款指示再查同一筆', async () => {
@@ -304,8 +318,8 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     // 這一頁是舊畫面（未開始），別的頁面已開始：按取消被擋，錢沒有加回，畫面換成先查付款紀錄。
     let id = await reserve(); await other('cash_out_start', {id}); await page.click('text=沒有退，取消並加回'); await note('這次沒有取消。不要退錢'); assert.equal(await cash(), before - 10); assert.match(await box(), /已經開始退款/); await page.click('text=沒有退，取消並加回'); await note('已經取消並加回餘額，不要再退錢'); assert.equal(await cash(), before); await closeMember();
     // 開始的回應還在路上，別的頁面查過後取消：回應到了也不會叫人退。
-    id = await reserve(); await page.route('**/rpc', async r => { if (r.request().postDataJSON()?.action !== 'cash_out_start') return r.fallback(); const x = await r.fetch(); await other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}); await r.fulfill({response: x}); }); await page.evaluate(() => { window.__said = []; new MutationObserver(() => { if (/現在用/.test(document.body.innerText)) window.__said.push(1); }).observe(document.body, {subtree: true, childList: true, characterData: true}); });
-    await start(); await note('已經取消並加回餘額，不要再退錢'); assert.equal(await page.locator('.cash-out-pending').count(), 0); assert.equal(await page.evaluate(() => window.__said.length), 0, '中途也沒有出現付款指示'); assert.equal(await cash(), before); await page.unroute('**/rpc'); await closeMember();
+    id = await reserve(); await page.route('**/rpc/*', async r => { if (r.request().postDataJSON()?.action !== 'cash_out_start') return r.fallback(); const x = await r.fetch(); await other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}); await r.fulfill({response: x}); }); await page.evaluate(() => { window.__said = []; new MutationObserver(() => { if (/現在用/.test(document.body.innerText)) window.__said.push(1); }).observe(document.body, {subtree: true, childList: true, characterData: true}); });
+    await start(); await note('已經取消並加回餘額，不要再退錢'); assert.equal(await page.locator('.cash-out-pending').count(), 0); assert.equal(await page.evaluate(() => window.__said.length), 0, '中途也沒有出現付款指示'); assert.equal(await cash(), before); await page.unroute('**/rpc/*'); await closeMember();
     // 斷線、切走再回來：指示收掉，填到一半的留著。
     id = await reserve(); await start(); await note('請照下面的說明做'); assert.match(await box(), live); await page.fill('.cash-out-pending [name=reference]', 'HALF1'); await page.evaluate(() => window.dispatchEvent(new Event('offline'))); assert.doesNotMatch(await box(), live); assert.match(await box(), /先查LINE Pay的付款紀錄/); await page.evaluate(() => window.dispatchEvent(new Event('online'))); await page.waitForTimeout(300); assert.equal(await page.inputValue('.cash-out-pending [name=reference]'), 'HALF1'); await other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}); await page.evaluate(() => window.dispatchEvent(new Event('online'))); await note('已經取消並加回餘額，不要再退錢'); assert.equal(await page.locator('.cash-out-pending').count(), 0); await closeMember();
     id = await reserve(); await start(); await page.waitForFunction(() => /現在用/.test(document.querySelector('.cash-out-pending')?.innerText || '')); await page.evaluate(() => { Object.defineProperty(document, 'hidden', {value: true, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); }); assert.doesNotMatch(await box(), live); await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForTimeout(300); assert.doesNotMatch(await box(), live); await other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}); await closeMember();
@@ -322,27 +336,44 @@ ui=initCheckoutAdminUI({client,run,notify,openOrder});window.ready=true;
     const other = (action, payload) => admin('admin_member_credit', action, {user_id: memberId, ...payload}), box = () => page.innerText('.cash-out-pending'), live = /現在用LINE Pay退/, start = () => page.click('.cash-out-pending >> text=開始退款 >> nth=-1'), shown = () => page.waitForFunction(() => /現在用/.test(document.querySelector('.cash-out-pending')?.innerText || '')), gone = ms => page.waitForFunction(() => !/現在用/.test(document.querySelector('.cash-out-pending')?.innerText || ''), null, {timeout: ms, polling: 50});
     const hide = x => page.evaluate(x => { if (x) Object.defineProperty(document, 'hidden', {value: true, configurable: true}); else delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }, x), cash = async () => Number((await q('select private.credit_cash($1) c', [memberId]))[0].c), closeOther = async id => other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}).catch(() => {});
     const reserve = async () => { await page.evaluate(() => { document.getElementById('note').textContent = ''; }); const id = crypto.randomUUID(); await other('cash_out', {id, amount: 10, reason: '客人要現金', channel: 'linepay'}); await openMember(); await page.waitForSelector('.cash-out-pending'); return id; };
-    // hold()：攔住下一次 list。伺服器先照當時狀態回答，回應扣在手上，叫 release 才放回去。
-    let armed = false, caught, release; await page.route('**/rpc', async r => { if (!armed || r.request().postDataJSON()?.action !== 'list') return r.fallback(); armed = false; const x = await r.fetch(), wait = new Promise(ok => { release = ok; }); caught(); await wait; await r.fulfill({response: x}).catch(() => {}); }); const hold = () => { armed = true; return new Promise(ok => { caught = ok; }); };
-    await other('overpaid', {id: crypto.randomUUID(), amount: 60, reason: '客人多轉'});
+    const {hold, settled, stop} = await holder();
+    await other('overpaid', {id: crypto.randomUUID(), amount: 90, reason: '客人多轉'});
     await page.evaluate(() => { window.__pay = 0; new MutationObserver(() => { if (/現在用/.test(document.querySelector('.cash-out-pending')?.textContent || '')) window.__pay++; }).observe(document.body, {subtree: true, childList: true, characterData: true}); }); const pays = () => page.evaluate(() => window.__pay);
-    const at = () => new Date(Date.now() - 6e4).toISOString(), ends = {
-      取消: [id => closeOther(id), '已經取消並加回餘額，不要再退錢'], 已付: [id => other('cash_out_done', {id, refunded_at: at(), reference: 'E10OK'}), '已經確認退給客人，不要再退錢'], 撞碼: [id => other('cash_out_done', {id, refunded_at: at(), reference: 'AB123'}), '在別的畫面有變動。不要再退錢']};
-    for (const [name, [end, words]] of Object.entries(ends)) {
-      const id = await reserve(), held = hold(), before = await pays(); await start(); await held; assert.match(await box(), /正在確認最新狀態，先不要退錢/); await hide(true); await end(id); const now = await cash(); await hide(false); await note(words);
-      if (name === '撞碼') assert.match(await box(), /已經填過付款時間[\s\S]*不要再退錢/); else assert.equal(await page.locator('.cash-out-pending').count(), 0);
-      const text = await page.innerText('.member-credit'); release(); await page.waitForTimeout(500); assert.equal(await page.innerText('.member-credit'), text, name + '：舊回應到了，畫面不變'); await note('不要再退錢'); assert.equal(await pays(), before, name + '：連一瞬間也沒有付款指示'); assert.match(text, new RegExp('客人多付的現金 NT\\$ ' + now)); await closeMember();
-      if (name === '撞碼') await other('cash_out_done', {id, refunded_at: at(), reference: 'AB123', note: '兩筆都有截圖'});
+    let turn = 0; const at = () => new Date(Date.now() - 6e4).toISOString(), ends = {
+      取消: [id => closeOther(id), '已經取消並加回餘額，不要再退錢'], 已付: [id => other('cash_out_done', {id, refunded_at: at(), reference: 'E10O' + turn}), '已經確認退給客人，不要再退錢'], 撞碼: [id => other('cash_out_done', {id, refunded_at: at(), reference: 'AB123'}), '在別的畫面有變動。不要再退錢']};
+    for (const when of ['讀取後', '讀取前']) for (const [kind, [end, words]] of Object.entries(ends)) {
+      turn++; const name = when + '延遲・' + kind, id = await reserve(), held = hold('list', when === '讀取前'), before = await pays(); await start(); await held; assert.match(await box(), /正在確認最新狀態，先不要退錢/); await hide(true); await end(id); const now = await cash(); await hide(false); await note(words);
+      if (kind === '撞碼') assert.match(await box(), /已經填過付款時間[\s\S]*不要再退錢/); else assert.equal(await page.locator('.cash-out-pending').count(), 0);
+      const text = await page.innerText('.member-credit'); await settled(); assert.equal(await page.innerText('.member-credit'), text, name + '：舊回應到了，畫面不變'); await note('不要再退錢'); assert.equal(await pays(), before, name + '：連一瞬間也沒有付款指示'); assert.match(text, new RegExp('客人多付的現金 NT\\$ ' + now)); await closeMember();
+      if (kind === '撞碼') await other('cash_out_done', {id, refunded_at: at(), reference: 'AB123', note: '兩筆都有截圖'});
     }
     // 沒有切走、只是斷線：還在等的查詢一樣作廢。
-    let id = await reserve(), held = hold(), before = await pays(); await start(); await held; await page.evaluate(() => window.dispatchEvent(new Event('offline'))); release(); await note('先查付款紀錄，不要直接退'); await page.waitForTimeout(200); assert.equal(await pays(), before); assert.match(await box(), /已經開始退款/); await closeOther(id); await closeMember();
+    let id = await reserve(), held = hold('list'), before = await pays(); await start(); await held; await page.evaluate(() => window.dispatchEvent(new Event('offline'))); await settled(); await note('先查付款紀錄，不要直接退'); assert.equal(await pays(), before); assert.match(await box(), /已經開始退款/); await closeOther(id); await closeMember();
     // 輪詢的回應卡住：從送出查詢起算 10 秒就收掉，不等回應；舊回應晚到也不會續期。
-    id = await reserve(); await start(); await shown(); held = hold(); await held; await closeOther(id); const t = Date.now(); await gone(11000); assert.ok(Date.now() - t <= 10300, '別頁取消後 ' + (Date.now() - t) + ' 毫秒才收掉'); before = await pays(); release(); await page.waitForTimeout(500); assert.equal(await pays(), before); await closeMember();
+    id = await reserve(); await start(); await shown(); held = hold('list'); await held; await closeOther(id); const t = Date.now(); await gone(11000); assert.ok(Date.now() - t <= 10300, '別頁取消後 ' + (Date.now() - t) + ' 毫秒才收掉'); before = await pays(); await settled(); assert.equal(await pays(), before); await closeMember();
     // 一直查得到也只顯示 60 秒。做別的餘額操作或出錯，馬上收掉；有待處理的退款就不能再預留。
     id = await reserve(); await start(); await shown(); const t2 = Date.now(); await gone(62000); assert.ok(Date.now() - t2 > 55000 && Date.now() - t2 <= 60500, '顯示了 ' + (Date.now() - t2) + ' 毫秒'); assert.match(await box(), /一次只用一個畫面退款/); await closeOther(id); await closeMember();
     id = await reserve(); await start(); await shown(); await page.click('.member-credit .discount-give > summary'); assert.equal(await page.locator('.member-credit [name=kind] option[value=cash_out]').evaluate(o => o.disabled), true); assert.match(await box(), live);
     await page.selectOption('.member-credit [name=kind]', 'restore'); await page.fill('.member-credit [name=amount]', '5'); await page.fill('.member-credit [name=order_code]', 'WJ-0101-AAAA'); await page.fill('.member-credit [name=reason]', '測試'); await page.click('.member-credit .discount-give button[type=submit]'); await note('找不到這位會員的這張訂單'); assert.doesNotMatch(await box(), live); if (shots) await page.locator('.cash-out-pending').screenshot({path: path.join(shots, 'E10-calm-390.png')});
-    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(100); await noOverflow(); } await page.click('text=沒有退，取消並加回'); await note('已經取消並加回餘額，不要再退錢'); assert.match(await page.innerText('.member-credit'), /退現金取消，加回・LINE Pay/); await page.unroute('**/rpc'); await closeMember();
+    for (const width of [320, 390]) { await page.setViewportSize({width, height: 900}); await page.waitForTimeout(100); await noOverflow(); } await page.click('text=沒有退，取消並加回'); await note('已經取消並加回餘額，不要再退錢'); assert.match(await page.innerText('.member-credit'), /退現金取消，加回・LINE Pay/); await stop(); await closeMember();
+  });
+
+  await step('E11 關掉會員視窗（按鈕或 Esc）再重開：舊視窗移除、不再查詢；還在路上的回應不會進到新視窗', async () => {
+    const other = (action, payload) => admin('admin_member_credit', action, {user_id: memberId, ...payload}), box = () => page.innerText('.cash-out-pending'), start = () => page.click('.cash-out-pending >> text=開始退款 >> nth=-1'), shown = () => page.waitForFunction(() => /現在用/.test(document.querySelector('.cash-out-pending')?.innerText || '')), {hold, settled, stop} = await holder();
+    const back = () => page.evaluate(() => { for (const x of [true, false]) { if (x) Object.defineProperty(document, 'hidden', {value: true, configurable: true}); else delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); } window.dispatchEvent(new Event('online')); window.dispatchEvent(new Event('pageshow')); }), lists = () => page.evaluate(() => rpcs.list), inside = () => page.evaluate(() => document.querySelector('dialog.member-page .dialog-message')?.textContent || '');
+    const reserve = async () => { const id = crypto.randomUUID(); await other('cash_out', {id, amount: 10, reason: '客人要現金', channel: 'linepay'}); await openMember(); await page.waitForSelector('.cash-out-pending'); return id; }, done = async id => other('cash_out_cancel', {id, reason: '查過沒有退', ...await fresh(id)}), reopen = async () => { await openMember(); await page.waitForSelector('.member-credit:not([hidden])'); };
+    for (const [name, leave] of Object.entries({按鈕: closeMember, Esc: () => page.keyboard.press('Escape')})) {
+      // 關掉後切走再切回、恢復連線：舊視窗不在了，也不再查詢。
+      let id = await reserve(); await leave(); await page.waitForFunction(() => !document.querySelector('dialog.member-page')); const n = await lists(); await back(); await page.waitForTimeout(200); assert.equal(await lists(), n, name + '：關掉後不再查詢');
+      // 舊視窗的查詢還沒讀資料就關掉；新視窗開始退款後，舊查詢才讀到「已開始」。新視窗的通知和付款指示都不變。
+      await reopen(); const held = hold('list', true); await back(); await held; await leave(); await reopen(); await start(); await shown(); await page.waitForFunction(() => /請照下面的說明做/.test(document.querySelector('dialog.member-page .dialog-message')?.textContent || '')); const text = await inside(); await settled(); assert.equal(await inside(), text, name + '：舊視窗不能改新視窗的通知'); assert.match(await box(), /現在用LINE Pay退/); assert.equal(await page.locator('dialog.member-page').count(), 1);
+      // 顯示付款指示時關掉，計時器也跟著停。
+      await leave(); const n2 = await lists(); await page.waitForTimeout(4500); assert.equal(await lists(), n2, name + '：關掉後輪詢停了'); await done(id); await page.evaluate(() => { document.getElementById('note').textContent = ''; });
+    }
+    // 開始後再查的那一次還在路上就按 Esc，別的頁面取消；重開後舊回應才到：新視窗維持已加回，沒有「請照下面的說明做」。
+    let id = await reserve(), held = hold('list'); await start(); await held; await page.keyboard.press('Escape'); await done(id); await reopen(); assert.match(await page.innerText('.member-credit'), /退現金取消，加回/); const before = await page.innerText('.member-credit'); await settled(); assert.equal(await page.innerText('.member-credit'), before); assert.doesNotMatch(await inside() + await page.textContent('#note'), /請照下面的說明做|現在用/); await closeMember();
+    // 動作送出後、回應還沒到就按 Esc：只請店主重新開啟看，不說要退或不要退。
+    id = await reserve(); held = hold('cash_out_start'); await start(); await held; await page.keyboard.press('Escape'); await reopen(); await settled(); await note('剛才關掉了「'); assert.doesNotMatch(await page.textContent('#note'), /退錢/); assert.doesNotMatch(await box(), /現在用/); await closeMember(); await reopen(); assert.match(await box(), /已經開始退款/); await done(id); await stop(); await closeMember();
   });
 
   await db.exec(fs.readFileSync(path.join(root, 'supabase/review/discount-minimum.sql'), 'utf8')); await page.reload(); await page.waitForFunction(() => window.ready); await page.locator('#customersWorkspace button:has-text("讀取"),#customersWorkspace button:has-text("重新")').first().click().catch(() => {}); await page.waitForSelector('#customersWorkspace .member-card');
