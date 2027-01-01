@@ -1,7 +1,7 @@
 -- 購物條款第 18、19 條草稿（中英）。正式條款只存在 public.app_settings 的 self_checkout
 -- （terms_version／terms_zh／terms_en），由 self-checkout 的 config 公開讀出。本檔不改第 1～17 條。
--- 現在不能執行：最前面會直接中止。第 18 條（球種）核准中英文尚未在分支、PR、commit 或檔案中找到，
--- 下面是清楚標示的 TODO，禁止自行撰寫替代條文。找到核准原文並取代 TODO 之前，不可上線。
+-- 現在不能執行：最前面會直接中止。第 18 條用 2026-12-31 核准的中英文；格式改成與現行條款相同的一行一條。
+-- 正式設定目前沒有 terms_ja，日文訪客看英文，所以這份不寫入日文。
 -- 第 19 條依指定文意改成與現行條款相同的「一行一條」格式。
 -- 新版本：2027-01-01（沿用日期版號）。換版本後客人要重新勾選同意條款。
 -- 英文會超過現在的 8000 字上限：先套用 terms-en-limit-12000.sql，再套用這一份。
@@ -9,8 +9,8 @@
 begin;
 do $draft$
 declare c jsonb;zh text;en text;new_version text:='2027-01-01';
- zh18 text:=$z18$18. TODO｜【TODO：第 18 條（球種）核准中英文尚未找到，不可上線。請貼上先前開發者草稿的核准原文後再執行。】$z18$;
- en18 text:=$e18$18. TODO | [TODO: approved clause 18 (ball type) Chinese and English text was not found. Do not go live until the exact approved wording is pasted here.]$e18$;
+ zh18 text:=$z18$18. 球種｜商品未標示球種者，以實際交付為準；商品圖片僅供示意。若已明確標示商品規格或另有交易約定，仍依該標示及約定為準。$z18$;
+ en18 text:=$e18$18. Poké Ball Type | If no Poké Ball type is specified for a product, the type actually delivered applies. Product images are for illustration only. Any expressly stated product specifications or agreed transaction terms still apply.$e18$;
  zh19 text:=$z19$19. 付款後反悔取消｜若您在付款後、交貨前改變心意，且原因與本店無關，本店原則上會照常交貨。若您仍決定取消，未交付品項的實付金額預設退為本站購物餘額；如您要求退回現金，本店將依法退還。已交付的品項，不接受因反悔提出的退款，但法律另有規定者從其規定；保固問題依第 13、14 條處理。屬於本店責任的情況（第 11 條付款確認後超過 48 小時仍未交付、第 14 條保固期內無法修復），仍依該條規定退還現金。本條不影響消費者依法享有的權利。$z19$;
  en19 text:=$e19$19. Change-of-mind cancellations after payment | If you change your mind after payment but before delivery, for reasons unrelated to our store, we will normally proceed with delivery as scheduled. If you still wish to cancel, the amount actually paid for the undelivered items will be refunded as store credit by default. If you request a cash refund, we will refund you in accordance with the law. Items already delivered are not eligible for change-of-mind refunds, except where the law provides otherwise. Warranty issues are handled under items 13 and 14. Where our store is responsible (item 11: not delivered more than 48 hours after payment confirmation; item 14: an issue that cannot be fixed within the warranty period), cash refunds are issued under those items. This article does not affect consumers' statutory rights.$e19$;
  cap int;
