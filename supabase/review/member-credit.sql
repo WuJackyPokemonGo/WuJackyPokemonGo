@@ -205,6 +205,15 @@ begin
 end $$;
 revoke all on function private.credit_split(bigint,bigint,bigint) from public,anon,authenticated;
 
+create table if not exists private.credit_manual_closes(
+ order_id uuid primary key,
+ cash_amount bigint not null,
+ credit_amount bigint not null,
+ reference text not null,
+ note text not null,
+ closed_by uuid,
+ closed_at timestamptz not null default clock_timestamp());
+revoke all on table private.credit_manual_closes from public,anon,authenticated;
 create table if not exists private.credit_refund_state(order_id uuid primary key,version integer not null default 0);
 create table if not exists private.credit_refund_events(
  id uuid primary key,
@@ -377,6 +386,9 @@ begin
  if old.status in('refund_pending','refunded','cancelled') and new.status not in('refund_pending','refunded','cancelled')
   and coalesce((select sum(amount) from private.member_credit_entries where order_id=new.id and kind in('restore','restore_undo','return')),0)>0 then
   raise check_violation using message='Credit was returned for this order; take it back first';
+ end if;
+ if exists(select 1 from private.credit_manual_closes where order_id=new.id) and new.status is distinct from 'refunded' then
+  raise check_violation using message='Manual mixed refund is already closed';
  end if;
  return new;
 end $$;
@@ -632,7 +644,23 @@ begin
   -- D=B：退現金和建議不同時，要再確認一次。原因本來就必填，寫進退款紀錄和稽核。
   (12,'private.admin_store_operation(text,jsonb,uuid)',$a$amount numeric;payload jsonb:=p_payload;$a$,$b$amount numeric;info jsonb;want_cash bigint;refund jsonb;payload jsonb:=p_payload;$b$),
   (13,'private.admin_store_operation(text,jsonb,uuid)',$a$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;$a$,$b$if p_payload->>'kind'='refund' then refund:=private.credit_refund_begin(oid,amount::bigint,p_payload);end if;
-   if refund->>'replay' is null and (amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd) then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;$b$),
+   if refund->>'replay' is null and (amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd) then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;
+   if p_payload->>'kind'='refund' and refund->>'replay' is null and not exists(select 1 from private.member_credit_entries where order_id=oid and kind='hold') and p_payload->>'duplicate_ok' is distinct from 'true' and exists(select 1 from public.order_payments where order_id=oid and kind='refund' and voided_at is null and receipt_id=receipt.id and amount_twd=amount and reference_private=btrim(p_payload->>'reference_private') and date_trunc('second',occurred_at)=date_trunc('second',(p_payload->>'occurred_at')::timestamptz)) then raise check_violation using message='possible_duplicate_refund';end if;$b$),
+  (17,'private.admin_store_operation(text,jsonb,uuid)',$a$if p_action in ('record_payment','void_payment','cancel_refund','set_inventory_cost','edit_purchase','cancel_purchase','create_expense','void_expense','correct_order_costs') and length(reason) not between 3 and 500 then raise check_violation using message='A reason of 3 to 500 characters is required';end if;$a$,$b$if p_action in ('record_payment','void_payment','cancel_refund','close_manual_refund','set_inventory_cost','edit_purchase','cancel_purchase','create_expense','void_expense','correct_order_costs') and length(reason) not between 3 and 500 then raise check_violation using message='A reason of 3 to 500 characters is required';end if;$b$),
+  (18,'private.admin_store_operation(text,jsonb,uuid)',$a$if p_action in ('record_payment','void_payment','cancel_refund','correct_order_costs','transition_order','save_order') and nullif(p_payload->>'id','') is not null then$a$,$b$if p_action in ('record_payment','void_payment','cancel_refund','close_manual_refund','correct_order_costs','transition_order','save_order') and nullif(p_payload->>'id','') is not null then$b$),
+  (19,'private.admin_store_operation(text,jsonb,uuid)',$a$elsif p_action='cancel_refund' then
+  if ord.status<>'refund_pending' or ord.refund_resume_status is null or ord.refund_amount_twd>0 then raise check_violation using message='Only a refund workflow without actual refunds can be withdrawn';end if;$a$,$b$elsif p_action='close_manual_refund' then
+  if not private.is_discount_owner() then raise insufficient_privilege using message='Only the owner can change credit';end if;
+  if ord.status<>'refund_pending' then raise check_violation using message='Start the refund workflow first';end if;
+  if not (ord.received_amount_twd>0 and exists(select 1 from private.member_credit_entries where order_id=oid and kind='hold')) then raise check_violation using message='Only a mixed payment order can be closed this way';end if;
+  if exists(select 1 from private.credit_manual_closes where order_id=oid) then raise check_violation using message='Manual mixed refund is already closed';end if;
+  if coalesce(p_payload->>'cash_amount','')!~'^[0-9]+$' or coalesce(p_payload->>'credit_amount','')!~'^[0-9]+$' or nullif(btrim(p_payload->>'reference_private'),'') is null then raise check_violation using message='Manual refund note is incomplete';end if;
+  insert into private.credit_manual_closes(order_id,cash_amount,credit_amount,reference,note,closed_by) values(oid,(p_payload->>'cash_amount')::bigint,(p_payload->>'credit_amount')::bigint,btrim(p_payload->>'reference_private'),reason,actor);
+  update public.orders set status='refunded',updated_at=clock_timestamp() where id=oid;
+  result:=jsonb_build_object('id',oid,'status','refunded','manual_close',true);
+ elsif p_action='cancel_refund' then
+  if exists(select 1 from private.credit_manual_closes where order_id=oid) or (ord.received_amount_twd>0 and exists(select 1 from private.member_credit_entries where order_id=oid and kind='hold')) then raise check_violation using message='manual_mixed';end if;
+  if ord.status<>'refund_pending' or ord.refund_resume_status is null or ord.refund_amount_twd>0 then raise check_violation using message='Only a refund workflow without actual refunds can be withdrawn';end if;$b$),
   (14,'private.admin_store_operation(text,jsonb,uuid)',$a$insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id) values(oid,'refund',amount,(p_payload->>'refund_recorded_at')::timestamptz,p_payload->>'refund_reference_private',reason,receipt.id,ord.fulfilled_at is not null,actor);perform private.sync_order_money(oid);$a$,$b$refund:=private.credit_refund_begin(oid,amount::bigint,p_payload);if refund->>'replay' is not null then select * into payment from public.order_payments where id=(refund->>'replay')::uuid;else insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id) values(oid,'refund',amount,(p_payload->>'refund_recorded_at')::timestamptz,p_payload->>'refund_reference_private',reason,receipt.id,ord.fulfilled_at is not null,actor) returning * into payment;perform private.sync_order_money(oid);end if;$b$),
   (16,'private.admin_store_operation(text,jsonb,uuid)',$a$insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id)
   values(oid,p_payload->>'kind',amount,(p_payload->>'occurred_at')::timestamptz,btrim(p_payload->>'reference_private'),reason,case when p_payload->>'kind'='refund' then receipt.id end,case when p_payload->>'kind'='refund' then (p_payload->>'affects_revenue')::boolean end,actor) returning * into payment;

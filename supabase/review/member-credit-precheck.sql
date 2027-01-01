@@ -18,7 +18,11 @@ with src as(select to_regprocedure(f) o,f from unnest(array['private.self_checko
   (14,'private.admin_store_operation(text,jsonb,uuid)',$a$insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id) values(oid,'refund',amount,(p_payload->>'refund_recorded_at')::timestamptz,p_payload->>'refund_reference_private',reason,receipt.id,ord.fulfilled_at is not null,actor);perform private.sync_order_money(oid);$a$),
   (16,'private.admin_store_operation(text,jsonb,uuid)',$a$insert into public.order_payments(order_id,kind,amount_twd,occurred_at,reference_private,reason,receipt_id,affects_revenue,actor_user_id)
   values(oid,p_payload->>'kind',amount,(p_payload->>'occurred_at')::timestamptz,btrim(p_payload->>'reference_private'),reason,case when p_payload->>'kind'='refund' then receipt.id end,case when p_payload->>'kind'='refund' then (p_payload->>'affects_revenue')::boolean end,actor) returning * into payment;
-  perform private.sync_order_money(oid);result:=jsonb_build_object('id',oid,'payment_id',payment.id);$a$))
+  perform private.sync_order_money(oid);result:=jsonb_build_object('id',oid,'payment_id',payment.id);$a$),
+  (17,'private.admin_store_operation(text,jsonb,uuid)',$a$if p_action in ('record_payment','void_payment','cancel_refund','set_inventory_cost','edit_purchase','cancel_purchase','create_expense','void_expense','correct_order_costs') and length(reason) not between 3 and 500 then raise check_violation using message='A reason of 3 to 500 characters is required';end if;$a$),
+  (18,'private.admin_store_operation(text,jsonb,uuid)',$a$if p_action in ('record_payment','void_payment','cancel_refund','correct_order_costs','transition_order','save_order') and nullif(p_payload->>'id','') is not null then$a$),
+  (19,'private.admin_store_operation(text,jsonb,uuid)',$a$elsif p_action='cancel_refund' then
+  if ord.status<>'refund_pending' or ord.refund_resume_status is null or ord.refund_amount_twd>0 then raise check_violation using message='Only a refund workflow without actual refunds can be withdrawn';end if;$a$))
 select '已套用 discounts.sql' item,to_regclass('private.member_discounts') is not null and to_regprocedure('private.checkout_order_due(uuid)') is not null ok
 union all select '已有會員資料表',to_regclass('public.customer_accounts') is not null
 union all select '要改的地方 '||n||'（'||w.f||'）剛好找到一次',coalesce((length(d)-length(replace(d,a,'')))/length(a)=1,false) from want w join body b on b.f=w.f
