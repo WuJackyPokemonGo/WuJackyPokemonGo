@@ -31,35 +31,58 @@ export function refundWarning(d,received,credit=null,back=null){const used=back?
 export function cancelledCreditNote(s,back){if(s?.status!=='cancelled'||!(back?.used>0))return null;
  return back.auto_returned?`這張單沒收款就取消，用掉的購物餘額 ${nt(back.used)} 已自動歸還，不能恢復。客人其實準時付款、有貨要出：請客人重新下單，並告訴客人不用再付一次，用原本那筆付款對新訂單後出貨；不要用「更正」扣客人的餘額。`
  :`這張單登記過收款、作廢後才取消，購物餘額 ${nt(back.used)} 不會自動歸還${back.restored>0?`，已人工歸還 ${nt(back.restored)}`:''}。${back.restored<back.used?'要還給客人，請到會員頁用「退款歸還餘額」。':''}`}
+// 送出後還沒在清單上看到的折扣：記在這個瀏覽器，重新整理、換分頁、重新登入後也核對得到。
+// 只記編號、金額文字、時間和內容的雜湊，不記原因。存不進去（無痕模式、空間滿）時先記在這一頁。
+const UNSEEN='wj_discount_unseen:';
+function createUnseen(){const here=new Map(),name=(u,id)=>UNSEEN+u+':'+id;
+ return {all(u){const found=new Map(here);try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(UNSEEN))found.set(k,JSON.parse(localStorage.getItem(k)))}}catch{}
+   return [...found].filter(([k,e])=>k.startsWith(name(u,''))&&e?.id).map(([,e])=>e).sort((a,b)=>a.at-b.at)},
+  put(u,e){try{localStorage.setItem(name(u,e.id),JSON.stringify(e))}catch{here.set(name(u,e.id),e)}},
+  drop(u,id){here.delete(name(u,id));try{localStorage.removeItem(name(u,id))}catch{}}}}
+async function digest(text){try{return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return text}}
+// 資料庫明確拒絕（資料不合規定、沒有權限…）：一定沒有記到，不用再追。連線、逾時、伺服器中斷都不算。
+const refused=e=>/^(22|23|42|P0|PT)[0-9A-Z]{3}$/.test(String(e?.code??''));
+// 同一位客人一次只有一個分頁能送，才不會兩邊同時送出。
+const alone=(user,fn)=>globalThis.navigator?.locks?navigator.locks.request('wj-discount:'+user,{ifAvailable:true},lock=>{if(!lock)throw Error('另一個分頁正在送折扣給這位客人。請等它完成，看過折扣清單再決定要不要送。');return fn()}):fn();
 export function initDiscounts({rpc,run,notify}){
- const call=(a,p)=>rpc('admin_discounts',a,p).catch(e=>{throw discountError(e)}),missing=e=>['PGRST202','42883'].includes(e?.code);let current=null;
- // 送出後還沒在清單上看到的那一張：客人 → {編號, 內容}。同一張再送時沿用編號，資料庫只會記一次。
- const unseen=new Map();
+ const call=(a,p)=>rpc('admin_discounts',a,p).catch(e=>{throw Object.assign(discountError(e),{refused:refused(e)})}),missing=e=>['PGRST202','42883'].includes(e?.code);let current=null;
+ const unseen=createUnseen();
  // 客人頁面的折扣區塊。資料庫沒套用就不留任何文字。回傳 {box,dispose}：會員視窗關閉時要呼叫 dispose。
  // 每個視窗自己讀設定、自己用，不共用；舊視窗晚到的回應不能改到別的視窗。
- function memberSection(m){current?.dispose();const box=el('section',null,'member-discounts'),self={box,dispose,user:m.user_id,refresh:()=>load(true)};box.hidden=true;current=self;
-  let sent=0,applied=0,listBox=null,form=null,formKey='';
+ function memberSection(m){current?.dispose();const box=el('section',null,'member-discounts'),self={box,dispose,user:m.user_id,refresh:()=>load(true).catch(unread)};box.hidden=true;current=self;
+  let sent=0,applied=0,waiting=0,shown=new Set(),listBox=null,form=null,formKey='';
   const open=()=>current===self&&box.isConnected&&box.closest('dialog')?.open!==false;
   function dispose(){if(current===self)current=null}
   // 視窗已經關了：不說成功或失敗，直接通知（有會員名稱，不能當成錯誤去比對關鍵字）。現在開著的是同一位客人就重讀清單。
-  const left=()=>{notify(`剛才關掉了「${m.line_name}」的視窗，折扣的動作可能已經完成。請先看這位客人的折扣清單，不要直接重送。`,true);if(current?.user===m.user_id)current.refresh().catch(()=>{});return false};
-  const act=async(action,p)=>{try{await call(action,p)}catch(e){if(open())throw e;return left()}return open()||left()};
-  // keep：只更新清單，店主正在填的表單留著（設定有變才重做）。
-  async function load(keep=false){const n=++sent;let s,list;
-   try{s=await rpc('admin_discounts','status');if(!s)return;list=await call('list',{user_id:m.user_id})}catch(e){if(!open()||missing(e))return;throw e}
-   const last=unseen.get(m.user_id);if(last&&list.some(d=>d.id===last.id))unseen.delete(m.user_id);
-   if(!open()||n<applied)return;applied=n;box.hidden=false;
-   if(!listBox){listBox=el('div');box.replaceChildren(el('h3','折扣'),listBox)}listBox.replaceChildren();
+  const left=()=>{notify(`剛才關掉了「${m.line_name}」的視窗，折扣的動作可能已經完成。請先看這位客人的折扣清單，不要直接重送。`,true);if(current?.user===m.user_id)current.refresh();return false};
+  const act=async(action,p)=>{try{await call(action,p)}catch(e){if(action==='issue'&&e.refused)unseen.drop(m.user_id,p.id);if(open())throw e;return left()}return open()||left()};
+  // 動作成功後重讀清單，讀完視窗還開著才說成功：成功的通知不會被帶進中途打開的別的視窗。
+  const finish=async text=>{await load();if(open())notify(text);else left()};
+  // 從來沒讀成功過、也沒有別的查詢在等，才說讀不到；已經有清單就留著，不讓較舊的失敗蓋掉。
+  const unread=()=>{if(!open()||applied||waiting)return;box.hidden=false;box.replaceChildren(el('p','折扣資料暫時讀不到，請關閉後再開一次。','muted'))};
+  // 送出前重讀一次。畫面上沒看過的折扣出現了（別的分頁送的、剛才沒收到回應的），先停下來讓店主看。
+  const check=async()=>{const before=shown,asked=form;if(!await load(true)){if(!open())return false;throw Error('折扣清單沒有讀到最新的，這次沒有送出。請再試一次。')}
+   if([...shown].some(id=>!before.has(id)))throw Error('這位客人的折扣清單有剛才沒看到的折扣，這次沒有送出。請先看清單；確定還要再送一張，再按一次「送出折扣」。');
+   if(form!==asked)throw Error('折扣設定剛更新，這次沒有送出。請重新填寫。');return true};
+  // keep：只更新清單，店主正在填的表單留著（設定有變才重做）。回傳畫面是不是已經是這次（或更新）的結果。
+  async function load(keep=false){const n=++sent;let s,list;waiting++;
+   try{s=await rpc('admin_discounts','status');if(!s)return false;list=await call('list',{user_id:m.user_id})}catch(e){if(!open()||missing(e))return false;if(n<applied)return true;throw e}finally{waiting--}
+   if(!open())return false;if(n<applied)return true;applied=n;box.hidden=false;
+   shown=new Set(list.map(d=>d.id));if(!listBox){listBox=el('div');box.replaceChildren(el('h3','折扣'),listBox)}listBox.replaceChildren();
+   // 視窗有效、這一張也真的列在畫面上了，才不用再追。其他的列出來提醒。
+   for(const u of unseen.all(m.user_id)){if(shown.has(u.id)){unseen.drop(m.user_id,u.id);continue}
+    const row=el('div',null,'discount-row');row.dataset.state='unsure';row.append(el('span','不確定','status-pill tone-orange'),el('strong',u.text),el('small',`${taipeiShort(new Date(u.at).toISOString())} 送過，還不確定有沒有成功。要送同一張，請照原樣再填一次，不會變成兩張。`));
+    if(s.owner){const b=el('button','不送了，移除提醒','alt');b.type='button';b.onclick=()=>{if(!confirm(`確定移除「${u.text}」的提醒？\n移除後再送同樣的內容，會算新的一張。`))return;unseen.drop(m.user_id,u.id);row.remove()};row.append(b)}listBox.append(row)}
    if(!list.length)listBox.append(el('p','還沒送過折扣。','muted'));
    for(const d of list){const row=el('div',null,'discount-row'),[label,tone]=STATE[d.state]||[d.state,'gray'];row.dataset.state=d.state;
     row.append(el('span',label,'status-pill tone-'+tone),el('strong',discountText(d)),el('small',[d.min_spend>1?least(d.min_spend):'',d.expires_at?'期限 '+taipeiShort(d.expires_at):'沒有期限',d.order_code?'用在 '+d.order_code:'','原因：'+d.reason].filter(Boolean).join('・')));
-    if(s.owner&&d.state==='unused'){const b=el('button','收回','alt');b.type='button';b.onclick=()=>{if(!confirm(`確定要收回「${discountText(d)}」？客人之後結帳就不能用。`))return;run(async()=>{if(!await act('revoke',{id:d.id}))return;notify('已收回折扣。');await load()})};row.append(b)}
+    if(s.owner&&d.state==='unused'){const b=el('button','收回','alt');b.type='button';b.onclick=()=>{if(!confirm(`確定要收回「${discountText(d)}」？客人之後結帳就不能用。`))return;run(async()=>{if(await act('revoke',{id:d.id}))await finish('已收回折扣。')})};row.append(b)}
     listBox.append(row)}
-   const key=`${!!s.owner}|${!!s.minimum}`;if(keep&&form&&key===formKey)return;
-   form?.remove();form=null;formKey=key;if(s.owner){form=giveForm(m,!!s.minimum,act,load);box.append(form)}}
-  load().catch(()=>{if(!open())return;listBox=form=null;box.hidden=false;box.replaceChildren(el('p','折扣資料暫時讀不到，請關閉後再開一次。','muted'))});return self}
+   const key=`${!!s.owner}|${!!s.minimum}`;if(keep&&form&&key===formKey)return true;
+   form?.remove();form=null;formKey=key;if(s.owner){form=giveForm(m,!!s.minimum,{act,check,finish});box.append(form)}return true}
+  load().catch(unread);return self}
  // minimum：這個視窗讀到的設定。欄位、確認文字和送出的資料都用同一份。
- function giveForm(m,minimum,act,done){const fold=el('details',null,'discount-give'),form=el('form');fold.append(el('summary','送折扣'),form);let id=crypto.randomUUID();
+ function giveForm(m,minimum,{act,check,finish}){const fold=el('details',null,'discount-give'),form=el('form');fold.append(el('summary','送折扣'),form);
   const kind=el('select');kind.name='kind';for(const [v,t] of [['fixed','折固定金額'],['percent','打折']]){const o=el('option',t);o.value=v;kind.append(o)}
   const kindField=el('label',null,'member-edit-field');kindField.append(el('span','折扣方式'),kind);const value=input('折多少元（NT$）','value','number',{min:1,max:100000,step:1,required:true,inputMode:'numeric'});
   kind.onchange=()=>{const p=kind.value==='percent',i=value.querySelector('input');value.querySelector('span').textContent=p?'打幾折（95 折填 95，9 折填 90）':'折多少元（NT$）';i.min=p?10:1;i.max=p?99:100000;i.value=''};
@@ -67,13 +90,14 @@ export function initDiscounts({rpc,run,notify}){
   const min=minimum?input('最低消費（NT$，不填：折 100 就是滿 101；打折沒有最低消費）','min_spend','number',{min:1,max:1000000,step:1,inputMode:'numeric'}):'';
   form.append(kindField,value,min,input('使用期限（台灣時間，可不填）','expires_at','datetime-local'),input('原因（只有後台看得到）','reason','text',{required:true,minLength:2,maxLength:200}),el('p','只能用一次，客人登入後結帳會自動套用。和全館折扣不會疊加，用折最多的那個。','muted'));
   const send=el('button','送出折扣');send.type='submit';form.append(send);
-  form.onsubmit=e=>{e.preventDefault();run(async()=>{const v=Object.fromEntries(new FormData(form)),p={id,user_id:m.user_id,kind:v.kind,value:v.kind==='percent'?foldInput(v.value):amountInput(v.value),expires_at:until(v.expires_at),reason:String(v.reason).trim()};if(minimum)p.min_spend=minimumInput(p.kind,p.value,v.min_spend);
+  form.onsubmit=e=>{e.preventDefault();run(async()=>{const v=Object.fromEntries(new FormData(form)),p={user_id:m.user_id,kind:v.kind,value:v.kind==='percent'?foldInput(v.value):amountInput(v.value),expires_at:until(v.expires_at),reason:String(v.reason).trim()};if(minimum)p.min_spend=minimumInput(p.kind,p.value,v.min_spend);
    if(p.reason.length<2)throw Error('請填寫原因。');
    if(!confirm(`確定送給「${m.line_name}」（${m.email}）：${discountText(p)}，${minimum?least(p.min_spend)+'，':''}${p.expires_at?'期限 '+taipeiShort(p.expires_at):'沒有期限'}，只能用一次？`))return;
-   // 沒收到回應時 id 不換，再按一次也只會有一張。
-   // 關掉視窗重開後再送同一張，也沿用上次的編號，直到清單上看得到它。
-   const {id:_,...what}=p,key=JSON.stringify(what),last=unseen.get(m.user_id);if(last?.key===key)p.id=id=last.id;unseen.set(m.user_id,{id:p.id,key});
-   if(!await act('issue',p))return;id=crypto.randomUUID();notify(`已送出折扣：${discountText(p)}。`);await done()})};
+   // 內容和還沒確認的那一張完全相同就沿用它的編號，資料庫只會記一次；已經列在清單上的不算，再送就是新的一張。
+   const key=await digest(JSON.stringify([p.kind,p.value,p.min_spend??null,p.expires_at,p.reason]));
+   await alone(m.user_id,async()=>{if(!await check())return;
+    const id=unseen.all(m.user_id).find(u=>u.key===key)?.id??crypto.randomUUID();unseen.put(m.user_id,{id,key,text:discountText(p),at:Date.now()});
+    if(await act('issue',{id,...p}))await finish(`已送出折扣：${discountText(p)}。`)})})};
   return fold}
  // 設定頁：全館折扣。
  const site=el('section',null,'card site-discount-admin'),body=el('div'),open=el('button','讀取全館折扣設定');open.type='button';site.append(el('h3','全館折扣'),el('p','訪客和會員都適用，結帳時自動計算。海外付款不會自動折。','muted'),open,body);
@@ -91,4 +115,4 @@ export function initDiscounts({rpc,run,notify}){
   body.append(form);
   if(on){const off=el('button','關閉全館折扣','alt');off.type='button';off.onclick=()=>{if(!confirm('確定關閉全館折扣？已成立的訂單金額不變。'))return;run(async()=>{renderSite(await call('save_site',{version:s.version,enabled:false}));notify('全館折扣已關閉。')})};body.append(off)}}
  open.onclick=()=>run(async()=>{const s=await rpc('admin_discounts','status').catch(e=>{if(missing(e))return false;throw e});if(s)renderSite(s);else{body.replaceChildren(el('p','折扣資料庫尚未套用。','muted'))}});
- return {site,memberSection,clear(){current?.dispose();unseen.clear();body.replaceChildren()}}}
+ return {site,memberSection,clear(){current?.dispose();body.replaceChildren()}}}
