@@ -6,7 +6,8 @@
 -- 順序：網頁先上線，再套用本檔。網頁還沒更新的客人遇到有最低消費的折扣，送單會被擋下並請他重新確認，不會用錯折扣。
 -- 另外防重複發券：同一位客人的折扣清單在店主按送出後有變動（別的裝置、分頁剛送過）就擋下；看過再送才是新的一張。
 --   還沒更新的舊網頁不會帶清單，只能送給還沒有任何折扣的客人；其他會被擋下並請店主重新載入，所以網頁要先上線。
--- 套用前已經發出的折扣，用原本的請求（沒有最低消費那一欄）重送，還是當成同一張，不會被當成內容不同。
+-- 同一編號重送：比的是換算後的實際門檻，不是請求裡有沒有寫。沒寫就照預設換算（折 30＝滿 31），所以門檻剛好是預設值的那張，少寫門檻重送也算同一張。
+--   套用前發的折扣門檻是 1，沒寫門檻的原請求重送也算同一張。門檻不同才算內容不同，會擋下。不管哪一種都不會多發，也不會改到原本的門檻。
 -- 退回：discount-minimum-rollback.sql。
 begin;
 set local lock_timeout='5s';
@@ -25,10 +26,13 @@ begin
 end $$;
 revoke all on function private.discount_minimum(text,integer,text) from public,anon,authenticated;
 do $patch$
-declare fn text;was text;src text;r record;
+-- retired 在兩份 SQL 要一字不差：退回時加上，重新套用時拿掉。
+declare fn text;was text;src text;r record;retired constant text:=$r$-- 最低消費已退回：帶著最低消費的請求來自還沒重新讀取的舊畫面，照做會變成沒有門檻，所以不收。
+   if p_payload ? 'min_spend' then raise sqlstate 'PT409' using message='Discount settings changed';end if;
+   $r$;
 begin
  foreach fn in array array['private.site_discount_now()','private.checkout_discounts(uuid)','private.checkout_take_discount(uuid,uuid,bigint,jsonb)','private.admin_discounts(text,jsonb)'] loop
-  was:=pg_get_functiondef(fn::regprocedure);src:=was;
+  was:=pg_get_functiondef(fn::regprocedure);src:=replace(was,retired,'');
   for r in select * from (values
   (1,'private.site_discount_now()',$a$'ends_at',value->'ends_at',$a$,$b$'ends_at',value->'ends_at','min_spend',coalesce((value->>'min_spend')::int,1),$b$),
   (2,'private.checkout_discounts(uuid)',$a$'value',d.value,$a$,$b$'value',d.value,'min_spend',d.min_spend,$b$),

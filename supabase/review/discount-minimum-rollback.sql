@@ -4,7 +4,8 @@
 --   包含已退款的訂單：撤回退款後還能再取消。只有完成過的訂單（completed，或從 completed 開始退款）走不到取消，可以退回。
 --   這裡只檢查，不改任何折扣的期限或狀態。沒有期限、訂單又是完成前就退款的折扣會讓本檔一直退不了；真的要退，另外寫一份經 Jacky 同意的 SQL 停用那幾張，記下原因。
 -- 檢查前先鎖住訂單和折扣，到退回完成才放，檢查到一半訂單不會變。鎖不到就全部放開再試，不會卡住客人；試 5 秒還不行就中止，離峰再跑。
--- 有任何折扣記著最低消費時欄位會保留，紀錄不會不見。
+-- 退回後，還開著的舊後台畫面如果送出帶最低消費的發券或全館活動，會被擋下並請店主重新讀取。這個檢查會留在 private.admin_discounts 裡，重新套用 discount-minimum.sql 時自動拿掉。
+-- min_spend 欄位和 discount_payable 的四個參數版本會留著：退回那一刻還在排隊的客人訂單是用舊函式算的，拿掉會讓他們下單失敗。留著沒有別的作用，過去的門檻紀錄也不會不見。
 begin;
 set local lock_timeout='5s';
 do $open$
@@ -29,10 +30,13 @@ begin
  end if;
 end $open$;
 do $patch$
-declare fn text;was text;src text;r record;
+-- retired 在兩份 SQL 要一字不差：退回時加上，重新套用時拿掉。
+declare fn text;was text;src text;r record;a text;retired constant text:=$r$-- 最低消費已退回：帶著最低消費的請求來自還沒重新讀取的舊畫面，照做會變成沒有門檻，所以不收。
+   if p_payload ? 'min_spend' then raise sqlstate 'PT409' using message='Discount settings changed';end if;
+   $r$;
 begin
  foreach fn in array array['private.site_discount_now()','private.checkout_discounts(uuid)','private.checkout_take_discount(uuid,uuid,bigint,jsonb)','private.admin_discounts(text,jsonb)'] loop
-  was:=pg_get_functiondef(fn::regprocedure);src:=was;
+  was:=pg_get_functiondef(fn::regprocedure);src:=replace(was,retired,'');
   for r in select * from (values
   (1,'private.site_discount_now()',$a$'ends_at',value->'ends_at',$a$,$b$'ends_at',value->'ends_at','min_spend',coalesce((value->>'min_spend')::int,1),$b$),
   (2,'private.checkout_discounts(uuid)',$a$'value',d.value,$a$,$b$'value',d.value,'min_spend',d.min_spend,$b$),
@@ -58,18 +62,16 @@ begin
    if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'discount-minimum rollback: anchor % not found in %',r.n,fn;end if;
    src:=replace(src,r.a,r.b);
   end loop;
+  -- 退回後才從舊畫面送出的發券和全館活動也要擋。同一編號重送已經發過的那張不受影響；沒套用過最低消費的資料庫不加。
+  if fn='private.admin_discounts(text,jsonb)' and (position('private.discount_minimum(' in was)>0 or position(retired in was)>0) then
+   foreach a in array array['if until<=clock_timestamp() then','select * into s from private.site_discount for update;'] loop
+    if (length(src)-length(replace(src,a,'')))/length(a)<>1 then raise exception 'discount-minimum rollback: retired anchor not found: %',a;end if;
+    src:=replace(src,a,retired||a);
+   end loop;
+  end if;
   if src<>was then execute src;end if;
  end loop;
 end $patch$;
 -- 退回途中還在等鎖的發券和全館活動，會繼續跑舊函式，但要用到這個函式才寫得進去；拿掉後就會失敗，不會留下沒人看門檻的折扣。
 drop function if exists private.discount_minimum(text,integer,text);
-drop function if exists private.discount_payable(text,integer,bigint,integer);
-do $keep$
-declare used boolean:=false;
-begin
- if exists(select 1 from information_schema.columns where table_schema='private' and table_name='member_discounts' and column_name='min_spend') then
-  execute 'select exists(select 1 from private.member_discounts where min_spend>1)' into used;
-  if used then raise notice 'member_discounts.min_spend kept: past discounts used it';else alter table private.member_discounts drop column min_spend;end if;
- end if;
-end $keep$;
 commit;
