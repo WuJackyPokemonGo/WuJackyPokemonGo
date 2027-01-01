@@ -25,9 +25,9 @@ export function orderDiscountRows(d,credit=null){const used=credit?.used>0;if(!d
 // 沒有自動退款規則時（mode 是 manual）全部由店主操作，這裡只列出數字和步驟，避免少退或重複退。
 export function refundWarning(d,received,credit=null,back=null){const used=back?back.used-back.restored:credit?.used??0,extra=credit?.given?Number(credit.extra):0;if(!d&&!(credit?.used>0)&&!extra)return null;
  return [d?`這張單有折扣：原價 ${nt(d.original)}，折 ${nt(d.amount)}。`:'',
-  credit?.used>0?`這張單用了購物餘額 ${nt(credit.used)}${back?.restored?`，已歸還 ${nt(back.restored)}`:''}。${back?.manual_mixed?'這筆是混合付款的退款，請手動處理（不要用系統退款）。':used>0?(back?.mode==='full'?'整筆退完並標成已退款時會自動歸還；只退部分時，':'退款不會自動歸還，')+`先記錄實際退款，再到會員頁用「退款歸還餘額」，最多 ${nt(used)}。還過之後就不能撤回退款，除非先扣回。`:''}`:'',
+  credit?.used>0?`這張單用了購物餘額 ${nt(credit.used)}${back?.restored?`，已歸還 ${nt(back.restored)}`:''}。${back?.manual_close?'已人工結案，請勿重複退款。':back?.manual_mixed?'這筆是混合付款的退款，請手動處理（不要用系統退款）。':used>0?(back?.mode==='full'?'整筆退完並標成已退款時會自動歸還；只退部分時，':'退款不會自動歸還，')+`先記錄實際退款，再到會員頁用「退款歸還餘額」，最多 ${nt(used)}。還過之後就不能撤回退款，除非先扣回。`:''}`:'',
   extra?`客人多存的 ${nt(extra)} 已轉成購物餘額，不在這張單的實收裡，退款不會自動收回。${back?.cash_pending?`這張單有 ${nt(back.cash_pending)} 正在退現金，請到會員頁確認或取消。`:back?.cashed_out?`這張單已記錄退現金 ${nt(back.cashed_out)}，不要再退一次。`:`客人要連這 ${nt(extra)} 一起退現金時，先到會員頁按「退現金（先預留）」並填這張訂單編號，按「開始退款」之後才退錢${back?`（這張單這次最多可退 ${nt(back.cash_left)}，是照這張單的紀錄和會員現金總額算的上限，不代表這筆錢還單獨留著）`:''}。`}`:'',
-  `只退部分商品時，請照客人實際付的金額人工核對，不要照原價退；這張單的退款總額不能超過實收 ${nt(received)}。`].join('')}
+  `只退部分商品時，請照客人實際付的金額人工核對，不要照原價退；退現金不能超過還可退的現金 ${nt(back?.cash_left_refund??received)}，歸還餘額不能超過還可還的餘額 ${nt(back?.balance_left??used)}。`].join('')}
 // 已取消的訂單用過餘額：說明餘額現在在哪裡，以及準時入帳、還要出貨時該怎麼做（這張單不能恢復）。
 export function cancelledCreditNote(s,back){if(s?.status!=='cancelled'||!(back?.used>0))return null;
  return back.auto_returned?`這張單沒收款就取消，用掉的購物餘額 ${nt(back.used)} 已自動歸還，不能恢復。客人其實準時付款、有貨要出：請客人重新下單，並告訴客人不用再付一次，用原本那筆付款對新訂單後出貨；不要用「更正」扣客人的餘額。`

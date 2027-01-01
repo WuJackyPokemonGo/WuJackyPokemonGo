@@ -419,6 +419,7 @@ begin
   'suggest',bal_s,'suggest_cash',cash_s,'suggest_balance',bal_s,'suggest_total',want,
   'refund_version',private.credit_refund_version(p_order),'refund_event',ev.id,'event_total',ev.refund_total,
   'manual_mixed',paid>0 and used>0,'restored_net',coalesce((select sum(amount) from private.member_credit_entries where order_id=p_order and kind in('restore','restore_undo')),0),
+  'manual_close',(select jsonb_build_object('cash_amount',m.cash_amount,'credit_amount',m.credit_amount,'reference',m.reference,'note',m.note,'closed_by',m.closed_by,'closed_at',m.closed_at) from private.credit_manual_closes m where m.order_id=p_order),
   'mode',(select refund_mode from private.credit_rules));
 end $$;
 revoke all on function private.checkout_credit_refund(uuid) from public,anon,authenticated;
@@ -655,9 +656,12 @@ begin
   if not (ord.received_amount_twd>0 and exists(select 1 from private.member_credit_entries where order_id=oid and kind='hold')) then raise check_violation using message='Only a mixed payment order can be closed this way';end if;
   if exists(select 1 from private.credit_manual_closes where order_id=oid) then raise check_violation using message='Manual mixed refund is already closed';end if;
   if coalesce(p_payload->>'cash_amount','')!~'^[0-9]+$' or coalesce(p_payload->>'credit_amount','')!~'^[0-9]+$' or nullif(btrim(p_payload->>'reference_private'),'') is null then raise check_violation using message='Manual refund note is incomplete';end if;
+  if (p_payload->>'cash_amount')::bigint+(p_payload->>'credit_amount')::bigint<=0 then raise check_violation using message='manual_close_amount_required';end if;
+  if (p_payload->>'cash_amount')::bigint>greatest(ord.received_amount_twd-ord.refund_amount_twd,0) then raise check_violation using message='manual_close_cash_exceeds';end if;
+  if (p_payload->>'credit_amount')::bigint>greatest(coalesce((select -sum(e.amount) from private.member_credit_entries e where e.order_id=oid and e.kind='hold'),0)-coalesce((select sum(e.amount) from private.member_credit_entries e where e.order_id=oid and e.kind in('restore','restore_undo')),0),0) then raise check_violation using message='manual_close_credit_exceeds';end if;
   insert into private.credit_manual_closes(order_id,cash_amount,credit_amount,reference,note,closed_by) values(oid,(p_payload->>'cash_amount')::bigint,(p_payload->>'credit_amount')::bigint,btrim(p_payload->>'reference_private'),reason,actor);
   update public.orders set status='refunded',updated_at=clock_timestamp() where id=oid;
-  result:=jsonb_build_object('id',oid,'status','refunded','manual_close',true);
+  result:=jsonb_build_object('id',oid,'status','refunded','manual_close',true,'cash_amount',(p_payload->>'cash_amount')::bigint,'credit_amount',(p_payload->>'credit_amount')::bigint,'reference',btrim(p_payload->>'reference_private'),'note',reason,'closed_by',actor);
  elsif p_action='cancel_refund' then
   if exists(select 1 from private.credit_manual_closes where order_id=oid) or (ord.received_amount_twd>0 and exists(select 1 from private.member_credit_entries where order_id=oid and kind='hold')) then raise check_violation using message='manual_mixed';end if;
   if ord.status<>'refund_pending' or ord.refund_resume_status is null or ord.refund_amount_twd>0 then raise check_violation using message='Only a refund workflow without actual refunds can be withdrawn';end if;$b$),

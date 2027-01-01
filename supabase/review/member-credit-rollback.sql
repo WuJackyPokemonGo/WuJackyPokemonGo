@@ -22,6 +22,7 @@ begin
   execute $q$select count(*) from public.orders o where exists(select 1 from private.member_credit_entries h where h.order_id=o.id and h.kind='hold') and coalesce((select sum(e.amount) from private.member_credit_entries e where e.order_id=o.id and e.kind in('restore','restore_undo')),0) not between 0 and coalesce((select -sum(h.amount) from private.member_credit_entries h where h.order_id=o.id and h.kind='hold'),0)$q$ into n;
   if n>0 then raise exception 'member-credit rollback: % orders have credit restores that do not match the ledger',n;end if;
  end if;
+ if to_regclass('private.credit_manual_closes') is not null then execute 'select count(*) from private.credit_manual_closes' into n;if n>0 then raise exception 'member-credit rollback: % manual refund closes are recorded; keep this history',n;end if;end if;
 end $open$;
 do $patch$
 declare fn text;was text;src text;r record;
@@ -68,9 +69,12 @@ begin
   if not (ord.received_amount_twd>0 and exists(select 1 from private.member_credit_entries where order_id=oid and kind='hold')) then raise check_violation using message='Only a mixed payment order can be closed this way';end if;
   if exists(select 1 from private.credit_manual_closes where order_id=oid) then raise check_violation using message='Manual mixed refund is already closed';end if;
   if coalesce(p_payload->>'cash_amount','')!~'^[0-9]+$' or coalesce(p_payload->>'credit_amount','')!~'^[0-9]+$' or nullif(btrim(p_payload->>'reference_private'),'') is null then raise check_violation using message='Manual refund note is incomplete';end if;
+  if (p_payload->>'cash_amount')::bigint+(p_payload->>'credit_amount')::bigint<=0 then raise check_violation using message='manual_close_amount_required';end if;
+  if (p_payload->>'cash_amount')::bigint>greatest(ord.received_amount_twd-ord.refund_amount_twd,0) then raise check_violation using message='manual_close_cash_exceeds';end if;
+  if (p_payload->>'credit_amount')::bigint>greatest(coalesce((select -sum(e.amount) from private.member_credit_entries e where e.order_id=oid and e.kind='hold'),0)-coalesce((select sum(e.amount) from private.member_credit_entries e where e.order_id=oid and e.kind in('restore','restore_undo')),0),0) then raise check_violation using message='manual_close_credit_exceeds';end if;
   insert into private.credit_manual_closes(order_id,cash_amount,credit_amount,reference,note,closed_by) values(oid,(p_payload->>'cash_amount')::bigint,(p_payload->>'credit_amount')::bigint,btrim(p_payload->>'reference_private'),reason,actor);
   update public.orders set status='refunded',updated_at=clock_timestamp() where id=oid;
-  result:=jsonb_build_object('id',oid,'status','refunded','manual_close',true);
+  result:=jsonb_build_object('id',oid,'status','refunded','manual_close',true,'cash_amount',(p_payload->>'cash_amount')::bigint,'credit_amount',(p_payload->>'credit_amount')::bigint,'reference',btrim(p_payload->>'reference_private'),'note',reason,'closed_by',actor);
  elsif p_action='cancel_refund' then
   if exists(select 1 from private.credit_manual_closes where order_id=oid) or (ord.received_amount_twd>0 and exists(select 1 from private.member_credit_entries where order_id=oid and kind='hold')) then raise check_violation using message='manual_mixed';end if;
   if ord.status<>'refund_pending' or ord.refund_resume_status is null or ord.refund_amount_twd>0 then raise check_violation using message='Only a refund workflow without actual refunds can be withdrawn';end if;$b$)) t(n,f,b,a) where f=fn order by n loop

@@ -156,13 +156,21 @@ test('現金單用不同操作編號重送相同退款會先被擋，確認後�
  assert.equal((await s.q("select count(*)::int n from order_payments where order_id=$1 and kind='refund' and voided_at is null",[o.id]))[0].n,2);await s.db.close()});
 test('混合付款手動結案後不能撤回，現金單不能用這個結案',async()=>{const s=await ready(),f=flow(s);await s.add(30);const o=await s.place(630);await s.paid(o.id);await f.start(o.id);
  await assert.rejects(f.undo(o.id),/manual_mixed/);
- const closed=await s.step(o.id,'close_manual_refund',{cash_amount:600,credit_amount:30,reference_private:'manual-1'});assert.equal(closed.status,'refunded');assert.equal((await s.row(o.id)).s,'refunded');
+ const cap=await f.info(o.id);const closed=await s.step(o.id,'close_manual_refund',{cash_amount:cap.cash_left_refund,credit_amount:cap.balance_left,reference_private:'manual-1'});assert.equal(closed.status,'refunded');assert.equal((await s.row(o.id)).s,'refunded');
  assert.equal((await s.q("select count(*)::int n from order_payments where order_id=$1 and kind='refund'",[o.id]))[0].n,0);assert.equal((await s.q("select count(*)::int n from private.member_credit_entries where order_id=$1 and kind in('restore','restore_undo')",[o.id]))[0].n,0);
- assert.equal((await s.q("select cash_amount,credit_amount,reference from private.credit_manual_closes where order_id=$1",[o.id]))[0].cash_amount,600);
+ assert.equal((await s.q("select cash_amount,credit_amount,reference from private.credit_manual_closes where order_id=$1",[o.id]))[0].cash_amount,cap.cash_left_refund);
  await assert.rejects(s.step(o.id,'cancel_refund',{}),/refunded|withdrawn|manual_mixed|already closed|Start the refund|Only a refund/);
  await assert.rejects(s.q("update orders set status='arrived_for_check' where id=$1",[o.id]),/already closed|Credit was returned/);
  const cash=await s.place(500,'bank',{credit:undefined});await s.paid(cash.id);await f.start(cash.id);await assert.rejects(s.step(cash.id,'close_manual_refund',{cash_amount:500,credit_amount:0,reference_private:'no'}),/mixed payment/);
+ const shown=(await s.detail(o.id)).credit_refund.manual_close;assert.deepEqual([shown.cash_amount,shown.credit_amount,shown.reference,shown.note],[cap.cash_left_refund,cap.balance_left,'manual-1','測試原因']);assert.ok(shown.closed_by&&shown.closed_at);
+ assert.equal((await s.q("select after_data->>'cash_amount' c,after_data->>'credit_amount' b from audit_logs where action='close_manual_refund' and entity_id=$1",[o.id]))[0].c,String(cap.cash_left_refund));
+ await assert.rejects(s.db.exec(await sql('member-credit-rollback')),/manual refund closes/);await s.db.exec('rollback');assert.equal((await s.q('select count(*)::int n from private.credit_manual_closes'))[0].n,1);
  await s.db.close()});
+test('手動結案超過上限或金額都是 0 會被擋',async()=>{const s=await ready(),f=flow(s);await s.add(30);const o=await s.place(630);await s.paid(o.id);await f.start(o.id);const info=(await f.info(o.id));
+ await assert.rejects(s.step(o.id,'close_manual_refund',{cash_amount:info.cash_left_refund+1,credit_amount:0,reference_private:'over'}),/manual_close_cash_exceeds/);
+ await assert.rejects(s.step(o.id,'close_manual_refund',{cash_amount:0,credit_amount:info.balance_left+1,reference_private:'over'}),/manual_close_credit_exceeds/);
+ await assert.rejects(s.step(o.id,'close_manual_refund',{cash_amount:0,credit_amount:0,reference_private:'zero'}),/manual_close_amount_required/);
+ assert.equal((await s.row(o.id)).s,'refund_pending');await s.db.close()});
 test('條款第 17 條草稿：三語都有同樣的規則；日文第 8、10 條同步；放寬上限後存得進去',async()=>{const raw=await sql('cardless-round-up-terms'),need=[[/個人折扣限本人/,/used once, only by the member/i,/本人の会員アカウントで一度のみ/],[/不可轉讓/,/transfer/i,/譲渡や換金はできません/],[/未付款|未收款|付款前/,/before payment|unpaid/i,/支払前に注文が取り消された場合/],[/兩者均依各品項原價比例/,/both portions are allocated proportionally/,/両方の金額を按分/],[/海外付款不自動套用/,/not applied automatically to overseas/,/海外決済にはキャンペーン割引を自動適用しません/]],
  zh=/\(17,'[^\n]*/.exec(raw)[0],en=raw.slice(raw.indexOf(zh)+zh.length).split('\n')[1],ja=/第 17 条[^\n]*/.exec(raw)[0];need.forEach(r=>[zh,en,ja].forEach((t,i)=>assert.match(t,r[i])));assert.match(/第 8 条[^\n]*/.exec(raw)[0],/同意されない場合は、別のお支払い方法/);assert.match(/第 10 条[^\n]*/.exec(raw)[0],/支払報告が完了しており.*自動加算は行いません/);assert.match(/第 18 条[^\n]*/.exec(raw)[0],/ボールの種類の記載がない場合.*取り決めに従います/);assert.doesNotMatch(raw.replace(/^--.*$/gm,''),/terms_ja/,'這份不寫入日文');
  // 用正式條款的實際長度（中文 2,633、英文 7,781 字）試：上限 8,000 存不進去，放寬到 12,000 才行。
