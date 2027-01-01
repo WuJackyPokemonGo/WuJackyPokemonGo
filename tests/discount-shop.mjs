@@ -27,7 +27,7 @@ export async function shop(order='base',{apply=true}={}){
  const product=async(price,stock=50)=>{const id=(await q("insert into products(sku,name_zh,public_price_twd) values('T'||$1::text,'測試',$1::int) returning id",[price]))[0].id;await q('insert into inventory_balances(product_id,quantity_on_hand) values($1,$2) on conflict(product_id) do update set quantity_on_hand=$2',[id,stock]);return id};
  const member=async n=>(await q("insert into auth.users(email,raw_user_meta_data) values($1,jsonb_build_object('wj_member','true','line_name','會員')) returning id",[n+'@member.invalid']))[0].id;
  const buy=(pid,price,over={},qty=1)=>api('create',{request_id:crypto.randomUUID(),line_id:'l',line_name:'買家',email:'guest@example.com',fb_name:'',note:'',payment_method:'bank',accepted_terms:true,terms_version:s.config.terms_version,items:[{id:pid,qty,expected_price:price}],...over});
- const give=async(user,kind,value,over={})=>{const id=crypto.randomUUID();await disco('issue',{id,user_id:user,kind,value,expires_at:null,reason:'老客人',...over});return id};
+ const give=async(user,kind,value,over={})=>{const id=crypto.randomUUID(),seen=(await q('select id from private.member_discounts where user_id=$1',[user])).map(d=>d.id);await disco('issue',{id,user_id:user,kind,value,expires_at:null,reason:'老客人',seen,...over});return id};
  const sale=async(percent,over={})=>{const st=await disco('status');return disco('save_site',{version:st.version,enabled:true,percent,starts_at:new Date(Date.now()-60000).toISOString(),ends_at:new Date(Date.now()+3600000).toISOString(),text:'週年慶',...over})};
  const states=async u=>(await disco('list',{user_id:u})).map(d=>d.state);
  const version=async id=>(await q("select to_jsonb(updated_at)#>>'{}' v from orders where id=$1",[id]))[0].v;

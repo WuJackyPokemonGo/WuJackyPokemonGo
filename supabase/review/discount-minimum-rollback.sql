@@ -1,15 +1,22 @@
 -- 退回 discount-minimum.sql（草稿，尚未執行）。可重跑。
 -- 退回後就沒有最低消費：還有「有最低消費、沒用過」的折扣，或全館活動設了最低消費還開著時會中止，請先收回或關閉。
+-- 有最低消費的折扣正被還可能取消的訂單用著，也會中止：那張訂單之後取消，折扣會回到客人手上，卻已經沒有最低消費。請等訂單完成；訂單取消後再把折扣收回。
+--   已完成的訂單不會再變成取消，可以退回。已退款的照規則不還折扣，這裡順便設成到期，撤回退款再取消也不能再用。
 -- 有任何折扣記著最低消費時欄位會保留，紀錄不會不見。
 begin;
 set local lock_timeout='5s';
 do $open$
-declare n integer:=0;
+declare n integer:=0;codes text;
 begin
  if exists(select 1 from information_schema.columns where table_schema='private' and table_name='member_discounts' and column_name='min_spend') then
   lock table private.member_discounts,private.site_discount in share row exclusive mode;
   execute $q$select count(*) from private.member_discounts d where d.min_spend>1 and private.member_discount_state(d)='unused'$q$ into n;
   if n>0 then raise exception 'discount-minimum rollback: % unused discounts still have a minimum spend; revoke them first',n;end if;
+  -- completed 只會走到退款、退款撤回後回到 completed，不會取消；其他狀態都還有路可以走到取消。
+  execute $q$select count(*),string_agg(o.public_code,', ' order by o.public_code) from private.member_discounts d join public.orders o on o.id=d.order_id
+   where d.min_spend>1 and d.revoked_at is null and (d.expires_at is null or d.expires_at>clock_timestamp()) and o.status not in('cancelled','completed','refunded') and not(o.status='refund_pending' and o.refund_resume_status is not distinct from 'completed')$q$ into n,codes;
+  if n>0 then raise exception 'discount-minimum rollback: % discounts with a minimum spend are held by open orders (%); wait for them to finish, or cancel them and revoke the discounts',n,codes;end if;
+  execute $q$update private.member_discounts d set expires_at=clock_timestamp() from public.orders o where o.id=d.order_id and o.status='refunded' and d.min_spend>1 and d.revoked_at is null and (d.expires_at is null or d.expires_at>clock_timestamp())$q$;
   if exists(select 1 from private.site_discount where value->'enabled'='true'::jsonb and coalesce((value->>'min_spend')::int,1)>1) then raise exception 'discount-minimum rollback: turn off the storewide discount first';end if;
  end if;
 end $open$;
@@ -33,9 +40,10 @@ begin
   (10,'private.admin_discounts(text,jsonb)',$a$(d.user_id,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,$a$,$b$(d.user_id,d.min_spend,d.kind,d.value,d.expires_at,d.reason) is distinct from (uid,private.discount_minimum(p_payload->>'kind',(p_payload->>'value')::int,p_payload->>'min_spend'),$b$),
   (11,'private.admin_discounts(text,jsonb)',$a$jsonb_build_object('enabled',true,'percent',(p_payload->>'percent')::int,$a$,$b$jsonb_build_object('enabled',true,'min_spend',private.discount_minimum('percent',(p_payload->>'percent')::int,p_payload->>'min_spend'),'percent',(p_payload->>'percent')::int,$b$),
   (12,'private.admin_discounts(text,jsonb)',$a$return jsonb_build_object('owner',private.is_discount_owner(),'site',$a$,$b$return jsonb_build_object('minimum',true,'guard',true,'owner',private.is_discount_owner(),'site',$b$),
-  (13,'private.admin_discounts(text,jsonb)',$a$if until<=clock_timestamp() then raise check_violation using message='The end time has passed';end if;$a$,$b$-- 同一位客人一次處理一張。網頁帶來店主看過的清單（seen）：有店主沒看過的折扣就不發，請他看過再決定。舊網頁沒帶就照舊。
+  (13,'private.admin_discounts(text,jsonb)',$a$if until<=clock_timestamp() then raise check_violation using message='The end time has passed';end if;$a$,$b$-- 同一位客人一次處理一張。網頁帶來店主看過的清單（seen）：有店主沒看過的折扣就不發，請他看過再決定。
+   -- 沒帶 seen（還沒更新的舊網頁）當成什麼都沒看過：這位客人已經有別的折扣就不發，重新載入網頁後再送。
    perform pg_advisory_xact_lock(hashtextextended('discount:'||uid::text,46));
-   if p_payload ? 'seen' and exists(select 1 from private.member_discounts x where x.user_id=uid and x.id<>(p_payload->>'id')::uuid and not coalesce(p_payload->'seen','[]'::jsonb) ? x.id::text) then raise sqlstate 'PT409' using message='Discount list changed';end if;
+   if exists(select 1 from private.member_discounts x where x.user_id=uid and x.id<>(p_payload->>'id')::uuid and not coalesce(p_payload->'seen','[]'::jsonb) ? x.id::text) then raise sqlstate 'PT409' using message='Discount list changed';end if;
    if until<=clock_timestamp() then raise check_violation using message='The end time has passed';end if;$b$)
   ) t(n,f,b,a) where f=fn order by n loop
    if position(r.a in src)=0 and position(r.b in src)>0 then continue;end if;
