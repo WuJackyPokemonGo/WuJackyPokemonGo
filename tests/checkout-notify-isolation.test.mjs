@@ -2,7 +2,7 @@
 // Jacky 12/19 批准：只在本機 PGlite 假資料執行（記憶體內資料庫，不連任何正式或遠端資料庫）。
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
-const [fixture,canon,iso,rollback,grace,overseas,region,unpaidCap,termsEn]=await Promise.all(['tests/checkout-fixture.sql','supabase/review/self-checkout.sql','supabase/review/checkout-notify-isolation.sql','supabase/review/checkout-notify-isolation-rollback.sql','supabase/review/payment-grace.sql','supabase/review/overseas-orders.sql','supabase/review/p8591-region.sql','supabase/review/unpaid-cap-reported.sql','supabase/review/terms-en-limit.sql'].map(read));
+const [fixture,canon,iso,rollback,grace,overseas,region,unpaidCap,termsEn,termsEn12]=await Promise.all(['tests/checkout-fixture.sql','supabase/review/self-checkout.sql','supabase/review/checkout-notify-isolation.sql','supabase/review/checkout-notify-isolation-rollback.sql','supabase/review/payment-grace.sql','supabase/review/overseas-orders.sql','supabase/review/p8591-region.sql','supabase/review/unpaid-cap-reported.sql','supabase/review/terms-en-limit.sql','supabase/review/terms-en-limit-12000.sql'].map(read));
 // overseas-orders、p8591-region 已是正式 migration，檔案不改；要重跑時前後手動拆、包（見本檔與 SQL 檔說明）。
 const rerun=async(db,sql)=>{await db.exec('select private.checkout_isolation_unwrap()');await db.exec(sql);await db.exec('select private.checkout_isolation_wrap();select private.checkout_isolation_assert();')};
 const WRAPPED=[['checkout_notify','text,uuid'],['checkout_8591_reminders',''],['checkout_expire_due','']];
@@ -14,7 +14,7 @@ function beforeGrace(src){let old=src;
  for(const m of pairs(grace)){assert.equal(old.split(m[4]).length,2);old=old.replace(m[4],m[2])}
  const tag='revoke all on function private.checkout_report_until(jsonb) from public,anon,authenticated;\n\n',h=old.indexOf('-- 回報寬限（payment-grace.sql'),he=old.indexOf(tag,h);assert.ok(h>0&&he>h);
  old=old.slice(0,h)+old.slice(he+tag.length);
- old=old.replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 8000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
+ old=old.replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 12000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
  return old.replace("'hold_minutes',60,'report_grace_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',1,","'hold_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',2,")}
 
 async function fresh(base=canon){const db=new PGlite();await db.exec(fixture);await db.exec(base);return db}
@@ -73,11 +73,11 @@ test('套用順序：舊庫先套隔離、再補 payment-grace 等修補檔，�
  // 隔離先、修補後（第 1 版在這裡會因找不到錨點整檔失敗）。
  const a=await fresh(beforeGrace(canon));await a.exec(iso);
  assert.doesNotMatch(await def(a,'checkout_expire_due_unsafe()'),/checkout_report_until/,'舊庫還沒有寬限');
- await a.exec(grace);await a.exec(termsEn);await a.exec(unpaidCap);await rerun(a,overseas);await rerun(a,region);
+ await a.exec(grace);await a.exec(termsEn);await a.exec(termsEn12);await a.exec(unpaidCap);await rerun(a,overseas);await rerun(a,region);
  assert.match(await def(a,'checkout_expire_due_unsafe()'),/checkout_report_until/,'寬限修補落在真正的函式上');
  assert.equal((await status(a)).checkout_expire_due,'ok');await assert.doesNotReject(q(a,'select private.checkout_isolation_assert()'));
  // 修補先、隔離後：兩種順序得到相同的函式內容。
- const b=await fresh(beforeGrace(canon));await b.exec(grace);await b.exec(termsEn);await b.exec(unpaidCap);await b.exec(overseas);await b.exec(region);await b.exec(iso);
+ const b=await fresh(beforeGrace(canon));await b.exec(grace);await b.exec(termsEn);await b.exec(termsEn12);await b.exec(unpaidCap);await b.exec(overseas);await b.exec(region);await b.exec(iso);
  for(const [f,c] of WRAPPED){assert.equal(await def(a,`${f}(${c})`),await def(b,`${f}(${c})`),f);assert.equal(await def(a,`${f}_unsafe(${c})`),await def(b,`${f}_unsafe(${c})`),f+'_unsafe')}
  // 已是最新 canonical 的庫，修補檔重跑（全部跳過）也不會因外殼失敗。
  const c=await fresh();await c.exec(iso);await c.exec(grace);await rerun(c,overseas);await rerun(c,region);assert.equal((await status(c)).checkout_expire_due,'ok');

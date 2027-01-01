@@ -1,3 +1,10 @@
+## 2027-01-01 購物條款加上第 18、19 條草稿（分支 cursor/terms-clauses-18-19-a169，未合併、未部署，SQL 未執行）
+- 正式條款只存在 `app_settings.self_checkout` 的 `terms_zh`／`terms_en`／`terms_version`，由 self-checkout `config` 公開讀出。現行版本 2026-12-29，共 17 條。
+- 第 18 條（球種）核准中英文未在分支、PR、commit 或檔案中找到；僅 PR #262 的 `cardless-round-up-terms.sql` 有日文稿，並寫明中英文另外上線。草稿因此留下清楚標示的 TODO，沒有自行撰寫條文。
+- 第 19 條（付款後反悔取消）依指定文意寫入中英文，格式改成與現行條款相同的一行一條。第 1～17 條不改。新版本 `2027-01-01`。
+- 英文會超過現行 8000 字上限，所以另備 `terms-en-limit-12000.sql`（中文仍 4000）。SQL 草稿開頭會中止，第 18 條仍是 TODO 時也不能寫入。
+- 與 PR #262 分開，未改該分支。
+
 ## 2026-12-31 商品和背景改用官方名稱（Claude；分支 claude/friendly-cray-official-names，接在 note-order-polish 後面，未合併、未部署，SQL 未執行）
 - 「冠軍色背」→「Champions 聯名色背」（32 件）、「遠古復甦」→「昔日殘影」（7 件，圖鑑 6 款）、人孔蓋 41 款標示異色，另有 4 件個別修正，共 84 件。每件改前改後、背景編號、地圖點位和沒改的項目在 docs/PRODUCT-OFFICIAL-NAMES-20261231.md。
 - 商品文字只有 SQL 草稿：supabase/review/product-official-names*.sql（預檢、主檔、核對、退回）。現況和預期有一件不同就整批不改。
