@@ -17,6 +17,7 @@ begin
   if to_regclass('private.member_cash_outs') is not null then execute $q$select count(*) from private.member_cash_outs where state='pending'$q$ into n;if n>0 then raise exception 'member-credit rollback: % cash refunds are still waiting',n;end if;end if;
   execute $q$select count(*) from public.orders o where o.status='refund_pending' and (select sum(e.amount) from private.member_credit_entries e where e.order_id=o.id and e.kind in('restore','restore_undo'))>0$q$ into n;
   if n>0 then raise exception 'member-credit rollback: % refunds in progress already returned credit; finish them first',n;end if;
+  if to_regclass('private.credit_refund_events') is not null then execute $q$select count(*) from private.credit_refund_events where cash_done=false or balance_done=false$q$ into n;if n>0 then raise exception 'member-credit rollback: % refund events are still unfinished',n;end if;end if;
  end if;
 end $open$;
 do $patch$
@@ -73,8 +74,10 @@ drop function if exists private.credit_refund_begin(uuid,bigint,jsonb);
 drop function if exists private.credit_refund_plan(uuid,bigint);
 drop function if exists private.credit_refund_bump(uuid);
 drop function if exists private.credit_refund_version(uuid);
-drop table if exists private.credit_refund_events;
-drop table if exists private.credit_refund_state;
+do $events$ declare n integer:=0; begin
+ if to_regclass('private.credit_refund_events') is not null then execute 'select count(*) from private.credit_refund_events' into n;end if;
+ if n=0 then drop table if exists private.credit_refund_events;drop table if exists private.credit_refund_state;end if;
+end $events$;
 drop function if exists private.credit_split_total(bigint,bigint,bigint);
 drop function if exists private.credit_split(bigint,bigint,bigint);
 drop function if exists private.credit_order_cash(uuid);

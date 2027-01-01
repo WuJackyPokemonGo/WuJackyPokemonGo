@@ -18,11 +18,13 @@ declare c jsonb;zh text;en text;n int;z text;e text;new_version text:='<<新的�
 begin
  raise exception 'cardless-round-up-terms: draft only, owner approval is missing';
  select value into c from public.app_settings where key='self_checkout' for update;
- if c->>'terms_version' not in('2026-12-29','2026-12-31') then raise exception 'terms changed since this draft: %',c->>'terms_version';end if;
+ if c->>'terms_version' is distinct from '2027-01-01' then raise exception 'terms changed since this draft: %',c->>'terms_version';end if;
  if new_version like '<<%' then raise exception 'set the new terms version first';end if;
  zh:=c->>'terms_zh';en:=c->>'terms_en';
- -- 第 17 條要整條換掉，先確認它現在真的是折扣那一條。
+ -- 正式條款已是 19 條。這份只改第 8、10、17 條，第 18、19 條和其他條文不動。
+ if (select count(*) from regexp_matches(zh,'(^|\n)[0-9]+\. ','g'))<>19 or (select count(*) from regexp_matches(en,'(^|\n)[0-9]+\. ','g'))<>19 then raise exception 'expected 19 clauses';end if;
  if coalesce(substring(zh from '(?:^|\n)17\. ([^\n]*)'),'') not like '%折扣%' then raise exception 'clause 17 is not the discount clause';end if;
+ if (select count(*) from regexp_matches(zh,'(^|\n)18\. [^\n]*','g'))<>1 or (select count(*) from regexp_matches(zh,'(^|\n)19\. [^\n]*','g'))<>1 or (select count(*) from regexp_matches(en,'(^|\n)18\. [^\n]*','g'))<>1 or (select count(*) from regexp_matches(en,'(^|\n)19\. [^\n]*','g'))<>1 then raise exception 'clause 18 or 19 missing';end if;
  for n,z,e in select * from (values
   (8,'無卡存款以折扣和購物餘額折抵後的商品金額為準。金額有零頭時，請先在結帳頁確認差額並勾選同意，再存到整百元。差額預設轉為購物餘額；如需退還現金，請透過 LINE 官方帳號 @WuJacky 聯繫。不同意請改用其他付款方式。',
    ' For cardless deposits, use the item total after discounts and store credit. If it isn’t a multiple of NT$100, check the difference and agree at checkout, then round your deposit up to the next NT$100. By default the difference becomes store credit; if you would like it back in cash, contact us on official LINE @WuJacky. If you don’t agree, choose another payment method.'),
