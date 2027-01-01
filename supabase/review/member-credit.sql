@@ -20,7 +20,8 @@
 --   還過餘額的訂單不能撤回退款、恢復交付（checkout_credit_guard 擋住所有路徑）；要恢復，先用 restore_undo 扣回，客人已經花掉、不夠扣就會被拒絕。
 --   鎖的順序一律先訂單、再會員，和自動流程相同。
 --   先登錄收款、作廢後才取消的，也算收過款，同樣用 restore。
--- 退款規則（Jacky 12/31）：實付的部分退現金，用掉的餘額還成購物餘額。目前全部人工：private.credit_rules.refund_mode＝manual。full 是整筆實收都退完、標成已退款時，自動歸還剩下的；部分退款一律人工，後台會列出照比例建議的金額。
+-- 退款規則（Jacky 12/31）：實付的部分退現金，用掉的餘額還成購物餘額。目前全部人工：private.credit_rules.refund_mode＝manual。full 是整筆實收都退完、標成已退款時，自動歸還剩下的；部分退款一律人工。
+-- 部分退款拆分（D=B，2027-01-01）：照整張單原本「現金：餘額」比例拆成建議退現金、建議還餘額。現金無條件捨去到整數（和原本 suggest 的小數捨去相同），尾差放餘額。店主可改兩個金額；和建議不同時要再確認一次並寫原因。硬上限：退現金 ≤ 這張單實付現金−已退現金；還餘額 ≤ 這張單用掉的餘額−已還餘額；兩者合計 ≤ 實付現金＋用掉的餘額。應退現金為 0 時，核准後可以只還餘額。
 -- 已取消的訂單目前沒有「恢復」功能。準時入帳但已取消、要照常出貨時（條款第 8 條）由人工處理：請客人重新下單，客人已經付過的錢用來對新訂單，不用再付一次；舊單的餘額已經歸還，不要用更正扣客人的餘額。
 -- 同意：需要存到整百的訂單，網頁要送客人勾選的文字版本（credit.agreed），否則不成立。訂單記下時間、條款版本、文字版本、付款方式、應付、應存、差額。
 -- 確認收款：要有同意紀錄、客人已回報、回報金額等於應存、沒有可疑提醒，而且實收填應存金額，才在同一個交易收款並發差額；同一張訂單只發一次。
@@ -133,7 +134,7 @@ revoke all on function private.credit_cash(uuid) from public,anon,authenticated;
 create table if not exists private.credit_rules(
  singleton boolean primary key default true check(singleton),
  refund_mode text not null default 'manual' check(refund_mode in('manual','full')),
- -- 可選方案，等 Jacky 決定：allow（預設）＝只列出建議金額；confirm＝歸還超過比例建議時，要店主再確認一次才收。
+ -- 舊欄位保留。D=B 之後，歸還金額和建議不同一律要再確認，不再看這個開關。
  over_suggest text not null default 'allow' check(over_suggest in('allow','confirm')));
 revoke all on table private.credit_rules from public,anon,authenticated;
 insert into private.credit_rules default values on conflict do nothing;
@@ -192,24 +193,75 @@ begin
 end $$;
 revoke all on function private.checkout_take_credit(uuid,uuid,bigint,jsonb) from public,anon,authenticated;
 
+-- 部分退款建議拆分。現金＝floor(總額×實付現金／實付合計)，餘額＝總額−現金。整數除法和原本 suggest 的小數捨去相同。
+create or replace function private.credit_split(p_cash bigint,p_used bigint,p_total bigint) returns jsonb language plpgsql immutable set search_path='' as $$
+declare t bigint:=coalesce(p_cash,0)+coalesce(p_used,0);c bigint;b bigint;
+begin
+ if p_cash is null or p_used is null or p_total is null or p_cash<0 or p_used<0 or p_total<0 then raise invalid_parameter_value;end if;
+ if t<=0 or p_total=0 then return jsonb_build_object('cash',0,'balance',0);end if;
+ if p_total>=t then return jsonb_build_object('cash',p_cash,'balance',p_used);end if;
+ c:=(p_total*p_cash)/t;b:=p_total-c;
+ return jsonb_build_object('cash',c,'balance',b);
+end $$;
+revoke all on function private.credit_split(bigint,bigint,bigint) from public,anon,authenticated;
+
+-- 已退現金對得上的應退總額：讓建議退現金剛好等於已退現金的最小總額；現金已退完就是整張單。
+create or replace function private.credit_split_total(p_cash_paid bigint,p_used bigint,p_cash_refunded bigint) returns bigint language plpgsql immutable set search_path='' as $$
+declare t bigint:=coalesce(p_cash_paid,0)+coalesce(p_used,0);
+begin
+ if p_cash_paid is null or p_used is null or p_cash_refunded is null or p_cash_paid<0 or p_used<0 or p_cash_refunded<0 then raise invalid_parameter_value;end if;
+ if t<=0 or p_cash_refunded<=0 then return 0;end if;
+ if p_cash_paid<=0 or p_cash_refunded>=p_cash_paid then return t;end if;
+ return least(t,(p_cash_refunded*t+p_cash_paid-1)/p_cash_paid);
+end $$;
+revoke all on function private.credit_split_total(bigint,bigint,bigint) from public,anon,authenticated;
+
 -- 收過款的訂單退款時，把用掉的餘額還給客人（p_amount 正數），或撤回已經還的（負數）。可分次；淨歸還在 0 和這張單用掉的之間。
 -- 要先有實際退款紀錄（或訂單已取消）才能還：只是「退款處理中」、錢還沒退，不能先還。
+-- 例外：建議退現金是 0，或店主已再確認現金 0 元的拆分時，可以只還餘額。
 -- 先鎖訂單、再鎖會員，才算還剩多少：同時按兩次、或同時有人撤回退款，都不會多還。
 -- 先還客人的現金，再還店家補償；撤回時反過來。
-create or replace function private.credit_restore(p_id uuid,p_order uuid,p_amount integer,p_reason text,p_automatic boolean) returns void language plpgsql volatile security definer set search_path='' as $$
-declare o public.orders;h private.member_credit_entries;done bigint;done_cash bigint;
+drop function if exists private.credit_restore(uuid,uuid,integer,text,boolean);
+create or replace function private.credit_restore(p_id uuid,p_order uuid,p_amount integer,p_reason text,p_automatic boolean,p_split_ok boolean default false) returns void language plpgsql volatile security definer set search_path='' as $$
+declare o public.orders;h private.member_credit_entries;done bigint;done_cash bigint;used bigint;paid bigint;cash_refunded bigint;suggest jsonb;
 begin
  select * into o from public.orders where id=p_order for update;
  select * into h from private.member_credit_entries where order_id=p_order and kind='hold';
  if h.id is null then raise check_violation using message='This order used no credit';end if;
  perform pg_advisory_xact_lock(hashtextextended(h.user_id::text,43));
  select coalesce(sum(amount),0),coalesce(sum(cash),0) into done,done_cash from private.member_credit_entries where order_id=p_order and kind in('restore','restore_undo');
- if p_amount>0 and (o.status not in('refund_pending','refunded','cancelled') or o.status<>'cancelled' and o.refund_amount_twd=0 or not exists(select 1 from private.member_credit_entries where order_id=p_order and kind='use')) then raise check_violation using message='Record the refund first';end if;
- if p_amount is null or p_amount=0 or done+p_amount>-h.amount then raise check_violation using message='More than the credit used on this order';end if;
+ used:=-h.amount;paid:=o.received_amount_twd;cash_refunded:=o.refund_amount_twd;
+ if p_amount>0 then
+  if o.status not in('refund_pending','refunded','cancelled') or not exists(select 1 from private.member_credit_entries where order_id=p_order and kind='use') then raise check_violation using message='Record the refund first';end if;
+  if o.status<>'cancelled' and cash_refunded=0 then
+   suggest:=private.credit_split(paid,used,p_amount);
+   if (suggest->>'cash')::bigint>0 and not coalesce(p_split_ok,false) then raise check_violation using message='Record the refund first';end if;
+  end if;
+ end if;
+ if p_amount is null or p_amount=0 or done+p_amount>used then raise check_violation using message='More than the credit used on this order';end if;
  if done+p_amount<0 then raise check_violation using message='More than the credit returned on this order';end if;
+ if cash_refunded>paid then raise check_violation using message='Cash refund exceeds cash paid on this order';end if;
+ if cash_refunded+done+p_amount>paid+used then raise check_violation using message='Refund exceeds the amount paid on this order';end if;
  perform private.credit_post(p_id,h.user_id,case when p_amount>0 then 'restore' else 'restore_undo' end,'order',p_amount,p_order,null,p_reason,p_automatic,(least(done+p_amount,-h.cash)-done_cash)::int);
 end $$;
-revoke all on function private.credit_restore(uuid,uuid,integer,text,boolean) from public,anon,authenticated;
+revoke all on function private.credit_restore(uuid,uuid,integer,text,boolean,boolean) from public,anon,authenticated;
+
+-- 記錄退現金時：不能超過這張單實付現金，也不能讓「已退現金＋已還餘額」超過實付合計。
+create or replace function private.checkout_credit_refund_guard() returns trigger language plpgsql security definer set search_path='' as $$
+declare o public.orders;used bigint;restored bigint;cash_refunded bigint;
+begin
+ if new.kind<>'refund' or new.voided_at is not null then return new;end if;
+ select * into o from public.orders where id=new.order_id;
+ select coalesce(-sum(amount) filter(where kind='hold'),0),coalesce(sum(amount) filter(where kind in('restore','restore_undo')),0) into used,restored from private.member_credit_entries where order_id=new.order_id;
+ if used<=0 then return new;end if;
+ select coalesce(sum(amount_twd),0) into cash_refunded from public.order_payments where order_id=new.order_id and kind='refund' and voided_at is null;
+ if cash_refunded>o.received_amount_twd then raise check_violation using message='Cash refund exceeds cash paid on this order';end if;
+ if cash_refunded+restored>o.received_amount_twd+used then raise check_violation using message='Refund exceeds the amount paid on this order';end if;
+ return new;
+end $$;
+revoke all on function private.checkout_credit_refund_guard() from public,anon,authenticated;
+drop trigger if exists checkout_credit_refund_guard on public.order_payments;
+create trigger checkout_credit_refund_guard after insert or update of amount_twd,voided_at,kind on public.order_payments for each row execute function private.checkout_credit_refund_guard();
 
 -- 還過餘額的訂單，不能離開退款／已取消狀態（撤回退款、恢復交付都算），不管從哪條路徑改。要先撤回歸還。
 create or replace function private.checkout_credit_guard() returns trigger language plpgsql security definer set search_path='' as $$
@@ -229,13 +281,26 @@ create or replace function private.credit_order_cash(p_order uuid) returns bigin
  select coalesce(sum(cash),0)::bigint from private.member_credit_entries where order_id=p_order and (source in('round_up','overpaid') or kind in('cash_out','cash_out_cancel'))$$;
 revoke all on function private.credit_order_cash(uuid) from public,anon,authenticated;
 
--- 後台訂單要用的退款資訊。suggest：照已退現金的比例，建議還多少餘額（小數捨去）；整筆退完就是全部。沒用到就 null。
-create or replace function private.checkout_credit_refund(p_order uuid) returns jsonb language sql stable security definer set search_path='' as $$
- with e as(select coalesce(-sum(amount) filter(where kind='hold'),0) used,coalesce(sum(amount) filter(where kind in('return','restore','restore_undo')),0) restored,coalesce(sum(amount) filter(where source='round_up'),0) extra,(array_agg(user_id))[1] who,count(*) n from private.member_credit_entries where order_id=p_order),
-  c as(select coalesce(sum(amount) filter(where state='done'),0) done,coalesce(sum(amount) filter(where state='pending'),0) pending from private.member_cash_outs where order_id=p_order)
- select case when e.n>0 then jsonb_build_object('used',e.used,'restored',e.restored,'extra',e.extra,'cashed_out',c.done,'cash_pending',c.pending,'cash_left',greatest(least(private.credit_cash(e.who),private.credit_order_cash(p_order)),0),
-  -- 沒收過款就取消、系統自動歸還的：不能用撤回歸還恢復這張單。
-  'auto_returned',exists(select 1 from private.member_credit_entries where order_id=p_order and kind='return'),'suggest',case when o.received_amount_twd>0 then greatest(e.used*o.refund_amount_twd/o.received_amount_twd-e.restored,0) else 0 end,'mode',(select refund_mode from private.credit_rules)) end from e,c,public.orders o where o.id=p_order$$;
+-- 後台訂單要用的退款資訊。suggest／suggest_cash／suggest_balance：照原本現金：餘額比例拆這次應退總額；現金小數捨去，尾差放餘額。最後一次把剩下的現金和餘額補齊。沒用到就 null。
+create or replace function private.checkout_credit_refund(p_order uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare e record;c record;o public.orders;paid bigint;used bigint;restored bigint;cash_refunded bigint;total_paid bigint;want bigint;split jsonb;left_cash bigint;left_bal bigint;
+begin
+ select coalesce(-sum(amount) filter(where kind='hold'),0) used,coalesce(sum(amount) filter(where kind in('return','restore','restore_undo')),0) restored,coalesce(sum(amount) filter(where source='round_up'),0) extra,(array_agg(user_id))[1] who,count(*) n into e from private.member_credit_entries where order_id=p_order;
+ if e.n=0 then return null;end if;
+ select coalesce(sum(amount) filter(where state='done'),0) done,coalesce(sum(amount) filter(where state='pending'),0) pending into c from private.member_cash_outs where order_id=p_order;
+ select * into o from public.orders where id=p_order;
+ paid:=o.received_amount_twd;used:=e.used;restored:=e.restored;cash_refunded:=o.refund_amount_twd;total_paid:=paid+used;
+ left_cash:=greatest(paid-cash_refunded,0);left_bal:=greatest(used-restored,0);
+ if cash_refunded>0 then want:=private.credit_split_total(paid,used,cash_refunded);
+ elsif left_cash+left_bal>0 then want:=left_cash+left_bal;else want:=0;end if;
+ if want>=total_paid then split:=jsonb_build_object('cash',paid,'balance',used);
+ else split:=private.credit_split(paid,used,want);end if;
+ return jsonb_build_object('used',used,'restored',restored,'extra',e.extra,'cashed_out',c.done,'cash_pending',c.pending,'cash_left',greatest(least(private.credit_cash(e.who),private.credit_order_cash(p_order)),0),
+  'auto_returned',exists(select 1 from private.member_credit_entries where order_id=p_order and kind='return'),
+  'cash_paid',paid,'total_paid',total_paid,'cash_refunded',cash_refunded,'cash_left_refund',left_cash,'balance_left',left_bal,
+  'suggest',greatest((split->>'balance')::bigint-restored,0),'suggest_cash',greatest((split->>'cash')::bigint-cash_refunded,0),'suggest_balance',greatest((split->>'balance')::bigint-restored,0),
+  'suggest_total',want,'mode',(select refund_mode from private.credit_rules));
+end $$;
 revoke all on function private.checkout_credit_refund(uuid) from public,anon,authenticated;
 
 -- 訂單第一次收到款：鎖住的餘額確定使用。沒收過款就取消：歸還。兩者只會發生一個，而且只有一次。
@@ -386,12 +451,19 @@ begin
  if e.id is not null then
   if (e.user_id,e.kind,e.source,e.amount,e.reason,e.channel,e.order_id) is distinct from (uid,case p_action when 'overpaid' then 'grant' else p_action end,src,n,why,how,oid) or p_action not in('restore','restore_undo') and e.cash<>cash_part then raise unique_violation using message='Request key conflict';end if;
  else
-  if p_action='restore' and (select over_suggest from private.credit_rules)='confirm' then
+  if p_action='restore' then
    perform 1 from public.orders where id=oid for update;
-   advice:=(private.checkout_credit_refund(oid)->>'suggest')::bigint;
-   if n>coalesce(advice,0) and p_payload->>'over_ok' is distinct from 'true' then raise check_violation using message='More than the suggested amount',detail=coalesce(advice,0)::text;end if;
+   if private.checkout_credit_refund(oid) is null then advice:=null;
+   -- 還沒退現金、但建議現金是 0：這次還的餘額本身就是應退總額，建議餘額＝這次金額。
+   elsif (select refund_amount_twd from public.orders where id=oid)=0 then
+    if (private.credit_split((select received_amount_twd from public.orders where id=oid),coalesce((private.checkout_credit_refund(oid)->>'used')::bigint,0),n)->>'cash')::bigint>0 and p_payload->>'over_ok' is distinct from 'true' and p_payload->>'split_ok' is distinct from 'true' then raise check_violation using message='Record the refund first';end if;
+    advice:=n;
+   else advice:=(private.checkout_credit_refund(oid)->>'suggest')::bigint;end if;
+   -- D=B：這次要還的餘額只要和建議不同，就要再確認。原因本來就必填，會寫進流水帳和稽核。
+   -- 超過還沒歸還的餘額是硬上限，先讓後面的檢查擋下，不要變成「和建議不同」。
+   if advice is not null and n<=coalesce((private.checkout_credit_refund(oid)->>'balance_left')::bigint,0) and n is distinct from advice and p_payload->>'over_ok' is distinct from 'true' and p_payload->>'split_ok' is distinct from 'true' then raise check_violation using message='Refund split differs from the suggestion',detail=advice::text;end if;
   end if;
-  if p_action in('restore','restore_undo') then perform private.credit_restore(key,oid,n,why,false);
+  if p_action in('restore','restore_undo') then perform private.credit_restore(key,oid,n,why,false,p_action='restore' and (p_payload->>'over_ok'='true' or p_payload->>'split_ok'='true'));
   else
    if p_action='cash_out' then
     -- 先鎖會員，再看有沒有另一筆預留、這張單還剩多少可退。
@@ -403,7 +475,7 @@ begin
    perform private.credit_post(key,uid,case p_action when 'overpaid' then 'grant' else p_action end,src,n,oid,null,why,false,cash_part,how);end if;
   -- 稽核紀錄的現金部分取自剛寫入的流水帳。
   select cash into cash_part from private.member_credit_entries where id=key;
-  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason,after_data) values(auth.uid(),'customer_account',uid::text,'member_credit_'||p_action,why,jsonb_strip_nulls(jsonb_build_object('id',key,'amount',n,'cash',cash_part,'channel',how,'order_id',oid,'over_suggest',case when n>advice then true end)));
+  insert into public.audit_logs(actor_user_id,entity_type,entity_id,action,reason,after_data) values(auth.uid(),'customer_account',uid::text,'member_credit_'||p_action,why,jsonb_strip_nulls(jsonb_build_object('id',key,'amount',n,'cash',cash_part,'channel',how,'order_id',oid,'over_suggest',case when p_action='restore' and n is distinct from advice then true end,'suggest',case when p_action='restore' then advice end,'split_ok',case when p_action='restore' and n is distinct from advice then true end)));
  end if;
  -- 預留的重送也回這一筆現在的狀態：可能已經在別的頁面退完或取消了。
  return private.admin_member_credit('list',jsonb_build_object('user_id',uid))||case when p_action='cash_out' then private.cash_out_request(key,false) else '{}'::jsonb end;
