@@ -2,7 +2,7 @@
 // 只在本機 PGlite 記憶體假資料執行；不連任何遠端或正式資料庫。
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
-const [fixture,canon,iso,grace,unpaidCap,termsEn,F]=await Promise.all(['tests/checkout-fixture.sql','supabase/review/self-checkout.sql','supabase/review/checkout-notify-isolation.sql','supabase/review/payment-grace.sql','supabase/review/unpaid-cap-reported.sql','supabase/review/terms-en-limit.sql','tests/fixtures/checkout-safety-f-6992640.sql'].map(read));
+const [fixture,canon,iso,grace,unpaidCap,termsEn,termsEn12,F]=await Promise.all(['tests/checkout-fixture.sql','supabase/review/self-checkout.sql','supabase/review/checkout-notify-isolation.sql','supabase/review/payment-grace.sql','supabase/review/unpaid-cap-reported.sql','supabase/review/terms-en-limit.sql','supabase/review/terms-en-limit-12000.sql','tests/fixtures/checkout-safety-f-6992640.sql'].map(read));
 // Keep the original F fixture as a negative control. Test the actual migration.
 const Fc=await read('supabase/review/checkout-safety-f1-f3-f4-f5.sql');
 const pairs=src=>[...src.matchAll(/src:=replace\(src,\$(a\d+)\$([\s\S]*?)\$\1\$,\$(b\d+)\$([\s\S]*?)\$\3\$\);/g)];
@@ -10,7 +10,7 @@ function beforeGrace(src){let old=src;
  for(const m of pairs(unpaidCap)){old=old.replace(m[4],m[2])}
  for(const m of pairs(grace)){old=old.replace(m[4],m[2])}
  const tag='revoke all on function private.checkout_report_until(jsonb) from public,anon,authenticated;\n\n',h=old.indexOf('-- 回報寬限（payment-grace.sql'),he=old.indexOf(tag,h);old=old.slice(0,h)+old.slice(he+tag.length);
- old=old.replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 8000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
+ old=old.replace("length(coalesce(cfg->>'terms_en','')) not between 1 and 12000","length(coalesce(cfg->>'terms_en','')) not between 1 and 4000");
  return old.replace("'hold_minutes',60,'report_grace_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',1,","'hold_minutes',60,'report_hold_hours',24,'max_units',20,'max_unpaid_per_buyer',2,")}
 const q=async(db,s,a=[])=>(await db.query(s,a)).rows;
 const status=async db=>Object.fromEntries((await q(db,'select fn,state from private.checkout_isolation_status()')).map(r=>[r.fn,r.state]));
@@ -44,7 +44,7 @@ const NO_F={...ALL_OK,checkout_notify_cancelled:'absent',checkout_followup_remin
 for(const [name,steps] of cases)test('順序 '+name+'：通知故障時逾時單取消、已回報單保留、外殼完整',async()=>{
  const db=await run(steps);assert.deepEqual(await status(db),steps.includes(F)?ALL_OK:NO_F);await assert.doesNotReject(q(db,'select private.checkout_isolation_assert()'));assert.deepEqual(await scenario(db),OK)});
 test('順序 寬限前基準→I→寬限：第 2 版不再卡在 anchor 2；寬限落在真正函式上',async()=>{
- const db=await run([iso,grace,termsEn,unpaidCap],beforeGrace(canon));
+ const db=await run([iso,grace,termsEn,termsEn12,unpaidCap],beforeGrace(canon));
  assert.match((await q(db,"select pg_get_functiondef('private.checkout_expire_due_unsafe()'::regprocedure) d"))[0].d,/checkout_report_until/);
  await db.exec(F);await db.exec(iso);assert.deepEqual(await status(db),ALL_OK);assert.deepEqual(await scenario(db),OK)});
 test('順序 I→F（F 之後沒再跑隔離）：F 蓋掉外殼時 assert 會報錯；V4 F 在同一交易恢復隔離',async()=>{
