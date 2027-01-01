@@ -679,8 +679,11 @@ body.home-page .card-actions .buy-now~.card-add{background:#fff;border:2px solid
 @media(max-width:900px){body.shop-page:has(#cartbar:not([hidden])):lang(id) .footer{padding-bottom:max(60px,calc(6em - 49px))}}
 .cartbar .cartbar-checkout,body.home-page .cartbar .cartbar-checkout{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}
 .cartbar-checkout[hidden]{display:none}
-#buyNow{margin-top:10px}#buyNow[hidden]{display:none}
+#buyNow[hidden]{display:none}
 body #detailDialog #buyNow.btn{background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12}
+#detailDialog .detail-buy-row{display:flex;gap:8px;flex:1 1 100%;min-width:0}
+#detailDialog .detail-buy-row .btn{flex:1 1 0;min-width:0;min-height:44px;white-space:normal;line-height:1.25}
+#detailDialog .actions .buy-now-stop{flex:1 1 100%;margin:8px 0 0}
 /* Two-section cart + readable cart text (Jacky 12/08: 分兩區、字大一點深一點) */
 #cartDialog{color:#111827}
 #cartDialog .cartitem strong{font-size:17px;line-height:1.5;color:#111827}
@@ -704,9 +707,9 @@ body #detailDialog #buyNow.btn{background:linear-gradient(180deg,#ffe08a,#f2b632
 .line-box{margin:18px 0 0;border-top:1px solid #e3e8ef;padding-top:12px}
 .line-box>summary{cursor:pointer;font-weight:700;font-size:16px;color:#213952;padding:6px 0}
 .line-box[open]>summary{margin-bottom:8px}
-/* Cards: 立即購買 + 🛒 加入 side by side */
+/* Cards: 立即購買 + 加入購物車 side by side */
 .card-actions.card-actions-duo,body.home-page .card-actions.card-actions-duo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px}
-.card-actions-duo .btn{padding-left:4px;padding-right:4px;white-space:nowrap}
+.card-actions-duo .btn{padding-left:4px;padding-right:4px;white-space:normal;line-height:1.25;min-height:44px}
 #cartDialog .checkout-cta:not(.disabled){background:linear-gradient(180deg,#ffe08a,#f2b632);border:0;color:#3b2a0a;font-weight:800;box-shadow:0 3px 0 #c98f12;font-size:18px}
 /* 卡片：立即購買下方補回「查看商品詳情」(Jacky 12/09) */
 .card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{grid-column:1/-1;background:none;border:0;box-shadow:none;padding:6px 0 0;font-size:14px;font-weight:700;color:#4b370f;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
@@ -953,7 +956,7 @@ body.shop-page #shopRegions,body.shop-page #allProducts,body.shop-page .footer,b
 @media(max-height:500px) and (max-width:1024px){
  body #detailDialog .actions{flex-wrap:nowrap;align-items:center;gap:6px 8px;margin-top:8px;padding-block:6px calc(6px + env(safe-area-inset-bottom))}
  body #detailDialog .actions .qty{flex:0 0 auto;margin:0}
- body #detailDialog .actions>.btn{flex:1 1 0;min-width:0;min-height:44px;padding-block:4px}
+ body #detailDialog .actions>.btn,body #detailDialog .detail-buy-row .btn{flex:1 1 0;min-width:0;min-height:44px;padding-block:4px}
  body #detailDialog.price-away .actions .bar-price:not(:empty){flex:0 0 auto;margin:0;font-size:16px}
 }
 /* V4.2 P1-02 搜尋結果首屏（Dot V4.1：320～1024 寬搜尋 Champions 看不到價格，1280×550 看不到第一張卡）：
