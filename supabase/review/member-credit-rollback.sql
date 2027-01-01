@@ -22,7 +22,7 @@ end $open$;
 do $patch$
 declare fn text;was text;src text;r record;
 begin
- foreach fn in array array['private.self_checkout(text,jsonb,text)','private.checkout_snapshot(uuid)','private.admin_checkout(text,jsonb)','private.checkout_payment_checks(uuid)'] loop
+ foreach fn in array array['private.self_checkout(text,jsonb,text)','private.checkout_snapshot(uuid)','private.admin_checkout(text,jsonb)','private.checkout_payment_checks(uuid)','private.admin_store_operation(text,jsonb,uuid)'] loop
   was:=pg_get_functiondef(fn::regprocedure);src:=was;
   for r in select * from (values
   (1,'private.self_checkout(text,jsonb,text)',$a$disc jsonb;pending_count integer;$a$,$b$disc jsonb;cred jsonb;pending_count integer;$b$),
@@ -40,7 +40,17 @@ begin
   (8,'private.admin_checkout(text,jsonb)',$a$perform private.sync_order_money(ord.id);$a$,$b$if up is not null then perform private.checkout_give_extra(ord.id,up);end if;perform private.sync_order_money(ord.id);$b$),
   (9,'private.admin_checkout(text,jsonb)',$a$'settlement',s.value->'settlement')$a$,$b$'settlement',s.value->'settlement','deposit',private.checkout_deposit(ord.id),'credit_refund',private.checkout_credit_refund(ord.id),'credit_agreed',s.value#>'{credit,agreed}')$b$),
   (10,'private.checkout_payment_checks(uuid)',$a$from rep where amount is distinct from total$a$,$b$from rep where amount is distinct from total and amount is distinct from (select (value#>>'{credit,deposit}')::bigint from public.app_settings where key='checkout_order:'||p_id::text)$b$),
-  (11,'private.self_checkout(text,jsonb,text)',$a$'terms_en',cfg->>'terms_en',$a$,$b$'terms_en',cfg->>'terms_en','terms_ja',case when cfg->>'terms_ja_version'=cfg->>'terms_version' then cfg->>'terms_ja' end,$b$)) t(n,f,b,a) where f=fn order by n loop
+  (11,'private.self_checkout(text,jsonb,text)',$a$'terms_en',cfg->>'terms_en',$a$,$b$'terms_en',cfg->>'terms_en','terms_ja',case when cfg->>'terms_ja_version'=cfg->>'terms_version' then cfg->>'terms_ja' end,$b$),
+  (12,'private.admin_store_operation(text,jsonb,uuid)',$a$amount numeric;payload jsonb:=p_payload;$a$,$b$amount numeric;info jsonb;want_cash bigint;payload jsonb:=p_payload;$b$),
+  (13,'private.admin_store_operation(text,jsonb,uuid)',$a$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;$a$,$b$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;
+   -- member-credit：這張單用過餘額時，退現金要對得上建議；改了就要 split_ok。
+   info:=private.checkout_credit_refund(oid);
+   if info is not null and coalesce((info->>'used')::bigint,0)>0 then
+    if coalesce((info->>'restored')::bigint,0)>0 and coalesce((info->>'cash_refunded')::bigint,0)=0 then want_cash:=coalesce((info->>'cash_left_refund')::bigint,0);
+    elsif nullif(p_payload->>'refund_total','') is not null then want_cash:=greatest((private.credit_split((info->>'cash_paid')::bigint,(info->>'used')::bigint,(p_payload->>'refund_total')::bigint)->>'cash')::bigint-coalesce((info->>'cash_refunded')::bigint,0),0);
+    else want_cash:=coalesce((info->>'suggest_cash')::bigint,0);end if;
+    if amount::bigint is distinct from want_cash and p_payload->>'split_ok' is distinct from 'true' and p_payload->>'over_ok' is distinct from 'true' then raise check_violation using message='Refund split differs from the suggestion',detail=want_cash::text;end if;
+   end if;$b$)) t(n,f,b,a) where f=fn order by n loop
    if position(r.a in src)=0 and position(r.b in src)>0 then continue;end if;
    if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'member-credit rollback: anchor % not found in %',r.n,fn;end if;
    src:=replace(src,r.a,r.b);

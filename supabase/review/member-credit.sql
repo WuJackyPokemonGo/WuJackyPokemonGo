@@ -292,8 +292,9 @@ begin
  paid:=o.received_amount_twd;used:=e.used;restored:=e.restored;cash_refunded:=o.refund_amount_twd;total_paid:=paid+used;
  left_cash:=greatest(paid-cash_refunded,0);left_bal:=greatest(used-restored,0);
  if cash_refunded>0 then want:=private.credit_split_total(paid,used,cash_refunded);
+ elsif restored>0 then want:=left_cash+left_bal;
  elsif left_cash+left_bal>0 then want:=left_cash+left_bal;else want:=0;end if;
- if want>=total_paid then split:=jsonb_build_object('cash',paid,'balance',used);
+ if (restored>0 and cash_refunded=0) or want>=total_paid then split:=jsonb_build_object('cash',paid,'balance',used);
  else split:=private.credit_split(paid,used,want);end if;
  return jsonb_build_object('used',used,'restored',restored,'extra',e.extra,'cashed_out',c.done,'cash_pending',c.pending,'cash_left',greatest(least(private.credit_cash(e.who),private.credit_order_cash(p_order)),0),
   'auto_returned',exists(select 1 from private.member_credit_entries where order_id=p_order and kind='return'),
@@ -495,7 +496,7 @@ revoke all on function private.order_item_rate(uuid) from public,anon,authentica
 do $patch$
 declare fn text;was text;src text;r record;
 begin
- foreach fn in array array['private.self_checkout(text,jsonb,text)','private.checkout_snapshot(uuid)','private.admin_checkout(text,jsonb)','private.checkout_payment_checks(uuid)'] loop
+ foreach fn in array array['private.self_checkout(text,jsonb,text)','private.checkout_snapshot(uuid)','private.admin_checkout(text,jsonb)','private.checkout_payment_checks(uuid)','private.admin_store_operation(text,jsonb,uuid)'] loop
   was:=pg_get_functiondef(fn::regprocedure);src:=was;
   for r in select * from (values
   (1,'private.self_checkout(text,jsonb,text)',$a$disc jsonb;pending_count integer;$a$,$b$disc jsonb;cred jsonb;pending_count integer;$b$),
@@ -514,7 +515,18 @@ begin
   (9,'private.admin_checkout(text,jsonb)',$a$'settlement',s.value->'settlement')$a$,$b$'settlement',s.value->'settlement','deposit',private.checkout_deposit(ord.id),'credit_refund',private.checkout_credit_refund(ord.id),'credit_agreed',s.value#>'{credit,agreed}')$b$),
   (10,'private.checkout_payment_checks(uuid)',$a$from rep where amount is distinct from total$a$,$b$from rep where amount is distinct from total and amount is distinct from (select (value#>>'{credit,deposit}')::bigint from public.app_settings where key='checkout_order:'||p_id::text)$b$),
   -- 日文條款：版本和目前條款一致才給，避免中文改了、日文還是舊的。
-  (11,'private.self_checkout(text,jsonb,text)',$a$'terms_en',cfg->>'terms_en',$a$,$b$'terms_en',cfg->>'terms_en','terms_ja',case when cfg->>'terms_ja_version'=cfg->>'terms_version' then cfg->>'terms_ja' end,$b$)) t(n,f,a,b) where f=fn order by n loop
+  (11,'private.self_checkout(text,jsonb,text)',$a$'terms_en',cfg->>'terms_en',$a$,$b$'terms_en',cfg->>'terms_en','terms_ja',case when cfg->>'terms_ja_version'=cfg->>'terms_version' then cfg->>'terms_ja' end,$b$),
+  -- D=B：退現金和建議不同時，要再確認一次。原因本來就必填，寫進退款紀錄和稽核。
+  (12,'private.admin_store_operation(text,jsonb,uuid)',$a$amount numeric;payload jsonb:=p_payload;$a$,$b$amount numeric;info jsonb;want_cash bigint;payload jsonb:=p_payload;$b$),
+  (13,'private.admin_store_operation(text,jsonb,uuid)',$a$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;$a$,$b$if amount>receipt.amount_twd-coalesce((select sum(amount_twd) from public.order_payments where receipt_id=receipt.id and kind='refund' and voided_at is null),0) or amount>ord.received_amount_twd-ord.refund_amount_twd then raise check_violation using message='Refund exceeds the remaining actual receipt';end if;
+   -- member-credit：這張單用過餘額時，退現金要對得上建議；改了就要 split_ok。
+   info:=private.checkout_credit_refund(oid);
+   if info is not null and coalesce((info->>'used')::bigint,0)>0 then
+    if coalesce((info->>'restored')::bigint,0)>0 and coalesce((info->>'cash_refunded')::bigint,0)=0 then want_cash:=coalesce((info->>'cash_left_refund')::bigint,0);
+    elsif nullif(p_payload->>'refund_total','') is not null then want_cash:=greatest((private.credit_split((info->>'cash_paid')::bigint,(info->>'used')::bigint,(p_payload->>'refund_total')::bigint)->>'cash')::bigint-coalesce((info->>'cash_refunded')::bigint,0),0);
+    else want_cash:=coalesce((info->>'suggest_cash')::bigint,0);end if;
+    if amount::bigint is distinct from want_cash and p_payload->>'split_ok' is distinct from 'true' and p_payload->>'over_ok' is distinct from 'true' then raise check_violation using message='Refund split differs from the suggestion',detail=want_cash::text;end if;
+   end if;$b$)) t(n,f,a,b) where f=fn order by n loop
    if position(r.b in src)>0 then continue;end if;
    if (length(src)-length(replace(src,r.a,'')))/length(r.a)<>1 then raise exception 'member-credit: anchor % not found in %',r.n,fn;end if;
    src:=replace(src,r.a,r.b);
