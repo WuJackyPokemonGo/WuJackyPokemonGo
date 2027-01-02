@@ -1,3 +1,4 @@
+import {fanOutOrdersAgent} from '../_shared/orders-agent-webhook.mjs';
 const SOURCE_BUCKETS=['product-images','storefront-thumbnails'];
 // Product rows may point at images shipped with the website (GitHub Pages) instead of Supabase Storage; those are versioned in git, not backed up here.
 export const isStaticSitePath=path=>typeof path==='string'&&path.startsWith('assets/');
@@ -36,7 +37,7 @@ export function discordText(payload){
  if(payload.type==='checkout_expire_failed')return `Wu Jacky 逾時自動取消有 ${Number(payload.count??0)||'幾'} 筆沒有完成｜${clean(payload.day)}\n系統每 5 分鐘會再試；請到後台查看逾時未付款的訂單。`;
  return `Wu Jacky 系統提醒：${clean(payload.code||'TASK_FAILED')}｜${clean(payload.day)}，請到後台查看排程狀態。`;
 }
-export async function runMaintenance({client,token,fetchImpl=fetch,clock=()=>Date.now(),backupStore=supabaseBackupStore(client)}){
+export async function runMaintenance({client,token,fetchImpl=fetch,clock=()=>Date.now(),backupStore=supabaseBackupStore(client),env}={}){
  const rpc=async(action,payload={})=>checked(await client.rpc('maintenance_work',{p_token:token,p_action:action,p_payload:payload}));
  const claim=await rpc('claim');let backupResult='idle';
  if(claim.backup){const job=claim.backup,start=clock(),store=backupStore;try{
@@ -75,7 +76,7 @@ export async function runMaintenance({client,token,fetchImpl=fetch,clock=()=>Dat
    await rpc('complete',{id:job.id,lease:job.lease,manifest_path:path,object_count:manifest.objects.length});backupResult='completed';
   }
  }catch(error){await rpc('fail',{id:job.id,lease:job.lease,code:/^[A-Z_]+$/.test(error.message)?error.message:'BACKUP_FAILED'});backupResult='failed'}}
- for(const n of claim.notifications??[]){let status='failed';if(/^https:\/\/discord\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/.test(claim.webhook??'')){try{const response=await fetchImpl(claim.webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:noticeText(n),allowed_mentions:{parse:[]}}),signal:AbortSignal.timeout(10000)});status=response.ok?'delivered':'http_'+response.status}catch{status='network_unknown'}}await rpc('notification_result',{id:n.id,status})}
+ for(const n of claim.notifications??[]){let status='failed';const text=noticeText(n);if(/^https:\/\/discord\.com\/api\/webhooks\/[0-9]+\/[A-Za-z0-9_-]+$/.test(claim.webhook??'')){try{const response=await fetchImpl(claim.webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:text,allowed_mentions:{parse:[]}}),signal:AbortSignal.timeout(10000)});status=response.ok?'delivered':'http_'+response.status}catch{status='network_unknown'}}try{await fanOutOrdersAgent({env,notification:n,text,sentAt:new Date(clock()).toISOString(),fetchImpl})}catch{/* Second destination must never change Discord delivery. */}await rpc('notification_result',{id:n.id,status})}
  const retention=await rpc('retention');
  // Listing the whole backup bucket costs egress, so sweep once a day: right after the daily backup completes, or in the 04:00 Taipei slot.
  const taipei=new Date(clock()).toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour12:false}),sweep=backupResult==='completed'||taipei<'04:15'&&taipei>='04:00';

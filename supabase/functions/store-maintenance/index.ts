@@ -9,5 +9,5 @@ Deno.serve(async request=>{
  try{
   // With the four R2 secrets set, daily backups go to Cloudflare R2; otherwise they stay in Supabase (app-backups).
   const r2=r2FromEnv(name=>Deno.env.get(name));
-  return Response.json(await runMaintenance({client,token,...(r2?{backupStore:r2}:{})}))}catch(error){return Response.json({error:error?.code==='42501'?'unauthorized':'maintenance_failed'},{status:error?.code==='42501'?401:500})}
+  return Response.json(await runMaintenance({client,token,env:name=>Deno.env.get(name),...(r2?{backupStore:r2}:{})}))}catch(error){return Response.json({error:error?.code==='42501'?'unauthorized':'maintenance_failed'},{status:error?.code==='42501'?401:500})}
 });

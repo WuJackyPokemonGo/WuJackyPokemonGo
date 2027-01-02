@@ -8,6 +8,8 @@
 // Secrets (GitHub → Settings → Secrets and variables → Actions):
 //   SUPABASE_USAGE_TOKEN   scoped personal access token (Logs Read is all this report uses)
 //   DISCORD_USAGE_WEBHOOK  Discord channel webhook; when missing (or USAGE_DRY_RUN=1) nothing is sent
+// Optional second destination (same text as Discord; skipped when unset; failures never block Discord):
+//   ORDERS_AGENT_WEBHOOK_URL, ORDERS_AGENT_WEBHOOK_SECRET, optional ORDERS_AGENT_WEBHOOK_HEADER (default Authorization)
 // Optional variables: USAGE_PROJECTS (comma-separated refs), USAGE_AVG_IMAGE_KB (default 389, the
 // current average product image size). The paused old project is skipped when it cannot be read.
 // Details of anything unreadable go to the run log only; no secret is ever printed.
@@ -17,6 +19,7 @@
 //   其他無法辨識的值               → 視同關閉（偏向省額度），並在執行記錄寫出原因。
 // 只影響這一步的 Logs 查詢；商品圖巡查、輕量版產生與同步、Discord 通知、其他健康檢查／備份／訂單排程都不受影響。
 import {appendFileSync} from 'node:fs';
+import {fanOutOrdersAgent} from '../supabase/functions/_shared/orders-agent-webhook.mjs';
 
 const KB=1024,GB=1024**3;
 export const FREE_LIMITS={cached_egress_bytes:5*GB};
@@ -98,6 +101,10 @@ export async function main({env=process.env,fetcher=fetch,now=new Date(),log=con
  if(env.GITHUB_STEP_SUMMARY)try{appendFileSync(env.GITHUB_STEP_SUMMARY,content+'\n')}catch{}
  const dry=env.USAGE_DRY_RUN==='1'||!env.DISCORD_USAGE_WEBHOOK;
  if(dry){log('（未送出 Discord：'+(env.DISCORD_USAGE_WEBHOOK?'USAGE_DRY_RUN=1':'尚未設定 DISCORD_USAGE_WEBHOOK')+'）');return {content,sent:false}}
- await send({webhook:env.DISCORD_USAGE_WEBHOOK,content,fetcher});log('已送出 Discord。');return {content,sent:true};
+ let discordError;
+ try{await send({webhook:env.DISCORD_USAGE_WEBHOOK,content,fetcher});log('已送出 Discord。')}catch(e){discordError=e}
+ try{await fanOutOrdersAgent({env,notification:{payload:{}},text:content,sentAt:now.toISOString(),imageTraffic:true,fetchImpl:fetcher,log:s=>log(s)})}catch{/* Second destination must never change Discord delivery. */}
+ if(discordError)throw discordError;
+ return {content,sent:true};
 }
 if(import.meta.url===`file://${process.argv[1]}`)main().catch(e=>{console.error('用量報表失敗：'+(e.message||e));process.exit(1)});
