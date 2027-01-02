@@ -147,6 +147,7 @@ const rows = {
  "加入購物車": ["カートに入れる","장바구니에 담기","Thêm vào giỏ hàng","ใส่ตะกร้า","Masukkan ke keranjang","Añadir al carrito","Adicionar ao carrinho"],
  "加入購物車：": ["カートに入れる：","장바구니에 담기: ","Thêm vào giỏ hàng: ","ใส่ตะกร้า: ","Masukkan ke keranjang: ","Añadir al carrito: ","Adicionar ao carrinho: "],
  "已加入購物車：": ["カートに追加しました：","장바구니에 담았습니다: ","Đã thêm vào giỏ hàng: ","ใส่ตะกร้าแล้ว: ","Ditambahkan ke keranjang: ","Añadido al carrito: ","Adicionado ao carrinho: "],
+ "已加入：": ["追加しました：","담았습니다: ","Đã thêm: ","เพิ่มแล้ว: ","Ditambahkan: ","Añadido: ","Adicionado: "],
  "購物車": ["カート","장바구니","Giỏ hàng","ตะกร้าสินค้า","Keranjang","Carrito","Carrinho"],
  "查看購物車": ["カートを見る","장바구니 보기","Xem giỏ hàng","ดูตะกร้าสินค้า","Lihat keranjang","Ver carrito","Ver carrinho"],
  '補充說明': ['補足事項','추가 요청','Ghi chú thêm','หมายเหตุเพิ่มเติม','Catatan tambahan','Notas adicionales','Observações'],

@@ -1059,10 +1059,18 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
  body.shop-page #selfOrderNotice span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 
-/* 加入購物車提示：手機放在底部購物車列正上方，點一下可關掉，也不擋住購物車列。 */
-body.shop-page .catalog-message{cursor:pointer;pointer-events:auto}
-@media(max-width:700px){
- body.shop-page .catalog-message{left:12px;right:12px;transform:none;width:auto;max-width:none;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6}
+/* 加入購物車提示：手機改寫在底部購物車列的文字裡；桌機放在不擋住按鈕與連結的位置。 */
+body.shop-page .catalog-message{cursor:pointer;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cartCount{min-width:0}
+#cartCount.cart-added{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 購物車列出現時，商品區自己捲動，購物車列留在畫面底部，不再蓋住商品按鈕。 */
+body.shop-page:has(#cartbar:not([hidden])){display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden}
+body.shop-page:has(#cartbar:not([hidden]))>header,body.shop-page:has(#cartbar:not([hidden]))>#backupBanner,body.shop-page:has(#cartbar:not([hidden]))>.cartbar{flex:none}
+body.shop-page:has(#cartbar:not([hidden]))>main{flex:1 1 auto;min-height:0;overflow:auto;width:min(1120px,100%)}
+body.shop-page:has(#cartbar:not([hidden]))>main>.footer{width:100vw;margin-left:calc(50% - 50vw);box-sizing:border-box}
+body.shop-page:has(#cartbar:not([hidden])) .cartbar{position:relative;left:auto;right:auto;bottom:auto;transform:none;width:auto;max-width:none;margin:0}
+@media(min-width:701px){
+ body.shop-page .catalog-message{left:auto;right:12px;transform:none;bottom:auto;z-index:8}
 }
 
 /* 2027-01-02 賣場畫面：分類換行、卡片對齊、詳情購買列不蓋住標籤與庫存 */
@@ -1072,6 +1080,7 @@ body.shop-page .catalog-message{cursor:pointer;pointer-events:auto}
 #cartDialog .cartitem-info,#cartDialog .cartitem-info strong{min-width:0;max-width:100%}
 #cartDialog .cartitem-info strong{display:block;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty}
 #cartDialog .cartitem-info .name-keep{white-space:normal}
+#cartDialog .cartitem-info .name-place{white-space:nowrap}
 #watchDialog .watchitem strong,.newest-name{display:block;max-width:100%;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty}
 body.atlas-page .cardname,body.atlas-page #detailTitle,body.atlas-page .related strong{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
 #detailDialog .detail-layout{display:contents}

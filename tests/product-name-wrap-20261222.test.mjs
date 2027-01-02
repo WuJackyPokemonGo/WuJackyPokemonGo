@@ -13,6 +13,7 @@ test('短括號整組不換行，一個名稱多組括號都適用；英文半�
  assert.deepEqual(kept('腕力（極巨化）*公-紫黑（XXS）'),['（極巨化）','（XXS）']);
  assert.deepEqual(kept('Virizion - Champion Background (Master Ball)'),[]);
  assert.deepEqual(kept('妙蛙種子'),[]);
+ assert.deepEqual(kept('皮卡丘（國王）-2026世界錦標賽舊金山背景'),['（國王）','舊金山']);
 });
 
 test('太長的括號照舊可以換行，窄卡片不會超出邊界',()=>{

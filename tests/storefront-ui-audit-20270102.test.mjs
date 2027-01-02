@@ -45,12 +45,16 @@ test('購物車改稱種商品，未登入時寫明結帳前要登入；四種�
  assert.equal(translatedLabel('結帳前需先登入會員。','th'),'ต้องเข้าสู่ระบบสมาชิกก่อนชำระเงิน');
 });
 
-test('加入購物車提示約 2.5 秒，可點掉，手機放在購物車列上方',()=>{
- const js=read('storefront.mjs'),css=read('site-refresh.css');
+test('加入購物車提示約 2.5 秒；手機寫在購物車列文字裡，桌機不擋可點元素',()=>{
+ const js=read('storefront.mjs'),css=read('site-refresh.css'),html=read('shop.html');
+ assert.match(js,/已加入：/);
+ assert.match(js,/setTimeout\(\(\)=>\{addedName='';paintCartCount\(\)\},2500\)/);
  assert.match(js,/setTimeout\(\(\)=>\{box\.hidden=true\},2500\)/);
  assert.match(js,/catalogMessage'\)\?\.addEventListener\('click'/);
- assert.match(css,/body\.shop-page \.catalog-message\{cursor:pointer;pointer-events:auto\}/);
- assert.match(css,/body\.shop-page \.catalog-message\{left:12px;right:12px;transform:none/);
+ assert.match(html,/id="cartCount" aria-live="polite"/);
+ assert.match(css,/#cartCount\.cart-added\{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\}/);
+ assert.match(css,/body\.shop-page \.catalog-message\{cursor:pointer;pointer-events:none/);
+ assert.doesNotMatch(css,/catalog-message\{left:12px;right:12px;transform:none/);
 });
 
 test('結帳條款未付款上限：設定有數字用設定，沒有就讀公開條款，不寫死',()=>{
@@ -94,6 +98,12 @@ test('詳情標題與其他商品名稱沿用 keep-all，數量按鈕至少 44px
  assert.match(read('scripts/measure-name-overflow.mjs'),/scrollWidth-clientWidth|scrollWidth - clientWidth/);
  assert.match(read('scripts/measure-name-overflow.mjs'),/selectNodeContents/);
  assert.match(read('scripts/measure-name-overflow.mjs'),/checkout-review\.html/);
+ assert.match(read('scripts/measure-name-overflow.mjs'),/listen\(0,'127\.0\.0\.1'/);
+ assert.doesNotMatch(read('scripts/measure-name-overflow.mjs'),/host-resolver-rules|MAP wujacky\.com/);
+ assert.match(read('scripts/measure-name-overflow.mjs'),/confirmAll/);
+ assert.match(read('scripts/measure-name-overflow.mjs'),/confirmEach/);
+ assert.match(read('scripts/measure-name-overflow.mjs'),/toast/);
+ assert.match(read('checkout.css'),/\.layout,\.layout>\*,\.card,#items,\.item,\.item strong/);
 });
 
 test('手機排序選單維持整列，避免英文 Recommended 被截斷',()=>{

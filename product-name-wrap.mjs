@@ -14,9 +14,19 @@ export function nameParts(text){
   parts.push({text:s.slice(start,end),keep:true});last=end;
  }
  if(last<s.length)parts.push({text:s.slice(last),keep:false});
- return parts;
+ return parts.flatMap(part=>part.keep?part:splitPlace(part.text));
+}
+function splitPlace(text){
+ const parts=[]; let last=0;
+ for(const m of text.matchAll(/舊金山/g)){
+  if(m.index>last)parts.push({text:text.slice(last,m.index),keep:false});
+  parts.push({text:m[0],keep:true,place:true});
+  last=m.index+m[0].length;
+ }
+ if(last<text.length)parts.push({text:text.slice(last),keep:false});
+ return parts.length?parts:[{text,keep:false}];
 }
 export function setProductName(host,text){
- host.replaceChildren(...nameParts(text).map(p=>{if(!p.keep)return p.text;const n=document.createElement('span');n.className='name-keep';n.textContent=p.text;return n}));
+ host.replaceChildren(...nameParts(text).map(p=>{if(!p.keep)return p.text;const n=document.createElement('span');n.className=p.place?'name-keep name-place':'name-keep';n.textContent=p.text;return n}));
  return host;
 }
