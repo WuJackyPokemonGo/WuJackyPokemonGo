@@ -89,6 +89,8 @@ export const labels={
 '挑選商品，加入購物車或立即購買。':'Pick items, then add to cart or buy now.',
 '立即購買':'Buy it now','查看商品詳情 ›':'View details ›',"LINE 詢問補貨":"Ask about restock on LINE","LINE 詢問":"Ask on LINE","🔴 已售完":"🔴 Sold out","🔴 暫停供應":"🔴 Currently unavailable","⚪ 需要私訊確認價格或數量":"⚪ Message us to confirm price or quantity","這區不會一起結帳，處理好會自動移到上面。":"These are not included in checkout; once fixed they move up automatically.","處理好會自動移到「可結帳」。":"Once fixed, items move to “Ready to check out”.",
 '前往結帳 →':'Checkout →',
+'登入後結帳 →':'Sign in to check out →',
+'✅ 可在登入後結帳（{n} 種商品）':'✅ Sign in to check out ({n} item type(s))',
 '看地圖 →':'Open the map →',
 '查背景 →':'Explore backgrounds →',
 '色違、極巨化、限定背景，挑好加入購物車':'Browse Shiny and Dynamax Pokémon and limited backgrounds, then add your picks to your cart.',

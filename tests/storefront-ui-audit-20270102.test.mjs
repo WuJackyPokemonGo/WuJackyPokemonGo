@@ -33,12 +33,24 @@ test('最近新庫存沒有商品時不放進分類列',()=>{
 test('購物車改稱種商品，未登入時寫明結帳前要登入；四種語言一致',()=>{
  const src=read('storefront.mjs');
  assert.match(src,/✅ 可結帳（\{n\} 種商品）/);
+ assert.match(src,/✅ 可在登入後結帳（\{n\} 種商品）/);
+ assert.match(src,/登入後結帳 →/);
  assert.match(src,/結帳前需先登入會員。/);
  assert.doesNotMatch(src,/可以直接結帳（\{n\} 件）/);
  assert.equal(translatedLabel('✅ 可結帳（{n} 種商品）','ja'),'✅ 会計できる（{n} 種類）');
  assert.equal(translatedLabel('✅ 可結帳（{n} 種商品）','th'),'✅ ชำระเงินได้ ({n} รายการสินค้า)');
+ assert.equal(translatedLabel('✅ 可在登入後結帳（{n} 種商品）','ja'),'✅ ログイン後に会計できます（{n} 種類）');
+ assert.equal(translatedLabel('登入後結帳 →','th'),'เข้าสู่ระบบเพื่อชำระเงิน →');
  assert.equal(translatedLabel('結帳前需先登入會員。','ja'),'会計の前に会員ログインが必要です。');
  assert.equal(translatedLabel('結帳前需先登入會員。','th'),'ต้องเข้าสู่ระบบสมาชิกก่อนชำระเงิน');
+});
+
+test('加入購物車提示約 2.5 秒，可點掉，手機放在購物車列上方',()=>{
+ const js=read('storefront.mjs'),css=read('site-refresh.css');
+ assert.match(js,/setTimeout\(\(\)=>\{box\.hidden=true\},2500\)/);
+ assert.match(js,/catalogMessage'\)\?\.addEventListener\('click'/);
+ assert.match(css,/body\.shop-page \.catalog-message\{cursor:pointer;pointer-events:auto\}/);
+ assert.match(css,/body\.shop-page \.catalog-message\{left:12px;right:12px;transform:none/);
 });
 
 test('結帳條款未付款上限：設定有數字用設定，沒有就讀公開條款，不寫死',()=>{
@@ -74,9 +86,14 @@ test('詳情標題與其他商品名稱沿用 keep-all，數量按鈕至少 44px
  assert.match(css,/#cartDialog \.cartitem-info strong/);
  assert.match(css,/body\.shop-page:not\(\.catalog-searching\) \.card-purchase\{[^}]*height:70px/);
  assert.match(read('backgrounds.css'),/\.cardname,\.english\{[^}]*word-break:keep-all/);
- assert.match(css,/#cartDialog \.cartitem-info strong,[^{]*\{display:block;max-width:100%;min-width:0;word-break:keep-all;overflow-wrap:anywhere/);
- assert.match(checkout,/\.item strong\{display:block;word-break:keep-all;overflow-wrap:anywhere/);
- assert.match(checkout,/\.confirm-line>span:first-child\{display:block;word-break:keep-all;overflow-wrap:anywhere/);
+ assert.match(css,/#cartDialog \.cartitem-info strong\{display:block;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty\}/);
+ assert.match(checkout,/\.item strong\{display:block;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty\}/);
+ assert.match(checkout,/\.confirm-line>span:first-child\{display:block;min-width:0;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty\}/);
+ assert.match(checkout,/\.confirm-items li>\.confirm-line\{flex:1 1 0;min-width:0\}/);
+ assert.match(checkout,/\.confirm-items \.confirm-price\{flex:none\}/);
+ assert.match(read('scripts/measure-name-overflow.mjs'),/scrollWidth-clientWidth|scrollWidth - clientWidth/);
+ assert.match(read('scripts/measure-name-overflow.mjs'),/selectNodeContents/);
+ assert.match(read('scripts/measure-name-overflow.mjs'),/checkout-review\.html/);
 });
 
 test('手機排序選單維持整列，避免英文 Recommended 被截斷',()=>{

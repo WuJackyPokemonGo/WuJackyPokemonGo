@@ -1059,11 +1059,20 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
  body.shop-page #selfOrderNotice span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 
+/* 加入購物車提示：手機放在底部購物車列正上方，點一下可關掉，也不擋住購物車列。 */
+body.shop-page .catalog-message{cursor:pointer;pointer-events:auto}
+@media(max-width:700px){
+ body.shop-page .catalog-message{left:12px;right:12px;transform:none;width:auto;max-width:none;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6}
+}
+
 /* 2027-01-02 賣場畫面：分類換行、卡片對齊、詳情購買列不蓋住標籤與庫存 */
 #detailDialog .dialoghead h2,#detailDialog #detailName{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
 #detailDialog .qty button{box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
 #cartDialog .cartitem,#cartDialog .cartitem-info,#watchDialog .watchitem,#watchDialog .watchitem>div,.newest-card,.newest-name{min-width:0;max-width:100%}
-#cartDialog .cartitem-info strong,#watchDialog .watchitem strong,.newest-name{display:block;max-width:100%;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty}
+#cartDialog .cartitem-info,#cartDialog .cartitem-info strong{min-width:0;max-width:100%}
+#cartDialog .cartitem-info strong{display:block;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty}
+#cartDialog .cartitem-info .name-keep{white-space:normal}
+#watchDialog .watchitem strong,.newest-name{display:block;max-width:100%;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty}
 body.atlas-page .cardname,body.atlas-page #detailTitle,body.atlas-page .related strong{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
 #detailDialog .detail-layout{display:contents}
 #detailDialog .detail-visual,#detailDialog .detail-copy{display:contents}

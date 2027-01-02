@@ -25,6 +25,8 @@ const rows = {
  "🟠 庫存只剩 {n} 帳，你選了 {m}": ["🟠 在庫は残り {n}、選択数は {m}", "🟠 재고 {n}개 남음, 선택 {m}개", "🟠 Chỉ còn {n}, bạn chọn {m}", "🟠 เหลือ {n} คุณเลือก {m}", "🟠 Sisa {n}, kamu pilih {m}", "🟠 Quedan {n}, elegiste {m}", "🟠 Restam {n}, você escolheu {m}"],
  "改成 {n}": ["{n} に変更", "{n}개로 변경", "Đổi thành {n}", "เปลี่ยนเป็น {n}", "Ubah jadi {n}", "Cambiar a {n}", "Mudar para {n}"],
  "✅ 可結帳（{n} 種商品）": ["✅ 会計できる（{n} 種類）", "✅ 결제 가능 ({n}종)", "✅ Có thể thanh toán ({n} loại sản phẩm)", "✅ ชำระเงินได้ ({n} รายการสินค้า)", "✅ Siap checkout ({n} jenis produk)", "✅ Listo para pagar ({n} tipos de producto)", "✅ Pronto para pagar ({n} tipos de produto)"],
+ "✅ 可在登入後結帳（{n} 種商品）": ["✅ ログイン後に会計できます（{n} 種類）", "✅ 로그인 후 결제할 수 있어요 ({n}종)", "✅ Đăng nhập để thanh toán ({n} loại sản phẩm)", "✅ เข้าสู่ระบบแล้วชำระเงินได้ ({n} รายการสินค้า)", "✅ Masuk untuk checkout ({n} jenis produk)", "✅ Inicia sesión para pagar ({n} tipos de producto)", "✅ Entre para finalizar ({n} tipos de produto)"],
+ "登入後結帳 →": ["ログインして会計へ →", "로그인 후 결제 →", "Đăng nhập để thanh toán →", "เข้าสู่ระบบเพื่อชำระเงิน →", "Masuk untuk checkout →", "Inicia sesión para pagar →", "Entre para finalizar →"],
  "⚠️ 需要先處理（{n} 種商品）": ["⚠️ 先に対応が必要（{n} 種類）", "⚠️ 먼저 처리 필요 ({n}종)", "⚠️ Cần xử lý trước ({n} loại sản phẩm)", "⚠️ ต้องจัดการก่อน ({n} รายการสินค้า)", "⚠️ Perlu ditangani ({n} jenis produk)", "⚠️ Requiere atención ({n} tipos de producto)", "⚠️ Precisa de atenção ({n} tipos de produto)"],
  "購物車 {n} 件・可結帳 {m} 件": ["カート {n}・会計可 {m}", "장바구니 {n} · 결제 가능 {m}", "Giỏ {n} · sẵn sàng {m}", "ตะกร้า {n} · พร้อมชำระ {m}", "Keranjang {n} · siap {m}", "Carrito {n} · listos {m}", "Carrinho {n} · prontos {m}"],
  "首頁": ["ホーム","홈","Trang chủ","หน้าแรก","Beranda","Inicio","Início"],
