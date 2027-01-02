@@ -14,7 +14,7 @@ test('LINE Pay 回報不用末五碼，但仍要截圖；沒截圖不能當成�
  const opt={method:'linepay',total:300,createdAt:'2027-01-01T09:00:00Z',proofs:1,now:Date.parse('2027-01-01T10:10:00Z')};
  assert.deepEqual(checkReport(paid,{...opt,proofs:0}).errors.map(e=>e.code),['proof_required']);
  assert.deepEqual(checkReport(paid,opt).errors,[]);
- assert.match(CHECKOUT_ERRORS.proof_required[0],/LINE 傳截圖/);
+ assert.match(CHECKOUT_ERRORS.proof_required[0],/官方 LINE @WuJacky/);
 });
 
 test('截圖失敗訊息寫在選檔欄旁邊，並告訴客人下一步',()=>{
@@ -24,7 +24,7 @@ test('截圖失敗訊息寫在選檔欄旁邊，並告訴客人下一步',()=>{
   assert.match(html,/id="proofStatus"/,f);
   assert.match(html,/id="lineBrowserHint"/,f);
   assert.match(html,/id="proofFallback"/,f);
-  assert.match(html,/無法上傳時請直接用 LINE 傳截圖給我們/,f);
+  assert.match(html,/也可以直接把截圖傳到官方 LINE @WuJacky/,f);
   assert.ok(html.indexOf('id="proofInput"')<html.indexOf('id="proofStatus"'),f);
  }
  const js=read('checkout.mjs');
@@ -37,7 +37,7 @@ test('截圖失敗訊息寫在選檔欄旁邊，並告訴客人下一步',()=>{
  assert.match(js,/file\.slice\(0,16\)/);
  for(const code of ['proof_invalid','proof_heic','proof_too_large','proof_empty','proof_picker','proof_required']){
   assert.equal(CHECKOUT_ERRORS[code].length,2,code);
-  assert.match(CHECKOUT_ERRORS[code][0],/LINE/,code);
+  assert.match(CHECKOUT_ERRORS[code][0],/官方 LINE @WuJacky/,code);
  }
 });
 

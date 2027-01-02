@@ -20,7 +20,7 @@ class El{
  querySelectorAll(q){const all=e=>e.children.flatMap(c=>c instanceof El?[c,...all(c)]:[]);return /^\.[\w-]+$/.test(q)?all(this).filter(e=>e.className.split(' ').includes(q.slice(1))):[]}
  setAttribute(k,v){this.attrs[k]=v} removeAttribute(k){delete this.attrs[k]}
  addEventListener(k,f){(this.on[k]??=[]).push(f)}
- getContext(){return {drawImage(){}}} toBlob(done){done(new Blob(['x'],{type:'image/jpeg'}))}
+ getContext(){return {drawImage(){}}} toBlob(done){done(new Blob([new Uint8Array(proofBytes)],{type:'image/jpeg'}))}
 }
 const bus=()=>{const on={};return {addEventListener:(k,f)=>(on[k]??=[]).push(f),fire:(k,e={})=>(on[k]??[]).forEach(f=>f(e))}};
 
@@ -30,7 +30,9 @@ function memberStub(login){const mine={user:{id:'A',email:'buyer@example.test'}}
  return {get session(){return session},check,token,get storedUser(){return login.now},profile:async()=>{if(!await token())throw gone();return {user_id:'A',email:'buyer@example.test',line_name:'甲會員',line_id:'line-a'}}}}
 // 會員登入狀態可以換人：p.signAs('B')、p.signAs(null)、p.signAs('A')。
 // catalog:false 商品目錄讀不到；storage:false 瀏覽器封鎖網站資料（'session' 只封鎖 sessionStorage）；shop 購物車有一件商品、還沒下單（p.place() 送出）；wanted:false 會員開頁時不指定訂單；held 開頁時先扣住訂單回應；configHeld 開頁時先扣住設定（放行後呼叫 p.ready()）；guest:false 不開放訪客；failConfig 設定讀不到。
-export async function page({method='bank',lang='zh',member=false,order:patch=null,catalog=true,storage=true,wanted=member,held=null,shop=false,guest=true,failConfig=false,configHeld=null,pending=null}={}){
+let proofBytes=1;
+export async function page({method='bank',lang='zh',member=false,order:patch=null,catalog=true,storage=true,wanted=member,held=null,shop=false,guest=true,failConfig=false,configHeld=null,pending=null,session=null,proofBytes:bytes=1}={}){
+ proofBytes=bytes;
  const login={now:member?'A':null};
  const nodes={},$=id=>nodes[id]??=new El();
  $('result').hidden=true;$('memberBar').hidden=true;/* 和 checkout.html 一開始的狀態相同 */
@@ -71,16 +73,17 @@ export async function page({method='bank',lang='zh',member=false,order:patch=nul
  if(storage!==true)source=source.replace(storage==='session'?/\bsessionStorage\b/g:/\blocalStorage\b/g,"(()=>{throw new DOMException('blocked','SecurityError')})()");
  const local=mem();if(shop)local.setItem('wj_live_inquiry_cart_v1',JSON.stringify([{id:goods.id,qty:1}]));
  let verified=null;win.turnstile={render:(_,o)=>{verified=o.callback;verified('t');return 'w'},reset(){setImmediate(()=>verified?.('t'))}};// 重設後會自己再驗證一次，和正式元件相同
- const tab=mem();if(pending)tab.setItem('wj_checkout_pending_v1',JSON.stringify(pending));// 重新整理前留下、結果還沒確認的訂單
+ const tab=session||mem();if(pending)tab.setItem('wj_checkout_pending_v1',JSON.stringify(pending));// 重新整理前留下、結果還沒確認的訂單
  const globals={__mods:mods,document:doc,window:win,location:{search:wanted?'?order='+ID:'',href:'https://local.test/checkout.html'},localStorage:local,sessionStorage:tab,history:{state:null,replaceState(){}},Date:FakeDate,setInterval:f=>ticks.push(f),setTimeout:()=>0,
   Option:class extends El{},FormData:class{constructor(f){this.f=f}*[Symbol.iterator](){for(const [k,e] of Object.entries(this.f.elements))yield [k,e.value]}},
-  createImageBitmap:async()=>({width:10,height:10}),confirm:()=>true,navigator:{},URL:Object.assign(class extends URL{},{createObjectURL:()=>'blob:x',revokeObjectURL(){}})};
+  createImageBitmap:async()=>({width:10,height:10}),confirm:()=>true,navigator:{},URL:Object.assign(class extends URL{},{createObjectURL:()=>'blob:x',revokeObjectURL(){}}),
+  btoa:s=>Buffer.from(s,'binary').toString('base64'),atob:s=>Buffer.from(s,'base64').toString('binary'),Blob};
  new Function(...Object.keys(globals),source.replace(/^export /gm,''))(...Object.values(globals));
  await settle();
  if(shop){made.find(e=>/turnstile/.test(e.src))?.onload();await settle()}
  else if(!member){$('lookupCode').value=CODE;$('lookupForm').onsubmit({preventDefault(){}});await settle()}
  const gate=made.find(e=>e.id==='orderCheck'),retry=gate.children[1];
- const p={$,server,made,gate,retry,win,doc,time,
+ const p={$,server,made,gate,retry,win,doc,time,session:tab,
   ready:async()=>{await settle();made.find(e=>/turnstile/.test(e.src))?.onload();await settle()},
   signAs:id=>{login.now=id;win.fire('storage',{key:null})},
   speak:v=>{$('language').value=v;$('language').onchange()},

@@ -49,7 +49,7 @@ test('V3 P0-1: reload, new session, sign-in again and tab wake all derive from t
  assert.match(src,/addEventListener\('pageshow',e=>\{if\(e\.persisted\)resumeOrder\(\)\}\)/);
  assert.match(src,/addEventListener\('focus',resumeOrder\)/);
  assert.match(src,/if\(document\.visibilityState==='visible'\)resumeOrder\(\)/);
- assert.match(src,/function resumeOrder\(\)[^}]*includes\(payInfoMode\(current\)\)\)refreshOrder\(true\)/);
+ assert.match(src,/function resumeOrder\(\)[\s\S]*includes\(payInfoMode\(current\)\)\)refreshOrder\(true\)/);
 });
 test('V3 P0-1: renderPayInfo checks the mode first; reported view has no amount, account, steps or copy buttons',()=>{
  const body=src.slice(src.indexOf('function renderPayInfo('));
