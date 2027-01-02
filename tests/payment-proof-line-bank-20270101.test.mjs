@@ -24,7 +24,7 @@ test('截圖失敗訊息寫在選檔欄旁邊，並告訴客人下一步',()=>{
   assert.match(html,/id="proofStatus"/,f);
   assert.match(html,/id="lineBrowserHint"/,f);
   assert.match(html,/id="proofFallback"/,f);
-  assert.match(html,/無法上傳時請直接用 LINE 傳截圖給我們/,f);
+  assert.match(html,/也可以直接把截圖傳到官方 LINE @WuJacky/,f);
   assert.ok(html.indexOf('id="proofInput"')<html.indexOf('id="proofStatus"'),f);
  }
  const js=read('checkout.mjs');

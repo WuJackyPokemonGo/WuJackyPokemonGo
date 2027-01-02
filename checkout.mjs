@@ -373,8 +373,19 @@ function renderTimer(){const t=$('holdTimer');if(!t)return;watchPhase();const o=
  const due=o.payment_method==='p8591'?o.p8591?.payable:isOverseas(o.payment_method)?null:o.total-(o.received||0),sum=due>0?money(due)+'｜':'';
  t.textContent=tr(`⏱ ${sum}請在 ${left_} 內付款（${taipeiShort(o.hold_until)} 前）`,`⏱ ${sum}Pay within ${left_} (by ${taipeiShort(o.hold_until)}, Taiwan time)`);t.classList.toggle('urgent',s<600)}
 setInterval(renderTimer,1000);setInterval(renderSummary,30000);
+// 選付款截圖：手機開相簿會讓頁面進背景。proofPickAt 在點選檔時寫入；回來後短暫保持安靜重查，避免整頁被遮住看起來像刷新。
+let proofPickAt=0,proofPickTimer=0,proofQuietUntil=0;
+const VIEW_KEY='wj_checkout_view_v1',DRAFT_KEY='wj_report_draft_v1';
+const quietProofResume=()=>!!proofPickAt||Date.now()<proofQuietUntil;
 function resumeOrder(){
  if(document.visibilityState!=='visible'||!current||preview)return;
+ if(quietProofResume()){
+  if(blocked)return;
+  if(siteTimed(current)&&['pay','report_only','unknown'].includes(payInfoMode(current)))refreshOrder();
+  else if(['p8591','overseas'].includes(payInfoMode(current)))refreshOrder();
+  else renderTimer();
+  return;
+ }
  if(blocked||siteTimed(current)&&['pay','report_only','unknown'].includes(payInfoMode(current)))refreshOrder(true);
  // 8591 與海外單沒有收款帳號要遮：安靜地更新，查不到就維持原畫面。
  else if(['p8591','overseas'].includes(payInfoMode(current)))refreshOrder();
@@ -466,6 +477,7 @@ function renderOrder(o){
  $('paymentForm').hidden=!canReportPayment(o);renderReportJump(o);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
  if(!$('paymentForm').hidden&&!paidTimeEdited)fillTime();
+ rememberView(o);restoreDraft(o);
  // 已付款、已回報或已結束的訂單，伺服器不接受客人取消：不顯示按了也沒用的按鈕。
  $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid||o.received>0||!!o.payment_reported||!['pending_review','awaiting_payment'].includes(o.status);sync();
 }
@@ -482,7 +494,13 @@ async function proofErrorCode(file){
  }catch{}
  return 'proof_invalid'}
 async function decodeProof(file){
- if(typeof createImageBitmap==='function'){try{return {bitmap:await createImageBitmap(file)}}catch{}}
+ // 先依長邊縮小再解碼，避免 iPhone 原圖／HEIC 一次佔滿記憶體導致分頁被系統重載。
+ if(typeof createImageBitmap==='function'){try{
+  let bitmap=null;try{bitmap=await createImageBitmap(file,{resizeWidth:MAX_EDGE,resizeQuality:'high'})}catch{bitmap=await createImageBitmap(file)}
+  const edge=Math.max(bitmap.width||0,bitmap.height||0);
+  if(edge>MAX_EDGE){const scale=MAX_EDGE/edge;try{const small=await createImageBitmap(bitmap,{resizeWidth:Math.max(1,Math.round((bitmap.width||1)*scale)),resizeHeight:Math.max(1,Math.round((bitmap.height||1)*scale)),resizeQuality:'high'});bitmap.close?.();bitmap=small}catch{}}
+  return {bitmap};
+ }catch{}}
  const url=URL.createObjectURL(file);
  try{const bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=async()=>reject(proofFail(await proofErrorCode(file)));img.src=url});return {bitmap,url}}
  catch(err){URL.revokeObjectURL(url);throw err}
@@ -502,23 +520,43 @@ async function shrink(file){
 }
 function proofStatus(pair,kind='error'){const box=$('proofStatus');if(!box)return;if(!pair){box.hidden=true;box.textContent='';delete box.dataset.zh;return}
  box.hidden=false;box.className='report-status '+kind;box.dataset.zh=pair[0];box.dataset.en=pair[1];box.textContent=tr(...pair);box.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function renderProofs(){const list=$('proofList');list.replaceChildren();proofs.forEach((p,i)=>{const li=n('li');const img=document.createElement('img');img.src=p.url;img.alt=tr(`付款截圖 ${i+1}`,`Payment screenshot ${i+1}`);const b=n('button',tr('移除','Remove'),'secondary');b.type='button';b.onclick=()=>{URL.revokeObjectURL(p.url);proofs.splice(i,1);renderProofs()};li.append(img,b);list.append(li)});$('proofInput').disabled=proofs.length>=MAX_PROOFS}
-let proofPickAt=0,proofPickTimer=0;
-$('proofInput').addEventListener('click',()=>{proofPickAt=Date.now()});
-$('proofInput').onchange=async e=>{proofPickAt=0;clearTimeout(proofPickTimer);const files=[...e.target.files];e.target.value='';if(!files.length){proofStatus(CHECKOUT_ERRORS.proof_picker);return}proofStatus(['正在處理截圖…','Processing screenshot…'],'busy');
- for(const f of files){if(proofs.length>=MAX_PROOFS){proofStatus(['最多 3 張截圖。請先移除一張再選。無法上傳時請直接用 LINE 傳截圖給我們。','Up to 3 screenshots. Remove one before adding another. If you cannot upload, send the screenshots to us on LINE.']);break}
+function renderProofs(){const list=$('proofList');list.replaceChildren();proofs.forEach((p,i)=>{const li=n('li');const img=document.createElement('img');img.src=p.url;img.alt=tr(`付款截圖 ${i+1}`,`Payment screenshot ${i+1}`);const b=n('button',tr('移除','Remove'),'secondary');b.type='button';b.onclick=()=>{URL.revokeObjectURL(p.url);proofs.splice(i,1);renderProofs();saveDraft()};li.append(img,b);list.append(li)});$('proofInput').disabled=proofs.length>=MAX_PROOFS}
+function markProofPick(){proofPickAt=Date.now();proofQuietUntil=Date.now()+8000;saveDraft({picking:true})}
+$('proofInput').addEventListener('pointerdown',markProofPick);
+$('proofInput').addEventListener('click',markProofPick);
+$('proofInput').onchange=async e=>{const picking=quietProofResume();proofPickAt=0;if(picking)proofQuietUntil=Date.now()+4000;clearTimeout(proofPickTimer);const files=[...e.target.files];e.target.value='';if(!files.length){proofStatus(CHECKOUT_ERRORS.proof_picker);saveDraft({picking:false});return}proofStatus(['正在處理截圖…','Processing screenshot…'],'busy');
+ for(const f of files){if(proofs.length>=MAX_PROOFS){proofStatus(['最多 3 張截圖。請先移除一張再選。上傳失敗時，也可以直接把截圖傳到官方 LINE @WuJacky。','Up to 3 screenshots. Remove one before adding another. If upload fails, you can also send the screenshot directly to official LINE @WuJacky.']);break}
   try{const blob=await shrink(f);proofs.push({blob,url:URL.createObjectURL(blob)});proofStatus(null)}catch(err){proofStatus(CHECKOUT_ERRORS[err?.code]||CHECKOUT_ERRORS.proof_invalid)}}
- renderProofs()};
+ renderProofs();saveDraft({picking:false})};
 // Android LINE / WebView：選檔視窗常常打不開，或回來時沒有 change。回到頁面仍沒選到檔，就顯示原因。
 const watchProofPick=()=>{if(!proofPickAt)return;clearTimeout(proofPickTimer);proofPickTimer=setTimeout(()=>{if(!proofPickAt)return;proofPickAt=0;if(!proofs.length)proofStatus(CHECKOUT_ERRORS.proof_picker)},900)};
 window.addEventListener('focus',watchProofPick);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')watchProofPick()});
 if(/Line\//i.test(navigator.userAgent||'')){const hint=$('lineBrowserHint');if(hint)hint.hidden=false}
 if($('proofLine'))applyContactLink($('proofLine'),tr('用 LINE 傳截圖','Send screenshots on LINE'));
+function readJSON(key){try{return JSON.parse(sessionStorage.getItem(key)||'null')}catch{return null}}
+function writeJSON(key,value){try{value?sessionStorage.setItem(key,JSON.stringify(value)):sessionStorage.removeItem(key)}catch{}}
+function rememberView(o){if(!o?.id||preview)return;writeJSON(VIEW_KEY,{id:o.id,at:Date.now(),...(code?{code}:{})})}
+async function blobToDataURL(blob){const buf=new Uint8Array(await blob.arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));return 'data:'+(blob.type||'image/jpeg')+';base64,'+btoa(bin)}
+function dataURLToBlob(url){const cut=String(url||'').split(','),bin=atob(cut[1]||''),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:(cut[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg'})}
+let draftSaving=0;
+async function saveDraft(extra={}){if(preview||!current?.id)return;const f=$('paymentForm');if(!f)return;const ticket=++draftSaving;
+ const draft={id:current.id,amount:f.amount?.value||'',last_five:f.last_five?.value||'',paid_date:f.paid_date?.value||'',paid_hour:f.paid_hour?.value||'',paid_minute:f.paid_minute?.value||'',paidTimeEdited,picking:!!extra.picking,proofs:[]};
+ try{for(const p of proofs){if(ticket!==draftSaving)return;draft.proofs.push(await blobToDataURL(p.blob))}}catch{draft.proofs=[]}
+ if(ticket!==draftSaving)return;writeJSON(DRAFT_KEY,draft)}
+function restoreDraft(o){if(preview||!o?.id||draftRestored===o.id)return;const draft=readJSON(DRAFT_KEY);if(!draft||draft.id!==o.id)return;const f=$('paymentForm');if(!f||f.hidden)return;
+ if(draft.amount)f.amount.value=draft.amount;if(draft.last_five)f.last_five.value=draft.last_five;
+ if(draft.paidTimeEdited){paidTimeEdited=true;if(draft.paid_date)f.paid_date.value=draft.paid_date;if(draft.paid_hour)f.paid_hour.value=draft.paid_hour;if(draft.paid_minute)f.paid_minute.value=draft.paid_minute}
+ if(!proofs.length&&Array.isArray(draft.proofs)&&draft.proofs.length){for(const url of draft.proofs.slice(0,MAX_PROOFS)){try{const blob=dataURLToBlob(url);proofs.push({blob,url:URL.createObjectURL(blob)})}catch{}}renderProofs()}
+ if(draft.picking&&!proofs.length)proofStatus(['頁面剛才重新載入，已填的資料還在。請再選一次付款截圖。上傳失敗時，也可以直接把截圖傳到官方 LINE @WuJacky。','This page reloaded. Your entered details are still here. Please choose the payment screenshot again. If upload fails, you can also send the screenshot directly to official LINE @WuJacky.']);
+ draftRestored=o.id}
+let draftRestored='';
+async function restoreGuestOrder(){if(preview||profile||current)return;const view=readJSON(VIEW_KEY),draft=readJSON(DRAFT_KEY);const token=service?.returnCode||view?.code;if(!token||(!view?.id&&!draft?.id))return;
+ try{const result=await service.lookup(token);if(result?.id&&(!view?.id||result.id===view.id)){code=token;renderOrder(result)}}catch{}}
 // Payment time: date + 24-hour selects, defaulting to now in Taiwan.
 function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f.paid_date.value=`${p.year}-${p.month}-${p.day}`;f.paid_hour.value=p.hour;f.paid_minute.value=p.minute}
 for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
 for(let m=0;m<60;m++)$('paymentForm').paid_minute.append(new Option(String(m).padStart(2,'0')));
-fillTime();$('paidNow').onclick=fillTime;for(const k of ['paid_date','paid_hour','paid_minute'])$('paymentForm')[k].addEventListener('change',()=>{paidTimeEdited=true});
+fillTime();$('paidNow').onclick=()=>{fillTime();saveDraft()};for(const k of ['paid_date','paid_hour','paid_minute'])$('paymentForm')[k].addEventListener('change',()=>{paidTimeEdited=true;saveDraft()});
 if($('reportJump'))$('reportJump').onclick=jumpToReport;
 async function run(fn){if(busy)return;revision++;busy=true;sync();try{await fn()}catch(e){tellError(e)}finally{busy=false;checkMember();sync();if(queuedCheck){queuedCheck=false;resumeOrder()}}}
 $('language').value=locale;$('language').onchange=()=>{locale=$('language').value;setLocale(locale);translate();sync()};
@@ -635,7 +673,8 @@ function settleCancel(o){if(!cancelUnsure)return;cancelUnsure=false;
 function settleReport(o){settleCancel(o);if(!reportUnsure)return;reportUnsure=false;reportStatus(null);
  if(payInfoMode(o)==='reported'){justDone='reported';renderDone();proofs=[];renderProofs();reportConfirmKey='';tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
  else if(!$('paymentForm').hidden)reportStatus(['目前還沒有收到剛才的付款回報，填寫內容和截圖都還在。已付款請勿重複付款，請再按一次「送出付款回報」。若一直傳不上去，請直接用 LINE 傳截圖給我們，並附上訂單編號。','We have not received your payment report yet. Your details and screenshots are still here. If you already paid, do not pay again; press "Submit payment report" once more. If upload keeps failing, send the screenshots to us on LINE with your order number.'])}
-watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null)});
+watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null);saveDraft()});
+window.addEventListener('pagehide',()=>saveDraft({picking:!!proofPickAt}));
 $('paymentForm').onsubmit=e=>{e.preventDefault();if(blocked||busy||reportSending||!current||!['pay','report_only'].includes(payInfoMode(shown(current))))return;const f=$('paymentForm'),v=Object.fromEntries(new FormData(f));
  const {errors,mismatch}=checkReport(v,{method:current?.payment_method,total:current?.total,createdAt:current?.created_at,proofs:proofs.length});
  if(showFieldErrors(f,errors,tr)){reportStatus(MESSAGES[errors[0].code]);return}
@@ -707,6 +746,7 @@ async function boot(){$('contactCard').classList.add('booting');$('contactCard')
    for(const k of ['line_id','line_name','email','fb_name']){f[k].value=profile[k]||'';f[k].readOnly=true;f[k].classList.add('locked')}$('profileLockNote').hidden=false;reveal();$('memberName').textContent=tr('已登入：','Signed in: ')+profile.email}}
   if(wanted&&profile){try{renderOrder(await service.lookupMember(wanted));service.forgetCode(wanted)}catch(e){['connection','unknown'].includes(e?.code)?tell(...ORDER_UNREAD):tellError(e)}}
   else if(wanted&&!preview)tell('請先登入，再到「我的訂單」查看這張訂單。','Please sign in, then open this order from My orders.');
+  else if(!preview&&!current)await restoreGuestOrder();
   if(catalogError){if(!current)throw catalogError;loadFailed=true}
   if(config.enabled&&config.turnstile_site_key){const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=()=>{widget=window.turnstile.render('#captcha',{sitekey:config.turnstile_site_key,action:'checkout',callback:token=>{captchaToken=token;sync()},'expired-callback':()=>{captchaToken='';sync()},'error-callback':()=>{captchaToken='';tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');sync()}})};script.onerror=()=>tell('驗證載入失敗，請重新整理。','Verification failed to load; please reload.');document.head.append(script)}}
  loadCart();booting=false;translate();$('contactCard').classList.remove('booting');$('contactCard').removeAttribute('aria-busy');if(current)showOrder();
