@@ -1064,13 +1064,27 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
 #detailDialog .detail-layout{display:contents}
 #detailDialog .detail-visual,#detailDialog .detail-copy{display:contents}
 body.shop-page .product-tags{min-height:46px;align-content:flex-start}
-body.shop-page .card .price{min-height:2em}
-body.shop-page .card .price-inquiry{display:flex;align-items:flex-end;min-height:2em}
-body.shop-page .card .stock-badge{min-height:1.7em}
-body.shop-page .card-actions.card-actions-duo{margin-top:auto}
+body.shop-page .card .name,
+body.shop-page .card .product-title{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
+body.shop-page:not(.catalog-searching) .card{height:100%}
+body.shop-page:not(.catalog-searching) .cardbody{display:flex;flex-direction:column;flex:1 1 auto}
+body.shop-page:not(.catalog-searching) .card-purchase{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;height:68px;min-height:68px}
+body.shop-page:not(.catalog-searching) .card .price,
+body.shop-page:not(.catalog-searching) .card .price-inquiry{height:38px;min-height:38px;display:flex;align-items:flex-end}
+body.shop-page:not(.catalog-searching) .card .stock-badge{box-sizing:border-box;height:26px;min-height:26px;margin:0;display:inline-flex;align-items:center}
+body.shop-page:not(.catalog-searching) .card-actions,
+body.shop-page:not(.catalog-searching) .card-actions.card-actions-duo{margin-top:8px;min-height:148px;align-content:start}
+@media(min-width:701px){
+ body.shop-page #filters .chip{min-height:44px;padding:10px 14px}
+ body.shop-page .card-actions-duo .card-detail-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding-top:0}
+ body.shop-page:not(.catalog-searching) .card-actions,
+ body.shop-page:not(.catalog-searching) .card-actions.card-actions-duo{min-height:96px}
+}
 @media(max-width:700px){
  #filters.filters,#filters.filters.expanded{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:4px}
  #filters .chip{flex:0 1 auto;min-height:44px;padding:10px 12px;font-size:13px}
+ body.shop-page .card-actions .btn,
+ body.shop-page .card-actions a.card-add{min-height:44px}
  .card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{min-height:44px;padding:10px 0 4px;display:inline-flex;align-items:center;justify-content:center}
 }
 @media(max-width:1024px){

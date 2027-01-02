@@ -53,8 +53,18 @@ test('結帳條款未付款上限：設定有數字用設定，沒有就讀公�
 test('商品卡預留標籤高度，售完與請洽詢也走同一套按鈕列；詳情立即購買在加入購物車前面',()=>{
  const css=read('site-refresh.css'),html=read('shop.html'),js=read('storefront.mjs');
  assert.match(css,/body\.shop-page \.product-tags\{min-height:46px/);
+ assert.match(css,/body\.shop-page:not\(\.catalog-searching\) \.card-purchase\{margin-top:auto/);
+ assert.match(css,/body\.shop-page:not\(\.catalog-searching\) \.card-actions,[\s\S]*min-height:148px/);
  assert.match(js,/actions\.classList\.add\('card-actions-duo'\)/);
  assert.match(html,/<button id="buyNow" class="btn buy-now"[^>]*>立即購買<\/button><button id="addCart"/);
+});
+
+test('手機購買按鈕與桌機分類、查看詳情至少 44px；商品標題用 keep-all 避免詞中斷行',()=>{
+ const css=read('site-refresh.css');
+ assert.match(css,/body\.shop-page \.card-actions \.btn,[\s\S]*min-height:44px/);
+ assert.match(css,/body\.shop-page #filters \.chip\{min-height:44px/);
+ assert.match(css,/body\.shop-page \.card-actions-duo \.card-detail-link\{min-height:44px/);
+ assert.match(css,/word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty/);
 });
 
 test('手機排序選單維持整列，避免英文 Recommended 被截斷',()=>{
