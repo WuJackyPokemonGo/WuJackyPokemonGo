@@ -74,8 +74,9 @@ test('詳情標題與其他商品名稱沿用 keep-all，數量按鈕至少 44px
  assert.match(css,/#cartDialog \.cartitem-info strong/);
  assert.match(css,/body\.shop-page:not\(\.catalog-searching\) \.card-purchase\{[^}]*height:70px/);
  assert.match(read('backgrounds.css'),/\.cardname,\.english\{[^}]*word-break:keep-all/);
- assert.match(checkout,/\.item strong\{display:block;word-break:keep-all/);
- assert.match(checkout,/\.confirm-line>span:first-child\{word-break:keep-all/);
+ assert.match(css,/#cartDialog \.cartitem-info strong,[^{]*\{display:block;max-width:100%;min-width:0;word-break:keep-all;overflow-wrap:anywhere/);
+ assert.match(checkout,/\.item strong\{display:block;word-break:keep-all;overflow-wrap:anywhere/);
+ assert.match(checkout,/\.confirm-line>span:first-child\{display:block;word-break:keep-all;overflow-wrap:anywhere/);
 });
 
 test('手機排序選單維持整列，避免英文 Recommended 被截斷',()=>{
