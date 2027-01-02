@@ -12,6 +12,8 @@ const sql=await read('supabase/review/product-naming-unify-20270102.sql');
 const verify=await read('supabase/review/product-naming-unify-20270102-verify.sql');
 const catalog=JSON.parse(await read('data/catalog-snapshot.json')).products;
 const bySku=sku=>catalog.find(p=>p.sku===sku);
+// 公開目錄快照在後台隱藏 WJ-0242 之後不再列出這件。SQL 測試仍用 2027-01-02 核准當下的原文，確認遷移不改它。
+const skippedWj0242={id:'514f4a2b-2a1f-4251-9aec-ed82b50a106a',sku:'WJ-0242',name:'聖誕節🎄烏波*3 毛辮羊*1  專屬單',name_en:'聖誕節🎄烏波*3 毛辮羊*1  專屬單',aliases:['0831','831','Dark Skies','DM','DS','Dynamax','Female','Shiny','Wooloo','Wooloo (Female)','極巨化','母','毛辮羊','毛辮羊母','紫黑','色違']};
 
 test('計畫：核准改名、別名只追加、待確認與 WJ-0101／0104 不改品名、聖誕品名不改',()=>{
  assert.equal(plan.rename.length,105);
@@ -106,10 +108,12 @@ test('SQL：舊名才改、名稱不同就跳過、別名只追加、可重跑�
  const db=new PGlite();
  await db.exec(`create table products(id uuid primary key,sku text unique,name_zh text,name_en text,aliases text[]);
   create table audit_logs(entity_type text,entity_id text,action text,reason text,before_data jsonb,after_data jsonb);`);
- for(const p of catalog)await db.query('insert into products values($1,$2,$3,$4,$5)',[p.id,p.sku,p.name,p.name_en,p.aliases||[]]);
- const hold=Object.fromEntries([...plan.skipped,...plan.premier_keep].map(sku=>{const p=bySku(sku);return [sku,[p.name,p.name_en]]}));
- const skippedAlias=[...(bySku('WJ-0242').aliases||[])];
- const beforeAlias=Object.fromEntries(catalog.map(p=>[p.sku,[...(p.aliases||[])]]));
+ const rows=bySku('WJ-0242')?catalog:[...catalog,skippedWj0242];
+ const rowBySku=sku=>rows.find(p=>p.sku===sku);
+ for(const p of rows)await db.query('insert into products values($1,$2,$3,$4,$5)',[p.id,p.sku,p.name,p.name_en,p.aliases||[]]);
+ const hold=Object.fromEntries([...plan.skipped,...plan.premier_keep].map(sku=>{const p=rowBySku(sku);return [sku,[p.name,p.name_en]]}));
+ const skippedAlias=[...(rowBySku('WJ-0242').aliases||[])];
+ const beforeAlias=Object.fromEntries(rows.map(p=>[p.sku,[...(p.aliases||[])]]));
  await db.query("update products set name_zh='店主剛改過' where sku='WJ-0160'");
  await db.exec(sql);
  const skipped=(await db.query("select name_zh,name_en from products where sku='WJ-0160'")).rows[0];
@@ -120,7 +124,7 @@ test('SQL：舊名才改、名稱不同就跳過、別名只追加、可重跑�
  assert.deepEqual((await db.query("select aliases from products where sku='WJ-0242'")).rows[0].aliases,skippedAlias);
  const premier=(await db.query("select name_zh,name_en from products where sku='WJ-0147'")).rows[0];
  assert.equal(premier.name_zh,'酋雷姆、捷克羅姆、萊希拉姆-曠野地帶2026全球（紀念球・3隻套組）');
- assert.equal(premier.name_en,bySku('WJ-0147').name_en);
+ assert.equal(premier.name_en,rowBySku('WJ-0147').name_en);
  const india=(await db.query("select name_zh,name_en,aliases from products where sku='WJ-0019'")).rows[0];
  assert.equal(india.name_zh,'皮卡丘-2026印度色彩節限定背景（2款套組）');
  assert.equal(india.name_en,'Pikachu - Festival of Colors 2026 India Background (2 Costume Set)');
