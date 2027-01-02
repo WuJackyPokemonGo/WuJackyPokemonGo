@@ -259,7 +259,7 @@ html:not([lang="zh-Hant"]) .region-slide figcaption span[lang="zh-Hant"]{display
 .offer-filters input::placeholder{font-size:12px}
 .more-products:not([hidden]){display:block;margin:22px auto}
 .more-products[hidden],#detailDialog .actions [hidden]{display:none!important}
-#detailDialog .dialoghead h2{min-width:0;overflow-wrap:anywhere}
+#detailDialog .dialoghead h2{min-width:0;overflow-wrap:break-word;word-break:normal;text-wrap:balance}
 #detailDialog .dialoghead button[data-close]{flex:none;white-space:nowrap}
 #detailDialog .actions .detail-contact,.card-actions a.card-add{white-space:normal;text-align:center;overflow-wrap:anywhere}
 @media(max-width:700px){#detailDialog .actions .bar-price{display:none}}/* 商品詳情交付說明＋購買須知（12/14） */

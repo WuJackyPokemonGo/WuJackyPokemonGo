@@ -1,0 +1,64 @@
+// 2027-01-02 賣場畫面：詳情購買列留白、分類換行、空的最近新庫存、購物車用語、未付款上限、卡片對齊、點擊範圍、標題平衡、按鈕順序、英文排序。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {orderRules,ruleText} from '../order-rules.mjs';
+import {translatedLabel} from '../storefront-translations.mjs';
+
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+
+test('詳情購買列高度寫進 CSS 變數，對話框底部留白，標題避免單字掉行',()=>{
+ const js=read('storefront.mjs'),css=read('site-refresh.css')+read('storefront.css');
+ assert.match(js,/function syncDetailBuyBar\(\)/);
+ assert.match(js,/--detail-buy-bar/);
+ assert.match(css,/padding-bottom:calc\(var\(--detail-buy-bar,132px\) \+ 8px\)/);
+ assert.match(css,/text-wrap:balance/);
+ assert.match(css,/#detailDialog \.detail-layout\{display:grid;grid-template-columns:minmax\(0,1\.05fr\) minmax\(280px,\.95fr\)/);
+ assert.match(read('shop.html'),/class="detail-layout"/);
+});
+
+test('手機分類與圖鑑統計改為換行，分類與查看詳情至少 44px',()=>{
+ const css=read('site-refresh.css'),theme=read('site-theme.css');
+ assert.match(css,/#filters\.filters,#filters\.filters\.expanded\{flex-wrap:wrap;overflow:visible/);
+ assert.match(css,/#filters \.chip\{flex:0 1 auto;min-height:44px/);
+ assert.match(css,/card-detail-link[^}]*min-height:44px/);
+ assert.match(theme,/flex-wrap:wrap/);
+ assert.doesNotMatch(theme,/統計按鈕可以左右滑/);
+});
+
+test('最近新庫存沒有商品時不放進分類列',()=>{
+ assert.match(read('storefront.mjs'),/return counts\.get\(RECENT_STOCK_TAG\)\?\[RECENT_STOCK_TAG,\.\.\.rest\]:rest/);
+});
+
+test('購物車改稱種商品，未登入時寫明結帳前要登入；四種語言一致',()=>{
+ const src=read('storefront.mjs');
+ assert.match(src,/✅ 可結帳（\{n\} 種商品）/);
+ assert.match(src,/結帳前需先登入會員。/);
+ assert.doesNotMatch(src,/可以直接結帳（\{n\} 件）/);
+ assert.equal(translatedLabel('✅ 可結帳（{n} 種商品）','ja'),'✅ 会計できる（{n} 種類）');
+ assert.equal(translatedLabel('✅ 可結帳（{n} 種商品）','th'),'✅ ชำระเงินได้ ({n} รายการสินค้า)');
+ assert.equal(translatedLabel('結帳前需先登入會員。','ja'),'会計の前に会員ログインが必要です。');
+ assert.equal(translatedLabel('結帳前需先登入會員。','th'),'ต้องเข้าสู่ระบบสมาชิกก่อนชำระเงิน');
+});
+
+test('結帳條款未付款上限：設定有數字用設定，沒有就讀公開條款，不寫死',()=>{
+ assert.equal(orderRules({max_unpaid_per_buyer:1}).maxUnpaid,1);
+ assert.equal(orderRules({terms_zh:'每位買家同時最多保有 1 筆未付款訂單'}).maxUnpaid,1);
+ assert.equal(orderRules({terms_en:'Each buyer may have only 1 unpaid order at a time'}).maxUnpaid,1);
+ assert.equal(orderRules({}).maxUnpaid,null);
+ assert.match(ruleText('limits',{max_units:20,terms_zh:'最多保有 1 筆未付款'})[0],/最多 1 筆未付款訂單/);
+ assert.match(read('checkout.mjs'),/applyRules\(document,config,locale==='zh'\)/);
+});
+
+test('商品卡預留標籤高度，售完與請洽詢也走同一套按鈕列；詳情立即購買在加入購物車前面',()=>{
+ const css=read('site-refresh.css'),html=read('shop.html'),js=read('storefront.mjs');
+ assert.match(css,/body\.shop-page \.product-tags\{min-height:46px/);
+ assert.match(js,/actions\.classList\.add\('card-actions-duo'\)/);
+ assert.match(html,/<button id="buyNow" class="btn buy-now"[^>]*>立即購買<\/button><button id="addCart"/);
+});
+
+test('手機排序選單維持整列，避免英文 Recommended 被截斷',()=>{
+ const css=read('site-refresh.css');
+ assert.match(css,/body\.home-page \.toolbar select\{grid-column:1\/-1/);
+ assert.doesNotMatch(css,/minmax\(92px,32%\)/);
+});

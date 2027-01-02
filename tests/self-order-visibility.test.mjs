@@ -23,11 +23,11 @@ test('商品目錄：自助結帳開放才顯示綠色提示；說明不再叫�
 test('立即購買：只給能自助結帳的商品；卡片圖片仍可開商品頁；底部條有「查看購物車」和「前往結帳」',()=>{
  const js=read('storefront.mjs'),html=read('shop.html');
  assert.match(js,/const canBuyNow=p=>checkoutOpen&&itemState\(p,1\)==='ok';/);
- assert.match(js,/if\(canBuyNow\(p\)\)\{add\.textContent=t\('加入購物車'\);actions\.classList\.add\('card-actions-duo'\);detail\.className='card-detail-link';detail\.textContent=t\('查看商品詳情 ›'\);actions\.append\(buyNowButton\(p\),add,detail\)\}else actions\.append\(detail,add\);/);
+ assert.match(js,/actions\.classList\.add\('card-actions-duo'\);detail\.className='card-detail-link';detail\.textContent=t\('查看商品詳情 ›'\);if\(canBuyNow\(p\)\)\{add\.textContent=t\('加入購物車'\);actions\.append\(buyNowButton\(p\),add,detail\)\}else actions\.append\(add,detail\);/);
  // B-CART 12/17：立即購買改成只結這一件（checkout.html?buy=now），細節在 tests/buy-now.test.mjs。
  assert.match(js,/if\(!storageBlocked\('sessionStorage'\)&&saveBuyNow\(sessionStorage,p,amount\)\)\{location\.href=BUY_NOW_URL;return\}/);
  assert.match(html,/<button id="openCart" class="btn alt">查看購物車<\/button><button id="barCheckout" class="btn cartbar-checkout" hidden>前往結帳 →<\/button>/);
- assert.match(html,/<div class="detail-buy-row"><button id="addCart" class="btn">加入購物車<\/button><button id="buyNow" class="btn buy-now" type="button" hidden>立即購買<\/button><\/div>/);
+ assert.match(html,/<div class="detail-buy-row"><button id="buyNow" class="btn buy-now" type="button" hidden>立即購買<\/button><button id="addCart" class="btn">加入購物車<\/button><\/div>/);
 });
 test('新文字都有英文與其他 7 種語言',async()=>{
  const {setLocale,t}=await import('../storefront-locale.mjs');

@@ -47,9 +47,10 @@ test('V4 P1-3 全目錄：英文詳情仍含中文的商品只剩少數，且都
  assert.ok(left.length<=8,'剩 '+left.length);
  for(const p of left)assert.doesNotMatch(localizedDescription(p,'en'),/📦[^\n]*[\u4e00-\u9fff]|暫不接受指定性別/,p.sku);
 });
-test('V4 P1-4 手機：排序和搜尋同一列；只有搜尋字時不重複顯示目前篩選列',()=>{
+test('V4 P1-4 手機：只有搜尋字時不重複顯示目前篩選列；排序選單整列以免英文被截斷',()=>{
  const css=src('site-refresh.css'),js=src('storefront.mjs');
- assert.match(css,/body\.home-page\.shop-page \.toolbar\{grid-template-columns:minmax\(0,1fr\) auto minmax\(92px,32%\)\}/);
+ assert.match(css,/body\.home-page \.toolbar select\{grid-column:1\/-1/);
+ assert.doesNotMatch(css,/minmax\(92px,32%\)/);
  assert.match(css,/body\.shop-page #activeFilters\.keyword-only\{display:none\}/);
  assert.match(js,/box\.classList\.toggle\('keyword-only',!!term&&!selected\.size&&!onlyStock\.checked&&!floor\.value&&!ceiling\.value\)/);
 });

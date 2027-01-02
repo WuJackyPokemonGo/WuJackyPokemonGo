@@ -39,10 +39,11 @@ body.atlas-page .menu-toggle{display:none}
  body.atlas-page .hero>:is(h1,.search,#activityShortcut){grid-column:1/-1;margin:0}
  body.atlas-page .hero h1{font-size:22px;line-height:1.3;letter-spacing:-.5px}
  body.atlas-page .hero-stock{grid-column:1;align-self:stretch;width:auto;max-width:190px;margin:0;padding:3px 9px;font-size:12px;line-height:1.2}
- /* 統計按鈕可以左右滑 */
- body.atlas-page .hero .stats{grid-area:auto;grid-column:2;display:flex;flex-wrap:nowrap;gap:6px;margin:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
- body.atlas-page .hero .stats::-webkit-scrollbar{display:none}
- body.atlas-page .hero .stat{flex:none;flex-direction:row;align-items:center;gap:5px;min-height:44px;padding:4px 10px;font-size:12px;white-space:nowrap}
+ /* 統計改為換行，避免「278 已推出」被裁在畫面外 */
+ body.atlas-page .hero{grid-template-columns:1fr}
+ body.atlas-page .hero-stock{grid-column:1;max-width:none}
+ body.atlas-page .hero .stats{grid-area:auto;grid-column:1;display:flex;flex-wrap:wrap;gap:6px;margin:0;overflow:visible}
+ body.atlas-page .hero .stat{flex:0 1 auto;flex-direction:row;align-items:center;gap:5px;min-height:44px;padding:4px 10px;font-size:12px;white-space:nowrap}
  body.atlas-page .hero .stats .stat:focus-visible{outline-offset:-3px}
  body.atlas-page #activityShortcut:not([hidden]),body.atlas-page .hero .stats:empty+#activityShortcut[hidden]{width:100%;min-height:44px;padding-block:6px}
 

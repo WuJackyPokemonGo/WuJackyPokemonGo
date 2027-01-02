@@ -29,6 +29,8 @@ test('設定讀不到或不合法：沒有任何猜測的數字；只缺一項�
   for(const k of KEYS)for(const t of ruleText(k,bad))assert.doesNotMatch(t,number,`${k} ${JSON.stringify(bad)}`);
  assert.equal(orderRules({hold_minutes:60}).report,null,'沒有寬限設定就不推算回報期限');
  const t=ruleText('limits',{...BASE,max_unpaid_per_buyer:undefined})[0];assert.match(t,/最多 20 件/);assert.match(t,/未付款訂單數也有上限/);
+ const fromTerms=ruleText('limits',{...BASE,max_unpaid_per_buyer:undefined,terms_zh:'7. 訂單數量與自助下單限制｜目前每筆訂單最多 20 件；每位買家同時最多保有 1 筆未付款訂單（不分付款方式）。',terms_en:'7. Order size and self-checkout limits | Each buyer may have only 1 unpaid order at a time (any payment method).'})[0];
+ assert.match(fromTerms,/每位買家同時最多 1 筆未付款訂單/);
 });
 test('設定讀不到時仍擋過量，訊息不寫數字；付款資訊只看訂單自己的期限',()=>{
  const p={id:'a',price:1,status:'available',stock_quantity:99};
