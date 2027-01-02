@@ -27,6 +27,7 @@ const events=()=>[
  ['Pokémon Champions Celebration $Y','『Pokémon Champions』コラボイベント$Y','「Pokémon Champions」 콜라보 이벤트 $Y'],
  ['World Championships $Y','ポケモンワールドチャンピオンシップス$Y','포켓몬 월드챔피언십$Y'],
  ['$Y World Championships San Francisco','ポケモンワールドチャンピオンシップス$Y サンフランシスコ','포켓몬 월드챔피언십$Y 샌프란시스코'],
+ ['San Francisco','サンフランシスコ','샌프란시스코'],
  ['Pokémon GO 9th Anniversary','Pokémon GO 9周年記念','Pokémon GO 9주년 기념'],
  ['Pokémon GO 10th Anniversary','Pokémon GO 10周年記念','Pokémon GO 10주년 기념'],
  ['Tokyo GO Stamp Rally $Y','東京 GOスタンプラリー$Y','도쿄 GO스탬프랠리 $Y'],
@@ -52,7 +53,8 @@ const details=()=>[
  ['Special Background','スペシャル背景','스페셜 배경'],
  ['Non-Shiny','色違いではない','색이 다르지 않음'],
  ['Low Key Form','ローなすがた','로우한 모습'],['Amped Form','ハイなすがた','하이한 모습'],
- ['Spring Form','はるのすがた','봄의 모습'],['Antique Form','しんさくフォルム',null],['Phony Form','がんさくフォルム',null],
+ ['Spring Form','はるのすがた','봄의 모습'],['Winter Form','ふゆのすがた','겨울의 모습'],['Antique Form','しんさくフォルム',null],['Phony Form','がんさくフォルム',null],
+ ['Pop Star','アイドル','아이돌'],['Rock Star','ハードロック','하드록'],
  ['Modern Jacket','ジャケット','재킷'],["Friede's Goggles",'フリードのゴーグル','프리드의 고글'],['Dragon Ascent','ガリョウテンセイ','화룡점정'],
  ['Team Valor Candela Background','チームヴァーラー キャンデラ 背景','팀 발로 칸델라 배경'],['Team Instinct Spark Background','チームインスティンクト スパーク 背景','팀 인스팅트 스파크 배경'],['Team Mystic Blanche Background','チームミスティック ブランシェ 背景','팀 미스틱 블랑쉬 배경'],['Pokémon GO Lab. Background','Pokémon GO Lab. 背景','Pokémon GO Lab. 배경'],
  ['3 Team Leader Background Set','チームリーダー背景3種セット','팀 리더 배경 3종 세트'],
@@ -72,6 +74,8 @@ const costumes={
  'Rowlet|Pokémon Halloween Costume':['ハロウィン衣装','핼러윈 의상'],
  'Froakie|Pokémon Halloween Costume':['ハロウィン 魔女の帽子','핼러윈 마녀모자'],
  'Pikachu|Orange Hanbok Korea':[null,'주황색 한복'],
+ // 2026-08-05 官網：日文 ワールドチャンピオンシップス 2026「ピカチュウ」、韓文 WCS 피카츄(2026)。
+ 'Pikachu|World Championships 2026':['ワールドチャンピオンシップス 2026「ピカチュウ」','WCS 피카츄(2026)'],
 };
 function costume(who,text,lang,i){const [,name,more]=/^(.+?)(?: \(([^()]+)\))?$/.exec(text)??[],out=costumes[who+'|'+name]?.[i];return out?out+(more?paren(lang,more.split(', ').map(x=>detail(x,i)||x).join(lang==='ja'?'・':', ')):''):''}
 const KEEP=/^(XX[SL]|XS|XL|LV\. ?\d+|Lv\. ?\d+)$/;
@@ -117,11 +121,14 @@ function pokemon(text,lang,i){
 function base(text,lang,i){
  const one=event(text,i)||pokemon(text,lang,i)||detail(text,i);if(one)return one;
  const many=text.split(/, | & | \/ /);if(many.length<2)return '';
- const names=many.map(x=>pokemon(x,lang,i));return names.every(Boolean)?names.join(lang==='ja'?'・':', '):'';
+ const more=many.at(-1)==='More',parts=more?many.slice(0,-1):many;
+ const names=parts.map(x=>pokemon(x,lang,i));if(!names.every(Boolean))return '';
+ const joined=names.join(lang==='ja'?'・':', ');return more?joined+(lang==='ja'?'など':' 등'):joined;
 }
 function segment(text,lang,i){
  const whole=base(text,lang,i);if(whole)return whole;
  const m=/^(.+?) \(([^()]+)\)$/.exec(text);if(!m)return text;
+ const official=costumes[m[1]+'|'+m[2]]?.[i];if(official)return official;
  const head=base(m[1],lang,i),items=m[2].split(', ').map(x=>detail(x,i)||x),note=paren(lang,items.join(lang==='ja'?'・':', '));
  return (head||m[1])+note;
 }

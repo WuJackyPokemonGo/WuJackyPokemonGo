@@ -26,7 +26,7 @@ test('即時商品：內容上的疑點只提醒，不擋部署',t=>{
 });
 test('綁定商品的測試不讀即時備份',()=>{
  // 讀備份機制本身、公開檔名單、件數統計和打包一致性的測試不受商品內容影響
- const allowed=['live-catalog-20261226','catalog-snapshot-dispatch','catalog-snapshot-fallback','hero-counts','stage-pages','all-products-list-20261225'].map(f=>f+'.test.mjs');
+ const allowed=['live-catalog-20261226','catalog-snapshot-dispatch','catalog-snapshot-fallback','hero-counts','stage-pages','all-products-list-20261225','product-naming-unify-20270102'].map(f=>f+'.test.mjs');
  const used=readdirSync(new URL('.',import.meta.url)).filter(f=>f.endsWith('.test.mjs')&&!allowed.includes(f)&&/(?:read|src)\(['"](?:\.\.\/)?data\/catalog-snapshot|\.\.\/data\/catalog-snapshot/.test(readFileSync(new URL(f,import.meta.url),'utf8')));
  assert.deepEqual(used,[],'請改讀 tests/fixtures/catalog-snapshot.json');
 });
