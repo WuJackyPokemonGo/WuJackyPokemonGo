@@ -19,7 +19,7 @@ export const MESSAGES={
  paid_date:['請選擇付款日期。','Choose the payment date.'],
  report_time_future:['付款時間不能晚於現在，請填實際完成付款的時間（台灣時間）。','The payment time cannot be in the future. Enter when you actually paid (Taiwan time).'],
  report_time_before_order:['付款時間不能早於下單時間，請核對轉帳明細上的時間。','The payment time cannot be before the order. Check the time on your receipt.'],
- proof_required:['請附上 1–3 張付款截圖。無法上傳時請直接用 LINE 傳截圖給我們，並附上訂單編號。','Attach 1–3 payment screenshots. If you cannot upload, send the screenshots to us on LINE with your order number.']
+ proof_required:['請附上 1–3 張付款截圖。上傳失敗時，也可以直接把截圖傳到官方 LINE @WuJacky，並附上訂單編號。','Attach 1–3 payment screenshots. If upload fails, you can also send the screenshot directly to official LINE @WuJacky with your order number.']
 };
 // 付款回報檢查（純函式）。回傳 {errors:[{name,code}], mismatch}；mismatch＝填的金額和訂單應付金額不同（提醒，不擋，
 // 再按一次送出才送）。method 為 'bank' 時末五碼必填。

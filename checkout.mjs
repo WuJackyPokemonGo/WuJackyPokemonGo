@@ -477,7 +477,8 @@ function renderOrder(o){
  $('paymentForm').hidden=!canReportPayment(o);renderReportJump(o);
  // Default the payment time to when the payment step is shown, not when the page was opened (an order can take minutes to fill in).
  if(!$('paymentForm').hidden&&!paidTimeEdited)fillTime();
- rememberView(o);restoreDraft(o);
+ dropStaleDrafts();
+ if(orderDraftDone(o))clearOrderDraft(o.id);else{rememberView(o);restoreDraft(o)}
  // 已付款、已回報或已結束的訂單，伺服器不接受客人取消：不顯示按了也沒用的按鈕。
  $('cancelOrder').hidden=!config?.allow_buyer_cancel_unpaid||o.received>0||!!o.payment_reported||!['pending_review','awaiting_payment'].includes(o.status);sync();
 }
@@ -535,23 +536,32 @@ if(/Line\//i.test(navigator.userAgent||'')){const hint=$('lineBrowserHint');if(h
 if($('proofLine'))applyContactLink($('proofLine'),tr('用 LINE 傳截圖','Send screenshots on LINE'));
 function readJSON(key){try{return JSON.parse(sessionStorage.getItem(key)||'null')}catch{return null}}
 function writeJSON(key,value){try{value?sessionStorage.setItem(key,JSON.stringify(value)):sessionStorage.removeItem(key)}catch{}}
-function rememberView(o){if(!o?.id||preview)return;writeJSON(VIEW_KEY,{id:o.id,at:Date.now(),...(code?{code}:{})})}
+const DRAFT_TTL=2*60*60*1000,MAX_DRAFT_CHARS=1500000;
+const draftAlive=rec=>!!rec&&Number.isFinite(rec.at)&&Date.now()-rec.at<=DRAFT_TTL;
+function dropStaleDrafts(){const draft=readJSON(DRAFT_KEY),view=readJSON(VIEW_KEY);if(draft&&!draftAlive(draft))writeJSON(DRAFT_KEY,null);if(view&&!draftAlive(view))writeJSON(VIEW_KEY,null)}
+function orderDraftDone(o){return !!o&&(!!o.payment_reported||o.received>0||!!o.expired||!!o.auto_cancelled||o.status==='cancelled'||!['pending_review','awaiting_payment'].includes(o.status))}
+function clearOrderDraft(id){if(preview)return;const draft=readJSON(DRAFT_KEY),view=readJSON(VIEW_KEY);
+ if(!id||!draft||draft.id===id)writeJSON(DRAFT_KEY,null);
+ if(!id||!view||view.id===id)writeJSON(VIEW_KEY,null);
+ if(id&&code)try{service?.forgetCode?.(id)}catch{}}
+function rememberView(o){if(!o?.id||preview||orderDraftDone(o))return;writeJSON(VIEW_KEY,{id:o.id,at:Date.now(),...(code?{code}:{})})}
 async function blobToDataURL(blob){const buf=new Uint8Array(await blob.arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));return 'data:'+(blob.type||'image/jpeg')+';base64,'+btoa(bin)}
 function dataURLToBlob(url){const cut=String(url||'').split(','),bin=atob(cut[1]||''),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:(cut[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg'})}
 let draftSaving=0;
-async function saveDraft(extra={}){if(preview||!current?.id)return;const f=$('paymentForm');if(!f)return;const ticket=++draftSaving;
- const draft={id:current.id,amount:f.amount?.value||'',last_five:f.last_five?.value||'',paid_date:f.paid_date?.value||'',paid_hour:f.paid_hour?.value||'',paid_minute:f.paid_minute?.value||'',paidTimeEdited,picking:!!extra.picking,proofs:[]};
- try{for(const p of proofs){if(ticket!==draftSaving)return;draft.proofs.push(await blobToDataURL(p.blob))}}catch{draft.proofs=[]}
+async function saveDraft(extra={}){if(preview||!current?.id||orderDraftDone(current))return;const f=$('paymentForm');if(!f)return;const ticket=++draftSaving;
+ const draft={id:current.id,at:Date.now(),amount:f.amount?.value||'',last_five:f.last_five?.value||'',paid_date:f.paid_date?.value||'',paid_hour:f.paid_hour?.value||'',paid_minute:f.paid_minute?.value||'',paidTimeEdited,picking:!!extra.picking,proofs:[]};
+ try{for(const p of proofs){if(ticket!==draftSaving)return;draft.proofs.push(await blobToDataURL(p.blob))}
+  if(draft.proofs.reduce((n,s)=>n+s.length,0)>MAX_DRAFT_CHARS)draft.proofs=[]}catch{draft.proofs=[]}
  if(ticket!==draftSaving)return;writeJSON(DRAFT_KEY,draft)}
-function restoreDraft(o){if(preview||!o?.id||draftRestored===o.id)return;const draft=readJSON(DRAFT_KEY);if(!draft||draft.id!==o.id)return;const f=$('paymentForm');if(!f||f.hidden)return;
+function restoreDraft(o){if(preview||!o?.id||draftRestored===o.id)return;dropStaleDrafts();const draft=readJSON(DRAFT_KEY);if(!draft||draft.id!==o.id||!draftAlive(draft))return;const f=$('paymentForm');if(!f||f.hidden)return;
  if(draft.amount)f.amount.value=draft.amount;if(draft.last_five)f.last_five.value=draft.last_five;
  if(draft.paidTimeEdited){paidTimeEdited=true;if(draft.paid_date)f.paid_date.value=draft.paid_date;if(draft.paid_hour)f.paid_hour.value=draft.paid_hour;if(draft.paid_minute)f.paid_minute.value=draft.paid_minute}
  if(!proofs.length&&Array.isArray(draft.proofs)&&draft.proofs.length){for(const url of draft.proofs.slice(0,MAX_PROOFS)){try{const blob=dataURLToBlob(url);proofs.push({blob,url:URL.createObjectURL(blob)})}catch{}}renderProofs()}
  if(draft.picking&&!proofs.length)proofStatus(['頁面剛才重新載入，已填的資料還在。請再選一次付款截圖。上傳失敗時，也可以直接把截圖傳到官方 LINE @WuJacky。','This page reloaded. Your entered details are still here. Please choose the payment screenshot again. If upload fails, you can also send the screenshot directly to official LINE @WuJacky.']);
  draftRestored=o.id}
 let draftRestored='';
-async function restoreGuestOrder(){if(preview||profile||current)return;const view=readJSON(VIEW_KEY),draft=readJSON(DRAFT_KEY);const token=service?.returnCode||view?.code;if(!token||(!view?.id&&!draft?.id))return;
- try{const result=await service.lookup(token);if(result?.id&&(!view?.id||result.id===view.id)){code=token;renderOrder(result)}}catch{}}
+async function restoreGuestOrder(){if(preview||profile||current)return;dropStaleDrafts();const view=readJSON(VIEW_KEY),draft=readJSON(DRAFT_KEY);const token=service?.returnCode||view?.code;if(!token||(!draftAlive(view)&&!draftAlive(draft)))return;
+ try{const result=await service.lookup(token);if(result?.id&&(!(view?.id||draft?.id)||result.id===(view?.id||draft?.id))){code=token;renderOrder(result)}}catch{}}
 // Payment time: date + 24-hour selects, defaulting to now in Taiwan.
 function fillTime(){const f=$('paymentForm'),p=parts(new Date().toISOString());f.paid_date.value=`${p.year}-${p.month}-${p.day}`;f.paid_hour.value=p.hour;f.paid_minute.value=p.minute}
 for(let h=0;h<24;h++)$('paymentForm').paid_hour.append(new Option(String(h).padStart(2,'0')));
@@ -671,7 +681,7 @@ const reportUncertain=e=>!CHECKOUT_ERRORS[e?.code]||['connection','unknown','con
 function settleCancel(o){if(!cancelUnsure)return;cancelUnsure=false;
  if(o.status==='cancelled')tell('訂單已取消。','Order cancelled.');else if(['pay','p8591','overseas'].includes(payInfoMode(shown(o))))tell('訂單還沒有取消，內容都還在。要取消請再按一次。','The order has not been cancelled and nothing changed. To cancel it, press the button again.');else tell('已更新訂單狀態。','Order status refreshed.')}
 function settleReport(o){settleCancel(o);if(!reportUnsure)return;reportUnsure=false;reportStatus(null);
- if(payInfoMode(o)==='reported'){justDone='reported';renderDone();proofs=[];renderProofs();reportConfirmKey='';tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
+ if(payInfoMode(o)==='reported'){justDone='reported';clearOrderDraft(o.id);renderDone();proofs=[];renderProofs();reportConfirmKey='';tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
  else if(!$('paymentForm').hidden)reportStatus(['目前還沒有收到剛才的付款回報，填寫內容和截圖都還在。已付款請勿重複付款，請再按一次「送出付款回報」。若一直傳不上去，請直接用 LINE 傳截圖給我們，並附上訂單編號。','We have not received your payment report yet. Your details and screenshots are still here. If you already paid, do not pay again; press "Submit payment report" once more. If upload keeps failing, send the screenshots to us on LINE with your order number.'])}
 watchFieldErrors($('paymentForm'));$('paymentForm').addEventListener('input',()=>{reportConfirmKey='';if(!reportSending)reportStatus(null);saveDraft()});
 window.addEventListener('pagehide',()=>saveDraft({picking:!!proofPickAt}));
@@ -684,7 +694,7 @@ $('paymentForm').onsubmit=e=>{e.preventDefault();if(blocked||busy||reportSending
  const report={amount:Number(v.amount),paid_at:new Date(paid_at).toISOString(),...(v.last_five?{last_five:v.last_five}:{})};
  // 一開始送出就收起付款資訊、倒數和表單，到有明確結果為止；付款時間固定成這次送出的值，恢復表單時不變。
  paidTimeEdited=true;reportStatus(null);reportButton(true);setCheck('sending');gate.scrollIntoView({block:'center',behavior:'smooth'});
- run(async()=>{try{const blobs=proofs.map(p=>p.blob);const reported=await (code?service.report(code,report,blobs):service.reportMember(current.id,report,blobs));if(reported?.id!==current.id)throw Error('Unexpected order');justDone='reported';renderOrder(reported);$('orderDone')?.scrollIntoView({behavior:'smooth',block:'start'});proofs=[];renderProofs();reportConfirmKey='';
+ run(async()=>{try{const blobs=proofs.map(p=>p.blob);const reported=await (code?service.report(code,report,blobs):service.reportMember(current.id,report,blobs));if(reported?.id!==current.id)throw Error('Unexpected order');justDone='reported';clearOrderDraft(reported.id);renderOrder(reported);$('orderDone')?.scrollIntoView({behavior:'smooth',block:'start'});proofs=[];renderProofs();reportConfirmKey='';
    reportStatus(null);tell('付款回報已送出，等待 Wu Jacky 核對收款。','Payment report sent. Wu Jacky will verify it.')}
   catch(err){if(signedOut(err)){reportUnsure=true;setCheck('signin');return}
    if(reportUncertain(err)&&!preview){reportUnsure=true;setCheck('loading');queuedCheck=true;return}
