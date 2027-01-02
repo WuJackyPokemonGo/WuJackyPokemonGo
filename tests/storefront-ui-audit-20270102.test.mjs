@@ -67,6 +67,17 @@ test('手機購買按鈕與桌機分類、查看詳情至少 44px；商品標題
  assert.match(css,/word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty/);
 });
 
+test('詳情標題與其他商品名稱沿用 keep-all，數量按鈕至少 44px',()=>{
+ const css=read('site-refresh.css'),checkout=read('checkout.css');
+ assert.match(css,/#detailDialog #detailName\{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty\}/);
+ assert.match(css,/#detailDialog \.qty button\{[^}]*width:44px;min-width:44px;height:44px;min-height:44px/);
+ assert.match(css,/#cartDialog \.cartitem-info strong/);
+ assert.match(css,/body\.shop-page:not\(\.catalog-searching\) \.card-purchase\{[^}]*height:70px/);
+ assert.match(read('backgrounds.css'),/\.cardname,\.english\{[^}]*word-break:keep-all/);
+ assert.match(checkout,/\.item strong\{display:block;word-break:keep-all/);
+ assert.match(checkout,/\.confirm-line>span:first-child\{word-break:keep-all/);
+});
+
 test('手機排序選單維持整列，避免英文 Recommended 被截斷',()=>{
  const css=read('site-refresh.css');
  assert.match(css,/body\.home-page \.toolbar select\{grid-column:1\/-1/);

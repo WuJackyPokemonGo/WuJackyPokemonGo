@@ -1060,7 +1060,9 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
 }
 
 /* 2027-01-02 賣場畫面：分類換行、卡片對齊、詳情購買列不蓋住標籤與庫存 */
-#detailDialog .dialoghead h2{text-wrap:balance;text-wrap:pretty;overflow-wrap:break-word;word-break:normal}
+#detailDialog .dialoghead h2,#detailDialog #detailName{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
+#detailDialog .qty button{box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
+#cartDialog .cartitem-info strong,#watchDialog .watchitem strong,.newest-name,body.atlas-page .cardname,body.atlas-page #detailTitle,body.atlas-page .related strong{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
 #detailDialog .detail-layout{display:contents}
 #detailDialog .detail-visual,#detailDialog .detail-copy{display:contents}
 body.shop-page .product-tags{min-height:46px;align-content:flex-start}
@@ -1068,7 +1070,7 @@ body.shop-page .card .name,
 body.shop-page .card .product-title{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
 body.shop-page:not(.catalog-searching) .card{height:100%}
 body.shop-page:not(.catalog-searching) .cardbody{display:flex;flex-direction:column;flex:1 1 auto}
-body.shop-page:not(.catalog-searching) .card-purchase{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;height:68px;min-height:68px}
+body.shop-page:not(.catalog-searching) .card-purchase{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;height:70px;min-height:70px}
 body.shop-page:not(.catalog-searching) .card .price,
 body.shop-page:not(.catalog-searching) .card .price-inquiry{height:38px;min-height:38px;display:flex;align-items:flex-end}
 body.shop-page:not(.catalog-searching) .card .stock-badge{box-sizing:border-box;height:26px;min-height:26px;margin:0;display:inline-flex;align-items:center}
@@ -1085,6 +1087,7 @@ body.shop-page:not(.catalog-searching) .card-actions.card-actions-duo{margin-top
  #filters .chip{flex:0 1 auto;min-height:44px;padding:10px 12px;font-size:13px}
  body.shop-page .card-actions .btn,
  body.shop-page .card-actions a.card-add{min-height:44px}
+ body.shop-page:not(.catalog-searching) .card-actions.card-actions-duo{align-content:end}
  .card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{min-height:44px;padding:10px 0 4px;display:inline-flex;align-items:center;justify-content:center}
 }
 @media(max-width:1024px){
