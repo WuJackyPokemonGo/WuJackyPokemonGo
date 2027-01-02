@@ -3,9 +3,15 @@ import {PAY_ROUTES} from './checkout-service.mjs';
 // 設定讀不到或不合法時改用不含數字的說法，不猜。這裡只產生說明文字；能不能付款、回報、下單的判斷不看這裡，
 // 一律照訂單自己的期限（checkout-service.mjs 的 payPhase）和資料庫。範圍和後台設定的限制相同。
 const int=(v,min,max)=>{const n=typeof v==='number'?v:typeof v==='string'&&/^\d+$/.test(v)?Number(v):NaN;return Number.isInteger(n)&&n>=min&&n<=max?n:null};
+// 正式公開設定目前沒有 max_unpaid_per_buyer；購買須知引用的條款第 7 條有同一上限，設定缺欄時從條款讀，不寫死。
+function unpaidFromTerms(config){
+ const text=`${config?.terms_zh||''}\n${config?.terms_en||''}`;
+ const m=text.match(/最多保有\s*(\d+)\s*筆未付款/)||text.match(/最多\s*(\d+)\s*筆未付款/)||text.match(/only\s+(\d+)\s+unpaid orders?/i);
+ return m?int(Number(m[1]),1,20):null;
+}
 export function orderRules(config){
  const hold=int(config?.hold_minutes,10,1440),grace=int(config?.report_grace_minutes,0,1440);
- return {hold,report:hold!==null&&grace!==null?hold+grace:null,maxUnits:int(config?.max_units,1,99),maxUnpaid:int(config?.max_unpaid_per_buyer,1,20)};
+ return {hold,report:hold!==null&&grace!==null?hold+grace:null,maxUnits:int(config?.max_units,1,99),maxUnpaid:int(config?.max_unpaid_per_buyer,1,20)??unpaidFromTerms(config)};
 }
 // 60 → 1 小時／1 hour；90 → 90 分鐘／90 minutes。回傳 [中文, 英文]。
 export function duration(min){const h=min/60;return Number.isInteger(h)?[`${h} 小時`,`${h} hour${h===1?'':'s'}`]:[`${min} 分鐘`,`${min} minutes`]}

@@ -108,13 +108,13 @@ test('配色回到原本：黃色頁首、米色底、深咖啡按鈕；排版�
  const [x,y]=[lum('#4b370f'),lum('#fff8e2')];assert.ok((y+.05)/(x+.05)>=4.5,'頁首圖示');
 });
 
-test('圖鑑和地圖手機版：頁首一排、連結收進選單，統計可左右滑，沒有 JavaScript 時連結仍看得到',()=>{
+test('圖鑑和地圖手機版：頁首一排、連結收進選單，統計換行完整顯示，沒有 JavaScript 時連結仍看得到',()=>{
  for(const f of ['backgrounds.html','map.html']){const h=read(f),top=h.slice(h.indexOf('<header'),h.indexOf('<nav class="wrap site-nav"'));
   for(const part of ['id="language"','data-contact-line','class="header-email','id="menuToggle"'])assert(top.includes(part),f+part);
   assert.match(h,/<script>document\.documentElement\.classList\.add\('js'\)<\/script>/,f);
   for(const id of ['bgSearch','stockOnly','stats','activityShortcut','sortOrder','state','series','region','year'])assert(h.includes(`id="${id}"`),f+id)}
  const css=read('site-theme.css');assert.match(css,/\.js body\.atlas-page header:not\(\.menu-open\) \.site-nav\{display:none\}/);assert.doesNotMatch(css,/(^|\n) ?body\.atlas-page header:not\(\.menu-open\)/);
- assert.match(css,/\.hero \.stats\{grid-area:auto;grid-column:2;[^}]*overflow-x:auto/);
+ assert.match(css,/\.hero \.stats\{grid-area:auto;grid-column:1;[^}]*flex-wrap:wrap/);
  const js=read('backgrounds.mjs');assert.match(js,/initMenu\(\);/);assert.match(js,/scrollLeft=left/);
 });
 test('選單按鈕：開關、Esc 關閉並把焦點還給按鈕',async()=>{

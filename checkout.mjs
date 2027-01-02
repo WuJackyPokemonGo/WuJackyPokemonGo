@@ -45,9 +45,10 @@ function tellError(e){const pair=e&&((profile&&service?.pending?.owner!==null&&M
 function parts(iso){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return p}
 export function formatTaipei(iso,lang){const p=parts(iso);return lang==='zh'?`${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（台灣時間）`:`${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} (Taiwan time, UTC+8)`}
 const fmt=iso=>formatTaipei(iso,locale),hhmm=iso=>{const p=parts(iso);return p.hour+':'+p.minute};
+function paintCheckoutIntro(){const intro=document.querySelector('p.intro');if(!intro||preview)return;const needLogin=!profile&&config?.allow_guest_checkout!==true;intro.dataset.zh=needLogin?'請先登入會員，再留下聯絡方式。':'選好收藏，留下聯絡方式。付款後由 Wu Jacky 核對並安排交付。';intro.dataset.en=needLogin?'Please sign in before leaving your contact details.':'Choose your collection and leave your contact details. Wu Jacky verifies your payment and arranges delivery.';intro.textContent=locale==='zh'?intro.dataset.zh:intro.dataset.en}
 function translate(){
- document.documentElement.lang=locale==='zh'?'zh-Hant':'en';signInLinks();
- document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en);applyRules(document,config,locale==='zh');
+ document.documentElement.lang=locale==='zh'?'zh-Hant':'en';signInLinks();paintCheckoutIntro();
+ document.querySelectorAll('[data-zh]').forEach(e=>{if(e.matches('p.intro'))return;e.textContent=locale==='zh'?e.dataset.zh:e.dataset.en});applyRules(document,config,locale==='zh');
  if(!preview)document.title=tr('Wu Jacky｜自助結帳','Wu Jacky | Checkout');if(blocked)setCheck(checkState);renderTerms();renderMethods();renderCart();if(current)renderOrder(current);
  $('message').textContent=lastMessage?tr(...lastMessage):'';
 }

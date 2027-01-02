@@ -30,7 +30,7 @@ test('庫存不足不說成付款中斷；上限提示寫明是可結帳的件�
  const keys=[...read('storefront-translations.mjs').matchAll(/^\s*["']([^"']*已停止結帳[^"']*)["']\s*:/gm)].map(m=>m[1]);assert.ok(keys.length>=4);
  for(const k of keys){assert.doesNotMatch(T(k,'es')+(singularLabel(k,'es')||''),/se detuvo el pago/);assert.doesNotMatch(T(k,'pt')+(singularLabel(k,'pt')||''),/pagamento foi interrompido/)}
  const cap='一筆訂單最多 {n} 件，可結帳的商品目前共 {m} 件，請先減少數量再結帳。';for(const [l,re] of [['vi',/có thể thanh toán/],['th',/ชำระเงินได้/],['id',/siap checkout/],['es',/listos para pagar/],['pt',/prontos para pagar/]])assert.match(T(cap,l),re);
- const only=T('只結上面 {n} 件；「需要先處理」的商品會留在購物車。','ja');assert.ok(T('⚠️ 需要先處理（{n} 件）','ja').includes(only.match(/「(.+?)」/)[1]));
+ const only=T('只結上面 {n} 件；「需要先處理」的商品會留在購物車。','ja');assert.ok(T('⚠️ 需要先處理（{n} 種商品）','ja').includes(only.match(/「(.+?)」/)[1]));
  for(const k of keys.filter(k=>k.includes('立即購買')))assert.ok(T(k,'th').includes(T('立即購買','th')),k);
  for(const l of L.filter(l=>l!=='ko'))assert.ok(T('交貨時間請看購買須知 ↗',l).includes(T('購買須知 ↗',l).replace(' ↗','')),l);assert.ok(T('交貨時間請看購買須知 ↗','ko').includes('구매 안내'));
 });

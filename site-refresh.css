@@ -938,11 +938,9 @@ body.atlas-page .cardzoom-wrap>.zoomhint{pointer-events:none;z-index:1}
 /* V4.2 P1-03：放大鈕裡的代用封面不顯示「查看收藏詳情 ↗」（按了是放大，不是開詳情；詳情另有卡片按鈕），鈕裡看得到的字＝系列＋地區，都包含在按鈕名稱裡 */
 body.atlas-page .cardzoom .cover-hint{display:none}
 
-/* V4 P1-4 手機商品曝光：排序選單和搜尋框、清除鈕排成同一列（字級、按鈕高度不變）；
-   只有搜尋字一個篩選時，不再重複顯示「目前篩選：「…」」那一列（搜尋框本身就顯示關鍵字，旁邊有清除鈕）。 */
+/* V4 P1-4 手機商品曝光：只有搜尋字一個篩選時，不再重複顯示「目前篩選：「…」」那一列（搜尋框本身就顯示關鍵字，旁邊有清除鈕）。
+   排序選單維持整列，避免英文 Recommended 等長選項被截成 Recomm。 */
 @media(max-width:600px){
- body.home-page.shop-page .toolbar{grid-template-columns:minmax(0,1fr) auto minmax(92px,32%)}
- body.home-page.shop-page .toolbar select{grid-column:auto;min-width:0}
  body.shop-page #activeFilters.keyword-only{display:none}
 }
 
@@ -1059,4 +1057,73 @@ body.shop-page.catalog-searching #activeFilters.keyword-only{display:none}
  body.shop-page #selfOrderNotice strong{line-height:1.25}
  body.shop-page #selfOrderNotice .notice-guide{min-height:44px;line-height:1.25}
  body.shop-page #selfOrderNotice span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+/* 加入購物車提示：手機改寫在底部購物車列的文字裡；桌機放在不擋住按鈕與連結的位置。 */
+body.shop-page .catalog-message{cursor:pointer;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cartCount{min-width:0}
+#cartCount.cart-added{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 購物車列出現時，商品區自己捲動，購物車列留在畫面底部，不再蓋住商品按鈕。 */
+body.shop-page:has(#cartbar:not([hidden])){display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow:hidden}
+body.shop-page:has(#cartbar:not([hidden]))>header,body.shop-page:has(#cartbar:not([hidden]))>#backupBanner,body.shop-page:has(#cartbar:not([hidden]))>.cartbar{flex:none}
+body.shop-page:has(#cartbar:not([hidden]))>main{flex:1 1 auto;min-height:0;overflow:auto;width:min(1120px,100%)}
+body.shop-page:has(#cartbar:not([hidden]))>main>.footer{width:100vw;margin-left:calc(50% - 50vw);box-sizing:border-box}
+body.shop-page:has(#cartbar:not([hidden])) .cartbar{position:relative;left:auto;right:auto;bottom:auto;transform:none;width:auto;max-width:none;margin:0}
+@media(min-width:701px){
+ body.shop-page .catalog-message{left:auto;right:12px;transform:none;bottom:auto;z-index:8}
+}
+
+/* 2027-01-02 賣場畫面：分類換行、卡片對齊、詳情購買列不蓋住標籤與庫存 */
+#detailDialog .dialoghead h2,#detailDialog #detailName{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
+#detailDialog .qty button{box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;padding:0}
+#cartDialog .cartitem,#cartDialog .cartitem-info,#watchDialog .watchitem,#watchDialog .watchitem>div,.newest-card,.newest-name{min-width:0;max-width:100%}
+#cartDialog .cartitem-info,#cartDialog .cartitem-info strong{min-width:0;max-width:100%}
+#cartDialog .cartitem-info strong{display:block;word-break:normal;line-break:strict;overflow-wrap:anywhere;text-wrap:pretty}
+#cartDialog .cartitem-info .name-keep{white-space:normal}
+#cartDialog .cartitem-info .name-place{white-space:nowrap}
+#watchDialog .watchitem strong,.newest-name{display:block;max-width:100%;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty}
+body.atlas-page .cardname,body.atlas-page #detailTitle,body.atlas-page .related strong{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
+#detailDialog .detail-layout{display:contents}
+#detailDialog .detail-visual,#detailDialog .detail-copy{display:contents}
+body.shop-page .product-tags{min-height:46px;align-content:flex-start}
+body.shop-page .card .name,
+body.shop-page .card .product-title{word-break:keep-all;overflow-wrap:break-word;line-break:strict;text-wrap:pretty}
+body.shop-page:not(.catalog-searching) .card{height:100%}
+body.shop-page:not(.catalog-searching) .cardbody{display:flex;flex-direction:column;flex:1 1 auto}
+body.shop-page:not(.catalog-searching) .card-purchase{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;height:70px;min-height:70px}
+body.shop-page:not(.catalog-searching) .card .price,
+body.shop-page:not(.catalog-searching) .card .price-inquiry{height:38px;min-height:38px;display:flex;align-items:flex-end}
+body.shop-page:not(.catalog-searching) .card .stock-badge{box-sizing:border-box;height:26px;min-height:26px;margin:0;display:inline-flex;align-items:center}
+body.shop-page:not(.catalog-searching) .card-actions,
+body.shop-page:not(.catalog-searching) .card-actions.card-actions-duo{margin-top:8px;min-height:148px;align-content:start}
+@media(min-width:701px){
+ body.shop-page #filters .chip{min-height:44px;padding:10px 14px}
+ body.shop-page .card-actions-duo .card-detail-link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding-top:0}
+ body.shop-page:not(.catalog-searching) .card-actions,
+ body.shop-page:not(.catalog-searching) .card-actions.card-actions-duo{min-height:96px}
+}
+@media(max-width:700px){
+ #filters.filters,#filters.filters.expanded{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-bottom:4px}
+ #filters .chip{flex:0 1 auto;min-height:44px;padding:10px 12px;font-size:13px}
+ body.shop-page .card-actions .btn,
+ body.shop-page .card-actions a.card-add{min-height:44px}
+ body.shop-page:not(.catalog-searching) .card-actions.card-actions-duo{align-content:end}
+ .card-actions-duo .card-detail-link,body.home-page .card-actions-duo .card-detail-link{min-height:44px;padding:10px 0 4px;display:inline-flex;align-items:center;justify-content:center}
+}
+@media(max-width:1024px){
+ #detailDialog{padding-bottom:calc(var(--detail-buy-bar,132px) + 8px)}
+ #detailDialog .dialoghead h2{font-size:18px;line-height:1.35}
+ #detailDialog #detailName .name-keep{white-space:normal}
+ #detailDialog #detailMedia .cover,#detailDialog #detailMedia img.cover{max-height:min(20dvh,140px);width:auto;max-width:100%;margin-inline:auto;object-fit:contain}
+ #detailDialog #detailGallery{max-height:56px;overflow:auto}
+}
+@media(min-width:1025px){
+ #detailDialog[open]{display:block;width:min(980px,calc(100% - 48px));max-height:90dvh}
+ #detailDialog .detail-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);align-items:start;column-gap:22px}
+ #detailDialog .detail-visual,#detailDialog .detail-copy{display:block;min-width:0}
+ #detailDialog #detailMedia .cover,#detailDialog #detailMedia img.cover{max-height:min(48dvh,380px);width:100%;object-fit:contain}
+ #detailDialog .actions{position:static;margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ #detailDialog,#filters.filters,.card{scroll-behavior:auto}
 }
