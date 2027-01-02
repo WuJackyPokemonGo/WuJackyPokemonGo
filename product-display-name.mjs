@@ -4,7 +4,27 @@ import {getLocale,productName} from './storefront-locale.mjs';
 let localName=null,localHint=null,loading=null;
 export const useLocalNames=(name,hint=null)=>{localName=name;localHint=hint};
 const local=(p,lang)=>lang==='ja'||lang==='ko'?localName?.(p.name_en,lang)||'':'';
-export const displayName=(p,lang=getLocale())=>local(p,lang)||productName(p,lang);
+// 紀念球：中文用官方「紀念球」。其他語言畫面若仍是英文名，把 Premier Ball 換成該語言官方球名。
+export const PREMIER_BALL={ja:'プレミアボール',ko:'프리미어볼',vi:'Bóng Premier',th:'พรีเมียร์บอล',id:'Bola Premier',es:'Honor Ball',pt:'Bola Presenteada'};
+export function withPremierBall(name,lang=getLocale()){const ball=PREMIER_BALL[lang];return ball&&name?String(name).replace(/Premier Balls?/g,ball):name}
+// 偶像、硬搖滾皮卡丘：有官方裝扮名的語言用官方名。泰文查不到官方裝扮名，維持英文。
+export const COSTUME_DISPLAY={
+ 'Pikachu (Pop Star)':{vi:'Pikachu Ngôi Sao Nhạc Pop',id:'Pikachu Idola',es:'Pikachu Superstar',pt:'Pikachu Pop Star'},
+ 'Pikachu (Rock Star)':{vi:'Pikachu Ngôi Sao Nhạc Rock',id:'Pikachu Bintang Rock',es:'Pikachu Roquera',pt:'Pikachu Rock Star'},
+};
+// 世界錦標賽 2026 皮卡丘：官網有的語言換成官方裝扮名，背景後半維持英文。越南文官網沒有這個活動頁，維持英文。
+export const WORLDS_2026_COSTUME={
+ en:'Pikachu (World Championships 2026) - San Francisco Background',
+ th:'พิคาชู WCS 2026 - San Francisco Background',
+ id:'Pikachu World Championship 2026 - San Francisco Background',
+ es:'Pikachu con disfraz del Mundial 2026 - San Francisco Background',
+ pt:'Pikachu do Campeonato Mundial 2026 - San Francisco Background',
+};
+export function withCostumeName(name,lang=getLocale()){
+ if(name===WORLDS_2026_COSTUME.en&&WORLDS_2026_COSTUME[lang])return WORLDS_2026_COSTUME[lang];
+ return COSTUME_DISPLAY[name]?.[lang]||name;
+}
+export const displayName=(p,lang=getLocale())=>local(p,lang)||withCostumeName(withPremierBall(productName(p,lang),lang),lang);
 // 名稱換成當地語言時，下面用小字留英文原名。
 export const originalName=(p,lang=getLocale())=>local(p,lang)?p.name_en.trim():'';
 // 名稱下面的小字：[文字, 語言]。名稱維持英文時，改放當地的寶可夢名。
