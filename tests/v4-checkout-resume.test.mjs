@@ -13,7 +13,7 @@ function setup(method,lang){
  const ctx={document:page,window:page,CLOCK_METHODS,payInfoMode,taipeiShort,validDeadline,preview:false,current:order,code:'demo',busy:false,phaseRefresh:0,
   $:k=>nodes[k],n:()=>({setAttribute(){},append(){}}),tr:(zh,en)=>lang==='zh'?zh:en,
   renderTimer(){},renderStale(){},service:{lookup:()=>new Promise((resolve,reject)=>requests.push({resolve,reject}))}};
- runInNewContext(block('let revision=','function watchPhase(')+block('function resumeOrder','const methodName=')+
+ runInNewContext(block('let revision=','function watchPhase(')+block('let proofPickAt=','const methodName=')+
   'function renderOrder(o){current=o;revision++;setCheck(null)};this.retryCheck=retry;this.info=notice;',ctx);
  return {events,requests,nodes,ctx,order,page};
 }
